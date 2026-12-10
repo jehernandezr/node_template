@@ -21,9 +21,7 @@ The owner's decisions for this repository, newest first, and the pending work in
    Still to do:
    1. Verify: emulator up, `dev` deployed with `emulator:deploy`, deploy-smoke green, CI green (the `emulator-deploy` job).
 2. `null` over `undefined` (rule below). Done: every library and app follows it, and `guards/no-undefined-absence` also rejects an indexed element returned as is where `null` marks absence. Its baseline keeps four files on purpose: the TypeORM transformers, which TypeORM calls with `undefined` for an omitted column, and the Express body reader, whose empty body is `undefined`.
-3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. Still to do:
-   - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
-   - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
+3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. Each service declares its one-off tasks (`one_off_tasks`, kept equal to its one-off entrypoints by a guard) and the secrets a task fills (`task_secrets`) as data, and `service-base` names no service. Still to do:
    - `platform` loses `compute_enabled`, the switch of the old local environment: every environment has compute.
 4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Still to do: build it (the `describe` and `summary` calls, `backoffice-api`, the company pages of the `backoffice` microfrontend).
 5. Queries without hand-written SQL. Today about 116 `manager.query`, `runner.query` and `dataSource.query` calls outside the tests and migrations write SQL by hand. Still to do:

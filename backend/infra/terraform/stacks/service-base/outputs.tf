@@ -61,7 +61,7 @@ output "enable_execute_command" {
 }
 
 output "one_off_task" {
-  description = "What the pipeline needs to register and run the seed task with the new image: cluster, subnets, security groups, roles, log group, size, environment and secrets. The environment is the one every Fargate task of the service gets, with the app role as DB_USER."
+  description = "What the pipeline needs to register and run a one-off task with the new image: cluster, subnets, security groups, roles, log group, size, environment and secrets. The environment is the one every Fargate task of the service gets, with the app role as DB_USER."
   value       = local.one_off_tasks["one-off"]
 }
 
@@ -70,12 +70,7 @@ output "migrate_task" {
   value       = local.one_off_tasks["migrate"]
 }
 
-output "signing_keys_task" {
-  description = "Identity only, null otherwise: the signing-keys task in the shape of one_off_task, on its roles and log group, with only AWS_REGION and IDENTITY_SIGNING_KEYS_SECRET_ARN and no secret, because it fills the signing-key container before identity can start."
-  value       = local.signing_keys_task
-}
-
-output "seed_task" {
-  description = "For a service of seeded_services, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task."
-  value       = contains(local.seeded_services, local.svc) ? local.one_off_tasks["one-off"] : null
+output "one_off_tasks" {
+  description = "The tasks of one_off_tasks by name, in the shape of one_off_task plus phase and fills (secret name to ARN): the pipeline runs each before_migrate task while a secret it fills has no version, and each after_services task once every service is deployed."
+  value       = local.named_one_off_tasks
 }

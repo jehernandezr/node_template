@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Runs one one-off task of a service with the new image: registers its task definition from a
-# service-base task output (migrate_task, one_off_task or signing_keys_task), runs it on Fargate in the private
+# service-base task output (migrate_task or an entry of one_off_tasks), runs it on Fargate in the private
 # subnets, waits until it stops and requires exit code 0. The migrate task runs with its own task role, as
 # <service>_owner; the deploy role never connects to the database.
-# Usage: run-one-off-task.sh <task.json> <migrate|signing-keys|seed> <family> <image>
+# Usage: run-one-off-task.sh <task.json> <migrate|task name> <family> <image>
 # Variables: AWS_REGION (required), ONE_OFF_WAITS (6 rounds of the ten-minute ECS waiter), DRY_RUN=1 prints the registration and the run instead of making them.
 set -euo pipefail
 

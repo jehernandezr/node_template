@@ -1,15 +1,14 @@
 # The secrets of the service. This stack owns them, so they exist before the one-off tasks and the
 # runtime of the service. A generated secret is an ephemeral random value written through a write-only attribute,
-# so no value reaches the state. Identity also owns its signing-key container, filled by its signing-keys task.
+# so no value reaches the state. A secret of task_secrets is created empty and filled by a one-off task.
 
 locals {
-  identity           = local.svc == "identity"
-  owns_secrets       = length(var.generated_secrets) > 0 || local.identity
+  owns_secrets       = length(var.generated_secrets) + length(var.task_secrets) > 0
   secret_name_prefix = "${var.name_prefix}/${local.name}"
 
   stack_secrets = merge(
     { for name in var.generated_secrets : name => aws_secretsmanager_secret.generated[name].arn },
-    local.identity ? { IDENTITY_SIGNING_KEYS = aws_secretsmanager_secret.signing_keys[0].arn } : {},
+    { for name in keys(var.task_secrets) : name => aws_secretsmanager_secret.task[name].arn },
   )
 }
 
@@ -45,35 +44,35 @@ resource "aws_secretsmanager_secret_version" "generated" {
   secret_string_wo_version = 1
 }
 
-# Created empty: the identity signing-keys task writes the first key set after the first apply of this stack and
-# before the service stack, and the rotation runbook changes it afterwards.
-resource "aws_secretsmanager_secret" "signing_keys" {
-  count = local.identity ? 1 : 0
+# Created empty: the one-off task that fills each one writes its first value after the first apply of this stack
+# and before migrate, and a runbook rotates it afterwards.
+resource "aws_secretsmanager_secret" "task" {
+  for_each = var.task_secrets
 
-  name                    = "${local.secret_name_prefix}/signing-keys"
-  description             = "IDENTITY_SIGNING_KEYS: ES256 private JWKs, filled by the identity signing-keys task"
+  name                    = "${local.secret_name_prefix}/${lower(replace(each.key, "_", "-"))}"
+  description             = "${each.key}: ${each.value}"
   kms_key_id              = module.secrets_kms[0].arn
   recovery_window_in_days = var.secret_recovery_window_days
 }
 
 locals {
-  # The signing-keys task runs with the one-off task role: it describes the container and writes its first value,
-  # and never reads it.
-  signing_keys_policy = local.identity ? jsonencode({
+  # A task that fills secrets runs with the one-off task role: it describes them and writes their first value, and
+  # never reads them.
+  task_secrets_policy = length(var.task_secrets) == 0 ? null : jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "FillSigningKeys"
+        Sid      = "FillTaskSecrets"
         Effect   = "Allow"
         Action   = ["secretsmanager:DescribeSecret", "secretsmanager:PutSecretValue"]
-        Resource = aws_secretsmanager_secret.signing_keys[0].arn
+        Resource = [for name in sort(keys(var.task_secrets)) : aws_secretsmanager_secret.task[name].arn]
       },
       {
-        Sid      = "EncryptSigningKeys"
+        Sid      = "EncryptTaskSecrets"
         Effect   = "Allow"
         Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
         Resource = module.secrets_kms[0].arn
       },
     ]
-  }) : null
+  })
 }

@@ -65,7 +65,7 @@ export class IssueAccessTokenUseCase implements UseCase<
     expiresAt: number,
   ): AccessTokenClaims {
     return {
-      iss: this.settings.values.IDENTITY_ISSUER,
+      iss: this.settings.values.AUTH_ISSUER,
       aud: TokenAudience.Api,
       sub: input.userId,
       tid: input.tenantId,
@@ -77,7 +77,7 @@ export class IssueAccessTokenUseCase implements UseCase<
       roles: [...access.roles],
       proles: [...access.platformRoles],
       pv: access.permissionVersion,
-      rgn: this.settings.values.IDENTITY_REGION,
+      rgn: this.settings.values.SERVICE_REGION,
       sxp: this.seconds(input.sessionExpiresAt.getTime()),
       iat: this.seconds(now),
       exp: this.seconds(expiresAt),

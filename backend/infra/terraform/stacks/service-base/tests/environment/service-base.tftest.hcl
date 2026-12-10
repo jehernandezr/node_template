@@ -69,12 +69,12 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = output.one_off_task.environment == output.fargate_environment && output.one_off_task.environment["DB_USER"] == "${var.service_name}_app"
-    error_message = "The seed one-off task runs as the app role."
+    error_message = "The one-off task runs as the app role."
   }
 
   assert {
-    condition     = (output.seed_task != null) == contains(["billing", "identity"], var.service_name) && (output.signing_keys_task != null) == (var.service_name == "identity")
-    error_message = "Billing and identity, the services that ship a seed entrypoint, give the pipeline a seed task; only identity gives it a signing-keys task."
+    condition     = alltrue([for name, t in output.one_off_tasks : t.task_role_arn == output.one_off_task.task_role_arn && length(t.fills) == length(var.one_off_tasks[name].fills)])
+    error_message = "Every task of one_off_tasks runs on the one-off role, with the ARN of each secret it fills."
   }
 
   assert {
@@ -103,12 +103,8 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition = var.service_name != "identity" || (
-      output.fargate_environment["WEBAUTHN_ORIGINS"] == join(",", var.web_origins) &&
-      output.fargate_environment["WEBAUTHN_RP_ID"] == regex("^https://([^:/]+)", var.web_origins[0])[0] &&
-      length(setintersection(keys(var.environment_variables), ["AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0
-    )
-    error_message = "Identity's WebAuthn hosts follow the web origins of common.tfvars, and its tfvars never repeat them or the JWKS URL."
+    condition     = !contains(keys(var.environment_variables), "AUTH_JWKS_URL")
+    error_message = "The tfvars of a service never repeat the JWKS URL."
   }
 
   assert {

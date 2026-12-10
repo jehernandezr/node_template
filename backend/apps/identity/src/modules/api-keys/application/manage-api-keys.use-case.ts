@@ -223,7 +223,7 @@ export class ManageApiKeysUseCase {
     await this.directory.register(
       prefix,
       tenantId,
-      this.settings.values.IDENTITY_REGION,
+      this.settings.values.SERVICE_REGION,
     );
     await this.transactions.runInTransaction(async () => {
       const account = await this.repository.findServiceAccount(

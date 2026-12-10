@@ -100,6 +100,11 @@ environment_variables = {
   BILLING_FAKE_PAYMENT_OUTCOME = "approved"
 }
 
+# One-off tasks besides migrate: seed runs after the last service.
+one_off_tasks = {
+  seed = { phase = "after_services" }
+}
+
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).
 secrets = {}
 

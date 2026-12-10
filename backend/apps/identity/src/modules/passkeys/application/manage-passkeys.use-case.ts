@@ -92,7 +92,7 @@ export class ManagePasskeysUseCase {
     await this.directory.register(
       passkey.credentialId,
       user,
-      this.settings.values.IDENTITY_REGION,
+      this.settings.values.SERVICE_REGION,
     );
     await this.transactions.runInTransaction(() =>
       this.passkeys.forUser(user).insert(passkey),

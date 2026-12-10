@@ -31,8 +31,7 @@ export class IdentityTestEnvironment {
     return {
       NODE_ENV: 'test',
       OTEL_SDK_DISABLED: 'true',
-      IDENTITY_REGION: 'eu',
-      IDENTITY_ISSUER: ISSUER,
+      SERVICE_REGION: 'eu',
       AUTH_ISSUER: ISSUER,
       AUTH_JWKS_URL: `${ISSUER}/v1/auth/jwks`,
       WEB_ORIGINS: 'https://app.identity.test',
@@ -46,9 +45,7 @@ export class IdentityTestEnvironment {
       INTERNAL_API_BASE_URLS: JSON.stringify(IdentityTestEnvironment.PEERS),
       IDENTITY_DEFAULT_TENANT_ID: ids.next().toString(),
       IDENTITY_PLATFORM_TENANT_ID: ids.next().toString(),
-      WEBAUTHN_RP_ID: 'identity.test',
       WEBAUTHN_RP_NAME: 'Identity test',
-      WEBAUTHN_ORIGINS: 'https://app.identity.test',
     };
   }
 

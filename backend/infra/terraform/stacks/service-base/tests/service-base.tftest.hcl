@@ -626,8 +626,10 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
   command = apply
 
   variables {
-    api     = { runtime = "fargate" }
-    workers = { commands = { queue = "identity-commands" } }
+    api           = { runtime = "fargate" }
+    workers       = { commands = { queue = "identity-commands" } }
+    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
+    one_off_tasks = { signing-keys = { phase = "before_migrate", fills = ["IDENTITY_SIGNING_KEYS"] }, seed = { phase = "after_services" } }
   }
 
   assert {
@@ -650,7 +652,7 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
 
   assert {
     condition     = output.one_off_task.environment["DB_AUTH"] == "iam" && sort(keys(output.one_off_task.secrets)) == sort(["IDENTITY_SIGNING_KEYS"]) && output.one_off_task.secrets == output.migrate_task.secrets
-    error_message = "The one-off task signs an IAM token and gets no database secret; identity's seed gets its signing keys, like every task of the service."
+    error_message = "The one-off task signs an IAM token and gets no database secret; it gets the secrets of task_secrets, like every task of the service."
   }
 
   assert {
@@ -659,8 +661,8 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
   }
 
   assert {
-    condition     = output.seed_task == output.one_off_task
-    error_message = "Identity's seed runs as its one-off task."
+    condition     = output.one_off_tasks["seed"] == merge(output.one_off_task, { phase = "after_services", fills = {} })
+    error_message = "A task that fills nothing runs as the one-off task, with its phase."
   }
 
   assert {
@@ -769,13 +771,13 @@ run "one_off_task_carries_the_region_of_the_stack_and_no_move_targets" {
   }
 
   assert {
-    condition     = output.one_off_task.environment["SERVICE_REGION"] == "eu" && output.one_off_task.environment["IDENTITY_REGION"] == "eu"
-    error_message = "SERVICE_REGION, and IDENTITY_REGION for identity, are the code of the stack region."
+    condition     = output.one_off_task.environment["SERVICE_REGION"] == "eu"
+    error_message = "SERVICE_REGION is the code of the stack region."
   }
 
   assert {
-    condition     = output.one_off_task.environment["AUTH_ISSUER"] == "https://eu.api.example.test" && output.one_off_task.environment["IDENTITY_ISSUER"] == "https://eu.api.example.test"
-    error_message = "AUTH_ISSUER, and IDENTITY_ISSUER for identity, are the issuer of the stack region, as the regions and identity schemas require."
+    condition     = output.one_off_task.environment["AUTH_ISSUER"] == "https://eu.api.example.test"
+    error_message = "AUTH_ISSUER is the issuer of the stack region, as the regions schema requires."
   }
 
   assert {
@@ -794,7 +796,7 @@ run "one_off_task_carries_the_region_of_the_stack_and_no_move_targets" {
   }
 }
 
-run "only_identity_receives_identity_region" {
+run "every_service_receives_its_region_and_issuer" {
   command = plan
 
   variables {
@@ -804,13 +806,13 @@ run "only_identity_receives_identity_region" {
   }
 
   assert {
-    condition     = length(setintersection(keys(local.lambda_environment), ["IDENTITY_REGION", "IDENTITY_ISSUER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0 && local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test" && local.lambda_environment["AUTH_JWKS_URL"] == "https://api.example.test/v1/auth/jwks"
-    error_message = "Every service gets SERVICE_REGION, AUTH_ISSUER and the AUTH_JWKS_URL of that issuer; only identity gets IDENTITY_REGION, IDENTITY_ISSUER and the WebAuthn hosts."
+    condition     = local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test" && local.lambda_environment["AUTH_JWKS_URL"] == "https://api.example.test/v1/auth/jwks"
+    error_message = "Every service gets SERVICE_REGION, AUTH_ISSUER and the AUTH_JWKS_URL of that issuer."
   }
 
   assert {
-    condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && output.signing_keys_task == null && output.seed_task == null
-    error_message = "Only identity owns a signing-key container and a signing-keys task, and tasks ships no seed."
+    condition     = length(aws_secretsmanager_secret.task) == 0 && output.one_off_tasks == {} && !contains(keys(local.policies["one-off"]), "task-secrets")
+    error_message = "A service without one_off_tasks or task_secrets gets no task, no empty secret and no policy to fill one."
   }
 
   assert {
@@ -850,11 +852,11 @@ run "trusted_proxy_hops_are_rejected" {
   expect_failures = [var.environment_variables]
 }
 
-run "identity_hosts_cannot_be_repeated_in_the_service_values" {
+run "the_jwks_url_cannot_be_repeated_in_the_service_values" {
   command = plan
 
   variables {
-    environment_variables = { WEBAUTHN_RP_ID = "app.example.test" }
+    environment_variables = { AUTH_JWKS_URL = "https://api.example.test/v1/auth/jwks" }
   }
 
   expect_failures = [var.environment_variables]
@@ -904,11 +906,13 @@ run "generated_secrets_never_reach_the_plan" {
   }
 }
 
-run "the_signing_keys_task_fills_an_empty_container" {
+run "a_task_fills_the_empty_secrets_it_names" {
   command = plan
 
   variables {
-    api = { runtime = "fargate" }
+    api           = { runtime = "fargate" }
+    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
+    one_off_tasks = { signing-keys = { phase = "before_migrate", fills = ["IDENTITY_SIGNING_KEYS"] }, seed = { phase = "after_services" } }
   }
 
   override_module {
@@ -918,37 +922,84 @@ run "the_signing_keys_task_fills_an_empty_container" {
   }
 
   assert {
-    condition     = output.signing_keys_task.environment == { AWS_REGION = "us-east-1", IDENTITY_SIGNING_KEYS_SECRET_ARN = aws_secretsmanager_secret.signing_keys[0].arn } && length(output.signing_keys_task.secrets) == 0
-    error_message = "The signing-keys task gets only the region and the container it fills, and no secret: ECS would not start it while the container is empty."
+    condition     = output.one_off_tasks["signing-keys"].environment == { AWS_REGION = "us-east-1", IDENTITY_SIGNING_KEYS_SECRET_ARN = aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].arn } && length(output.one_off_tasks["signing-keys"].secrets) == 0
+    error_message = "A task that fills secrets gets only the region and the ARN of each secret it fills, and no secret: ECS would not start it while one is empty."
   }
 
   assert {
-    condition     = output.signing_keys_task.task_role_arn == output.one_off_task.task_role_arn && output.signing_keys_task.log_group_name == output.one_off_task.log_group_name
-    error_message = "The signing-keys task runs on the one-off roles and log group."
+    condition     = output.one_off_tasks["signing-keys"].task_role_arn == output.one_off_task.task_role_arn && output.one_off_tasks["signing-keys"].log_group_name == output.one_off_task.log_group_name && output.one_off_tasks["signing-keys"].phase == "before_migrate" && output.one_off_tasks["signing-keys"].fills == { IDENTITY_SIGNING_KEYS = aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].arn }
+    error_message = "A task that fills secrets runs on the one-off roles and log group, and names the secrets the pipeline checks before running it."
   }
 
   assert {
-    condition = jsondecode(local.policies["one-off"]["signing-keys"]).Statement == [
+    condition = jsondecode(local.policies["one-off"]["task-secrets"]).Statement == [
       {
-        Sid      = "FillSigningKeys"
+        Sid      = "FillTaskSecrets"
         Effect   = "Allow"
         Action   = ["secretsmanager:DescribeSecret", "secretsmanager:PutSecretValue"]
-        Resource = aws_secretsmanager_secret.signing_keys[0].arn
+        Resource = [aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].arn]
       },
       {
-        Sid      = "EncryptSigningKeys"
+        Sid      = "EncryptTaskSecrets"
         Effect   = "Allow"
         Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
         Resource = "arn:aws:kms:us-east-1:123456789012:key/identity-secrets"
       },
     ]
-    error_message = "The one-off role may describe the signing-key container and write its first value, never read it."
+    error_message = "The one-off role may describe each empty secret and write its first value, never read it."
   }
 
   assert {
-    condition     = !contains(keys(local.policies["api"]), "signing-keys") && !contains(keys(local.policies["migrate"]), "signing-keys")
-    error_message = "Only the one-off role writes the signing keys."
+    condition     = !contains(keys(local.policies["api"]), "task-secrets") && !contains(keys(local.policies["migrate"]), "task-secrets")
+    error_message = "Only the one-off role writes the task secrets."
   }
+
+  assert {
+    condition     = aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].name == "nt-dev/identity/identity-signing-keys" && aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/identity-secrets"
+    error_message = "A task secret is named after the service and its variable and is encrypted with the secrets key of the service."
+  }
+}
+
+run "a_one_off_task_named_migrate_is_rejected" {
+  command = plan
+
+  variables {
+    one_off_tasks = { migrate = { phase = "after_services" } }
+  }
+
+  expect_failures = [var.one_off_tasks]
+}
+
+run "a_one_off_task_with_an_unknown_phase_is_rejected" {
+  command = plan
+
+  variables {
+    one_off_tasks = { seed = { phase = "before_services" } }
+  }
+
+  expect_failures = [var.one_off_tasks]
+}
+
+run "a_one_off_task_fills_only_task_secrets_and_only_before_migrate" {
+  command = plan
+
+  variables {
+    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
+    one_off_tasks = { seed = { phase = "after_services", fills = ["IDENTITY_SIGNING_KEYS"] }, keys = { phase = "before_migrate", fills = ["OTHER"] } }
+  }
+
+  expect_failures = [var.one_off_tasks]
+}
+
+run "a_task_secret_cannot_also_be_generated" {
+  command = plan
+
+  variables {
+    generated_secrets = ["IDENTITY_DATA_KEY"]
+    task_secrets      = { IDENTITY_DATA_KEY = "filled by a task" }
+  }
+
+  expect_failures = [var.task_secrets]
 }
 
 run "web_origins_reach_every_component" {
@@ -964,36 +1015,6 @@ run "web_origins_reach_every_component" {
     error_message = "Every component receives the web origins of common.tfvars as WEB_ORIGINS."
   }
 
-  assert {
-    condition     = local.lambda_environment["WEBAUTHN_ORIGINS"] == "https://app.example.test,https://admin.app.example.test" && local.lambda_environment["WEBAUTHN_RP_ID"] == "app.example.test"
-    error_message = "Identity accepts passkeys from the web origins of common.tfvars, with the host of the first one as relying party."
-  }
-}
-
-run "a_web_origin_outside_the_relying_party_is_rejected" {
-  command = plan
-
-  variables {
-    web_origins = ["https://app.example.test", "https://admin.example.test"]
-  }
-
-  expect_failures = [terraform_data.service_check]
-}
-
-run "a_web_origin_outside_the_relying_party_is_allowed_for_other_services" {
-  command = plan
-
-  variables {
-    service_name    = "tasks"
-    database_access = false
-    api             = { runtime = "lambda" }
-    web_origins     = ["https://app.example.test", "https://admin.example.test"]
-  }
-
-  assert {
-    condition     = local.lambda_environment["WEB_ORIGINS"] == "https://app.example.test,https://admin.example.test"
-    error_message = "Only identity uses the relying party, so other services take any web origins."
-  }
 }
 
 run "web_origins_are_origins" {
@@ -1083,7 +1104,8 @@ run "an_external_secret_cannot_take_the_name_of_a_stack_secret" {
   command = plan
 
   variables {
-    secrets = { IDENTITY_SIGNING_KEYS = "arn:aws:secretsmanager:us-east-1:123456789012:secret:keys-AbCdEf" }
+    task_secrets = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
+    secrets      = { IDENTITY_SIGNING_KEYS = "arn:aws:secretsmanager:us-east-1:123456789012:secret:keys-AbCdEf" }
   }
 
   expect_failures = [terraform_data.service_check]

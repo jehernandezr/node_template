@@ -7,7 +7,7 @@ import { z } from 'zod';
  * own `JwksKeySource` to the module.
  */
 export const authConfigSchema = z.object({
-  /** Issuer that the `iss` claim must name (the region's `IDENTITY_ISSUER`). */
+  /** Issuer that the `iss` claim must name: the issuer of the region identity signs for. */
   AUTH_ISSUER: z.string().trim().min(1),
   /** URL of the identity public JWKS. */
   AUTH_JWKS_URL: z.url().optional(),

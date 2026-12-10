@@ -46,7 +46,7 @@ export class StartTenantOnboardingUseCase {
   ): Promise<TenantCreation> {
     const tenantId = this.ids.next().toString();
     const sagaId = this.ids.next().toString();
-    const region = request.region ?? this.settings.values.IDENTITY_REGION;
+    const region = request.region ?? this.settings.values.SERVICE_REGION;
     if (await this.directory.isTaken(request.slug)) {
       throw new IdentityError(IdentityErrorCode.TenantSlugTaken);
     }
