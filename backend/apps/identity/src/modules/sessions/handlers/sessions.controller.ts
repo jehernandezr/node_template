@@ -74,7 +74,7 @@ export class SessionsController {
    * @returns Its sessions.
    */
   @Endpoint(ListSessionsRoute)
-  listSessions(@CurrentActor() actor: Actor | undefined): Promise<SessionPage> {
+  listSessions(@CurrentActor() actor: Actor | null): Promise<SessionPage> {
     return this.list.execute(ActingUser.of(actor));
   }
 
@@ -86,7 +86,7 @@ export class SessionsController {
   @Endpoint(RevokeSessionRoute)
   async revokeSession(
     @Input() input: RevokeSessionRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     const user = ActingUser.of(actor);
     const revoked = await this.revoke.execute({
@@ -106,7 +106,7 @@ export class SessionsController {
    */
   @Endpoint(RevokeOtherSessionsRoute)
   async revokeOtherSessions(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<RevokedSessions> {
     const user = ActingUser.of(actor);
     const revoked = await this.revoke.execute({
@@ -126,7 +126,7 @@ export class SessionsController {
   @Endpoint(SwitchTenantRoute)
   switchTenant(
     @Input() input: SwitchTenantRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<SessionTokens> {
     return this.switchTenantUseCase.execute({
       actor: ActingUser.of(actor),

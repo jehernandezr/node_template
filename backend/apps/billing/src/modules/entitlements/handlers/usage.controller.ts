@@ -16,7 +16,7 @@ export class UsageController {
    * @returns The usage of each metric with its limit.
    */
   @Endpoint(GetUsageRoute)
-  get(@CurrentActor() actor: Actor | undefined): Promise<UsageOverview> {
+  get(@CurrentActor() actor: Actor | null): Promise<UsageOverview> {
     return this.overview.execute(ActingMember.of(actor).tenantId);
   }
 }

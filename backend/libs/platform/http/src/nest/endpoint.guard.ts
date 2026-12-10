@@ -51,7 +51,7 @@ export class EndpointGuard implements CanActivate {
     const isPublic = route.access.kind === AccessKind.Public;
 
     const actor = isPublic
-      ? undefined
+      ? null
       : await this.authenticator.authenticate(
           request.headers[HttpHeader.Authorization],
           options.auth ?? [AuthMethod.Jwt],
@@ -68,7 +68,7 @@ export class EndpointGuard implements CanActivate {
       (isPublic ? RateLimitTier.Auth : RateLimitTier.Standard);
     await this.gate.check(tier, RateLimitGate.keyFor(tier, client, actor));
 
-    if (actor !== undefined) {
+    if (actor !== null) {
       await this.authorizer.authorize(route, actor);
     }
     if (DeprecationHeaders.isSunset(route, this.clock.now())) {
@@ -90,8 +90,8 @@ export class EndpointGuard implements CanActivate {
     return true;
   }
 
-  private static hasTenant(actor: Actor | undefined): boolean {
-    if (actor === undefined || ActorGuards.isSystem(actor)) {
+  private static hasTenant(actor: Actor | null): boolean {
+    if (actor === null || ActorGuards.isSystem(actor)) {
       return false;
     }
     return actor.tenantId !== '';
@@ -102,14 +102,14 @@ export class EndpointGuard implements CanActivate {
     options: EndpointOptions,
     resource: ResourceOptions,
     apiVersion: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
   ): EndpointCall {
     return {
       route,
       options,
       resource,
       apiVersion,
-      ...(actor !== undefined && { actor }),
+      ...(actor !== null && { actor }),
     };
   }
 }

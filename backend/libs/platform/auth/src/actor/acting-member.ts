@@ -21,15 +21,15 @@ export class ActingMember {
    * @returns The acting member.
    * @throws AuthenticationError `PLATFORM.AUTH.UNAUTHENTICATED` if the actor is neither a user nor a service account.
    */
-  static of(actor: Actor | undefined): ActingMember {
-    if (actor !== undefined && ActorGuards.isUser(actor)) {
+  static of(actor: Actor | null): ActingMember {
+    if (actor !== null && ActorGuards.isUser(actor)) {
       return new ActingMember(
         actor.tenantId,
         { userId: actor.userId, homeTenantId: actor.homeTenantId },
         true,
       );
     }
-    if (actor !== undefined && ActorGuards.isServiceAccount(actor)) {
+    if (actor !== null && ActorGuards.isServiceAccount(actor)) {
       return new ActingMember(
         actor.tenantId,
         { userId: actor.serviceAccountId, homeTenantId: actor.tenantId },

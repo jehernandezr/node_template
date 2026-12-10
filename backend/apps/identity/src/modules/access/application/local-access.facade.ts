@@ -84,7 +84,7 @@ export class LocalAccessFacade extends AccessFacade {
   /** {@inheritDoc AccessFacade.assertCanGrantGroups} */
   override assertCanGrantGroups(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     groupIds: readonly string[],
   ): Promise<void> {
     return this.ceiling.assertActorCanGrantGroups(tenantId, actor, groupIds);

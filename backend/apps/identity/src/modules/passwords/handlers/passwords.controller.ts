@@ -32,7 +32,7 @@ export class PasswordsController {
   @Endpoint(ChangePasswordRoute, { rateLimit: RateLimitTier.Sensitive })
   async changePassword(
     @Input() input: ChangePasswordRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.change.execute(ActingUser.of(actor), input);
   }

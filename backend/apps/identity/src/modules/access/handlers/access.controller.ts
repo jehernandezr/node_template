@@ -60,7 +60,7 @@ export class AccessController {
    */
   @Endpoint(GetSessionAccessRoute)
   getSessionAccess(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<SessionAccess> {
     return this.sessionAccess.execute(ActingUser.of(actor));
   }
@@ -74,7 +74,7 @@ export class AccessController {
   @Endpoint(ListMembersRoute, { auth: [AuthMethod.Jwt, AuthMethod.ApiKey] })
   listMembers(
     @Input() input: PageQuery,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<MemberPage> {
     return this.listing.execute(ActingMember.of(actor).tenantId, input);
   }
@@ -87,7 +87,7 @@ export class AccessController {
   @Endpoint(RemoveMemberRoute)
   async removeMember(
     @Input() input: RemoveMemberRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.members.remove(
       ActingMember.of(actor).tenantId,
@@ -104,7 +104,7 @@ export class AccessController {
   @Endpoint(SetMemberGroupsRoute)
   async setMemberGroups(
     @Input() input: SetMemberGroupsRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.members.setGroups(
       ActingMember.of(actor).tenantId,
@@ -132,7 +132,7 @@ export class AccessController {
   @Endpoint(CreateGroupRoute)
   createGroup(
     @Input() input: CreateGroupRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<GroupSummary> {
     return this.groups.create(ActingMember.of(actor).tenantId, input.name);
   }
@@ -146,7 +146,7 @@ export class AccessController {
   @Endpoint(UpdateGroupRoute)
   updateGroup(
     @Input() input: UpdateGroupRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<GroupSummary> {
     return this.groups.rename(
       ActingMember.of(actor).tenantId,
@@ -163,7 +163,7 @@ export class AccessController {
   @Endpoint(DeleteGroupRoute)
   async deleteGroup(
     @Input() input: DeleteGroupRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.groups.delete(
       ActingMember.of(actor).tenantId,
@@ -180,7 +180,7 @@ export class AccessController {
   @Endpoint(SetGroupRolesRoute)
   async setGroupRoles(
     @Input() input: SetGroupRolesRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.groups.setRoles(
       ActingMember.of(actor).tenantId,
@@ -208,7 +208,7 @@ export class AccessController {
   @Endpoint(CreateRoleRoute)
   async createRole(
     @Input() input: CreateRoleRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<RoleSummary> {
     return this.roles.create(
       ActingMember.of(actor).tenantId,
@@ -227,7 +227,7 @@ export class AccessController {
   @Endpoint(UpdateRoleRoute)
   async updateRole(
     @Input() input: UpdateRoleRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<RoleSummary> {
     return this.roles.update(
       ActingMember.of(actor).tenantId,
@@ -244,7 +244,7 @@ export class AccessController {
   @Endpoint(DeleteRoleRoute)
   async deleteRole(
     @Input() input: DeleteRoleRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.roles.delete(
       ActingMember.of(actor).tenantId,

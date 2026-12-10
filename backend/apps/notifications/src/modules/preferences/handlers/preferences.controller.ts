@@ -21,7 +21,7 @@ export class PreferencesController {
    */
   @Endpoint(GetPreferencesRoute)
   async get(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<NotificationPreferences> {
     return (await this.preferences.get(ActingUser.refOf(actor))).toView();
   }
@@ -34,7 +34,7 @@ export class PreferencesController {
   @Endpoint(SavePreferencesRoute)
   save(
     @Input() input: NotificationPreferences,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     return this.preferences.save(ActingUser.refOf(actor), input);
   }

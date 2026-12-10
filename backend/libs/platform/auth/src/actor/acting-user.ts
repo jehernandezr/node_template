@@ -11,8 +11,8 @@ export class ActingUser {
    * @returns The user actor.
    * @throws AuthenticationError `PLATFORM.AUTH.UNAUTHENTICATED` if the actor is not a user.
    */
-  static of(actor: Actor | undefined): UserActor {
-    if (actor === undefined || !ActorGuards.isUser(actor)) {
+  static of(actor: Actor | null): UserActor {
+    if (actor === null || !ActorGuards.isUser(actor)) {
       throw AuthenticationError.unauthenticated('a user session is required');
     }
     return actor;
@@ -24,7 +24,7 @@ export class ActingUser {
    * @returns The user reference.
    * @throws AuthenticationError `PLATFORM.AUTH.UNAUTHENTICATED` if the actor is not a user.
    */
-  static refOf(actor: Actor | undefined): UserRef {
+  static refOf(actor: Actor | null): UserRef {
     const user = ActingUser.of(actor);
     return { userId: user.userId, homeTenantId: user.homeTenantId };
   }

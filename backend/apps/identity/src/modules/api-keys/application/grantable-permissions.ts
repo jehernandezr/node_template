@@ -16,7 +16,7 @@ export class GrantablePermissions {
    * @throws IdentityError `IDENTITY.API_KEY.PERMISSION_NOT_GRANTABLE` if any of them is not the actor's.
    */
   async assert(
-    actor: Actor | undefined,
+    actor: Actor | null,
     permissions: readonly Permission[],
   ): Promise<void> {
     const granted = await this.grantedTo(actor);
@@ -25,10 +25,8 @@ export class GrantablePermissions {
     }
   }
 
-  private async grantedTo(
-    actor: Actor | undefined,
-  ): Promise<readonly Permission[]> {
-    if (actor === undefined || ActorGuards.isSystem(actor)) {
+  private async grantedTo(actor: Actor | null): Promise<readonly Permission[]> {
+    if (actor === null || ActorGuards.isSystem(actor)) {
       return [];
     }
     if (ActorGuards.isServiceAccount(actor)) {

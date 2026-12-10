@@ -17,10 +17,10 @@ export class MeController {
   constructor(private readonly store: RequestContextStore) {}
 
   @Endpoint(GetMeRoute)
-  getMe(@CurrentActor() actor: Actor | undefined) {
+  getMe(@CurrentActor() actor: Actor | null) {
     const context = this.store.current();
     return {
-      ...(actor !== undefined && 'userId' in actor && { userId: actor.userId }),
+      ...(actor !== null && 'userId' in actor && { userId: actor.userId }),
       tenantId: context?.tenantId,
     };
   }

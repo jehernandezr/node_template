@@ -52,7 +52,7 @@ export class ApiKeysController {
   @Endpoint(CreateServiceAccountRoute)
   createServiceAccount(
     @Input() input: CreateServiceAccountRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<ServiceAccountSummary> {
     return this.accounts.create(ActingMember.of(actor).tenantId, actor, input);
   }
@@ -66,7 +66,7 @@ export class ApiKeysController {
   @Endpoint(UpdateServiceAccountRoute)
   updateServiceAccount(
     @Input() input: UpdateServiceAccountRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<ServiceAccountSummary> {
     return this.accounts.update(ActingMember.of(actor).tenantId, actor, input);
   }
@@ -79,7 +79,7 @@ export class ApiKeysController {
   @Endpoint(DeleteServiceAccountRoute)
   async deleteServiceAccount(
     @Input() input: DeleteServiceAccountRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.accounts.disable(
       ActingMember.of(actor).tenantId,
@@ -96,7 +96,7 @@ export class ApiKeysController {
   @Endpoint(ListApiKeysRoute)
   listApiKeys(
     @Input() input: ListApiKeysRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<ApiKeyPage> {
     return this.keys.list(
       ActingMember.of(actor).tenantId,
@@ -113,7 +113,7 @@ export class ApiKeysController {
   @Endpoint(CreateApiKeyRoute)
   createApiKey(
     @Input() input: CreateApiKeyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<CreatedApiKey> {
     return this.keys.create(ActingMember.of(actor).tenantId, actor, input);
   }
@@ -127,7 +127,7 @@ export class ApiKeysController {
   @Endpoint(RotateApiKeyRoute)
   rotateApiKey(
     @Input() input: RotateApiKeyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<CreatedApiKey> {
     return this.keys.rotate(
       ActingMember.of(actor).tenantId,
@@ -144,7 +144,7 @@ export class ApiKeysController {
   @Endpoint(RevokeApiKeyRoute)
   async revokeApiKey(
     @Input() input: RevokeApiKeyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.keys.revoke(ActingMember.of(actor).tenantId, input.apiKeyId);
   }

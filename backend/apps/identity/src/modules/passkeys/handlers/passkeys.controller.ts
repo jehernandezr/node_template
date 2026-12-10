@@ -116,7 +116,7 @@ export class PasskeysController {
   @Endpoint(PasskeyStepUpOptionsRoute, { rateLimit: RateLimitTier.Sensitive })
   passkeyStepUpOptions(
     @Input() input: PasskeyStepUpOptionsRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<PasskeyOptions> {
     return this.authentication.stepUpOptions(
       input.mfaToken,
@@ -133,7 +133,7 @@ export class PasskeysController {
   @Endpoint(PasskeyStepUpVerifyRoute, { rateLimit: RateLimitTier.Sensitive })
   passkeyStepUpVerify(
     @Input() input: PasskeyStepUpVerifyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<StepUpResult> {
     return this.authentication.stepUpVerify(
       input,
@@ -147,7 +147,7 @@ export class PasskeysController {
    * @returns The passkeys.
    */
   @Endpoint(ListPasskeysRoute)
-  listPasskeys(@CurrentActor() actor: Actor | undefined): Promise<PasskeyPage> {
+  listPasskeys(@CurrentActor() actor: Actor | null): Promise<PasskeyPage> {
     return this.passkeys.list(ActingUser.refOf(ActingUser.of(actor)));
   }
 
@@ -158,7 +158,7 @@ export class PasskeysController {
    */
   @Endpoint(PasskeyRegistrationOptionsRoute)
   passkeyRegistrationOptions(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<PasskeyOptions> {
     return this.passkeys.registrationOptions(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -174,7 +174,7 @@ export class PasskeysController {
   @Endpoint(RegisterPasskeyRoute)
   registerPasskey(
     @Input() input: RegisterPasskeyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<PasskeySummary> {
     return this.passkeys.register(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -190,7 +190,7 @@ export class PasskeysController {
   @Endpoint(RemovePasskeyRoute)
   async removePasskey(
     @Input() input: RemovePasskeyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.passkeys.remove(
       ActingUser.refOf(ActingUser.of(actor)),

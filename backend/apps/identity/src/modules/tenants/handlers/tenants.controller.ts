@@ -39,7 +39,7 @@ export class TenantsController {
   @Endpoint(CreateTenantRoute, { rateLimit: RateLimitTier.Sensitive })
   createTenant(
     @Input() input: CreateTenantRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<TenantCreation> {
     return this.onboarding.execute(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -53,9 +53,7 @@ export class TenantsController {
    * @returns The tenant.
    */
   @Endpoint(GetTenantRoute)
-  async getTenant(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<TenantSummary> {
+  async getTenant(@CurrentActor() actor: Actor | null): Promise<TenantSummary> {
     const user = ActingUser.of(actor);
     return TenantSummaryView.summary(await this.reader.get(user.tenantId));
   }
@@ -69,7 +67,7 @@ export class TenantsController {
   @Endpoint(UpdateTenantRoute)
   updateTenant(
     @Input() input: UpdateTenantRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<TenantSummary> {
     return this.update.execute(ActingUser.of(actor).tenantId, input);
   }
@@ -80,9 +78,7 @@ export class TenantsController {
    * @returns The tenants.
    */
   @Endpoint(ListMyTenantsRoute)
-  listMyTenants(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<MyTenantPage> {
+  listMyTenants(@CurrentActor() actor: Actor | null): Promise<MyTenantPage> {
     return this.mine.execute(ActingUser.refOf(ActingUser.of(actor)));
   }
 }

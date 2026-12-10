@@ -67,7 +67,7 @@ export class TasksController {
   @Quota(UsageMetric.ApiCalls)
   create(
     @Input() input: CreateTaskRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<Task> {
     const member = ActingMember.of(actor);
     return this.createTask.execute({
@@ -88,7 +88,7 @@ export class TasksController {
   @Quota(UsageMetric.ApiCalls)
   update(
     @Input() input: UpdateTaskRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<Task> {
     const member = ActingMember.of(actor);
     return this.updateTask.execute({
@@ -113,7 +113,7 @@ export class TasksController {
   @Quota(UsageMetric.ApiCalls)
   async delete(
     @Input() input: DeleteTaskRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     const member = ActingMember.of(actor);
     await this.deleteTask.execute({

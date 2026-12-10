@@ -93,7 +93,7 @@ export class GrantCeiling {
    */
   async assertActorCanGrantGroups(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     groupIds: readonly string[],
   ): Promise<void> {
     await this.assertGroupsWithin(

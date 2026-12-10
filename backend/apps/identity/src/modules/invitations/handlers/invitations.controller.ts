@@ -36,7 +36,7 @@ export class InvitationsController {
   @Endpoint(InviteUserRoute, { rateLimit: RateLimitTier.Sensitive })
   inviteUser(
     @Input() input: InviteUserRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<InvitationSummary> {
     return this.invite.execute(ActingMember.of(actor).tenantId, actor, input);
   }
@@ -58,7 +58,7 @@ export class InvitationsController {
   @Endpoint(RevokeInvitationRoute)
   async revokeInvitation(
     @Input() input: RevokeInvitationRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.manage.revoke(
       ActingMember.of(actor).tenantId,
@@ -74,7 +74,7 @@ export class InvitationsController {
   @Endpoint(AcceptInvitationRoute)
   async acceptInvitation(
     @Input() input: AcceptInvitationRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.accept.execute(
       ActingUser.refOf(ActingUser.of(actor)),

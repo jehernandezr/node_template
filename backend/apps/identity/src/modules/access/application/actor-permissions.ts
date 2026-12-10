@@ -13,8 +13,8 @@ export class ActorPermissions {
    * @param actor Actor of the request; none for an anonymous one.
    * @returns Its permissions, empty without an actor.
    */
-  async of(actor: Actor | undefined): Promise<readonly Permission[]> {
-    if (actor === undefined || ActorGuards.isSystem(actor)) {
+  async of(actor: Actor | null): Promise<readonly Permission[]> {
+    if (actor === null || ActorGuards.isSystem(actor)) {
       return [];
     }
     if (ActorGuards.isServiceAccount(actor)) {

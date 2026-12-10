@@ -93,7 +93,7 @@ export abstract class AccessFacade {
    */
   abstract assertCanGrantGroups(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     groupIds: readonly string[],
   ): Promise<void>;
 
