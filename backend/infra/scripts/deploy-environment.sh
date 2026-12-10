@@ -12,10 +12,10 @@
 # names under environments/<environment>/services: service-base, for a service whose service-base has a
 # signing_keys_task the signing-keys task while the key container is empty,
 # the migrate task, the service stack, and the ECS stability and target health checks. After the last service it
-# runs the seed task of the service that has a seed_task and, outside prod, where platform outputs the test inbox,
-# the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads its emails from that
-# inbox. Each service's one-off tasks and settings come from its service-base outputs after its apply. A rollback
-# skips global to edge, service-base, migrate and seed, and runs the suite.
+# runs the seed task of each service that has a seed_task, in the same order, and, outside prod, where platform
+# outputs the test inbox, the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads
+# its emails from that inbox. Each service's one-off tasks and settings come from its service-base outputs after its
+# apply. A rollback skips global to edge, service-base, migrate and seed, and runs the suite.
 # A preview plan may fail only when a stack it reads is not applied yet: on a first deploy, when that stack has no
 # state, or when an earlier shared stack, or the service's own service-base, has changes in this same preview. The
 # preview records such a stack as not planned, with 'waits for <stack>' in the second case, and lists it at the top
@@ -260,8 +260,7 @@ if ((!SERVICES_ONLY)); then
   done
 fi
 
-seed_outputs=""
-seed_service=""
+seed_services=()
 for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   service="$(basename "$dir")"
   require_identifier "service" "$service"
@@ -298,8 +297,7 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   wait_until_stable "$service" "$work/$service.base.json"
 
   if [[ -n "$(output_value "$work/$service.base.json" seed_task)" ]]; then
-    seed_service="$service"
-    seed_outputs="$work/$service.base.json"
+    seed_services+=("$service")
   fi
 done
 
@@ -310,9 +308,11 @@ if ((PLAN_ONLY)); then
   exit 0
 fi
 
-if [[ "$MODE" == deploy && -n "$seed_service" ]]; then
-  load_artifacts "$seed_service"
-  run_task "$seed_outputs" seed_task seed "$seed_service"
+if [[ "$MODE" == deploy ]]; then
+  for service in "${seed_services[@]}"; do
+    load_artifacts "$service"
+    run_task "$work/$service.base.json" seed_task seed "$service"
+  done
 fi
 
 if [[ "${SMOKE:-1}" == "1" ]]; then

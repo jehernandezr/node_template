@@ -76,6 +76,6 @@ output "signing_keys_task" {
 }
 
 output "seed_task" {
-  description = "Identity only, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task."
-  value       = local.identity ? local.one_off_tasks["one-off"] : null
+  description = "For a service of seeded_services, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task."
+  value       = contains(local.seeded_services, local.svc) ? local.one_off_tasks["one-off"] : null
 }

@@ -203,6 +203,9 @@ locals {
     { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
   )
 
+  # The services whose app ships a seed entrypoint: the pipeline runs each one's seed after the last service.
+  seeded_services = ["billing", "identity"]
+
   # The tasks the pipeline registers with the new image and runs once, each with its own role and environment.
   one_off_environments = {
     "one-off" = local.fargate_environment

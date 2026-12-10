@@ -46,7 +46,7 @@ function changes(entries: Record<string, string[]>): TerraformPlan {
   };
 }
 
-/** A deploy of the fixture environment where fixture-mixed plays identity (signing keys and seed) and platform has the smoke inbox. */
+/** A deploy of the fixture environment where fixture-mixed plays identity (signing keys and seed), fixture-fargate seeds too and platform has the smoke inbox. */
 class FixtureDeploy {
   preview: string;
   manifest: string;
@@ -92,6 +92,16 @@ class FixtureDeploy {
               IDENTITY_SIGNING_KEYS_SECRET_ARN: 'arn:aws:secretsmanager:keys',
             },
           },
+        }),
+      )
+      .on(
+        'terraform',
+        'output -json @.*services/fixture-fargate/base/',
+        outputs({
+          migrate_task: task('fixture-fargate-migrate'),
+          one_off_task: task('fixture-fargate-one-off'),
+          seed_task: task('fixture-fargate-one-off'),
+          signing_keys_task: null,
         }),
       )
       .on(
@@ -209,7 +219,7 @@ describe('deploy-environment.sh dry run', () => {
   });
   afterEach(() => deploy.stubs.remove());
 
-  it('with empty state orders service-base, signing-keys, migrate and service, then the seed and the suite', () => {
+  it('with empty state orders service-base, signing-keys, migrate and service, then every seed and the suite', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 
     const { status, stderr, log } = deploy.run('deploy');
@@ -229,6 +239,21 @@ describe('deploy-environment.sh dry run', () => {
       /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-seed\.json/,
       /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https:\/\/api\.dev\.example\.test /,
     ]);
+    const lastStable = log.findLastIndex((line) =>
+      /^> aws ecs wait services-stable/.test(line),
+    );
+    const seeds = log
+      .map((line, index) => ({ line, index }))
+      .filter(({ line }) => /register-task-definition.*-seed\.json/.test(line));
+    assert.deepEqual(
+      seeds.map(({ line }) => /fixture-dev-(\S+)-seed\.json/.exec(line)![1]),
+      ['fixture-fargate', 'fixture-mixed'],
+      'every service with a seed_task runs its seed, in the order of the services',
+    );
+    assert.ok(
+      seeds.every(({ index }) => index > lastStable),
+      'the seeds run after every service is stable',
+    );
     assert.equal(
       log.filter((line) => /register-task-definition.*-signing-keys/.test(line))
         .length,
