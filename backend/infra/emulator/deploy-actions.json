@@ -1,17 +1,6 @@
 {
-  "$comment": "The AWS actions of the deploy role that a recording does not hold. The emulator-deploy CI job runs emulator:deploy --destroy --record, which writes the calls of the apply and the destroy of every stack to recorded.json of its work folder, and then runs deploy-policy.spec.ts on them (DEPLOY_ACTIONS_RECORDED). reviewed holds the IAM actions the recording cannot see, with the reason: each pipeline step outside Terraform. requests shapes the requests of an action. The test fails when the deploy policy and the boundary do not allow a recorded or reviewed action, or when a pattern of the policy is needed by none.",
+  "$comment": "The AWS actions of the deploy role that a recording does not hold. The emulator-deploy CI job runs emulator:deploy --destroy --record, which writes the calls of the apply and the destroy of every stack to recorded.json, runs deploy-policy.spec.ts on them (DEPLOY_ACTIONS_RECORDED) and uploads the file as the deploy-actions-recorded artifact. reviewed holds, with the reason, the IAM actions a run of the emulator cannot see: updates, tag changes, resources only staging and prod create, and the pipeline steps outside Terraform. requests shapes the requests of an action. The test fails when the deploy policy and the boundary do not allow a recorded or reviewed action, or when a pattern of the policy is needed by none. A new action needs its IAM reference: node backend/infra/scripts/iam-reference-cli.ts <recorded.json of the artifact>.",
   "reviewed": {
-    "aws_appautoscaling_policy": {
-      "actions": [
-        "application-autoscaling:DeleteScalingPolicy",
-        "application-autoscaling:DescribeScalingPolicies",
-        "application-autoscaling:PutScalingPolicy",
-        "cloudwatch:DeleteAlarms",
-        "cloudwatch:DescribeAlarms",
-        "cloudwatch:PutMetricAlarm"
-      ],
-      "reason": "A target tracking policy creates and removes its CloudWatch alarms through Application Auto Scaling."
-    },
     "aws_appautoscaling_target": {
       "actions": [
         "application-autoscaling:DeregisterScalableTarget",
@@ -75,13 +64,6 @@
       ],
       "reason": "Create, read, update and delete of the response headers policy."
     },
-    "aws_efs_backup_policy": {
-      "actions": [
-        "elasticfilesystem:DescribeBackupPolicy",
-        "elasticfilesystem:PutBackupPolicy"
-      ],
-      "reason": "The backup policy of a file system is put and read; the destroy turns it off with another put."
-    },
     "aws_elasticache_serverless_cache": {
       "actions": [
         "ec2:CreateNetworkInterface",
@@ -133,19 +115,6 @@
       ],
       "reason": "The service stack maps the queue of a Lambda consumer to its function; the recorded run creates, reads and deletes one, and a change of its batch settings updates it and lists the mappings of the function."
     },
-    "aws_lambda_invocation": {
-      "actions": ["lambda:InvokeFunction"],
-      "reason": "The data stack invokes the database bootstrap function after the apply."
-    },
-    "aws_secretsmanager_secret_rotation": {
-      "actions": [
-        "lambda:InvokeFunction",
-        "secretsmanager:CancelRotateSecret",
-        "secretsmanager:DescribeSecret",
-        "secretsmanager:RotateSecret"
-      ],
-      "reason": "Turning rotation on starts a first rotation that invokes the rotation function; the destroy cancels it."
-    },
     "aws_serverlessapplicationrepository_cloudformation_stack": {
       "actions": [
         "cloudformation:CreateChangeSet",
@@ -187,21 +156,6 @@
       ],
       "reason": "Terraform asks the Serverless Application Repository for a change set of the AWS rotation application, which CloudFormation creates and executes with the caller's credentials: the function and its role, which the boundary admits only through CloudFormation and only from the AWS rotation applications. No call creates or updates a stack directly."
     },
-    "aws_ses_active_receipt_rule_set": {
-      "actions": [
-        "ses:DescribeActiveReceiptRuleSet",
-        "ses:SetActiveReceiptRuleSet"
-      ],
-      "reason": "Set, read and clear the active receipt rule set of the account."
-    },
-    "aws_ses_domain_identity": {
-      "actions": [
-        "ses:DeleteIdentity",
-        "ses:GetIdentityVerificationAttributes",
-        "ses:VerifyDomainIdentity"
-      ],
-      "reason": "Create, read and delete of the receiving domain identity."
-    },
     "aws_ses_receipt_rule": {
       "actions": [
         "ses:CreateReceiptRule",
@@ -210,14 +164,6 @@
         "ses:UpdateReceiptRule"
       ],
       "reason": "Create, read, update and delete of the receipt rule."
-    },
-    "aws_ses_receipt_rule_set": {
-      "actions": [
-        "ses:CreateReceiptRuleSet",
-        "ses:DeleteReceiptRuleSet",
-        "ses:DescribeReceiptRuleSet"
-      ],
-      "reason": "Create, read and delete of the receipt rule set."
     },
     "aws_sesv2_configuration_set": {
       "actions": [
@@ -257,13 +203,6 @@
       ],
       "reason": "Create, read, tag and delete of the domain identity with its DKIM settings."
     },
-    "aws_sesv2_email_identity_mail_from_attributes": {
-      "actions": [
-        "ses:GetEmailIdentity",
-        "ses:PutEmailIdentityMailFromAttributes"
-      ],
-      "reason": "The MAIL FROM domain is put and read through the identity."
-    },
     "aws_vpclattice_listener_rule": {
       "actions": [
         "vpc-lattice:CreateRule",
@@ -289,14 +228,6 @@
         "vpc-lattice:UpdateServiceNetworkVpcAssociation"
       ],
       "reason": "The association of the VPC with the service network and its security groups."
-    },
-    "aws_vpclattice_target_group_attachment": {
-      "actions": [
-        "vpc-lattice:DeregisterTargets",
-        "vpc-lattice:ListTargets",
-        "vpc-lattice:RegisterTargets"
-      ],
-      "reason": "Registers, lists and deregisters a target of a Lattice target group."
     },
     "aws_wafv2_web_acl": {
       "actions": [
@@ -419,6 +350,16 @@
         "lambda:FunctionArn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}"
       },
       "reason": "A mapping names the function of the stack it feeds."
+    },
+    "s3:ListTagsForResource": {
+      "skip": [
+        "accessgrant",
+        "accessgrantsinstance",
+        "accessgrantslocation",
+        "accesspoint",
+        "storagelensgroup"
+      ],
+      "reason": "The AWS provider reads the tags of each bucket through S3 Control; the stacks create no access grants, access points or Storage Lens groups."
     },
     "serverlessrepo:CreateCloudFormationChangeSet": {
       "arns": {

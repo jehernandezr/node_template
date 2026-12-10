@@ -246,6 +246,9 @@ describe('AwsActionNames', () => {
       AwsActionNames.of('ServerlessApplicationRepository/GetApplication'),
       ['serverlessrepo:GetApplication'],
     );
+    assert.deepEqual(AwsActionNames.of('Lambda/Invoke'), [
+      'lambda:InvokeFunction',
+    ]);
     assert.deepEqual(AwsActionNames.of('STS/GetCallerIdentity'), []);
   });
 

@@ -178,6 +178,7 @@ export class AwsActionNames {
     RDS: 'rds',
     'Route 53': 'route53',
     S3: 's3',
+    'S3 Control': 's3',
     'Secrets Manager': 'secretsmanager',
     SESv2: 'ses',
     SES: 'ses',
@@ -236,6 +237,9 @@ export class AwsActionNames {
       UpdateBudget: ['ModifyBudget'],
       UpdateNotification: ['ModifyBudget'],
       UpdateSubscriber: ['ModifyBudget'],
+    },
+    lambda: {
+      Invoke: ['InvokeFunction'],
     },
     cloudfront: {
       CreateDistributionWithTags: ['CreateDistribution', 'TagResource'],
@@ -454,7 +458,7 @@ export class IamReference {
     const entry = this.document.actions[action];
     if (entry === undefined) {
       throw new Error(
-        `${IamReference.FILE} has no ${action}: run node backend/infra/scripts/iam-reference-cli.ts`,
+        `${IamReference.FILE} has no ${action}: run node backend/infra/scripts/iam-reference-cli.ts with the recorded.json of the emulator-deploy job`,
       );
     }
     return entry;

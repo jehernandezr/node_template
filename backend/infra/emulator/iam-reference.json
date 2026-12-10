@@ -927,6 +927,16 @@
         }
       ]
     },
+    "cloudfront:GetCachePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cache-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:cache-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
     "cloudfront:GetDistribution": {
       "requestTags": false,
       "resources": [
@@ -976,6 +986,10 @@
           "taggable": false
         }
       ]
+    },
+    "cloudfront:ListCachePolicies": {
+      "requestTags": false,
+      "resources": []
     },
     "cloudfront:ListOriginRequestPolicies": {
       "requestTags": false,
@@ -2617,6 +2631,21 @@
         }
       ]
     },
+    "ecs:DescribeServiceDeployments": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
+          "taggable": true
+        },
+        {
+          "type": "service-deployment",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service-deployment/${ClusterName}/${ServiceName}/${ServiceDeploymentId}",
+          "taggable": true
+        }
+      ]
+    },
     "ecs:DescribeServices": {
       "requestTags": false,
       "resources": [
@@ -2637,6 +2666,16 @@
         {
           "type": "task",
           "arn": "arn:${Partition}:ecs:${Region}:${Account}:task/${ClusterName}/${TaskId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:ListServiceDeployments": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
           "taggable": true
         }
       ]
@@ -3840,51 +3879,6 @@
       "requestTags": false,
       "resources": []
     },
-    "lambda:ListTags": {
-      "requestTags": false,
-      "resources": [
-        {
-          "type": "capacityProvider",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:capacity-provider:${CapacityProviderName}",
-          "taggable": true
-        },
-        {
-          "type": "code signing config",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:code-signing-config:${CodeSigningConfigId}",
-          "taggable": true
-        },
-        {
-          "type": "eventSourceMapping",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
-          "taggable": true
-        },
-        {
-          "type": "function",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
-          "taggable": true
-        },
-        {
-          "type": "microvmImage",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:microvm-image:${MicrovmImageName}",
-          "taggable": true
-        },
-        {
-          "type": "networkConnector",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:network-connector:${NetworkConnectorId}",
-          "taggable": true
-        },
-        {
-          "type": "runtime",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}",
-          "taggable": true
-        },
-        {
-          "type": "webFunction",
-          "arn": "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}",
-          "taggable": true
-        }
-      ]
-    },
     "lambda:ListVersionsByFunction": {
       "requestTags": false,
       "resources": [
@@ -4469,6 +4463,26 @@
         }
       ]
     },
+    "route53:ChangeTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "healthcheck",
+          "arn": "arn:${Partition}:route53:::healthcheck/${Id}",
+          "taggable": false
+        },
+        {
+          "type": "healthchecksource",
+          "arn": "arn:${Partition}:route53:::healthchecksource/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
     "route53:CreateHostedZone": {
       "requestTags": false,
       "resources": []
@@ -4687,16 +4701,6 @@
         }
       ]
     },
-    "s3:GetBucketTagging": {
-      "requestTags": false,
-      "resources": [
-        {
-          "type": "bucket",
-          "arn": "arn:${Partition}:s3:::${BucketName}",
-          "taggable": true
-        }
-      ]
-    },
     "s3:GetBucketVersioning": {
       "requestTags": false,
       "resources": [
@@ -4807,12 +4811,37 @@
         }
       ]
     },
-    "s3:PutBucketCORS": {
+    "s3:ListTagsForResource": {
       "requestTags": false,
       "resources": [
         {
+          "type": "accessgrant",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:access-grants/default/grant/${Token}",
+          "taggable": true
+        },
+        {
+          "type": "accessgrantsinstance",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:access-grants/default",
+          "taggable": true
+        },
+        {
+          "type": "accessgrantslocation",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:access-grants/default/location/${Token}",
+          "taggable": true
+        },
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
           "type": "bucket",
           "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        },
+        {
+          "type": "storagelensgroup",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:storage-lens-group/${Name}",
           "taggable": true
         }
       ]
@@ -4912,16 +4941,6 @@
         }
       ]
     },
-    "secretsmanager:DeleteResourcePolicy": {
-      "requestTags": false,
-      "resources": [
-        {
-          "type": "Secret",
-          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
-          "taggable": true
-        }
-      ]
-    },
     "secretsmanager:DeleteSecret": {
       "requestTags": false,
       "resources": [
@@ -4963,16 +4982,6 @@
       ]
     },
     "secretsmanager:ListSecretVersionIds": {
-      "requestTags": false,
-      "resources": [
-        {
-          "type": "Secret",
-          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
-          "taggable": true
-        }
-      ]
-    },
-    "secretsmanager:PutResourcePolicy": {
       "requestTags": false,
       "resources": [
         {
@@ -5795,6 +5804,16 @@
         }
       ]
     },
+    "vpc-lattice:DeleteListener": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Listener",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}",
+          "taggable": true
+        }
+      ]
+    },
     "vpc-lattice:DeleteRule": {
       "requestTags": false,
       "resources": [
@@ -5805,12 +5824,52 @@
         }
       ]
     },
+    "vpc-lattice:DeleteService": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteServiceNetwork": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteServiceNetworkServiceAssociation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetworkServiceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkserviceassociation/${ServiceNetworkServiceAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
     "vpc-lattice:DeleteServiceNetworkVpcAssociation": {
       "requestTags": false,
       "resources": [
         {
           "type": "ServiceNetworkVpcAssociation",
           "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteTargetGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
           "taggable": true
         }
       ]

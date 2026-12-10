@@ -7,7 +7,7 @@ import {
 } from './aws-actions.ts';
 
 const USAGE =
-  'Usage: iam-reference-cli.ts\nRewrites backend/infra/emulator/iam-reference.json from the AWS service authorization reference, for every action of deploy-actions.json.';
+  'Usage: iam-reference-cli.ts [recorded.json]\nRewrites backend/infra/emulator/iam-reference.json from the AWS service authorization reference, for every action of deploy-actions.json and of the recorded calls the emulator-deploy job uploads.';
 
 /** Command line that extracts the resource types of the deploy actions from the AWS service authorization reference. */
 export class IamReferenceCli {
@@ -15,7 +15,7 @@ export class IamReferenceCli {
 
   /**
    * Downloads the reference of every IAM prefix the deploy actions use and writes the extract.
-   * @param argv Arguments after the script name; none is accepted.
+   * @param argv Arguments after the script name: at most the path of a recorded.json.
    * @param download The HTTP client.
    * @returns The exit code: 0 when written, 1 on a failure, 2 on bad arguments.
    */
@@ -23,11 +23,13 @@ export class IamReferenceCli {
     argv: string[],
     download: typeof fetch = fetch,
   ): Promise<number> {
-    if (argv.length > 0) {
+    if (argv.length > 1) {
       console.error(USAGE);
       return 2;
     }
-    const actions = [...DeployActions.read(IamReferenceCli.ROOT).all().keys()];
+    const actions = [
+      ...DeployActions.read(IamReferenceCli.ROOT, argv[0]).all().keys(),
+    ];
     const prefixes = [
       ...new Set(actions.map((action) => action.split(':')[0])),
     ];
