@@ -68,11 +68,11 @@ export class AcrossShards {
     const locations = await this.lister.list();
     const values = Array.from(
       { length: locations.length },
-      (): { readonly value: T } | undefined => undefined,
+      (): { readonly value: T } | null => null,
     );
     const failed = Array.from(
       { length: locations.length },
-      (): ShardFailure | undefined => undefined,
+      (): ShardFailure | null => null,
     );
     let next = 0;
 
@@ -96,12 +96,12 @@ export class AcrossShards {
 
     const results = locations.flatMap((location, i) => {
       const entry = values[i];
-      return entry === undefined
+      return entry === null
         ? []
         : [{ shard: location.logicalShard, value: entry.value }];
     });
     const failures = failed.filter(
-      (failure): failure is ShardFailure => failure !== undefined,
+      (failure): failure is ShardFailure => failure !== null,
     );
     return { results, failures, partial: failures.length > 0 };
   }

@@ -12,8 +12,8 @@ import type { TransactionSession } from './model/transaction-session.ts';
 export class TypeOrmUnitOfWork implements UnitOfWork {
   private readonly commitHooks: TransactionHook[] = [];
   private readonly rollbackHooks: TransactionHook[] = [];
-  private binding: Promise<TransactionSession> | undefined;
-  private bound: TransactionSession | undefined;
+  private binding: Promise<TransactionSession> | null = null;
+  private bound: TransactionSession | null = null;
 
   /**
    * @param options Isolation, read-only intent and statement timeout the session opens with.
@@ -25,8 +25,8 @@ export class TypeOrmUnitOfWork implements UnitOfWork {
     return this.bound?.shard ?? '';
   }
 
-  /** The session of the first statement, or `undefined` before it. */
-  get session(): TransactionSession | undefined {
+  /** The session of the first statement, or `null` before it. */
+  get session(): TransactionSession | null {
     return this.bound;
   }
 

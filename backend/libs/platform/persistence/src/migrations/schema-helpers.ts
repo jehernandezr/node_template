@@ -79,7 +79,7 @@ export function auditTriggerSqlFor(
   idColumn = 'id',
 ): string[] {
   const audited = auditedOptionsOf(entity);
-  if (audited === undefined) {
+  if (audited === null) {
     throw PersistenceError.invalidConfiguration(
       'entity',
       'decorated with @Audited',

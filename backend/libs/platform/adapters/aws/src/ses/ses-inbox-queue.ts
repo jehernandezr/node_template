@@ -37,7 +37,7 @@ export class SesInboxQueue {
   async take(
     matches: (email: InboundEmail) => boolean,
     timeoutMs: number,
-  ): Promise<InboundEmail | undefined> {
+  ): Promise<InboundEmail | null> {
     const deadline = this.clock.now().getTime() + timeoutMs;
     for (
       let remaining = timeoutMs;
@@ -46,13 +46,13 @@ export class SesInboxQueue {
     ) {
       for (const message of await this.receive(remaining)) {
         const email = SesReceivedNotification.parse(message.Body ?? '');
-        if (email !== undefined && matches(email)) {
+        if (email !== null && matches(email)) {
           await this.delete(message);
           return email;
         }
       }
     }
-    return undefined;
+    return null;
   }
 
   /** Destroys the SDK client. Called once, by whoever owns the client. */

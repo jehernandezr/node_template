@@ -31,7 +31,7 @@ export class ValkeyShardDirectoryChannel extends ShardDirectoryChannel {
   private readonly channel: string;
   private readonly handlers = new Set<ShardDirectoryChangeHandler>();
   private readonly listener: ValkeyMessageListener;
-  private subscription: ValkeySubscriberConnection | undefined;
+  private subscription: ValkeySubscriberConnection | null = null;
 
   constructor(
     private readonly executor: ValkeyCommandExecutor,
@@ -90,8 +90,8 @@ export class ValkeyShardDirectoryChannel extends ShardDirectoryChannel {
 
   private async stopListening(): Promise<void> {
     const connection = this.subscription;
-    this.subscription = undefined;
-    if (connection === undefined) {
+    this.subscription = null;
+    if (connection === null) {
       return;
     }
     connection.off('message', this.listener);

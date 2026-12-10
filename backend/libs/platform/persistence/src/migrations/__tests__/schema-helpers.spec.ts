@@ -52,7 +52,7 @@ describe('schema helpers', () => {
     expect(auditedOptionsOf(UserRecord)).toEqual({
       exclude: ['password_hash'],
     });
-    expect(auditedOptionsOf(PlanRecord)).toBeUndefined();
+    expect(auditedOptionsOf(PlanRecord)).toBeNull();
   });
 
   it('builds partitioned tables with a default partition and future partitions', () => {

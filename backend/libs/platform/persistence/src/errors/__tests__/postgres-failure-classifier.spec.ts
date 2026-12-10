@@ -33,9 +33,9 @@ describe('PostgresFailureClassifier', () => {
       PostgresFailureClassifier.sqlStateOf(
         Object.assign(new Error('x'), { code: 'ECONNRESET' }),
       ),
-    ).toBeUndefined();
-    expect(PostgresFailureClassifier.sqlStateOf(null)).toBeUndefined();
-    expect(PostgresFailureClassifier.sqlStateOf('40001')).toBeUndefined();
+    ).toBeNull();
+    expect(PostgresFailureClassifier.sqlStateOf(null)).toBeNull();
+    expect(PostgresFailureClassifier.sqlStateOf('40001')).toBeNull();
   });
 
   it('tells a unique violation apart from other SQLSTATEs', () => {

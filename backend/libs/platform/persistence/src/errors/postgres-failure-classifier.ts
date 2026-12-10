@@ -46,7 +46,7 @@ export class PostgresFailureClassifier {
    */
   static transientKindOf(error: unknown): FailureKind | null {
     const sqlState = PostgresFailureClassifier.sqlStateOf(error);
-    return sqlState !== undefined &&
+    return sqlState !== null &&
       (PostgresFailureClassifier.TRANSIENT_SQLSTATES.has(sqlState) ||
         PostgresFailureClassifier.CONNECTION_SQLSTATE.test(sqlState))
       ? FailureKind.Transient
@@ -66,12 +66,10 @@ export class PostgresFailureClassifier {
   /**
    * SQLSTATE of a `pg` error, if it has one. Node network codes are not five characters long.
    * @param error Error to read.
-   * @returns The SQLSTATE, or `undefined`.
+   * @returns The SQLSTATE, or `null`.
    */
-  static sqlStateOf(error: unknown): string | undefined {
+  static sqlStateOf(error: unknown): string | null {
     const code = (error as { code?: unknown } | null)?.code;
-    return typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)
-      ? code
-      : undefined;
+    return typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code) ? code : null;
   }
 }

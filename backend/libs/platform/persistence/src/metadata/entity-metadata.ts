@@ -21,8 +21,6 @@ export function Audited(options: AuditedOptions = {}): ClassDecorator {
 }
 
 /** `@Audited` options of the record, if it has them. */
-export function auditedOptionsOf(
-  entity: EntityClass,
-): AuditedOptions | undefined {
-  return audited.get(entity);
+export function auditedOptionsOf(entity: EntityClass): AuditedOptions | null {
+  return audited.get(entity) ?? null;
 }

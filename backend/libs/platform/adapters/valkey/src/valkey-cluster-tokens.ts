@@ -15,9 +15,9 @@ export class ValkeyClusterTokens {
   /** Age after which reading the current token also requests a new one. */
   static readonly RENEW_AFTER_MS = 5 * 60_000;
 
-  private latest: string | undefined;
+  private latest: string | null = null;
   private issuedAt = 0;
-  private renewing: Promise<string> | undefined;
+  private renewing: Promise<string> | null = null;
 
   constructor(
     private readonly auth: ValkeyTokenAuth,
@@ -39,16 +39,13 @@ export class ValkeyClusterTokens {
   /**
    * Returns the newest token and, once it is older than {@link ValkeyClusterTokens.RENEW_AFTER_MS}, requests a new one
    * in the background for the next reader.
-   * @returns The newest token, or `undefined` before the first one.
+   * @returns The newest token, or `null` before the first one.
    */
-  current(): string | undefined {
+  current(): string | null {
     const age = this.clock.now().getTime() - this.issuedAt;
-    if (
-      age >= ValkeyClusterTokens.RENEW_AFTER_MS &&
-      this.renewing === undefined
-    ) {
+    if (age >= ValkeyClusterTokens.RENEW_AFTER_MS && this.renewing === null) {
       this.renewing = this.next().finally(() => {
-        this.renewing = undefined;
+        this.renewing = null;
       });
       this.renewing.catch(() => undefined);
     }

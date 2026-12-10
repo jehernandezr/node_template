@@ -103,9 +103,9 @@ describe('MimePlainText', () => {
       '--b--',
     ]);
 
-    expect(MimePlainText.read(raw)).toBeUndefined();
+    expect(MimePlainText.read(raw)).toBeNull();
     expect(
       MimePlainText.read('Content-Type: multipart/mixed\n\nno boundary'),
-    ).toBeUndefined();
+    ).toBeNull();
   });
 });

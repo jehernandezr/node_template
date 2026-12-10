@@ -9,7 +9,7 @@ import type {
  * time it is requested, so a service that does not subscribe does not spend a connection.
  */
 export class ValkeySubscriberSource {
-  private opened: Promise<ValkeySubscriberClient> | undefined;
+  private opened: Promise<ValkeySubscriberClient> | null = null;
 
   constructor(private readonly opener: ValkeyConnectionOpener) {}
 
@@ -19,12 +19,12 @@ export class ValkeySubscriberSource {
    * @returns The subscriber connection.
    */
   connection(): Promise<ValkeySubscriberConnection> {
-    if (this.opened === undefined) {
+    if (this.opened === null) {
       const opening = this.opener.create();
       this.opened = opening;
       opening.catch(() => {
         if (this.opened === opening) {
-          this.opened = undefined;
+          this.opened = null;
         }
       });
     }
@@ -34,8 +34,8 @@ export class ValkeySubscriberSource {
   /** Closes the connection with `quit` if it was opened; if the server does not respond, cuts it. */
   async close(): Promise<void> {
     const opened = this.opened;
-    this.opened = undefined;
-    if (opened === undefined) {
+    this.opened = null;
+    if (opened === null) {
       return;
     }
     let client: ValkeySubscriberClient;

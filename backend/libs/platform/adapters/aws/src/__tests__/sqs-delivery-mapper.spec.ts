@@ -61,10 +61,8 @@ describe('SqsDeliveryMapper', () => {
       receiveCount: 4,
       groupId: 'g-3',
     });
-    expect(SqsDeliveryMapper.fromMessage({ MessageId: 'm-4' })).toBeUndefined();
-    expect(
-      SqsDeliveryMapper.fromMessage({ ReceiptHandle: 'rh-5' }),
-    ).toBeUndefined();
+    expect(SqsDeliveryMapper.fromMessage({ MessageId: 'm-4' })).toBeNull();
+    expect(SqsDeliveryMapper.fromMessage({ ReceiptHandle: 'rh-5' })).toBeNull();
   });
 
   it('reads a missing body as empty', () => {

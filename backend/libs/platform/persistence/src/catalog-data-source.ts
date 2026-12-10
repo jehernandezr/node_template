@@ -6,8 +6,8 @@ import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolve
 
 /** The `DataSource` of the global catalog (directory and reference tables). Created on first use. */
 export class CatalogDataSource {
-  private pending: Promise<DataSource> | undefined;
-  private created: DataSource | undefined;
+  private pending: Promise<DataSource> | null = null;
+  private created: DataSource | null = null;
 
   constructor(
     private readonly factory: DataSourceFactory,
@@ -24,7 +24,7 @@ export class CatalogDataSource {
    * @returns The data source.
    */
   get(): Promise<DataSource> {
-    if (this.pending !== undefined) {
+    if (this.pending !== null) {
       return this.pending;
     }
     const dataSource = this.factory.create(
@@ -37,8 +37,8 @@ export class CatalogDataSource {
     );
     this.created = dataSource;
     this.pending = dataSource.initialize().catch((error: unknown) => {
-      this.pending = undefined;
-      this.created = undefined;
+      this.pending = null;
+      this.created = null;
       throw error;
     });
     return this.pending;
@@ -47,12 +47,12 @@ export class CatalogDataSource {
   /** Closes the catalog connection on shutdown. */
   async close(): Promise<void> {
     try {
-      if (this.created !== undefined && this.created.isInitialized) {
+      if (this.created !== null && this.created.isInitialized) {
         await this.created.destroy();
       }
     } finally {
-      this.pending = undefined;
-      this.created = undefined;
+      this.pending = null;
+      this.created = null;
     }
   }
 }

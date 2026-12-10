@@ -46,7 +46,7 @@ describe('OutboxRetentionJob', () => {
 
     await new OutboxRetentionJob(store, clock, RETENTION_MS).run();
 
-    expect(store.get('old-published')).toBeUndefined();
+    expect(store.get('old-published')).toBeNull();
     expect(store.get('recent-published')?.status).toBe(OutboxStatus.Published);
     expect(store.get('pending')?.status).toBe(OutboxStatus.Pending);
     expect(store.get('dead')?.status).toBe(OutboxStatus.Dead);

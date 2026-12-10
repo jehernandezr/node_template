@@ -23,7 +23,7 @@ interface TenantRouting {
  * a write, throws `TENANT_REQUIRED` instead of binding an empty tenant that RLS would answer with no rows.
  */
 export abstract class TenantIsolatedRepository {
-  private pinnedTenant: string | undefined;
+  private pinnedTenant: string | null = null;
 
   protected constructor(protected readonly kit: RepositoryKit) {}
 
@@ -87,14 +87,14 @@ export abstract class TenantIsolatedRepository {
   }
 
   private routing(): TenantRouting {
-    if (this.pinnedTenant !== undefined) {
+    if (this.pinnedTenant !== null) {
       return {
         tenantId: this.pinnedTenant,
         target: ShardTargets.tenant(this.pinnedTenant),
       };
     }
-    const tenantId = this.kit.context.current().tenantId;
-    if (tenantId === undefined) {
+    const tenantId = this.kit.context.current().tenantId ?? null;
+    if (tenantId === null) {
       throw TenantIsolatedRepository.tenantRequired();
     }
     return { tenantId, target: ShardTargets.tenant(tenantId) };

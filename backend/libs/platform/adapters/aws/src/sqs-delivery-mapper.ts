@@ -34,13 +34,13 @@ export class SqsDeliveryMapper {
   }
 
   /**
-   * `undefined` when the message lacks the id or the receipt: it cannot be acknowledged.
+   * `null` when the message lacks the id or the receipt: it cannot be acknowledged.
    * @param message SQS message.
-   * @returns The delivery, or `undefined`.
+   * @returns The delivery, or `null`.
    */
-  static fromMessage(message: Message): SqsDelivery | undefined {
+  static fromMessage(message: Message): SqsDelivery | null {
     if (!message.MessageId || !message.ReceiptHandle) {
-      return undefined;
+      return null;
     }
     const groupId = message.Attributes?.['MessageGroupId'];
     return {
