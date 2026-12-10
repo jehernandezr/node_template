@@ -52,7 +52,7 @@ Typed messaging with CloudEvents, sagas and idempotency with shards are describe
 ## Sagas
 
 - Every internal call that modifies data declares `compensatedBy` in the contract, or `Compensation.None` with a reason when it is itself a compensation or a forward-only step. <!-- id: backend-messaging-idempotency.25 -->
-- A forward-only step (`.forwardOnly()`) is idempotent and comes only at the end of a saga. <!-- id: backend-messaging-idempotency.26 -->
+- A forward-only step (`forwardOnly: true`) is idempotent and comes only at the end of a saga. <!-- id: backend-messaging-idempotency.26 -->
 - A step is retried with the same key and the recorded input, never rebuilt. <!-- id: backend-messaging-idempotency.27 -->
 - Any failure of a step that can be undone compensates every finished step: `BusinessError`, protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the saga deadline; `TransientFailure` suspends and retries, never later than the deadline. <!-- id: backend-messaging-idempotency.28 -->
 - Compensation is idempotent and tolerates the step never having been applied. <!-- id: backend-messaging-idempotency.29 -->

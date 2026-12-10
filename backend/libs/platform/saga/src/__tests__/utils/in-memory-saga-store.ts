@@ -1,16 +1,15 @@
-import { SagaError } from '../../errors/saga-error.ts';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
-import { SagaInstance } from '../../model/saga-instance.ts';
-import type { SagaInstanceProps } from '../../model/saga-instance-props.ts';
-import { SagaPayload } from '../../model/saga-payload.ts';
-import { SagaStatus } from '../../model/saga-status.enum.ts';
-import { StepDirection } from '../../model/step-direction.enum.ts';
-import type { StepLogEntry } from '../../model/step-log-entry.ts';
-import { StepStatus } from '../../model/step-status.enum.ts';
-import type { DispatchWrite } from '../../store/dispatch-write.ts';
-import type { FencedWrite } from '../../store/fenced-write.ts';
-import type { SagaPurge } from '../../store/saga-purge.ts';
-import { SagaStore } from '../../store/saga-store.ts';
+import { SagaError } from '../../saga-error.ts';
+import { SagaErrorCode } from '../../saga-error.ts';
+import { SagaInstance } from '../../saga-instance.ts';
+import type { SagaInstanceProps } from '../../saga-instance.ts';
+import { SagaStatus } from '../../saga.enum.ts';
+import { StepDirection } from '../../saga.enum.ts';
+import type { StepLogEntry } from '../../saga-instance.ts';
+import { StepStatus } from '../../saga.enum.ts';
+import type { DispatchWrite } from '../../saga-store.ts';
+import type { FencedWrite } from '../../saga-store.ts';
+import type { SagaPurge } from '../../saga-store.ts';
+import { SagaStore } from '../../saga-store.ts';
 
 /** In-memory `SagaStore`. Every read and write goes through a JSON copy, as in a real database. */
 export class InMemorySagaStore extends SagaStore {
@@ -227,8 +226,8 @@ export class InMemorySagaStore extends SagaStore {
       value === null ? null : new Date(value.getTime());
     return {
       ...props,
-      state: SagaPayload.clone(props.state),
-      context: SagaPayload.clone(props.context),
+      state: SagaInstance.clone(props.state),
+      context: SagaInstance.clone(props.context),
       leaseUntil: date(props.leaseUntil),
       nextAttemptAt: date(props.nextAttemptAt),
       suspendedSince: date(props.suspendedSince),
@@ -241,8 +240,8 @@ export class InMemorySagaStore extends SagaStore {
   private static copyEntry(entry: StepLogEntry): StepLogEntry {
     return {
       ...entry,
-      input: SagaPayload.clone(entry.input),
-      output: SagaPayload.clone(entry.output),
+      input: SagaInstance.clone(entry.input),
+      output: SagaInstance.clone(entry.output),
       startedAt: new Date(entry.startedAt.getTime()),
       finishedAt:
         entry.finishedAt === null ? null : new Date(entry.finishedAt.getTime()),

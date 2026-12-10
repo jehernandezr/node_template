@@ -3,7 +3,7 @@ import { NotificationsCall } from '@contracts/notifications';
 import { ReportsCall } from '@contracts/reports';
 import { TasksCall } from '@contracts/tasks';
 import { CallOutcome } from '@platform/primitives';
-import { AmbientSagaScopes, SagaRecoveryJob, SagaStatus } from '@platform/saga';
+import { SagaRecoveryJob, SagaStatus } from '@platform/saga';
 import {
   CrashingSagaStore,
   ProcessDied,
@@ -31,9 +31,8 @@ const kitOf = (
 
 const recoverWith = (kit: SagaEngineKit) =>
   new SagaRecoveryJob({
-    engine: kit.engineFor('node-b'),
+    sagas: kit.managerFor('node-b'),
     store: kit.store,
-    scopes: new AmbientSagaScopes(),
     settings: kit.settings,
     clock: kit.clock,
   }).run();
@@ -42,11 +41,10 @@ describe('DeleteAccountSaga', () => {
   it('suspends the user, has every service erase its data and erases the user last', async () => {
     const participants = new RecordingParticipants();
 
-    const saga = await kitOf(participants).sagas.start(
-      DeleteAccountSaga,
-      { user: USER },
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(DeleteAccountSaga, {
+      state: { user: USER },
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Completed);
     expect(participants.callIds()).toEqual([
@@ -71,11 +69,10 @@ describe('DeleteAccountSaga', () => {
       CallOutcome.businessError(IdentityErrorCode.UserNotFound),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      DeleteAccountSaga,
-      { user: USER },
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(DeleteAccountSaga, {
+      state: { user: USER },
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([IdentityCall.SuspendUser]);
@@ -88,11 +85,10 @@ describe('DeleteAccountSaga', () => {
       CallOutcome.businessError(IdentityErrorCode.UserNotFound),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      DeleteAccountSaga,
-      { user: USER },
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(DeleteAccountSaga, {
+      state: { user: USER },
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
@@ -117,7 +113,10 @@ describe('DeleteAccountSaga', () => {
     store.crashBeforeOutcome(2);
 
     await expect(
-      kit.sagas.start(DeleteAccountSaga, { user: USER }, { sagaId: SAGA_ID }),
+      kit.sagas.start(DeleteAccountSaga, {
+        state: { user: USER },
+        sagaId: SAGA_ID,
+      }),
     ).rejects.toBeInstanceOf(ProcessDied);
     kit.clock.advance(LEASE_EXPIRED_MS);
     await recoverWith(kit);
@@ -137,7 +136,10 @@ describe('DeleteAccountSaga', () => {
     store.crashAfterDispatch(0);
 
     await expect(
-      kit.sagas.start(DeleteAccountSaga, { user: USER }, { sagaId: SAGA_ID }),
+      kit.sagas.start(DeleteAccountSaga, {
+        state: { user: USER },
+        sagaId: SAGA_ID,
+      }),
     ).rejects.toBeInstanceOf(ProcessDied);
     kit.clock.advance(LEASE_EXPIRED_MS);
     await recoverWith(kit);

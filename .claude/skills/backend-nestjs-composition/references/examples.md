@@ -97,7 +97,7 @@ export class UsersEmailChecker {
     SagaPostgresModule,
     SagaModule.forRoot({
       store: TypeOrmSagaStore,
-      scopes: ShardedSagaScopes,
+      directory: TypeOrmSagaDirectory,
     }),
 
     // Business modules.

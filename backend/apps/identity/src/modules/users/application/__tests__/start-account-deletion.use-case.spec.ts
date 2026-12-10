@@ -1,4 +1,4 @@
-import { SagaStatus, TrackedSagas } from '@platform/saga';
+import { SagaStatus } from '@platform/saga';
 import {
   InMemorySagaDirectory,
   SagaEngineKit,
@@ -44,9 +44,10 @@ class AccountDeletionFixture {
   readonly kit = new SagaEngineKit({
     invoker: new RecordingParticipants(),
     definitions: [new DeleteAccountSaga()],
+    directory: this.directory,
   });
   readonly start = new StartAccountDeletionUseCase(
-    new TrackedSagas(this.kit.sagas, this.kit.store, this.directory),
+    this.kit.sagas,
     this.access,
     new SequentialIdGenerator(),
   );

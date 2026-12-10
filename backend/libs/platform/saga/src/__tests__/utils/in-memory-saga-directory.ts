@@ -1,5 +1,5 @@
-import { SagaDirectory } from '../../directory/saga-directory.ts';
-import type { SagaDirectoryEntry } from '../../directory/saga-directory-entry.ts';
+import { SagaDirectory } from '../../saga-directory.ts';
+import type { SagaDirectoryEntry } from '../../saga-directory.ts';
 
 /** In-memory saga directory: recording an entry again keeps the first one, like the real one. */
 export class InMemorySagaDirectory extends SagaDirectory {

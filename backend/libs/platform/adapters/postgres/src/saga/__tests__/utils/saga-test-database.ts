@@ -3,6 +3,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
+import { TenantContext } from '@platform/observability';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { platformShardMigrations } from '../../../platform-database-sets.ts';
 import {
@@ -57,6 +58,7 @@ export class SagaTestDatabase {
       maintenance: new TenantMaintenanceSession(new TenantWriteFence()),
       instances: new SagaInstanceMapper(),
       steps: new SagaStepLogMapper(),
+      tenants: new TenantContext(this.db.requests),
     });
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TrackedSagas } from '@platform/saga';
+import { SagaManager } from '@platform/saga';
 import { IdentityErrorCode } from '@contracts/identity';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
@@ -41,7 +41,7 @@ export class StartTenantMoveUseCase {
     private readonly targets: TenantMoveTargets,
     private readonly regions: ServiceRegions,
     private readonly log: TenantMoveLog,
-    private readonly sagas: TrackedSagas,
+    private readonly sagas: SagaManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
@@ -87,8 +87,7 @@ export class StartTenantMoveUseCase {
       throw new IdentityError(IdentityErrorCode.TenantMoveInProgress);
     }
     const platformTenantId = this.settings.values.IDENTITY_PLATFORM_TENANT_ID;
-    await this.sagas.start({
-      definition: MoveTenantSaga,
+    await this.sagas.start(MoveTenantSaga, {
       sagaId: launch.sagaId,
       tenantId: platformTenantId,
       requestedBy: platformTenantId,

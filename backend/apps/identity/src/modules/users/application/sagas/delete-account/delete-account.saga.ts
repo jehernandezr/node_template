@@ -6,7 +6,7 @@ import {
 import { EraseNotificationsUserDataCall } from '@contracts/notifications';
 import { EraseReportsUserDataCall } from '@contracts/reports';
 import { EraseTasksUserDataCall } from '@contracts/tasks';
-import { SagaDefinition, type SagaFlow } from '@platform/saga';
+import { Saga } from '@platform/saga';
 import { UserSuspensionReason } from '../../../../../shared/enums/user-suspension-reason.enum.ts';
 import type { UserRef } from '../../../../../shared/types/user-ref.type.ts';
 
@@ -22,24 +22,28 @@ export interface DeleteAccountState {
  * the services restore the user in reverse order and the user is reactivated. Repeating a step changes nothing.
  * Invoices belong to the tenant and billing deletes nothing.
  */
-export class DeleteAccountSaga extends SagaDefinition<DeleteAccountState> {
+export class DeleteAccountSaga extends Saga<DeleteAccountState> {
   readonly type = IdentitySaga.DeleteAccount;
 
-  protected override define(flow: SagaFlow<DeleteAccountState>): void {
-    flow
-      .step(SuspendUserCall)
-      .input((state) => ({
+  protected override define(): void {
+    this.step(SuspendUserCall, {
+      input: (state) => ({
         userId: state.user.userId,
         reason: UserSuspensionReason.AccountDeletion,
-      }))
-      .compensationInput((state) => ({ userId: state.user.userId }))
-      .step(EraseTasksUserDataCall)
-      .input((state) => ({ user: state.user }))
-      .step(EraseNotificationsUserDataCall)
-      .input((state) => ({ user: state.user }))
-      .step(EraseReportsUserDataCall)
-      .input((state) => ({ user: state.user }))
-      .step(EraseUserCall)
-      .input((state) => ({ userId: state.user.userId }));
+      }),
+      compensationInput: (state) => ({ userId: state.user.userId }),
+    });
+    this.step(EraseTasksUserDataCall, {
+      input: (state) => ({ user: state.user }),
+    });
+    this.step(EraseNotificationsUserDataCall, {
+      input: (state) => ({ user: state.user }),
+    });
+    this.step(EraseReportsUserDataCall, {
+      input: (state) => ({ user: state.user }),
+    });
+    this.step(EraseUserCall, {
+      input: (state) => ({ userId: state.user.userId }),
+    });
   }
 }

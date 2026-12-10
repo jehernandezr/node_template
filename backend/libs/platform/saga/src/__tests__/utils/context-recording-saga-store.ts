@@ -1,5 +1,5 @@
 import type { RequestContextStore } from '@platform/observability';
-import type { SagaInstance } from '../../model/saga-instance.ts';
+import type { SagaInstance } from '../../saga-instance.ts';
 import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
 /** In-memory saga store that records the tenant of the request context each instance is created in. */
