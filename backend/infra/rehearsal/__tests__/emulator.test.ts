@@ -1973,6 +1973,49 @@ describe('the emulator patches', () => {
     );
   });
 
+  it('gives each LocalStack function container the DNS of the emulator, as a function in a VPC gets the resolver of its VPC', () => {
+    const fakes = {
+      'localstack/services/lambda_/hooks.py': [
+        'class Spec:',
+        '    def __init__(self):',
+        '        self.seen = []',
+        '    def run(self, config, version):',
+        '        self.seen.append((config.dns, version))',
+        'start_docker_executor = Spec()',
+      ].join('\n'),
+    };
+    const script = (environ: string) => [
+      'import os',
+      ...(environ
+        ? [
+            `os.environ["EMULATOR_LAMBDA_DNS_HOST"] = ${JSON.stringify(environ)}`,
+          ]
+        : []),
+      'from localstack.services.lambda_ import hooks',
+      'spec = hooks.start_docker_executor',
+      'from lambda_dns import LambdaDns',
+      'LambdaDns.install()',
+      'class Config:',
+      '    dns = "10.0.0.2"',
+      'config = Config()',
+      'hooks.start_docker_executor.run(config, "v1")',
+      'print(config.dns, spec.seen)',
+    ];
+
+    assert.equal(
+      python(fakes, script('localhost'), LOCALSTACK_PATCHES),
+      "127.0.0.1 [('127.0.0.1', 'v1')]",
+    );
+    assert.equal(
+      python(fakes, script('no-such-host.invalid'), LOCALSTACK_PATCHES),
+      "10.0.0.2 [('10.0.0.2', 'v1')]",
+    );
+    assert.equal(
+      python(fakes, script(''), LOCALSTACK_PATCHES),
+      "10.0.0.2 [('10.0.0.2', 'v1')]",
+    );
+  });
+
   it('starts one environment of each on-demand LocalStack Lambda version before reporting it Active', () => {
     const printed = python(
       {
@@ -2040,6 +2083,35 @@ describe('the emulator patches', () => {
       'Failed {}',
       'Active {}',
       'Active {}',
+    ]);
+  });
+
+  it('names each LocalStack queue by the URL AWS gives it, under the SQS endpoint of its region', () => {
+    const printed = python(
+      {
+        'localstack/services/sqs/models.py': [
+          'class SqsQueue:',
+          '    def __init__(self, name, region, account_id):',
+          '        self.name, self.region, self.account_id = name, region, account_id',
+          '    def url(self, context):',
+          '        return f"http://localstack:4566/{self.account_id}/{self.name}"',
+          'class FifoQueue(SqsQueue):',
+          '    pass',
+        ].join('\n'),
+      },
+      [
+        'from sqs_queue_urls import SqsQueueUrls',
+        'SqsQueueUrls.install()',
+        'from localstack.services.sqs.models import FifoQueue, SqsQueue',
+        'print(SqsQueue("dev-inbox", "us-east-1", "000000000000").url(None))',
+        'print(FifoQueue("dev-jobs.fifo", "eu-west-1", "000000000002").url(None))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'https://sqs.us-east-1.amazonaws.com/000000000000/dev-inbox',
+      'https://sqs.eu-west-1.amazonaws.com/000000000002/dev-jobs.fifo',
     ]);
   });
 
@@ -3233,7 +3305,7 @@ describe('the emulator patches', () => {
     ]);
   });
 
-  it('relays the public endpoints of the AWS APIs and of LocalStack to the router, virtual-hosted S3 in path style', () => {
+  it('relays the public endpoints of the AWS APIs to the router, virtual-hosted S3 in path style', () => {
     const printed = python({}, [
       'import socket, threading',
       'from dataplane.aws_endpoints import AwsEndpoints',
@@ -3249,7 +3321,7 @@ describe('the emulator patches', () => {
       '    connection.close()',
       'threading.Thread(target=router, daemon=True).start()',
       'plane = AwsEndpoints(f"http://127.0.0.1:{server.getsockname()[1]}")',
-      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "localhost.localstack.cloud", "files.localhost.localstack.cloud", "localstack.cloud.example.com", "example.com"):',
+      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "localhost.localstack.cloud", "example.com"):',
       '    print(name, plane.owns(name))',
       'print(sorted(plane.ports()))',
       'request = HttpRequestHead("GET", "/o2_test/check.txt?x=1", "HTTP/1.1", [("Host", "logs-bucket.s3.us-east-1.amazonaws.com")])',
@@ -3266,11 +3338,9 @@ describe('the emulator patches', () => {
       'logs.us-east-1.amazonaws.com. True',
       'dev-1.us-east-1.elb.amazonaws.com False',
       'abc.execute-api.us-east-1.amazonaws.com False',
-      'localhost.localstack.cloud True',
-      'files.localhost.localstack.cloud True',
-      'localstack.cloud.example.com False',
+      'localhost.localstack.cloud False',
       'example.com False',
-      '[80, 443, 4566]',
+      '[80, 443]',
       '/logs-bucket/o2_test/check.txt?x=1',
       '/bucket/key',
       'HTTP/1.1 200 OK GET /logs-bucket/o2_test/check.txt?x=1 HTTP/1.1',
