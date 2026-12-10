@@ -2,27 +2,22 @@ import { AwsErrorTranslator, SesEmailClient } from '@platform/adapters-aws';
 import { FakeSesClient } from '@platform/adapters-aws/test-utils';
 import { ConfigValidationError } from '@platform/config';
 import { EmailSenderKind } from '../../../../shared/enums/email-sender-kind.enum.ts';
-import { RecordingSmtpEmailSenderFactory } from '../../__tests__/utils/index.ts';
 import { EmailSenderSelector } from '../email-sender-selector.ts';
 import { InMemoryEmailSender } from '../in-memory-email-sender.ts';
 import { SesEmailSender } from '../ses-email-sender.ts';
-import { SmtpEmailSender } from '../smtp-email-sender.ts';
 
 class SelectionFixture {
-  readonly smtp = new RecordingSmtpEmailSenderFactory();
   readonly ses = new FakeSesClient();
 
-  select(kind: EmailSenderKind, smtpUrl?: string) {
+  select(kind: EmailSenderKind) {
     return new EmailSenderSelector(
-      this.smtp,
       new SesEmailClient(this.ses, new AwsErrorTranslator()),
-    ).select({ NOTIFICATIONS_EMAIL_SENDER: kind, SMTP_URL: smtpUrl });
+    ).select({ NOTIFICATIONS_EMAIL_SENDER: kind });
   }
 
   selectWithoutAws(kind: EmailSenderKind) {
-    return new EmailSenderSelector(this.smtp, undefined).select({
+    return new EmailSenderSelector(undefined).select({
       NOTIFICATIONS_EMAIL_SENDER: kind,
-      SMTP_URL: undefined,
     });
   }
 }
@@ -32,26 +27,6 @@ describe('EmailSenderSelector', () => {
     expect(
       new SelectionFixture().select(EmailSenderKind.Memory),
     ).toBeInstanceOf(InMemoryEmailSender);
-  });
-
-  it('sends through SMTP to the URL host on port 25 when the URL has no port', () => {
-    const fixture = new SelectionFixture();
-
-    const sender = fixture.select(EmailSenderKind.Smtp, 'smtp://mail.local');
-
-    expect(sender).toBeInstanceOf(SmtpEmailSender);
-    expect(fixture.smtp.endpoints).toEqual([
-      { host: 'mail.local', port: EmailSenderSelector.SMTP_DEFAULT_PORT },
-    ]);
-    expect(EmailSenderSelector.SMTP_DEFAULT_PORT).toBe(25);
-  });
-
-  it('sends through SMTP to the port of the URL when it has one', () => {
-    const fixture = new SelectionFixture();
-
-    fixture.select(EmailSenderKind.Smtp, 'smtp://localhost:1025');
-
-    expect(fixture.smtp.endpoints).toEqual([{ host: 'localhost', port: 1025 }]);
   });
 
   it('sends through SES with the client of the AWS adapter', async () => {

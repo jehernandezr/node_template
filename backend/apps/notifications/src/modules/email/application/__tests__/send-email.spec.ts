@@ -138,7 +138,7 @@ class GatedSender extends RecordingSender {
 
 class FailingSender extends EmailSender {
   override async send(): Promise<string> {
-    throw new Error('smtp down');
+    throw new Error('provider down');
   }
 }
 
@@ -313,7 +313,7 @@ describe('SendEmailUseCase', () => {
   it('records the failure and lets the caller retry', async () => {
     const { send, ledger } = setup(new FailingSender());
 
-    await expect(send.send(request)).rejects.toThrow('smtp down');
+    await expect(send.send(request)).rejects.toThrow('provider down');
     expect(ledger.records.get(request.messageId)?.status).toBe(
       EmailStatus.Failed,
     );

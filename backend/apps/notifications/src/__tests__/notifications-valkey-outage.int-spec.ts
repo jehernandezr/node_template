@@ -155,7 +155,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             `SELECT 1 FROM notifications WHERE user_id = '${DIEGO.userId}'`,
           ),
       ).resolves.toHaveLength(1);
-      await app.mailpit.waitForMailTo(DIEGO.email, 10_000);
+      await app.waitForMailTo(DIEGO.email, 10_000);
     });
 
     it('serves the inbox again once Valkey is back', async () => {
