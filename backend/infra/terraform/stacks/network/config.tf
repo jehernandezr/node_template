@@ -19,13 +19,3 @@ provider "aws" {
     tags = merge(local.common_tags, { Stack = "network" })
   }
 }
-
-# The local environment has no network of its own: services run in Docker or on the host.
-resource "terraform_data" "aws_only" {
-  lifecycle {
-    precondition {
-      condition     = !local.localstack
-      error_message = "The network stack is deployed only on AWS. Locally use the platform and messaging stacks."
-    }
-  }
-}

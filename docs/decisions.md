@@ -21,10 +21,10 @@ The owner's decisions for this repository, newest first, and the pending work in
    Still to do:
    1. Verify: emulator up, `dev` deployed with `emulator:deploy`, deploy-smoke green, CI green (the `emulator-deploy` job).
 2. `null` over `undefined` (rule below).
-3. Terraform:
+3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. Still to do:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
-   - `variables_common.tf` is no longer copied into 8 stacks.
+   - `platform` loses `compute_enabled`, the switch of the old local environment: every environment has compute.
 4. PaaS: a section in ARCHITECTURE.
 
 Open topic to talk about with the owner: the generated tables that CI checks (`docs/runbooks/configuration.md`, `docs/identity/access-matrix.md`, `docs/quality/rule-checks.md`) stay until then.

@@ -33,7 +33,7 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = length(module.messaging.topic_arns) > 0 && local.localstack == (var.environment == "local")
-    error_message = "The environment plans the topics of the topology; only local targets LocalStack, and every other environment plans the alarms and redrive policies of a real account."
+    condition     = length(module.messaging.topic_arns) > 0
+    error_message = "The environment plans the topics of the topology."
   }
 }

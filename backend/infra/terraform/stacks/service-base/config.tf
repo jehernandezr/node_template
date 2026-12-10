@@ -24,12 +24,3 @@ provider "aws" {
     tags = merge(local.common_tags, { Stack = "service-base", Service = var.service_name })
   }
 }
-
-resource "terraform_data" "aws_only" {
-  lifecycle {
-    precondition {
-      condition     = !local.localstack
-      error_message = "Service stacks are deployed only on AWS. Locally the services run with nx serve against Docker and LocalStack."
-    }
-  }
-}

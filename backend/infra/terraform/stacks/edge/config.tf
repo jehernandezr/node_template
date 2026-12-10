@@ -29,12 +29,3 @@ provider "aws" {
     tags = merge(local.common_tags, { Stack = "edge" })
   }
 }
-
-resource "terraform_data" "aws_only" {
-  lifecycle {
-    precondition {
-      condition     = !local.localstack
-      error_message = "The edge stack is deployed only on AWS: LocalStack does not emulate CloudFront or WAF in its free plan."
-    }
-  }
-}

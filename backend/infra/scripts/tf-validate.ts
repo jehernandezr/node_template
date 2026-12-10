@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  readlinkSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -109,16 +111,17 @@ const stacksDir = join(terraformRoot, 'stacks');
 const stacks = subdirs(stacksDir);
 
 /**
- * variables_common.tf must be the same file in all stacks.
+ * Every stack links the one variables_common.tf of the stacks folder.
  */
-const commons = stacks.map((stack) => ({
-  stack,
-  content: readFileSync(join(stacksDir, stack, 'variables_common.tf'), 'utf8'),
-}));
-for (const { stack, content } of commons) {
-  if (content !== commons[0].content) {
+for (const stack of stacks) {
+  const file = join(stacksDir, stack, 'variables_common.tf');
+  if (
+    !existsSync(file) ||
+    !lstatSync(file).isSymbolicLink() ||
+    readlinkSync(file) !== join('..', 'variables_common.tf')
+  ) {
     failures.push(
-      `stacks/${stack}/variables_common.tf differs from stacks/${commons[0].stack}`,
+      `stacks/${stack}/variables_common.tf must be a link to ../variables_common.tf`,
     );
   }
 }

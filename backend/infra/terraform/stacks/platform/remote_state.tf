@@ -10,21 +10,10 @@ variable "state_region" {
 }
 
 locals {
-  # Against LocalStack the S3 backend needs the same endpoint and must skip the AWS validations.
-  remote_state_config = merge(
-    { bucket = var.state_bucket, region = coalesce(var.state_region, var.region) },
-    local.localstack ? {
-      endpoints                   = { s3 = var.aws_endpoint_url }
-      use_path_style              = true
-      skip_credentials_validation = true
-      skip_region_validation      = true
-      skip_requesting_account_id  = true
-      skip_metadata_api_check     = true
-    } : null,
-  )
+  remote_state_config = { bucket = var.state_bucket, region = coalesce(var.state_region, var.region) }
 }
 
-# Without compute (local environment) there is no network to read.
+# Without compute there is no network to read.
 data "terraform_remote_state" "network" {
   count = var.compute_enabled ? 1 : 0
 

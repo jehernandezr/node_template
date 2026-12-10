@@ -159,7 +159,7 @@ resource "aws_sqs_queue" "this" {
 }
 
 resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
-  for_each = var.redrive_allow_policy_enabled ? local.queues_by_name : {}
+  for_each = local.queues_by_name
 
   queue_url = aws_sqs_queue.dlq[each.key].url
 
@@ -220,7 +220,7 @@ resource "aws_sns_topic_subscription" "this" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
-  for_each = var.alarms_enabled ? local.queues_by_name : {}
+  for_each = local.queues_by_name
 
   alarm_name          = "${local.dlq_names[each.key]}-not-empty"
   namespace           = "AWS/SQS"
@@ -244,7 +244,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
 
 # Messages stuck in the DLQ: nobody reprocesses them (redrive) within the time limit.
 resource "aws_cloudwatch_metric_alarm" "dlq_old_message" {
-  for_each = var.alarms_enabled ? local.queues_by_name : {}
+  for_each = local.queues_by_name
 
   alarm_name          = "${local.dlq_names[each.key]}-oldest-message-age"
   namespace           = "AWS/SQS"
@@ -268,7 +268,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_old_message" {
 
 # Stopped or slow consumer: the oldest message in the main queue exceeds the threshold.
 resource "aws_cloudwatch_metric_alarm" "queue_old_message" {
-  for_each = var.alarms_enabled ? local.queues_by_name : {}
+  for_each = local.queues_by_name
 
   alarm_name          = "${local.queue_names[each.key]}-oldest-message-age"
   namespace           = "AWS/SQS"
