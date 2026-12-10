@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -10,6 +11,7 @@ import type {
   CommandOptions,
   CommandRunner,
 } from '../scripts/command-runner.ts';
+import { DeployActions, TerraformLogCalls } from '../scripts/aws-actions.ts';
 import type { EmulatorStack } from './emulator.ts';
 
 /**
@@ -19,7 +21,8 @@ import type { EmulatorStack } from './emulator.ts';
  * deploy mode, which applies every stack, runs the one-off tasks on ECS, waits for the services and their targets and
  * runs deploy-smoke against the public API. The scripts reach the emulator through the variables of `emulator:env`
  * and the account of the environment alone, as they reach AWS through a session; nothing in them knows the emulator.
- * With `destroy`, every stack is destroyed afterwards, services first.
+ * With `destroy`, every stack is destroyed afterwards, services first. With `record`, every Terraform run logs its AWS
+ * calls, and the run writes them to `recorded.json` of the work folder for the deploy policy test.
  */
 export class EmulatorDeploy {
   root: string;
@@ -30,6 +33,7 @@ export class EmulatorDeploy {
   env: NodeJS.ProcessEnv;
   workDir: string;
   destroy: boolean;
+  record: boolean;
 
   static ACCOUNTS: Record<string, string> = {
     dev: '000000000000',
@@ -47,6 +51,9 @@ export class EmulatorDeploy {
     'messaging',
     'edge',
   ];
+  static SERVICE_STACKS = ['service-base', 'service'];
+  static PHASES = ['apply', 'destroy'];
+  static ACTION_LOG = 'terraform.log';
   static TOOLS = ['terraform', 'crane', 'docker', 'aws', 'zip'];
   static GLOBAL_STATE = 'global/terraform.tfstate';
   static PLUGIN_CACHE = 'terraform-plugin-cache';
@@ -62,8 +69,8 @@ export class EmulatorDeploy {
 
   /**
    * @param options The repository root, the environment whose values deploy, the emulator stack, the command runner,
-   *   the log, the environment of this process (its PATH reaches the tools), the work folder and whether every
-   *   stack is destroyed at the end.
+   *   the log, the environment of this process (its PATH reaches the tools), the work folder, whether every
+   *   stack is destroyed at the end, and whether the AWS calls are recorded.
    */
   constructor(options: {
     root: string;
@@ -74,6 +81,7 @@ export class EmulatorDeploy {
     env: NodeJS.ProcessEnv;
     workDir: string;
     destroy: boolean;
+    record?: boolean;
   }) {
     this.root = options.root;
     this.environment = options.environment;
@@ -83,14 +91,16 @@ export class EmulatorDeploy {
     this.env = options.env;
     this.workDir = options.workDir;
     this.destroy = options.destroy;
+    this.record = options.record ?? false;
   }
 
   /**
-   * Runs the deploy, and the destroy when asked, even after a failed deploy.
+   * Runs the deploy, and the destroy when asked, even after a failed deploy, then writes the recorded calls when asked.
    * @returns The exit code.
    */
   run(): number {
     let code = 0;
+    if (this.record) rmSync(this.actionLog(), { force: true });
     try {
       this.expectTools();
       this.stack.up();
@@ -108,7 +118,44 @@ export class EmulatorDeploy {
         code = 1;
       }
     }
+    if (this.record) this.writeRecordedActions(code === 0);
     return code;
+  }
+
+  /**
+   * The log every Terraform run of a recording appends to.
+   * @returns Its path.
+   */
+  actionLog(): string {
+    return join(this.workDir, EmulatorDeploy.ACTION_LOG);
+  }
+
+  /**
+   * Writes the AWS calls of the Terraform runs, by stack and phase, to `recorded.json` of the work folder, where the
+   * deploy policy test reads them (`DEPLOY_ACTIONS_RECORDED`). The log is removed afterwards.
+   * @param succeeded Whether the deploy and the destroy succeeded.
+   */
+  writeRecordedActions(succeeded: boolean) {
+    const recorded = existsSync(this.actionLog())
+      ? TerraformLogCalls.parse(TerraformLogCalls.lines(this.actionLog()))
+      : {};
+    const complete =
+      succeeded &&
+      [...EmulatorDeploy.SHARED_STACKS, ...EmulatorDeploy.SERVICE_STACKS].every(
+        (stack) =>
+          EmulatorDeploy.PHASES.every(
+            (phase) => recorded[stack]?.[phase] !== undefined,
+          ),
+      );
+    const file = join(this.workDir, DeployActions.RECORDED_FILE);
+    mkdirSync(this.workDir, { recursive: true });
+    writeFileSync(file, `${JSON.stringify(recorded, null, 2)}\n`);
+    rmSync(this.actionLog(), { force: true });
+    this.log(
+      complete
+        ? `== the AWS calls of every stack are in ${file}`
+        : `== not every stack was applied and destroyed: the AWS calls of this run are in ${file}`,
+    );
   }
 
   /** Runs every step of the deploy in the order of deploy.yml. */
@@ -148,8 +195,8 @@ export class EmulatorDeploy {
 
   /**
    * The variables of every script: those of this process without any AWS session or CI file, the variables of
-   * `emulator:env`, the credentials of the account of the environment and one provider plugin cache for every
-   * Terraform run.
+   * `emulator:env`, the credentials of the account of the environment, one provider plugin cache for every
+   * Terraform run and, when recording, the log levels that name the stack of each run and its AWS calls.
    * @returns Variables by name.
    */
   variables(): NodeJS.ProcessEnv {
@@ -168,6 +215,13 @@ export class EmulatorDeploy {
         this.env.TF_PLUGIN_CACHE_DIR ||
         join(this.workDir, '..', EmulatorDeploy.PLUGIN_CACHE),
       NX_DAEMON: 'false',
+      ...(this.record
+        ? {
+            TF_LOG_CORE: 'INFO',
+            TF_LOG_PROVIDER: 'DEBUG',
+            TF_LOG_PATH: this.actionLog(),
+          }
+        : {}),
     };
   }
 
@@ -336,6 +390,23 @@ export class EmulatorDeploy {
   }
 
   /**
+   * The artifact variables verify-artifacts.sh wrote for a service, `TF_VAR_image` and `TF_VAR_lambda_package`.
+   * @param service Service name.
+   * @returns Variables by name; none when the deploy did not get to write them.
+   */
+  artifactVariables(service: string): Record<string, string> {
+    const file = join(this.workDir, 'artifacts', `${service}.env`);
+    if (!existsSync(file)) return {};
+    return Object.fromEntries(
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .map((line) => /^([A-Z_a-z]+)='(.*)'$/.exec(line.trim()))
+        .filter((match): match is RegExpExecArray => match !== null)
+        .map((match) => [match[1], match[2]]),
+    );
+  }
+
+  /**
    * The services of the environment: the folders under its services folder.
    * @returns Service names.
    */
@@ -382,15 +453,24 @@ export class EmulatorDeploy {
     return manifest;
   }
 
-  /** Destroys every stack of the environment that has a state: each service, then the shared stacks in reverse. */
+  /**
+   * Destroys every stack of the environment that has a state: each service, then the shared stacks in reverse. A
+   * service stack gets the artifacts its deploy pinned, because its plan needs them even to destroy.
+   */
   destroyAll() {
     const plans = join(this.workDir, 'plans');
     mkdirSync(plans, { recursive: true });
     const variables = { AUTO_APPROVE: '1', PLAN_DIR: plans };
     for (const service of this.services()) {
-      for (const stack of ['service', 'service-base']) {
-        this.script('deploy-aws.sh', ['destroy', stack, service], variables);
-      }
+      this.script('deploy-aws.sh', ['destroy', 'service', service], {
+        ...variables,
+        ...this.artifactVariables(service),
+      });
+      this.script(
+        'deploy-aws.sh',
+        ['destroy', 'service-base', service],
+        variables,
+      );
     }
     for (const stack of [...EmulatorDeploy.SHARED_STACKS].reverse()) {
       this.script('deploy-aws.sh', ['destroy', stack], variables);

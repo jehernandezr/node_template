@@ -623,9 +623,26 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Starts the emulator, deploys dev with the steps of deploy.yml and ends with deploy-smoke against it.
-      - name: Deploy dev to the emulator and run deploy-smoke
-        run: pnpm nx run emulator:deploy
+      # Starts the emulator, deploys dev with the steps of deploy.yml, runs deploy-smoke against it and destroys every
+      # stack, recording the AWS calls of each Terraform run.
+      - name: Deploy dev to the emulator, run deploy-smoke and destroy it, recording the AWS calls
+        run: node backend/infra/rehearsal/emulator-deploy-cli.ts --destroy --record
+
+      # The deploy role must allow every recorded call and carry no permission that none needs.
+      - name: Deploy policy against the recorded calls
+        working-directory: backend/infra/terraform
+        run: |
+          DEPLOY_ACTIONS_RECORDED="$HOME/.cache/nt-emulator/deploy/dev/recorded.json" \
+            node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/deploy-policy.spec.ts
+
+      - name: Upload the recorded calls
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-actions-recorded
+          path: ~/.cache/nt-emulator/deploy/dev/recorded.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   terraform:
     name: Terraform

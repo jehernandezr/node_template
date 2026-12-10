@@ -210,13 +210,20 @@ describe('CI workflow', () => {
     }
   });
 
-  it('deploys dev to the emulator with the real pipeline natively on ARM64 when the artifacts change, and ci-ok waits for it', () => {
+  it('deploys and destroys dev on the emulator with the real pipeline natively on ARM64 when the artifacts change, checks the deploy policy against the recorded calls, and ci-ok waits for it', () => {
     const deploy = ci.job('emulator-deploy');
     assert.match(deploy, /runs-on: ubuntu-24\.04-arm/);
     assert.match(deploy, /if: needs\.changes\.outputs\.artifact == 'true'/);
     assert.match(deploy, /uses: hashicorp\/setup-terraform@[0-9a-f]{40} /);
     assert.match(deploy, /uses: imjasonh\/setup-crane@[0-9a-f]{40} /);
-    assert.match(deploy, /run: pnpm nx run emulator:deploy\n/);
+    assert.match(
+      deploy,
+      /run: node backend\/infra\/rehearsal\/emulator-deploy-cli\.ts --destroy --record\n/,
+    );
+    assert.match(
+      deploy,
+      /DEPLOY_ACTIONS_RECORDED="\$HOME\/\.cache\/nt-emulator\/deploy\/dev\/recorded\.json"[^\n]*\n\s+node [^\n]*deploy-policy\.spec\.ts/,
+    );
     assert.ok(ci.needs('ci-ok').includes('emulator-deploy'));
   });
 

@@ -5,16 +5,18 @@ import { Sleeper } from './artifact-smoke.ts';
 import { ContainerEngine, EmulatorStack } from './emulator.ts';
 import { EmulatorDeploy } from './emulator-deploy.ts';
 
-const USAGE = `Usage: emulator-deploy-cli.ts [--env=<dev|staging|prod>] [--destroy]
+const USAGE = `Usage: emulator-deploy-cli.ts [--env=<dev|staging|prod>] [--destroy] [--record]
 Deploys the values of one environment (dev by default) to the full profile of the ${EmulatorStack.PROJECT} emulator with
 the steps of deploy.yml: the global stack, the artifacts of every service, then deploy-environment.sh in preview and
 deploy mode, which ends with deploy-smoke. Needs terraform, crane, docker (or the Podman shim), aws and zip on the PATH.
-  --destroy  destroys every stack of the environment afterwards`;
+  --destroy  destroys every stack of the environment afterwards
+  --record   records the AWS calls of every Terraform run in recorded.json of the work folder, which the deploy
+             policy test checks; with --destroy it holds the apply and the destroy of every stack`;
 
 /** Command line of the emulator deploy: `pnpm nx run emulator:deploy`. */
 export class EmulatorDeployCli {
   static ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-  static FLAGS = /^--(destroy|env=[a-z]+)$/;
+  static FLAGS = /^--(destroy|record|env=[a-z]+)$/;
 
   /**
    * Parses the arguments and runs the deploy.
@@ -52,6 +54,7 @@ export class EmulatorDeployCli {
       env,
       workDir: join(stateDir, 'deploy', environment),
       destroy: argv.includes('--destroy'),
+      record: argv.includes('--record'),
     }).run();
   }
 }

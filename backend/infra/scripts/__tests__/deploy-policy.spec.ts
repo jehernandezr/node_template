@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import {
@@ -10,7 +17,7 @@ import {
   IamReference,
   IamRequest,
   PolicyTemplate,
-  ProviderLogCalls,
+  TerraformLogCalls,
   type PolicyDocument,
   type RequestOverride,
 } from '../aws-actions.ts';
@@ -118,7 +125,14 @@ const terraformFiles = (folder: string): string[] =>
     .filter((entry) => entry.isFile() && entry.name.endsWith('.tf'))
     .map((entry) => join(entry.parentPath, entry.name));
 
-const actions = DeployActions.read(ROOT);
+const RECORDED = process.env.DEPLOY_ACTIONS_RECORDED;
+const actions = DeployActions.read(ROOT, RECORDED);
+/** The checks that need the calls of a whole deploy run only where the emulator-deploy CI job records them. */
+const NEEDS_RECORDING = {
+  skip:
+    RECORDED === undefined &&
+    'needs DEPLOY_ACTIONS_RECORDED, the recorded.json of emulator:deploy --destroy --record',
+};
 const policies = new RenderedPolicies();
 const reference = IamReference.read(ROOT);
 const requests = new DeployRequests(
@@ -127,19 +141,85 @@ const requests = new DeployRequests(
   VALUES,
 );
 
-describe('ProviderLogCalls', () => {
-  it('reads each rpc.method of a provider log once, quoted or not', () => {
+describe('TerraformLogCalls', () => {
+  const run = (...args: string[]) =>
+    `2026-12-09T22:47:52.399-0500 [INFO]  CLI args: []string{${['/usr/bin/terraform', ...args].map((arg) => JSON.stringify(arg)).join(', ')}}`;
+  const call = (method: string) =>
+    `2026-12-09T22:47:53.000-0500 [DEBUG] provider.terraform-provider-aws: HTTP Request Sent: rpc.method="${method}" tf_req_id=1`;
+
+  it('files each call under the stack of its run and the phase, plans with apply and destroy plans with destroy', () => {
     assert.deepEqual(
-      ProviderLogCalls.parse(
-        [
-          '2026-11-30T18:43:24.982Z [DEBUG] provider: HTTP Request Sent: rpc.method="CloudWatch Logs/CreateLogGroup" tf_req_id=1',
-          '  | {"logGroupName":"x"}',
-          '2026-11-30T18:43:25.000Z [DEBUG] provider: HTTP Response Received: rpc.method=S3/PutObject http.method=PUT',
-          '2026-11-30T18:43:26.000Z [DEBUG] provider: retry: rpc.method="CloudWatch Logs/CreateLogGroup"',
-        ].join('\n'),
-      ),
-      ['CloudWatch Logs/CreateLogGroup', 'S3/PutObject'],
+      TerraformLogCalls.parse([
+        run('-chdir=/repo/backend/infra/terraform/stacks/data', 'init'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/data',
+          'plan',
+          '-out=x',
+        ),
+        call('RDS/DescribeDBClusters'),
+        '  | {"DBClusterIdentifier":"x"}',
+        run('-chdir=/repo/backend/infra/terraform/stacks/data', 'apply', 'x'),
+        call('RDS/CreateDBCluster'),
+        'rpc.method=S3/PutObject http.method=PUT',
+        call('RDS/DescribeDBClusters'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/global',
+          'plan',
+          '-destroy',
+        ),
+        call('S3/ListBucket'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/data',
+          'destroy',
+          '-auto-approve',
+        ),
+        call('RDS/DeleteDBCluster'),
+      ]),
+      {
+        data: {
+          apply: [
+            'RDS/CreateDBCluster',
+            'RDS/DescribeDBClusters',
+            'S3/PutObject',
+          ],
+          destroy: ['RDS/DeleteDBCluster'],
+        },
+        global: { destroy: ['S3/ListBucket'] },
+      },
     );
+  });
+
+  it('leaves out the calls before the first run and of a run outside a stack folder', () => {
+    assert.deepEqual(
+      TerraformLogCalls.parse([
+        call('STS/GetCallerIdentity'),
+        run('-chdir=/repo/elsewhere', 'apply'),
+        call('S3/PutObject'),
+        run('version'),
+        call('S3/GetObject'),
+      ]),
+      {},
+    );
+  });
+
+  it('reads a log file line by line across its chunks', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'terraform-log-'));
+    try {
+      const file = join(dir, 'terraform.log');
+      const lines = [
+        run('-chdir=/repo/stacks/edge', 'apply'),
+        'x'.repeat(TerraformLogCalls.CHUNK + 10),
+        call('CloudFront/CreateDistribution'),
+      ];
+      writeFileSync(file, lines.join('\n'));
+
+      assert.deepEqual([...TerraformLogCalls.lines(file)], lines);
+      assert.deepEqual(TerraformLogCalls.parse(TerraformLogCalls.lines(file)), {
+        edge: { apply: ['CloudFront/CreateDistribution'] },
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -158,6 +238,16 @@ describe('AwsActionNames', () => {
     ]);
     assert.deepEqual(AwsActionNames.of('ApiGatewayV2/CreateRoute'), [
       'apigateway:POST',
+    ]);
+    assert.deepEqual(AwsActionNames.of('CloudFormation/DescribeStacks'), [
+      'cloudformation:DescribeStacks',
+    ]);
+    assert.deepEqual(
+      AwsActionNames.of('ServerlessApplicationRepository/GetApplication'),
+      ['serverlessrepo:GetApplication'],
+    );
+    assert.deepEqual(AwsActionNames.of('Lambda/Invoke'), [
+      'lambda:InvokeFunction',
     ]);
     assert.deepEqual(AwsActionNames.of('STS/GetCallerIdentity'), []);
   });
@@ -401,21 +491,25 @@ describe('deploy policy', () => {
     assert.deepEqual(Object.keys(VALUES).sort(), declared);
   });
 
-  it('has the calls of the apply and the destroy of every stack, each mapped to an IAM action', () => {
-    assert.deepEqual(
-      Object.keys(actions.document.recorded).sort(),
-      [...STACKS].sort(),
-    );
-    for (const stack of STACKS) {
-      for (const phase of ['apply', 'destroy']) {
-        assert.ok(
-          actions.document.recorded[stack][phase].length > 0,
-          `${stack} ${phase}`,
-        );
+  it(
+    'has the calls of the apply and the destroy of every stack, each mapped to an IAM action',
+    NEEDS_RECORDING,
+    () => {
+      assert.deepEqual(
+        Object.keys(actions.recorded).sort(),
+        [...STACKS].sort(),
+      );
+      for (const stack of STACKS) {
+        for (const phase of ['apply', 'destroy']) {
+          assert.ok(
+            actions.recorded[stack]?.[phase]?.length > 0,
+            `${stack} ${phase}`,
+          );
+        }
       }
-    }
-    assert.ok(actions.recordedActions().size > 50);
-  });
+      assert.ok(actions.recordedActions().size > 50);
+    },
+  );
 
   it('lets the deploy role call every recorded and reviewed action within its boundary', () => {
     const identity = policies.identity();
@@ -426,28 +520,38 @@ describe('deploy policy', () => {
     assert.deepEqual(missing, []);
   });
 
-  it('carries no action pattern that no recorded or reviewed action needs', () => {
-    const needed = [...actions.all().keys()];
-    const unneeded = new IamPolicyEvaluator([policies.stacks])
-      .allowedPatterns()
-      .filter(
-        (pattern) =>
-          !needed.some((action) => IamPolicyEvaluator.matches(pattern, action)),
-      );
-
-    assert.deepEqual(unneeded, []);
-  });
-
-  it('fails for an action once every pattern that allows it is taken out of the deploy policy', () => {
-    const identity = policies.identity();
-    for (const action of actions.recordedActions().keys()) {
-      const narrower = identity
+  it(
+    'carries no action pattern that no recorded or reviewed action needs',
+    NEEDS_RECORDING,
+    () => {
+      const needed = [...actions.all().keys()];
+      const unneeded = new IamPolicyEvaluator([policies.stacks])
         .allowedPatterns()
-        .filter((pattern) => IamPolicyEvaluator.matches(pattern, action))
-        .reduce((evaluator, pattern) => evaluator.without(pattern), identity);
-      assert.equal(policies.allows(narrower, action), false, action);
-    }
-  });
+        .filter(
+          (pattern) =>
+            !needed.some((action) =>
+              IamPolicyEvaluator.matches(pattern, action),
+            ),
+        );
+
+      assert.deepEqual(unneeded, []);
+    },
+  );
+
+  it(
+    'fails for an action once every pattern that allows it is taken out of the deploy policy',
+    NEEDS_RECORDING,
+    () => {
+      const identity = policies.identity();
+      for (const action of actions.recordedActions().keys()) {
+        const narrower = identity
+          .allowedPatterns()
+          .filter((pattern) => IamPolicyEvaluator.matches(pattern, action))
+          .reduce((evaluator, pattern) => evaluator.without(pattern), identity);
+        assert.equal(policies.allows(narrower, action), false, action);
+      }
+    },
+  );
 
   it('stays within the 6144 characters of a managed policy for the longest name_prefix', () => {
     for (const template of [
@@ -556,7 +660,7 @@ describe('deploy policy', () => {
     );
   });
 
-  it('has the resource types of every action and a reason for every request it shapes', () => {
+  it('has the resource types of every action and a reason for every request', () => {
     for (const action of actions.all().keys()) {
       const entry = reference.entry(action);
       const override: Partial<RequestOverride> =
@@ -572,8 +676,13 @@ describe('deploy policy', () => {
     for (const [action, override] of Object.entries(
       actions.document.requests!,
     )) {
-      assert.ok(actions.all().has(action), `${action} is not a deploy action`);
       assert.ok(override.reason.length > 0, action);
+    }
+  });
+
+  it('shapes a request only for a deploy action', NEEDS_RECORDING, () => {
+    for (const action of Object.keys(actions.document.requests!)) {
+      assert.ok(actions.all().has(action), `${action} is not a deploy action`);
     }
   });
 
