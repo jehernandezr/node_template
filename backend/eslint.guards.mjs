@@ -574,7 +574,8 @@ class NoUndefinedAbsenceRule {
       schema: [],
       messages: {
         type: 'A value that may not exist is `T | null`, not `T | undefined`; `?:` is only for an input a caller may omit.',
-        return: 'Return `null` for a value that does not exist, not `undefined`.',
+        return:
+          'Return `null` for a value that does not exist, not `undefined`.',
       },
     };
   }

@@ -25,9 +25,7 @@ describe('IDENTITY_ERROR_CATALOGS', () => {
     );
 
     expect(declared.length).toBeGreaterThan(0);
-    expect(declared.filter((code) => catalog.get(code) === null)).toEqual(
-      [],
-    );
+    expect(declared.filter((code) => catalog.get(code) === null)).toEqual([]);
   });
 
   it('includes the identity error codes of the contract', () => {

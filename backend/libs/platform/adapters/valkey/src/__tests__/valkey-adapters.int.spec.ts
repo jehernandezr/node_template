@@ -434,9 +434,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
           owner.renew(lease ?? { name: 'renewed', token: '' }, 300),
         ).resolves.toBe(true);
       }
-      await expect(
-        lock().tryAcquire('renewed', 10_000),
-      ).resolves.toBeNull();
+      await expect(lock().tryAcquire('renewed', 10_000)).resolves.toBeNull();
     });
 
     it('never renews a lease that expired and another instance took', async () => {
