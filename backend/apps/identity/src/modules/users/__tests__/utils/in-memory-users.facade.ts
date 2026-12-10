@@ -21,10 +21,12 @@ export class InMemoryUsersFacade extends UsersFacade {
     return this;
   }
 
-  override async findByEmail(email: string): Promise<UserSnapshot | undefined> {
+  override async findByEmail(email: string): Promise<UserSnapshot | null> {
     const normalized = normalizeEmail(email);
-    return [...this.users.values()].find(
-      (user) => normalizeEmail(user.email) === normalized,
+    return (
+      [...this.users.values()].find(
+        (user) => normalizeEmail(user.email) === normalized,
+      ) ?? null
     );
   }
 
@@ -36,10 +38,10 @@ export class InMemoryUsersFacade extends UsersFacade {
     return user;
   }
 
-  override async refOf(userId: string): Promise<UserRef | undefined> {
+  override async refOf(userId: string): Promise<UserRef | null> {
     const user = this.users.get(userId);
     return user === undefined
-      ? undefined
+      ? null
       : { userId: user.id, homeTenantId: user.homeTenantId };
   }
 
@@ -51,7 +53,7 @@ export class InMemoryUsersFacade extends UsersFacade {
    */
   async register(input: RegisterUserInput): Promise<UserRef> {
     const email = normalizeEmail(input.email);
-    if ((await this.findByEmail(email)) !== undefined) {
+    if ((await this.findByEmail(email)) !== null) {
       throw new Error('Email already registered');
     }
     const id = this.ids.next().toString();
@@ -82,7 +84,7 @@ export class InMemoryUsersFacade extends UsersFacade {
   }
 
   /** The region the index of the users of a home tenant was pointed to. */
-  regionOfHomeTenant(homeTenantId: string): string | undefined {
-    return this.regions.get(homeTenantId);
+  regionOfHomeTenant(homeTenantId: string): string | null {
+    return this.regions.get(homeTenantId) ?? null;
   }
 }

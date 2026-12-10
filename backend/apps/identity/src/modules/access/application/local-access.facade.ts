@@ -59,7 +59,7 @@ export class LocalAccessFacade extends AccessFacade {
     tenantId: string,
     ref: UserRef,
     groupIds: readonly string[],
-    seatLimit?: number,
+    seatLimit: number | null = null,
   ): Promise<void> {
     return this.setup.addMember(tenantId, ref, groupIds, seatLimit);
   }

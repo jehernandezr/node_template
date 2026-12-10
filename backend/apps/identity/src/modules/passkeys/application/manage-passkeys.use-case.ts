@@ -74,7 +74,7 @@ export class ManagePasskeysUseCase {
       this.ceremony.credential(request.credentialJson),
       challenge.challenge,
     );
-    if (verified === undefined) {
+    if (verified === null) {
       throw PasskeyCeremony.failed();
     }
     const passkey: Passkey = {
@@ -122,7 +122,7 @@ export class ManagePasskeysUseCase {
     const removed = await this.transactions.runInTransaction(() =>
       this.passkeys.forUser(user).delete(user.userId, passkeyId),
     );
-    if (removed === undefined) {
+    if (removed === null) {
       throw IdentityError.notFound();
     }
     await this.directory.remove(removed.credentialId);

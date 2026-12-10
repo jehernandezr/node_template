@@ -49,6 +49,6 @@ describe('InvitationToken', () => {
     const token = new InvitationToken('tenant-1', Buffer.from('secret'));
 
     expect(InvitationToken.parse(token.format())?.tenantId).toBe('tenant-1');
-    expect(InvitationToken.parse('iv2_tenant_secret')).toBeUndefined();
+    expect(InvitationToken.parse('iv2_tenant_secret')).toBeNull();
   });
 });

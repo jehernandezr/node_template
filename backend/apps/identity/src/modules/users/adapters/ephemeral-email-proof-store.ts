@@ -48,13 +48,13 @@ export class EphemeralEmailProofStore extends EmailProofStore {
   override async consume(
     purpose: EmailProofPurpose,
     token: string,
-  ): Promise<PendingEmailProof | undefined> {
+  ): Promise<PendingEmailProof | null> {
     const raw = await this.store.take(this.keyOf(purpose, token));
     if (raw === null) {
-      return undefined;
+      return null;
     }
     const parsed = ProofSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : undefined;
+    return parsed.success ? parsed.data : null;
   }
 
   private keyOf(purpose: EmailProofPurpose, token: string): string {

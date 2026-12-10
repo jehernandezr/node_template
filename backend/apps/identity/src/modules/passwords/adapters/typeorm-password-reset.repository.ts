@@ -23,7 +23,7 @@ export class TypeOrmPasswordResetRepository
   async findForUpdate(
     userId: string,
     resetId: string,
-  ): Promise<PasswordReset | undefined> {
+  ): Promise<PasswordReset | null> {
     const row = await this.write((manager) =>
       manager.findOne(PasswordResetEntity, {
         where: { id: resetId, userId },
@@ -31,7 +31,7 @@ export class TypeOrmPasswordResetRepository
       }),
     );
     return row === null
-      ? undefined
+      ? null
       : PasswordReset.rehydrate({
           id: row.id,
           userId: row.userId,

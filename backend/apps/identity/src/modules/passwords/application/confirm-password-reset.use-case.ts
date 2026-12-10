@@ -41,7 +41,7 @@ export class ConfirmPasswordResetUseCase {
    */
   async execute(request: PasswordResetConfirmRequest): Promise<void> {
     const ref = this.resets.ownerOf(request.token);
-    if (ref === undefined) {
+    if (ref === null) {
       throw new IdentityError(IdentityErrorCode.PasswordResetInvalid);
     }
     await this.transactions.runInTransaction(async () => {

@@ -11,12 +11,12 @@ export class FindSessionUseCase {
   /**
    * Reads a session by its reference.
    * @param ref User and session.
-   * @returns The session state, or `undefined`.
+   * @returns The session state, or `null`.
    */
-  async execute(ref: SessionRef): Promise<SessionState | undefined> {
+  async execute(ref: SessionRef): Promise<SessionState | null> {
     const session = await this.sessions
       .forUser(ref)
       .find(ref.userId, ref.sessionId);
-    return session?.snapshot();
+    return session?.snapshot() ?? null;
   }
 }

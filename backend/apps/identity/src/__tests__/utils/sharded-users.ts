@@ -62,7 +62,7 @@ export class ShardedUsers {
       },
       new Date(),
     );
-    if (ref === undefined) {
+    if (ref === null) {
       throw new Error(`The email ${email} was already registered`);
     }
     await this.app.get(AccessFacade).addMember(this.homeTenantId(), ref, []);

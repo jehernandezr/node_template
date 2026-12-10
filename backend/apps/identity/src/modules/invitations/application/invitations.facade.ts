@@ -4,11 +4,11 @@ import type { InvitationPreview } from '../domain/invitation-preview.ts';
 /** Lets registration preview an invitation, accept it for a new user and check that its tenant has room. */
 export abstract class InvitationsFacade {
   /**
-   * The token's valid invitation, or `undefined` if it does not exist, expired or was already used.
+   * The token's valid invitation, or `null` if it does not exist, expired or was already used.
    * @param token Invitation token from the link.
-   * @returns The invitation preview, or `undefined`.
+   * @returns The invitation preview, or `null`.
    */
-  abstract preview(token: string): Promise<InvitationPreview | undefined>;
+  abstract preview(token: string): Promise<InvitationPreview | null>;
 
   /**
    * Accepts the invitation for a newly registered user with the same email: adds the membership and marks

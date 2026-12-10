@@ -57,7 +57,7 @@ export abstract class AccessFacade {
     tenantId: string,
     ref: UserRef,
     groupIds: readonly string[],
-    seatLimit?: number,
+    seatLimit?: number | null,
   ): Promise<void>;
 
   /**

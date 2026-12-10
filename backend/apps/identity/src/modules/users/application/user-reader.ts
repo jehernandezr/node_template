@@ -22,14 +22,14 @@ export class UserReader {
   /**
    * Looks a user up by email through the catalog index.
    * @param email Email to find.
-   * @returns The user, or `undefined`.
+   * @returns The user, or `null`.
    */
-  async findByEmail(email: string): Promise<UserSnapshot | undefined> {
+  async findByEmail(email: string): Promise<UserSnapshot | null> {
     const lookup = await this.directory.findByFingerprint(
       this.fingerprints.fingerprint(normalizeEmail(email)),
     );
-    if (lookup === undefined || lookup.status !== LookupStatus.Active) {
-      return undefined;
+    if (lookup === null || lookup.status !== LookupStatus.Active) {
+      return null;
     }
     return this.find(lookup);
   }
@@ -42,7 +42,7 @@ export class UserReader {
    */
   async getByRef(ref: UserRef): Promise<UserSnapshot> {
     const user = await this.find(ref);
-    if (user === undefined) {
+    if (user === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     return user;
@@ -51,12 +51,12 @@ export class UserReader {
   /**
    * Finds the home tenant of a user in the catalog.
    * @param userId User to find.
-   * @returns Its reference, or `undefined`.
+   * @returns Its reference, or `null`.
    */
-  async refOf(userId: string): Promise<UserRef | undefined> {
+  async refOf(userId: string): Promise<UserRef | null> {
     const lookup = await this.directory.findByUserId(userId);
-    return lookup === undefined || lookup.status !== LookupStatus.Active
-      ? undefined
+    return lookup === null || lookup.status !== LookupStatus.Active
+      ? null
       : { userId: lookup.userId, homeTenantId: lookup.homeTenantId };
   }
 
@@ -68,17 +68,15 @@ export class UserReader {
    */
   async requireRef(userId: string): Promise<UserRef> {
     const ref = await this.refOf(userId);
-    if (ref === undefined) {
+    if (ref === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     return ref;
   }
 
-  private async find(ref: UserRef): Promise<UserSnapshot | undefined> {
+  private async find(ref: UserRef): Promise<UserSnapshot | null> {
     const user = await this.users.forUser(ref).find(ref.userId);
-    return user === undefined
-      ? undefined
-      : UserReader.snapshotOf(user.snapshot());
+    return user === null ? null : UserReader.snapshotOf(user.snapshot());
   }
 
   /**

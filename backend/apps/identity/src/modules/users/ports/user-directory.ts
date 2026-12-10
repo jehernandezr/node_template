@@ -30,18 +30,16 @@ export abstract class UserDirectory {
   /**
    * Finds the entry of an email.
    * @param fingerprint Fingerprint of the email.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  abstract findByFingerprint(
-    fingerprint: Buffer,
-  ): Promise<UserLookup | undefined>;
+  abstract findByFingerprint(fingerprint: Buffer): Promise<UserLookup | null>;
 
   /**
    * Finds the entry of a user.
    * @param userId User.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  abstract findByUserId(userId: string): Promise<UserLookup | undefined>;
+  abstract findByUserId(userId: string): Promise<UserLookup | null>;
 
   /**
    * Moves the entry of the user from one email to another.

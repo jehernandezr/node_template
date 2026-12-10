@@ -47,7 +47,7 @@ export class VerifyMfaUseCase {
    */
   async execute(request: MfaVerifyRequest): Promise<SignInResponse> {
     const pending = await this.pendings.find(request.mfaToken);
-    if (pending === undefined || pending.purpose !== PendingPurpose.SignIn) {
+    if (pending === null || pending.purpose !== PendingPurpose.SignIn) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     const method = await this.verifier.verify(
@@ -72,7 +72,7 @@ export class VerifyMfaUseCase {
     devicePublicKey?: string,
   ): Promise<SignInResponse> {
     const pending = await this.pendings.consume(mfaToken);
-    if (pending === undefined || pending.purpose !== PendingPurpose.SignIn) {
+    if (pending === null || pending.purpose !== PendingPurpose.SignIn) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     await this.factors

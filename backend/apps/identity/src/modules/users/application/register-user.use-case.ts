@@ -44,9 +44,9 @@ export class RegisterUserUseCase implements UseCase<RegisterUserInput, void> {
     await this.passwords.assertAcceptable(input.password, email);
     const invitation =
       input.invitationToken === undefined
-        ? undefined
+        ? null
         : await this.invitations.preview(input.invitationToken);
-    const invited = invitation !== undefined && invitation.email === email;
+    const invited = invitation !== null && invitation.email === email;
     if (invited) {
       await this.invitations.assertRoomForNewUser(invitation);
     }
@@ -57,14 +57,14 @@ export class RegisterUserUseCase implements UseCase<RegisterUserInput, void> {
       { ...input, email, homeTenantId },
       invited ? this.clock.now() : undefined,
     );
-    if (ref === undefined && invited) {
+    if (ref === null && invited) {
       const pending = await this.accountLeftByInvitation(email, invitation);
-      if (pending !== undefined && input.invitationToken !== undefined) {
+      if (pending !== null && input.invitationToken !== undefined) {
         await this.invitations.acceptForNewUser(input.invitationToken, pending);
         return;
       }
     }
-    if (ref === undefined) {
+    if (ref === null) {
       await this.mailer.send({
         template: IdentityEmailTemplate.EmailAlreadyRegistered,
         to: email,
@@ -98,7 +98,7 @@ export class RegisterUserUseCase implements UseCase<RegisterUserInput, void> {
   private async accountLeftByInvitation(
     email: string,
     invitation: InvitationPreview,
-  ): Promise<UserRef | undefined> {
+  ): Promise<UserRef | null> {
     const existing = await this.reader.findByEmail(email);
     const issuedAt = Id.from(invitation.invitationId).timestamp();
     if (
@@ -106,10 +106,10 @@ export class RegisterUserUseCase implements UseCase<RegisterUserInput, void> {
       existing.emailVerifiedAt === undefined ||
       existing.emailVerifiedAt < issuedAt
     ) {
-      return undefined;
+      return null;
     }
     const ref = { userId: existing.id, homeTenantId: existing.homeTenantId };
     const tenants = await this.access.tenantsOf(ref);
-    return tenants.length === 0 ? ref : undefined;
+    return tenants.length === 0 ? ref : null;
   }
 }

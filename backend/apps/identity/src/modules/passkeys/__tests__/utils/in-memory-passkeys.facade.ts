@@ -27,7 +27,7 @@ export class InMemoryPasskeysFacade extends PasskeysFacade {
   }
 
   /** The region the credentials of the users of a home tenant were pointed to. */
-  regionOfHomeTenant(homeTenantId: string): string | undefined {
-    return this.regions.get(homeTenantId);
+  regionOfHomeTenant(homeTenantId: string): string | null {
+    return this.regions.get(homeTenantId) ?? null;
   }
 }

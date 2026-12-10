@@ -93,7 +93,7 @@ export class TenantAccessSetup {
     tenantId: string,
     ref: UserRef,
     groupIds: readonly string[],
-    seatLimit?: number,
+    seatLimit: number | null = null,
   ): Promise<void> {
     await this.transactions.runInTransaction(async () => {
       await this.tenantAccess.forTenant(tenantId).lockForChanges();
@@ -107,7 +107,7 @@ export class TenantAccessSetup {
       const memberships = await this.tenantAccess
         .forTenant(tenantId)
         .listMemberships();
-      if (seatLimit !== undefined && memberships.length >= seatLimit) {
+      if (seatLimit !== null && memberships.length >= seatLimit) {
         throw new QuotaExceededError(
           UsageMetric.Users,
           seatLimit,

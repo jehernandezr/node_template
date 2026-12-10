@@ -51,12 +51,12 @@ export class PasswordResetTokens {
   /**
    * The user that owns the token if it is well formed; does not say whether it is valid.
    * @param text Token text.
-   * @returns The owner, or `undefined`.
+   * @returns The owner, or `null`.
    */
-  ownerOf(text: string): UserRef | undefined {
+  ownerOf(text: string): UserRef | null {
     const token = PasswordResetToken.parse(text);
-    return token === undefined
-      ? undefined
+    return token === null
+      ? null
       : { userId: token.userId, homeTenantId: token.homeTenantId };
   }
 
@@ -68,7 +68,7 @@ export class PasswordResetTokens {
    */
   async redeem(text: string): Promise<boolean> {
     const token = PasswordResetToken.parse(text);
-    if (token === undefined) {
+    if (token === null) {
       return false;
     }
     const resets = this.resets.forUser({
@@ -77,7 +77,7 @@ export class PasswordResetTokens {
     });
     const reset = await resets.findForUpdate(token.userId, token.resetId);
     if (
-      reset === undefined ||
+      reset === null ||
       !reset.redeem(
         (tokenHash) => this.hasher.matches(token.secret, tokenHash),
         this.clock.now(),

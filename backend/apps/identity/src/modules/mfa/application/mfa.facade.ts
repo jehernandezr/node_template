@@ -28,12 +28,12 @@ export abstract class MfaFacade {
    * Reads the pending authentication of that `mfaToken` and purpose.
    * @param mfaToken Pending token.
    * @param purpose Expected purpose.
-   * @returns The pending authentication, or `undefined` if it expired or does not exist.
+   * @returns The pending authentication, or `null` if it expired or does not exist.
    */
   abstract pending(
     mfaToken: string,
     purpose: PendingPurpose,
-  ): Promise<PendingAuthentication | undefined>;
+  ): Promise<PendingAuthentication | null>;
 
   /**
    * Completes a pending sign-in with a second factor verified outside `mfa` (a passkey) and opens the

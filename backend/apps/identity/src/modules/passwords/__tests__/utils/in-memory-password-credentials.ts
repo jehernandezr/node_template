@@ -9,8 +9,8 @@ export class InMemoryPasswordCredentials extends PasswordCredentialRepository {
 
   readonly rows = new Map<string, PasswordCredential>();
 
-  override async find(userId: string): Promise<PasswordCredential | undefined> {
-    return this.rows.get(userId);
+  override async find(userId: string): Promise<PasswordCredential | null> {
+    return this.rows.get(userId) ?? null;
   }
 
   override async save(credential: PasswordCredential): Promise<void> {

@@ -78,11 +78,11 @@ export class RefreshSessionUseCase implements UseCase<
           error instanceof ShardingError &&
           RefreshSessionUseCase.UNROUTABLE.includes(error.code)
         ) {
-          return undefined;
+          return null;
         }
         throw error;
       });
-    if (current === undefined) {
+    if (current === null) {
       throw AuthenticationError.unauthenticated('unknown session');
     }
     await this.assertUsable(ref, current);
@@ -122,7 +122,7 @@ export class RefreshSessionUseCase implements UseCase<
       homeTenantId: token.homeTenantId,
     });
     const session = await sessions.findForUpdate(token.userId, token.sessionId);
-    if (session === undefined) {
+    if (session === null) {
       throw AuthenticationError.unauthenticated('unknown session');
     }
     const now = this.clock.now();

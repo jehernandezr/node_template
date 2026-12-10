@@ -21,9 +21,9 @@ export class PasswordResetToken {
   /**
    * `undefined` if the text is not a well-formed recovery token.
    * @param text Token text.
-   * @returns The token, or `undefined`.
+   * @returns The token, or `null`.
    */
-  static parse(text: string): PasswordResetToken | undefined {
+  static parse(text: string): PasswordResetToken | null {
     const parsed = parseOpaqueToken(
       text,
       PasswordResetToken.PREFIX,
@@ -36,7 +36,7 @@ export class PasswordResetToken {
       homeTenantId === undefined ||
       resetId === undefined
     ) {
-      return undefined;
+      return null;
     }
     return new PasswordResetToken(userId, homeTenantId, resetId, parsed.secret);
   }

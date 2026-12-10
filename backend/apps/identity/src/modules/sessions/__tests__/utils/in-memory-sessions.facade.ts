@@ -84,8 +84,8 @@ export class InMemorySessionsFacade extends SessionsFacade {
   /** Last MFA of each session that `mfaVerifiedAt` returns. */
   readonly mfaTimes = new Map<string, Date>();
 
-  override async mfaVerifiedAt(session: SessionRef): Promise<Date | undefined> {
-    return this.mfaTimes.get(session.sessionId);
+  override async mfaVerifiedAt(session: SessionRef): Promise<Date | null> {
+    return this.mfaTimes.get(session.sessionId) ?? null;
   }
 
   override async markMfaVerified(

@@ -20,10 +20,12 @@ export class InMemoryPasskeyRepository extends PasskeyRepository {
   override async findByCredential(
     userId: string,
     credentialId: string,
-  ): Promise<Passkey | undefined> {
-    return [...this.passkeys.values()].find(
-      (passkey) =>
-        passkey.userId === userId && passkey.credentialId === credentialId,
+  ): Promise<Passkey | null> {
+    return (
+      [...this.passkeys.values()].find(
+        (passkey) =>
+          passkey.userId === userId && passkey.credentialId === credentialId,
+      ) ?? null
     );
   }
 
@@ -38,10 +40,10 @@ export class InMemoryPasskeyRepository extends PasskeyRepository {
   override async delete(
     userId: string,
     passkeyId: string,
-  ): Promise<Passkey | undefined> {
+  ): Promise<Passkey | null> {
     const passkey = this.passkeys.get(passkeyId);
     if (passkey?.userId !== userId) {
-      return undefined;
+      return null;
     }
     this.passkeys.delete(passkeyId);
     return passkey;
@@ -56,8 +58,8 @@ export class InMemoryPasskeyDirectory extends PasskeyDirectory {
     this.owners.set(credentialId, user);
   }
 
-  override async ownerOf(credentialId: string): Promise<UserRef | undefined> {
-    return this.owners.get(credentialId);
+  override async ownerOf(credentialId: string): Promise<UserRef | null> {
+    return this.owners.get(credentialId) ?? null;
   }
 
   override async remove(credentialId: string): Promise<void> {

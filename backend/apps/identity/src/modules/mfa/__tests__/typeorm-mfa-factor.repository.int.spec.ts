@@ -126,7 +126,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         database.runAs(ShardedTestDatabase.TENANT_A, () =>
           forUser(userId).findPendingRecovery(userId),
         ),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
   },
 );

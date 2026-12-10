@@ -10,7 +10,7 @@ export abstract class WebAuthnChallengeStore {
   /**
    * Takes a challenge once.
    * @param challengeId Challenge to take.
-   * @returns The challenge, or `undefined`.
+   * @returns The challenge, or `null`.
    */
-  abstract consume(challengeId: string): Promise<WebAuthnChallenge | undefined>;
+  abstract consume(challengeId: string): Promise<WebAuthnChallenge | null>;
 }

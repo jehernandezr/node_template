@@ -19,20 +19,20 @@ export class TypeOrmInvitationRepository
     await this.insertOwned(InvitationEntity, this.toRow(invitation));
   }
 
-  async find(invitationId: string): Promise<Invitation | undefined> {
+  async find(invitationId: string): Promise<Invitation | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(InvitationEntity, { id: invitationId, tenantId }),
     );
-    return row === null ? undefined : this.toDomain(row);
+    return row === null ? null : this.toDomain(row);
   }
 
-  async findByTokenHash(tokenHash: string): Promise<Invitation | undefined> {
+  async findByTokenHash(tokenHash: string): Promise<Invitation | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(InvitationEntity, { tokenHash, tenantId }),
     );
-    return row === null ? undefined : this.toDomain(row);
+    return row === null ? null : this.toDomain(row);
   }
 
   async list(): Promise<readonly Invitation[]> {

@@ -11,7 +11,7 @@ import { PasswordHasher } from '../ports/password-hasher.ts';
 @Injectable()
 export class PasswordVerifier {
   private static readonly DECOY = 'identity-decoy-password-value';
-  private decoy: Promise<string> | undefined;
+  private decoy: Promise<string> | null = null;
 
   constructor(
     private readonly credentials: PasswordCredentialRepository,
@@ -21,7 +21,7 @@ export class PasswordVerifier {
 
   /**
    * Checks a password, against a dummy hash when there is no user.
-   * @param ref User, or `undefined` when the email is unknown.
+   * @param ref User, or `null` when the email is unknown.
    * @param password Presented password.
    * @returns `true` when it matches.
    */
@@ -31,7 +31,7 @@ export class PasswordVerifier {
       return false;
     }
     const credential = await this.credentials.forUser(ref).find(ref.userId);
-    if (credential === undefined) {
+    if (credential === null) {
       await this.hasher.verify(password, await this.decoyHash());
       return false;
     }

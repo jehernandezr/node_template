@@ -104,7 +104,7 @@ export class ProvisionTenantUseCase {
       return null;
     }
     const ref = await this.users.refOf(userId);
-    if (ref === undefined) {
+    if (ref === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     return ref;

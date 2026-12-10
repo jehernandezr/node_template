@@ -47,9 +47,9 @@ export class LocalMfaFacade extends MfaFacade {
   override async pending(
     mfaToken: string,
     purpose: PendingPurpose,
-  ): Promise<PendingAuthentication | undefined> {
+  ): Promise<PendingAuthentication | null> {
     const found = await this.pendings.find(mfaToken);
-    return found?.purpose === purpose ? found : undefined;
+    return found?.purpose === purpose ? found : null;
   }
 
   /** {@inheritDoc MfaFacade.completeSignIn} */

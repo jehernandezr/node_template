@@ -30,14 +30,14 @@ export class TypeOrmPasskeyDirectory
     );
   }
 
-  async ownerOf(credentialId: string): Promise<UserRef | undefined> {
+  async ownerOf(credentialId: string): Promise<UserRef | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(PasskeyLookupEntity, {
         credentialIdHash: this.hashOf(credentialId),
       }),
     );
     return row === null
-      ? undefined
+      ? null
       : { userId: row.userId, homeTenantId: row.homeTenantId };
   }
 

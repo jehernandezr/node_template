@@ -6,9 +6,9 @@ export abstract class UsersFacade {
   /**
    * Looks up by email in the catalog. `undefined` if it does not exist.
    * @param email Email to find.
-   * @returns The user, or `undefined`.
+   * @returns The user, or `null`.
    */
-  abstract findByEmail(email: string): Promise<UserSnapshot | undefined>;
+  abstract findByEmail(email: string): Promise<UserSnapshot | null>;
   /**
    * Reads a user that must exist.
    * @param ref User to read.
@@ -17,11 +17,11 @@ export abstract class UsersFacade {
    */
   abstract getByRef(ref: UserRef): Promise<UserSnapshot>;
   /**
-   * The user's home tenant from the catalog, or `undefined` if it does not exist.
+   * The user's home tenant from the catalog, or `null` if it does not exist.
    * @param userId User to find.
-   * @returns Its reference, or `undefined`.
+   * @returns Its reference, or `null`.
    */
-  abstract refOf(userId: string): Promise<UserRef | undefined>;
+  abstract refOf(userId: string): Promise<UserRef | null>;
   /**
    * Records the last tenant the user worked in.
    * @param ref User.

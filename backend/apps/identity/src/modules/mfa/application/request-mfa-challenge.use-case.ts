@@ -49,7 +49,7 @@ export class RequestMfaChallengeUseCase {
     purpose: PendingPurpose,
   ): Promise<MfaChallenge> {
     const pending = await this.pendings.find(request.mfaToken);
-    if (pending === undefined || pending.purpose !== purpose) {
+    if (pending === null || pending.purpose !== purpose) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     if (!pending.offeredFactors.includes(request.method)) {
@@ -77,8 +77,7 @@ export class RequestMfaChallengeUseCase {
         ? MfaRules.deviceCodeTtlSeconds
         : MfaRules.emailCodeTtlSeconds;
     const expiresAt = new Date(now.getTime() + ttlSeconds * DurationMs.Second);
-    const code =
-      length === undefined ? undefined : this.generator.digits(length);
+    const code = length === null ? undefined : this.generator.digits(length);
     await this.challenges.save({
       id,
       pendingId: pending.id,
@@ -93,7 +92,7 @@ export class RequestMfaChallengeUseCase {
       challengeId: id,
       method,
       expiresAt: expiresAt.toISOString(),
-      ...(length === undefined ? {} : { codeLength: length }),
+      ...(length === null ? {} : { codeLength: length }),
     };
   }
 
@@ -130,14 +129,14 @@ export class RequestMfaChallengeUseCase {
     }
   }
 
-  private codeLength(method: MfaFactor): number | undefined {
+  private codeLength(method: MfaFactor): number | null {
     switch (method) {
       case MfaFactor.DeviceOtp:
         return MfaRules.deviceCodeLength;
       case MfaFactor.EmailOtp:
         return MfaRules.emailCodeLength;
       default:
-        return undefined;
+        return null;
     }
   }
 }

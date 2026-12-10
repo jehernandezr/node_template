@@ -14,8 +14,8 @@ import { KnownBreachedPasswordsSource } from './known-breached-passwords-source.
  */
 @Injectable()
 export class BloomBreachedPasswordList extends BreachedPasswordList {
-  private loading: Promise<void> | undefined;
-  private passwords: ReadonlySet<string> | undefined;
+  private loading: Promise<void> | null = null;
+  private passwords: ReadonlySet<string> | null = null;
 
   constructor(
     @Inject(bloomFilterToken(BloomFilterName.BreachedPasswords))
@@ -42,7 +42,7 @@ export class BloomBreachedPasswordList extends BreachedPasswordList {
 
   private loaded(): Promise<void> {
     this.loading ??= this.load().catch((error: unknown) => {
-      this.loading = undefined;
+      this.loading = null;
       throw error;
     });
     return this.loading;

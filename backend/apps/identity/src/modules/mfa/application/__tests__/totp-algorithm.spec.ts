@@ -29,6 +29,6 @@ describe('TotpAlgorithm', () => {
     );
     expect(
       totp.match(RFC_SECRET, totp.code(RFC_SECRET, step + 2), at),
-    ).toBeUndefined();
+    ).toBeNull();
   });
 });

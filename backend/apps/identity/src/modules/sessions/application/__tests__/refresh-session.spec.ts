@@ -43,7 +43,7 @@ class RoutedSessions extends InMemorySessionRepository {
   override async find(
     userId: string,
     sessionId: string,
-  ): Promise<Session | undefined> {
+  ): Promise<Session | null> {
     if (this.unknownTenant) {
       throw new ShardingError(ShardingErrorCode.UnknownTenant, 'no placement');
     }
@@ -118,7 +118,7 @@ class RefreshHarness {
     return this.issuer.sessionToken(session);
   }
 
-  async stored(): Promise<Session | undefined> {
+  async stored(): Promise<Session | null> {
     return this.sessions.find(ANA.userId, SESSION);
   }
 }

@@ -81,7 +81,7 @@ describe('PasswordResetTokens', () => {
         const harness = new TokensHarness();
 
         await expect(harness.tokens.redeem(text)).resolves.toBe(false);
-        expect(harness.tokens.ownerOf(text)).toBeUndefined();
+        expect(harness.tokens.ownerOf(text)).toBeNull();
       },
     );
   });

@@ -270,7 +270,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
     assert.ok(baseline['no-new-collaborator'].length <= 1);
     assert.ok(baseline['no-shard-scope'].length <= 100);
-    assert.ok(baseline['no-undefined-absence'].length <= 57);
+    assert.ok(baseline['no-undefined-absence'].length <= 5);
   });
 });
 

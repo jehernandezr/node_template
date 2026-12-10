@@ -86,9 +86,9 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
   override async verifyRegistration(
     response: unknown,
     challenge: string,
-  ): Promise<VerifiedRegistration | undefined> {
+  ): Promise<VerifiedRegistration | null> {
     if (!isCredential(response)) {
-      return undefined;
+      return null;
     }
     try {
       const result = await verifyRegistrationResponse({
@@ -99,7 +99,7 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
         requireUserVerification: false,
       });
       if (!result.verified) {
-        return undefined;
+        return null;
       }
       const info = result.registrationInfo;
       return {
@@ -111,7 +111,7 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
         backedUp: info.credentialBackedUp,
       };
     } catch {
-      return undefined;
+      return null;
     }
   }
 
@@ -119,9 +119,9 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
     response: unknown,
     challenge: string,
     passkey: Passkey,
-  ): Promise<VerifiedAssertion | undefined> {
+  ): Promise<VerifiedAssertion | null> {
     if (!isCredential(response)) {
-      return undefined;
+      return null;
     }
     try {
       const result = await verifyAuthenticationResponse({
@@ -142,14 +142,14 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
             newSignCount: result.authenticationInfo.newCounter,
             userVerified: result.authenticationInfo.userVerified,
           }
-        : undefined;
+        : null;
     } catch {
-      return undefined;
+      return null;
     }
   }
 
-  override credentialIdOf(response: unknown): string | undefined {
+  override credentialIdOf(response: unknown): string | null {
     const parsed = CredentialSchema.safeParse(response);
-    return parsed.success ? parsed.data.id : undefined;
+    return parsed.success ? parsed.data.id : null;
   }
 }

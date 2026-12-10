@@ -28,7 +28,7 @@ export class EraseUserUseCase {
   async execute(userId: string): Promise<EraseUserResult> {
     const now = this.clock.now();
     const ref = await this.reader.refOf(userId);
-    if (ref === undefined) {
+    if (ref === null) {
       return { userId, erasedAt: now.toISOString() };
     }
     const erasedAt = await this.erasures.mark(ref, now);

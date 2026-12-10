@@ -32,14 +32,14 @@ export class SignOutUseCase implements UseCase<string | null, void> {
         .forUser(ref)
         .find(token.userId, token.sessionId);
       const genuine =
-        session !== undefined &&
+        session !== null &&
         session.classify(
           token.generation,
           (generation) =>
             this.issuer.matches(session, generation, token.secret),
           this.clock.now(),
         ) !== GenerationMatch.Unknown;
-      if (session !== undefined && genuine) {
+      if (session !== null && genuine) {
         await this.revoker.revoke(session, RevocationReason.Logout);
       }
     });

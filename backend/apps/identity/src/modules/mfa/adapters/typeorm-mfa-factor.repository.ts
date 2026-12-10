@@ -24,12 +24,12 @@ export class TypeOrmMfaFactorRepository
     super(kit);
   }
 
-  async findTotp(userId: string): Promise<TotpFactor | undefined> {
+  async findTotp(userId: string): Promise<TotpFactor | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(TotpFactorEntity, { id: userId }),
     );
     return row === null
-      ? undefined
+      ? null
       : {
           userId: row.id,
           encryptedSecret: row.encryptedSecret,
@@ -116,24 +116,24 @@ export class TypeOrmMfaFactorRepository
   }
 
   /** {@inheritDoc MfaFactorRepository.findPendingRecovery} */
-  async findPendingRecovery(userId: string): Promise<MfaRecovery | undefined> {
+  async findPendingRecovery(userId: string): Promise<MfaRecovery | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(MfaRecoveryEntity, {
         userId,
         status: MfaRecoveryStatus.Pending,
       }),
     );
-    return row === null ? undefined : this.recoveryOf(row);
+    return row === null ? null : this.recoveryOf(row);
   }
 
   async findRecoveryByToken(
     userId: string,
     tokenHash: string,
-  ): Promise<MfaRecovery | undefined> {
+  ): Promise<MfaRecovery | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(MfaRecoveryEntity, { userId, tokenHash }),
     );
-    return row === null ? undefined : this.recoveryOf(row);
+    return row === null ? null : this.recoveryOf(row);
   }
 
   countRecoveriesSince(userId: string, since: Date): Promise<number> {

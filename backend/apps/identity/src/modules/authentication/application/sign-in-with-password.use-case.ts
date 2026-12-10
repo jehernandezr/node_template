@@ -87,11 +87,11 @@ export class SignInWithPasswordUseCase {
     }
     const user = await this.users.findByEmail(request.email);
     const ref =
-      user === undefined ? undefined : SignInWithPasswordUseCase.refOf(user);
+      user === null ? undefined : SignInWithPasswordUseCase.refOf(user);
     if (!(await this.passwords.verify(ref, request.password))) {
       await this.fail(ref, account, client);
     }
-    if (user === undefined || ref === undefined) {
+    if (user === null || ref === undefined) {
       return this.fail(undefined, account, client);
     }
     await this.assertCanSignIn(user, ref, client, account);

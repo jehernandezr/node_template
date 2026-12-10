@@ -44,30 +44,30 @@ export abstract class WebAuthnVerifier {
    * `undefined` if the response does not verify.
    * @param response Authenticator response.
    * @param challenge Expected challenge.
-   * @returns The verified registration, or `undefined`.
+   * @returns The verified registration, or `null`.
    */
   abstract verifyRegistration(
     response: unknown,
     challenge: string,
-  ): Promise<VerifiedRegistration | undefined>;
+  ): Promise<VerifiedRegistration | null>;
 
   /**
    * `undefined` if the assertion does not verify or the signature counter went backwards.
    * @param response Authenticator response.
    * @param challenge Expected challenge.
    * @param passkey Stored passkey.
-   * @returns The verified assertion, or `undefined`.
+   * @returns The verified assertion, or `null`.
    */
   abstract verifyAuthentication(
     response: unknown,
     challenge: string,
     passkey: Passkey,
-  ): Promise<VerifiedAssertion | undefined>;
+  ): Promise<VerifiedAssertion | null>;
 
   /**
    * The credential id of an assertion response, without verifying it.
    * @param response Authenticator response.
-   * @returns The credential id, or `undefined`.
+   * @returns The credential id, or `null`.
    */
-  abstract credentialIdOf(response: unknown): string | undefined;
+  abstract credentialIdOf(response: unknown): string | null;
 }

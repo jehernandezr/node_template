@@ -29,10 +29,7 @@ export class SendPasswordResetUseCase {
    */
   async execute(email: string): Promise<void> {
     const user = await this.users.findByEmail(email);
-    if (
-      user === undefined ||
-      SendPasswordResetUseCase.SILENT.has(user.status)
-    ) {
+    if (user === null || SendPasswordResetUseCase.SILENT.has(user.status)) {
       return;
     }
     const token = await this.resets.issue({

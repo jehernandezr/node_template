@@ -16,10 +16,10 @@ export class InMemoryPasswordResetRepository extends PasswordResetRepository {
   override async findForUpdate(
     userId: string,
     resetId: string,
-  ): Promise<PasswordReset | undefined> {
+  ): Promise<PasswordReset | null> {
     const row = this.rows.get(resetId);
     return row === undefined || row.snapshot().userId !== userId
-      ? undefined
+      ? null
       : PasswordReset.rehydrate(row.snapshot());
   }
 

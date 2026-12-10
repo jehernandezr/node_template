@@ -57,7 +57,7 @@ export class ChallengeVerifier {
     code: string,
   ): Promise<AuthMethodReference> {
     const challenge = await this.challenges.find(challengeId);
-    if (challenge === undefined || challenge.pendingId !== pending.id) {
+    if (challenge === null || challenge.pendingId !== pending.id) {
       throw new IdentityError(IdentityErrorCode.MfaCodeExpired);
     }
     if (challenge.expiresAt.getTime() <= this.clock.now().getTime()) {
@@ -117,7 +117,7 @@ export class ChallengeVerifier {
         code,
         this.clock.now().getTime(),
       );
-      if (step === undefined || step <= factor.lastUsedStep) {
+      if (step === null || step <= factor.lastUsedStep) {
         return false;
       }
       await this.factors

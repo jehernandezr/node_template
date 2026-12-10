@@ -60,7 +60,7 @@ export class StepUpUseCase {
   ): Promise<StepUpResult> {
     const pending = await this.pendings.find(request.mfaToken);
     if (
-      pending === undefined ||
+      pending === null ||
       pending.purpose !== PendingPurpose.StepUp ||
       pending.sessionId !== actor.sessionId
     ) {

@@ -27,7 +27,7 @@ export class AccessProjectionConsumer {
   @Subscribe(MembershipChangedEvent)
   async onMembershipChanged(data: MembershipChangedPayload): Promise<void> {
     const ref = await this.users.refOf(data.userId);
-    if (ref === undefined) {
+    if (ref === null) {
       return;
     }
     await this.access.projectMembership(data.tenantId, ref);
