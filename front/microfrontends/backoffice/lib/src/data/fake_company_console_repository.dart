@@ -1,4 +1,4 @@
-import 'package:contracts/contracts.dart';
+import 'package:contracts/contracts.dart' show PlatformErrorCode;
 import 'package:shell_core/shell_core.dart';
 
 import '../shared/enums/backoffice_enums.dart';
