@@ -53,7 +53,7 @@ export class UserRegistrar {
       emailFingerprint: fingerprint,
       userId: ref.userId,
       homeTenantId: ref.homeTenantId,
-      region: this.settings.values.IDENTITY_REGION,
+      region: this.settings.values.SERVICE_REGION,
       status: LookupStatus.Reserved,
       createdAt: now,
     });

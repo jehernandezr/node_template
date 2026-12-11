@@ -33,13 +33,12 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
       );
     });
 
-    it('serves the region and issuer Terraform builds for it', () => {
+    it('signs with the issuer of the region Terraform builds for it', () => {
       const values = deployed(environment);
       const regions = regionsConfigSchema.safeParse(values);
 
       expect(regions.error).toBeUndefined();
-      expect(values['IDENTITY_REGION']).toBe(regions.data?.SERVICE_REGION);
-      expect(values['IDENTITY_ISSUER']).toBe(
+      expect(values['AUTH_ISSUER']).toBe(
         regions.data?.REGIONS.find(
           (region) => region.code === regions.data?.SERVICE_REGION,
         )?.issuer,

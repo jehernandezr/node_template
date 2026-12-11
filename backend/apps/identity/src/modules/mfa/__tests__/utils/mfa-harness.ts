@@ -125,7 +125,7 @@ export class MfaHarness {
 
   private readonly settings = new IdentitySettings(
     new StaticAppConfig({
-      IDENTITY_REGION: 'us-east-1',
+      SERVICE_REGION: 'us-east-1',
       MFA_RECOVERY_BASE_HOURS: 24,
     }),
   );

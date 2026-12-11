@@ -46,7 +46,7 @@ function changes(entries: Record<string, string[]>): TerraformPlan {
   };
 }
 
-/** A deploy of the fixture environment where fixture-mixed plays identity (signing keys and seed), fixture-fargate seeds too and platform has the smoke inbox. */
+/** A deploy of the fixture environment where fixture-mixed plays identity (signing-keys before migrate and seed after the services), fixture-fargate seeds too and platform has the smoke inbox. */
 class FixtureDeploy {
   preview: string;
   manifest: string;
@@ -85,11 +85,19 @@ class FixtureDeploy {
         outputs({
           migrate_task: task('fixture-mixed-migrate'),
           one_off_task: task('fixture-mixed-one-off'),
-          seed_task: task('fixture-mixed-one-off'),
-          signing_keys_task: {
-            ...task('fixture-mixed-one-off'),
-            environment: {
-              IDENTITY_SIGNING_KEYS_SECRET_ARN: 'arn:aws:secretsmanager:keys',
+          one_off_tasks: {
+            seed: {
+              ...task('fixture-mixed-one-off'),
+              phase: 'after_services',
+              fills: {},
+            },
+            'signing-keys': {
+              ...task('fixture-mixed-one-off'),
+              phase: 'before_migrate',
+              fills: { IDENTITY_SIGNING_KEYS: 'arn:aws:secretsmanager:keys' },
+              environment: {
+                IDENTITY_SIGNING_KEYS_SECRET_ARN: 'arn:aws:secretsmanager:keys',
+              },
             },
           },
         }),
@@ -100,8 +108,13 @@ class FixtureDeploy {
         outputs({
           migrate_task: task('fixture-fargate-migrate'),
           one_off_task: task('fixture-fargate-one-off'),
-          seed_task: task('fixture-fargate-one-off'),
-          signing_keys_task: null,
+          one_off_tasks: {
+            seed: {
+              ...task('fixture-fargate-one-off'),
+              phase: 'after_services',
+              fills: {},
+            },
+          },
         }),
       )
       .on(
@@ -110,8 +123,7 @@ class FixtureDeploy {
         outputs({
           migrate_task: task('migrate'),
           one_off_task: task('one-off'),
-          seed_task: null,
-          signing_keys_task: null,
+          one_off_tasks: {},
         }),
       )
       .on(
@@ -219,7 +231,7 @@ describe('deploy-environment.sh dry run', () => {
   });
   afterEach(() => deploy.stubs.remove());
 
-  it('with empty state orders service-base, signing-keys, migrate and service, then every seed and the suite', () => {
+  it('with empty state orders service-base, the before_migrate tasks, migrate and service, then the after_services tasks and the suite', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 
     const { status, stderr, log } = deploy.run('deploy');
@@ -248,7 +260,7 @@ describe('deploy-environment.sh dry run', () => {
     assert.deepEqual(
       seeds.map(({ line }) => /fixture-dev-(\S+)-seed\.json/.exec(line)![1]),
       ['fixture-fargate', 'fixture-mixed'],
-      'every service with a seed_task runs its seed, in the order of the services',
+      'every after_services task runs, service by service in the order of the services',
     );
     assert.ok(
       seeds.every(({ index }) => index > lastStable),
@@ -258,7 +270,7 @@ describe('deploy-environment.sh dry run', () => {
       log.filter((line) => /register-task-definition.*-signing-keys/.test(line))
         .length,
       1,
-      'only the service with a signing_keys_task runs signing-keys',
+      'only the service whose one_off_tasks has signing-keys runs it',
     );
     assert.equal(
       log.filter((line) =>
@@ -326,7 +338,7 @@ describe('deploy-environment.sh dry run', () => {
     assert.match(stderr, /has no smoke inbox: the suite does not run/);
   });
 
-  it('skips signing-keys when the key container already has a version', () => {
+  it('skips a before_migrate task when every secret it fills already has a version', () => {
     deploy.stubs.on('aws', '^secretsmanager list-secret-version-ids', '1\n');
     deploy.withDefaults().writePreview(deploy.allLabels());
 

@@ -1,7 +1,7 @@
 # What a service needs before it runs: the roles, log groups and security groups of each of its
 # components and of its one-off task, and the environment they share. The service stack reads all of it through
-# remote state and runs the components; the pipeline runs migrate from migrate_task, seed from one_off_task and, for
-# identity, signing-keys from signing_keys_task before applying the service stack. The secrets live in secrets.tf.
+# remote state and runs the components; the pipeline runs migrate from migrate_task and the tasks of one_off_tasks,
+# each in its phase. The secrets live in secrets.tf.
 
 data "aws_caller_identity" "current" {}
 
@@ -86,22 +86,6 @@ locals {
   })
   db_primary_instances = jsonencode({ (local.db_instance) = { primary = local.db_primary, replicas = [] } })
 
-  # Identity's own hosts follow common.tfvars, so changing the domain there moves them too: it serves its JWKS under
-  # the issuer of its region and accepts passkeys from the web origins, with the host of the first as relying party.
-  # A browser rejects a passkey from an origin whose host is neither the relying party nor below it.
-  web_origin_hosts = [for origin in var.web_origins : regex("^https?://([^:/]+)", origin)[0]]
-  webauthn_rp_id   = length(local.web_origin_hosts) == 0 ? null : local.web_origin_hosts[0]
-  identity_environment = merge(
-    {
-      IDENTITY_REGION = local.region_code
-      IDENTITY_ISSUER = local.issuer
-    },
-    length(var.web_origins) == 0 ? {} : {
-      WEBAUTHN_ORIGINS = join(",", var.web_origins)
-      WEBAUTHN_RP_ID   = local.webauthn_rp_id
-    },
-  )
-
   # Contract with the @platform adapters: the names of these variables are the ones their
   # configuration schemas validate. The service's own variables go first,
   # so they cannot override the contract.
@@ -123,7 +107,6 @@ locals {
     # Callers sign with SigV4 and the component role; Lattice verifies them and passes the caller role on.
     local.internal_api_environment,
     local.telemetry_environment,
-    local.svc == "identity" ? local.identity_environment : {},
     # The pool signs an IAM token per connection: the app role writes through RDS Proxy and the reader
     # role reads the replicas. The names are the keys of databaseConfigSchema (database-config.json).
     var.database_access ? {
@@ -203,9 +186,6 @@ locals {
     { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
   )
 
-  # The services whose app ships a seed entrypoint: the pipeline runs each one's seed after the last service.
-  seeded_services = ["billing", "identity"]
-
   # The tasks the pipeline registers with the new image and runs once, each with its own role and environment.
   one_off_environments = {
     "one-off" = local.fargate_environment
@@ -272,7 +252,7 @@ locals {
           }]
         })
       },
-      key == "one-off" && local.identity ? { signing-keys = local.signing_keys_policy } : {},
+      key == "one-off" && length(var.task_secrets) > 0 ? { task-secrets = local.task_secrets_policy } : {},
       c.files ? { files = try(local.platform.files_bucket.read_write_policy_json, "") } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
       local.lattice_invoke_policy,
@@ -326,15 +306,18 @@ locals {
     }
   }
 
-  # The signing-keys task runs before the identity configuration is valid, so it gets only the region and the
-  # container it fills, and no secret: ECS would not start a task whose secret has no value yet.
-  signing_keys_task = local.identity ? merge(local.one_off_tasks["one-off"], {
-    environment = {
-      AWS_REGION                       = var.region
-      IDENTITY_SIGNING_KEYS_SECRET_ARN = aws_secretsmanager_secret.signing_keys[0].arn
-    }
-    secrets = {}
-  }) : null
+  # The tasks of one_off_tasks run on the one-off roles and log group. A task that fills secrets runs before the
+  # service configuration is valid, so it gets only the region and the secrets it fills, and no secret: ECS would
+  # not start a task whose secret has no value yet.
+  named_one_off_tasks = {
+    for name, t in var.one_off_tasks : name => merge(local.one_off_tasks["one-off"], {
+      phase = t.phase
+      fills = { for secret in t.fills : secret => aws_secretsmanager_secret.task[secret].arn }
+      }, length(t.fills) == 0 ? {} : {
+      environment = merge({ AWS_REGION = var.region }, { for secret in t.fills : "${secret}_SECRET_ARN" => aws_secretsmanager_secret.task[secret].arn })
+      secrets     = {}
+    })
+  }
 }
 
 # References to other stacks that variable validation cannot check.
@@ -361,10 +344,6 @@ resource "terraform_data" "service_check" {
     precondition {
       condition     = length(local.running_dropped) == 0
       error_message = "The service stack still runs a component this plan removes, and its role and security group cannot go while it runs. Remove it from services/<service>/terraform.tfvars and apply the service stack first, then apply service-base."
-    }
-    precondition {
-      condition     = local.svc != "identity" || alltrue([for host in local.web_origin_hosts : host == local.webauthn_rp_id || endswith(host, ".${local.webauthn_rp_id}")])
-      error_message = "Identity takes the host of the first web origin as WEBAUTHN_RP_ID, and passkeys work only from origins on that host or below it: list first the host every other web origin is under."
     }
     precondition {
       condition     = length(setintersection(keys(var.secrets), keys(local.stack_secrets))) == 0

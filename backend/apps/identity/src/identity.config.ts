@@ -15,6 +15,7 @@ import {
 } from '@platform/config';
 import { IdentityDefaults } from './shared/constants/identity-defaults.constants.ts';
 import { IdentityMailerKind } from './shared/enums/identity-mailer-kind.enum.ts';
+import { WebAuthnRelyingParty } from './shared/utils/webauthn-relying-party.ts';
 
 /** Outside `local`, identity sends its email through notifications only. */
 const MAILER = new EnvironmentAllowance<IdentityMailerKind>('IDENTITY_MAILER', {
@@ -24,18 +25,15 @@ const MAILER = new EnvironmentAllowance<IdentityMailerKind>('IDENTITY_MAILER', {
 });
 
 /**
- * Identity configuration. `WEB_ORIGINS` is not here: `@platform/http` reads it.
+ * Identity configuration. Its region is `SERVICE_REGION`, its issuer `AUTH_ISSUER`, and its WebAuthn origins are
+ * `WEB_ORIGINS`, whose first host is the relying party id.
  */
 export const identityConfigSchema = serviceConfigSchema
   .extend({
-    IDENTITY_REGION: z.string().trim().min(1).max(32),
-    /**
-     * The process region for routing (`@platform/service`): it is `IDENTITY_REGION` and it is required when
-     * `REGIONS` declares regions, because without it the router does not reject tenants from another region.
-     */
-    SERVICE_REGION: z.string().trim().min(1).max(32).optional(),
+    /** The region identity serves: the `rgn` of its tokens and the home of the tenants and users it creates. */
+    SERVICE_REGION: z.string().trim().min(1).max(32),
     REGIONS: regionsConfigSchema.shape.REGIONS,
-    IDENTITY_ISSUER: z.url(),
+    /** The `iss` of the access tokens identity signs, the issuer of its region. */
     AUTH_ISSUER: z.url(),
     AUTH_JWKS_URL: z.url(),
     IDENTITY_SIGNING_KEYS: secret({ minLength: 2 }),
@@ -60,9 +58,9 @@ export const identityConfigSchema = serviceConfigSchema
     ),
     IDENTITY_DEFAULT_TENANT_ID: IdSchema,
     IDENTITY_PLATFORM_TENANT_ID: IdSchema,
-    WEBAUTHN_RP_ID: z.string().trim().min(1),
     WEBAUTHN_RP_NAME: z.string().trim().min(1),
-    WEBAUTHN_ORIGINS: envList().pipe(z.array(z.url()).min(1)),
+    /** The web origins passkeys are accepted from; the host of the first one is the relying party id. */
+    WEB_ORIGINS: envList().pipe(z.array(z.url()).min(1)),
     MFA_RECOVERY_BASE_HOURS: envNumber({ min: 1 }).default(
       IdentityDefaults.defaultMfaRecoveryBaseHours,
     ),
@@ -74,28 +72,13 @@ export const identityConfigSchema = serviceConfigSchema
       .default(IdentityMailerKind.Memory),
   })
   .superRefine((config, ctx) => {
-    if (config.AUTH_ISSUER !== config.IDENTITY_ISSUER) {
+    const refused =
+      WebAuthnRelyingParty.of(config.WEB_ORIGINS)?.refusedOrigins() ?? [];
+    if (refused.length > 0) {
       ctx.addIssue({
         code: 'custom',
-        path: ['AUTH_ISSUER'],
-        message: 'AUTH_ISSUER must equal IDENTITY_ISSUER',
-      });
-    }
-    if (config.REGIONS.length > 0 && config.SERVICE_REGION === undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['SERVICE_REGION'],
-        message: 'SERVICE_REGION is required when REGIONS declares regions',
-      });
-    }
-    if (
-      config.SERVICE_REGION !== undefined &&
-      config.SERVICE_REGION !== config.IDENTITY_REGION
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['IDENTITY_REGION'],
-        message: 'IDENTITY_REGION must equal SERVICE_REGION',
+        path: ['WEB_ORIGINS'],
+        message: `Every web origin must be on the host of the first one or below it: ${refused.join(', ')}`,
       });
     }
     if (config.SESSION_ABSOLUTE_TTL < config.SESSION_IDLE_TTL) {

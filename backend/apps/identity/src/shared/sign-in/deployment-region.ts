@@ -3,7 +3,7 @@ import { ServiceRegions } from '@platform/service';
 import { IdentitySettings } from '../../identity.settings.ts';
 import type { RegionLocation } from '../types/region-location.type.ts';
 
-/** Where this deployment serves: `IDENTITY_REGION` and, if `REGIONS` declares it, its `apiBaseUrl`. */
+/** Where this deployment serves: `SERVICE_REGION` and, if `REGIONS` declares it, its `apiBaseUrl`. */
 @Injectable()
 export class DeploymentRegion {
   constructor(
@@ -16,7 +16,7 @@ export class DeploymentRegion {
    * @returns The region location.
    */
   location(): RegionLocation {
-    const region = this.settings.values.IDENTITY_REGION;
+    const region = this.settings.values.SERVICE_REGION;
     const apiBaseUrl = this.regions.apiBaseUrlOf(region);
     return apiBaseUrl === null ? { region } : { region, apiBaseUrl };
   }

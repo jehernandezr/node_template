@@ -24,7 +24,7 @@ describe('identityConfigSchema', () => {
 
     const config = identityConfigSchema.parse(env);
 
-    expect(config.IDENTITY_REGION).toBe('eu');
+    expect(config.SERVICE_REGION).toBe('eu');
     expect(config.ACCESS_TOKEN_TTL).toBe(600_000);
     expect(config.IDENTITY_MAILER).toBe(IdentityMailerKind.Memory);
     expect(Secret.is(config.INTERNAL_API_SHARED_SECRET)).toBe(true);
@@ -106,50 +106,27 @@ describe('identityConfigSchema', () => {
     ).toBe(900_000);
   });
 
-  it('refuses an AUTH_ISSUER different from IDENTITY_ISSUER', () => {
+  it('requires SERVICE_REGION', () => {
     expect(
-      parseIssues(
-        IdentityTestEnvironment.build({
-          AUTH_ISSUER: 'https://other.identity.test',
-        }),
-      ),
-    ).toContain('AUTH_ISSUER');
-  });
-
-  it('refuses a SERVICE_REGION different from IDENTITY_REGION and accepts the same one', () => {
-    const region = IdentityTestEnvironment.build()['IDENTITY_REGION'];
-
-    expect(
-      parseIssues(
-        IdentityTestEnvironment.build({ SERVICE_REGION: 'other-region' }),
-      ),
-    ).toContain('IDENTITY_REGION');
-    expect(
-      parseIssues(IdentityTestEnvironment.build({ SERVICE_REGION: region })),
-    ).toEqual([]);
-  });
-
-  it('asks for SERVICE_REGION once REGIONS declares regions', () => {
-    const region = IdentityTestEnvironment.build()['IDENTITY_REGION'];
-    const regions = JSON.stringify([
-      {
-        code: region,
-        apiBaseUrl: 'https://api.example.test',
-        issuer: 'https://identity.example.test',
-      },
-    ]);
-
-    expect(
-      parseIssues(IdentityTestEnvironment.build({ REGIONS: regions })),
+      parseIssues(IdentityTestEnvironment.build({ SERVICE_REGION: undefined })),
     ).toContain('SERVICE_REGION');
+  });
+
+  it('accepts web origins below the host of the first one and refuses another host', () => {
     expect(
       parseIssues(
         IdentityTestEnvironment.build({
-          REGIONS: regions,
-          SERVICE_REGION: region,
+          WEB_ORIGINS: 'https://identity.test,https://app.identity.test',
         }),
       ),
     ).toEqual([]);
+    expect(
+      parseIssues(
+        IdentityTestEnvironment.build({
+          WEB_ORIGINS: 'https://app.identity.test,https://other.test',
+        }),
+      ),
+    ).toContain('WEB_ORIGINS');
   });
 
   it('refuses a secret shorter than its minimum', () => {

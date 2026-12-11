@@ -71,7 +71,7 @@ class SignInHarness {
   private readonly settings = new IdentitySettings(
     new StaticAppConfig({
       IDENTITY_DEFAULT_TENANT_ID: DEFAULT_TENANT,
-      IDENTITY_REGION: 'us-east-1',
+      SERVICE_REGION: 'us-east-1',
     }),
   );
   readonly signIn = new SignInWithPasswordUseCase(

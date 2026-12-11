@@ -9,13 +9,13 @@
 # Every mode checks the artifacts of MANIFEST first (verify-artifacts.sh) and stops on a mismatch before any plan or
 # apply; a preview also accepts artifacts a promotion has not copied yet. A deploy applies global (only when its plan
 # changes something), network, platform, data, messaging and edge, then each service in the order of the folder
-# names under environments/<environment>/services: service-base, for a service whose service-base has a
-# signing_keys_task the signing-keys task while the key container is empty,
-# the migrate task, the service stack, and the ECS stability and target health checks. After the last service it
-# runs the seed task of each service that has a seed_task, in the same order, and, outside prod, where platform
+# names under environments/<environment>/services: service-base, each before_migrate task of its one_off_tasks
+# output while a secret it fills has no version, the migrate task, the service stack, and the ECS stability and
+# target health checks. After the last service it runs each after_services task of one_off_tasks, service by
+# service in the same order, and, outside prod, where platform
 # outputs the test inbox, the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads
 # its emails from that inbox. Each service's one-off tasks and settings come from its service-base outputs after its
-# apply. A rollback skips global to edge, service-base, migrate and seed, and runs the suite.
+# apply. A rollback skips global to edge, service-base, migrate and the one-off tasks, and runs the suite.
 # A preview plan may fail only when a stack it reads is not applied yet: on a first deploy, when that stack has no
 # state, or when an earlier shared stack, or the service's own service-base, has changes in this same preview. The
 # preview records such a stack as not planned, with 'waits for <stack>' in the second case, and lists it at the top
@@ -197,18 +197,34 @@ wait_until_stable() {
   done
 }
 
-# $1: file with the service-base outputs, $2: output name, $3: kind, $4: service.
+# $1: file with the service-base outputs, $2: task JSON, $3: kind, $4: service.
 run_task() {
-  output_value "$1" "$2" > "$work/$4.$3.json"
+  printf '%s' "$2" > "$work/$4.$3.json"
   "$SCRIPTS_DIR/run-one-off-task.sh" "$work/$4.$3.json" "$3" "$ECR_PREFIX-$4-$3" "${TF_VAR_image:?missing TF_VAR_image}"
 }
 
-signing_keys_missing() {
-  local secret versions
-  secret="$(json_get "$(cat "$1")" "o.signing_keys_task.value.environment.IDENTITY_SIGNING_KEYS_SECRET_ARN")"
-  versions="$(aws secretsmanager list-secret-version-ids --secret-id "$secret" \
-    --query 'length(Versions)' --output text)"
-  [[ "$versions" == "0" ]]
+# $1: file with the service-base outputs, $2: phase. Prints the names of the one_off_tasks of that phase, sorted.
+phase_tasks() {
+  json_get "$(cat "$1")" "Object.entries((o.one_off_tasks && o.one_off_tasks.value) || {}).filter(([, t]) => t.phase === '$2').map(([name]) => name).sort().join(' ')"
+}
+
+# $1: file with the service-base outputs, $2: task name. Prints the task of one_off_tasks as JSON.
+named_task() {
+  json_get "$(cat "$1")" "o.one_off_tasks.value['$2']"
+}
+
+# $1: file with the service-base outputs, $2: task name. Succeeds when the task fills no secret or one of the
+# secrets it fills has no version yet.
+task_unfilled() {
+  local secrets secret versions
+  secrets="$(json_get "$(cat "$1")" "Object.values(o.one_off_tasks.value['$2'].fills).join(' ')")"
+  [[ -z "$secrets" ]] && return 0
+  for secret in $secrets; do
+    versions="$(aws secretsmanager list-secret-version-ids --secret-id "$secret" \
+      --query 'length(Versions)' --output text)"
+    [[ "$versions" == "0" ]] && return 0
+  done
+  return 1
 }
 
 # Runs deploy-smoke with the test inbox of the platform stack as its mailbox; prod has no inbox and runs no suite.
@@ -260,7 +276,7 @@ if ((!SERVICES_ONLY)); then
   done
 fi
 
-seed_services=()
+after_services=()
 for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   service="$(basename "$dir")"
   require_identifier "service" "$service"
@@ -289,16 +305,20 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
 
   plan_and_apply "services-$service-base" "services/$service/base" service-base "$service"
   stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
-  if [[ -n "$(output_value "$work/$service.base.json" signing_keys_task)" ]] && signing_keys_missing "$work/$service.base.json"; then
-    run_task "$work/$service.base.json" signing_keys_task signing-keys "$service"
-  fi
-  run_task "$work/$service.base.json" migrate_task migrate "$service"
+  for task in $(phase_tasks "$work/$service.base.json" before_migrate); do
+    require_identifier "task" "$task"
+    if task_unfilled "$work/$service.base.json" "$task"; then
+      run_task "$work/$service.base.json" "$(named_task "$work/$service.base.json" "$task")" "$task" "$service"
+    fi
+  done
+  run_task "$work/$service.base.json" "$(output_value "$work/$service.base.json" migrate_task)" migrate "$service"
   plan_and_apply "services-$service" "services/$service" service "$service"
   wait_until_stable "$service" "$work/$service.base.json"
 
-  if [[ -n "$(output_value "$work/$service.base.json" seed_task)" ]]; then
-    seed_services+=("$service")
-  fi
+  for task in $(phase_tasks "$work/$service.base.json" after_services); do
+    require_identifier "task" "$task"
+    after_services+=("$service:$task")
+  done
 done
 
 if ((PLAN_ONLY)); then
@@ -309,9 +329,11 @@ if ((PLAN_ONLY)); then
 fi
 
 if [[ "$MODE" == deploy ]]; then
-  for service in "${seed_services[@]}"; do
+  for entry in "${after_services[@]}"; do
+    service="${entry%%:*}"
+    task="${entry#*:}"
     load_artifacts "$service"
-    run_task "$work/$service.base.json" seed_task seed "$service"
+    run_task "$work/$service.base.json" "$(named_task "$work/$service.base.json" "$task")" "$task" "$service"
   done
 fi
 

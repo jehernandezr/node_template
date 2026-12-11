@@ -9,6 +9,7 @@ import {
 } from '@simplewebauthn/server';
 import { z } from 'zod';
 import { IdentitySettings } from '../../../identity.settings.ts';
+import { WebAuthnRelyingParty } from '../../../shared/utils/webauthn-relying-party.ts';
 import type { Passkey } from '../domain/passkey.ts';
 import {
   WebAuthnVerifier,
@@ -33,12 +34,25 @@ function isCredential(
 
 /**
  * WebAuthn with `@simplewebauthn/server`: CBOR, COSE keys and attestation formats are not implemented
- * in-house. Attestation `none`; `rpID`, name and origins come from the configuration.
+ * in-house. Attestation `none`; the name comes from the configuration, and the origins and `rpID` from `WEB_ORIGINS`.
  */
 @Injectable()
 export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
+  private readonly party: WebAuthnRelyingParty;
+
+  /**
+   * @param settings Identity configuration.
+   * @throws Error if `WEB_ORIGINS` names no origin.
+   */
   constructor(private readonly settings: IdentitySettings) {
     super();
+    const party = WebAuthnRelyingParty.of(settings.values.WEB_ORIGINS);
+    if (party === null) {
+      throw new Error(
+        'WEB_ORIGINS names no origin for the WebAuthn relying party',
+      );
+    }
+    this.party = party;
   }
 
   /**
@@ -52,7 +66,7 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
   }): Promise<unknown> {
     return generateRegistrationOptions({
       rpName: this.settings.values.WEBAUTHN_RP_NAME,
-      rpID: this.settings.values.WEBAUTHN_RP_ID,
+      rpID: this.party.id,
       userName: input.userName,
       userID: Buffer.from(input.userId),
       challenge: Buffer.from(input.challenge, 'base64url'),
@@ -73,7 +87,7 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
     allow: readonly Passkey[];
   }): Promise<unknown> {
     return generateAuthenticationOptions({
-      rpID: this.settings.values.WEBAUTHN_RP_ID,
+      rpID: this.party.id,
       challenge: Buffer.from(input.challenge, 'base64url'),
       userVerification: 'preferred',
       allowCredentials: input.allow.map((passkey) => ({
@@ -94,8 +108,8 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
       const result = await verifyRegistrationResponse({
         response,
         expectedChallenge: challenge,
-        expectedOrigin: [...this.settings.values.WEBAUTHN_ORIGINS],
-        expectedRPID: this.settings.values.WEBAUTHN_RP_ID,
+        expectedOrigin: [...this.party.origins],
+        expectedRPID: this.party.id,
         requireUserVerification: false,
       });
       if (!result.verified) {
@@ -127,8 +141,8 @@ export class SimpleWebAuthnVerifier extends WebAuthnVerifier {
       const result = await verifyAuthenticationResponse({
         response,
         expectedChallenge: challenge,
-        expectedOrigin: [...this.settings.values.WEBAUTHN_ORIGINS],
-        expectedRPID: this.settings.values.WEBAUTHN_RP_ID,
+        expectedOrigin: [...this.party.origins],
+        expectedRPID: this.party.id,
         credential: {
           id: passkey.credentialId,
           publicKey: Buffer.from(passkey.publicKey, 'base64url'),

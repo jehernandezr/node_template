@@ -30,7 +30,7 @@ export class SeedRegionTenantsUseCase {
 
   /** Creates the fixed tenants of the region when they are missing; a deployment step. */
   async execute(): Promise<void> {
-    const region = this.settings.values.IDENTITY_REGION;
+    const region = this.settings.values.SERVICE_REGION;
     await this.seed(
       this.settings.values.IDENTITY_DEFAULT_TENANT_ID,
       `${SeedRegionTenantsUseCase.SHARED_SLUG}-${region}`,
@@ -51,7 +51,7 @@ export class SeedRegionTenantsUseCase {
     kind: TenantKind,
     sharedGroup: boolean,
   ): Promise<void> {
-    const region = this.settings.values.IDENTITY_REGION;
+    const region = this.settings.values.SERVICE_REGION;
     if ((await this.reader.find(tenantId)) === null) {
       await this.provision.execute({
         tenantId,

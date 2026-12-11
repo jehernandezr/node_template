@@ -1,18 +1,3 @@
-/**
- * The one-off tasks the deploy job runs with the new image, and the bundle each one starts.
- */
-export const OneOffKind = Object.freeze({
-  migrate: 'migrate',
-  signingKeys: 'signing-keys',
-  seed: 'seed',
-});
-
-const COMMANDS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  [OneOffKind.migrate]: ['node', 'migrate.mjs', 'all'],
-  [OneOffKind.signingKeys]: ['node', 'signing-keys.mjs'],
-  [OneOffKind.seed]: ['node', 'seed.mjs'],
-});
-
 /** A service-base task output, as `terraform output -json` prints it. */
 export type OneOffTaskOutput = {
   cluster_arn: string | null;
@@ -36,23 +21,26 @@ export type DescribedTasks = {
 };
 
 /**
- * One one-off ECS task built from a service-base output (`migrate_task`, `one_off_task` or `signing_keys_task`): its
- * task definition with the new image, the network of `aws ecs run-task`, and the result of the stopped task.
+ * One one-off ECS task built from a service-base output (`migrate_task`, or an entry of `one_off_tasks`): its task
+ * definition with the new image, the network of `aws ecs run-task`, and the result of the stopped task. The kind
+ * names the bundle it starts: `migrate` runs `migrate.mjs all`, any other kind `<kind>.mjs`.
  */
 export class OneOffTask {
   static #CONTAINER = 'app';
+  static #MIGRATE = 'migrate';
+  static #KIND = /^[a-z][a-z0-9-]*$/;
 
   #task: OneOffTaskOutput;
   #kind: string;
 
   /**
    * @param task The service-base output: cluster_arn, subnet_ids, security_group_ids, task_role_arn, execution_role_arn, log_group_name, cpu, memory, environment and secrets.
-   * @param kind A OneOffKind value.
-   * @throws {Error} If the kind is unknown or the output has no cluster.
+   * @param kind `migrate` or the name of an entry of `one_off_tasks`, which is the name of its bundle.
+   * @throws {Error} If the kind is not a bundle name or the output has no cluster.
    */
   constructor(task: OneOffTaskOutput, kind: string) {
-    if (!Object.hasOwn(COMMANDS, kind)) {
-      throw new Error(`Unknown one-off task ${kind}`);
+    if (!OneOffTask.#KIND.test(kind)) {
+      throw new Error(`Invalid one-off task ${kind}`);
     }
     if (!task?.cluster_arn) {
       throw new Error(
@@ -89,7 +77,10 @@ export class OneOffTask {
           name: OneOffTask.#CONTAINER,
           image,
           essential: true,
-          command: [...COMMANDS[this.#kind]],
+          command:
+            this.#kind === OneOffTask.#MIGRATE
+              ? ['node', 'migrate.mjs', 'all']
+              : ['node', `${this.#kind}.mjs`],
           environment: OneOffTask.#pairs(task.environment, 'value'),
           secrets: OneOffTask.#pairs(task.secrets, 'valueFrom'),
           logConfiguration: {

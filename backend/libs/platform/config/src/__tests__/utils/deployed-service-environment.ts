@@ -29,7 +29,6 @@ export class DeployedServiceEnvironment {
     'infra',
     'terraform',
   );
-  private static readonly IDENTITY = 'identity';
   private static readonly SERVICE_NAME = /^service_name\s*=\s*"([^"]+)"/m;
   private static readonly MAIN_REGION = /^main_region\s*=\s*"([^"]+)"/m;
   private static readonly NAME_PREFIX = /^name_prefix\s*=\s*"([^"]+)"/m;
@@ -71,10 +70,7 @@ export class DeployedServiceEnvironment {
     const common = DeployedServiceEnvironment.readCommon(environment);
     return {
       ...service,
-      ...DeployedServiceEnvironment.regions(
-        common,
-        service['SERVICE_NAME'] ?? '',
-      ),
+      ...DeployedServiceEnvironment.regions(common),
       ...DeployedServiceEnvironment.internalApi(
         common,
         DeployedServiceEnvironment.readTopology(),
@@ -126,14 +122,12 @@ export class DeployedServiceEnvironment {
 
   /**
    * The keys `service-base` builds from `common.tfvars` for a service of the main region: `REGIONS`,
-   * `SERVICE_REGION`, `AUTH_ISSUER`, `AUTH_JWKS_URL` and `WEB_ORIGINS`, plus `IDENTITY_REGION` and `IDENTITY_ISSUER`
-   * for identity.
+   * `SERVICE_REGION`, `AUTH_ISSUER`, `AUTH_JWKS_URL` and `WEB_ORIGINS`.
    * @param common Text of an environment's `common.tfvars`.
-   * @param serviceName Service name, as `service_name` gives it.
    * @returns The region keys.
    * @throws Error if `main_region` is missing or is not a key of `regions`.
    */
-  static regions(common: string, serviceName: string): ConfigEnv {
+  static regions(common: string): ConfigEnv {
     const main = DeployedServiceEnvironment.MAIN_REGION.exec(common)?.[1];
     const block = DeployedServiceEnvironment.REGIONS.exec(common)?.[1] ?? '';
     const regions = DeployedServiceEnvironment.lines(block)
@@ -162,9 +156,6 @@ export class DeployedServiceEnvironment {
       AUTH_ISSUER: served.issuer,
       AUTH_JWKS_URL: `${served.issuer}/v1/auth/jwks`,
       ...(webOrigins.length === 0 ? {} : { WEB_ORIGINS: webOrigins.join(',') }),
-      ...(serviceName === DeployedServiceEnvironment.IDENTITY
-        ? { IDENTITY_REGION: served.code, IDENTITY_ISSUER: served.issuer }
-        : {}),
     };
   }
 
