@@ -4,6 +4,72 @@ Each variable a deployed service reads, with the source that sets it and the env
 
 Sources: `service-base` is the shared environment of the service or the environment of one component; `service-base secret` is a Secrets Manager secret, delivered through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda; `service` is what the runtime modules of the `service` stack add; `Lambda runtime` is set by Lambda itself; `schema default` is never set, so the schema default or its absence applies. Components are `all` when every component of the service gets the variable from that source.
 
+## backoffice-api
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-jobs | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | schema default | - | - |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+
 ## billing
 
 | Variable | Requirement | Source | Components | Environments |

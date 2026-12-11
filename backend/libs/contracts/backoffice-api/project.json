@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "contracts-backoffice-api",
+  "sourceRoot": "backend/libs/contracts/backoffice-api/src",
+  "projectType": "library",
+  "tags": ["type:contracts", "scope:backoffice-api"],
+  "targets": {
+    "typecheck": {}
+  }
+}

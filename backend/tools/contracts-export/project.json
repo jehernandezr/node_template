@@ -10,7 +10,8 @@
     "contracts-tasks",
     "contracts-notifications",
     "contracts-reports",
-    "contracts-billing"
+    "contracts-billing",
+    "contracts-backoffice-api"
   ],
   "targets": {
     "typecheck": {},

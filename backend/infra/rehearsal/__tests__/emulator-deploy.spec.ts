@@ -134,7 +134,14 @@ const deployWith = (
   return { deploy, lines, workDir, started: () => started };
 };
 
-const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
+const SERVICES = [
+  'backoffice-api',
+  'billing',
+  'identity',
+  'notifications',
+  'reports',
+  'tasks',
+];
 const GLOBAL_OUTPUTS: [string, number, string] = [
   'read-global-outputs.sh dev',
   0,

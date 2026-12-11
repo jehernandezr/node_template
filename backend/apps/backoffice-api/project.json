@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "backoffice-api",
+  "sourceRoot": "backend/apps/backoffice-api/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:backoffice-api"],
+  "targets": {
+    "typecheck": {},
+    "build": {
+      "options": {
+        "command": "tsx backend/tools/app-bundler/src/main.ts {projectName} {projectRoot}"
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node --env-file-if-exists=backend/.env backend/dist/backoffice-api/http.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "worker": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node --env-file-if-exists=backend/.env backend/dist/backoffice-api/worker.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node --env-file-if-exists=backend/.env backend/dist/backoffice-api/migrate.mjs {args.target}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "test": {
+      "options": {
+        "passWithNoTests": true
+      }
+    }
+  }
+}

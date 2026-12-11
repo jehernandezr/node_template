@@ -3,5 +3,6 @@
   "identity": 20,
   "notifications": 30,
   "reports": 40,
-  "tasks": 50
+  "tasks": 50,
+  "backoffice_api": 60
 }

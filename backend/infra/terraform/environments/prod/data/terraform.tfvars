@@ -12,11 +12,12 @@ db_skip_final_snapshot     = false
 
 # One database per shard of each service plus the catalog. replication (the default) serves SagaType.MoveShard.
 db_services = {
-  identity      = { shards = 2 }
-  tasks         = { shards = 2 }
-  notifications = { shards = 2 }
-  reports       = { shards = 2 }
-  billing       = { shards = 2 }
+  identity       = { shards = 2 }
+  tasks          = { shards = 2 }
+  notifications  = { shards = 2 }
+  reports        = { shards = 2 }
+  billing        = { shards = 2 }
+  backoffice_api = { shards = 2 }
 }
 db_enable_secret_rotation              = true
 db_secret_rotation_days                = 30
@@ -24,7 +25,7 @@ db_secret_recovery_window_days         = 30
 db_log_min_duration_statement_ms       = 500
 db_performance_insights_retention_days = 7
 
-valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing"]
+valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api"]
 valkey_snapshot_retention_limit = 7
 valkey_cache_usage_limits = {
   data_storage_max_gb = 5

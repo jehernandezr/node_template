@@ -1,0 +1,167 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "backoffice-api",
+    "version": "2",
+    "description": "Backoffice BFF: reads the company console from the internal API of every service for platform staff."
+  },
+  "paths": {
+    "/v1/companies/{tenantId}": {
+      "get": {
+        "callId": "backoffice-api.company.get",
+        "description": "Reads the placement, unfinished sagas and billing of a company for the backoffice.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompanyConsole" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetCompanyConsoleRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Company whose console is read."
+      },
+      "CompanyServicePlacement": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "available": { "type": "boolean" },
+          "placement": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/TenantDirectoryPlacement"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["service", "available", "placement"],
+        "additionalProperties": false,
+        "description": "Where one service routes the company, or null when it does not hold it or did not answer."
+      },
+      "CompanyServiceSagas": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "available": { "type": "boolean" },
+          "sagas": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/TenantSaga"
+            }
+          }
+        },
+        "required": ["service", "available", "sagas"],
+        "additionalProperties": false,
+        "description": "The unfinished sagas of the company in one service."
+      },
+      "CompanyBilling": {
+        "type": "object",
+        "properties": {
+          "available": { "type": "boolean" },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "../../billing/export/openapi.json#/components/schemas/TenantBillingSummary"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["available", "summary"],
+        "additionalProperties": false,
+        "description": "Plan, usage and open invoices of the company, or null without a subscription."
+      },
+      "CompanyConsole": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "placements": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CompanyServicePlacement"
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "sagas": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/CompanyServiceSagas" }
+              },
+              { "type": "null" }
+            ]
+          },
+          "billing": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/CompanyBilling" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["tenantId", "placements", "sagas", "billing"],
+        "additionalProperties": false,
+        "description": "The company console; a panel is null when the platform roles of the operator do not see it."
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

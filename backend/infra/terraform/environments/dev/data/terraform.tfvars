@@ -12,16 +12,17 @@ db_skip_final_snapshot     = true # No final snapshot in dev.
 
 # One catalog and one database per shard of each service, same as backend/infra/emulator/postgres/init.sql.
 db_services = {
-  identity      = { shards = 2 }
-  tasks         = { shards = 2 }
-  notifications = { shards = 2 }
-  reports       = { shards = 2 }
-  billing       = { shards = 2 }
+  identity       = { shards = 2 }
+  tasks          = { shards = 2 }
+  notifications  = { shards = 2 }
+  reports        = { shards = 2 }
+  billing        = { shards = 2 }
+  backoffice_api = { shards = 2 }
 }
 db_secret_recovery_window_days = 0
 
 # One Valkey user per service, limited to its <service>:* keys.
-valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing"]
+valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api"]
 valkey_snapshot_retention_limit = 0
 
 log_retention_days = 14
