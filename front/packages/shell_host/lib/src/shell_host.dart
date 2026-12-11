@@ -97,6 +97,7 @@ final class ShellHost {
         session: identity,
         mode: mode,
         api: api,
+        backofficeApi: connection?.backofficeApiClient,
         onSignOut: () => host.signOut(),
         onStepUp: () => host.requestStepUp(),
       ),
