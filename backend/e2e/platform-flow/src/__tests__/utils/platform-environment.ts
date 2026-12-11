@@ -82,7 +82,7 @@ export class PlatformEnvironment {
       OTEL_SDK_DISABLED: 'true',
       INTERNAL_API_SHARED_SECRET: this.internalSecret,
       INTERNAL_API_BASE_URLS: JSON.stringify(this.baseUrls()),
-      AUTH_ISSUER: String(this.identityBase['IDENTITY_ISSUER']),
+      AUTH_ISSUER: String(this.identityBase['AUTH_ISSUER']),
       AUTH_JWKS_URL: `${identityUrl}/v1/auth/jwks`,
     };
   }

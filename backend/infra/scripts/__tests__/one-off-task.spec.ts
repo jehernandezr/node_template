@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { OneOffKind, OneOffTask } from '../one-off-task.ts';
+import { OneOffTask } from '../one-off-task.ts';
 
 const TASK = {
   cluster_arn: 'arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev',
@@ -22,7 +22,7 @@ const IMAGE =
 
 describe('OneOffTask', () => {
   it('registers an ARM64 Fargate task with the roles, size, environment and secrets of the output', () => {
-    const definition = new OneOffTask(TASK, OneOffKind.migrate).definition(
+    const definition = new OneOffTask(TASK, 'migrate').definition(
       'nt-dev-tasks-migrate',
       IMAGE,
       'us-east-1',
@@ -49,25 +49,19 @@ describe('OneOffTask', () => {
     );
   });
 
-  it('starts the bundle of each kind', () => {
+  it('starts migrate with every database and any other kind from its own bundle', () => {
     const command = (kind: string): string[] =>
       new OneOffTask(TASK, kind).definition('f', IMAGE, 'us-east-1')
         .containerDefinitions[0].command;
 
-    assert.deepEqual(command(OneOffKind.migrate), [
-      'node',
-      'migrate.mjs',
-      'all',
-    ]);
-    assert.deepEqual(command(OneOffKind.signingKeys), [
-      'node',
-      'signing-keys.mjs',
-    ]);
-    assert.deepEqual(command(OneOffKind.seed), ['node', 'seed.mjs']);
+    assert.deepEqual(command('migrate'), ['node', 'migrate.mjs', 'all']);
+    assert.deepEqual(command('signing-keys'), ['node', 'signing-keys.mjs']);
+    assert.deepEqual(command('seed'), ['node', 'seed.mjs']);
+    assert.deepEqual(command('tenant-move'), ['node', 'tenant-move.mjs']);
   });
 
   it('runs in the private subnets without a public IP', () => {
-    assert.deepEqual(new OneOffTask(TASK, OneOffKind.seed).network(), {
+    assert.deepEqual(new OneOffTask(TASK, 'seed').network(), {
       awsvpcConfiguration: {
         subnets: ['subnet-a', 'subnet-b'],
         securityGroups: ['sg-migrate', 'sg-clients'],
@@ -76,12 +70,14 @@ describe('OneOffTask', () => {
     });
   });
 
-  it('refuses an output without a cluster and an unknown kind', () => {
+  it('refuses an output without a cluster and a kind that is not a bundle name', () => {
     assert.throws(
-      () => new OneOffTask({ ...TASK, cluster_arn: null }, OneOffKind.migrate),
+      () => new OneOffTask({ ...TASK, cluster_arn: null }, 'migrate'),
       /no cluster/,
     );
-    assert.throws(() => new OneOffTask(TASK, 'tenant-move'), /Unknown/);
+    for (const kind of ['../seed', 'Seed', 'seed.mjs', '']) {
+      assert.throws(() => new OneOffTask(TASK, kind), /Invalid/);
+    }
   });
 
   it('reads the exit code of the stopped container', () => {

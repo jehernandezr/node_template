@@ -54,10 +54,9 @@ export class PasskeyHarness {
   private readonly ids = new SequentialIdGenerator();
   private readonly settings = new IdentitySettings(
     new StaticAppConfig({
-      IDENTITY_REGION: 'us-east-1',
-      WEBAUTHN_RP_ID: 'app.example.test',
+      SERVICE_REGION: 'us-east-1',
       WEBAUTHN_RP_NAME: 'Example',
-      WEBAUTHN_ORIGINS: [ORIGIN],
+      WEB_ORIGINS: [ORIGIN],
     }),
   );
   readonly webauthn = new SimpleWebAuthnVerifier(this.settings);

@@ -42,8 +42,6 @@ describe('DeployedServiceEnvironment', () => {
       SERVICE_REGION: 'us',
       AUTH_ISSUER: 'https://api.dev.example.com',
       AUTH_JWKS_URL: 'https://api.dev.example.com/v1/auth/jwks',
-      IDENTITY_REGION: 'us',
-      IDENTITY_ISSUER: 'https://api.dev.example.com',
     });
   });
 
@@ -72,18 +70,6 @@ describe('DeployedServiceEnvironment', () => {
         'WEB_ORIGINS'
       ],
     ).toBe('https://app.staging.example.com');
-  });
-
-  it('gives identity alone its region and issuer keys', () => {
-    const environment = DeployedServiceEnvironment.of(
-      'billing',
-      DeployEnvironment.Prod,
-      {},
-    );
-
-    expect(environment['SERVICE_REGION']).toBe('us');
-    expect(environment).not.toHaveProperty('IDENTITY_REGION');
-    expect(environment).not.toHaveProperty('IDENTITY_ISSUER');
   });
 
   it('covers every deployed environment and no local one', () => {
