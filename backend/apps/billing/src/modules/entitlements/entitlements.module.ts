@@ -7,16 +7,19 @@ import { EntitlementsInternalHandler } from './handlers/entitlements.internal.ts
 import { UsageController } from './handlers/usage.controller.ts';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.ts';
 import { UsageModule } from '../usage/usage.module.ts';
+import { InvoicesModule } from '../invoices/invoices.module.ts';
+import { SummarizeUsageUseCase } from './application/summarize-usage.use-case.ts';
 
 /** Entitlements, quotas and period usage against the plan limits. */
 @Module({
-  imports: [SubscriptionsModule, UsageModule],
+  imports: [SubscriptionsModule, UsageModule, InvoicesModule],
   controllers: [UsageController],
   providers: [
     PeriodUsage,
     GetEntitlementsUseCase,
     CheckQuotaUseCase,
     GetUsageOverviewUseCase,
+    SummarizeUsageUseCase,
     EntitlementsInternalHandler,
   ],
 })

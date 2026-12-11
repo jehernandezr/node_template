@@ -17,6 +17,7 @@ import {
   type PlanCatalog,
   type Subscription,
   SubscriptionStatus,
+  SummarizeUsageCall,
   UsageMetric,
   type UsageOverview,
 } from '@contracts/billing';
@@ -1126,6 +1127,16 @@ new ContainerRuntime(process.env).describeIfAvailable(
       expect(opened).toMatchObject({
         kind: CallOutcomeKind.Success,
         value: { tenantId, status: SubscriptionStatus.Trialing },
+      });
+      await expect(
+        app.internal().invoke(SummarizeUsageCall, { tenantId }, tenantId),
+      ).resolves.toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: {
+          tenantId,
+          subscription: { status: SubscriptionStatus.Trialing },
+          openInvoices: [],
+        },
       });
       await expect(
         app.servers

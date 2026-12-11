@@ -98,6 +98,7 @@
         { "name": "CloseAccount", "value": "billing.accounts.close.v1" },
         { "name": "GetEntitlements", "value": "billing.entitlements.get.v1" },
         { "name": "CheckQuota", "value": "billing.quotas.check.v1" },
+        { "name": "SummarizeUsage", "value": "billing.usage.summary.v1" },
         { "name": "MarkInvoicePaid", "value": "billing.invoices.mark-paid.v1" },
         {
           "name": "MarkInvoiceFailed",
@@ -188,7 +189,8 @@
       "maxUsageQuantity": 1000000000,
       "maxPlans": 20,
       "paymentReferenceMaxLength": 120,
-      "failureReasonMaxLength": 200
+      "failureReasonMaxLength": 200,
+      "maxOpenInvoicesInSummary": 20
     },
     "UsageAggregation": {
       "users": "max",
@@ -523,6 +525,27 @@
       },
       "required": ["items"],
       "description": "Current period usage of each metric with a quota."
+    },
+    "TenantBillingSummary": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "subscription": { "$ref": "#/schemas/Subscription" },
+        "usage": {
+          "maxItems": 10,
+          "type": "array",
+          "items": { "$ref": "#/schemas/QuotaUsage" }
+        },
+        "openInvoices": {
+          "maxItems": 20,
+          "type": "array",
+          "items": { "$ref": "#/schemas/InvoiceSummary" }
+        }
+      },
+      "required": ["tenantId", "subscription", "usage", "openInvoices"],
+      "description": "Billing of a tenant for the company console: subscription, usage of the period and open invoices."
     },
     "PlanInvoiceLine": {
       "type": "object",
@@ -1119,6 +1142,18 @@
       "errors": ["BILLING.SUBSCRIPTION.NOT_FOUND"],
       "timeoutMs": 1000,
       "description": "Checks whether a tenant can consume an amount of a metric."
+    },
+    {
+      "name": "summarizeUsage",
+      "id": "billing.usage.summary.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/GetEntitlementsInput" },
+      "output": { "$ref": "#/schemas/TenantBillingSummary" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": ["BILLING.SUBSCRIPTION.NOT_FOUND"],
+      "timeoutMs": 5000,
+      "description": "Gets the subscription, the usage of the current period against each quota and the open invoices of a tenant."
     },
     {
       "name": "markInvoicePaid",

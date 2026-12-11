@@ -303,6 +303,7 @@ enum BillingCall {
   closeAccount('billing.accounts.close.v1'),
   getEntitlements('billing.entitlements.get.v1'),
   checkQuota('billing.quotas.check.v1'),
+  summarizeUsage('billing.usage.summary.v1'),
   markInvoicePaid('billing.invoices.mark-paid.v1'),
   markInvoiceFailed('billing.invoices.mark-failed.v1'),
   listInvoiceChanges('billing.invoices.list-changes.v1'),

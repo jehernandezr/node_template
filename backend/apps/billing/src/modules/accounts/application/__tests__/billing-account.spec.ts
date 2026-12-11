@@ -1,4 +1,8 @@
-import { BillingErrorCode, SubscriptionStatus } from '@contracts/billing';
+import {
+  BillingErrorCode,
+  SubscriptionStatus,
+  type InvoiceSummary,
+} from '@contracts/billing';
 import { InvoicesFacade } from '../../../invoices/index.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 import { CloseBillingAccountUseCase } from '../close-billing-account.use-case.ts';
@@ -11,6 +15,10 @@ class KnownInvoices extends InvoicesFacade {
 
   override async hasInvoices(): Promise<boolean> {
     return this.invoiced;
+  }
+
+  override async open(): Promise<InvoiceSummary[]> {
+    return [];
   }
 }
 

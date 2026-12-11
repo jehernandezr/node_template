@@ -50,6 +50,7 @@ import {
 } from './http/billing.routes.ts';
 import {
   CheckQuotaCall,
+  SummarizeUsageCall,
   CloseAccountCall,
   GetEntitlementsCall,
   ListInvoiceChangesCall,
@@ -116,6 +117,7 @@ export const billingContract = defineServiceContract({
     Subscription: schemas.SubscriptionSchema,
     QuotaUsage: schemas.QuotaUsageSchema,
     UsageOverview: schemas.UsageOverviewSchema,
+    TenantBillingSummary: schemas.TenantBillingSummarySchema,
     PlanInvoiceLine: schemas.PlanInvoiceLineSchema,
     PlanChangeInvoiceLine: schemas.PlanChangeInvoiceLineSchema,
     UsageInvoiceLine: schemas.UsageInvoiceLineSchema,
@@ -154,6 +156,7 @@ export const billingContract = defineServiceContract({
     closeAccount: CloseAccountCall,
     getEntitlements: GetEntitlementsCall,
     checkQuota: CheckQuotaCall,
+    summarizeUsage: SummarizeUsageCall,
     markInvoicePaid: MarkInvoicePaidCall,
     markInvoiceFailed: MarkInvoiceFailedCall,
     listInvoiceChanges: ListInvoiceChangesCall,

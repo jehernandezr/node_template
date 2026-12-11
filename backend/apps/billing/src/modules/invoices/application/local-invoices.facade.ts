@@ -5,6 +5,8 @@ import {
   type Invoice,
   type InvoiceChangePage,
   type InvoicePage,
+  type InvoiceSummary,
+  InvoiceStatus,
   type ListInvoiceChangesInput,
   type ListInvoicesRequest,
 } from '@contracts/billing';
@@ -75,6 +77,20 @@ export class LocalInvoicesFacade extends InvoicesFacade {
 
   override async hasInvoices(): Promise<boolean> {
     return this.invoices.any();
+  }
+
+  override async open(limit: number): Promise<InvoiceSummary[]> {
+    const pages = await Promise.all(
+      [InvoiceStatus.Issued, InvoiceStatus.Failed].map((status) =>
+        this.invoices.page({ status, afterId: null, limit }),
+      ),
+    );
+    return pages
+      .flat()
+      .map((invoice) => invoice.snapshot())
+      .sort((a, b) => b.id.localeCompare(a.id))
+      .slice(0, limit)
+      .map((state) => InvoiceViews.summary(state));
   }
 
   private async page(
