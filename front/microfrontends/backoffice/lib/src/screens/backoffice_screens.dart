@@ -3,6 +3,7 @@ import 'package:shell_core/shell_core.dart';
 
 import '../data/backoffice_data.dart';
 import '../data/backoffice_repository.dart';
+import '../data/company_console_data.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import 'dlq_screen.dart';
 import 'overview_screen.dart';
@@ -27,7 +28,11 @@ abstract final class BackofficeScreens {
   /// Detail of the tenant [tenantId].
   static Widget tenantDetail(MicrofrontendScope scope, String tenantId) =>
       _localized(
-        TenantDetailScreen(tenantId: tenantId, repository: _repository(scope)),
+        TenantDetailScreen(
+          tenantId: tenantId,
+          repository: _repository(scope),
+          consoleRepository: scope.repository(CompanyConsoleData.repository),
+        ),
       );
 
   /// Saga list.

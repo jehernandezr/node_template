@@ -21,6 +21,7 @@ final class ShellServices {
     required this.session,
     required this.mode,
     ApiClient? api,
+    this._backofficeApi,
     this.onSignOut,
     this.onStepUp,
   }) : _api = api {
@@ -38,6 +39,7 @@ final class ShellServices {
   final ShellMode mode;
 
   final ApiClient? _api;
+  final ApiClient? _backofficeApi;
 
   /// Callback behind [signOut]. Null means signing out does nothing.
   final Future<void> Function()? onSignOut;
@@ -52,6 +54,17 @@ final class ShellServices {
   /// there is choosing the wrong implementation.
   ApiClient get api =>
       _api ?? (throw StateError('There is no ApiClient in ${mode.name} mode'));
+
+  /// Client of the backoffice BFF, signed with the backoffice token of the
+  /// session (audience `backoffice`).
+  ///
+  /// Throws [StateError] when the shell has none: in [ShellMode.demo], or a
+  /// live shell whose connection has no backoffice client.
+  ApiClient get backofficeApi =>
+      _backofficeApi ??
+      (throw StateError(
+        'There is no backoffice ApiClient in ${mode.name} mode',
+      ));
 
   /// Signs the current identity out. The shell decides what that means.
   Future<void> signOut() => onSignOut?.call() ?? Future<void>.value();

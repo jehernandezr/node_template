@@ -920,13 +920,13 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 - Platform roles are independent of tenant roles: `PlatformRole.SuperAdmin`, `Support`, `Finance`, `ReadOnly`, extensible.
 - `backend/apps/backoffice-api` is the BFF of the backoffice: its HTTP layer accepts only `aud: backoffice` tokens and it calls each service's internal API. It holds no tenant data; its database exists only because every service runs on the same runtime.
-- Access with mandatory MFA (passkey recommended) and an optional IP list. Built: identity's `POST /v1/auth/backoffice-token` issues an access token with `aud: backoffice` to a user who holds a platform role and passed a second factor in the last `MfaRules.stepUpMaxAgeMinutes`. It keeps the session, `amr` and `auth_time` of the caller's token. The services accept only `aud: api`, so this token reaches the backoffice BFF and nothing else.
+- Access with mandatory MFA (passkey recommended) and an optional IP list. Built: identity's `POST /v1/auth/backoffice-token` issues an access token with `aud: backoffice` to a user who holds a platform role and passed a second factor in the last `MfaRules.stepUpMaxAgeMinutes`. It keeps the session, `amr` and `auth_time` of the caller's token. The services accept only `aud: api`, so this token reaches the backoffice BFF and nothing else. On the front, `BackofficeTokens` in `package:auth` exchanges it for the current session token and reuses it until that token changes or it is about to expire; `IdentityConnection.backofficeApiClient` signs with it, and shells hand that client to the microfrontends as `ShellServices.backofficeApi`.
 - Impersonation ("view as") with a reason, limited duration, full auditing and a notice to the user.
 - Initial views: tenants and users, sessions and devices, audit history, sagas and DLQs, billing and usage, feature flags, deprecations.
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls and the BFF route that reads them exist; the company list, the actions and the console pages do not.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF route that reads them and the console panel of the tenant detail in the `backoffice` microfrontend exist; the company list and the actions do not. The microfrontend is still demo only: its console repository has a live binding over `ShellServices.backofficeApi`, but its other screens have no contract yet.
 
 **What a company page shows**
 

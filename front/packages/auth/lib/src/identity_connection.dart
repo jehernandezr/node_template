@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
 import 'api_auth_repository.dart';
+import 'backoffice_tokens.dart';
 import 'ports.dart';
 import 'session_manager.dart';
 import 'session_transport.dart';
@@ -75,9 +76,25 @@ final class IdentityConnection {
       tokenStore: tokenStore,
       deviceKeys: deviceKeys,
     );
+    final backofficeTokens = BackofficeTokens(
+      sessionClient: apiClient,
+      sessionToken: () => sessionManager.accessToken(),
+    );
+    final backofficeApiClient = ApiClient(
+      transport: transport,
+      baseUri: baseUri,
+      accessToken: backofficeTokens.accessToken,
+      sessionRefresh: SessionRefreshPolicy(
+        appliesTo: (problem) =>
+            problem.code == PlatformErrorCode.authTokenExpired.code,
+        refresh: () async => backofficeTokens.invalidate(),
+      ),
+      defaultHeaders: defaultHeaders,
+    );
     return IdentityConnection.withParts(
       sessionManager: sessionManager,
       apiClient: apiClient,
+      backofficeApiClient: backofficeApiClient,
       loadAccess: () =>
           apiClient.send(IdentityRoutes.getSessionAccess, const Empty()),
       transport: transport,
@@ -91,6 +108,7 @@ final class IdentityConnection {
     required this.sessionManager,
     required this.apiClient,
     required this._loadAccess,
+    this.backofficeApiClient,
     this._transport,
   }) {
     _lastState = sessionManager.state;
@@ -116,6 +134,12 @@ final class IdentityConnection {
   ///
   /// Shells pass it to the microfrontends in `ShellServices`.
   final ApiClient apiClient;
+
+  /// API client with the backoffice token of the session, for the backoffice
+  /// BFF. It exchanges the token through [BackofficeTokens] and does not
+  /// close the session when the BFF rejects it. Null when the connection was
+  /// built without one.
+  final ApiClient? backofficeApiClient;
 
   final SessionAccessLoader _loadAccess;
   final HttpTransport? _transport;

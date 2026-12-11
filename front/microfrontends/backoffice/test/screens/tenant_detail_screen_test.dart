@@ -48,6 +48,18 @@ void main() {
       expect(find.text(_es.tenantUsersLine(240)), findsOneWidget);
       expect(find.textContaining('tenant.plan_changed'), findsOneWidget);
       expect(find.text('Starter a Enterprise'), findsOneWidget);
+      expect(find.text(_es.companyConsoleTitle), findsOneWidget);
+      expect(
+        find.text(
+          _es.consolePlacementLine(
+            'identity',
+            'eu-west-1',
+            'active',
+            'identity-0',
+          ),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('going from one tenant to another shows the new one', (

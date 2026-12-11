@@ -2,26 +2,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../data/backoffice_repository.dart';
+import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import '../shared/types/backoffice_types.dart';
 import 'async_sliver.dart';
 import 'audit_timeline.dart';
 import 'backoffice_page.dart';
+import 'company_console_section.dart';
 import 'sliver_gap.dart';
 import 'tenant_detail_controller.dart';
 
-/// Tenant detail: plan, region, shard group, users count and the audit timeline.
+/// Tenant detail: plan, region, shard group, users count, the company console
+/// and the audit timeline.
 class TenantDetailScreen extends StatelessWidget {
   /// Detail of one tenant with its audit.
   const TenantDetailScreen({
     super.key,
     required this.repository,
+    required this.consoleRepository,
     required this.tenantId,
   });
 
   /// Data source of the screen.
   final BackofficeRepository repository;
+
+  /// Data source of the company console.
+  final CompanyConsoleRepository consoleRepository;
 
   /// Id of the tenant shown.
   final String tenantId;
@@ -54,6 +61,13 @@ class TenantDetailScreen extends StatelessWidget {
                   }
                   return [
                     SliverToBoxAdapter(child: _TenantSummary(tenant: tenant)),
+                    const SliverGap(AppSpacing.lg),
+                    SliverToBoxAdapter(
+                      child: CompanyConsoleSection(
+                        repository: consoleRepository,
+                        tenantId: tenant.id,
+                      ),
+                    ),
                     const SliverGap(AppSpacing.lg),
                     SliverToBoxAdapter(
                       child: Semantics(

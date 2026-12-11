@@ -617,6 +617,95 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'Enviado: {sentAt}'**
   String dlqSentAtLine(String sentAt);
+
+  /// No description provided for @companyConsoleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Consola de la empresa'**
+  String get companyConsoleTitle;
+
+  /// No description provided for @consolePlacementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación por servicio'**
+  String get consolePlacementsTitle;
+
+  /// No description provided for @consoleSagasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sagas sin cerrar'**
+  String get consoleSagasTitle;
+
+  /// No description provided for @consoleBillingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturación'**
+  String get consoleBillingTitle;
+
+  /// No description provided for @consoleServiceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: sin respuesta'**
+  String consoleServiceUnavailable(String service);
+
+  /// No description provided for @consoleNoPlacement.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: sin datos de la empresa'**
+  String consoleNoPlacement(String service);
+
+  /// No description provided for @consolePlacementLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: {region} · {status} · {shards}'**
+  String consolePlacementLine(
+    String service,
+    String region,
+    String status,
+    String shards,
+  );
+
+  /// No description provided for @consoleNoSagas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna saga pendiente.'**
+  String get consoleNoSagas;
+
+  /// No description provided for @consoleSagaLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{service} · {type} · paso {step} · {attempts} intentos'**
+  String consoleSagaLine(String service, String type, int step, int attempts);
+
+  /// No description provided for @consoleSagaError.
+  ///
+  /// In es, this message translates to:
+  /// **'Último error: {code}'**
+  String consoleSagaError(String code);
+
+  /// No description provided for @consoleUnknownStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Desconocido'**
+  String get consoleUnknownStatus;
+
+  /// No description provided for @consoleBillingUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturación no respondió'**
+  String get consoleBillingUnavailable;
+
+  /// No description provided for @consoleNoSubscription.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin suscripción'**
+  String get consoleNoSubscription;
+
+  /// No description provided for @consoleBillingLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan {plan} · {status} · {count} facturas abiertas'**
+  String consoleBillingLine(String plan, String status, int count);
 }
 
 class _BackofficeLocalizationsDelegate

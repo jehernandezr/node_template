@@ -127,6 +127,9 @@ enum BackofficeOperation {
 
   /// Sending messages back to their queue.
   redrive,
+
+  /// Loading the console of a company.
+  companyConsole,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.

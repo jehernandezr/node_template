@@ -1,0 +1,28 @@
+import 'package:api/api.dart';
+import 'package:contracts/contracts.dart' as api;
+
+import '../shared/types/backoffice_types.dart';
+import 'company_console_mapper.dart';
+import 'company_console_repository.dart';
+
+/// [CompanyConsoleRepository] over the backoffice API, with the generated
+/// [api.BackofficeApiRoutes] and an [ApiClient] that carries the backoffice
+/// token. Problems reach the caller as [api.ApiErrorException].
+final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
+  /// Repository over the backoffice API through [_client].
+  ApiCompanyConsoleRepository({required this._client});
+
+  final ApiClient _client;
+
+  @override
+  Future<CompanyConsole> console(String tenantId) async =>
+      CompanyConsoleMapper.console(
+        await _client.send(
+          api.BackofficeApiRoutes.getCompanyConsole,
+          api.GetCompanyConsoleRequest(tenantId: tenantId),
+        ),
+      );
+
+  @override
+  void dispose() {}
+}
