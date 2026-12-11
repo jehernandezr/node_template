@@ -354,10 +354,6 @@ resource "terraform_data" "service_check" {
       error_message = "A service this one calls has no VPC Lattice service: add it to services of the platform stack."
     }
     precondition {
-      condition     = local.platform.ecs_cluster != null
-      error_message = "The one-off task and the Fargate components need the ECS cluster of the platform stack, which exists with compute_enabled."
-    }
-    precondition {
       condition     = alltrue([for w in values(var.workers) : w.queue != null]) || length(local.access.consume_queues) == 0
       error_message = "A worker without queue polls every queue of the contract: give each worker its queue when the service consumes queues."
     }

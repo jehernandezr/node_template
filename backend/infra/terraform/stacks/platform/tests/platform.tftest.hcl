@@ -47,18 +47,13 @@ run "dev_always_has_the_internal_api_alb" {
   }
 
   assert {
-    condition     = length(module.api_alb) == 1 && length(aws_vpc_security_group_egress_rule.vpc_link_to_api_alb) == 1
+    condition     = aws_vpc_security_group_egress_rule.vpc_link_to_api_alb.ip_protocol == "tcp"
     error_message = "Every deployed environment has the internal ALB and the VPC link for the Fargate APIs."
   }
 
   assert {
     condition     = length(module.budget) == 1
     error_message = "monthly_budget creates the budget."
-  }
-
-  assert {
-    condition     = length(module.compute_logs_kms) == 1
-    error_message = "With compute there is one logs CMK per environment for all services."
   }
 }
 
@@ -160,12 +155,12 @@ run "one_lattice_service_per_service_of_the_catalog" {
   }
 
   assert {
-    condition     = length(aws_vpclattice_service_network.internal) == 1 && aws_vpclattice_service_network.internal[0].auth_type == "AWS_IAM"
+    condition     = aws_vpclattice_service_network.internal.auth_type == "AWS_IAM"
     error_message = "Every deployed environment has one service network that verifies callers with IAM."
   }
 
   assert {
-    condition     = aws_vpclattice_service_network_vpc_association.internal[0].vpc_identifier == "vpc-0123456789abcdef0"
+    condition     = aws_vpclattice_service_network_vpc_association.internal.vpc_identifier == "vpc-0123456789abcdef0"
     error_message = "The service network is associated with the VPC of the network stack."
   }
 
@@ -190,7 +185,7 @@ run "one_lattice_service_per_service_of_the_catalog" {
   }
 
   assert {
-    condition     = aws_vpc_security_group_ingress_rule.lattice_clients_https[0].cidr_ipv4 == "10.10.0.0/16" && aws_vpc_security_group_ingress_rule.lattice_clients_https[0].from_port == 443
+    condition     = aws_vpc_security_group_ingress_rule.lattice_clients_https.cidr_ipv4 == "10.10.0.0/16" && aws_vpc_security_group_ingress_rule.lattice_clients_https.from_port == 443
     error_message = "Only HTTPS from the VPC reaches the service network."
   }
 }
@@ -390,37 +385,37 @@ run "the_realtime_alb_sits_behind_cloudfront_with_its_regional_certificate" {
   }
 
   override_data {
-    target = data.aws_route53_zone.environment[0]
+    target = data.aws_route53_zone.environment
     values = { zone_id = "ZDEV0000000000", name = "dev.example.test" }
   }
 
   override_data {
-    target = data.aws_ec2_managed_prefix_list.cloudfront[0]
+    target = data.aws_ec2_managed_prefix_list.cloudfront
     values = { id = "pl-3b927c52" }
   }
 
   assert {
-    condition     = length(module.realtime_alb) == 1 && output.realtime_alb.origin_host == "realtime-us.dev.example.test"
-    error_message = "Every environment with compute has the real-time ALB, reached at realtime-<code>.<env>.<domain>."
+    condition     = output.realtime_alb.origin_host == "realtime-us.dev.example.test"
+    error_message = "Every environment has the real-time ALB, reached at realtime-<code>.<env>.<domain>."
   }
 
   assert {
-    condition     = aws_acm_certificate.realtime[0].domain_name == "realtime-us.dev.example.test" && aws_acm_certificate.realtime[0].validation_method == "DNS" && aws_route53_record.realtime_validation[0].zone_id == "ZDEV0000000000"
+    condition     = aws_acm_certificate.realtime.domain_name == "realtime-us.dev.example.test" && aws_acm_certificate.realtime.validation_method == "DNS" && aws_route53_record.realtime_validation.zone_id == "ZDEV0000000000"
     error_message = "The real-time origin has its own regional certificate, validated by DNS in the environment zone."
   }
 
   assert {
-    condition     = aws_route53_record.realtime[0].name == "realtime-us.dev.example.test" && aws_route53_record.realtime[0].zone_id == "ZDEV0000000000" && aws_route53_record.realtime[0].type == "A"
+    condition     = aws_route53_record.realtime.name == "realtime-us.dev.example.test" && aws_route53_record.realtime.zone_id == "ZDEV0000000000" && aws_route53_record.realtime.type == "A"
     error_message = "The origin record of the real-time ALB lives in the environment zone."
   }
 
   assert {
-    condition     = aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].prefix_list_id == "pl-3b927c52" && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].from_port == 443 && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].cidr_ipv4 == null
+    condition     = aws_vpc_security_group_ingress_rule.realtime_from_cloudfront.prefix_list_id == "pl-3b927c52" && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront.from_port == 443 && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront.cidr_ipv4 == null
     error_message = "The real-time ALB admits HTTPS only from the CloudFront origin-facing prefix list."
   }
 
   assert {
-    condition     = data.aws_ec2_managed_prefix_list.cloudfront[0].name == "com.amazonaws.global.cloudfront.origin-facing"
+    condition     = data.aws_ec2_managed_prefix_list.cloudfront.name == "com.amazonaws.global.cloudfront.origin-facing"
     error_message = "The prefix list is the CloudFront origin-facing managed one."
   }
 }
@@ -434,7 +429,7 @@ run "prod_drops_the_environment_from_the_realtime_origin" {
   }
 
   assert {
-    condition     = output.realtime_alb.origin_host == "realtime-us.example.test" && data.aws_route53_zone.environment[0].name == "example.test"
+    condition     = output.realtime_alb.origin_host == "realtime-us.example.test" && data.aws_route53_zone.environment.name == "example.test"
     error_message = "prod serves real time at realtime-<code>.<domain>, in the apex zone."
   }
 }
@@ -448,7 +443,7 @@ run "ses_publishes_its_records_in_the_environment_zone" {
   }
 
   override_data {
-    target = data.aws_route53_zone.environment[0]
+    target = data.aws_route53_zone.environment
     values = { zone_id = "ZDEV0000000000", name = "dev.example.test" }
   }
 

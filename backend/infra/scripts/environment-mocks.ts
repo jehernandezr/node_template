@@ -31,7 +31,6 @@ type ComponentValues = { queue?: string | null } | null;
 
 /** The tfvars values EnvironmentMocks reads from the platform, data and service stacks; null when a file leaves one out. */
 type StackValues = {
-  compute_enabled?: boolean | null;
   services?: string[] | null;
   observability_enabled?: boolean | null;
   files_cors_allowed_origins?: string[] | null;
@@ -73,7 +72,6 @@ type MessagingQueue = { name: string; fifo?: boolean };
 export class EnvironmentMocks {
   static #VARIABLES: Readonly<Record<string, string[]>> = Object.freeze({
     [STACK.platform]: [
-      'compute_enabled',
       'services',
       'observability_enabled',
       'files_cors_allowed_origins',
@@ -126,29 +124,26 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: compute with the real-time ALB and OpenObserve, the files bucket and SES exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; with compute, each service of its services list has a VPC Lattice service.
+   * Outputs of the platform stack: OpenObserve, the files bucket and SES exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; each service of its services list has a VPC Lattice service.
    * @returns The outputs, with null for what the tfvars do not create.
    */
   platform() {
     const values = this.#values(STACK.platform);
-    const compute = values.compute_enabled !== false;
     const arn = (service: string, resource: string): string =>
       `arn:aws:${service}:${REGION}:${ACCOUNT}:${resource}`;
-    const services = compute ? (values.services ?? []) : [];
+    const services = values.services ?? [];
     const perService = <T>(value: (service: string) => T): Record<string, T> =>
       Object.fromEntries(services.map((service) => [service, value(service)]));
     return {
       alarm_topic_arn: arn('sns', `${PREFIX}-alarms`),
-      ecs_cluster: compute
-        ? {
-            arn: arn('ecs', `cluster/${PREFIX}`),
-            name: PREFIX,
-            kms_key_arn: arn('kms', 'key/ecs'),
-          }
-        : null,
-      compute_logs_kms_key_arn: compute ? arn('kms', 'key/compute-logs') : null,
+      ecs_cluster: {
+        arn: arn('ecs', `cluster/${PREFIX}`),
+        name: PREFIX,
+        kms_key_arn: arn('kms', 'key/ecs'),
+      },
+      compute_logs_kms_key_arn: arn('kms', 'key/compute-logs'),
       observability:
-        compute && values.observability_enabled !== false
+        values.observability_enabled !== false
           ? {
               otlp_endpoint: `http://openobserve.${PREFIX}.internal:5080/api/default`,
               otlp_headers_value_from: arn(
@@ -162,42 +157,36 @@ export class EnvironmentMocks {
               service_name: 'openobserve',
             }
           : null,
-      http_api: compute
-        ? {
-            id: 'abc123',
-            execution_arn: arn('execute-api', 'abc123'),
-            endpoint_host: `abc123.execute-api.${REGION}.amazonaws.com`,
-            authorizer_id: 'auth01',
-            origin_verify_secret_arn: arn(
-              'secretsmanager',
-              `secret:${PREFIX}-api/origin-verify-AbCdEf`,
-            ),
-            origin_verify_kms_arn: arn('kms', 'key/api'),
-            vpc_link_id: 'vl-0123',
-          }
-        : null,
-      api_alb: compute
-        ? {
-            listener_arn: arn(
-              'elasticloadbalancing',
-              `listener/app/${PREFIX}-api/1/2`,
-            ),
-            security_group_id: 'sg-0api',
-            arn_suffix: `app/${PREFIX}-api/1`,
-          }
-        : null,
-      realtime_alb: compute
-        ? {
-            listener_arn: arn(
-              'elasticloadbalancing',
-              `listener/app/${PREFIX}-rt/1/3`,
-            ),
-            security_group_id: 'sg-0rt',
-            dns_name: 'rt.example.test',
-            zone_id: 'Z1',
-            origin_host: 'realtime-us.example.test',
-          }
-        : null,
+      http_api: {
+        id: 'abc123',
+        execution_arn: arn('execute-api', 'abc123'),
+        endpoint_host: `abc123.execute-api.${REGION}.amazonaws.com`,
+        authorizer_id: 'auth01',
+        origin_verify_secret_arn: arn(
+          'secretsmanager',
+          `secret:${PREFIX}-api/origin-verify-AbCdEf`,
+        ),
+        origin_verify_kms_arn: arn('kms', 'key/api'),
+        vpc_link_id: 'vl-0123',
+      },
+      api_alb: {
+        listener_arn: arn(
+          'elasticloadbalancing',
+          `listener/app/${PREFIX}-api/1/2`,
+        ),
+        security_group_id: 'sg-0api',
+        arn_suffix: `app/${PREFIX}-api/1`,
+      },
+      realtime_alb: {
+        listener_arn: arn(
+          'elasticloadbalancing',
+          `listener/app/${PREFIX}-rt/1/3`,
+        ),
+        security_group_id: 'sg-0rt',
+        dns_name: 'rt.example.test',
+        zone_id: 'Z1',
+        origin_host: 'realtime-us.example.test',
+      },
       files_bucket:
         (values.files_cors_allowed_origins ?? []).length > 0
           ? {
@@ -207,12 +196,10 @@ export class EnvironmentMocks {
               read_write_policy_json: EnvironmentMocks.#emptyPolicy(),
             }
           : null,
-      lattice: compute
-        ? {
-            service_network_id: 'sn-0123456789abcdef0',
-            ecs_infrastructure_role: `arn:aws:iam::${ACCOUNT}:role/${PREFIX}-ecs-lattice`,
-          }
-        : null,
+      lattice: {
+        service_network_id: 'sn-0123456789abcdef0',
+        ecs_infrastructure_role: `arn:aws:iam::${ACCOUNT}:role/${PREFIX}-ecs-lattice`,
+      },
       internal_service_urls: perService(
         (service) =>
           `https://${PREFIX}-${service}-0a1b2c.7d67968.vpc-lattice-svcs.${REGION}.on.aws`,
