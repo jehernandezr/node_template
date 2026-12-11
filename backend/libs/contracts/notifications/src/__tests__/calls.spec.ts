@@ -48,8 +48,10 @@ describe('notifications internal calls', () => {
     },
   );
 
-  it('has no read call', () => {
-    expect(calls.filter((op) => !op.mutating)).toEqual([]);
+  it('has only the tenant directory describe as a read call', () => {
+    expect(calls.filter((op) => !op.mutating).map((op) => op.id)).toEqual([
+      NotificationsCall.TenantDirectoryDescribe,
+    ]);
   });
 
   it('compensates the user-data erase with the restore', () => {

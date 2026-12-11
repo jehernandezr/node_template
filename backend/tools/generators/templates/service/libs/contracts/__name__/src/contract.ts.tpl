@@ -1,6 +1,7 @@
 import {
   defineServiceContract,
   defineTenantDirectoryCalls,
+  defineTenantDirectoryDescribeCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import { __Name__Call } from './enums/identifiers.enum.ts';
@@ -12,6 +13,10 @@ export const __Name__TenantMoveCalls = defineTenantMoveCalls('__name__');
 export const __Name__TenantDirectoryCalls =
   defineTenantDirectoryCalls('__name__');
 
+/** The __name__ tenant directory describe call, with its exact type to register and call it. */
+export const __Name__TenantDirectoryDescribeCall =
+  defineTenantDirectoryDescribeCall('__name__');
+
 /** Contract of the __name__ service. Its routes, events and errors are added here with their enums. */
 export const __nameCamel__Contract = defineServiceContract({
   service: '__name__',
@@ -20,5 +25,6 @@ export const __nameCamel__Contract = defineServiceContract({
   calls: {
     ...__Name__TenantMoveCalls,
     ...__Name__TenantDirectoryCalls,
+    tenantDirectoryDescribe: __Name__TenantDirectoryDescribeCall,
   },
 });

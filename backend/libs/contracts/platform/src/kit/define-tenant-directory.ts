@@ -2,6 +2,7 @@ import { TenantDirectoryLimits } from '../constants/tenant-directory.constants.t
 import { Compensation } from '../enums/compensation.enum.ts';
 import {
   TenantDirectoryAckSchema,
+  TenantDirectoryDescriptionSchema,
   TenantDirectoryEntrySchema,
   TenantDirectoryRefSchema,
 } from '../schemas/tenant-directory.schema.ts';
@@ -50,4 +51,28 @@ export function defineTenantDirectoryCalls(
       description: `Removes from ${service} the directory row of a tenant whose creation is undone.`,
     }),
   };
+}
+
+/**
+ * Declares the read-only `<service>.tenant-directory.describe.v1` call that `@platform/tenant-move` registers in
+ * every service: where its shard directory routes a tenant, read from its own catalog. The id is built from the
+ * service name and the `<S>Call` enum of each contract must repeat it.
+ * @param service Service name.
+ * @returns The call.
+ */
+export function defineTenantDirectoryDescribeCall(
+  service: string,
+): CallDefinition<
+  typeof TenantDirectoryRefSchema,
+  typeof TenantDirectoryDescriptionSchema
+> {
+  return defineCall({
+    id: `${service}.tenant-directory.describe.v1`,
+    input: TenantDirectoryRefSchema,
+    output: TenantDirectoryDescriptionSchema,
+    idempotent: true,
+    mutating: false,
+    timeoutMs: TenantDirectoryLimits.describeTimeoutMs,
+    description: `Reads the region, status, ownership, version and shards with their instances where ${service} routes a tenant.`,
+  });
 }

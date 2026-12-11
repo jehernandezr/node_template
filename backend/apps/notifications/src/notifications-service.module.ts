@@ -3,6 +3,7 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   notificationsContract,
+  NotificationsTenantDirectoryDescribeCall,
   NotificationsTenantDirectoryCalls,
   NotificationsTenantMoveCalls,
 } from '@contracts/notifications';
@@ -10,6 +11,7 @@ import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
 import { RemoteIdentityAuthModule } from '@platform/service/nest';
 import {
+  TenantDirectoryDescribeModule,
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
@@ -54,6 +56,9 @@ import { TriggersModule } from './modules/triggers/triggers.module.ts';
         // generated:modules:manifests
       ],
     }),
+    TenantDirectoryDescribeModule.forFeature(
+      NotificationsTenantDirectoryDescribeCall,
+    ),
     TenantDirectoryModule.forFeature({
       service: notificationsContract.service,
       manifests: [

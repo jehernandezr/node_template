@@ -11,6 +11,7 @@ import { HttpMethod } from './enums/http-method.enum.ts';
 import { MessageKind } from './enums/message-kind.enum.ts';
 import { PlatformErrorCode } from './enums/platform-error-code.enum.ts';
 import { QueryValueKind } from './enums/query-value-kind.enum.ts';
+import { TenantPlacementStatus } from './enums/tenant-placement-status.enum.ts';
 import { platformErrorCatalog } from './errors/platform-error-catalog.ts';
 import { defineServiceContract } from './kit/define-service-contract.ts';
 import { CalendarDateSchema } from './schemas/calendar-date.schema.ts';
@@ -41,8 +42,11 @@ import {
 } from './schemas/tenant-move.schema.ts';
 import {
   TenantDirectoryAckSchema,
+  TenantDirectoryDescriptionSchema,
   TenantDirectoryEntrySchema,
+  TenantDirectoryPlacementSchema,
   TenantDirectoryRefSchema,
+  TenantShardPlacementSchema,
 } from './schemas/tenant-directory.schema.ts';
 import { UserRefSchema } from './schemas/user-ref.schema.ts';
 
@@ -58,6 +62,7 @@ export const platformContract = defineServiceContract({
     AccessKind,
     MessageKind,
     QueryValueKind,
+    TenantPlacementStatus,
   },
   constants: {
     Pagination,
@@ -91,6 +96,9 @@ export const platformContract = defineServiceContract({
     TenantDirectoryEntry: TenantDirectoryEntrySchema,
     TenantDirectoryRef: TenantDirectoryRefSchema,
     TenantDirectoryAck: TenantDirectoryAckSchema,
+    TenantShardPlacement: TenantShardPlacementSchema,
+    TenantDirectoryPlacement: TenantDirectoryPlacementSchema,
+    TenantDirectoryDescription: TenantDirectoryDescriptionSchema,
   },
   errors: { PlatformErrorCode: platformErrorCatalog },
 });

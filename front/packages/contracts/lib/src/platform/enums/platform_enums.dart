@@ -467,3 +467,25 @@ enum QueryValueKind {
     return null;
   }
 }
+
+/// Enum `TenantPlacementStatus` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum TenantPlacementStatus {
+  active('active'),
+  migrating('migrating');
+
+  const TenantPlacementStatus(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static TenantPlacementStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}

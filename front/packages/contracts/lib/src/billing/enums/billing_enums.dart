@@ -313,6 +313,7 @@ enum BillingCall {
   tenantMoveUnpoint('billing.tenant-move.unpoint.v1'),
   tenantMoveReopen('billing.tenant-move.reopen.v1'),
   tenantMoveCleanup('billing.tenant-move.cleanup.v1'),
+  tenantDirectoryDescribe('billing.tenant-directory.describe.v1'),
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1');
 

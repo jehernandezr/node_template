@@ -2,6 +2,7 @@ import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
   defineTenantDirectoryCalls,
+  defineTenantDirectoryDescribeCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import { TasksLimits } from './constants/tasks.constants.ts';
@@ -26,6 +27,10 @@ import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of tasks, with their exact type to register and call them. */
 export const TasksTenantMoveCalls = defineTenantMoveCalls('tasks');
+
+/** The tasks tenant directory describe call, with its exact type to register and call it. */
+export const TasksTenantDirectoryDescribeCall =
+  defineTenantDirectoryDescribeCall('tasks');
 
 /** The tenant directory calls of tasks, with their exact type to register and call them. */
 export const TasksTenantDirectoryCalls = defineTenantDirectoryCalls('tasks');
@@ -84,6 +89,7 @@ export const tasksContract = defineServiceContract({
     tenantMoveUnpoint: TasksTenantMoveCalls.tenantMoveUnpoint,
     tenantMoveReopen: TasksTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: TasksTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryDescribe: TasksTenantDirectoryDescribeCall,
     tenantDirectoryPlace: TasksTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove: TasksTenantDirectoryCalls.tenantDirectoryRemove,
   },

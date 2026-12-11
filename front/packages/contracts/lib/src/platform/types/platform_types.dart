@@ -647,6 +647,170 @@ final class TenantDirectoryAck {
   int get hashCode => contractHash([tenantId]);
 }
 
+/// A logical shard of a tenant and the physical instance that hosts it, null when the catalog has none.
+@immutable
+final class TenantShardPlacement {
+  const TenantShardPlacement({
+    required this.logicalShard,
+    required this.instance,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantShardPlacement.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantShardPlacement(
+        logicalShard: json['logicalShard'] as String,
+        instance: json['instance'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantShardPlacement: $error', json);
+    }
+  }
+
+  final String logicalShard;
+
+  final String? instance;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'logicalShard': logicalShard,
+    'instance': instance,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantShardPlacement value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantShardPlacement &&
+          contractEquals(logicalShard, other.logicalShard) &&
+          contractEquals(instance, other.instance);
+
+  @override
+  int get hashCode => contractHash([logicalShard, instance]);
+}
+
+/// Where a service routes a tenant: region, status, ownership, version and shards.
+@immutable
+final class TenantDirectoryPlacement {
+  const TenantDirectoryPlacement({
+    required this.region,
+    required this.status,
+    required this.dedicated,
+    required this.version,
+    required this.shards,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantDirectoryPlacement.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantDirectoryPlacement(
+        region: json['region'] as String,
+        status: json['status'] as String,
+        dedicated: json['dedicated'] as bool,
+        version: (json['version'] as num).toInt(),
+        shards: [
+          for (final e0 in json['shards'] as List<dynamic>)
+            TenantShardPlacement.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantDirectoryPlacement: $error', json);
+    }
+  }
+
+  final String region;
+
+  final String status;
+
+  final bool dedicated;
+
+  final int version;
+
+  final List<TenantShardPlacement> shards;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'region': region,
+    'status': status,
+    'dedicated': dedicated,
+    'version': version,
+    'shards': [for (final e0 in shards) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantDirectoryPlacement value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantDirectoryPlacement &&
+          contractEquals(region, other.region) &&
+          contractEquals(status, other.status) &&
+          contractEquals(dedicated, other.dedicated) &&
+          contractEquals(version, other.version) &&
+          contractEquals(shards, other.shards);
+
+  @override
+  int get hashCode =>
+      contractHash([region, status, dedicated, version, shards]);
+}
+
+/// What the shard directory of a service holds for a tenant, with a null placement when it does not hold it.
+@immutable
+final class TenantDirectoryDescription {
+  const TenantDirectoryDescription({
+    required this.tenantId,
+    required this.placement,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantDirectoryDescription.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantDirectoryDescription(
+        tenantId: json['tenantId'] as String,
+        placement: json['placement'] == null
+            ? null
+            : TenantDirectoryPlacement.fromJson(
+                json['placement'] as Map<String, dynamic>,
+              ),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantDirectoryDescription: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final TenantDirectoryPlacement? placement;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'placement': switch (placement) {
+      final value? => value.toJson(),
+      null => null,
+    },
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantDirectoryDescription value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantDirectoryDescription &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(placement, other.placement);
+
+  @override
+  int get hashCode => contractHash([tenantId, placement]);
+}
+
 /// Public error data, for example the URL of the tenant region.
 @immutable
 final class ProblemDetailsDetails {

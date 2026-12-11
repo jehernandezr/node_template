@@ -2023,6 +2023,418 @@ extension TenantDirectoryAckValidation on TenantDirectoryAck {
   List<FieldError> validate() => TenantDirectoryAckSchema.validate(toJson());
 }
 
+/// Validator for [TenantShardPlacement] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantShardPlacementSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('logicalShard')) {
+      final value55 = json['logicalShard'];
+      if (value55 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'logicalShard'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value55.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'logicalShard'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value55.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'logicalShard'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'logicalShard'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('instance')) {
+      final value56 = json['instance'];
+      if (value56 != null) {
+        if (value56 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'instance'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (value56.isEmpty) {
+            addFieldError(
+              errors,
+              joinPath(path, 'instance'),
+              PlatformErrorCode.validationTooShort.code,
+            );
+          }
+          if (value56.length > 64) {
+            addFieldError(
+              errors,
+              joinPath(path, 'instance'),
+              PlatformErrorCode.validationTooLong.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'instance'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'logicalShard', 'instance'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [TenantShardPlacement] against its contract.
+extension TenantShardPlacementValidation on TenantShardPlacement {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => TenantShardPlacementSchema.validate(toJson());
+}
+
+/// Validator for [TenantDirectoryPlacement] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantDirectoryPlacementSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('region')) {
+      final value57 = json['region'];
+      if (value57 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'region'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value57.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'region'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value57.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'region'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'region'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('status')) {
+      final value58 = json['status'];
+      if (value58 is! String ||
+          !const <String>{'active', 'migrating'}.contains(value58)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'status'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'status'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('dedicated')) {
+      final value59 = json['dedicated'];
+      if (value59 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'dedicated'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'dedicated'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('version')) {
+      final value60 = json['version'];
+      if (value60 is! num ||
+          !value60.isFinite ||
+          value60 != value60.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'version'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value60 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'version'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value60 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'version'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'version'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('shards')) {
+      final value61 = json['shards'];
+      if (value61 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'shards'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value61.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'shards'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value61.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'shards'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i62 = 0; i62 < value61.length; i62++) {
+          final item63 = value61[i62];
+          TenantShardPlacementSchema.check(
+            item63,
+            joinPath(joinPath(path, 'shards'), '$i62'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'shards'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'region',
+        'status',
+        'dedicated',
+        'version',
+        'shards',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [TenantDirectoryPlacement] against its contract.
+extension TenantDirectoryPlacementValidation on TenantDirectoryPlacement {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      TenantDirectoryPlacementSchema.validate(toJson());
+}
+
+/// Validator for [TenantDirectoryDescription] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantDirectoryDescriptionSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value64 = json['tenantId'];
+      if (value64 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value64)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('placement')) {
+      final value65 = json['placement'];
+      if (value65 != null) {
+        TenantDirectoryPlacementSchema.check(
+          value65,
+          joinPath(path, 'placement'),
+          errors,
+          acceptUnknownEnums: acceptUnknownEnums,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'placement'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenantId', 'placement'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [TenantDirectoryDescription] against its contract.
+extension TenantDirectoryDescriptionValidation on TenantDirectoryDescription {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      TenantDirectoryDescriptionSchema.validate(toJson());
+}
+
 /// Validator for [ProblemDetailsDetails] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -2060,15 +2472,15 @@ abstract final class ProblemDetailsDetailsSchema {
       return;
     }
     if (json.containsKey('apiBaseUrl')) {
-      final value55 = json['apiBaseUrl'];
-      if (value55 is! String) {
+      final value66 = json['apiBaseUrl'];
+      if (value66 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiBaseUrl'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value55.length > 2048) {
+        if (value66.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'apiBaseUrl'),
@@ -2078,15 +2490,15 @@ abstract final class ProblemDetailsDetailsSchema {
       }
     }
     if (json.containsKey('region')) {
-      final value56 = json['region'];
-      if (value56 is! String) {
+      final value67 = json['region'];
+      if (value67 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value56.length > 64) {
+        if (value67.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'region'),

@@ -246,6 +246,7 @@ enum ReportsCall {
   tenantMoveUnpoint('reports.tenant-move.unpoint.v1'),
   tenantMoveReopen('reports.tenant-move.reopen.v1'),
   tenantMoveCleanup('reports.tenant-move.cleanup.v1'),
+  tenantDirectoryDescribe('reports.tenant-directory.describe.v1'),
   tenantDirectoryPlace('reports.tenant-directory.place.v1'),
   tenantDirectoryRemove('reports.tenant-directory.remove.v1');
 

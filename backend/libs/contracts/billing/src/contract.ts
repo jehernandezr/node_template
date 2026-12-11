@@ -1,6 +1,7 @@
 import {
   defineServiceContract,
   defineTenantDirectoryCalls,
+  defineTenantDirectoryDescribeCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -60,6 +61,10 @@ import * as schemas from './schemas/index.ts';
 
 /** The billing tenant move calls, with their exact type to register and call them. */
 export const BillingTenantMoveCalls = defineTenantMoveCalls('billing');
+
+/** The billing tenant directory describe call, with its exact type to register and call it. */
+export const BillingTenantDirectoryDescribeCall =
+  defineTenantDirectoryDescribeCall('billing');
 
 /** The billing tenant directory calls, with their exact type to register and call them. */
 export const BillingTenantDirectoryCalls =
@@ -159,6 +164,7 @@ export const billingContract = defineServiceContract({
     tenantMoveUnpoint: BillingTenantMoveCalls.tenantMoveUnpoint,
     tenantMoveReopen: BillingTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: BillingTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryDescribe: BillingTenantDirectoryDescribeCall,
     tenantDirectoryPlace: BillingTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove: BillingTenantDirectoryCalls.tenantDirectoryRemove,
   },

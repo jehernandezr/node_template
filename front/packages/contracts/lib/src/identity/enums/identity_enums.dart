@@ -994,6 +994,7 @@ enum IdentityCall {
   tenantMoveUnpoint('identity.tenant-move.unpoint.v1'),
   tenantMoveReopen('identity.tenant-move.reopen.v1'),
   tenantMoveCleanup('identity.tenant-move.cleanup.v1'),
+  tenantDirectoryDescribe('identity.tenant-directory.describe.v1'),
   finishTenantMove('identity.tenant-moves.finish.v1');
 
   const IdentityCall(this.wireCode);

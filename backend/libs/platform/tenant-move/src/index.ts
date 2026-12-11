@@ -9,6 +9,7 @@ export * from './config/tenant-move-strategy.enum.ts';
 export * from './directory/manifest-tenant-data-presence.ts';
 export * from './directory/tenant-data-presence.ts';
 export * from './directory/tenant-directory-entries.ts';
+export * from './directory/tenant-placements.ts';
 export * from './directory/tenant-shard-groups.ts';
 export * from './errors/tenant-move-error-catalog.ts';
 export * from './fence/shard-tenant-move-fence.ts';

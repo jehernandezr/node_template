@@ -93,6 +93,10 @@
           "value": "reports.tenant-move.cleanup.v1"
         },
         {
+          "name": "TenantDirectoryDescribe",
+          "value": "reports.tenant-directory.describe.v1"
+        },
+        {
           "name": "TenantDirectoryPlace",
           "value": "reports.tenant-directory.place.v1"
         },
@@ -815,6 +819,22 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from reports the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "tenantDirectoryDescribe",
+      "id": "reports.tenant-directory.describe.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryDescription"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the region, status, ownership, version and shards with their instances where reports routes a tenant."
     },
     {
       "name": "tenantDirectoryPlace",

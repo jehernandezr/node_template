@@ -3,6 +3,7 @@ import {
   BillingErrorCode,
   BillingEvent,
   BillingTenantDirectoryCalls,
+  BillingTenantDirectoryDescribeCall,
   CheckQuotaCall,
   CloseAccountCall,
   type Invoice,
@@ -20,6 +21,7 @@ import {
   type UsageOverview,
 } from '@contracts/billing';
 import { IdentityEvent, MembershipChangeKind } from '@contracts/identity';
+import { TenantPlacementStatus } from '@contracts/platform';
 import {
   JobScheduleKind,
   TransactionManager,
@@ -1130,6 +1132,45 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .shards()[0]
           .rows(`SELECT 1 FROM subscriptions WHERE tenant_id = '${tenantId}'`),
       ).resolves.toHaveLength(1);
+    });
+
+    it('describes where its directory routes a placed tenant, and a null placement for an unknown one', async () => {
+      const tenantId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a78';
+      const unknown = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a79';
+      await app.internal().invoke(
+        BillingTenantDirectoryCalls.tenantDirectoryPlace,
+        {
+          tenantId,
+          region: ProvisionedService.REGION,
+          groups: [ProvisionedService.GROUPS[0]],
+          dedicated: false,
+        },
+        tenantId,
+      );
+
+      const placed = await app
+        .internal()
+        .invoke(BillingTenantDirectoryDescribeCall, { tenantId });
+      const missing = await app
+        .internal()
+        .invoke(BillingTenantDirectoryDescribeCall, { tenantId: unknown });
+
+      expect(placed).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: {
+          tenantId,
+          placement: {
+            region: ProvisionedService.REGION,
+            status: TenantPlacementStatus.Active,
+            dedicated: false,
+            shards: [{ instance: expect.any(String) }],
+          },
+        },
+      });
+      expect(missing).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: { tenantId: unknown, placement: null },
+      });
     });
   },
 );

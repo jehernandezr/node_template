@@ -63,6 +63,10 @@
           "value": "tasks.tenant-move.cleanup.v1"
         },
         {
+          "name": "TenantDirectoryDescribe",
+          "value": "tasks.tenant-directory.describe.v1"
+        },
+        {
           "name": "TenantDirectoryPlace",
           "value": "tasks.tenant-directory.place.v1"
         },
@@ -736,6 +740,22 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from tasks the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "tenantDirectoryDescribe",
+      "id": "tasks.tenant-directory.describe.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryDescription"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the region, status, ownership, version and shards with their instances where tasks routes a tenant."
     },
     {
       "name": "tenantDirectoryPlace",
