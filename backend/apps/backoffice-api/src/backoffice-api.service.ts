@@ -1,4 +1,8 @@
+import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
+import { notificationsContract } from '@contracts/notifications';
+import { reportsContract } from '@contracts/reports';
+import { tasksContract } from '@contracts/tasks';
 import { backofficeApiContract } from '@contracts/backoffice-api';
 import {
   ServiceInternalTransport,
@@ -20,7 +24,13 @@ export const backofficeApiService: ServiceDefinition<BackofficeApiConfig> = {
   configSchema: backofficeApiConfigSchema,
   rootModule: BackofficeApiServiceModule,
   contract: backofficeApiContract,
-  peerContracts: [identityContract],
+  peerContracts: [
+    identityContract,
+    billingContract,
+    notificationsContract,
+    reportsContract,
+    tasksContract,
+  ],
   migrations: {
     catalog: { entities: [], migrations: [] },
     shard: {

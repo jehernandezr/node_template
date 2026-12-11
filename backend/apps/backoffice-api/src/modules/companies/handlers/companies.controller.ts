@@ -5,8 +5,8 @@ import {
 } from '@contracts/backoffice-api';
 import { ActingUser, type Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
-import { BackofficeApiResource } from '../../../../shared/enums/backoffice-api-resource.enum.ts';
-import { GetCompanyConsoleUseCase } from '../../application/get-company-console.use-case.ts';
+import { BackofficeApiResource } from '../../../shared/enums/backoffice-api-resource.enum.ts';
+import { GetCompanyConsoleUseCase } from '../application/get-company-console.use-case.ts';
 
 /** HTTP routes of the company console. */
 @Resource(BackofficeApiResource.Companies)
