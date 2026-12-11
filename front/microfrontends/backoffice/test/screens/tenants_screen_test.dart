@@ -199,6 +199,13 @@ final class _PartialCompanies implements CompanyConsoleRepository {
   Future<CompanyConsole> console(String tenantId) => throw UnimplementedError();
 
   @override
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  }) => throw UnimplementedError();
+
+  @override
   void dispose() {}
 
   @override

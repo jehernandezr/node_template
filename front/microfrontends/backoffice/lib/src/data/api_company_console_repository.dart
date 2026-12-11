@@ -32,6 +32,29 @@ final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
   );
 
   @override
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  }) async {
+    final request = api.ChangeCompanyStatusRequest(
+      tenantId: tenantId,
+      reason: reason,
+    );
+    final result = await switch (change) {
+      CompanyStatusChange.suspend => _client.send(
+        api.BackofficeApiRoutes.suspendCompany,
+        request,
+      ),
+      CompanyStatusChange.reactivate => _client.send(
+        api.BackofficeApiRoutes.reactivateCompany,
+        request,
+      ),
+    };
+    return CompanyConsoleMapper.status(result.status);
+  }
+
+  @override
   Future<CompanyConsole> console(String tenantId) async =>
       CompanyConsoleMapper.console(
         await _client.send(

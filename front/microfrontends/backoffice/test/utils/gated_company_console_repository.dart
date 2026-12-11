@@ -32,6 +32,13 @@ final class GatedCompanyConsoleRepository implements CompanyConsoleRepository {
   }
 
   @override
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  }) => _inner.changeStatus(tenantId, change, reason: reason);
+
+  @override
   Future<CompanyConsole> console(String tenantId) => _inner.console(tenantId);
 
   @override

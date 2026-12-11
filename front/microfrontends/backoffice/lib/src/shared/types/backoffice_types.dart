@@ -37,6 +37,17 @@ class Tenant {
 
   /// Number of members.
   final int usersCount;
+
+  /// The same tenant in [status], after an operator changed it.
+  Tenant withStatus(TenantStatus status) => Tenant(
+    id: id,
+    name: name,
+    region: region,
+    status: status,
+    plan: plan,
+    shardGroup: shardGroup,
+    usersCount: usersCount,
+  );
 }
 
 /// One audited action. Used for tenants and for manual saga actions.

@@ -20,7 +20,7 @@ final _sharedEs = lookupAppLocalizations(const Locale('es'));
 const _reason = 'Customer confirmed by email';
 
 FilledButton _confirmButton(WidgetTester tester) =>
-    tester.widget<FilledButton>(find.byKey(const Key('saga-reason-confirm')));
+    tester.widget<FilledButton>(find.byKey(const Key('reason-confirm')));
 
 Future<void> _openAction(WidgetTester tester, String action) async {
   await tester.tap(find.byKey(Key('saga-action-$action')));
@@ -98,18 +98,15 @@ void main() {
       await _openAction(tester, 'forceCompensation');
       expect(_confirmButton(tester).onPressed, isNull);
 
-      await tester.enterText(find.byKey(const Key('saga-reason-field')), '  ');
+      await tester.enterText(find.byKey(const Key('reason-field')), '  ');
       await tester.pump();
       expect(_confirmButton(tester).onPressed, isNull);
 
-      await tester.enterText(
-        find.byKey(const Key('saga-reason-field')),
-        _reason,
-      );
+      await tester.enterText(find.byKey(const Key('reason-field')), _reason);
       await tester.pump();
       expect(_confirmButton(tester).onPressed, isNotNull);
 
-      await tester.tap(find.byKey(const Key('saga-reason-confirm')));
+      await tester.tap(find.byKey(const Key('reason-confirm')));
       await tester.pumpAndSettle();
 
       expect((await fake.saga('s-102'))?.status, SagaStatus.compensating);
@@ -179,12 +176,9 @@ void main() {
       );
 
       await _openAction(tester, 'forceCompensation');
-      await tester.enterText(
-        find.byKey(const Key('saga-reason-field')),
-        _reason,
-      );
+      await tester.enterText(find.byKey(const Key('reason-field')), _reason);
       await tester.pump();
-      await tester.tap(find.byKey(const Key('saga-reason-confirm')));
+      await tester.tap(find.byKey(const Key('reason-confirm')));
       await tester.pumpAndSettle();
 
       expect(
@@ -212,12 +206,9 @@ void main() {
         );
 
         await _openAction(tester, 'forceCompensation');
-        await tester.enterText(
-          find.byKey(const Key('saga-reason-field')),
-          _reason,
-        );
+        await tester.enterText(find.byKey(const Key('reason-field')), _reason);
         await tester.pump();
-        await tester.tap(find.byKey(const Key('saga-reason-confirm')));
+        await tester.tap(find.byKey(const Key('reason-confirm')));
         await tester.pumpAndSettle();
 
         expect(find.text(errorMessage(_sharedEs, code)), findsOneWidget);

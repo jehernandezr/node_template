@@ -13,7 +13,7 @@ import 'async_sliver.dart';
 import 'audit_timeline.dart';
 import 'backoffice_page.dart';
 import 'saga_detail_controller.dart';
-import 'saga_reason_dialog.dart';
+import 'reason_dialog.dart';
 import 'sliver_gap.dart';
 
 /// Saga detail: step timeline, manual actions (each with a reason) and audit.
@@ -240,7 +240,9 @@ class _ManualActions extends StatelessWidget {
 
   Future<void> _run(BuildContext context, SagaManualAction action) async {
     final reason = await context.showLocalizedDialog<String>(
-      builder: (_) => SagaReasonDialog(action: action),
+      builder: (_) => ReasonDialog(
+        title: manualActionLabel(BackofficeLocalizations.of(context), action),
+      ),
     );
     if (reason == null || !context.mounted) return;
     final result = await controller.apply(action, reason);

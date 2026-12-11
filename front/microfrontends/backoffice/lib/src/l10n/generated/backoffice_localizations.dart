@@ -306,6 +306,24 @@ abstract class BackofficeLocalizations {
   /// **'Acción registrada en la auditoría.'**
   String get sagaActionDone;
 
+  /// No description provided for @companySuspend.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender empresa'**
+  String get companySuspend;
+
+  /// No description provided for @companyReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar empresa'**
+  String get companyReactivate;
+
+  /// No description provided for @companyStatusChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de la empresa actualizado y registrado en la auditoría.'**
+  String get companyStatusChanged;
+
   /// No description provided for @reasonLabel.
   ///
   /// In es, this message translates to:

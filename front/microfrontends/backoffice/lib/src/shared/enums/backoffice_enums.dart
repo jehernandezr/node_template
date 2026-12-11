@@ -20,6 +20,15 @@ enum TenantStatus {
   deleting,
 }
 
+/// Status change an operator applies to a company, with a reason.
+enum CompanyStatusChange {
+  /// Suspends an active company: its users and tokens stop working.
+  suspend,
+
+  /// Reactivates a suspended company.
+  reactivate,
+}
+
 /// Region where a tenant stores its data.
 enum TenantRegion {
   /// Western Europe.
@@ -100,6 +109,9 @@ enum BackofficeOperation {
 
   /// Listing companies.
   listCompanies,
+
+  /// Suspending or reactivating a company.
+  changeCompanyStatus,
 
   /// Loading one tenant.
   tenant,

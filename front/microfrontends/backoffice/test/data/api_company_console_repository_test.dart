@@ -61,6 +61,31 @@ void main() {
     );
   });
 
+  test('suspends and reactivates a company with the reason', () async {
+    transport
+      ..json(200, {'tenantId': consoleTenantId, 'status': 'suspended'})
+      ..json(200, {'tenantId': consoleTenantId, 'status': 'active'});
+
+    final suspended = await repository.changeStatus(
+      consoleTenantId,
+      CompanyStatusChange.suspend,
+      reason: 'Unpaid invoices',
+    );
+    final reactivated = await repository.changeStatus(
+      consoleTenantId,
+      CompanyStatusChange.reactivate,
+      reason: 'Invoices paid',
+    );
+
+    expect(suspended, TenantStatus.suspended);
+    expect(reactivated, TenantStatus.active);
+    expect(transport.requests.map((r) => (r.method, r.uri.path)), [
+      ('POST', '/v1/companies/$consoleTenantId/suspend'),
+      ('POST', '/v1/companies/$consoleTenantId/reactivate'),
+    ]);
+    expect(transport.bodyOf(0), {'reason': 'Unpaid invoices'});
+  });
+
   test('a refused request reaches the caller as an API error', () async {
     transport.problem(ProblemFixtures.withCode('IDENTITY.AUTH.FORBIDDEN'));
 
