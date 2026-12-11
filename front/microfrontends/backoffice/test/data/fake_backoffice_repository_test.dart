@@ -26,7 +26,7 @@ void main() {
         operation: BackofficeOperation.redrive,
       );
 
-      expect(await repo.listTenants(), hasLength(5));
+      expect(await repo.overview(), isA<BackofficeOverview>());
       await expectLater(
         repo.redrive('notifications-tasks-events'),
         throwsA(isA<FakeFailure>()),
@@ -37,7 +37,7 @@ void main() {
       behavior.failNext(const FakeFailure(), count: 2);
 
       await expectLater(repo.overview(), throwsA(isA<FakeFailure>()));
-      await expectLater(repo.listTenants(), throwsA(isA<FakeFailure>()));
+      await expectLater(repo.tenant('t-001'), throwsA(isA<FakeFailure>()));
       expect(await repo.overview(), isA<BackofficeOverview>());
     });
 

@@ -15,13 +15,6 @@ abstract interface class BackofficeRepository implements ScopedResource {
   /// Counts for the overview cards.
   Future<BackofficeOverview> overview();
 
-  /// Tenants whose name or id contains [query], filtered by [region] and [status].
-  Future<List<Tenant>> listTenants({
-    String query = '',
-    TenantRegion? region,
-    TenantStatus? status,
-  });
-
   /// The tenant with [id], or null when it does not exist.
   Future<Tenant?> tenant(String id);
 

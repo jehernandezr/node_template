@@ -1,6 +1,7 @@
 import 'package:contracts/contracts.dart' as api;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_backoffice/src/data/api_company_console_repository.dart';
+import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:test_utils/test_utils.dart';
 
 import '../utils/company_console_json.dart';
@@ -14,6 +15,36 @@ void main() {
     repository = ApiCompanyConsoleRepository(
       client: ScriptedApi.client(transport),
     );
+  });
+
+  test('pages the companies with the search, status and cursor', () async {
+    transport.json(200, companyPageJson());
+
+    final page = await repository.companies(
+      query: 'ac',
+      status: TenantStatus.suspended,
+      after: 'aaa',
+    );
+
+    expect(page.items.single.slug, 'acme');
+    expect(page.items.single.status, TenantStatus.suspended);
+    expect(page.nextCursor, 'acme');
+    expect(page.partial, isTrue);
+    final uri = transport.requests.single.uri;
+    expect(uri.path, '/v1/companies');
+    expect(uri.queryParameters, {
+      'q': 'ac',
+      'status': 'suspended',
+      'after': 'aaa',
+    });
+  });
+
+  test('leaves the search out of the request when it is empty', () async {
+    transport.json(200, companyPageJson(nextCursor: null, partial: false));
+
+    await repository.companies();
+
+    expect(transport.requests.single.uri.queryParameters, isEmpty);
   });
 
   test('reads the console of the company from the backoffice API', () async {

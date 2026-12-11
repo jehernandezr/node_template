@@ -33,9 +33,6 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String get filterStatus => 'Status';
 
   @override
-  String get filterRegion => 'Region';
-
-  @override
   String get auditTitle => 'Audit';
 
   @override
@@ -63,7 +60,7 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String get tenantsTitle => 'Tenants';
 
   @override
-  String get tenantSearchLabel => 'Search by name or id';
+  String get tenantSearchLabel => 'Search by name or slug';
 
   @override
   String get tenantsEmpty => 'No tenant matches the filters.';
@@ -245,9 +242,6 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String get filterStatusAll => 'All';
 
   @override
-  String get filterRegionAll => 'All';
-
-  @override
   String auditActorLine(String actor) {
     return 'Actor: $actor';
   }
@@ -390,4 +384,14 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String consoleBillingLine(String plan, String status, int count) {
     return 'Plan $plan · $status · $count open invoices';
   }
+
+  @override
+  String get tenantsPartial =>
+      'Some companies did not answer: the list may be incomplete.';
+
+  @override
+  String get tenantsLoadMore => 'Load more';
+
+  @override
+  String get tenantsLoadMoreError => 'Could not load the next page. Try again.';
 }

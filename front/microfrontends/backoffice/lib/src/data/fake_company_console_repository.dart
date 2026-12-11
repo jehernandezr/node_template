@@ -5,13 +5,60 @@ import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'company_console_repository.dart';
 
-/// In-memory company console with fixed data for the demo tenants.
+/// In-memory company list and console with fixed data for the demo tenants.
 ///
 /// A company it does not know gets the console the API gives for one: no
 /// placement, no sagas and no subscription.
 final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
-  /// Demo repository with the latency and failures of [_behavior].
-  FakeCompanyConsoleRepository({required this._behavior});
+  /// Demo repository with the latency and failures of [_behavior], whose
+  /// company list returns [pageSize] companies per page.
+  FakeCompanyConsoleRepository({required this._behavior, this.pageSize = 20});
+
+  /// Companies per page of the list.
+  final int pageSize;
+
+  static final List<CompanySummary> _companies = [
+    CompanySummary(
+      id: 't-001',
+      slug: 'acme-logistica',
+      name: 'Acme Logística',
+      region: 'eu-west-1',
+      status: TenantStatus.active,
+      createdAt: DateTime.utc(2025, 3, 4),
+    ),
+    CompanySummary(
+      id: 't-003',
+      slug: 'clinica-norte',
+      name: 'Clínica Norte',
+      region: 'us-east-1',
+      status: TenantStatus.suspended,
+      createdAt: DateTime.utc(2025, 6, 18),
+    ),
+    CompanySummary(
+      id: 't-005',
+      slug: 'fintech-rio',
+      name: 'Fintech Río',
+      region: 'sa-east-1',
+      status: TenantStatus.active,
+      createdAt: DateTime.utc(2026, 1, 9),
+    ),
+    CompanySummary(
+      id: 't-002',
+      slug: 'panaderia-luna',
+      name: 'Panadería Luna',
+      region: 'sa-east-1',
+      status: TenantStatus.active,
+      createdAt: DateTime.utc(2025, 9, 1),
+    ),
+    CompanySummary(
+      id: 't-004',
+      slug: 'textiles-andes',
+      name: 'Textiles Andes',
+      region: 'sa-east-1',
+      status: TenantStatus.provisioning,
+      createdAt: DateTime.utc(2026, 11, 30),
+    ),
+  ];
 
   static const List<String> _services = [
     'billing',
@@ -49,6 +96,30 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
 
   @override
   void dispose() => _behavior.dispose();
+
+  @override
+  Future<CompanyPage> companies({
+    String query = '',
+    TenantStatus? status,
+    String? after,
+  }) => _behavior.respond(() {
+    final needle = query.trim().toLowerCase();
+    final matching = [
+      for (final company in _companies)
+        if ((needle.isEmpty ||
+                company.slug.contains(needle) ||
+                company.name.toLowerCase().contains(needle)) &&
+            (status == null || company.status == status) &&
+            (after == null || company.slug.compareTo(after) > 0))
+          company,
+    ];
+    final items = matching.take(pageSize).toList();
+    return CompanyPage(
+      items: items,
+      nextCursor: matching.length > pageSize ? items.last.slug : null,
+      partial: false,
+    );
+  }, operation: BackofficeOperation.listCompanies);
 
   @override
   Future<CompanyConsole> console(String tenantId) => _behavior.respond(() {

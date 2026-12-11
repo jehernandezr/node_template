@@ -33,9 +33,6 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get filterStatus => 'Estado';
 
   @override
-  String get filterRegion => 'Región';
-
-  @override
   String get auditTitle => 'Auditoría';
 
   @override
@@ -63,7 +60,7 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get tenantsTitle => 'Tenants';
 
   @override
-  String get tenantSearchLabel => 'Buscar por nombre o id';
+  String get tenantSearchLabel => 'Buscar por nombre o slug';
 
   @override
   String get tenantsEmpty => 'Ningún tenant coincide con los filtros.';
@@ -245,9 +242,6 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get filterStatusAll => 'Todos';
 
   @override
-  String get filterRegionAll => 'Todas';
-
-  @override
   String auditActorLine(String actor) {
     return 'Actor: $actor';
   }
@@ -390,4 +384,15 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String consoleBillingLine(String plan, String status, int count) {
     return 'Plan $plan · $status · $count facturas abiertas';
   }
+
+  @override
+  String get tenantsPartial =>
+      'Una parte de las empresas no respondió: la lista puede estar incompleta.';
+
+  @override
+  String get tenantsLoadMore => 'Cargar más';
+
+  @override
+  String get tenantsLoadMoreError =>
+      'No se pudo cargar la siguiente página. Intenta de nuevo.';
 }

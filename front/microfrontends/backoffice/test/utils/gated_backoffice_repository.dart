@@ -44,16 +44,6 @@ final class GatedBackofficeRepository implements BackofficeRepository {
       _call(BackofficeOperation.overview, _inner.overview);
 
   @override
-  Future<List<Tenant>> listTenants({
-    String query = '',
-    TenantRegion? region,
-    TenantStatus? status,
-  }) => _call(
-    BackofficeOperation.listTenants,
-    () => _inner.listTenants(query: query, region: region, status: status),
-  );
-
-  @override
   Future<Tenant?> tenant(String id) =>
       _call(BackofficeOperation.tenant, () => _inner.tenant(id));
 

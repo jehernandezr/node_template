@@ -144,12 +144,6 @@ abstract class BackofficeLocalizations {
   /// **'Estado'**
   String get filterStatus;
 
-  /// No description provided for @filterRegion.
-  ///
-  /// In es, this message translates to:
-  /// **'Región'**
-  String get filterRegion;
-
   /// No description provided for @auditTitle.
   ///
   /// In es, this message translates to:
@@ -207,7 +201,7 @@ abstract class BackofficeLocalizations {
   /// No description provided for @tenantSearchLabel.
   ///
   /// In es, this message translates to:
-  /// **'Buscar por nombre o id'**
+  /// **'Buscar por nombre o slug'**
   String get tenantSearchLabel;
 
   /// No description provided for @tenantsEmpty.
@@ -510,12 +504,6 @@ abstract class BackofficeLocalizations {
   /// **'Todos'**
   String get filterStatusAll;
 
-  /// No description provided for @filterRegionAll.
-  ///
-  /// In es, this message translates to:
-  /// **'Todas'**
-  String get filterRegionAll;
-
   /// No description provided for @auditActorLine.
   ///
   /// In es, this message translates to:
@@ -706,6 +694,24 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'Plan {plan} · {status} · {count} facturas abiertas'**
   String consoleBillingLine(String plan, String status, int count);
+
+  /// No description provided for @tenantsPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Una parte de las empresas no respondió: la lista puede estar incompleta.'**
+  String get tenantsPartial;
+
+  /// No description provided for @tenantsLoadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get tenantsLoadMore;
+
+  /// No description provided for @tenantsLoadMoreError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar la siguiente página. Intenta de nuevo.'**
+  String get tenantsLoadMoreError;
 }
 
 class _BackofficeLocalizationsDelegate
