@@ -4709,6 +4709,68 @@
         "required": ["id", "slug", "name", "region", "kind", "status"],
         "description": "Tenant visible to its members."
       },
+      "TenantListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "slug": { "$ref": "#/components/schemas/TenantSlug" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "region": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "kind": { "$ref": "#/components/schemas/TenantKind" },
+          "status": { "$ref": "#/components/schemas/TenantLifecycle" },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "region",
+          "kind",
+          "status",
+          "createdAt"
+        ],
+        "description": "Tenant in the list of tenants of the platform."
+      },
+      "TenantListPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TenantListItem" }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Cursor"
+              },
+              { "type": "null" }
+            ]
+          },
+          "partial": { "type": "boolean" }
+        },
+        "required": ["items", "nextCursor", "partial"],
+        "description": "Page of the tenants of the region; partial when a shard did not answer."
+      },
+      "ListTenantsInput": {
+        "type": "object",
+        "properties": {
+          "status": { "$ref": "#/components/schemas/TenantLifecycle" },
+          "search": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "limit": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/PageLimit"
+          },
+          "after": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Filters and cursor of the list of tenants of the region."
+      },
       "CreateTenantRequest": {
         "type": "object",
         "properties": {

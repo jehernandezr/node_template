@@ -12,6 +12,7 @@ import {
 } from '@platform/tenant-move';
 import { ApplyBillingStandingUseCase } from './application/apply-billing-standing.use-case.ts';
 import { ChangeTenantStatusUseCase } from './application/change-tenant-status.use-case.ts';
+import { ListTenantsUseCase } from './application/list-tenants.use-case.ts';
 import { ListMyTenantsUseCase } from './application/list-my-tenants.use-case.ts';
 import { ProvisionTenantUseCase } from './application/provision-tenant.use-case.ts';
 import { SeedRegionTenantsUseCase } from './application/seed-region-tenants.use-case.ts';
@@ -21,6 +22,8 @@ import { TenantDirectoryEntryFactory } from './application/tenant-directory-entr
 import { UpdateTenantUseCase } from './application/update-tenant.use-case.ts';
 import { FollowerDirectories } from './ports/follower-directories.ts';
 import { TenantPlacement } from './ports/tenant-placement.ts';
+import { TenantCatalog } from './ports/tenant-catalog.ts';
+import { TypeOrmTenantCatalog } from './adapters/typeorm-tenant-catalog.ts';
 import { DirectoryTenantPlacement } from './adapters/directory-tenant-placement.ts';
 import { InternalFollowerDirectories } from './adapters/internal-follower-directories.ts';
 import { BillingStandingConsumer } from './handlers/billing-standing.consumer.ts';
@@ -57,6 +60,7 @@ import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manife
       inject: [TypeOrmDirectoryStore],
     },
     { provide: TenantPlacement, useClass: DirectoryTenantPlacement },
+    { provide: TenantCatalog, useClass: TypeOrmTenantCatalog },
     { provide: FollowerDirectories, useClass: InternalFollowerDirectories },
     {
       provide: TenantShardGroups,
@@ -73,6 +77,7 @@ import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manife
     ApplyBillingStandingUseCase,
     UpdateTenantUseCase,
     ListMyTenantsUseCase,
+    ListTenantsUseCase,
     SeedRegionTenantsUseCase,
     StartTenantOnboardingUseCase,
     TenantsInternalHandler,

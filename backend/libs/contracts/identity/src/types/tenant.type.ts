@@ -66,6 +66,27 @@ export interface TenantRefInput {
   tenantId: string;
 }
 
+/** Input of the internal call that pages the tenants of the region, ordered by slug. */
+export interface ListTenantsInput {
+  /** Only tenants in this lifecycle. */
+  status?: TenantLifecycle;
+  /** Only tenants whose slug or name contains this text, ignoring case. */
+  search?: string;
+  limit?: number;
+  /** Slug of the last tenant of the previous page. */
+  after?: string;
+}
+
+/** Tenant in the platform's list of tenants, with the date it was created. */
+export interface TenantListItem extends TenantSummary {
+  createdAt: string;
+}
+
+/** Page of the tenants of the region. `partial` is `true` when a shard did not answer and its tenants are missing. */
+export interface TenantListPage extends Page<TenantListItem> {
+  partial: boolean;
+}
+
 /** Input of the internal call that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;

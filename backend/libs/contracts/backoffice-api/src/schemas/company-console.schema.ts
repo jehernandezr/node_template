@@ -1,7 +1,15 @@
 import { z } from 'zod';
 import { TenantBillingSummarySchema } from '@contracts/billing';
 import {
+  IdentityLimits,
+  TenantLifecycleSchema,
+  TenantListItemSchema,
+} from '@contracts/identity';
+import {
+  CursorSchema,
   IdSchema,
+  PageLimitSchema,
+  pageOf,
   TenantDirectoryPlacementSchema,
   TenantSagaSchema,
   TenantSagaLimits,
@@ -10,15 +18,34 @@ import { BackofficeApiLimits } from '../constants/backoffice-api.constants.ts';
 import type {
   CompanyBilling,
   CompanyConsole,
+  CompanyPage,
   CompanyServicePlacement,
   CompanyServiceSagas,
   GetCompanyConsoleRequest,
+  ListCompaniesRequest,
 } from '../types/company-console.type.ts';
 
 const ServiceNameSchema = z
   .string()
   .min(1)
   .max(BackofficeApiLimits.serviceNameMaxLength);
+
+export const ListCompaniesRequestSchema = z
+  .strictObject({
+    status: TenantLifecycleSchema.optional(),
+    q: z.string().min(1).max(IdentityLimits.tenantNameMaxLength).optional(),
+    limit: PageLimitSchema.optional(),
+    after: CursorSchema.optional(),
+  })
+  .describe(
+    'Filters and cursor of the list of companies of the region.',
+  ) satisfies z.ZodType<ListCompaniesRequest>;
+
+export const CompanyPageSchema = pageOf(TenantListItemSchema)
+  .extend({ partial: z.boolean() })
+  .describe(
+    'Page of companies of the region; partial when a shard did not answer.',
+  ) satisfies z.ZodType<CompanyPage>;
 
 export const GetCompanyConsoleRequestSchema = z
   .strictObject({ tenantId: IdSchema })

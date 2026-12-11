@@ -1,12 +1,14 @@
 import {
   AuthMethodReference,
   PlatformRole,
+  TenantLifecycle,
   TokenAudience,
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { ActorType } from '@platform/observability';
 import { FixedCompanyPanels } from '../../__tests__/utils/fixed-company-panels.ts';
 import { GetCompanyConsoleUseCase } from '../../application/get-company-console.use-case.ts';
+import { ListCompaniesUseCase } from '../../application/list-companies.use-case.ts';
 import { CompaniesController } from '../companies.controller.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
@@ -35,6 +37,7 @@ describe('CompaniesController', () => {
     const panels = new FixedCompanyPanels();
     const controller = new CompaniesController(
       new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
     );
 
     const console = await controller.getCompanyConsole(
@@ -51,12 +54,35 @@ describe('CompaniesController', () => {
   });
 
   it('refuses a request without a user', async () => {
+    const panels = new FixedCompanyPanels();
     const controller = new CompaniesController(
-      new GetCompanyConsoleUseCase(new FixedCompanyPanels()),
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
     );
 
     expect(() =>
       controller.getCompanyConsole({ tenantId: TENANT }, null),
     ).toThrow();
+  });
+
+  it('pages the companies with the text of the request as the search', async () => {
+    const panels = new FixedCompanyPanels();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+    );
+
+    const page = await controller.listCompanies({
+      q: 'acme',
+      status: TenantLifecycle.Active,
+      limit: 10,
+    });
+    await controller.listCompanies({ after: 'acme' });
+
+    expect(page).toBe(FixedCompanyPanels.COMPANIES);
+    expect(panels.filters).toEqual([
+      { search: 'acme', status: TenantLifecycle.Active, limit: 10 },
+      { after: 'acme' },
+    ]);
   });
 });

@@ -171,6 +171,7 @@ import {
   ReactivateUserCall,
   RevokeUserSessionsCall,
   SuspendTenantCall,
+  ListTenantsCall,
   SuspendUserCall,
 } from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
@@ -311,6 +312,9 @@ export const identityContract = defineServiceContract({
     RemovePasskeyRequest: schemas.RemovePasskeyRequestSchema,
     TenantSlug: schemas.TenantSlugSchema,
     TenantSummary: schemas.TenantSummarySchema,
+    TenantListItem: schemas.TenantListItemSchema,
+    TenantListPage: schemas.TenantListPageSchema,
+    ListTenantsInput: schemas.ListTenantsInputSchema,
     CreateTenantRequest: schemas.CreateTenantRequestSchema,
     UpdateTenantRequest: schemas.UpdateTenantRequestSchema,
     MyTenantSummary: schemas.MyTenantSummarySchema,
@@ -475,6 +479,7 @@ export const identityContract = defineServiceContract({
     createTenant: CreateTenantCall,
     discardTenant: DiscardTenantCall,
     suspendTenant: SuspendTenantCall,
+    listTenants: ListTenantsCall,
     reactivateTenant: ReactivateTenantCall,
     authenticateApiKey: AuthenticateApiKeyCall,
     activateTenant: ActivateTenantCall,

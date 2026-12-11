@@ -7,6 +7,7 @@ import {
   DiscardTenantCall,
   GetUserAccessCall,
   ListMembersByPermissionCall,
+  ListTenantsCall,
   Permission,
   ReactivateTenantCall,
   ReactivateUserCall,
@@ -14,6 +15,7 @@ import {
   SuspendTenantCall,
   SuspendUserCall,
   TenantKind,
+  TenantLifecycle,
   TenantRole,
   IdentityErrorCode,
 } from '@contracts/identity';
@@ -98,6 +100,47 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     expect(taken).toMatchObject({ code: IdentityErrorCode.TenantSlugTaken });
     expect(activated).toMatchObject({ value: { status: 'active' } });
+  });
+
+  it('pages the tenants of the region by slug across the shards, with filters', async () => {
+    await app.internal().invoke(CreateTenantCall, {
+      tenantId: TestIds.next(),
+      slug: 'acme-labs',
+      name: 'Acme Labs',
+      region: 'eu',
+      kind: TenantKind.Organization,
+      ownerUserId: ownerId,
+    });
+
+    const first = await app
+      .internal()
+      .invoke(ListTenantsCall, { search: 'ACME', limit: 1 });
+    const second = await app.internal().invoke(ListTenantsCall, {
+      search: 'acme',
+      limit: 1,
+      after: 'acme',
+    });
+    const active = await app.internal().invoke(ListTenantsCall, {
+      search: 'acme',
+      status: TenantLifecycle.Active,
+    });
+    const literal = await app
+      .internal()
+      .invoke(ListTenantsCall, { search: 'ac%' });
+
+    expect(first).toMatchObject({
+      kind: CallOutcomeKind.Success,
+      value: {
+        items: [{ id: tenantId, slug: 'acme', status: 'active' }],
+        nextCursor: 'acme',
+        partial: false,
+      },
+    });
+    expect(second).toMatchObject({
+      value: { items: [{ slug: 'acme-labs' }], nextCursor: null },
+    });
+    expect(active).toMatchObject({ value: { items: [{ slug: 'acme' }] } });
+    expect(literal).toMatchObject({ value: { items: [] } });
   });
 
   it('switches the session to the new tenant and manages it', async () => {

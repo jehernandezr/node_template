@@ -7,6 +7,11 @@ import {
 import {
   IdentityTenantDirectoryDescribeCall,
   IdentityTenantSagasCall,
+  ListTenantsCall,
+  TenantKind,
+  TenantLifecycle,
+  type ListTenantsInput,
+  type TenantListPage,
 } from '@contracts/identity';
 import {
   NotificationsTenantDirectoryDescribeCall,
@@ -98,6 +103,31 @@ class StuckSagas extends CallHandler<typeof IdentityTenantSagasCall> {
   }
 }
 
+/** Identity with one tenant, echoing the search it received as the cursor. */
+class OneTenant extends CallHandler<typeof ListTenantsCall> {
+  override async handle(
+    input: ListTenantsInput,
+  ): Promise<HandlerResult<TenantListPage>> {
+    return {
+      outcome: CallOutcome.success({
+        items: [
+          {
+            id: TENANT,
+            slug: 'acme',
+            name: 'Acme',
+            region: 'eu',
+            kind: TenantKind.Organization,
+            status: TenantLifecycle.Active,
+            createdAt: '2026-12-01T00:00:00.000Z',
+          },
+        ],
+        nextCursor: input.search ?? null,
+        partial: false,
+      }),
+    };
+  }
+}
+
 /** Billing without a subscription for the tenant. */
 class NoSubscription extends CallHandler<typeof SummarizeUsageCall> {
   override async handle(): Promise<HandlerResult<never>> {
@@ -112,12 +142,30 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [...DESCRIBES, ...SAGA_LISTS, SummarizeUsageCall],
+    calls: [...DESCRIBES, ...SAGA_LISTS, SummarizeUsageCall, ListTenantsCall],
   });
   return { api, panels: new InternalCompanyPanels(api.client, ids) };
 };
 
 describe('InternalCompanyPanels', () => {
+  it('pages the companies with the tenants identity lists', async () => {
+    const { api, panels } = setup();
+    api.router.register(ListTenantsCall, new OneTenant());
+
+    const page = await panels.companies({ search: 'acme', limit: 5 });
+
+    expect(page.items.map((item) => item.slug)).toEqual(['acme']);
+    expect(page.nextCursor).toBe('acme');
+  });
+
+  it('fails the company list when identity does not answer', async () => {
+    const { panels } = setup();
+
+    await expect(panels.companies({})).rejects.toMatchObject({
+      code: 'PLATFORM.DEPENDENCY.UNAVAILABLE',
+    });
+  });
+
   it('reads the placement of every service and marks the silent ones unavailable', async () => {
     const { api, panels } = setup();
     for (const call of DESCRIBES.slice(1)) {

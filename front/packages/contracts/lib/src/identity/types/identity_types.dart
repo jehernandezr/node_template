@@ -3224,6 +3224,195 @@ final class TenantSummary {
   int get hashCode => contractHash([id, slug, name, region, kind, status]);
 }
 
+/// Tenant in the list of tenants of the platform.
+@immutable
+final class TenantListItem {
+  const TenantListItem({
+    required this.id,
+    required this.slug,
+    required this.name,
+    required this.region,
+    required this.kind,
+    required this.status,
+    required this.createdAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantListItem.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantListItem(
+        id: json['id'] as String,
+        slug: json['slug'] as String,
+        name: json['name'] as String,
+        region: json['region'] as String,
+        kind: decodeEnum(json['kind'], TenantKind.tryParse, 'TenantKind'),
+        status: decodeEnum(
+          json['status'],
+          TenantLifecycle.tryParse,
+          'TenantLifecycle',
+        ),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantListItem: $error', json);
+    }
+  }
+
+  final String id;
+
+  final String slug;
+
+  final String name;
+
+  final String region;
+
+  final TenantKind kind;
+
+  final TenantLifecycle status;
+
+  final DateTime createdAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'slug': slug,
+    'name': name,
+    'region': region,
+    'kind': kind.wireCode,
+    'status': status.wireCode,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantListItem value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantListItem &&
+          contractEquals(id, other.id) &&
+          contractEquals(slug, other.slug) &&
+          contractEquals(name, other.name) &&
+          contractEquals(region, other.region) &&
+          contractEquals(kind, other.kind) &&
+          contractEquals(status, other.status) &&
+          contractEquals(createdAt, other.createdAt);
+
+  @override
+  int get hashCode =>
+      contractHash([id, slug, name, region, kind, status, createdAt]);
+}
+
+/// Page of the tenants of the region; partial when a shard did not answer.
+@immutable
+final class TenantListPage {
+  const TenantListPage({
+    required this.items,
+    required this.nextCursor,
+    required this.partial,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantListPage.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantListPage(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            TenantListItem.fromJson(e0 as Map<String, dynamic>),
+        ],
+        nextCursor: json['nextCursor'] as String?,
+        partial: json['partial'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantListPage: $error', json);
+    }
+  }
+
+  final List<TenantListItem> items;
+
+  final String? nextCursor;
+
+  final bool partial;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+    'nextCursor': nextCursor,
+    'partial': partial,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantListPage value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantListPage &&
+          contractEquals(items, other.items) &&
+          contractEquals(nextCursor, other.nextCursor) &&
+          contractEquals(partial, other.partial);
+
+  @override
+  int get hashCode => contractHash([items, nextCursor, partial]);
+}
+
+/// Filters and cursor of the list of tenants of the region.
+@immutable
+final class ListTenantsInput {
+  const ListTenantsInput({this.status, this.search, this.limit, this.after});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ListTenantsInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return ListTenantsInput(
+        status: json['status'] == null
+            ? null
+            : decodeEnum(
+                json['status'],
+                TenantLifecycle.tryParse,
+                'TenantLifecycle',
+              ),
+        search: json['search'] as String?,
+        limit: json['limit'] == null ? null : (json['limit'] as num).toInt(),
+        after: json['after'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ListTenantsInput: $error', json);
+    }
+  }
+
+  final TenantLifecycle? status;
+
+  final String? search;
+
+  final int? limit;
+
+  final String? after;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    if (status case final value?) 'status': value.wireCode,
+    'search': ?search,
+    'limit': ?limit,
+    'after': ?after,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ListTenantsInput value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListTenantsInput &&
+          contractEquals(status, other.status) &&
+          contractEquals(search, other.search) &&
+          contractEquals(limit, other.limit) &&
+          contractEquals(after, other.after);
+
+  @override
+  int get hashCode => contractHash([status, search, limit, after]);
+}
+
 /// Creation of a tenant by the user.
 @immutable
 final class CreateTenantRequest {

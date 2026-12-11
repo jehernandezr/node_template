@@ -1,11 +1,29 @@
+import type { TenantLifecycle } from '@contracts/identity';
 import type {
   CompanyBilling,
+  CompanyPage,
   CompanyServicePlacement,
   CompanyServiceSagas,
 } from '@contracts/backoffice-api';
 
-/** Reads each panel of the company console from the services that own its data. */
+/** Filters of the company list, as the service that owns the companies takes them. */
+export interface CompanyFilter {
+  readonly status?: TenantLifecycle;
+  readonly search?: string;
+  readonly limit?: number;
+  readonly after?: string;
+}
+
+/** Reads the company list and each panel of the company console from the services that own their data. */
 export abstract class CompanyPanels {
+  /**
+   * One page of the companies of the region, ordered by slug.
+   * @param filter Lifecycle, text, cursor and page size.
+   * @returns The page, partial when a shard did not answer.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  abstract companies(filter: CompanyFilter): Promise<CompanyPage>;
+
   /**
    * Where every service routes the company.
    * @param tenantId Company to read.

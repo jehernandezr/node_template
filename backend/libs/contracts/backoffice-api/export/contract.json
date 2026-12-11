@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "backoffice-api",
-  "description": "Backoffice BFF: reads the company console from the internal API of every service for platform staff.",
+  "description": "Backoffice BFF: reads the company list and console from the internal API of every service for platform staff.",
   "enums": {
     "BackofficeApiCall": {
       "values": [
@@ -55,12 +55,51 @@
     },
     "BackofficeApiRoute": {
       "values": [
-        { "name": "GetCompanyConsole", "value": "backoffice-api.company.get" }
+        { "name": "GetCompanyConsole", "value": "backoffice-api.company.get" },
+        { "name": "ListCompanies", "value": "backoffice-api.company.list" }
       ]
     }
   },
   "constants": { "BackofficeApiLimits": { "serviceNameMaxLength": 64 } },
   "schemas": {
+    "ListCompaniesRequest": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "../../identity/export/contract.json#/schemas/TenantLifecycle"
+        },
+        "q": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "limit": {
+          "$ref": "../../platform/export/contract.json#/schemas/PageLimit"
+        },
+        "after": {
+          "$ref": "../../platform/export/contract.json#/schemas/Cursor"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filters and cursor of the list of companies of the region."
+    },
+    "CompanyPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "$ref": "../../identity/export/contract.json#/schemas/TenantListItem"
+          }
+        },
+        "nextCursor": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Cursor" },
+            { "type": "null" }
+          ]
+        },
+        "partial": { "type": "boolean" }
+      },
+      "required": ["items", "nextCursor", "partial"],
+      "description": "Page of companies of the region; partial when a shard did not answer."
+    },
     "GetCompanyConsoleRequest": {
       "type": "object",
       "properties": {
@@ -158,6 +197,39 @@
     }
   },
   "routes": [
+    {
+      "name": "listCompanies",
+      "id": "backoffice-api.company.list",
+      "method": "GET",
+      "path": "/v1/companies",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [
+        { "name": "status", "kind": "string", "list": false },
+        { "name": "q", "kind": "string", "list": false },
+        { "name": "limit", "kind": "number", "list": false },
+        { "name": "after", "kind": "string", "list": false }
+      ],
+      "request": { "$ref": "#/schemas/ListCompaniesRequest" },
+      "response": { "$ref": "#/schemas/CompanyPage" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Pages the companies of the region for the backoffice."
+    },
     {
       "name": "getCompanyConsole",
       "id": "backoffice-api.company.get",
