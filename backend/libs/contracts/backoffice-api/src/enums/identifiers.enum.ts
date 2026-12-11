@@ -1,0 +1,19 @@
+/** Identifiers of the internal calls of backoffice-api. */
+export enum BackofficeApiCall {
+  TenantMoveSync = 'backoffice-api.tenant-move.sync.v1',
+  TenantMoveFinalize = 'backoffice-api.tenant-move.finalize.v1',
+  TenantMoveAbort = 'backoffice-api.tenant-move.abort.v1',
+  TenantMovePoint = 'backoffice-api.tenant-move.point.v1',
+  TenantMoveUnpoint = 'backoffice-api.tenant-move.unpoint.v1',
+  TenantMoveReopen = 'backoffice-api.tenant-move.reopen.v1',
+  TenantMoveCleanup = 'backoffice-api.tenant-move.cleanup.v1',
+  TenantDirectoryPlace = 'backoffice-api.tenant-directory.place.v1',
+  TenantDirectoryRemove = 'backoffice-api.tenant-directory.remove.v1',
+  TenantDirectoryDescribe = 'backoffice-api.tenant-directory.describe.v1',
+  TenantSagasList = 'backoffice-api.sagas.list-unsettled.v1',
+}
+
+/** Identifiers of the HTTP routes of backoffice-api. */
+export enum BackofficeApiRoute {
+  GetCompanyConsole = 'backoffice-api.company.get',
+}

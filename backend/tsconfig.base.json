@@ -34,6 +34,9 @@
       ],
       "@apps/tasks/test-utils": ["./apps/tasks/src/__tests__/utils/index.ts"],
       "@contracts/billing": ["./libs/contracts/billing/src/index.ts"],
+      "@contracts/backoffice-api": [
+        "./libs/contracts/backoffice-api/src/index.ts"
+      ],
       "@contracts/identity": ["./libs/contracts/identity/src/index.ts"],
       "@contracts/notifications": [
         "./libs/contracts/notifications/src/index.ts"

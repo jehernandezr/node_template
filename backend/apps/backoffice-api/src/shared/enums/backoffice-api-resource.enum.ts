@@ -1,0 +1,4 @@
+/** Resource of each backoffice-api controller, the name `@Resource` receives. */
+export enum BackofficeApiResource {
+  Companies = 'companies',
+}

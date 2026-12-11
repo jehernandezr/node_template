@@ -55,3 +55,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE DATABASE billing_shard_1;
 \c billing_shard_1
 CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE DATABASE backoffice_api_catalog;
+\c backoffice_api_catalog
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE backoffice_api_shard_0;
+\c backoffice_api_shard_0
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE backoffice_api_shard_1;
+\c backoffice_api_shard_1
+CREATE EXTENSION IF NOT EXISTS vector;

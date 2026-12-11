@@ -24,7 +24,7 @@ export const __Name__TenantSagasCall = defineTenantSagasCall('__name__');
 /** Contract of the __name__ service. Its routes, events and errors are added here with their enums. */
 export const __nameCamel__Contract = defineServiceContract({
   service: '__name__',
-  description: 'Servicio __name__.',
+  description: 'The __name__ service.',
   enums: { __Name__Call },
   calls: {
     ...__Name__TenantMoveCalls,

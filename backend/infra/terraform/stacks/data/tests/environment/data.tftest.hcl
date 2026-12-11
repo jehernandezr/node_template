@@ -46,7 +46,7 @@ run "plans_with_the_environment_values" {
   command = plan
 
   assert {
-    condition     = toset(keys(var.db_services)) == toset([for file in fileset("${path.module}/../../environments/${var.environment}/services", "*/terraform.tfvars") : dirname(file)])
+    condition     = toset(keys(var.db_services)) == toset([for file in fileset("${path.module}/../../environments/${var.environment}/services", "*/terraform.tfvars") : replace(dirname(file), "-", "_")])
     error_message = "db_services declares exactly the services of the environment."
   }
 

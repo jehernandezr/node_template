@@ -70,7 +70,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports` and `billing`. Planned, not built: `files`, `agreements`, `assistant` and `backoffice-api`. The identity design is in `docs/design/f4-identity.md`.
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing` and `backoffice-api`. Planned, not built: `files`, `agreements` and `assistant`. The identity design is in `docs/design/f4-identity.md`.
 
 **Structure of each library**
 
@@ -919,14 +919,14 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 **Backoffice with profiles**
 
 - Platform roles are independent of tenant roles: `PlatformRole.SuperAdmin`, `Support`, `Finance`, `ReadOnly`, extensible.
-- Planned, not built: `backend/apps/backoffice-api` is a BFF with its own audience (`aud: backoffice`) that calls each service's internal API.
+- `backend/apps/backoffice-api` is the BFF of the backoffice: its HTTP layer accepts only `aud: backoffice` tokens and it calls each service's internal API. It holds no tenant data; its database exists only because every service runs on the same runtime.
 - Access with mandatory MFA (passkey recommended) and an optional IP list. Built: identity's `POST /v1/auth/backoffice-token` issues an access token with `aud: backoffice` to a user who holds a platform role and passed a second factor in the last `MfaRules.stepUpMaxAgeMinutes`. It keeps the session, `amr` and `auth_time` of the caller's token. The services accept only `aud: api`, so this token reaches the backoffice BFF and nothing else.
 - Impersonation ("view as") with a reason, limited duration, full auditing and a notice to the user.
 - Initial views: tenants and users, sessions and devices, audit history, sagas and DLQs, billing and usage, feature flags, deprecations.
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the pieces it reads and the `describe`, `summary` and saga list calls exist; the console and its BFF do not.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls and the BFF route that reads them exist; the company list, the actions and the console pages do not.
 
 **What a company page shows**
 
@@ -948,7 +948,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 **How it is built**
 
-- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the planned BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database.
+- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database. `GET /v1/companies/{tenantId}` returns the placement in every service, the unfinished sagas of every service and the billing summary; a service that does not answer marks its entry unavailable instead of failing the page, and a panel the operator's platform roles do not see is `null`.
 - Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. Each service also answers the read-only `<service>.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads `saga.instances` on the tenant shard through `SagaStore.unsettled`; `defineTenantSagasCall` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
 - Reads across companies (the company list, sorting by usage or shard) use `AcrossShards` and the catalogs, never a full scan of the shards from the browser.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
@@ -1891,7 +1891,7 @@ An apply stops when its plan destroys or replaces an address that the preview of
 
 ### Run the services
 
-The five services in the template (identity, tasks, notifications, reports and billing) share the `@platform/service` runtime, so they are operated the same way. This runbook says what to check and what to do in each case.
+The six services in the template (identity, tasks, notifications, reports, billing and backoffice-api) share the `@platform/service` runtime, so they are operated the same way. This runbook says what to check and what to do in each case.
 
 #### Processes
 

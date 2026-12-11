@@ -232,7 +232,9 @@ describe('environment values', () => {
     );
     const services = readdirSync(ENVIRONMENTS).flatMap((environment) => {
       const dir = join(ENVIRONMENTS, environment, 'services');
-      return existsSync(dir) ? readdirSync(dir) : [];
+      return existsSync(dir)
+        ? readdirSync(dir).map((service) => service.replaceAll('-', '_'))
+        : [];
     });
 
     assert.deepEqual(

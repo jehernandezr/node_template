@@ -1,3 +1,4 @@
+import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { __nameCamel__Contract } from '@contracts/__name__';
 import {
@@ -20,7 +21,7 @@ export const __nameCamel__Service: ServiceDefinition<__Name__Config> = {
   configSchema: __nameCamel__ConfigSchema,
   rootModule: __Name__ServiceModule,
   contract: __nameCamel__Contract,
-  peerContracts: [identityContract],
+  peerContracts: [identityContract, billingContract],
   migrations: {
     catalog: { entities: [], migrations: [] },
     shard: {

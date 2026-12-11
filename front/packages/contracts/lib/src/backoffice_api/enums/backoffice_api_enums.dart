@@ -1,0 +1,56 @@
+// GENERATED, do not edit.
+// Source: backend/libs/contracts/*/export/contract.json.
+// Regenerate: cd front && dart run contracts_gen
+// ignore_for_file: public_member_api_docs
+
+/// Enum `BackofficeApiCall` of the `backoffice-api` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum BackofficeApiCall {
+  tenantMoveSync('backoffice-api.tenant-move.sync.v1'),
+  tenantMoveFinalize('backoffice-api.tenant-move.finalize.v1'),
+  tenantMoveAbort('backoffice-api.tenant-move.abort.v1'),
+  tenantMovePoint('backoffice-api.tenant-move.point.v1'),
+  tenantMoveUnpoint('backoffice-api.tenant-move.unpoint.v1'),
+  tenantMoveReopen('backoffice-api.tenant-move.reopen.v1'),
+  tenantMoveCleanup('backoffice-api.tenant-move.cleanup.v1'),
+  tenantDirectoryPlace('backoffice-api.tenant-directory.place.v1'),
+  tenantDirectoryRemove('backoffice-api.tenant-directory.remove.v1'),
+  tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1'),
+  tenantSagasList('backoffice-api.sagas.list-unsettled.v1');
+
+  const BackofficeApiCall(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static BackofficeApiCall? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `BackofficeApiRoute` of the `backoffice-api` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum BackofficeApiRoute {
+  getCompanyConsole('backoffice-api.company.get');
+
+  const BackofficeApiRoute(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static BackofficeApiRoute? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}

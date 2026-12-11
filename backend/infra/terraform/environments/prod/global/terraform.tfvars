@@ -4,7 +4,7 @@ state_bucket = "node-template-prod-tfstate"
 github_repository = "jehernandezr/node_template"
 
 # One ECR repository per directory under environments/prod/services.
-services = ["billing", "identity", "notifications", "reports", "tasks"]
+services = ["backoffice-api", "billing", "identity", "notifications", "reports", "tasks"]
 
 # Services whose service stack runs real time: the pull request plan role may not read their service state.
 realtime_services = ["notifications"]

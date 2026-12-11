@@ -1,0 +1,177 @@
+import {
+  BillingErrorCode,
+  BillingTenantDirectoryDescribeCall,
+  BillingTenantSagasCall,
+  SummarizeUsageCall,
+} from '@contracts/billing';
+import {
+  IdentityTenantDirectoryDescribeCall,
+  IdentityTenantSagasCall,
+} from '@contracts/identity';
+import {
+  NotificationsTenantDirectoryDescribeCall,
+  NotificationsTenantSagasCall,
+} from '@contracts/notifications';
+import {
+  ReportsTenantDirectoryDescribeCall,
+  ReportsTenantSagasCall,
+} from '@contracts/reports';
+import {
+  TasksTenantDirectoryDescribeCall,
+  TasksTenantSagasCall,
+} from '@contracts/tasks';
+import {
+  TenantPlacementStatus,
+  TenantSagaDirection,
+  TenantSagaStatus,
+  type TenantDirectoryDescription,
+  type TenantDirectoryRef,
+  type TenantSagas,
+} from '@contracts/platform';
+import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { InProcessInternalApi } from '@platform/internal-api/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { CallOutcome } from '@platform/primitives';
+import { InternalCompanyPanels } from '../internal-company-panels.ts';
+
+const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+const DESCRIBES = [
+  IdentityTenantDirectoryDescribeCall,
+  BillingTenantDirectoryDescribeCall,
+  NotificationsTenantDirectoryDescribeCall,
+  ReportsTenantDirectoryDescribeCall,
+  TasksTenantDirectoryDescribeCall,
+];
+const SAGA_LISTS = [
+  IdentityTenantSagasCall,
+  BillingTenantSagasCall,
+  NotificationsTenantSagasCall,
+  ReportsTenantSagasCall,
+  TasksTenantSagasCall,
+];
+
+/** A directory that holds the tenant on one shard. */
+class PlacedDirectory extends CallHandler<
+  typeof IdentityTenantDirectoryDescribeCall
+> {
+  override async handle(
+    input: TenantDirectoryRef,
+  ): Promise<HandlerResult<TenantDirectoryDescription>> {
+    return {
+      outcome: CallOutcome.success({
+        tenantId: input.tenantId,
+        placement: {
+          region: 'eu',
+          status: TenantPlacementStatus.Active,
+          dedicated: false,
+          version: 1,
+          shards: [{ logicalShard: 'shard_0', instance: 'main' }],
+        },
+      }),
+    };
+  }
+}
+
+/** A service with one saga awaiting a person. */
+class StuckSagas extends CallHandler<typeof IdentityTenantSagasCall> {
+  override async handle(
+    input: TenantDirectoryRef,
+  ): Promise<HandlerResult<TenantSagas>> {
+    return {
+      outcome: CallOutcome.success({
+        tenantId: input.tenantId,
+        sagas: [
+          {
+            sagaId: '0193f1c2-0000-7000-8000-000000000001',
+            type: 'tenant.onboarding',
+            status: TenantSagaStatus.RequiresIntervention,
+            direction: TenantSagaDirection.Forward,
+            currentStep: 1,
+            attempts: 3,
+            lastErrorCode: null,
+            startedAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:05:00.000Z',
+          },
+        ],
+      }),
+    };
+  }
+}
+
+/** Billing without a subscription for the tenant. */
+class NoSubscription extends CallHandler<typeof SummarizeUsageCall> {
+  override async handle(): Promise<HandlerResult<never>> {
+    return {
+      outcome: CallOutcome.businessError(BillingErrorCode.SubscriptionNotFound),
+    };
+  }
+}
+
+const setup = () => {
+  const ids = new SequentialIdGenerator();
+  const api = new InProcessInternalApi({
+    clock: new FixedClock(),
+    ids,
+    calls: [...DESCRIBES, ...SAGA_LISTS, SummarizeUsageCall],
+  });
+  return { api, panels: new InternalCompanyPanels(api.client, ids) };
+};
+
+describe('InternalCompanyPanels', () => {
+  it('reads the placement of every service and marks the silent ones unavailable', async () => {
+    const { api, panels } = setup();
+    for (const call of DESCRIBES.slice(1)) {
+      api.router.register(call, new PlacedDirectory());
+    }
+
+    const placements = await panels.placements(TENANT);
+
+    expect(placements.map((entry) => [entry.service, entry.available])).toEqual(
+      [
+        ['identity', false],
+        ['billing', true],
+        ['notifications', true],
+        ['reports', true],
+        ['tasks', true],
+      ],
+    );
+    expect(placements[0]?.placement).toBeNull();
+    expect(placements[1]?.placement?.shards).toEqual([
+      { logicalShard: 'shard_0', instance: 'main' },
+    ]);
+  });
+
+  it('lists the unfinished sagas of every service', async () => {
+    const { api, panels } = setup();
+    for (const call of SAGA_LISTS) {
+      api.router.register(call, new StuckSagas());
+    }
+
+    const sagas = await panels.sagas(TENANT);
+
+    expect(sagas).toHaveLength(SAGA_LISTS.length);
+    expect(sagas.every((entry) => entry.available)).toBe(true);
+    expect(sagas[0]?.sagas[0]?.status).toBe(
+      TenantSagaStatus.RequiresIntervention,
+    );
+  });
+
+  it('answers an empty billing panel for a company without a subscription', async () => {
+    const { api, panels } = setup();
+    api.router.register(SummarizeUsageCall, new NoSubscription());
+
+    expect(await panels.billing(TENANT)).toEqual({
+      available: true,
+      summary: null,
+    });
+  });
+
+  it('marks billing unavailable when it does not answer', async () => {
+    const { panels } = setup();
+
+    expect(await panels.billing(TENANT)).toEqual({
+      available: false,
+      summary: null,
+    });
+  });
+});

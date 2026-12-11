@@ -1,3 +1,4 @@
+import { MessagingError, topologyFromContracts } from '@platform/messaging';
 import { InvalidServiceDefinitionError } from './errors/invalid-service-definition.error.ts';
 import type { ServiceDefinition } from './service-definition.ts';
 import { ServiceInternalTransport } from './service-internal-api.ts';
@@ -16,7 +17,8 @@ export class ServiceDefinitionValidator {
    * Validates a service definition before it starts.
    * @param definition Service definition.
    * @throws InvalidServiceDefinitionError when the name is empty or does not match `contract.service`,
-   * when `rootModule` is not a class or when the HTTP internal API does not declare its configuration.
+   * when `rootModule` is not a class, when the HTTP internal API does not declare its configuration or when the
+   * contract and its peers do not form a messaging topology (a command sent to a queue no contract declares).
    */
   validate(definition: ServiceDefinition): void {
     if (typeof definition.name !== 'string' || definition.name.trim() === '') {
@@ -45,6 +47,21 @@ export class ServiceDefinitionValidator {
         definition.name,
         ServiceDefinitionValidator.HTTP_SETTINGS_MISSING,
       );
+    }
+    this.checkTopology(definition);
+  }
+
+  private checkTopology(definition: ServiceDefinition): void {
+    try {
+      topologyFromContracts([
+        definition.contract,
+        ...(definition.peerContracts ?? []),
+      ]);
+    } catch (error) {
+      if (error instanceof MessagingError) {
+        throw new InvalidServiceDefinitionError(definition.name, error.message);
+      }
+      throw error;
     }
   }
 }

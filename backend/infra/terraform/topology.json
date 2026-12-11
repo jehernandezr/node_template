@@ -521,6 +521,13 @@
     }
   ],
   "callees": {
+    "backoffice-api": [
+      "billing",
+      "identity",
+      "notifications",
+      "reports",
+      "tasks"
+    ],
     "billing": ["identity"],
     "identity": ["billing", "notifications", "reports", "tasks"],
     "notifications": ["identity"],

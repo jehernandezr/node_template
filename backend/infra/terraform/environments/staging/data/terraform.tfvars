@@ -12,15 +12,16 @@ db_backup_retention_period = 14
 db_skip_final_snapshot     = false
 
 db_services = {
-  identity      = { shards = 2 }
-  tasks         = { shards = 2 }
-  notifications = { shards = 2 }
-  reports       = { shards = 2 }
-  billing       = { shards = 2 }
+  identity       = { shards = 2 }
+  tasks          = { shards = 2 }
+  notifications  = { shards = 2 }
+  reports        = { shards = 2 }
+  billing        = { shards = 2 }
+  backoffice_api = { shards = 2 }
 }
 db_secret_recovery_window_days = 7
 
-valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing"]
+valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api"]
 valkey_snapshot_retention_limit = 1
 valkey_cache_usage_limits = {
   data_storage_max_gb = 2

@@ -1,0 +1,47 @@
+// GENERATED, do not edit.
+// Source: backend/libs/contracts/*/export/contract.json.
+// Regenerate: cd front && dart run contracts_gen
+// ignore_for_file: public_member_api_docs
+
+import '../../backoffice_api/schemas/backoffice_api_schemas.dart';
+import '../../backoffice_api/types/backoffice_api_types.dart';
+import '../../core/core.dart';
+import '../../platform/enums/platform_enums.dart';
+
+/// Public HTTP routes of the `backoffice-api` contract.
+abstract final class BackofficeApiRoutes {
+  /// Reads the placement, unfinished sagas and billing of a company for the backoffice.
+  ///
+  /// `GET /v1/companies/{tenantId}`
+  static const getCompanyConsole =
+      RouteDescriptor<GetCompanyConsoleRequest, CompanyConsole>(
+        id: 'backoffice-api.company.get',
+        method: HttpMethod.get,
+        path: '/v1/companies/{tenantId}',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: GetCompanyConsoleRequest.encode,
+        validateRequest: GetCompanyConsoleRequestSchema.validate,
+        validateResponse: CompanyConsoleSchema.validateIncoming,
+        decodeResponse: CompanyConsole.fromJson,
+      );
+}
