@@ -17,6 +17,8 @@ export const BillingLimits = {
   /** Payment reference reported by the provider. */
   paymentReferenceMaxLength: 120,
   failureReasonMaxLength: 200,
+  /** Open invoices the billing summary of a tenant lists, newest first. */
+  maxOpenInvoicesInSummary: 20,
 } as const;
 
 /**

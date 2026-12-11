@@ -1,4 +1,5 @@
 export { SubscriptionsFacade } from './application/subscriptions.facade.ts';
+export { SubscriptionViews } from './application/subscription-views.ts';
 export type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,

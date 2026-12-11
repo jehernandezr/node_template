@@ -14,6 +14,7 @@ import {
   MarkInvoicePaidInputSchema,
   OpenBillingAccountInputSchema,
   QuotaCheckSchema,
+  TenantBillingSummarySchema,
 } from '../schemas/billing.schema.ts';
 
 /**
@@ -70,6 +71,19 @@ export const CheckQuotaCall = defineCall({
   errors: [BillingErrorCode.SubscriptionNotFound],
   timeoutMs: 1000,
   description: 'Checks whether a tenant can consume an amount of a metric.',
+});
+
+/** Reads the billing of a tenant for the company console. */
+export const SummarizeUsageCall = defineCall({
+  id: BillingCall.SummarizeUsage,
+  input: GetEntitlementsInputSchema,
+  output: TenantBillingSummarySchema,
+  idempotent: true,
+  mutating: false,
+  errors: [BillingErrorCode.SubscriptionNotFound],
+  timeoutMs: 5000,
+  description:
+    'Gets the subscription, the usage of the current period against each quota and the open invoices of a tenant.',
 });
 
 /**

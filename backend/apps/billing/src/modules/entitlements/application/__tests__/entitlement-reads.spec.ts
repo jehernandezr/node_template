@@ -1,16 +1,45 @@
 import {
   BillingErrorCode,
+  BillingLimits,
+  Currency,
+  InvoiceStatus,
   SubscriptionStatus,
   UsageMetric,
+  type InvoiceSummary,
 } from '@contracts/billing';
+import { InvoicesFacade } from '../../../invoices/index.ts';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 import { PeriodUsage } from '../period-usage.ts';
 import { CheckQuotaUseCase } from '../check-quota.use-case.ts';
 import { GetEntitlementsUseCase } from '../get-entitlements.use-case.ts';
 import { GetUsageOverviewUseCase } from '../get-usage-overview.use-case.ts';
+import { SummarizeUsageUseCase } from '../summarize-usage.use-case.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
+
+const OPEN_INVOICE: InvoiceSummary = {
+  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  number: 'INV-1',
+  period: { start: '2026-11-01', end: '2026-12-01' },
+  status: InvoiceStatus.Issued,
+  currency: Currency.Cop,
+  total: { amountMinor: 12_000_000, currency: Currency.Cop },
+};
+
+/** Invoices whose open ones are fixed, recording the limit asked for. */
+class OpenInvoices extends InvoicesFacade {
+  limit: number | null = null;
+
+  override async hasInvoices(): Promise<boolean> {
+    return true;
+  }
+
+  override async open(limit: number): Promise<InvoiceSummary[]> {
+    this.limit = limit;
+    return [OPEN_INVOICE];
+  }
+}
 
 class EntitlementsHarness extends SubscriptionsHarness {
   checkQuota(): CheckQuotaUseCase {
@@ -26,6 +55,10 @@ class EntitlementsHarness extends SubscriptionsHarness {
       this.facade(),
       new PeriodUsage(this.usage),
     );
+  }
+
+  summary(invoices: InvoicesFacade): SummarizeUsageUseCase {
+    return new SummarizeUsageUseCase(this.facade(), this.overview(), invoices);
   }
 
   async suspend(): Promise<void> {
@@ -96,6 +129,23 @@ describe('entitlement reads', () => {
     await expect(harness.overview().execute(TENANT)).resolves.toEqual({
       items: [{ metric: UsageMetric.Users, limit: 50, used: 12 }],
     });
+  });
+
+  it('summarizes the subscription, the usage of the period and the open invoices', async () => {
+    const harness = new EntitlementsHarness();
+    await harness.seedActive(CatalogPlans.PRO);
+    harness.usage.levelsOfPeriod = [{ metric: UsageMetric.Users, used: 12 }];
+    const invoices = new OpenInvoices();
+
+    const summary = await harness.summary(invoices).execute(TENANT);
+
+    expect(summary).toMatchObject({
+      tenantId: TENANT,
+      subscription: { status: SubscriptionStatus.Active },
+      usage: [{ metric: UsageMetric.Users, limit: 50, used: 12 }],
+      openInvoices: [OPEN_INVOICE],
+    });
+    expect(invoices.limit).toBe(BillingLimits.maxOpenInvoicesInSummary);
   });
 
   it('reports a tenant without a subscription', async () => {

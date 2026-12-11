@@ -201,3 +201,13 @@ export interface InvoiceStateResult {
   invoiceId: string;
   status: InvoiceStatus;
 }
+
+/** The billing of a tenant as the company console shows it: its subscription, the usage of its period and its open invoices. */
+export interface TenantBillingSummary {
+  tenantId: string;
+  subscription: Subscription;
+  /** Usage of each quota of the plan in the current period. */
+  usage: QuotaUsage[];
+  /** Issued or failed invoices, newest first, at most `BillingLimits.maxOpenInvoicesInSummary`. */
+  openInvoices: InvoiceSummary[];
+}

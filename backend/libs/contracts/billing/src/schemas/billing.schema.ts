@@ -17,6 +17,7 @@ import {
   SubscriptionStatus,
 } from '../enums/billing.enum.ts';
 import type {
+  TenantBillingSummary,
   BillingAccountClosed,
   BillingAccountResult,
   ChangePlanRequest,
@@ -329,3 +330,16 @@ export const InvoiceStateResultSchema = z
   .describe(
     'Invoice status after the call.',
   ) satisfies z.ZodType<InvoiceStateResult>;
+
+export const TenantBillingSummarySchema = z
+  .object({
+    tenantId: IdSchema,
+    subscription: SubscriptionSchema,
+    usage: z.array(QuotaUsageSchema).max(BillingLimits.maxQuotasPerPlan),
+    openInvoices: z
+      .array(InvoiceSummarySchema)
+      .max(BillingLimits.maxOpenInvoicesInSummary),
+  })
+  .describe(
+    'Billing of a tenant for the company console: subscription, usage of the period and open invoices.',
+  ) satisfies z.ZodType<TenantBillingSummary>;
