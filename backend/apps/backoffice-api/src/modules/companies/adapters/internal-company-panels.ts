@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CompanyBilling,
+  CompanyPage,
   CompanyServicePlacement,
   CompanyServiceSagas,
 } from '@contracts/backoffice-api';
@@ -15,6 +16,7 @@ import {
   identityContract,
   IdentityTenantDirectoryDescribeCall,
   IdentityTenantSagasCall,
+  ListTenantsCall,
 } from '@contracts/identity';
 import {
   notificationsContract,
@@ -34,9 +36,10 @@ import {
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { CompanyPanels } from '../ports/company-panels.ts';
+import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
+import { CompanyPanels, type CompanyFilter } from '../ports/company-panels.ts';
 
-/** Reads the console panels through the read-only internal calls every service answers. */
+/** Reads the company list from identity and the console panels through the read-only calls every service answers. */
 @Injectable()
 export class InternalCompanyPanels extends CompanyPanels {
   private static readonly SERVICES = [
@@ -72,6 +75,17 @@ export class InternalCompanyPanels extends CompanyPanels {
     private readonly ids: IdGenerator,
   ) {
     super();
+  }
+
+  /** {@inheritDoc CompanyPanels.companies} */
+  override async companies(filter: CompanyFilter): Promise<CompanyPage> {
+    const outcome = await this.client.call(ListTenantsCall, filter, {
+      idempotencyKey: this.ids.next().toString(),
+    });
+    if (outcome.kind !== CallOutcomeKind.Success) {
+      throw new PeerUnavailableError(ListTenantsCall.id, outcome.kind);
+    }
+    return outcome.value;
   }
 
   /** {@inheritDoc CompanyPanels.placements} */

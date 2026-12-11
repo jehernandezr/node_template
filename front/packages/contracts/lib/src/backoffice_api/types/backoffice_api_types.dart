@@ -7,7 +7,120 @@ import 'package:meta/meta.dart';
 
 import '../../billing/types/billing_types.dart';
 import '../../core/core.dart';
+import '../../identity/enums/identity_enums.dart';
+import '../../identity/types/identity_types.dart';
 import '../../platform/types/platform_types.dart';
+
+/// Filters and cursor of the list of companies of the region.
+@immutable
+final class ListCompaniesRequest {
+  const ListCompaniesRequest({this.status, this.q, this.limit, this.after});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ListCompaniesRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ListCompaniesRequest(
+        status: json['status'] == null
+            ? null
+            : decodeEnum(
+                json['status'],
+                TenantLifecycle.tryParse,
+                'TenantLifecycle',
+              ),
+        q: json['q'] as String?,
+        limit: json['limit'] == null ? null : (json['limit'] as num).toInt(),
+        after: json['after'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ListCompaniesRequest: $error', json);
+    }
+  }
+
+  final TenantLifecycle? status;
+
+  final String? q;
+
+  final int? limit;
+
+  final String? after;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    if (status case final value?) 'status': value.wireCode,
+    'q': ?q,
+    'limit': ?limit,
+    'after': ?after,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ListCompaniesRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListCompaniesRequest &&
+          contractEquals(status, other.status) &&
+          contractEquals(q, other.q) &&
+          contractEquals(limit, other.limit) &&
+          contractEquals(after, other.after);
+
+  @override
+  int get hashCode => contractHash([status, q, limit, after]);
+}
+
+/// Page of companies of the region; partial when a shard did not answer.
+@immutable
+final class CompanyPage {
+  const CompanyPage({
+    required this.items,
+    required this.nextCursor,
+    required this.partial,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CompanyPage.fromJson(Map<String, dynamic> json) {
+    try {
+      return CompanyPage(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            TenantListItem.fromJson(e0 as Map<String, dynamic>),
+        ],
+        nextCursor: json['nextCursor'] as String?,
+        partial: json['partial'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CompanyPage: $error', json);
+    }
+  }
+
+  final List<TenantListItem> items;
+
+  final String? nextCursor;
+
+  final bool partial;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+    'nextCursor': nextCursor,
+    'partial': partial,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CompanyPage value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CompanyPage &&
+          contractEquals(items, other.items) &&
+          contractEquals(nextCursor, other.nextCursor) &&
+          contractEquals(partial, other.partial);
+
+  @override
+  int get hashCode => contractHash([items, nextCursor, partial]);
+}
 
 /// Company whose console is read.
 @immutable

@@ -1,5 +1,24 @@
 import type { TenantBillingSummary } from '@contracts/billing';
-import type { TenantDirectoryPlacement, TenantSaga } from '@contracts/platform';
+import type { TenantLifecycle, TenantListItem } from '@contracts/identity';
+import type {
+  Page,
+  TenantDirectoryPlacement,
+  TenantSaga,
+} from '@contracts/platform';
+
+/** Filters and cursor of the list of companies of the region, ordered by slug. */
+export interface ListCompaniesRequest {
+  status?: TenantLifecycle;
+  /** Text the slug or the name contains, ignoring case. */
+  q?: string;
+  limit?: number;
+  after?: string;
+}
+
+/** Page of companies of the region, as identity lists its tenants; partial when a shard did not answer. */
+export interface CompanyPage extends Page<TenantListItem> {
+  partial: boolean;
+}
 
 /** Company whose console is read. */
 export interface GetCompanyConsoleRequest {

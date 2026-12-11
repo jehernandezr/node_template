@@ -9,21 +9,29 @@ import {
   ReactivateTenantCall,
   ActivateTenantCall,
   DeactivateTenantCall,
+  ListTenantsCall,
   type CreateTenantInput,
+  type ListTenantsInput,
   type SuspendTenantInput,
   type TenantCallResult,
+  type TenantListPage,
   type TenantRefInput,
   type TenantSummary,
 } from '@contracts/identity';
+import { ListTenantsUseCase } from '../application/list-tenants.use-case.ts';
 import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.ts';
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
 
-/** Internal calls the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants. */
+/**
+ * Internal calls the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants, and
+ * the one the backoffice calls to page the tenants of the region.
+ */
 @Injectable()
 export class TenantsInternalHandler {
   constructor(
     private readonly provision: ProvisionTenantUseCase,
     private readonly status: ChangeTenantStatusUseCase,
+    private readonly listing: ListTenantsUseCase,
   ) {}
 
   /**
@@ -113,5 +121,17 @@ export class TenantsInternalHandler {
         await this.status.deactivate(input.tenantId),
       ),
     };
+  }
+
+  /**
+   * Internal call that pages the tenants of the region for the backoffice.
+   * @param input Filters, cursor and page size.
+   * @returns The page, partial when a shard did not answer.
+   */
+  @InternalHandler(ListTenantsCall)
+  async listTenants(
+    input: ListTenantsInput,
+  ): Promise<HandlerResult<TenantListPage>> {
+    return { outcome: CallOutcome.success(await this.listing.execute(input)) };
   }
 }

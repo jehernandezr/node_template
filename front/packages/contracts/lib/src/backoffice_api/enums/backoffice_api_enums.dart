@@ -39,7 +39,8 @@ enum BackofficeApiCall {
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
 enum BackofficeApiRoute {
-  getCompanyConsole('backoffice-api.company.get');
+  getCompanyConsole('backoffice-api.company.get'),
+  listCompanies('backoffice-api.company.list');
 
   const BackofficeApiRoute(this.wireCode);
 

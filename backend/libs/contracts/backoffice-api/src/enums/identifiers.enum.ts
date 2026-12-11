@@ -16,4 +16,5 @@ export enum BackofficeApiCall {
 /** Identifiers of the HTTP routes of backoffice-api. */
 export enum BackofficeApiRoute {
   GetCompanyConsole = 'backoffice-api.company.get',
+  ListCompanies = 'backoffice-api.company.list',
 }

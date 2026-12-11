@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
+import {
+  CursorSchema,
+  IdSchema,
+  PageLimitSchema,
+  pageOf,
+  TimestampSchema,
+} from '@contracts/platform';
 import { IdentityLimits } from '../constants/identity.constants.ts';
 import {
   MembershipChangeKind,
@@ -10,11 +16,14 @@ import {
 import type {
   CreateTenantInput,
   CreateTenantRequest,
+  ListTenantsInput,
   MyTenantPage,
   MyTenantSummary,
   SuspendTenantInput,
   SwitchTenantRequest,
   TenantCallResult,
+  TenantListItem,
+  TenantListPage,
   TenantRefInput,
   TenantSummary,
   UpdateTenantRequest,
@@ -70,6 +79,33 @@ export const TenantSummarySchema = z
   .describe(
     'Tenant visible to its members.',
   ) satisfies z.ZodType<TenantSummary>;
+
+export const TenantListItemSchema = TenantSummarySchema.extend({
+  createdAt: TimestampSchema,
+}).describe(
+  'Tenant in the list of tenants of the platform.',
+) satisfies z.ZodType<TenantListItem>;
+
+export const TenantListPageSchema = pageOf(TenantListItemSchema)
+  .extend({ partial: z.boolean() })
+  .describe(
+    'Page of the tenants of the region; partial when a shard did not answer.',
+  ) satisfies z.ZodType<TenantListPage>;
+
+export const ListTenantsInputSchema = z
+  .strictObject({
+    status: TenantLifecycleSchema.optional(),
+    search: z
+      .string()
+      .min(1)
+      .max(IdentityLimits.tenantNameMaxLength)
+      .optional(),
+    limit: PageLimitSchema.optional(),
+    after: CursorSchema.optional(),
+  })
+  .describe(
+    'Filters and cursor of the list of tenants of the region.',
+  ) satisfies z.ZodType<ListTenantsInput>;
 
 export const CreateTenantRequestSchema = z
   .strictObject({

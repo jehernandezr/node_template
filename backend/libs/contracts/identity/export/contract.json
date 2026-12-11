@@ -497,6 +497,7 @@
           "name": "DeactivateTenant",
           "value": "identity.tenants.deactivate.v1"
         },
+        { "name": "ListTenants", "value": "identity.tenants.list.v1" },
         { "name": "EraseUser", "value": "identity.users.erase.v1" },
         { "name": "RestoreUser", "value": "identity.users.restore.v1" },
         {
@@ -1926,6 +1927,64 @@
       },
       "required": ["id", "slug", "name", "region", "kind", "status"],
       "description": "Tenant visible to its members."
+    },
+    "TenantListItem": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "slug": { "$ref": "#/schemas/TenantSlug" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "kind": { "$ref": "#/schemas/TenantKind" },
+        "status": { "$ref": "#/schemas/TenantLifecycle" },
+        "createdAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "region",
+        "kind",
+        "status",
+        "createdAt"
+      ],
+      "description": "Tenant in the list of tenants of the platform."
+    },
+    "TenantListPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/TenantListItem" }
+        },
+        "nextCursor": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Cursor" },
+            { "type": "null" }
+          ]
+        },
+        "partial": { "type": "boolean" }
+      },
+      "required": ["items", "nextCursor", "partial"],
+      "description": "Page of the tenants of the region; partial when a shard did not answer."
+    },
+    "ListTenantsInput": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/schemas/TenantLifecycle" },
+        "search": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "limit": {
+          "$ref": "../../platform/export/contract.json#/schemas/PageLimit"
+        },
+        "after": {
+          "$ref": "../../platform/export/contract.json#/schemas/Cursor"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filters and cursor of the list of tenants of the region."
     },
     "CreateTenantRequest": {
       "type": "object",
@@ -5269,6 +5328,18 @@
       "errors": ["IDENTITY.TENANT.NOT_FOUND"],
       "timeoutMs": 3000,
       "description": "Suspends a tenant and revokes its tokens."
+    },
+    {
+      "name": "listTenants",
+      "id": "identity.tenants.list.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/ListTenantsInput" },
+      "output": { "$ref": "#/schemas/TenantListPage" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Pages the tenants of the region ordered by slug."
     },
     {
       "name": "reactivateTenant",

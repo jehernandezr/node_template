@@ -2,8 +2,10 @@ import { Compensation, defineCall } from '@contracts/platform';
 import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   CreateTenantInputSchema,
+  ListTenantsInputSchema,
   SuspendTenantInputSchema,
   TenantCallResultSchema,
+  TenantListPageSchema,
   TenantRefInputSchema,
   TenantSummarySchema,
 } from '../schemas/tenant.schema.ts';
@@ -62,4 +64,18 @@ export const ReactivateTenantCall = defineCall({
   errors: [IdentityErrorCode.TenantNotFound],
   timeoutMs: 3000,
   description: 'Reactivates a suspended tenant.',
+});
+
+/**
+ * Pages the tenants of the region for the backoffice, walking every shard. A shard that does not answer leaves
+ * its tenants out and marks the page partial instead of failing it.
+ */
+export const ListTenantsCall = defineCall({
+  id: IdentityCall.ListTenants,
+  input: ListTenantsInputSchema,
+  output: TenantListPageSchema,
+  idempotent: true,
+  mutating: false,
+  timeoutMs: 6000,
+  description: 'Pages the tenants of the region ordered by slug.',
 });

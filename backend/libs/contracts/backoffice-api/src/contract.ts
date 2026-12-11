@@ -10,7 +10,10 @@ import {
   BackofficeApiCall,
   BackofficeApiRoute,
 } from './enums/identifiers.enum.ts';
-import { GetCompanyConsoleRoute } from './http/company.routes.ts';
+import {
+  GetCompanyConsoleRoute,
+  ListCompaniesRoute,
+} from './http/company.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of backoffice-api, with their exact type to register and call them. */
@@ -33,10 +36,12 @@ export const BackofficeApiTenantSagasCall =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company console from the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console from the internal API of every service for platform staff.',
   enums: { BackofficeApiCall, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
+    ListCompaniesRequest: schemas.ListCompaniesRequestSchema,
+    CompanyPage: schemas.CompanyPageSchema,
     GetCompanyConsoleRequest: schemas.GetCompanyConsoleRequestSchema,
     CompanyServicePlacement: schemas.CompanyServicePlacementSchema,
     CompanyServiceSagas: schemas.CompanyServiceSagasSchema,
@@ -44,6 +49,7 @@ export const backofficeApiContract = defineServiceContract({
     CompanyConsole: schemas.CompanyConsoleSchema,
   },
   routes: {
+    listCompanies: ListCompaniesRoute,
     getCompanyConsole: GetCompanyConsoleRoute,
   },
   calls: {

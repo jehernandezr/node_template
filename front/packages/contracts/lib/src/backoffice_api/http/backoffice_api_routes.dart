@@ -10,6 +10,42 @@ import '../../platform/enums/platform_enums.dart';
 
 /// Public HTTP routes of the `backoffice-api` contract.
 abstract final class BackofficeApiRoutes {
+  /// Pages the companies of the region for the backoffice.
+  ///
+  /// `GET /v1/companies`
+  static const listCompanies =
+      RouteDescriptor<ListCompaniesRequest, CompanyPage>(
+        id: 'backoffice-api.company.list',
+        method: HttpMethod.get,
+        path: '/v1/companies',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: ListCompaniesRequest.encode,
+        validateRequest: ListCompaniesRequestSchema.validate,
+        validateResponse: CompanyPageSchema.validateIncoming,
+        decodeResponse: CompanyPage.fromJson,
+      );
+
   /// Reads the placement, unfinished sagas and billing of a company for the backoffice.
   ///
   /// `GET /v1/companies/{tenantId}`
