@@ -4,7 +4,7 @@
   "info": {
     "title": "backoffice-api",
     "version": "2",
-    "description": "Backoffice BFF: reads the company list and console from the internal API of every service for platform staff."
+    "description": "Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff."
   },
   "paths": {
     "/v1/companies": {
@@ -115,6 +115,120 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/companies/{tenantId}/suspend": {
+      "post": {
+        "callId": "backoffice-api.company.suspend",
+        "description": "Suspends a company with a reason for the audit log.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompanyStatus" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeCompanyStatusRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/companies/{tenantId}/reactivate": {
+      "post": {
+        "callId": "backoffice-api.company.reactivate",
+        "description": "Reactivates a suspended company with a reason for the audit log.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompanyStatus" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeCompanyStatusRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -158,6 +272,32 @@
         },
         "required": ["items", "nextCursor", "partial"],
         "description": "Page of companies of the region; partial when a shard did not answer."
+      },
+      "ChangeCompanyStatusRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId", "reason"],
+        "additionalProperties": false,
+        "description": "Company whose status the operator changes and why."
+      },
+      "CompanyStatus": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "status": {
+            "$ref": "../../identity/export/openapi.json#/components/schemas/TenantLifecycle"
+          }
+        },
+        "required": ["tenantId", "status"],
+        "additionalProperties": false,
+        "description": "Status of a company after the operator changed it."
       },
       "GetCompanyConsoleRequest": {
         "type": "object",

@@ -926,7 +926,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them and the company list, and in the `backoffice` microfrontend the company list (by slug, with search, a status filter, one more page at a time and a notice when the page is partial) and the console panel of the tenant detail exist; the actions do not. The microfrontend is still demo only: its company repository has a live binding over `ShellServices.backofficeApi`, but its other screens have no contract yet.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them, list the companies and suspend or reactivate one, and in the `backoffice` microfrontend the company list (by slug, with search, a status filter, one more page at a time and a notice when the page is partial) and the console panel of the tenant detail exist; the other actions and the buttons for these two do not. The microfrontend is still demo only: its company repository has a live binding over `ShellServices.backofficeApi`, but its other screens have no contract yet.
 
 **What a company page shows**
 
@@ -941,7 +941,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 **Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
 
-- Suspend, reactivate or deactivate the company (`identity.tenants.suspend.v1` and the related calls).
+- Suspend or reactivate the company. Built: `POST /v1/companies/{tenantId}/suspend` and `/reactivate` (`SuperAdmin` and `Support`) call `identity.tenants.suspend.v1` and `identity.tenants.reactivate.v1` with the operator as actor and a required reason; identity keeps the reason in `tenants.status_reason`, so the audit trigger writes it to `audit_log` with the operator's id. Deactivating is not built.
 - Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
 - Resume or compensate a saga in `RequiresIntervention`.
 - View as a user of the company, with the rules of the backoffice.

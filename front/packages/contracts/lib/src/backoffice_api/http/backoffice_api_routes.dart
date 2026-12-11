@@ -80,4 +80,68 @@ abstract final class BackofficeApiRoutes {
         validateResponse: CompanyConsoleSchema.validateIncoming,
         decodeResponse: CompanyConsole.fromJson,
       );
+
+  /// Suspends a company with a reason for the audit log.
+  ///
+  /// `POST /v1/companies/{tenantId}/suspend`
+  static const suspendCompany =
+      RouteDescriptor<ChangeCompanyStatusRequest, CompanyStatus>(
+        id: 'backoffice-api.company.suspend',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/suspend',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support'],
+        encodeRequest: ChangeCompanyStatusRequest.encode,
+        validateRequest: ChangeCompanyStatusRequestSchema.validate,
+        validateResponse: CompanyStatusSchema.validateIncoming,
+        decodeResponse: CompanyStatus.fromJson,
+      );
+
+  /// Reactivates a suspended company with a reason for the audit log.
+  ///
+  /// `POST /v1/companies/{tenantId}/reactivate`
+  static const reactivateCompany =
+      RouteDescriptor<ChangeCompanyStatusRequest, CompanyStatus>(
+        id: 'backoffice-api.company.reactivate',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/reactivate',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support'],
+        encodeRequest: ChangeCompanyStatusRequest.encode,
+        validateRequest: ChangeCompanyStatusRequestSchema.validate,
+        validateResponse: CompanyStatusSchema.validateIncoming,
+        decodeResponse: CompanyStatus.fromJson,
+      );
 }

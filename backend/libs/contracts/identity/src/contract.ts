@@ -323,6 +323,7 @@ export const identityContract = defineServiceContract({
     TenantCallResult: schemas.TenantCallResultSchema,
     CreateTenantInput: schemas.CreateTenantInputSchema,
     TenantRefInput: schemas.TenantRefInputSchema,
+    ReactivateTenantInput: schemas.ReactivateTenantInputSchema,
     SuspendTenantInput: schemas.SuspendTenantInputSchema,
     MemberSummary: schemas.MemberSummarySchema,
     MemberPage: schemas.MemberPageSchema,

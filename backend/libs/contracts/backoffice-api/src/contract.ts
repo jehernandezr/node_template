@@ -13,6 +13,8 @@ import {
 import {
   GetCompanyConsoleRoute,
   ListCompaniesRoute,
+  ReactivateCompanyRoute,
+  SuspendCompanyRoute,
 } from './http/company.routes.ts';
 import * as schemas from './schemas/index.ts';
 
@@ -36,12 +38,14 @@ export const BackofficeApiTenantSagasCall =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company list and console from the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.',
   enums: { BackofficeApiCall, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
     ListCompaniesRequest: schemas.ListCompaniesRequestSchema,
     CompanyPage: schemas.CompanyPageSchema,
+    ChangeCompanyStatusRequest: schemas.ChangeCompanyStatusRequestSchema,
+    CompanyStatus: schemas.CompanyStatusSchema,
     GetCompanyConsoleRequest: schemas.GetCompanyConsoleRequestSchema,
     CompanyServicePlacement: schemas.CompanyServicePlacementSchema,
     CompanyServiceSagas: schemas.CompanyServiceSagasSchema,
@@ -51,6 +55,8 @@ export const backofficeApiContract = defineServiceContract({
   routes: {
     listCompanies: ListCompaniesRoute,
     getCompanyConsole: GetCompanyConsoleRoute,
+    suspendCompany: SuspendCompanyRoute,
+    reactivateCompany: ReactivateCompanyRoute,
   },
   calls: {
     ...BackofficeApiTenantMoveCalls,

@@ -40,7 +40,9 @@ enum BackofficeApiCall {
 /// so a new backend value is ignored instead of breaking.
 enum BackofficeApiRoute {
   getCompanyConsole('backoffice-api.company.get'),
-  listCompanies('backoffice-api.company.list');
+  listCompanies('backoffice-api.company.list'),
+  suspendCompany('backoffice-api.company.suspend'),
+  reactivateCompany('backoffice-api.company.reactivate');
 
   const BackofficeApiRoute(this.wireCode);
 

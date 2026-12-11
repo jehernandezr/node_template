@@ -28,11 +28,13 @@ export class InternalCallsClient {
     call: CallDefinition,
     input: unknown,
     tenantId?: string,
+    actorId?: string,
   ): Promise<CallOutcome<unknown>> {
     return this.transport.invoke(call.id, input, {
       idempotencyKey: randomUUID(),
       deadline: Date.now() + InternalCallsClient.BUDGET_MS,
       ...(tenantId === undefined ? {} : { tenantId }),
+      ...(actorId === undefined ? {} : { actorId }),
     });
   }
 }

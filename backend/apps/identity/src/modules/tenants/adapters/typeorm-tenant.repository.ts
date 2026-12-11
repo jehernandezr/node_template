@@ -48,6 +48,7 @@ export class TypeOrmTenantRepository
       region: row.region,
       kind: row.kind as TenantKind,
       status: row.status as TenantLifecycle,
+      statusReason: row.statusReason,
       ...(row.pinnedApiVersion === null
         ? {}
         : { pinnedApiVersion: row.pinnedApiVersion }),
@@ -71,6 +72,7 @@ export class TypeOrmTenantRepository
     row.region = state.region;
     row.kind = state.kind;
     row.status = state.status;
+    row.statusReason = state.statusReason;
     row.pinnedApiVersion = state.pinnedApiVersion ?? null;
     row.planFeatures =
       state.planFeatures === undefined ? null : [...state.planFeatures];

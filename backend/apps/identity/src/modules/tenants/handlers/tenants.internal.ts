@@ -12,6 +12,7 @@ import {
   ListTenantsCall,
   type CreateTenantInput,
   type ListTenantsInput,
+  type ReactivateTenantInput,
   type SuspendTenantInput,
   type TenantCallResult,
   type TenantListPage,
@@ -73,22 +74,24 @@ export class TenantsInternalHandler {
     input: SuspendTenantInput,
   ): Promise<HandlerResult<TenantCallResult>> {
     return {
-      outcome: CallOutcome.success(await this.status.suspend(input.tenantId)),
+      outcome: CallOutcome.success(
+        await this.status.suspend(input.tenantId, input.reason ?? null),
+      ),
     };
   }
 
   /**
    * Internal call that reactivates a suspended tenant.
-   * @param input Tenant to reactivate.
+   * @param input Tenant to reactivate and why.
    * @returns The outcome.
    */
   @InternalHandler(ReactivateTenantCall)
   async reactivateTenant(
-    input: TenantRefInput,
+    input: ReactivateTenantInput,
   ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(
-        await this.status.reactivate(input.tenantId),
+        await this.status.reactivate(input.tenantId, input.reason ?? null),
       ),
     };
   }

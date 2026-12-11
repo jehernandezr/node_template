@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "backoffice-api",
-  "description": "Backoffice BFF: reads the company list and console from the internal API of every service for platform staff.",
+  "description": "Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.",
   "enums": {
     "BackofficeApiCall": {
       "values": [
@@ -56,7 +56,12 @@
     "BackofficeApiRoute": {
       "values": [
         { "name": "GetCompanyConsole", "value": "backoffice-api.company.get" },
-        { "name": "ListCompanies", "value": "backoffice-api.company.list" }
+        { "name": "ListCompanies", "value": "backoffice-api.company.list" },
+        { "name": "SuspendCompany", "value": "backoffice-api.company.suspend" },
+        {
+          "name": "ReactivateCompany",
+          "value": "backoffice-api.company.reactivate"
+        }
       ]
     }
   },
@@ -99,6 +104,32 @@
       },
       "required": ["items", "nextCursor", "partial"],
       "description": "Page of companies of the region; partial when a shard did not answer."
+    },
+    "ChangeCompanyStatusRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "reason"],
+      "additionalProperties": false,
+      "description": "Company whose status the operator changes and why."
+    },
+    "CompanyStatus": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "status": {
+          "$ref": "../../identity/export/contract.json#/schemas/TenantLifecycle"
+        }
+      },
+      "required": ["tenantId", "status"],
+      "additionalProperties": false,
+      "description": "Status of a company after the operator changed it."
     },
     "GetCompanyConsoleRequest": {
       "type": "object",
@@ -256,6 +287,64 @@
         "platformRoles": ["super_admin", "support", "finance", "read_only"]
       },
       "description": "Reads the placement, unfinished sagas and billing of a company for the backoffice."
+    },
+    {
+      "name": "suspendCompany",
+      "id": "backoffice-api.company.suspend",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/suspend",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ChangeCompanyStatusRequest" },
+      "response": { "$ref": "#/schemas/CompanyStatus" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support"]
+      },
+      "description": "Suspends a company with a reason for the audit log."
+    },
+    {
+      "name": "reactivateCompany",
+      "id": "backoffice-api.company.reactivate",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/reactivate",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ChangeCompanyStatusRequest" },
+      "response": { "$ref": "#/schemas/CompanyStatus" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support"]
+      },
+      "description": "Reactivates a suspended company with a reason for the audit log."
     }
   ],
   "calls": [

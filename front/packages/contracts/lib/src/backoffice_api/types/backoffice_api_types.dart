@@ -122,6 +122,96 @@ final class CompanyPage {
   int get hashCode => contractHash([items, nextCursor, partial]);
 }
 
+/// Company whose status the operator changes and why.
+@immutable
+final class ChangeCompanyStatusRequest {
+  const ChangeCompanyStatusRequest({
+    required this.tenantId,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ChangeCompanyStatusRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ChangeCompanyStatusRequest(
+        tenantId: json['tenantId'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ChangeCompanyStatusRequest: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ChangeCompanyStatusRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChangeCompanyStatusRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, reason]);
+}
+
+/// Status of a company after the operator changed it.
+@immutable
+final class CompanyStatus {
+  const CompanyStatus({required this.tenantId, required this.status});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CompanyStatus.fromJson(Map<String, dynamic> json) {
+    try {
+      return CompanyStatus(
+        tenantId: json['tenantId'] as String,
+        status: decodeEnum(
+          json['status'],
+          TenantLifecycle.tryParse,
+          'TenantLifecycle',
+        ),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CompanyStatus: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final TenantLifecycle status;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'status': status.wireCode,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CompanyStatus value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CompanyStatus &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(status, other.status);
+
+  @override
+  int get hashCode => contractHash([tenantId, status]);
+}
+
 /// Company whose console is read.
 @immutable
 final class GetCompanyConsoleRequest {

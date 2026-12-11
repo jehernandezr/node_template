@@ -2089,6 +2089,18 @@
       "additionalProperties": false,
       "description": "Tenant to query or change."
     },
+    "ReactivateTenantInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId"],
+      "additionalProperties": false,
+      "description": "Reactivates a suspended tenant."
+    },
     "SuspendTenantInput": {
       "type": "object",
       "properties": {
@@ -5345,7 +5357,7 @@
       "name": "reactivateTenant",
       "id": "identity.tenants.reactivate.v1",
       "version": 1,
-      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "input": { "$ref": "#/schemas/ReactivateTenantInput" },
       "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,

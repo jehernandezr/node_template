@@ -62,13 +62,17 @@ export class ChangeTenantStatusUseCase {
   /**
    * Suspends a tenant and rejects its tokens everywhere.
    * @param tenantId Tenant.
+   * @param reason Why, kept on the tenant and in its audit log, or `null`.
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  async suspend(tenantId: string): Promise<TenantCallResult> {
+  async suspend(
+    tenantId: string,
+    reason: string | null = null,
+  ): Promise<TenantCallResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
-      if (tenant.suspend()) {
+      if (tenant.suspend(reason)) {
         await this.tenants.forTenant(tenantId).update(tenant);
         await this.bus.publish(
           TenantSuspendedEvent,
@@ -87,13 +91,17 @@ export class ChangeTenantStatusUseCase {
   /**
    * Reactivates a suspended tenant.
    * @param tenantId Tenant.
+   * @param reason Why, kept on the tenant and in its audit log, or `null`.
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  async reactivate(tenantId: string): Promise<TenantCallResult> {
+  async reactivate(
+    tenantId: string,
+    reason: string | null = null,
+  ): Promise<TenantCallResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
-      if (tenant.reactivate()) {
+      if (tenant.reactivate(reason)) {
         await this.tenants.forTenant(tenantId).update(tenant);
         await this.bus.publish(
           TenantReactivatedEvent,

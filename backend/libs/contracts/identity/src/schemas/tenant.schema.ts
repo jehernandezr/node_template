@@ -19,6 +19,7 @@ import type {
   ListTenantsInput,
   MyTenantPage,
   MyTenantSummary,
+  ReactivateTenantInput,
   SuspendTenantInput,
   SwitchTenantRequest,
   TenantCallResult,
@@ -178,3 +179,12 @@ export const SuspendTenantInputSchema = z
   .describe(
     'Suspends a tenant and revokes its tokens.',
   ) satisfies z.ZodType<SuspendTenantInput>;
+
+export const ReactivateTenantInputSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    reason: ReasonFieldSchema.optional(),
+  })
+  .describe(
+    'Reactivates a suspended tenant.',
+  ) satisfies z.ZodType<ReactivateTenantInput>;

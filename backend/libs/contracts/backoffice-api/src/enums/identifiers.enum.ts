@@ -17,4 +17,6 @@ export enum BackofficeApiCall {
 export enum BackofficeApiRoute {
   GetCompanyConsole = 'backoffice-api.company.get',
   ListCompanies = 'backoffice-api.company.list',
+  SuspendCompany = 'backoffice-api.company.suspend',
+  ReactivateCompany = 'backoffice-api.company.reactivate',
 }

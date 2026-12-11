@@ -608,7 +608,20 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     const suspended = await app
       .internal()
-      .invoke(SuspendTenantCall, { tenantId });
+      .invoke(
+        SuspendTenantCall,
+        { tenantId, reason: 'Unpaid invoices' },
+        tenantId,
+        ownerId,
+      );
+    const probe = app.shards();
+    const [audit] = await probe.rowsIn<{
+      actor_id: string;
+      new_values: { status_reason: string };
+    }>(
+      await probe.shardOfTenant(tenantId),
+      `SELECT actor_id, new_values FROM audit_log WHERE table_name = 'tenants' AND row_id = '${tenantId}' AND new_values->>'status' = 'suspended'`,
+    );
     await new Promise((resolve) =>
       setTimeout(resolve, AuthModuleRules.DEFAULT_CACHE_TTL_MS + 500),
     );
@@ -650,6 +663,10 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       value: { items: [{ userId: ownerId }], nextCursor: null },
     });
     expect(suspended).toMatchObject({ value: { status: 'suspended' } });
+    expect(audit).toMatchObject({
+      actor_id: ownerId,
+      new_values: { status_reason: 'Unpaid invoices' },
+    });
     expect(blocked.body).toMatchObject({
       code: IdentityErrorCode.TenantSuspended,
     });

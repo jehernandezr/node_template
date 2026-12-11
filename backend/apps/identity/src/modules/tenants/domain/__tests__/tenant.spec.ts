@@ -26,6 +26,19 @@ describe('Tenant', () => {
     expect(tenant.canBeDiscarded()).toBe(false);
   });
 
+  it('keeps the reason of the last suspension or reactivation', () => {
+    const tenant = aTenant();
+    tenant.activate();
+
+    tenant.suspend('Unpaid invoices');
+    expect(tenant.snapshot().statusReason).toBe('Unpaid invoices');
+    expect(tenant.suspend('Again')).toBe(false);
+    expect(tenant.snapshot().statusReason).toBe('Unpaid invoices');
+
+    tenant.reactivate();
+    expect(tenant.snapshot().statusReason).toBeNull();
+  });
+
   it('returns an active tenant to provisioning so it can be discarded', () => {
     const tenant = aTenant();
     tenant.activate();
