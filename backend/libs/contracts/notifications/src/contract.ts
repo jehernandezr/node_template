@@ -2,6 +2,7 @@ import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
   defineTenantDirectoryCalls,
+  defineTenantDirectoryDescribeCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -37,6 +38,10 @@ import * as schemas from './schemas/index.ts';
 /** The tenant move calls of notifications, with their exact type to register and call them. */
 export const NotificationsTenantMoveCalls =
   defineTenantMoveCalls('notifications');
+
+/** The notifications tenant directory describe call, with its exact type to register and call it. */
+export const NotificationsTenantDirectoryDescribeCall =
+  defineTenantDirectoryDescribeCall('notifications');
 
 /** The tenant directory calls of notifications, with their exact type to register and call them. */
 export const NotificationsTenantDirectoryCalls =
@@ -107,6 +112,7 @@ export const notificationsContract = defineServiceContract({
     tenantMoveUnpoint: NotificationsTenantMoveCalls.tenantMoveUnpoint,
     tenantMoveReopen: NotificationsTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: NotificationsTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeCall,
     tenantDirectoryPlace:
       NotificationsTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove:

@@ -33,6 +33,7 @@ export enum NotificationsCall {
   TenantMoveUnpoint = 'notifications.tenant-move.unpoint.v1',
   TenantMoveReopen = 'notifications.tenant-move.reopen.v1',
   TenantMoveCleanup = 'notifications.tenant-move.cleanup.v1',
+  TenantDirectoryDescribe = 'notifications.tenant-directory.describe.v1',
   TenantDirectoryPlace = 'notifications.tenant-directory.place.v1',
   TenantDirectoryRemove = 'notifications.tenant-directory.remove.v1',
 }

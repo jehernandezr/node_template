@@ -6,3 +6,4 @@ export * from './message-kind.enum.ts';
 export * from './platform-error-code.enum.ts';
 export * from './problem-detail-key.enum.ts';
 export * from './query-value-kind.enum.ts';
+export * from './tenant-placement-status.enum.ts';

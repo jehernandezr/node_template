@@ -232,6 +232,7 @@ enum NotificationsCall {
   tenantMoveUnpoint('notifications.tenant-move.unpoint.v1'),
   tenantMoveReopen('notifications.tenant-move.reopen.v1'),
   tenantMoveCleanup('notifications.tenant-move.cleanup.v1'),
+  tenantDirectoryDescribe('notifications.tenant-directory.describe.v1'),
   tenantDirectoryPlace('notifications.tenant-directory.place.v1'),
   tenantDirectoryRemove('notifications.tenant-directory.remove.v1');
 

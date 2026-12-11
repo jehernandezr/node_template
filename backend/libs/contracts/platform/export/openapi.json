@@ -263,6 +263,58 @@
         "properties": { "tenantId": { "$ref": "#/components/schemas/Id" } },
         "required": ["tenantId"],
         "description": "Acknowledgement of the placement or removal of a tenant in the directory of a service."
+      },
+      "TenantShardPlacement": {
+        "type": "object",
+        "properties": {
+          "logicalShard": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "instance": {
+            "anyOf": [
+              { "type": "string", "minLength": 1, "maxLength": 64 },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["logicalShard", "instance"],
+        "additionalProperties": false,
+        "description": "A logical shard of a tenant and the physical instance that hosts it, null when the catalog has none."
+      },
+      "TenantDirectoryPlacement": {
+        "type": "object",
+        "properties": {
+          "region": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "status": { "type": "string", "enum": ["active", "migrating"] },
+          "dedicated": { "type": "boolean" },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "shards": {
+            "minItems": 1,
+            "maxItems": 64,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TenantShardPlacement" }
+          }
+        },
+        "required": ["region", "status", "dedicated", "version", "shards"],
+        "additionalProperties": false,
+        "description": "Where a service routes a tenant: region, status, ownership, version and shards."
+      },
+      "TenantDirectoryDescription": {
+        "type": "object",
+        "properties": {
+          "tenantId": { "$ref": "#/components/schemas/Id" },
+          "placement": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/TenantDirectoryPlacement" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["tenantId", "placement"],
+        "additionalProperties": false,
+        "description": "What the shard directory of a service holds for a tenant, with a null placement when it does not hold it."
       }
     },
     "securitySchemes": {

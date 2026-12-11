@@ -24,7 +24,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. `platform` lost `compute_enabled`, the switch of the old local environment: every environment has compute. Still to do:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
-4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Still to do: build it (the `describe` and `summary` calls, `backoffice-api`, the company pages of the `backoffice` microfrontend).
+4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Done too: every service answers `<service>.tenant-directory.describe.v1`. Still to do: build the rest (the `summary` call, `backoffice-api`, the company pages of the `backoffice` microfrontend).
 5. Queries without hand-written SQL. Today about 116 `manager.query`, `runner.query` and `dataSource.query` calls outside the tests and migrations write SQL by hand. Still to do:
    - our own query layer over TypeORM in `@platform/persistence`, a class we own and extend, so code never calls TypeORM's raw `query` directly;
    - its builder adds what TypeORM lacks, such as `exists` and `notExists` subqueries and the other compound conditions the repositories need, so no query is written by hand;

@@ -9,4 +9,5 @@ export enum __Name__Call {
   TenantMoveCleanup = '__name__.tenant-move.cleanup.v1',
   TenantDirectoryPlace = '__name__.tenant-directory.place.v1',
   TenantDirectoryRemove = '__name__.tenant-directory.remove.v1',
+  TenantDirectoryDescribe = '__name__.tenant-directory.describe.v1',
 }

@@ -72,6 +72,7 @@ describe('identity internal calls', () => {
         IdentityCall.AuthenticateApiKey,
         IdentityCall.ListPushTargets,
         IdentityCall.ListMembersByPermission,
+        IdentityCall.TenantDirectoryDescribe,
       ].sort(),
     );
     for (const op of reads) {

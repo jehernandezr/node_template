@@ -138,6 +138,10 @@
           "value": "notifications.tenant-move.cleanup.v1"
         },
         {
+          "name": "TenantDirectoryDescribe",
+          "value": "notifications.tenant-directory.describe.v1"
+        },
+        {
           "name": "TenantDirectoryPlace",
           "value": "notifications.tenant-directory.place.v1"
         },
@@ -843,6 +847,22 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from notifications the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "tenantDirectoryDescribe",
+      "id": "notifications.tenant-directory.describe.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryDescription"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the region, status, ownership, version and shards with their instances where notifications routes a tenant."
     },
     {
       "name": "tenantDirectoryPlace",

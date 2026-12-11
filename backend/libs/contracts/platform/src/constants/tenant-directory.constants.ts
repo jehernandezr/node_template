@@ -8,4 +8,6 @@ export const TenantDirectoryLimits = {
   placeTimeoutMs: 5_000,
   /** Timeout for removing a directory row. */
   removeTimeoutMs: 5_000,
+  /** Timeout for reading where a service routes a tenant. */
+  describeTimeoutMs: 3_000,
 } as const;

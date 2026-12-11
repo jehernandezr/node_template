@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
 import {
   __Name__TenantDirectoryCalls,
+  __Name__TenantDirectoryDescribeCall,
   __Name__TenantMoveCalls,
   __nameCamel__Contract,
 } from '@contracts/__name__';
 import { HttpModule } from '@platform/http/nest';
 import { RemoteIdentityAuthModule } from '@platform/service/nest';
 import {
+  TenantDirectoryDescribeModule,
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
@@ -27,6 +29,7 @@ import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catal
         // generated:modules:manifests
       ],
     }),
+    TenantDirectoryDescribeModule.forFeature(__Name__TenantDirectoryDescribeCall),
     TenantDirectoryModule.forFeature({
       service: __nameCamel__Contract.service,
       manifests: [

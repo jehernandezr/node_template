@@ -55,4 +55,5 @@ abstract final class TenantDirectoryLimits {
   static const int maxGroups = 64;
   static const int placeTimeoutMs = 5000;
   static const int removeTimeoutMs = 5000;
+  static const int describeTimeoutMs = 3000;
 }

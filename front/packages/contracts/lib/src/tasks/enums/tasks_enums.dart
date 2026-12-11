@@ -152,6 +152,7 @@ enum TasksCall {
   tenantMoveUnpoint('tasks.tenant-move.unpoint.v1'),
   tenantMoveReopen('tasks.tenant-move.reopen.v1'),
   tenantMoveCleanup('tasks.tenant-move.cleanup.v1'),
+  tenantDirectoryDescribe('tasks.tenant-directory.describe.v1'),
   tenantDirectoryPlace('tasks.tenant-directory.place.v1'),
   tenantDirectoryRemove('tasks.tenant-directory.remove.v1');
 
