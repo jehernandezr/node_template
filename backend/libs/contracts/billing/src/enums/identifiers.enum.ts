@@ -26,6 +26,7 @@ export enum BillingCall {
   CloseAccount = 'billing.accounts.close.v1',
   GetEntitlements = 'billing.entitlements.get.v1',
   CheckQuota = 'billing.quotas.check.v1',
+  SummarizeUsage = 'billing.usage.summary.v1',
   MarkInvoicePaid = 'billing.invoices.mark-paid.v1',
   MarkInvoiceFailed = 'billing.invoices.mark-failed.v1',
   ListInvoiceChanges = 'billing.invoices.list-changes.v1',

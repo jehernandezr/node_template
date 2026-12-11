@@ -926,7 +926,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the pieces it reads and the `describe` call exist; the console, its BFF and the `summary` call below do not.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the pieces it reads and the `describe` and `summary` calls exist; the console and its BFF do not.
 
 **What a company page shows**
 
@@ -949,7 +949,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 **How it is built**
 
 - The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the planned BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database.
-- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers `billing.usage.summary.v1` with the current period. Sagas are listed by tenant from `saga_directory`, which already stores the tenant of each tracked saga.
+- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. Sagas are listed by tenant from `saga_directory`, which already stores the tenant of each tracked saga.
 - Reads across companies (the company list, sorting by usage or shard) use `AcrossShards` and the catalogs, never a full scan of the shards from the browser.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
 

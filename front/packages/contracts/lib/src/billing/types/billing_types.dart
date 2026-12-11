@@ -925,6 +925,72 @@ final class UsageOverview {
   int get hashCode => contractHash([items]);
 }
 
+/// Billing of a tenant for the company console: subscription, usage of the period and open invoices.
+@immutable
+final class TenantBillingSummary {
+  const TenantBillingSummary({
+    required this.tenantId,
+    required this.subscription,
+    required this.usage,
+    required this.openInvoices,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantBillingSummary.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantBillingSummary(
+        tenantId: json['tenantId'] as String,
+        subscription: Subscription.fromJson(
+          json['subscription'] as Map<String, dynamic>,
+        ),
+        usage: [
+          for (final e0 in json['usage'] as List<dynamic>)
+            QuotaUsage.fromJson(e0 as Map<String, dynamic>),
+        ],
+        openInvoices: [
+          for (final e0 in json['openInvoices'] as List<dynamic>)
+            InvoiceSummary.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantBillingSummary: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final Subscription subscription;
+
+  final List<QuotaUsage> usage;
+
+  final List<InvoiceSummary> openInvoices;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'subscription': subscription.toJson(),
+    'usage': [for (final e0 in usage) e0.toJson()],
+    'openInvoices': [for (final e0 in openInvoices) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantBillingSummary value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantBillingSummary &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(subscription, other.subscription) &&
+          contractEquals(usage, other.usage) &&
+          contractEquals(openInvoices, other.openInvoices);
+
+  @override
+  int get hashCode =>
+      contractHash([tenantId, subscription, usage, openInvoices]);
+}
+
 /// Invoice line of the fixed charge of the plan of the period.
 @immutable
 final class PlanInvoiceLine extends InvoiceLine {

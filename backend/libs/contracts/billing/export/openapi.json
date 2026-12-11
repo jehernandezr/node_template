@@ -625,6 +625,27 @@
         "required": ["items"],
         "description": "Current period usage of each metric with a quota."
       },
+      "TenantBillingSummary": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "subscription": { "$ref": "#/components/schemas/Subscription" },
+          "usage": {
+            "maxItems": 10,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QuotaUsage" }
+          },
+          "openInvoices": {
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InvoiceSummary" }
+          }
+        },
+        "required": ["tenantId", "subscription", "usage", "openInvoices"],
+        "description": "Billing of a tenant for the company console: subscription, usage of the period and open invoices."
+      },
       "PlanInvoiceLine": {
         "type": "object",
         "properties": {
