@@ -1134,7 +1134,7 @@ run "internal_api_base_urls_hold_exactly_the_callees" {
       local.lambda_environment["INTERNAL_API_SIGNER"] == "sigv4" &&
       local.lambda_environment["INTERNAL_API_SIGV4_SERVICE"] == "vpc-lattice-svcs" &&
       local.lambda_environment["INTERNAL_API_ROLE_PREFIX"] == "nt-dev" &&
-      local.lambda_environment["INTERNAL_API_CALLERS"] == "billing,notifications,reports,tasks"
+      local.lambda_environment["INTERNAL_API_CALLERS"] == "backoffice-api,billing,notifications,reports,tasks"
     )
     error_message = "Internal calls are signed with SigV4 for Lattice and authenticated by the caller role, among the services whose callees name this one."
   }
@@ -1190,8 +1190,8 @@ run "a_service_calls_only_its_callees" {
   }
 
   assert {
-    condition     = keys(jsondecode(local.lambda_environment["INTERNAL_API_BASE_URLS"])) == ["billing", "identity"] && local.lambda_environment["INTERNAL_API_CALLERS"] == "identity,reports"
-    error_message = "tasks gets the URLs of identity and billing only, and admits identity and reports, which call it."
+    condition     = keys(jsondecode(local.lambda_environment["INTERNAL_API_BASE_URLS"])) == ["billing", "identity"] && local.lambda_environment["INTERNAL_API_CALLERS"] == "backoffice-api,identity,reports"
+    error_message = "tasks gets the URLs of identity and billing only, and admits backoffice-api, identity and reports, which call it."
   }
 }
 
