@@ -4,8 +4,11 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { PlatformRole } from '../enums/access.enum.ts';
 import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
+  BackofficeTokenSchema,
   MfaChallengeRequestSchema,
   MfaChallengeSchema,
   MfaVerifyRequestSchema,
@@ -14,6 +17,7 @@ import {
   SignInRequestSchema,
   SignInResponseSchema,
 } from '../schemas/auth.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `POST /v1/auth/sign-in`: email and password. May require a second factor. */
 export const SignInRoute = defineRoute({
@@ -98,6 +102,31 @@ export const RefreshSessionRoute = defineRoute({
   access: Access.public(),
   description:
     'Rotates the session token (body on mobile, httpOnly cookie on web) and issues a new access token.',
+});
+
+/**
+ * `POST /v1/auth/backoffice-token`: issues an access token with audience `backoffice` for the caller's
+ * session, the only token the backoffice BFF accepts. It requires a platform role and an MFA no older than
+ * `MfaRules.stepUpMaxAgeMinutes`; the token keeps the `auth_time` and `amr` of that MFA.
+ */
+export const IssueBackofficeTokenRoute = defineRoute({
+  id: IdentityRoute.IssueBackofficeToken,
+  method: HttpMethod.Post,
+  path: '/v1/auth/backoffice-token',
+  response: BackofficeTokenSchema,
+  successStatus: 201,
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    IdentityErrorCode.MfaStepUpRequired,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.authenticated({
+    platformRoles: Object.values(PlatformRole),
+    mfaMaxAgeMinutes: MfaRules.stepUpMaxAgeMinutes,
+  }),
+  description:
+    'Issues an access token with audience backoffice to a platform role holder with a recent MFA.',
 });
 
 /**

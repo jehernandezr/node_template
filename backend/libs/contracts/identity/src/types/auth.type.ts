@@ -99,6 +99,14 @@ export interface StepUpResult {
   mfaVerifiedAt: string;
 }
 
+/** Short-lived access token with audience `backoffice`, for the platform staff on the backoffice BFF. */
+export interface BackofficeToken {
+  /** JWT with `aud: backoffice`; the client keeps it in memory only. */
+  accessToken: string;
+  /** ISO 8601 instant at which `accessToken` expires. */
+  accessExpiresAt: string;
+}
+
 /** Claims of the JWT access token. Instants are epoch seconds. */
 export interface AccessTokenClaims {
   /** Issuer of the region. */

@@ -1,4 +1,4 @@
-import type { AuthMethodReference } from '@contracts/identity';
+import type { AuthMethodReference, TokenAudience } from '@contracts/identity';
 
 /** What `TokensFacade.issue` signs. The roles, the platform roles and the `pv` are computed by `tokens` with `AccessFacade`. */
 export interface AccessTokenInput {
@@ -11,4 +11,6 @@ export interface AccessTokenInput {
   readonly authTime: Date;
   /** Absolute cap of the session (claim `sxp`). */
   readonly sessionExpiresAt: Date;
+  /** Claim `aud`; `TokenAudience.Api` when absent. */
+  readonly audience?: TokenAudience;
 }

@@ -1025,6 +1025,106 @@ extension SessionTokensValidation on SessionTokens {
   List<FieldError> validate() => SessionTokensSchema.validate(toJson());
 }
 
+/// Validator for [BackofficeToken] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class BackofficeTokenSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('accessToken')) {
+      final value33 = json['accessToken'];
+      if (value33 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'accessToken'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value33.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'accessToken'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value33.length > 8192) {
+          addFieldError(
+            errors,
+            joinPath(path, 'accessToken'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'accessToken'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('accessExpiresAt')) {
+      final value34 = json['accessExpiresAt'];
+      if (value34 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'accessExpiresAt'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value34)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'accessExpiresAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'accessExpiresAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [BackofficeToken] against its contract.
+extension BackofficeTokenValidation on BackofficeToken {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => BackofficeTokenSchema.validate(toJson());
+}
+
 /// Validator for [PendingMfa] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -1062,22 +1162,22 @@ abstract final class PendingMfaSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value33 = json['mfaToken'];
-      if (value33 is! String) {
+      final value35 = json['mfaToken'];
+      if (value35 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value33.isEmpty) {
+        if (value35.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value33.length > 2048) {
+        if (value35.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -1093,24 +1193,24 @@ abstract final class PendingMfaSchema {
       );
     }
     if (json.containsKey('methods')) {
-      final value34 = json['methods'];
-      if (value34 is! List) {
+      final value36 = json['methods'];
+      if (value36 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'methods'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value34.isEmpty) {
+        if (value36.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'methods'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        for (var i35 = 0; i35 < value34.length; i35++) {
-          final item36 = value34[i35];
-          if (item36 is! String ||
+        for (var i37 = 0; i37 < value36.length; i37++) {
+          final item38 = value36[i37];
+          if (item38 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'device_otp',
@@ -1118,10 +1218,10 @@ abstract final class PendingMfaSchema {
                     'totp',
                     'recovery_code',
                     'passkey',
-                  }.contains(item36))) {
+                  }.contains(item38))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'methods'), '$i35'),
+              joinPath(joinPath(path, 'methods'), '$i37'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -1180,9 +1280,9 @@ abstract final class SignInResponseSchema {
       return;
     }
     if (json.containsKey('status')) {
-      final value37 = json['status'];
-      if (value37 is! String ||
-          !const <String>{'authenticated', 'mfa_required'}.contains(value37)) {
+      final value39 = json['status'];
+      if (value39 is! String ||
+          !const <String>{'authenticated', 'mfa_required'}.contains(value39)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -1197,40 +1297,40 @@ abstract final class SignInResponseSchema {
       );
     }
     if (json.containsKey('tokens')) {
-      final value38 = json['tokens'];
+      final value40 = json['tokens'];
       SessionTokensSchema.check(
-        value38,
+        value40,
         joinPath(path, 'tokens'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
       );
     }
     if (json.containsKey('mfa')) {
-      final value39 = json['mfa'];
+      final value41 = json['mfa'];
       PendingMfaSchema.check(
-        value39,
+        value41,
         joinPath(path, 'mfa'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
       );
     }
     if (json.containsKey('region')) {
-      final value40 = json['region'];
-      if (value40 is! String) {
+      final value42 = json['region'];
+      if (value42 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value40.isEmpty) {
+        if (value42.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value40.length > 32) {
+        if (value42.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
@@ -1240,29 +1340,29 @@ abstract final class SignInResponseSchema {
       }
     }
     if (json.containsKey('apiBaseUrl')) {
-      final value41 = json['apiBaseUrl'];
-      if (value41 is! String) {
+      final value43 = json['apiBaseUrl'];
+      if (value43 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiBaseUrl'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value41.isEmpty) {
+        if (value43.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'apiBaseUrl'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value41.length > 2048) {
+        if (value43.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'apiBaseUrl'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern5.hasMatch(value41)) {
+        if (!_pattern5.hasMatch(value43)) {
           addFieldError(
             errors,
             joinPath(path, 'apiBaseUrl'),
@@ -1317,22 +1417,22 @@ abstract final class MfaChallengeRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value42 = json['mfaToken'];
-      if (value42 is! String) {
+      final value44 = json['mfaToken'];
+      if (value44 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value42.isEmpty) {
+        if (value44.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value42.length > 2048) {
+        if (value44.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -1348,15 +1448,15 @@ abstract final class MfaChallengeRequestSchema {
       );
     }
     if (json.containsKey('method')) {
-      final value43 = json['method'];
-      if (value43 is! String ||
+      final value45 = json['method'];
+      if (value45 is! String ||
           !const <String>{
             'device_otp',
             'email_otp',
             'totp',
             'recovery_code',
             'passkey',
-          }.contains(value43)) {
+          }.contains(value45)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -1425,15 +1525,15 @@ abstract final class MfaChallengeSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value44 = json['challengeId'];
-      if (value44 is! String) {
+      final value46 = json['challengeId'];
+      if (value46 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value44)) {
+        if (!_pattern0.hasMatch(value46)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -1449,15 +1549,15 @@ abstract final class MfaChallengeSchema {
       );
     }
     if (json.containsKey('method')) {
-      final value45 = json['method'];
-      if (value45 is! String ||
+      final value47 = json['method'];
+      if (value47 is! String ||
           !const <String>{
             'device_otp',
             'email_otp',
             'totp',
             'recovery_code',
             'passkey',
-          }.contains(value45)) {
+          }.contains(value47)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -1472,15 +1572,15 @@ abstract final class MfaChallengeSchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value46 = json['expiresAt'];
-      if (value46 is! String) {
+      final value48 = json['expiresAt'];
+      if (value48 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'expiresAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value46)) {
+        if (!_pattern2.hasMatch(value48)) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
@@ -1496,24 +1596,24 @@ abstract final class MfaChallengeSchema {
       );
     }
     if (json.containsKey('codeLength')) {
-      final value47 = json['codeLength'];
-      if (value47 is! num ||
-          !value47.isFinite ||
-          value47 != value47.roundToDouble()) {
+      final value49 = json['codeLength'];
+      if (value49 is! num ||
+          !value49.isFinite ||
+          value49 != value49.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'codeLength'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value47 < 6) {
+        if (value49 < 6) {
           addFieldError(
             errors,
             joinPath(path, 'codeLength'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value47 > 64) {
+        if (value49 > 64) {
           addFieldError(
             errors,
             joinPath(path, 'codeLength'),
@@ -1568,22 +1668,22 @@ abstract final class MfaVerifyRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value48 = json['mfaToken'];
-      if (value48 is! String) {
+      final value50 = json['mfaToken'];
+      if (value50 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value48.isEmpty) {
+        if (value50.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value48.length > 2048) {
+        if (value50.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -1599,15 +1699,15 @@ abstract final class MfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('challengeId')) {
-      final value49 = json['challengeId'];
-      if (value49 is! String) {
+      final value51 = json['challengeId'];
+      if (value51 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value49)) {
+        if (!_pattern0.hasMatch(value51)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -1623,29 +1723,29 @@ abstract final class MfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('code')) {
-      final value50 = json['code'];
-      if (value50 is! String) {
+      final value52 = json['code'];
+      if (value52 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'code'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value50.length < 6) {
+        if (value52.length < 6) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value50.length > 64) {
+        if (value52.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern6.hasMatch(value50)) {
+        if (!_pattern6.hasMatch(value52)) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
@@ -1661,29 +1761,29 @@ abstract final class MfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('devicePublicKey')) {
-      final value51 = json['devicePublicKey'];
-      if (value51 is! String) {
+      final value53 = json['devicePublicKey'];
+      if (value53 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'devicePublicKey'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value51.isEmpty) {
+        if (value53.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value51.length > 2048) {
+        if (value53.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value51)) {
+        if (!_pattern3.hasMatch(value53)) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
@@ -1752,22 +1852,22 @@ abstract final class SessionTokenRequestSchema {
       return;
     }
     if (json.containsKey('sessionToken')) {
-      final value52 = json['sessionToken'];
-      if (value52 is! String) {
+      final value54 = json['sessionToken'];
+      if (value54 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sessionToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value52.isEmpty) {
+        if (value54.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'sessionToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value52.length > 8192) {
+        if (value54.length > 8192) {
           addFieldError(
             errors,
             joinPath(path, 'sessionToken'),
@@ -1831,22 +1931,22 @@ abstract final class StepUpVerifyRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value53 = json['mfaToken'];
-      if (value53 is! String) {
+      final value55 = json['mfaToken'];
+      if (value55 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value53.isEmpty) {
+        if (value55.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value53.length > 2048) {
+        if (value55.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -1862,15 +1962,15 @@ abstract final class StepUpVerifyRequestSchema {
       );
     }
     if (json.containsKey('challengeId')) {
-      final value54 = json['challengeId'];
-      if (value54 is! String) {
+      final value56 = json['challengeId'];
+      if (value56 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value54)) {
+        if (!_pattern0.hasMatch(value56)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -1886,29 +1986,29 @@ abstract final class StepUpVerifyRequestSchema {
       );
     }
     if (json.containsKey('code')) {
-      final value55 = json['code'];
-      if (value55 is! String) {
+      final value57 = json['code'];
+      if (value57 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'code'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value55.length < 6) {
+        if (value57.length < 6) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value55.length > 64) {
+        if (value57.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern6.hasMatch(value55)) {
+        if (!_pattern6.hasMatch(value57)) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
@@ -1978,9 +2078,9 @@ abstract final class StepUpResultSchema {
       return;
     }
     if (json.containsKey('tokens')) {
-      final value56 = json['tokens'];
+      final value58 = json['tokens'];
       SessionTokensSchema.check(
-        value56,
+        value58,
         joinPath(path, 'tokens'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1993,15 +2093,15 @@ abstract final class StepUpResultSchema {
       );
     }
     if (json.containsKey('mfaVerifiedAt')) {
-      final value57 = json['mfaVerifiedAt'];
-      if (value57 is! String) {
+      final value59 = json['mfaVerifiedAt'];
+      if (value59 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaVerifiedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value57)) {
+        if (!_pattern2.hasMatch(value59)) {
           addFieldError(
             errors,
             joinPath(path, 'mfaVerifiedAt'),
@@ -2062,15 +2162,15 @@ abstract final class SessionSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value58 = json['id'];
-      if (value58 is! String) {
+      final value60 = json['id'];
+      if (value60 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value58)) {
+        if (!_pattern0.hasMatch(value60)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -2086,22 +2186,22 @@ abstract final class SessionSummarySchema {
       );
     }
     if (json.containsKey('deviceName')) {
-      final value59 = json['deviceName'];
-      if (value59 is! String) {
+      final value61 = json['deviceName'];
+      if (value61 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceName'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value59.isEmpty) {
+        if (value61.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'deviceName'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value59.length > 120) {
+        if (value61.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'deviceName'),
@@ -2117,8 +2217,8 @@ abstract final class SessionSummarySchema {
       );
     }
     if (json.containsKey('platform')) {
-      final value60 = json['platform'];
-      if (value60 is! String ||
+      final value62 = json['platform'];
+      if (value62 is! String ||
           !const <String>{
             'ios',
             'android',
@@ -2126,7 +2226,7 @@ abstract final class SessionSummarySchema {
             'macos',
             'windows',
             'linux',
-          }.contains(value60)) {
+          }.contains(value62)) {
         addFieldError(
           errors,
           joinPath(path, 'platform'),
@@ -2141,15 +2241,15 @@ abstract final class SessionSummarySchema {
       );
     }
     if (json.containsKey('lastSeenAt')) {
-      final value61 = json['lastSeenAt'];
-      if (value61 is! String) {
+      final value63 = json['lastSeenAt'];
+      if (value63 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'lastSeenAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value61)) {
+        if (!_pattern2.hasMatch(value63)) {
           addFieldError(
             errors,
             joinPath(path, 'lastSeenAt'),
@@ -2165,8 +2265,8 @@ abstract final class SessionSummarySchema {
       );
     }
     if (json.containsKey('current')) {
-      final value62 = json['current'];
-      if (value62 is! bool) {
+      final value64 = json['current'];
+      if (value64 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'current'),
@@ -2226,26 +2326,26 @@ abstract final class SessionPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value63 = json['items'];
-      if (value63 is! List) {
+      final value65 = json['items'];
+      if (value65 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value63.length > 100) {
+        if (value65.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i64 = 0; i64 < value63.length; i64++) {
-          final item65 = value63[i64];
+        for (var i66 = 0; i66 < value65.length; i66++) {
+          final item67 = value65[i66];
           SessionSummarySchema.check(
-            item65,
-            joinPath(joinPath(path, 'items'), '$i64'),
+            item67,
+            joinPath(joinPath(path, 'items'), '$i66'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -2259,30 +2359,30 @@ abstract final class SessionPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value66 = json['nextCursor'];
-      if (value66 != null) {
-        if (value66 is! String) {
+      final value68 = json['nextCursor'];
+      if (value68 != null) {
+        if (value68 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value66.isEmpty) {
+          if (value68.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value66.length > 512) {
+          if (value68.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value66)) {
+          if (!_pattern3.hasMatch(value68)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -2344,15 +2444,15 @@ abstract final class DeviceSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value67 = json['id'];
-      if (value67 is! String) {
+      final value69 = json['id'];
+      if (value69 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value67)) {
+        if (!_pattern0.hasMatch(value69)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -2368,22 +2468,22 @@ abstract final class DeviceSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value68 = json['name'];
-      if (value68 is! String) {
+      final value70 = json['name'];
+      if (value70 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value68.isEmpty) {
+        if (value70.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value68.length > 120) {
+        if (value70.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -2399,8 +2499,8 @@ abstract final class DeviceSummarySchema {
       );
     }
     if (json.containsKey('platform')) {
-      final value69 = json['platform'];
-      if (value69 is! String ||
+      final value71 = json['platform'];
+      if (value71 is! String ||
           !const <String>{
             'ios',
             'android',
@@ -2408,7 +2508,7 @@ abstract final class DeviceSummarySchema {
             'macos',
             'windows',
             'linux',
-          }.contains(value69)) {
+          }.contains(value71)) {
         addFieldError(
           errors,
           joinPath(path, 'platform'),
@@ -2423,15 +2523,15 @@ abstract final class DeviceSummarySchema {
       );
     }
     if (json.containsKey('lastSeenAt')) {
-      final value70 = json['lastSeenAt'];
-      if (value70 is! String) {
+      final value72 = json['lastSeenAt'];
+      if (value72 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'lastSeenAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value70)) {
+        if (!_pattern2.hasMatch(value72)) {
           addFieldError(
             errors,
             joinPath(path, 'lastSeenAt'),
@@ -2447,15 +2547,15 @@ abstract final class DeviceSummarySchema {
       );
     }
     if (json.containsKey('trustedUntil')) {
-      final value71 = json['trustedUntil'];
-      if (value71 is! String) {
+      final value73 = json['trustedUntil'];
+      if (value73 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'trustedUntil'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value71)) {
+        if (!_pattern2.hasMatch(value73)) {
           addFieldError(
             errors,
             joinPath(path, 'trustedUntil'),
@@ -2465,8 +2565,8 @@ abstract final class DeviceSummarySchema {
       }
     }
     if (json.containsKey('verifier')) {
-      final value72 = json['verifier'];
-      if (value72 is! bool) {
+      final value74 = json['verifier'];
+      if (value74 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'verifier'),
@@ -2526,26 +2626,26 @@ abstract final class DevicePageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value73 = json['items'];
-      if (value73 is! List) {
+      final value75 = json['items'];
+      if (value75 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value73.length > 100) {
+        if (value75.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i74 = 0; i74 < value73.length; i74++) {
-          final item75 = value73[i74];
+        for (var i76 = 0; i76 < value75.length; i76++) {
+          final item77 = value75[i76];
           DeviceSummarySchema.check(
-            item75,
-            joinPath(joinPath(path, 'items'), '$i74'),
+            item77,
+            joinPath(joinPath(path, 'items'), '$i76'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -2559,30 +2659,30 @@ abstract final class DevicePageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value76 = json['nextCursor'];
-      if (value76 != null) {
-        if (value76 is! String) {
+      final value78 = json['nextCursor'];
+      if (value78 != null) {
+        if (value78 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value76.isEmpty) {
+          if (value78.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value76.length > 512) {
+          if (value78.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value76)) {
+          if (!_pattern3.hasMatch(value78)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -2644,15 +2744,15 @@ abstract final class RevokeSessionRequestSchema {
       return;
     }
     if (json.containsKey('sessionId')) {
-      final value77 = json['sessionId'];
-      if (value77 is! String) {
+      final value79 = json['sessionId'];
+      if (value79 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sessionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value77)) {
+        if (!_pattern0.hasMatch(value79)) {
           addFieldError(
             errors,
             joinPath(path, 'sessionId'),
@@ -2722,24 +2822,24 @@ abstract final class RevokedSessionsSchema {
       return;
     }
     if (json.containsKey('revoked')) {
-      final value78 = json['revoked'];
-      if (value78 is! num ||
-          !value78.isFinite ||
-          value78 != value78.roundToDouble()) {
+      final value80 = json['revoked'];
+      if (value80 is! num ||
+          !value80.isFinite ||
+          value80 != value80.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'revoked'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value78 < 0) {
+        if (value80 < 0) {
           addFieldError(
             errors,
             joinPath(path, 'revoked'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value78 > 9007199254740991) {
+        if (value80 > 9007199254740991) {
           addFieldError(
             errors,
             joinPath(path, 'revoked'),
@@ -2800,15 +2900,15 @@ abstract final class RevokeUserSessionsInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value79 = json['userId'];
-      if (value79 is! String) {
+      final value81 = json['userId'];
+      if (value81 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value79)) {
+        if (!_pattern0.hasMatch(value81)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -2824,15 +2924,15 @@ abstract final class RevokeUserSessionsInputSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value80 = json['reason'];
-      if (value80 is! String ||
+      final value82 = json['reason'];
+      if (value82 is! String ||
           !const <String>{
             'logout',
             'user_action',
             'password_changed',
             'admin_action',
             'compromised',
-          }.contains(value80)) {
+          }.contains(value82)) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
@@ -2902,15 +3002,15 @@ abstract final class GetUserAccessInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value81 = json['userId'];
-      if (value81 is! String) {
+      final value83 = json['userId'];
+      if (value83 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value81)) {
+        if (!_pattern0.hasMatch(value83)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -2926,15 +3026,15 @@ abstract final class GetUserAccessInputSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value82 = json['tenantId'];
-      if (value82 is! String) {
+      final value84 = json['tenantId'];
+      if (value84 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value82)) {
+        if (!_pattern0.hasMatch(value84)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -3004,17 +3104,17 @@ abstract final class UserAccessSchema {
       return;
     }
     if (json.containsKey('permissions')) {
-      final value83 = json['permissions'];
-      if (value83 is! List) {
+      final value85 = json['permissions'];
+      if (value85 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i84 = 0; i84 < value83.length; i84++) {
-          final item85 = value83[i84];
-          if (item85 is! String ||
+        for (var i86 = 0; i86 < value85.length; i86++) {
+          final item87 = value85[i86];
+          if (item87 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -3032,10 +3132,10 @@ abstract final class UserAccessSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item85))) {
+                  }.contains(item87))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i84'),
+              joinPath(joinPath(path, 'permissions'), '$i86'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3049,41 +3149,41 @@ abstract final class UserAccessSchema {
       );
     }
     if (json.containsKey('roles')) {
-      final value86 = json['roles'];
-      if (value86 is! List) {
+      final value88 = json['roles'];
+      if (value88 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'roles'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value86.length > 50) {
+        if (value88.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'roles'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i87 = 0; i87 < value86.length; i87++) {
-          final item88 = value86[i87];
-          if (item88 is! String) {
+        for (var i89 = 0; i89 < value88.length; i89++) {
+          final item90 = value88[i89];
+          if (item90 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'roles'), '$i87'),
+              joinPath(joinPath(path, 'roles'), '$i89'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (item88.isEmpty) {
+            if (item90.isEmpty) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roles'), '$i87'),
+                joinPath(joinPath(path, 'roles'), '$i89'),
                 PlatformErrorCode.validationTooShort.code,
               );
             }
-            if (item88.length > 80) {
+            if (item90.length > 80) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roles'), '$i87'),
+                joinPath(joinPath(path, 'roles'), '$i89'),
                 PlatformErrorCode.validationTooLong.code,
               );
             }
@@ -3098,22 +3198,22 @@ abstract final class UserAccessSchema {
       );
     }
     if (json.containsKey('permissionVersion')) {
-      final value89 = json['permissionVersion'];
-      if (value89 is! String) {
+      final value91 = json['permissionVersion'];
+      if (value91 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'permissionVersion'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value89.length > 32) {
+        if (value91.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern7.hasMatch(value89)) {
+        if (!_pattern7.hasMatch(value91)) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
@@ -3129,27 +3229,27 @@ abstract final class UserAccessSchema {
       );
     }
     if (json.containsKey('platformRoles')) {
-      final value90 = json['platformRoles'];
-      if (value90 is! List) {
+      final value92 = json['platformRoles'];
+      if (value92 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'platformRoles'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i91 = 0; i91 < value90.length; i91++) {
-          final item92 = value90[i91];
-          if (item92 is! String ||
+        for (var i93 = 0; i93 < value92.length; i93++) {
+          final item94 = value92[i93];
+          if (item94 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'super_admin',
                     'support',
                     'finance',
                     'read_only',
-                  }.contains(item92))) {
+                  }.contains(item94))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'platformRoles'), '$i91'),
+              joinPath(joinPath(path, 'platformRoles'), '$i93'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3163,27 +3263,27 @@ abstract final class UserAccessSchema {
       );
     }
     if (json.containsKey('features')) {
-      final value93 = json['features'];
-      if (value93 is! List) {
+      final value95 = json['features'];
+      if (value95 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'features'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i94 = 0; i94 < value93.length; i94++) {
-          final item95 = value93[i94];
-          if (item95 is! String ||
+        for (var i96 = 0; i96 < value95.length; i96++) {
+          final item97 = value95[i96];
+          if (item97 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'ai_assistant',
                     'webhooks',
                     'billing',
                     'advanced_reports',
-                  }.contains(item95))) {
+                  }.contains(item97))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'features'), '$i94'),
+              joinPath(joinPath(path, 'features'), '$i96'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3197,22 +3297,22 @@ abstract final class UserAccessSchema {
       );
     }
     if (json.containsKey('flags')) {
-      final value96 = json['flags'];
-      if (value96 is! List) {
+      final value98 = json['flags'];
+      if (value98 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'flags'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i97 = 0; i97 < value96.length; i97++) {
-          final item98 = value96[i97];
-          if (item98 is! String ||
+        for (var i99 = 0; i99 < value98.length; i99++) {
+          final item100 = value98[i99];
+          if (item100 is! String ||
               (!acceptUnknownEnums &&
-                  !const <String>{'new_reports'}.contains(item98))) {
+                  !const <String>{'new_reports'}.contains(item100))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'flags'), '$i97'),
+              joinPath(joinPath(path, 'flags'), '$i99'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3271,15 +3371,15 @@ abstract final class SessionAccessSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value99 = json['userId'];
-      if (value99 is! String) {
+      final value101 = json['userId'];
+      if (value101 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value99)) {
+        if (!_pattern0.hasMatch(value101)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -3295,15 +3395,15 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value100 = json['tenantId'];
-      if (value100 is! String) {
+      final value102 = json['tenantId'];
+      if (value102 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value100)) {
+        if (!_pattern0.hasMatch(value102)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -3319,15 +3419,15 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('sessionId')) {
-      final value101 = json['sessionId'];
-      if (value101 is! String) {
+      final value103 = json['sessionId'];
+      if (value103 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sessionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value101)) {
+        if (!_pattern0.hasMatch(value103)) {
           addFieldError(
             errors,
             joinPath(path, 'sessionId'),
@@ -3343,17 +3443,17 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value102 = json['permissions'];
-      if (value102 is! List) {
+      final value104 = json['permissions'];
+      if (value104 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i103 = 0; i103 < value102.length; i103++) {
-          final item104 = value102[i103];
-          if (item104 is! String ||
+        for (var i105 = 0; i105 < value104.length; i105++) {
+          final item106 = value104[i105];
+          if (item106 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -3371,10 +3471,10 @@ abstract final class SessionAccessSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item104))) {
+                  }.contains(item106))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i103'),
+              joinPath(joinPath(path, 'permissions'), '$i105'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3388,41 +3488,41 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('roles')) {
-      final value105 = json['roles'];
-      if (value105 is! List) {
+      final value107 = json['roles'];
+      if (value107 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'roles'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value105.length > 50) {
+        if (value107.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'roles'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i106 = 0; i106 < value105.length; i106++) {
-          final item107 = value105[i106];
-          if (item107 is! String) {
+        for (var i108 = 0; i108 < value107.length; i108++) {
+          final item109 = value107[i108];
+          if (item109 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'roles'), '$i106'),
+              joinPath(joinPath(path, 'roles'), '$i108'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (item107.isEmpty) {
+            if (item109.isEmpty) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roles'), '$i106'),
+                joinPath(joinPath(path, 'roles'), '$i108'),
                 PlatformErrorCode.validationTooShort.code,
               );
             }
-            if (item107.length > 80) {
+            if (item109.length > 80) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roles'), '$i106'),
+                joinPath(joinPath(path, 'roles'), '$i108'),
                 PlatformErrorCode.validationTooLong.code,
               );
             }
@@ -3437,22 +3537,22 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('permissionVersion')) {
-      final value108 = json['permissionVersion'];
-      if (value108 is! String) {
+      final value110 = json['permissionVersion'];
+      if (value110 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'permissionVersion'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value108.length > 32) {
+        if (value110.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern7.hasMatch(value108)) {
+        if (!_pattern7.hasMatch(value110)) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
@@ -3468,27 +3568,27 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('platformRoles')) {
-      final value109 = json['platformRoles'];
-      if (value109 is! List) {
+      final value111 = json['platformRoles'];
+      if (value111 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'platformRoles'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i110 = 0; i110 < value109.length; i110++) {
-          final item111 = value109[i110];
-          if (item111 is! String ||
+        for (var i112 = 0; i112 < value111.length; i112++) {
+          final item113 = value111[i112];
+          if (item113 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'super_admin',
                     'support',
                     'finance',
                     'read_only',
-                  }.contains(item111))) {
+                  }.contains(item113))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'platformRoles'), '$i110'),
+              joinPath(joinPath(path, 'platformRoles'), '$i112'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3502,27 +3602,27 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('features')) {
-      final value112 = json['features'];
-      if (value112 is! List) {
+      final value114 = json['features'];
+      if (value114 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'features'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i113 = 0; i113 < value112.length; i113++) {
-          final item114 = value112[i113];
-          if (item114 is! String ||
+        for (var i115 = 0; i115 < value114.length; i115++) {
+          final item116 = value114[i115];
+          if (item116 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'ai_assistant',
                     'webhooks',
                     'billing',
                     'advanced_reports',
-                  }.contains(item114))) {
+                  }.contains(item116))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'features'), '$i113'),
+              joinPath(joinPath(path, 'features'), '$i115'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3536,22 +3636,22 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('flags')) {
-      final value115 = json['flags'];
-      if (value115 is! List) {
+      final value117 = json['flags'];
+      if (value117 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'flags'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i116 = 0; i116 < value115.length; i116++) {
-          final item117 = value115[i116];
-          if (item117 is! String ||
+        for (var i118 = 0; i118 < value117.length; i118++) {
+          final item119 = value117[i118];
+          if (item119 is! String ||
               (!acceptUnknownEnums &&
-                  !const <String>{'new_reports'}.contains(item117))) {
+                  !const <String>{'new_reports'}.contains(item119))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'flags'), '$i116'),
+              joinPath(joinPath(path, 'flags'), '$i118'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -3565,16 +3665,16 @@ abstract final class SessionAccessSchema {
       );
     }
     if (json.containsKey('mfaVerifiedAt')) {
-      final value118 = json['mfaVerifiedAt'];
-      if (value118 != null) {
-        if (value118 is! String) {
+      final value120 = json['mfaVerifiedAt'];
+      if (value120 != null) {
+        if (value120 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'mfaVerifiedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value118)) {
+          if (!_pattern2.hasMatch(value120)) {
             addFieldError(
               errors,
               joinPath(path, 'mfaVerifiedAt'),
@@ -3636,15 +3736,15 @@ abstract final class SessionRevokedPayloadSchema {
       return;
     }
     if (json.containsKey('sessionId')) {
-      final value119 = json['sessionId'];
-      if (value119 is! String) {
+      final value121 = json['sessionId'];
+      if (value121 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sessionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value119)) {
+        if (!_pattern0.hasMatch(value121)) {
           addFieldError(
             errors,
             joinPath(path, 'sessionId'),
@@ -3660,15 +3760,15 @@ abstract final class SessionRevokedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value120 = json['userId'];
-      if (value120 is! String) {
+      final value122 = json['userId'];
+      if (value122 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value120)) {
+        if (!_pattern0.hasMatch(value122)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -3684,15 +3784,15 @@ abstract final class SessionRevokedPayloadSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value121 = json['tenantId'];
-      if (value121 is! String) {
+      final value123 = json['tenantId'];
+      if (value123 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value121)) {
+        if (!_pattern0.hasMatch(value123)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -3708,15 +3808,15 @@ abstract final class SessionRevokedPayloadSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value122 = json['reason'];
-      if (value122 is! String ||
+      final value124 = json['reason'];
+      if (value124 is! String ||
           !const <String>{
             'logout',
             'user_action',
             'password_changed',
             'admin_action',
             'compromised',
-          }.contains(value122)) {
+          }.contains(value124)) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
@@ -3731,15 +3831,15 @@ abstract final class SessionRevokedPayloadSchema {
       );
     }
     if (json.containsKey('revokedAt')) {
-      final value123 = json['revokedAt'];
-      if (value123 is! String) {
+      final value125 = json['revokedAt'];
+      if (value125 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'revokedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value123)) {
+        if (!_pattern2.hasMatch(value125)) {
           addFieldError(
             errors,
             joinPath(path, 'revokedAt'),
@@ -3800,9 +3900,9 @@ abstract final class TokensRevokedPayloadSchema {
       return;
     }
     if (json.containsKey('scope')) {
-      final value124 = json['scope'];
-      if (value124 is! String ||
-          !const <String>{'session', 'user', 'tenant'}.contains(value124)) {
+      final value126 = json['scope'];
+      if (value126 is! String ||
+          !const <String>{'session', 'user', 'tenant'}.contains(value126)) {
         addFieldError(
           errors,
           joinPath(path, 'scope'),
@@ -3817,15 +3917,15 @@ abstract final class TokensRevokedPayloadSchema {
       );
     }
     if (json.containsKey('subjectId')) {
-      final value125 = json['subjectId'];
-      if (value125 is! String) {
+      final value127 = json['subjectId'];
+      if (value127 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'subjectId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value125)) {
+        if (!_pattern0.hasMatch(value127)) {
           addFieldError(
             errors,
             joinPath(path, 'subjectId'),
@@ -3841,15 +3941,15 @@ abstract final class TokensRevokedPayloadSchema {
       );
     }
     if (json.containsKey('revokedBefore')) {
-      final value126 = json['revokedBefore'];
-      if (value126 is! String) {
+      final value128 = json['revokedBefore'];
+      if (value128 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'revokedBefore'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value126)) {
+        if (!_pattern2.hasMatch(value128)) {
           addFieldError(
             errors,
             joinPath(path, 'revokedBefore'),
@@ -3910,22 +4010,22 @@ abstract final class SignUpRequestSchema {
       return;
     }
     if (json.containsKey('email')) {
-      final value127 = json['email'];
-      if (value127 is! String) {
+      final value129 = json['email'];
+      if (value129 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value127.length > 254) {
+        if (value129.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value127)) {
+        if (!_pattern4.hasMatch(value129)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -3941,22 +4041,22 @@ abstract final class SignUpRequestSchema {
       );
     }
     if (json.containsKey('password')) {
-      final value128 = json['password'];
-      if (value128 is! String) {
+      final value130 = json['password'];
+      if (value130 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'password'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value128.isEmpty) {
+        if (value130.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'password'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value128.length > 128) {
+        if (value130.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'password'),
@@ -3972,22 +4072,22 @@ abstract final class SignUpRequestSchema {
       );
     }
     if (json.containsKey('displayName')) {
-      final value129 = json['displayName'];
-      if (value129 is! String) {
+      final value131 = json['displayName'];
+      if (value131 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'displayName'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value129.isEmpty) {
+        if (value131.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value129.length > 120) {
+        if (value131.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
@@ -4003,29 +4103,29 @@ abstract final class SignUpRequestSchema {
       );
     }
     if (json.containsKey('locale')) {
-      final value130 = json['locale'];
-      if (value130 is! String) {
+      final value132 = json['locale'];
+      if (value132 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'locale'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value130.length < 2) {
+        if (value132.length < 2) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value130.length > 35) {
+        if (value132.length > 35) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern8.hasMatch(value130)) {
+        if (!_pattern8.hasMatch(value132)) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
@@ -4041,22 +4141,22 @@ abstract final class SignUpRequestSchema {
       );
     }
     if (json.containsKey('invitationToken')) {
-      final value131 = json['invitationToken'];
-      if (value131 is! String) {
+      final value133 = json['invitationToken'];
+      if (value133 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'invitationToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value131.isEmpty) {
+        if (value133.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'invitationToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value131.length > 512) {
+        if (value133.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'invitationToken'),
@@ -4126,22 +4226,22 @@ abstract final class EmailVerificationRequestSchema {
       return;
     }
     if (json.containsKey('email')) {
-      final value132 = json['email'];
-      if (value132 is! String) {
+      final value134 = json['email'];
+      if (value134 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value132.length > 254) {
+        if (value134.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value132)) {
+        if (!_pattern4.hasMatch(value134)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -4212,22 +4312,22 @@ abstract final class EmailVerificationConfirmRequestSchema {
       return;
     }
     if (json.containsKey('token')) {
-      final value133 = json['token'];
-      if (value133 is! String) {
+      final value135 = json['token'];
+      if (value135 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'token'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value133.isEmpty) {
+        if (value135.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value133.length > 512) {
+        if (value135.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
@@ -4299,15 +4399,15 @@ abstract final class UserProfileSchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value134 = json['id'];
-      if (value134 is! String) {
+      final value136 = json['id'];
+      if (value136 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value134)) {
+        if (!_pattern0.hasMatch(value136)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -4323,22 +4423,22 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('email')) {
-      final value135 = json['email'];
-      if (value135 is! String) {
+      final value137 = json['email'];
+      if (value137 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value135.length > 254) {
+        if (value137.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value135)) {
+        if (!_pattern4.hasMatch(value137)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -4354,16 +4454,16 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('emailVerifiedAt')) {
-      final value136 = json['emailVerifiedAt'];
-      if (value136 != null) {
-        if (value136 is! String) {
+      final value138 = json['emailVerifiedAt'];
+      if (value138 != null) {
+        if (value138 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'emailVerifiedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value136)) {
+          if (!_pattern2.hasMatch(value138)) {
             addFieldError(
               errors,
               joinPath(path, 'emailVerifiedAt'),
@@ -4380,22 +4480,22 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('displayName')) {
-      final value137 = json['displayName'];
-      if (value137 is! String) {
+      final value139 = json['displayName'];
+      if (value139 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'displayName'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value137.isEmpty) {
+        if (value139.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value137.length > 120) {
+        if (value139.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
@@ -4411,29 +4511,29 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('locale')) {
-      final value138 = json['locale'];
-      if (value138 is! String) {
+      final value140 = json['locale'];
+      if (value140 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'locale'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value138.length < 2) {
+        if (value140.length < 2) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value138.length > 35) {
+        if (value140.length > 35) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern8.hasMatch(value138)) {
+        if (!_pattern8.hasMatch(value140)) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
@@ -4449,14 +4549,14 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('status')) {
-      final value139 = json['status'];
-      if (value139 is! String ||
+      final value141 = json['status'];
+      if (value141 is! String ||
           !const <String>{
             'pending_verification',
             'active',
             'suspended',
             'deleted',
-          }.contains(value139)) {
+          }.contains(value141)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -4471,15 +4571,15 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('homeTenantId')) {
-      final value140 = json['homeTenantId'];
-      if (value140 is! String) {
+      final value142 = json['homeTenantId'];
+      if (value142 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'homeTenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value140)) {
+        if (!_pattern0.hasMatch(value142)) {
           addFieldError(
             errors,
             joinPath(path, 'homeTenantId'),
@@ -4495,16 +4595,16 @@ abstract final class UserProfileSchema {
       );
     }
     if (json.containsKey('lastTenantId')) {
-      final value141 = json['lastTenantId'];
-      if (value141 != null) {
-        if (value141 is! String) {
+      final value143 = json['lastTenantId'];
+      if (value143 != null) {
+        if (value143 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'lastTenantId'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern0.hasMatch(value141)) {
+          if (!_pattern0.hasMatch(value143)) {
             addFieldError(
               errors,
               joinPath(path, 'lastTenantId'),
@@ -4566,22 +4666,22 @@ abstract final class UpdateProfileRequestSchema {
       return;
     }
     if (json.containsKey('displayName')) {
-      final value142 = json['displayName'];
-      if (value142 is! String) {
+      final value144 = json['displayName'];
+      if (value144 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'displayName'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value142.isEmpty) {
+        if (value144.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value142.length > 120) {
+        if (value144.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
@@ -4591,29 +4691,29 @@ abstract final class UpdateProfileRequestSchema {
       }
     }
     if (json.containsKey('locale')) {
-      final value143 = json['locale'];
-      if (value143 is! String) {
+      final value145 = json['locale'];
+      if (value145 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'locale'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value143.length < 2) {
+        if (value145.length < 2) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value143.length > 35) {
+        if (value145.length > 35) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern8.hasMatch(value143)) {
+        if (!_pattern8.hasMatch(value145)) {
           addFieldError(
             errors,
             joinPath(path, 'locale'),
@@ -4677,22 +4777,22 @@ abstract final class EmailChangeRequestSchema {
       return;
     }
     if (json.containsKey('newEmail')) {
-      final value144 = json['newEmail'];
-      if (value144 is! String) {
+      final value146 = json['newEmail'];
+      if (value146 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'newEmail'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value144.length > 254) {
+        if (value146.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'newEmail'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value144)) {
+        if (!_pattern4.hasMatch(value146)) {
           addFieldError(
             errors,
             joinPath(path, 'newEmail'),
@@ -4762,22 +4862,22 @@ abstract final class EmailChangeConfirmRequestSchema {
       return;
     }
     if (json.containsKey('token')) {
-      final value145 = json['token'];
-      if (value145 is! String) {
+      final value147 = json['token'];
+      if (value147 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'token'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value145.isEmpty) {
+        if (value147.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value145.length > 512) {
+        if (value147.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
@@ -4848,15 +4948,15 @@ abstract final class SuspendUserInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value146 = json['userId'];
-      if (value146 is! String) {
+      final value148 = json['userId'];
+      if (value148 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value146)) {
+        if (!_pattern0.hasMatch(value148)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -4872,22 +4972,22 @@ abstract final class SuspendUserInputSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value147 = json['reason'];
-      if (value147 is! String) {
+      final value149 = json['reason'];
+      if (value149 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value147.isEmpty) {
+        if (value149.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value147.length > 200) {
+        if (value149.length > 200) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
@@ -4951,15 +5051,15 @@ abstract final class ReactivateUserInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value148 = json['userId'];
-      if (value148 is! String) {
+      final value150 = json['userId'];
+      if (value150 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value148)) {
+        if (!_pattern0.hasMatch(value150)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -5029,15 +5129,15 @@ abstract final class UserCallResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value149 = json['userId'];
-      if (value149 is! String) {
+      final value151 = json['userId'];
+      if (value151 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value149)) {
+        if (!_pattern0.hasMatch(value151)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -5053,14 +5153,14 @@ abstract final class UserCallResultSchema {
       );
     }
     if (json.containsKey('status')) {
-      final value150 = json['status'];
-      if (value150 is! String ||
+      final value152 = json['status'];
+      if (value152 is! String ||
           !const <String>{
             'pending_verification',
             'active',
             'suspended',
             'deleted',
-          }.contains(value150)) {
+          }.contains(value152)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -5120,15 +5220,15 @@ abstract final class GetUserProfileInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value151 = json['userId'];
-      if (value151 is! String) {
+      final value153 = json['userId'];
+      if (value153 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value151)) {
+        if (!_pattern0.hasMatch(value153)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -5198,22 +5298,22 @@ abstract final class ChangePasswordRequestSchema {
       return;
     }
     if (json.containsKey('currentPassword')) {
-      final value152 = json['currentPassword'];
-      if (value152 is! String) {
+      final value154 = json['currentPassword'];
+      if (value154 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'currentPassword'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value152.isEmpty) {
+        if (value154.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'currentPassword'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value152.length > 128) {
+        if (value154.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'currentPassword'),
@@ -5229,22 +5329,22 @@ abstract final class ChangePasswordRequestSchema {
       );
     }
     if (json.containsKey('newPassword')) {
-      final value153 = json['newPassword'];
-      if (value153 is! String) {
+      final value155 = json['newPassword'];
+      if (value155 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'newPassword'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value153.isEmpty) {
+        if (value155.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'newPassword'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value153.length > 128) {
+        if (value155.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'newPassword'),
@@ -5314,22 +5414,22 @@ abstract final class PasswordResetRequestSchema {
       return;
     }
     if (json.containsKey('email')) {
-      final value154 = json['email'];
-      if (value154 is! String) {
+      final value156 = json['email'];
+      if (value156 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value154.length > 254) {
+        if (value156.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value154)) {
+        if (!_pattern4.hasMatch(value156)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -5399,22 +5499,22 @@ abstract final class PasswordResetConfirmRequestSchema {
       return;
     }
     if (json.containsKey('token')) {
-      final value155 = json['token'];
-      if (value155 is! String) {
+      final value157 = json['token'];
+      if (value157 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'token'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value155.isEmpty) {
+        if (value157.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value155.length > 512) {
+        if (value157.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
@@ -5430,22 +5530,22 @@ abstract final class PasswordResetConfirmRequestSchema {
       );
     }
     if (json.containsKey('newPassword')) {
-      final value156 = json['newPassword'];
-      if (value156 is! String) {
+      final value158 = json['newPassword'];
+      if (value158 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'newPassword'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value156.isEmpty) {
+        if (value158.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'newPassword'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value156.length > 128) {
+        if (value158.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'newPassword'),
@@ -5516,15 +5616,15 @@ abstract final class RemoveDeviceRequestSchema {
       return;
     }
     if (json.containsKey('deviceId')) {
-      final value157 = json['deviceId'];
-      if (value157 is! String) {
+      final value159 = json['deviceId'];
+      if (value159 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value157)) {
+        if (!_pattern0.hasMatch(value159)) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -5594,15 +5694,15 @@ abstract final class UntrustDeviceRequestSchema {
       return;
     }
     if (json.containsKey('deviceId')) {
-      final value158 = json['deviceId'];
-      if (value158 is! String) {
+      final value160 = json['deviceId'];
+      if (value160 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value158)) {
+        if (!_pattern0.hasMatch(value160)) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -5672,22 +5772,22 @@ abstract final class PushTokenRequestSchema {
       return;
     }
     if (json.containsKey('pushToken')) {
-      final value159 = json['pushToken'];
-      if (value159 is! String) {
+      final value161 = json['pushToken'];
+      if (value161 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'pushToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value159.isEmpty) {
+        if (value161.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'pushToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value159.length > 512) {
+        if (value161.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'pushToken'),
@@ -5757,22 +5857,22 @@ abstract final class PullDeviceApprovalsRequestSchema {
       return;
     }
     if (json.containsKey('deviceId')) {
-      final value160 = json['deviceId'];
-      if (value160 is! String) {
+      final value162 = json['deviceId'];
+      if (value162 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value160.isEmpty) {
+        if (value162.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value160.length > 512) {
+        if (value162.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -5788,15 +5888,15 @@ abstract final class PullDeviceApprovalsRequestSchema {
       );
     }
     if (json.containsKey('timestamp')) {
-      final value161 = json['timestamp'];
-      if (value161 is! String) {
+      final value163 = json['timestamp'];
+      if (value163 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'timestamp'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value161)) {
+        if (!_pattern2.hasMatch(value163)) {
           addFieldError(
             errors,
             joinPath(path, 'timestamp'),
@@ -5812,29 +5912,29 @@ abstract final class PullDeviceApprovalsRequestSchema {
       );
     }
     if (json.containsKey('nonce')) {
-      final value162 = json['nonce'];
-      if (value162 is! String) {
+      final value164 = json['nonce'];
+      if (value164 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'nonce'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value162.length < 16) {
+        if (value164.length < 16) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value162.length > 128) {
+        if (value164.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value162)) {
+        if (!_pattern3.hasMatch(value164)) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
@@ -5850,29 +5950,29 @@ abstract final class PullDeviceApprovalsRequestSchema {
       );
     }
     if (json.containsKey('signature')) {
-      final value163 = json['signature'];
-      if (value163 is! String) {
+      final value165 = json['signature'];
+      if (value165 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'signature'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value163.isEmpty) {
+        if (value165.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value163.length > 256) {
+        if (value165.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value163)) {
+        if (!_pattern3.hasMatch(value165)) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
@@ -5948,15 +6048,15 @@ abstract final class DenyDeviceApprovalRequestSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value164 = json['challengeId'];
-      if (value164 is! String) {
+      final value166 = json['challengeId'];
+      if (value166 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value164)) {
+        if (!_pattern0.hasMatch(value166)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -5972,22 +6072,22 @@ abstract final class DenyDeviceApprovalRequestSchema {
       );
     }
     if (json.containsKey('deviceId')) {
-      final value165 = json['deviceId'];
-      if (value165 is! String) {
+      final value167 = json['deviceId'];
+      if (value167 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value165.isEmpty) {
+        if (value167.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value165.length > 512) {
+        if (value167.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -6003,15 +6103,15 @@ abstract final class DenyDeviceApprovalRequestSchema {
       );
     }
     if (json.containsKey('timestamp')) {
-      final value166 = json['timestamp'];
-      if (value166 is! String) {
+      final value168 = json['timestamp'];
+      if (value168 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'timestamp'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value166)) {
+        if (!_pattern2.hasMatch(value168)) {
           addFieldError(
             errors,
             joinPath(path, 'timestamp'),
@@ -6027,29 +6127,29 @@ abstract final class DenyDeviceApprovalRequestSchema {
       );
     }
     if (json.containsKey('nonce')) {
-      final value167 = json['nonce'];
-      if (value167 is! String) {
+      final value169 = json['nonce'];
+      if (value169 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'nonce'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value167.length < 16) {
+        if (value169.length < 16) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value167.length > 128) {
+        if (value169.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value167)) {
+        if (!_pattern3.hasMatch(value169)) {
           addFieldError(
             errors,
             joinPath(path, 'nonce'),
@@ -6065,29 +6165,29 @@ abstract final class DenyDeviceApprovalRequestSchema {
       );
     }
     if (json.containsKey('signature')) {
-      final value168 = json['signature'];
-      if (value168 is! String) {
+      final value170 = json['signature'];
+      if (value170 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'signature'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value168.isEmpty) {
+        if (value170.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value168.length > 256) {
+        if (value170.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value168)) {
+        if (!_pattern3.hasMatch(value170)) {
           addFieldError(
             errors,
             joinPath(path, 'signature'),
@@ -6164,22 +6264,22 @@ abstract final class ApprovalContextSchema {
       return;
     }
     if (json.containsKey('browser')) {
-      final value169 = json['browser'];
-      if (value169 is! String) {
+      final value171 = json['browser'];
+      if (value171 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'browser'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value169.isEmpty) {
+        if (value171.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'browser'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value169.length > 120) {
+        if (value171.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'browser'),
@@ -6189,22 +6289,22 @@ abstract final class ApprovalContextSchema {
       }
     }
     if (json.containsKey('os')) {
-      final value170 = json['os'];
-      if (value170 is! String) {
+      final value172 = json['os'];
+      if (value172 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'os'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value170.isEmpty) {
+        if (value172.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'os'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value170.length > 120) {
+        if (value172.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'os'),
@@ -6214,22 +6314,22 @@ abstract final class ApprovalContextSchema {
       }
     }
     if (json.containsKey('ip')) {
-      final value171 = json['ip'];
-      if (value171 is! String) {
+      final value173 = json['ip'];
+      if (value173 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'ip'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value171.isEmpty) {
+        if (value173.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'ip'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value171.length > 120) {
+        if (value173.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'ip'),
@@ -6239,22 +6339,22 @@ abstract final class ApprovalContextSchema {
       }
     }
     if (json.containsKey('city')) {
-      final value172 = json['city'];
-      if (value172 is! String) {
+      final value174 = json['city'];
+      if (value174 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'city'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value172.isEmpty) {
+        if (value174.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'city'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value172.length > 120) {
+        if (value174.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'city'),
@@ -6309,15 +6409,15 @@ abstract final class DeviceApprovalSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value173 = json['challengeId'];
-      if (value173 is! String) {
+      final value175 = json['challengeId'];
+      if (value175 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value173)) {
+        if (!_pattern0.hasMatch(value175)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -6333,22 +6433,22 @@ abstract final class DeviceApprovalSchema {
       );
     }
     if (json.containsKey('code')) {
-      final value174 = json['code'];
-      if (value174 is! String) {
+      final value176 = json['code'];
+      if (value176 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'code'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value174.length < 6) {
+        if (value176.length < 6) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value174.length > 64) {
+        if (value176.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
@@ -6364,15 +6464,15 @@ abstract final class DeviceApprovalSchema {
       );
     }
     if (json.containsKey('requestedAt')) {
-      final value175 = json['requestedAt'];
-      if (value175 is! String) {
+      final value177 = json['requestedAt'];
+      if (value177 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'requestedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value175)) {
+        if (!_pattern2.hasMatch(value177)) {
           addFieldError(
             errors,
             joinPath(path, 'requestedAt'),
@@ -6388,15 +6488,15 @@ abstract final class DeviceApprovalSchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value176 = json['expiresAt'];
-      if (value176 is! String) {
+      final value178 = json['expiresAt'];
+      if (value178 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'expiresAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value176)) {
+        if (!_pattern2.hasMatch(value178)) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
@@ -6412,9 +6512,9 @@ abstract final class DeviceApprovalSchema {
       );
     }
     if (json.containsKey('context')) {
-      final value177 = json['context'];
+      final value179 = json['context'];
       ApprovalContextSchema.check(
-        value177,
+        value179,
         joinPath(path, 'context'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -6472,26 +6572,26 @@ abstract final class DeviceApprovalsSchema {
       return;
     }
     if (json.containsKey('approvals')) {
-      final value178 = json['approvals'];
-      if (value178 is! List) {
+      final value180 = json['approvals'];
+      if (value180 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'approvals'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value178.length > 20) {
+        if (value180.length > 20) {
           addFieldError(
             errors,
             joinPath(path, 'approvals'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i179 = 0; i179 < value178.length; i179++) {
-          final item180 = value178[i179];
+        for (var i181 = 0; i181 < value180.length; i181++) {
+          final item182 = value180[i181];
           DeviceApprovalSchema.check(
-            item180,
-            joinPath(joinPath(path, 'approvals'), '$i179'),
+            item182,
+            joinPath(joinPath(path, 'approvals'), '$i181'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -6550,22 +6650,22 @@ abstract final class TotpEnrollmentSchema {
       return;
     }
     if (json.containsKey('secret')) {
-      final value181 = json['secret'];
-      if (value181 is! String) {
+      final value183 = json['secret'];
+      if (value183 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'secret'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value181.isEmpty) {
+        if (value183.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'secret'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value181.length > 128) {
+        if (value183.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'secret'),
@@ -6581,22 +6681,22 @@ abstract final class TotpEnrollmentSchema {
       );
     }
     if (json.containsKey('otpauthUri')) {
-      final value182 = json['otpauthUri'];
-      if (value182 is! String) {
+      final value184 = json['otpauthUri'];
+      if (value184 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'otpauthUri'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value182.isEmpty) {
+        if (value184.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'otpauthUri'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value182.length > 512) {
+        if (value184.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'otpauthUri'),
@@ -6657,29 +6757,29 @@ abstract final class TotpConfirmRequestSchema {
       return;
     }
     if (json.containsKey('code')) {
-      final value183 = json['code'];
-      if (value183 is! String) {
+      final value185 = json['code'];
+      if (value185 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'code'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value183.length < 6) {
+        if (value185.length < 6) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value183.length > 8) {
+        if (value185.length > 8) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern9.hasMatch(value183)) {
+        if (!_pattern9.hasMatch(value185)) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
@@ -6749,41 +6849,41 @@ abstract final class RecoveryCodesSchema {
       return;
     }
     if (json.containsKey('codes')) {
-      final value184 = json['codes'];
-      if (value184 is! List) {
+      final value186 = json['codes'];
+      if (value186 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'codes'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value184.length > 20) {
+        if (value186.length > 20) {
           addFieldError(
             errors,
             joinPath(path, 'codes'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i185 = 0; i185 < value184.length; i185++) {
-          final item186 = value184[i185];
-          if (item186 is! String) {
+        for (var i187 = 0; i187 < value186.length; i187++) {
+          final item188 = value186[i187];
+          if (item188 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'codes'), '$i185'),
+              joinPath(joinPath(path, 'codes'), '$i187'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (item186.length < 8) {
+            if (item188.length < 8) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'codes'), '$i185'),
+                joinPath(joinPath(path, 'codes'), '$i187'),
                 PlatformErrorCode.validationTooShort.code,
               );
             }
-            if (item186.length > 64) {
+            if (item188.length > 64) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'codes'), '$i185'),
+                joinPath(joinPath(path, 'codes'), '$i187'),
                 PlatformErrorCode.validationTooLong.code,
               );
             }
@@ -6843,22 +6943,22 @@ abstract final class MfaRecoveryStartRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value187 = json['mfaToken'];
-      if (value187 is! String) {
+      final value189 = json['mfaToken'];
+      if (value189 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value187.isEmpty) {
+        if (value189.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value187.length > 2048) {
+        if (value189.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -6929,15 +7029,15 @@ abstract final class MfaRecoveryStartedSchema {
       return;
     }
     if (json.containsKey('availableAt')) {
-      final value188 = json['availableAt'];
-      if (value188 is! String) {
+      final value190 = json['availableAt'];
+      if (value190 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'availableAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value188)) {
+        if (!_pattern2.hasMatch(value190)) {
           addFieldError(
             errors,
             joinPath(path, 'availableAt'),
@@ -6998,22 +7098,22 @@ abstract final class MfaRecoveryConfirmRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value189 = json['mfaToken'];
-      if (value189 is! String) {
+      final value191 = json['mfaToken'];
+      if (value191 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value189.isEmpty) {
+        if (value191.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value189.length > 2048) {
+        if (value191.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -7029,22 +7129,22 @@ abstract final class MfaRecoveryConfirmRequestSchema {
       );
     }
     if (json.containsKey('token')) {
-      final value190 = json['token'];
-      if (value190 is! String) {
+      final value192 = json['token'];
+      if (value192 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'token'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value190.isEmpty) {
+        if (value192.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value190.length > 512) {
+        if (value192.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
@@ -7060,29 +7160,29 @@ abstract final class MfaRecoveryConfirmRequestSchema {
       );
     }
     if (json.containsKey('devicePublicKey')) {
-      final value191 = json['devicePublicKey'];
-      if (value191 is! String) {
+      final value193 = json['devicePublicKey'];
+      if (value193 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'devicePublicKey'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value191.isEmpty) {
+        if (value193.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value191.length > 2048) {
+        if (value193.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value191)) {
+        if (!_pattern3.hasMatch(value193)) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
@@ -7151,15 +7251,15 @@ abstract final class PasskeyOptionsSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value192 = json['challengeId'];
-      if (value192 is! String) {
+      final value194 = json['challengeId'];
+      if (value194 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value192)) {
+        if (!_pattern0.hasMatch(value194)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -7175,29 +7275,29 @@ abstract final class PasskeyOptionsSchema {
       );
     }
     if (json.containsKey('optionsJson')) {
-      final value193 = json['optionsJson'];
-      if (value193 is! String) {
+      final value195 = json['optionsJson'];
+      if (value195 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'optionsJson'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value193.isEmpty) {
+        if (value195.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'optionsJson'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value193.length > 8192) {
+        if (value195.length > 8192) {
           addFieldError(
             errors,
             joinPath(path, 'optionsJson'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value193)) {
+        if (!_pattern3.hasMatch(value195)) {
           addFieldError(
             errors,
             joinPath(path, 'optionsJson'),
@@ -7258,15 +7358,15 @@ abstract final class PasskeySignInVerifyRequestSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value194 = json['challengeId'];
-      if (value194 is! String) {
+      final value196 = json['challengeId'];
+      if (value196 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value194)) {
+        if (!_pattern0.hasMatch(value196)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -7282,29 +7382,29 @@ abstract final class PasskeySignInVerifyRequestSchema {
       );
     }
     if (json.containsKey('credentialJson')) {
-      final value195 = json['credentialJson'];
-      if (value195 is! String) {
+      final value197 = json['credentialJson'];
+      if (value197 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'credentialJson'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value195.isEmpty) {
+        if (value197.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value195.length > 16384) {
+        if (value197.length > 16384) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value195)) {
+        if (!_pattern3.hasMatch(value197)) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
@@ -7320,9 +7420,9 @@ abstract final class PasskeySignInVerifyRequestSchema {
       );
     }
     if (json.containsKey('device')) {
-      final value196 = json['device'];
+      final value198 = json['device'];
       DeviceSignatureFieldsSchema.check(
-        value196,
+        value198,
         joinPath(path, 'device'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -7388,22 +7488,22 @@ abstract final class PasskeyMfaOptionsRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value197 = json['mfaToken'];
-      if (value197 is! String) {
+      final value199 = json['mfaToken'];
+      if (value199 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value197.isEmpty) {
+        if (value199.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value197.length > 2048) {
+        if (value199.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -7474,22 +7574,22 @@ abstract final class PasskeyMfaVerifyRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value198 = json['mfaToken'];
-      if (value198 is! String) {
+      final value200 = json['mfaToken'];
+      if (value200 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value198.isEmpty) {
+        if (value200.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value198.length > 2048) {
+        if (value200.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -7505,15 +7605,15 @@ abstract final class PasskeyMfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('challengeId')) {
-      final value199 = json['challengeId'];
-      if (value199 is! String) {
+      final value201 = json['challengeId'];
+      if (value201 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value199)) {
+        if (!_pattern0.hasMatch(value201)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -7529,29 +7629,29 @@ abstract final class PasskeyMfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('credentialJson')) {
-      final value200 = json['credentialJson'];
-      if (value200 is! String) {
+      final value202 = json['credentialJson'];
+      if (value202 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'credentialJson'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value200.isEmpty) {
+        if (value202.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value200.length > 16384) {
+        if (value202.length > 16384) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value200)) {
+        if (!_pattern3.hasMatch(value202)) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
@@ -7567,29 +7667,29 @@ abstract final class PasskeyMfaVerifyRequestSchema {
       );
     }
     if (json.containsKey('devicePublicKey')) {
-      final value201 = json['devicePublicKey'];
-      if (value201 is! String) {
+      final value203 = json['devicePublicKey'];
+      if (value203 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'devicePublicKey'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value201.isEmpty) {
+        if (value203.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value201.length > 2048) {
+        if (value203.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value201)) {
+        if (!_pattern3.hasMatch(value203)) {
           addFieldError(
             errors,
             joinPath(path, 'devicePublicKey'),
@@ -7659,22 +7759,22 @@ abstract final class PasskeyStepUpOptionsRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value202 = json['mfaToken'];
-      if (value202 is! String) {
+      final value204 = json['mfaToken'];
+      if (value204 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value202.isEmpty) {
+        if (value204.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value202.length > 2048) {
+        if (value204.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -7745,22 +7845,22 @@ abstract final class PasskeyStepUpVerifyRequestSchema {
       return;
     }
     if (json.containsKey('mfaToken')) {
-      final value203 = json['mfaToken'];
-      if (value203 is! String) {
+      final value205 = json['mfaToken'];
+      if (value205 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'mfaToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value203.isEmpty) {
+        if (value205.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value203.length > 2048) {
+        if (value205.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'mfaToken'),
@@ -7776,15 +7876,15 @@ abstract final class PasskeyStepUpVerifyRequestSchema {
       );
     }
     if (json.containsKey('challengeId')) {
-      final value204 = json['challengeId'];
-      if (value204 is! String) {
+      final value206 = json['challengeId'];
+      if (value206 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value204)) {
+        if (!_pattern0.hasMatch(value206)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -7800,29 +7900,29 @@ abstract final class PasskeyStepUpVerifyRequestSchema {
       );
     }
     if (json.containsKey('credentialJson')) {
-      final value205 = json['credentialJson'];
-      if (value205 is! String) {
+      final value207 = json['credentialJson'];
+      if (value207 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'credentialJson'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value205.isEmpty) {
+        if (value207.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value205.length > 16384) {
+        if (value207.length > 16384) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value205)) {
+        if (!_pattern3.hasMatch(value207)) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
@@ -7897,15 +7997,15 @@ abstract final class PasskeySummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value206 = json['id'];
-      if (value206 is! String) {
+      final value208 = json['id'];
+      if (value208 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value206)) {
+        if (!_pattern0.hasMatch(value208)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -7921,22 +8021,22 @@ abstract final class PasskeySummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value207 = json['name'];
-      if (value207 is! String) {
+      final value209 = json['name'];
+      if (value209 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value207.isEmpty) {
+        if (value209.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value207.length > 120) {
+        if (value209.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -7952,15 +8052,15 @@ abstract final class PasskeySummarySchema {
       );
     }
     if (json.containsKey('createdAt')) {
-      final value208 = json['createdAt'];
-      if (value208 is! String) {
+      final value210 = json['createdAt'];
+      if (value210 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value208)) {
+        if (!_pattern2.hasMatch(value210)) {
           addFieldError(
             errors,
             joinPath(path, 'createdAt'),
@@ -7976,16 +8076,16 @@ abstract final class PasskeySummarySchema {
       );
     }
     if (json.containsKey('lastUsedAt')) {
-      final value209 = json['lastUsedAt'];
-      if (value209 != null) {
-        if (value209 is! String) {
+      final value211 = json['lastUsedAt'];
+      if (value211 != null) {
+        if (value211 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'lastUsedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value209)) {
+          if (!_pattern2.hasMatch(value211)) {
             addFieldError(
               errors,
               joinPath(path, 'lastUsedAt'),
@@ -8002,8 +8102,8 @@ abstract final class PasskeySummarySchema {
       );
     }
     if (json.containsKey('backedUp')) {
-      final value210 = json['backedUp'];
-      if (value210 is! bool) {
+      final value212 = json['backedUp'];
+      if (value212 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'backedUp'),
@@ -8063,26 +8163,26 @@ abstract final class PasskeyPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value211 = json['items'];
-      if (value211 is! List) {
+      final value213 = json['items'];
+      if (value213 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value211.length > 100) {
+        if (value213.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i212 = 0; i212 < value211.length; i212++) {
-          final item213 = value211[i212];
+        for (var i214 = 0; i214 < value213.length; i214++) {
+          final item215 = value213[i214];
           PasskeySummarySchema.check(
-            item213,
-            joinPath(joinPath(path, 'items'), '$i212'),
+            item215,
+            joinPath(joinPath(path, 'items'), '$i214'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -8096,30 +8196,30 @@ abstract final class PasskeyPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value214 = json['nextCursor'];
-      if (value214 != null) {
-        if (value214 is! String) {
+      final value216 = json['nextCursor'];
+      if (value216 != null) {
+        if (value216 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value214.isEmpty) {
+          if (value216.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value214.length > 512) {
+          if (value216.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value214)) {
+          if (!_pattern3.hasMatch(value216)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -8181,15 +8281,15 @@ abstract final class RegisterPasskeyRequestSchema {
       return;
     }
     if (json.containsKey('challengeId')) {
-      final value215 = json['challengeId'];
-      if (value215 is! String) {
+      final value217 = json['challengeId'];
+      if (value217 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'challengeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value215)) {
+        if (!_pattern0.hasMatch(value217)) {
           addFieldError(
             errors,
             joinPath(path, 'challengeId'),
@@ -8205,29 +8305,29 @@ abstract final class RegisterPasskeyRequestSchema {
       );
     }
     if (json.containsKey('credentialJson')) {
-      final value216 = json['credentialJson'];
-      if (value216 is! String) {
+      final value218 = json['credentialJson'];
+      if (value218 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'credentialJson'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value216.isEmpty) {
+        if (value218.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value216.length > 16384) {
+        if (value218.length > 16384) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value216)) {
+        if (!_pattern3.hasMatch(value218)) {
           addFieldError(
             errors,
             joinPath(path, 'credentialJson'),
@@ -8243,22 +8343,22 @@ abstract final class RegisterPasskeyRequestSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value217 = json['name'];
-      if (value217 is! String) {
+      final value219 = json['name'];
+      if (value219 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value217.isEmpty) {
+        if (value219.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value217.length > 120) {
+        if (value219.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -8333,15 +8433,15 @@ abstract final class RemovePasskeyRequestSchema {
       return;
     }
     if (json.containsKey('passkeyId')) {
-      final value218 = json['passkeyId'];
-      if (value218 is! String) {
+      final value220 = json['passkeyId'];
+      if (value220 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'passkeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value218)) {
+        if (!_pattern0.hasMatch(value220)) {
           addFieldError(
             errors,
             joinPath(path, 'passkeyId'),
@@ -8411,15 +8511,15 @@ abstract final class TenantSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value219 = json['id'];
-      if (value219 is! String) {
+      final value221 = json['id'];
+      if (value221 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value219)) {
+        if (!_pattern0.hasMatch(value221)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -8435,29 +8535,29 @@ abstract final class TenantSummarySchema {
       );
     }
     if (json.containsKey('slug')) {
-      final value220 = json['slug'];
-      if (value220 is! String) {
+      final value222 = json['slug'];
+      if (value222 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'slug'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value220.length < 3) {
+        if (value222.length < 3) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value220.length > 63) {
+        if (value222.length > 63) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern10.hasMatch(value220)) {
+        if (!_pattern10.hasMatch(value222)) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
@@ -8473,22 +8573,22 @@ abstract final class TenantSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value221 = json['name'];
-      if (value221 is! String) {
+      final value223 = json['name'];
+      if (value223 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value221.isEmpty) {
+        if (value223.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value221.length > 120) {
+        if (value223.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -8504,22 +8604,22 @@ abstract final class TenantSummarySchema {
       );
     }
     if (json.containsKey('region')) {
-      final value222 = json['region'];
-      if (value222 is! String) {
+      final value224 = json['region'];
+      if (value224 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value222.isEmpty) {
+        if (value224.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value222.length > 32) {
+        if (value224.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
@@ -8535,13 +8635,13 @@ abstract final class TenantSummarySchema {
       );
     }
     if (json.containsKey('kind')) {
-      final value223 = json['kind'];
-      if (value223 is! String ||
+      final value225 = json['kind'];
+      if (value225 is! String ||
           !const <String>{
             'organization',
             'shared_customers',
             'platform',
-          }.contains(value223)) {
+          }.contains(value225)) {
         addFieldError(
           errors,
           joinPath(path, 'kind'),
@@ -8556,14 +8656,14 @@ abstract final class TenantSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value224 = json['status'];
-      if (value224 is! String ||
+      final value226 = json['status'];
+      if (value226 is! String ||
           !const <String>{
             'provisioning',
             'active',
             'suspended',
             'deleting',
-          }.contains(value224)) {
+          }.contains(value226)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -8623,29 +8723,29 @@ abstract final class CreateTenantRequestSchema {
       return;
     }
     if (json.containsKey('slug')) {
-      final value225 = json['slug'];
-      if (value225 is! String) {
+      final value227 = json['slug'];
+      if (value227 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'slug'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value225.length < 3) {
+        if (value227.length < 3) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value225.length > 63) {
+        if (value227.length > 63) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern10.hasMatch(value225)) {
+        if (!_pattern10.hasMatch(value227)) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
@@ -8661,22 +8761,22 @@ abstract final class CreateTenantRequestSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value226 = json['name'];
-      if (value226 is! String) {
+      final value228 = json['name'];
+      if (value228 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value226.isEmpty) {
+        if (value228.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value226.length > 120) {
+        if (value228.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -8692,22 +8792,22 @@ abstract final class CreateTenantRequestSchema {
       );
     }
     if (json.containsKey('region')) {
-      final value227 = json['region'];
-      if (value227 is! String) {
+      final value229 = json['region'];
+      if (value229 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value227.isEmpty) {
+        if (value229.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value227.length > 32) {
+        if (value229.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
@@ -8771,22 +8871,22 @@ abstract final class UpdateTenantRequestSchema {
       return;
     }
     if (json.containsKey('name')) {
-      final value228 = json['name'];
-      if (value228 is! String) {
+      final value230 = json['name'];
+      if (value230 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value228.isEmpty) {
+        if (value230.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value228.length > 120) {
+        if (value230.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -8850,15 +8950,15 @@ abstract final class MyTenantSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value229 = json['id'];
-      if (value229 is! String) {
+      final value231 = json['id'];
+      if (value231 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value229)) {
+        if (!_pattern0.hasMatch(value231)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -8874,29 +8974,29 @@ abstract final class MyTenantSummarySchema {
       );
     }
     if (json.containsKey('slug')) {
-      final value230 = json['slug'];
-      if (value230 is! String) {
+      final value232 = json['slug'];
+      if (value232 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'slug'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value230.length < 3) {
+        if (value232.length < 3) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value230.length > 63) {
+        if (value232.length > 63) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern10.hasMatch(value230)) {
+        if (!_pattern10.hasMatch(value232)) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
@@ -8912,22 +9012,22 @@ abstract final class MyTenantSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value231 = json['name'];
-      if (value231 is! String) {
+      final value233 = json['name'];
+      if (value233 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value231.isEmpty) {
+        if (value233.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value231.length > 120) {
+        if (value233.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -8943,13 +9043,13 @@ abstract final class MyTenantSummarySchema {
       );
     }
     if (json.containsKey('kind')) {
-      final value232 = json['kind'];
-      if (value232 is! String ||
+      final value234 = json['kind'];
+      if (value234 is! String ||
           !const <String>{
             'organization',
             'shared_customers',
             'platform',
-          }.contains(value232)) {
+          }.contains(value234)) {
         addFieldError(
           errors,
           joinPath(path, 'kind'),
@@ -8964,14 +9064,14 @@ abstract final class MyTenantSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value233 = json['status'];
-      if (value233 is! String ||
+      final value235 = json['status'];
+      if (value235 is! String ||
           !const <String>{
             'provisioning',
             'active',
             'suspended',
             'deleting',
-          }.contains(value233)) {
+          }.contains(value235)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -8986,15 +9086,15 @@ abstract final class MyTenantSummarySchema {
       );
     }
     if (json.containsKey('joinedAt')) {
-      final value234 = json['joinedAt'];
-      if (value234 is! String) {
+      final value236 = json['joinedAt'];
+      if (value236 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'joinedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value234)) {
+        if (!_pattern2.hasMatch(value236)) {
           addFieldError(
             errors,
             joinPath(path, 'joinedAt'),
@@ -9055,26 +9155,26 @@ abstract final class MyTenantPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value235 = json['items'];
-      if (value235 is! List) {
+      final value237 = json['items'];
+      if (value237 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value235.length > 100) {
+        if (value237.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i236 = 0; i236 < value235.length; i236++) {
-          final item237 = value235[i236];
+        for (var i238 = 0; i238 < value237.length; i238++) {
+          final item239 = value237[i238];
           MyTenantSummarySchema.check(
-            item237,
-            joinPath(joinPath(path, 'items'), '$i236'),
+            item239,
+            joinPath(joinPath(path, 'items'), '$i238'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -9088,30 +9188,30 @@ abstract final class MyTenantPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value238 = json['nextCursor'];
-      if (value238 != null) {
-        if (value238 is! String) {
+      final value240 = json['nextCursor'];
+      if (value240 != null) {
+        if (value240 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value238.isEmpty) {
+          if (value240.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value238.length > 512) {
+          if (value240.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value238)) {
+          if (!_pattern3.hasMatch(value240)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -9173,15 +9273,15 @@ abstract final class SwitchTenantRequestSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value239 = json['tenantId'];
-      if (value239 is! String) {
+      final value241 = json['tenantId'];
+      if (value241 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value239)) {
+        if (!_pattern0.hasMatch(value241)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -9251,15 +9351,15 @@ abstract final class TenantCallResultSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value240 = json['tenantId'];
-      if (value240 is! String) {
+      final value242 = json['tenantId'];
+      if (value242 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value240)) {
+        if (!_pattern0.hasMatch(value242)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -9275,14 +9375,14 @@ abstract final class TenantCallResultSchema {
       );
     }
     if (json.containsKey('status')) {
-      final value241 = json['status'];
-      if (value241 is! String ||
+      final value243 = json['status'];
+      if (value243 is! String ||
           !const <String>{
             'provisioning',
             'active',
             'suspended',
             'deleting',
-          }.contains(value241)) {
+          }.contains(value243)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -9342,15 +9442,15 @@ abstract final class CreateTenantInputSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value242 = json['tenantId'];
-      if (value242 is! String) {
+      final value244 = json['tenantId'];
+      if (value244 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value242)) {
+        if (!_pattern0.hasMatch(value244)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -9366,29 +9466,29 @@ abstract final class CreateTenantInputSchema {
       );
     }
     if (json.containsKey('slug')) {
-      final value243 = json['slug'];
-      if (value243 is! String) {
+      final value245 = json['slug'];
+      if (value245 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'slug'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value243.length < 3) {
+        if (value245.length < 3) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value243.length > 63) {
+        if (value245.length > 63) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern10.hasMatch(value243)) {
+        if (!_pattern10.hasMatch(value245)) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
@@ -9404,22 +9504,22 @@ abstract final class CreateTenantInputSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value244 = json['name'];
-      if (value244 is! String) {
+      final value246 = json['name'];
+      if (value246 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value244.isEmpty) {
+        if (value246.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value244.length > 120) {
+        if (value246.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -9435,22 +9535,22 @@ abstract final class CreateTenantInputSchema {
       );
     }
     if (json.containsKey('region')) {
-      final value245 = json['region'];
-      if (value245 is! String) {
+      final value247 = json['region'];
+      if (value247 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value245.isEmpty) {
+        if (value247.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value245.length > 32) {
+        if (value247.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
@@ -9466,13 +9566,13 @@ abstract final class CreateTenantInputSchema {
       );
     }
     if (json.containsKey('kind')) {
-      final value246 = json['kind'];
-      if (value246 is! String ||
+      final value248 = json['kind'];
+      if (value248 is! String ||
           !const <String>{
             'organization',
             'shared_customers',
             'platform',
-          }.contains(value246)) {
+          }.contains(value248)) {
         addFieldError(
           errors,
           joinPath(path, 'kind'),
@@ -9487,15 +9587,15 @@ abstract final class CreateTenantInputSchema {
       );
     }
     if (json.containsKey('ownerUserId')) {
-      final value247 = json['ownerUserId'];
-      if (value247 is! String) {
+      final value249 = json['ownerUserId'];
+      if (value249 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'ownerUserId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value247)) {
+        if (!_pattern0.hasMatch(value249)) {
           addFieldError(
             errors,
             joinPath(path, 'ownerUserId'),
@@ -9572,15 +9672,15 @@ abstract final class TenantRefInputSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value248 = json['tenantId'];
-      if (value248 is! String) {
+      final value250 = json['tenantId'];
+      if (value250 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value248)) {
+        if (!_pattern0.hasMatch(value250)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -9650,15 +9750,15 @@ abstract final class SuspendTenantInputSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value249 = json['tenantId'];
-      if (value249 is! String) {
+      final value251 = json['tenantId'];
+      if (value251 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value249)) {
+        if (!_pattern0.hasMatch(value251)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -9674,22 +9774,22 @@ abstract final class SuspendTenantInputSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value250 = json['reason'];
-      if (value250 is! String) {
+      final value252 = json['reason'];
+      if (value252 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value250.isEmpty) {
+        if (value252.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value250.length > 200) {
+        if (value252.length > 200) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
@@ -9753,15 +9853,15 @@ abstract final class MemberSummarySchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value251 = json['userId'];
-      if (value251 is! String) {
+      final value253 = json['userId'];
+      if (value253 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value251)) {
+        if (!_pattern0.hasMatch(value253)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -9777,22 +9877,22 @@ abstract final class MemberSummarySchema {
       );
     }
     if (json.containsKey('email')) {
-      final value252 = json['email'];
-      if (value252 is! String) {
+      final value254 = json['email'];
+      if (value254 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value252.length > 254) {
+        if (value254.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value252)) {
+        if (!_pattern4.hasMatch(value254)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -9808,22 +9908,22 @@ abstract final class MemberSummarySchema {
       );
     }
     if (json.containsKey('displayName')) {
-      final value253 = json['displayName'];
-      if (value253 is! String) {
+      final value255 = json['displayName'];
+      if (value255 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'displayName'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value253.isEmpty) {
+        if (value255.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value253.length > 120) {
+        if (value255.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'displayName'),
@@ -9839,34 +9939,34 @@ abstract final class MemberSummarySchema {
       );
     }
     if (json.containsKey('groupIds')) {
-      final value254 = json['groupIds'];
-      if (value254 is! List) {
+      final value256 = json['groupIds'];
+      if (value256 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'groupIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value254.length > 50) {
+        if (value256.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'groupIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i255 = 0; i255 < value254.length; i255++) {
-          final item256 = value254[i255];
-          if (item256 is! String) {
+        for (var i257 = 0; i257 < value256.length; i257++) {
+          final item258 = value256[i257];
+          if (item258 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'groupIds'), '$i255'),
+              joinPath(joinPath(path, 'groupIds'), '$i257'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item256)) {
+            if (!_pattern0.hasMatch(item258)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'groupIds'), '$i255'),
+                joinPath(joinPath(path, 'groupIds'), '$i257'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -9881,15 +9981,15 @@ abstract final class MemberSummarySchema {
       );
     }
     if (json.containsKey('joinedAt')) {
-      final value257 = json['joinedAt'];
-      if (value257 is! String) {
+      final value259 = json['joinedAt'];
+      if (value259 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'joinedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value257)) {
+        if (!_pattern2.hasMatch(value259)) {
           addFieldError(
             errors,
             joinPath(path, 'joinedAt'),
@@ -9950,26 +10050,26 @@ abstract final class MemberPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value258 = json['items'];
-      if (value258 is! List) {
+      final value260 = json['items'];
+      if (value260 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value258.length > 100) {
+        if (value260.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i259 = 0; i259 < value258.length; i259++) {
-          final item260 = value258[i259];
+        for (var i261 = 0; i261 < value260.length; i261++) {
+          final item262 = value260[i261];
           MemberSummarySchema.check(
-            item260,
-            joinPath(joinPath(path, 'items'), '$i259'),
+            item262,
+            joinPath(joinPath(path, 'items'), '$i261'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -9983,30 +10083,30 @@ abstract final class MemberPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value261 = json['nextCursor'];
-      if (value261 != null) {
-        if (value261 is! String) {
+      final value263 = json['nextCursor'];
+      if (value263 != null) {
+        if (value263 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value261.isEmpty) {
+          if (value263.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value261.length > 512) {
+          if (value263.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value261)) {
+          if (!_pattern3.hasMatch(value263)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -10068,15 +10168,15 @@ abstract final class RemoveMemberRequestSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value262 = json['userId'];
-      if (value262 is! String) {
+      final value264 = json['userId'];
+      if (value264 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value262)) {
+        if (!_pattern0.hasMatch(value264)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -10146,15 +10246,15 @@ abstract final class SetMemberGroupsRequestSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value263 = json['userId'];
-      if (value263 is! String) {
+      final value265 = json['userId'];
+      if (value265 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value263)) {
+        if (!_pattern0.hasMatch(value265)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -10170,34 +10270,34 @@ abstract final class SetMemberGroupsRequestSchema {
       );
     }
     if (json.containsKey('groupIds')) {
-      final value264 = json['groupIds'];
-      if (value264 is! List) {
+      final value266 = json['groupIds'];
+      if (value266 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'groupIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value264.length > 50) {
+        if (value266.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'groupIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i265 = 0; i265 < value264.length; i265++) {
-          final item266 = value264[i265];
-          if (item266 is! String) {
+        for (var i267 = 0; i267 < value266.length; i267++) {
+          final item268 = value266[i267];
+          if (item268 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'groupIds'), '$i265'),
+              joinPath(joinPath(path, 'groupIds'), '$i267'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item266)) {
+            if (!_pattern0.hasMatch(item268)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'groupIds'), '$i265'),
+                joinPath(joinPath(path, 'groupIds'), '$i267'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -10267,15 +10367,15 @@ abstract final class GroupSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value267 = json['id'];
-      if (value267 is! String) {
+      final value269 = json['id'];
+      if (value269 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value267)) {
+        if (!_pattern0.hasMatch(value269)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -10291,22 +10391,22 @@ abstract final class GroupSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value268 = json['name'];
-      if (value268 is! String) {
+      final value270 = json['name'];
+      if (value270 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value268.isEmpty) {
+        if (value270.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value268.length > 80) {
+        if (value270.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -10322,8 +10422,8 @@ abstract final class GroupSummarySchema {
       );
     }
     if (json.containsKey('system')) {
-      final value269 = json['system'];
-      if (value269 is! bool) {
+      final value271 = json['system'];
+      if (value271 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'system'),
@@ -10338,34 +10438,34 @@ abstract final class GroupSummarySchema {
       );
     }
     if (json.containsKey('roleIds')) {
-      final value270 = json['roleIds'];
-      if (value270 is! List) {
+      final value272 = json['roleIds'];
+      if (value272 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'roleIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value270.length > 50) {
+        if (value272.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'roleIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i271 = 0; i271 < value270.length; i271++) {
-          final item272 = value270[i271];
-          if (item272 is! String) {
+        for (var i273 = 0; i273 < value272.length; i273++) {
+          final item274 = value272[i273];
+          if (item274 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'roleIds'), '$i271'),
+              joinPath(joinPath(path, 'roleIds'), '$i273'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item272)) {
+            if (!_pattern0.hasMatch(item274)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roleIds'), '$i271'),
+                joinPath(joinPath(path, 'roleIds'), '$i273'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -10380,24 +10480,24 @@ abstract final class GroupSummarySchema {
       );
     }
     if (json.containsKey('memberCount')) {
-      final value273 = json['memberCount'];
-      if (value273 is! num ||
-          !value273.isFinite ||
-          value273 != value273.roundToDouble()) {
+      final value275 = json['memberCount'];
+      if (value275 is! num ||
+          !value275.isFinite ||
+          value275 != value275.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'memberCount'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value273 < 0) {
+        if (value275 < 0) {
           addFieldError(
             errors,
             joinPath(path, 'memberCount'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value273 > 9007199254740991) {
+        if (value275 > 9007199254740991) {
           addFieldError(
             errors,
             joinPath(path, 'memberCount'),
@@ -10458,26 +10558,26 @@ abstract final class GroupPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value274 = json['items'];
-      if (value274 is! List) {
+      final value276 = json['items'];
+      if (value276 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value274.length > 100) {
+        if (value276.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i275 = 0; i275 < value274.length; i275++) {
-          final item276 = value274[i275];
+        for (var i277 = 0; i277 < value276.length; i277++) {
+          final item278 = value276[i277];
           GroupSummarySchema.check(
-            item276,
-            joinPath(joinPath(path, 'items'), '$i275'),
+            item278,
+            joinPath(joinPath(path, 'items'), '$i277'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -10491,30 +10591,30 @@ abstract final class GroupPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value277 = json['nextCursor'];
-      if (value277 != null) {
-        if (value277 is! String) {
+      final value279 = json['nextCursor'];
+      if (value279 != null) {
+        if (value279 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value277.isEmpty) {
+          if (value279.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value277.length > 512) {
+          if (value279.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value277)) {
+          if (!_pattern3.hasMatch(value279)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -10576,22 +10676,22 @@ abstract final class CreateGroupRequestSchema {
       return;
     }
     if (json.containsKey('name')) {
-      final value278 = json['name'];
-      if (value278 is! String) {
+      final value280 = json['name'];
+      if (value280 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value278.isEmpty) {
+        if (value280.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value278.length > 80) {
+        if (value280.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -10661,15 +10761,15 @@ abstract final class UpdateGroupRequestSchema {
       return;
     }
     if (json.containsKey('groupId')) {
-      final value279 = json['groupId'];
-      if (value279 is! String) {
+      final value281 = json['groupId'];
+      if (value281 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'groupId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value279)) {
+        if (!_pattern0.hasMatch(value281)) {
           addFieldError(
             errors,
             joinPath(path, 'groupId'),
@@ -10685,22 +10785,22 @@ abstract final class UpdateGroupRequestSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value280 = json['name'];
-      if (value280 is! String) {
+      final value282 = json['name'];
+      if (value282 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value280.isEmpty) {
+        if (value282.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value280.length > 80) {
+        if (value282.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -10770,15 +10870,15 @@ abstract final class DeleteGroupRequestSchema {
       return;
     }
     if (json.containsKey('groupId')) {
-      final value281 = json['groupId'];
-      if (value281 is! String) {
+      final value283 = json['groupId'];
+      if (value283 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'groupId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value281)) {
+        if (!_pattern0.hasMatch(value283)) {
           addFieldError(
             errors,
             joinPath(path, 'groupId'),
@@ -10848,15 +10948,15 @@ abstract final class SetGroupRolesRequestSchema {
       return;
     }
     if (json.containsKey('groupId')) {
-      final value282 = json['groupId'];
-      if (value282 is! String) {
+      final value284 = json['groupId'];
+      if (value284 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'groupId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value282)) {
+        if (!_pattern0.hasMatch(value284)) {
           addFieldError(
             errors,
             joinPath(path, 'groupId'),
@@ -10872,34 +10972,34 @@ abstract final class SetGroupRolesRequestSchema {
       );
     }
     if (json.containsKey('roleIds')) {
-      final value283 = json['roleIds'];
-      if (value283 is! List) {
+      final value285 = json['roleIds'];
+      if (value285 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'roleIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value283.length > 50) {
+        if (value285.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'roleIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i284 = 0; i284 < value283.length; i284++) {
-          final item285 = value283[i284];
-          if (item285 is! String) {
+        for (var i286 = 0; i286 < value285.length; i286++) {
+          final item287 = value285[i286];
+          if (item287 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'roleIds'), '$i284'),
+              joinPath(joinPath(path, 'roleIds'), '$i286'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item285)) {
+            if (!_pattern0.hasMatch(item287)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'roleIds'), '$i284'),
+                joinPath(joinPath(path, 'roleIds'), '$i286'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -10968,15 +11068,15 @@ abstract final class RoleSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value286 = json['id'];
-      if (value286 is! String) {
+      final value288 = json['id'];
+      if (value288 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value286)) {
+        if (!_pattern0.hasMatch(value288)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -10992,22 +11092,22 @@ abstract final class RoleSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value287 = json['name'];
-      if (value287 is! String) {
+      final value289 = json['name'];
+      if (value289 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value287.isEmpty) {
+        if (value289.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value287.length > 80) {
+        if (value289.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -11023,15 +11123,15 @@ abstract final class RoleSummarySchema {
       );
     }
     if (json.containsKey('systemRole')) {
-      final value288 = json['systemRole'];
-      if (value288 != null) {
-        if (value288 is! String ||
+      final value290 = json['systemRole'];
+      if (value290 != null) {
+        if (value290 is! String ||
             !const <String>{
               'owner',
               'admin',
               'member',
               'billing',
-            }.contains(value288)) {
+            }.contains(value290)) {
           addFieldError(
             errors,
             joinPath(path, 'systemRole'),
@@ -11047,24 +11147,24 @@ abstract final class RoleSummarySchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value289 = json['permissions'];
-      if (value289 is! List) {
+      final value291 = json['permissions'];
+      if (value291 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value289.length > 100) {
+        if (value291.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i290 = 0; i290 < value289.length; i290++) {
-          final item291 = value289[i290];
-          if (item291 is! String ||
+        for (var i292 = 0; i292 < value291.length; i292++) {
+          final item293 = value291[i292];
+          if (item293 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -11082,10 +11182,10 @@ abstract final class RoleSummarySchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item291))) {
+                  }.contains(item293))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i290'),
+              joinPath(joinPath(path, 'permissions'), '$i292'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -11144,26 +11244,26 @@ abstract final class RolePageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value292 = json['items'];
-      if (value292 is! List) {
+      final value294 = json['items'];
+      if (value294 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value292.length > 100) {
+        if (value294.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i293 = 0; i293 < value292.length; i293++) {
-          final item294 = value292[i293];
+        for (var i295 = 0; i295 < value294.length; i295++) {
+          final item296 = value294[i295];
           RoleSummarySchema.check(
-            item294,
-            joinPath(joinPath(path, 'items'), '$i293'),
+            item296,
+            joinPath(joinPath(path, 'items'), '$i295'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -11177,30 +11277,30 @@ abstract final class RolePageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value295 = json['nextCursor'];
-      if (value295 != null) {
-        if (value295 is! String) {
+      final value297 = json['nextCursor'];
+      if (value297 != null) {
+        if (value297 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value295.isEmpty) {
+          if (value297.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value295.length > 512) {
+          if (value297.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value295)) {
+          if (!_pattern3.hasMatch(value297)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -11262,22 +11362,22 @@ abstract final class CreateRoleRequestSchema {
       return;
     }
     if (json.containsKey('name')) {
-      final value296 = json['name'];
-      if (value296 is! String) {
+      final value298 = json['name'];
+      if (value298 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value296.isEmpty) {
+        if (value298.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value296.length > 80) {
+        if (value298.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -11293,24 +11393,24 @@ abstract final class CreateRoleRequestSchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value297 = json['permissions'];
-      if (value297 is! List) {
+      final value299 = json['permissions'];
+      if (value299 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value297.length > 100) {
+        if (value299.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i298 = 0; i298 < value297.length; i298++) {
-          final item299 = value297[i298];
-          if (item299 is! String ||
+        for (var i300 = 0; i300 < value299.length; i300++) {
+          final item301 = value299[i300];
+          if (item301 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -11328,10 +11428,10 @@ abstract final class CreateRoleRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item299))) {
+                  }.contains(item301))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i298'),
+              joinPath(joinPath(path, 'permissions'), '$i300'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -11399,15 +11499,15 @@ abstract final class UpdateRoleRequestSchema {
       return;
     }
     if (json.containsKey('roleId')) {
-      final value300 = json['roleId'];
-      if (value300 is! String) {
+      final value302 = json['roleId'];
+      if (value302 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'roleId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value300)) {
+        if (!_pattern0.hasMatch(value302)) {
           addFieldError(
             errors,
             joinPath(path, 'roleId'),
@@ -11423,22 +11523,22 @@ abstract final class UpdateRoleRequestSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value301 = json['name'];
-      if (value301 is! String) {
+      final value303 = json['name'];
+      if (value303 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value301.isEmpty) {
+        if (value303.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value301.length > 80) {
+        if (value303.length > 80) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -11448,24 +11548,24 @@ abstract final class UpdateRoleRequestSchema {
       }
     }
     if (json.containsKey('permissions')) {
-      final value302 = json['permissions'];
-      if (value302 is! List) {
+      final value304 = json['permissions'];
+      if (value304 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value302.length > 100) {
+        if (value304.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i303 = 0; i303 < value302.length; i303++) {
-          final item304 = value302[i303];
-          if (item304 is! String ||
+        for (var i305 = 0; i305 < value304.length; i305++) {
+          final item306 = value304[i305];
+          if (item306 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -11483,10 +11583,10 @@ abstract final class UpdateRoleRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item304))) {
+                  }.contains(item306))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i303'),
+              joinPath(joinPath(path, 'permissions'), '$i305'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -11548,15 +11648,15 @@ abstract final class DeleteRoleRequestSchema {
       return;
     }
     if (json.containsKey('roleId')) {
-      final value305 = json['roleId'];
-      if (value305 is! String) {
+      final value307 = json['roleId'];
+      if (value307 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'roleId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value305)) {
+        if (!_pattern0.hasMatch(value307)) {
           addFieldError(
             errors,
             joinPath(path, 'roleId'),
@@ -11626,15 +11726,15 @@ abstract final class InvitationSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value306 = json['id'];
-      if (value306 is! String) {
+      final value308 = json['id'];
+      if (value308 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value306)) {
+        if (!_pattern0.hasMatch(value308)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -11650,22 +11750,22 @@ abstract final class InvitationSummarySchema {
       );
     }
     if (json.containsKey('email')) {
-      final value307 = json['email'];
-      if (value307 is! String) {
+      final value309 = json['email'];
+      if (value309 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value307.length > 254) {
+        if (value309.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value307)) {
+        if (!_pattern4.hasMatch(value309)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -11681,34 +11781,34 @@ abstract final class InvitationSummarySchema {
       );
     }
     if (json.containsKey('groupIds')) {
-      final value308 = json['groupIds'];
-      if (value308 is! List) {
+      final value310 = json['groupIds'];
+      if (value310 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'groupIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value308.length > 50) {
+        if (value310.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'groupIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i309 = 0; i309 < value308.length; i309++) {
-          final item310 = value308[i309];
-          if (item310 is! String) {
+        for (var i311 = 0; i311 < value310.length; i311++) {
+          final item312 = value310[i311];
+          if (item312 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'groupIds'), '$i309'),
+              joinPath(joinPath(path, 'groupIds'), '$i311'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item310)) {
+            if (!_pattern0.hasMatch(item312)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'groupIds'), '$i309'),
+                joinPath(joinPath(path, 'groupIds'), '$i311'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -11723,14 +11823,14 @@ abstract final class InvitationSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value311 = json['status'];
-      if (value311 is! String ||
+      final value313 = json['status'];
+      if (value313 is! String ||
           !const <String>{
             'pending',
             'accepted',
             'revoked',
             'expired',
-          }.contains(value311)) {
+          }.contains(value313)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -11745,15 +11845,15 @@ abstract final class InvitationSummarySchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value312 = json['expiresAt'];
-      if (value312 is! String) {
+      final value314 = json['expiresAt'];
+      if (value314 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'expiresAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value312)) {
+        if (!_pattern2.hasMatch(value314)) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
@@ -11769,15 +11869,15 @@ abstract final class InvitationSummarySchema {
       );
     }
     if (json.containsKey('invitedBy')) {
-      final value313 = json['invitedBy'];
-      if (value313 is! String) {
+      final value315 = json['invitedBy'];
+      if (value315 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'invitedBy'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value313)) {
+        if (!_pattern0.hasMatch(value315)) {
           addFieldError(
             errors,
             joinPath(path, 'invitedBy'),
@@ -11838,26 +11938,26 @@ abstract final class InvitationPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value314 = json['items'];
-      if (value314 is! List) {
+      final value316 = json['items'];
+      if (value316 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value314.length > 100) {
+        if (value316.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i315 = 0; i315 < value314.length; i315++) {
-          final item316 = value314[i315];
+        for (var i317 = 0; i317 < value316.length; i317++) {
+          final item318 = value316[i317];
           InvitationSummarySchema.check(
-            item316,
-            joinPath(joinPath(path, 'items'), '$i315'),
+            item318,
+            joinPath(joinPath(path, 'items'), '$i317'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -11871,30 +11971,30 @@ abstract final class InvitationPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value317 = json['nextCursor'];
-      if (value317 != null) {
-        if (value317 is! String) {
+      final value319 = json['nextCursor'];
+      if (value319 != null) {
+        if (value319 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value317.isEmpty) {
+          if (value319.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value317.length > 512) {
+          if (value319.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value317)) {
+          if (!_pattern3.hasMatch(value319)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -11956,22 +12056,22 @@ abstract final class InviteUserRequestSchema {
       return;
     }
     if (json.containsKey('email')) {
-      final value318 = json['email'];
-      if (value318 is! String) {
+      final value320 = json['email'];
+      if (value320 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'email'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value318.length > 254) {
+        if (value320.length > 254) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern4.hasMatch(value318)) {
+        if (!_pattern4.hasMatch(value320)) {
           addFieldError(
             errors,
             joinPath(path, 'email'),
@@ -11987,34 +12087,34 @@ abstract final class InviteUserRequestSchema {
       );
     }
     if (json.containsKey('groupIds')) {
-      final value319 = json['groupIds'];
-      if (value319 is! List) {
+      final value321 = json['groupIds'];
+      if (value321 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'groupIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value319.length > 50) {
+        if (value321.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'groupIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i320 = 0; i320 < value319.length; i320++) {
-          final item321 = value319[i320];
-          if (item321 is! String) {
+        for (var i322 = 0; i322 < value321.length; i322++) {
+          final item323 = value321[i322];
+          if (item323 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'groupIds'), '$i320'),
+              joinPath(joinPath(path, 'groupIds'), '$i322'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item321)) {
+            if (!_pattern0.hasMatch(item323)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'groupIds'), '$i320'),
+                joinPath(joinPath(path, 'groupIds'), '$i322'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -12083,15 +12183,15 @@ abstract final class RevokeInvitationRequestSchema {
       return;
     }
     if (json.containsKey('invitationId')) {
-      final value322 = json['invitationId'];
-      if (value322 is! String) {
+      final value324 = json['invitationId'];
+      if (value324 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'invitationId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value322)) {
+        if (!_pattern0.hasMatch(value324)) {
           addFieldError(
             errors,
             joinPath(path, 'invitationId'),
@@ -12162,22 +12262,22 @@ abstract final class AcceptInvitationRequestSchema {
       return;
     }
     if (json.containsKey('token')) {
-      final value323 = json['token'];
-      if (value323 is! String) {
+      final value325 = json['token'];
+      if (value325 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'token'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value323.isEmpty) {
+        if (value325.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value323.length > 512) {
+        if (value325.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'token'),
@@ -12248,15 +12348,15 @@ abstract final class ServiceAccountSummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value324 = json['id'];
-      if (value324 is! String) {
+      final value326 = json['id'];
+      if (value326 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value324)) {
+        if (!_pattern0.hasMatch(value326)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -12272,22 +12372,22 @@ abstract final class ServiceAccountSummarySchema {
       );
     }
     if (json.containsKey('name')) {
-      final value325 = json['name'];
-      if (value325 is! String) {
+      final value327 = json['name'];
+      if (value327 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value325.isEmpty) {
+        if (value327.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value325.length > 120) {
+        if (value327.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -12303,24 +12403,24 @@ abstract final class ServiceAccountSummarySchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value326 = json['permissions'];
-      if (value326 is! List) {
+      final value328 = json['permissions'];
+      if (value328 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value326.length > 100) {
+        if (value328.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i327 = 0; i327 < value326.length; i327++) {
-          final item328 = value326[i327];
-          if (item328 is! String ||
+        for (var i329 = 0; i329 < value328.length; i329++) {
+          final item330 = value328[i329];
+          if (item330 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -12338,10 +12438,10 @@ abstract final class ServiceAccountSummarySchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item328))) {
+                  }.contains(item330))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i327'),
+              joinPath(joinPath(path, 'permissions'), '$i329'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -12355,9 +12455,9 @@ abstract final class ServiceAccountSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value329 = json['status'];
-      if (value329 is! String ||
-          !const <String>{'active', 'disabled'}.contains(value329)) {
+      final value331 = json['status'];
+      if (value331 is! String ||
+          !const <String>{'active', 'disabled'}.contains(value331)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -12372,23 +12472,23 @@ abstract final class ServiceAccountSummarySchema {
       );
     }
     if (json.containsKey('pinnedApiVersion')) {
-      final value330 = json['pinnedApiVersion'];
-      if (value330 != null) {
-        if (value330 is! String) {
+      final value332 = json['pinnedApiVersion'];
+      if (value332 != null) {
+        if (value332 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'pinnedApiVersion'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value330.isEmpty) {
+          if (value332.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'pinnedApiVersion'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value330.length > 16) {
+          if (value332.length > 16) {
             addFieldError(
               errors,
               joinPath(path, 'pinnedApiVersion'),
@@ -12405,15 +12505,15 @@ abstract final class ServiceAccountSummarySchema {
       );
     }
     if (json.containsKey('createdAt')) {
-      final value331 = json['createdAt'];
-      if (value331 is! String) {
+      final value333 = json['createdAt'];
+      if (value333 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value331)) {
+        if (!_pattern2.hasMatch(value333)) {
           addFieldError(
             errors,
             joinPath(path, 'createdAt'),
@@ -12474,26 +12574,26 @@ abstract final class ServiceAccountPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value332 = json['items'];
-      if (value332 is! List) {
+      final value334 = json['items'];
+      if (value334 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value332.length > 100) {
+        if (value334.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i333 = 0; i333 < value332.length; i333++) {
-          final item334 = value332[i333];
+        for (var i335 = 0; i335 < value334.length; i335++) {
+          final item336 = value334[i335];
           ServiceAccountSummarySchema.check(
-            item334,
-            joinPath(joinPath(path, 'items'), '$i333'),
+            item336,
+            joinPath(joinPath(path, 'items'), '$i335'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -12507,30 +12607,30 @@ abstract final class ServiceAccountPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value335 = json['nextCursor'];
-      if (value335 != null) {
-        if (value335 is! String) {
+      final value337 = json['nextCursor'];
+      if (value337 != null) {
+        if (value337 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value335.isEmpty) {
+          if (value337.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value335.length > 512) {
+          if (value337.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value335)) {
+          if (!_pattern3.hasMatch(value337)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -12592,22 +12692,22 @@ abstract final class CreateServiceAccountRequestSchema {
       return;
     }
     if (json.containsKey('name')) {
-      final value336 = json['name'];
-      if (value336 is! String) {
+      final value338 = json['name'];
+      if (value338 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value336.isEmpty) {
+        if (value338.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value336.length > 120) {
+        if (value338.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -12623,24 +12723,24 @@ abstract final class CreateServiceAccountRequestSchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value337 = json['permissions'];
-      if (value337 is! List) {
+      final value339 = json['permissions'];
+      if (value339 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value337.length > 100) {
+        if (value339.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i338 = 0; i338 < value337.length; i338++) {
-          final item339 = value337[i338];
-          if (item339 is! String ||
+        for (var i340 = 0; i340 < value339.length; i340++) {
+          final item341 = value339[i340];
+          if (item341 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -12658,10 +12758,10 @@ abstract final class CreateServiceAccountRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item339))) {
+                  }.contains(item341))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i338'),
+              joinPath(joinPath(path, 'permissions'), '$i340'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -12675,22 +12775,22 @@ abstract final class CreateServiceAccountRequestSchema {
       );
     }
     if (json.containsKey('pinnedApiVersion')) {
-      final value340 = json['pinnedApiVersion'];
-      if (value340 is! String) {
+      final value342 = json['pinnedApiVersion'];
+      if (value342 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'pinnedApiVersion'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value340.isEmpty) {
+        if (value342.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'pinnedApiVersion'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value340.length > 16) {
+        if (value342.length > 16) {
           addFieldError(
             errors,
             joinPath(path, 'pinnedApiVersion'),
@@ -12759,15 +12859,15 @@ abstract final class UpdateServiceAccountRequestSchema {
       return;
     }
     if (json.containsKey('serviceAccountId')) {
-      final value341 = json['serviceAccountId'];
-      if (value341 is! String) {
+      final value343 = json['serviceAccountId'];
+      if (value343 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value341)) {
+        if (!_pattern0.hasMatch(value343)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -12783,22 +12883,22 @@ abstract final class UpdateServiceAccountRequestSchema {
       );
     }
     if (json.containsKey('name')) {
-      final value342 = json['name'];
-      if (value342 is! String) {
+      final value344 = json['name'];
+      if (value344 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'name'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value342.isEmpty) {
+        if (value344.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value342.length > 120) {
+        if (value344.length > 120) {
           addFieldError(
             errors,
             joinPath(path, 'name'),
@@ -12808,24 +12908,24 @@ abstract final class UpdateServiceAccountRequestSchema {
       }
     }
     if (json.containsKey('permissions')) {
-      final value343 = json['permissions'];
-      if (value343 is! List) {
+      final value345 = json['permissions'];
+      if (value345 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value343.length > 100) {
+        if (value345.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i344 = 0; i344 < value343.length; i344++) {
-          final item345 = value343[i344];
-          if (item345 is! String ||
+        for (var i346 = 0; i346 < value345.length; i346++) {
+          final item347 = value345[i346];
+          if (item347 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -12843,10 +12943,10 @@ abstract final class UpdateServiceAccountRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item345))) {
+                  }.contains(item347))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i344'),
+              joinPath(joinPath(path, 'permissions'), '$i346'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -12913,15 +13013,15 @@ abstract final class DeleteServiceAccountRequestSchema {
       return;
     }
     if (json.containsKey('serviceAccountId')) {
-      final value346 = json['serviceAccountId'];
-      if (value346 is! String) {
+      final value348 = json['serviceAccountId'];
+      if (value348 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value346)) {
+        if (!_pattern0.hasMatch(value348)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -12992,15 +13092,15 @@ abstract final class ApiKeySummarySchema {
       return;
     }
     if (json.containsKey('id')) {
-      final value347 = json['id'];
-      if (value347 is! String) {
+      final value349 = json['id'];
+      if (value349 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'id'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value347)) {
+        if (!_pattern0.hasMatch(value349)) {
           addFieldError(
             errors,
             joinPath(path, 'id'),
@@ -13016,15 +13116,15 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('serviceAccountId')) {
-      final value348 = json['serviceAccountId'];
-      if (value348 is! String) {
+      final value350 = json['serviceAccountId'];
+      if (value350 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value348)) {
+        if (!_pattern0.hasMatch(value350)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -13040,29 +13140,29 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('prefix')) {
-      final value349 = json['prefix'];
-      if (value349 is! String) {
+      final value351 = json['prefix'];
+      if (value351 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'prefix'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value349.length < 12) {
+        if (value351.length < 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value349.length > 12) {
+        if (value351.length > 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern11.hasMatch(value349)) {
+        if (!_pattern11.hasMatch(value351)) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
@@ -13078,9 +13178,9 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('environment')) {
-      final value350 = json['environment'];
-      if (value350 is! String ||
-          !const <String>{'live', 'test'}.contains(value350)) {
+      final value352 = json['environment'];
+      if (value352 is! String ||
+          !const <String>{'live', 'test'}.contains(value352)) {
         addFieldError(
           errors,
           joinPath(path, 'environment'),
@@ -13095,9 +13195,9 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value351 = json['status'];
-      if (value351 is! String ||
-          !const <String>{'active', 'rotated', 'revoked'}.contains(value351)) {
+      final value353 = json['status'];
+      if (value353 is! String ||
+          !const <String>{'active', 'rotated', 'revoked'}.contains(value353)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -13112,16 +13212,16 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value352 = json['expiresAt'];
-      if (value352 != null) {
-        if (value352 is! String) {
+      final value354 = json['expiresAt'];
+      if (value354 != null) {
+        if (value354 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value352)) {
+          if (!_pattern2.hasMatch(value354)) {
             addFieldError(
               errors,
               joinPath(path, 'expiresAt'),
@@ -13138,16 +13238,16 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('validUntil')) {
-      final value353 = json['validUntil'];
-      if (value353 != null) {
-        if (value353 is! String) {
+      final value355 = json['validUntil'];
+      if (value355 != null) {
+        if (value355 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'validUntil'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value353)) {
+          if (!_pattern2.hasMatch(value355)) {
             addFieldError(
               errors,
               joinPath(path, 'validUntil'),
@@ -13164,41 +13264,41 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('allowedCidrs')) {
-      final value354 = json['allowedCidrs'];
-      if (value354 is! List) {
+      final value356 = json['allowedCidrs'];
+      if (value356 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'allowedCidrs'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value354.length > 20) {
+        if (value356.length > 20) {
           addFieldError(
             errors,
             joinPath(path, 'allowedCidrs'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i355 = 0; i355 < value354.length; i355++) {
-          final item356 = value354[i355];
-          if (item356 is! String) {
+        for (var i357 = 0; i357 < value356.length; i357++) {
+          final item358 = value356[i357];
+          if (item358 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'allowedCidrs'), '$i355'),
+              joinPath(joinPath(path, 'allowedCidrs'), '$i357'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (item356.isEmpty) {
+            if (item358.isEmpty) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'allowedCidrs'), '$i355'),
+                joinPath(joinPath(path, 'allowedCidrs'), '$i357'),
                 PlatformErrorCode.validationTooShort.code,
               );
             }
-            if (item356.length > 64) {
+            if (item358.length > 64) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'allowedCidrs'), '$i355'),
+                joinPath(joinPath(path, 'allowedCidrs'), '$i357'),
                 PlatformErrorCode.validationTooLong.code,
               );
             }
@@ -13213,16 +13313,16 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('lastUsedAt')) {
-      final value357 = json['lastUsedAt'];
-      if (value357 != null) {
-        if (value357 is! String) {
+      final value359 = json['lastUsedAt'];
+      if (value359 != null) {
+        if (value359 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'lastUsedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value357)) {
+          if (!_pattern2.hasMatch(value359)) {
             addFieldError(
               errors,
               joinPath(path, 'lastUsedAt'),
@@ -13239,15 +13339,15 @@ abstract final class ApiKeySummarySchema {
       );
     }
     if (json.containsKey('createdAt')) {
-      final value358 = json['createdAt'];
-      if (value358 is! String) {
+      final value360 = json['createdAt'];
+      if (value360 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value358)) {
+        if (!_pattern2.hasMatch(value360)) {
           addFieldError(
             errors,
             joinPath(path, 'createdAt'),
@@ -13308,26 +13408,26 @@ abstract final class ApiKeyPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value359 = json['items'];
-      if (value359 is! List) {
+      final value361 = json['items'];
+      if (value361 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value359.length > 100) {
+        if (value361.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i360 = 0; i360 < value359.length; i360++) {
-          final item361 = value359[i360];
+        for (var i362 = 0; i362 < value361.length; i362++) {
+          final item363 = value361[i362];
           ApiKeySummarySchema.check(
-            item361,
-            joinPath(joinPath(path, 'items'), '$i360'),
+            item363,
+            joinPath(joinPath(path, 'items'), '$i362'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -13341,30 +13441,30 @@ abstract final class ApiKeyPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value362 = json['nextCursor'];
-      if (value362 != null) {
-        if (value362 is! String) {
+      final value364 = json['nextCursor'];
+      if (value364 != null) {
+        if (value364 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value362.isEmpty) {
+          if (value364.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value362.length > 512) {
+          if (value364.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value362)) {
+          if (!_pattern3.hasMatch(value364)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -13426,15 +13526,15 @@ abstract final class ListApiKeysRequestSchema {
       return;
     }
     if (json.containsKey('serviceAccountId')) {
-      final value363 = json['serviceAccountId'];
-      if (value363 is! String) {
+      final value365 = json['serviceAccountId'];
+      if (value365 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value363)) {
+        if (!_pattern0.hasMatch(value365)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -13450,24 +13550,24 @@ abstract final class ListApiKeysRequestSchema {
       );
     }
     if (json.containsKey('limit')) {
-      final value364 = json['limit'];
-      if (value364 is! num ||
-          !value364.isFinite ||
-          value364 != value364.roundToDouble()) {
+      final value366 = json['limit'];
+      if (value366 is! num ||
+          !value366.isFinite ||
+          value366 != value366.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'limit'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value364 < 1) {
+        if (value366 < 1) {
           addFieldError(
             errors,
             joinPath(path, 'limit'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value364 > 100) {
+        if (value366 > 100) {
           addFieldError(
             errors,
             joinPath(path, 'limit'),
@@ -13477,29 +13577,29 @@ abstract final class ListApiKeysRequestSchema {
       }
     }
     if (json.containsKey('after')) {
-      final value365 = json['after'];
-      if (value365 is! String) {
+      final value367 = json['after'];
+      if (value367 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'after'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value365.isEmpty) {
+        if (value367.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value365.length > 512) {
+        if (value367.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value365)) {
+        if (!_pattern3.hasMatch(value367)) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
@@ -13563,15 +13663,15 @@ abstract final class CreateApiKeyRequestSchema {
       return;
     }
     if (json.containsKey('serviceAccountId')) {
-      final value366 = json['serviceAccountId'];
-      if (value366 is! String) {
+      final value368 = json['serviceAccountId'];
+      if (value368 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value366)) {
+        if (!_pattern0.hasMatch(value368)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -13587,9 +13687,9 @@ abstract final class CreateApiKeyRequestSchema {
       );
     }
     if (json.containsKey('environment')) {
-      final value367 = json['environment'];
-      if (value367 is! String ||
-          !const <String>{'live', 'test'}.contains(value367)) {
+      final value369 = json['environment'];
+      if (value369 is! String ||
+          !const <String>{'live', 'test'}.contains(value369)) {
         addFieldError(
           errors,
           joinPath(path, 'environment'),
@@ -13604,15 +13704,15 @@ abstract final class CreateApiKeyRequestSchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value368 = json['expiresAt'];
-      if (value368 is! String) {
+      final value370 = json['expiresAt'];
+      if (value370 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'expiresAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value368)) {
+        if (!_pattern2.hasMatch(value370)) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
@@ -13622,41 +13722,41 @@ abstract final class CreateApiKeyRequestSchema {
       }
     }
     if (json.containsKey('allowedCidrs')) {
-      final value369 = json['allowedCidrs'];
-      if (value369 is! List) {
+      final value371 = json['allowedCidrs'];
+      if (value371 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'allowedCidrs'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value369.length > 20) {
+        if (value371.length > 20) {
           addFieldError(
             errors,
             joinPath(path, 'allowedCidrs'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i370 = 0; i370 < value369.length; i370++) {
-          final item371 = value369[i370];
-          if (item371 is! String) {
+        for (var i372 = 0; i372 < value371.length; i372++) {
+          final item373 = value371[i372];
+          if (item373 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'allowedCidrs'), '$i370'),
+              joinPath(joinPath(path, 'allowedCidrs'), '$i372'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (item371.isEmpty) {
+            if (item373.isEmpty) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'allowedCidrs'), '$i370'),
+                joinPath(joinPath(path, 'allowedCidrs'), '$i372'),
                 PlatformErrorCode.validationTooShort.code,
               );
             }
-            if (item371.length > 64) {
+            if (item373.length > 64) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'allowedCidrs'), '$i370'),
+                joinPath(joinPath(path, 'allowedCidrs'), '$i372'),
                 PlatformErrorCode.validationTooLong.code,
               );
             }
@@ -13724,9 +13824,9 @@ abstract final class CreatedApiKeySchema {
       return;
     }
     if (json.containsKey('apiKey')) {
-      final value372 = json['apiKey'];
+      final value374 = json['apiKey'];
       ApiKeySummarySchema.check(
-        value372,
+        value374,
         joinPath(path, 'apiKey'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -13739,22 +13839,22 @@ abstract final class CreatedApiKeySchema {
       );
     }
     if (json.containsKey('secret')) {
-      final value373 = json['secret'];
-      if (value373 is! String) {
+      final value375 = json['secret'];
+      if (value375 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'secret'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value373.isEmpty) {
+        if (value375.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'secret'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value373.length > 128) {
+        if (value375.length > 128) {
           addFieldError(
             errors,
             joinPath(path, 'secret'),
@@ -13815,15 +13915,15 @@ abstract final class RotateApiKeyRequestSchema {
       return;
     }
     if (json.containsKey('apiKeyId')) {
-      final value374 = json['apiKeyId'];
-      if (value374 is! String) {
+      final value376 = json['apiKeyId'];
+      if (value376 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value374)) {
+        if (!_pattern0.hasMatch(value376)) {
           addFieldError(
             errors,
             joinPath(path, 'apiKeyId'),
@@ -13893,15 +13993,15 @@ abstract final class RevokeApiKeyRequestSchema {
       return;
     }
     if (json.containsKey('apiKeyId')) {
-      final value375 = json['apiKeyId'];
-      if (value375 is! String) {
+      final value377 = json['apiKeyId'];
+      if (value377 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value375)) {
+        if (!_pattern0.hasMatch(value377)) {
           addFieldError(
             errors,
             joinPath(path, 'apiKeyId'),
@@ -13971,22 +14071,22 @@ abstract final class AuthenticateApiKeyInputSchema {
       return;
     }
     if (json.containsKey('apiKey')) {
-      final value376 = json['apiKey'];
-      if (value376 is! String) {
+      final value378 = json['apiKey'];
+      if (value378 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKey'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value376.isEmpty) {
+        if (value378.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'apiKey'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value376.length > 256) {
+        if (value378.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'apiKey'),
@@ -14002,22 +14102,22 @@ abstract final class AuthenticateApiKeyInputSchema {
       );
     }
     if (json.containsKey('clientIp')) {
-      final value377 = json['clientIp'];
-      if (value377 is! String) {
+      final value379 = json['clientIp'];
+      if (value379 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'clientIp'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value377.isEmpty) {
+        if (value379.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'clientIp'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value377.length > 64) {
+        if (value379.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'clientIp'),
@@ -14082,15 +14182,15 @@ abstract final class ApiKeyPrincipalSchema {
       return;
     }
     if (json.containsKey('apiKeyId')) {
-      final value378 = json['apiKeyId'];
-      if (value378 is! String) {
+      final value380 = json['apiKeyId'];
+      if (value380 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value378)) {
+        if (!_pattern0.hasMatch(value380)) {
           addFieldError(
             errors,
             joinPath(path, 'apiKeyId'),
@@ -14106,15 +14206,15 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('serviceAccountId')) {
-      final value379 = json['serviceAccountId'];
-      if (value379 is! String) {
+      final value381 = json['serviceAccountId'];
+      if (value381 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value379)) {
+        if (!_pattern0.hasMatch(value381)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -14130,15 +14230,15 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value380 = json['tenantId'];
-      if (value380 is! String) {
+      final value382 = json['tenantId'];
+      if (value382 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value380)) {
+        if (!_pattern0.hasMatch(value382)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -14154,24 +14254,24 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('permissions')) {
-      final value381 = json['permissions'];
-      if (value381 is! List) {
+      final value383 = json['permissions'];
+      if (value383 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'permissions'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value381.length > 100) {
+        if (value383.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'permissions'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i382 = 0; i382 < value381.length; i382++) {
-          final item383 = value381[i382];
-          if (item383 is! String ||
+        for (var i384 = 0; i384 < value383.length; i384++) {
+          final item385 = value383[i384];
+          if (item385 is! String ||
               (!acceptUnknownEnums &&
                   !const <String>{
                     'tasks:read',
@@ -14189,10 +14289,10 @@ abstract final class ApiKeyPrincipalSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
-                  }.contains(item383))) {
+                  }.contains(item385))) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'permissions'), '$i382'),
+              joinPath(joinPath(path, 'permissions'), '$i384'),
               PlatformErrorCode.validationInvalidEnum.code,
             );
           }
@@ -14206,9 +14306,9 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('environment')) {
-      final value384 = json['environment'];
-      if (value384 is! String ||
-          !const <String>{'live', 'test'}.contains(value384)) {
+      final value386 = json['environment'];
+      if (value386 is! String ||
+          !const <String>{'live', 'test'}.contains(value386)) {
         addFieldError(
           errors,
           joinPath(path, 'environment'),
@@ -14223,16 +14323,16 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value385 = json['expiresAt'];
-      if (value385 != null) {
-        if (value385 is! String) {
+      final value387 = json['expiresAt'];
+      if (value387 != null) {
+        if (value387 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value385)) {
+          if (!_pattern2.hasMatch(value387)) {
             addFieldError(
               errors,
               joinPath(path, 'expiresAt'),
@@ -14249,23 +14349,23 @@ abstract final class ApiKeyPrincipalSchema {
       );
     }
     if (json.containsKey('pinnedApiVersion')) {
-      final value386 = json['pinnedApiVersion'];
-      if (value386 != null) {
-        if (value386 is! String) {
+      final value388 = json['pinnedApiVersion'];
+      if (value388 != null) {
+        if (value388 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'pinnedApiVersion'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value386.isEmpty) {
+          if (value388.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'pinnedApiVersion'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value386.length > 16) {
+          if (value388.length > 16) {
             addFieldError(
               errors,
               joinPath(path, 'pinnedApiVersion'),
@@ -14327,22 +14427,22 @@ abstract final class JwkSchema {
       return;
     }
     if (json.containsKey('kty')) {
-      final value387 = json['kty'];
-      if (value387 is! String) {
+      final value389 = json['kty'];
+      if (value389 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'kty'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value387.isEmpty) {
+        if (value389.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'kty'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value387.length > 256) {
+        if (value389.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'kty'),
@@ -14358,22 +14458,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('crv')) {
-      final value388 = json['crv'];
-      if (value388 is! String) {
+      final value390 = json['crv'];
+      if (value390 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'crv'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value388.isEmpty) {
+        if (value390.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'crv'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value388.length > 256) {
+        if (value390.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'crv'),
@@ -14389,22 +14489,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('kid')) {
-      final value389 = json['kid'];
-      if (value389 is! String) {
+      final value391 = json['kid'];
+      if (value391 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'kid'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value389.isEmpty) {
+        if (value391.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'kid'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value389.length > 256) {
+        if (value391.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'kid'),
@@ -14420,22 +14520,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('use')) {
-      final value390 = json['use'];
-      if (value390 is! String) {
+      final value392 = json['use'];
+      if (value392 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'use'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value390.isEmpty) {
+        if (value392.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'use'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value390.length > 256) {
+        if (value392.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'use'),
@@ -14451,22 +14551,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('alg')) {
-      final value391 = json['alg'];
-      if (value391 is! String) {
+      final value393 = json['alg'];
+      if (value393 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'alg'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value391.isEmpty) {
+        if (value393.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'alg'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value391.length > 256) {
+        if (value393.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'alg'),
@@ -14482,22 +14582,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('x')) {
-      final value392 = json['x'];
-      if (value392 is! String) {
+      final value394 = json['x'];
+      if (value394 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'x'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value392.isEmpty) {
+        if (value394.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'x'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value392.length > 256) {
+        if (value394.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'x'),
@@ -14513,22 +14613,22 @@ abstract final class JwkSchema {
       );
     }
     if (json.containsKey('y')) {
-      final value393 = json['y'];
-      if (value393 is! String) {
+      final value395 = json['y'];
+      if (value395 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'y'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value393.isEmpty) {
+        if (value395.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'y'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value393.length > 256) {
+        if (value395.length > 256) {
           addFieldError(
             errors,
             joinPath(path, 'y'),
@@ -14589,26 +14689,26 @@ abstract final class JwksSchema {
       return;
     }
     if (json.containsKey('keys')) {
-      final value394 = json['keys'];
-      if (value394 is! List) {
+      final value396 = json['keys'];
+      if (value396 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'keys'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value394.length > 10) {
+        if (value396.length > 10) {
           addFieldError(
             errors,
             joinPath(path, 'keys'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i395 = 0; i395 < value394.length; i395++) {
-          final item396 = value394[i395];
+        for (var i397 = 0; i397 < value396.length; i397++) {
+          final item398 = value396[i397];
           JwkSchema.check(
-            item396,
-            joinPath(joinPath(path, 'keys'), '$i395'),
+            item398,
+            joinPath(joinPath(path, 'keys'), '$i397'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -14667,15 +14767,15 @@ abstract final class UserRegisteredPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value397 = json['userId'];
-      if (value397 is! String) {
+      final value399 = json['userId'];
+      if (value399 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value397)) {
+        if (!_pattern0.hasMatch(value399)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -14691,15 +14791,15 @@ abstract final class UserRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('homeTenantId')) {
-      final value398 = json['homeTenantId'];
-      if (value398 is! String) {
+      final value400 = json['homeTenantId'];
+      if (value400 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'homeTenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value398)) {
+        if (!_pattern0.hasMatch(value400)) {
           addFieldError(
             errors,
             joinPath(path, 'homeTenantId'),
@@ -14715,15 +14815,15 @@ abstract final class UserRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('registeredAt')) {
-      final value399 = json['registeredAt'];
-      if (value399 is! String) {
+      final value401 = json['registeredAt'];
+      if (value401 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'registeredAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value399)) {
+        if (!_pattern2.hasMatch(value401)) {
           addFieldError(
             errors,
             joinPath(path, 'registeredAt'),
@@ -14784,15 +14884,15 @@ abstract final class UserSuspendedPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value400 = json['userId'];
-      if (value400 is! String) {
+      final value402 = json['userId'];
+      if (value402 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value400)) {
+        if (!_pattern0.hasMatch(value402)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -14808,22 +14908,22 @@ abstract final class UserSuspendedPayloadSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value401 = json['reason'];
-      if (value401 is! String) {
+      final value403 = json['reason'];
+      if (value403 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value401.isEmpty) {
+        if (value403.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value401.length > 200) {
+        if (value403.length > 200) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
@@ -14833,15 +14933,15 @@ abstract final class UserSuspendedPayloadSchema {
       }
     }
     if (json.containsKey('suspendedAt')) {
-      final value402 = json['suspendedAt'];
-      if (value402 is! String) {
+      final value404 = json['suspendedAt'];
+      if (value404 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'suspendedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value402)) {
+        if (!_pattern2.hasMatch(value404)) {
           addFieldError(
             errors,
             joinPath(path, 'suspendedAt'),
@@ -14902,15 +15002,15 @@ abstract final class UserReactivatedPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value403 = json['userId'];
-      if (value403 is! String) {
+      final value405 = json['userId'];
+      if (value405 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value403)) {
+        if (!_pattern0.hasMatch(value405)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -14926,15 +15026,15 @@ abstract final class UserReactivatedPayloadSchema {
       );
     }
     if (json.containsKey('reactivatedAt')) {
-      final value404 = json['reactivatedAt'];
-      if (value404 is! String) {
+      final value406 = json['reactivatedAt'];
+      if (value406 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reactivatedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value404)) {
+        if (!_pattern2.hasMatch(value406)) {
           addFieldError(
             errors,
             joinPath(path, 'reactivatedAt'),
@@ -14996,15 +15096,15 @@ abstract final class UserEmailChangedPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value405 = json['userId'];
-      if (value405 is! String) {
+      final value407 = json['userId'];
+      if (value407 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value405)) {
+        if (!_pattern0.hasMatch(value407)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -15020,15 +15120,15 @@ abstract final class UserEmailChangedPayloadSchema {
       );
     }
     if (json.containsKey('changedAt')) {
-      final value406 = json['changedAt'];
-      if (value406 is! String) {
+      final value408 = json['changedAt'];
+      if (value408 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'changedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value406)) {
+        if (!_pattern2.hasMatch(value408)) {
           addFieldError(
             errors,
             joinPath(path, 'changedAt'),
@@ -15090,15 +15190,15 @@ abstract final class DeviceRegisteredPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value407 = json['userId'];
-      if (value407 is! String) {
+      final value409 = json['userId'];
+      if (value409 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value407)) {
+        if (!_pattern0.hasMatch(value409)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -15114,15 +15214,15 @@ abstract final class DeviceRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('deviceId')) {
-      final value408 = json['deviceId'];
-      if (value408 is! String) {
+      final value410 = json['deviceId'];
+      if (value410 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value408)) {
+        if (!_pattern0.hasMatch(value410)) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -15138,8 +15238,8 @@ abstract final class DeviceRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('platform')) {
-      final value409 = json['platform'];
-      if (value409 is! String ||
+      final value411 = json['platform'];
+      if (value411 is! String ||
           !const <String>{
             'ios',
             'android',
@@ -15147,7 +15247,7 @@ abstract final class DeviceRegisteredPayloadSchema {
             'macos',
             'windows',
             'linux',
-          }.contains(value409)) {
+          }.contains(value411)) {
         addFieldError(
           errors,
           joinPath(path, 'platform'),
@@ -15162,8 +15262,8 @@ abstract final class DeviceRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('verifier')) {
-      final value410 = json['verifier'];
-      if (value410 is! bool) {
+      final value412 = json['verifier'];
+      if (value412 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'verifier'),
@@ -15178,15 +15278,15 @@ abstract final class DeviceRegisteredPayloadSchema {
       );
     }
     if (json.containsKey('registeredAt')) {
-      final value411 = json['registeredAt'];
-      if (value411 is! String) {
+      final value413 = json['registeredAt'];
+      if (value413 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'registeredAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value411)) {
+        if (!_pattern2.hasMatch(value413)) {
           addFieldError(
             errors,
             joinPath(path, 'registeredAt'),
@@ -15248,15 +15348,15 @@ abstract final class DeviceRemovedPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value412 = json['userId'];
-      if (value412 is! String) {
+      final value414 = json['userId'];
+      if (value414 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value412)) {
+        if (!_pattern0.hasMatch(value414)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -15272,15 +15372,15 @@ abstract final class DeviceRemovedPayloadSchema {
       );
     }
     if (json.containsKey('deviceId')) {
-      final value413 = json['deviceId'];
-      if (value413 is! String) {
+      final value415 = json['deviceId'];
+      if (value415 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value413)) {
+        if (!_pattern0.hasMatch(value415)) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -15296,15 +15396,15 @@ abstract final class DeviceRemovedPayloadSchema {
       );
     }
     if (json.containsKey('removedAt')) {
-      final value414 = json['removedAt'];
-      if (value414 is! String) {
+      final value416 = json['removedAt'];
+      if (value416 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'removedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value414)) {
+        if (!_pattern2.hasMatch(value416)) {
           addFieldError(
             errors,
             joinPath(path, 'removedAt'),
@@ -15365,15 +15465,15 @@ abstract final class TenantCreatedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value415 = json['tenantId'];
-      if (value415 is! String) {
+      final value417 = json['tenantId'];
+      if (value417 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value415)) {
+        if (!_pattern0.hasMatch(value417)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -15389,22 +15489,22 @@ abstract final class TenantCreatedPayloadSchema {
       );
     }
     if (json.containsKey('slug')) {
-      final value416 = json['slug'];
-      if (value416 is! String) {
+      final value418 = json['slug'];
+      if (value418 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'slug'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value416.length < 3) {
+        if (value418.length < 3) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value416.length > 63) {
+        if (value418.length > 63) {
           addFieldError(
             errors,
             joinPath(path, 'slug'),
@@ -15420,13 +15520,13 @@ abstract final class TenantCreatedPayloadSchema {
       );
     }
     if (json.containsKey('kind')) {
-      final value417 = json['kind'];
-      if (value417 is! String ||
+      final value419 = json['kind'];
+      if (value419 is! String ||
           !const <String>{
             'organization',
             'shared_customers',
             'platform',
-          }.contains(value417)) {
+          }.contains(value419)) {
         addFieldError(
           errors,
           joinPath(path, 'kind'),
@@ -15441,22 +15541,22 @@ abstract final class TenantCreatedPayloadSchema {
       );
     }
     if (json.containsKey('region')) {
-      final value418 = json['region'];
-      if (value418 is! String) {
+      final value420 = json['region'];
+      if (value420 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value418.isEmpty) {
+        if (value420.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value418.length > 32) {
+        if (value420.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'region'),
@@ -15472,15 +15572,15 @@ abstract final class TenantCreatedPayloadSchema {
       );
     }
     if (json.containsKey('ownerUserId')) {
-      final value419 = json['ownerUserId'];
-      if (value419 is! String) {
+      final value421 = json['ownerUserId'];
+      if (value421 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'ownerUserId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value419)) {
+        if (!_pattern0.hasMatch(value421)) {
           addFieldError(
             errors,
             joinPath(path, 'ownerUserId'),
@@ -15490,15 +15590,15 @@ abstract final class TenantCreatedPayloadSchema {
       }
     }
     if (json.containsKey('createdAt')) {
-      final value420 = json['createdAt'];
-      if (value420 is! String) {
+      final value422 = json['createdAt'];
+      if (value422 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value420)) {
+        if (!_pattern2.hasMatch(value422)) {
           addFieldError(
             errors,
             joinPath(path, 'createdAt'),
@@ -15559,15 +15659,15 @@ abstract final class TenantSuspendedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value421 = json['tenantId'];
-      if (value421 is! String) {
+      final value423 = json['tenantId'];
+      if (value423 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value421)) {
+        if (!_pattern0.hasMatch(value423)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -15583,15 +15683,15 @@ abstract final class TenantSuspendedPayloadSchema {
       );
     }
     if (json.containsKey('suspendedAt')) {
-      final value422 = json['suspendedAt'];
-      if (value422 is! String) {
+      final value424 = json['suspendedAt'];
+      if (value424 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'suspendedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value422)) {
+        if (!_pattern2.hasMatch(value424)) {
           addFieldError(
             errors,
             joinPath(path, 'suspendedAt'),
@@ -15653,15 +15753,15 @@ abstract final class TenantReactivatedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value423 = json['tenantId'];
-      if (value423 is! String) {
+      final value425 = json['tenantId'];
+      if (value425 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value423)) {
+        if (!_pattern0.hasMatch(value425)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -15677,15 +15777,15 @@ abstract final class TenantReactivatedPayloadSchema {
       );
     }
     if (json.containsKey('reactivatedAt')) {
-      final value424 = json['reactivatedAt'];
-      if (value424 is! String) {
+      final value426 = json['reactivatedAt'];
+      if (value426 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reactivatedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value424)) {
+        if (!_pattern2.hasMatch(value426)) {
           addFieldError(
             errors,
             joinPath(path, 'reactivatedAt'),
@@ -15747,15 +15847,15 @@ abstract final class MembershipChangedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value425 = json['tenantId'];
-      if (value425 is! String) {
+      final value427 = json['tenantId'];
+      if (value427 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value425)) {
+        if (!_pattern0.hasMatch(value427)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -15771,15 +15871,15 @@ abstract final class MembershipChangedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value426 = json['userId'];
-      if (value426 is! String) {
+      final value428 = json['userId'];
+      if (value428 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value426)) {
+        if (!_pattern0.hasMatch(value428)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -15795,13 +15895,13 @@ abstract final class MembershipChangedPayloadSchema {
       );
     }
     if (json.containsKey('kind')) {
-      final value427 = json['kind'];
-      if (value427 is! String ||
+      final value429 = json['kind'];
+      if (value429 is! String ||
           !const <String>{
             'added',
             'removed',
             'groups_changed',
-          }.contains(value427)) {
+          }.contains(value429)) {
         addFieldError(
           errors,
           joinPath(path, 'kind'),
@@ -15816,34 +15916,34 @@ abstract final class MembershipChangedPayloadSchema {
       );
     }
     if (json.containsKey('groupIds')) {
-      final value428 = json['groupIds'];
-      if (value428 is! List) {
+      final value430 = json['groupIds'];
+      if (value430 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'groupIds'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value428.length > 50) {
+        if (value430.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'groupIds'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i429 = 0; i429 < value428.length; i429++) {
-          final item430 = value428[i429];
-          if (item430 is! String) {
+        for (var i431 = 0; i431 < value430.length; i431++) {
+          final item432 = value430[i431];
+          if (item432 is! String) {
             addFieldError(
               errors,
-              joinPath(joinPath(path, 'groupIds'), '$i429'),
+              joinPath(joinPath(path, 'groupIds'), '$i431'),
               PlatformErrorCode.validationInvalidType.code,
             );
           } else {
-            if (!_pattern0.hasMatch(item430)) {
+            if (!_pattern0.hasMatch(item432)) {
               addFieldError(
                 errors,
-                joinPath(joinPath(path, 'groupIds'), '$i429'),
+                joinPath(joinPath(path, 'groupIds'), '$i431'),
                 PlatformErrorCode.validationInvalidFormat.code,
               );
             }
@@ -15858,15 +15958,15 @@ abstract final class MembershipChangedPayloadSchema {
       );
     }
     if (json.containsKey('changedAt')) {
-      final value431 = json['changedAt'];
-      if (value431 is! String) {
+      final value433 = json['changedAt'];
+      if (value433 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'changedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value431)) {
+        if (!_pattern2.hasMatch(value433)) {
           addFieldError(
             errors,
             joinPath(path, 'changedAt'),
@@ -15928,15 +16028,15 @@ abstract final class PermissionsChangedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value432 = json['tenantId'];
-      if (value432 is! String) {
+      final value434 = json['tenantId'];
+      if (value434 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value432)) {
+        if (!_pattern0.hasMatch(value434)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -15952,15 +16052,15 @@ abstract final class PermissionsChangedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value433 = json['userId'];
-      if (value433 is! String) {
+      final value435 = json['userId'];
+      if (value435 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value433)) {
+        if (!_pattern0.hasMatch(value435)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -15970,22 +16070,22 @@ abstract final class PermissionsChangedPayloadSchema {
       }
     }
     if (json.containsKey('permissionVersion')) {
-      final value434 = json['permissionVersion'];
-      if (value434 is! String) {
+      final value436 = json['permissionVersion'];
+      if (value436 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'permissionVersion'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value434.length > 32) {
+        if (value436.length > 32) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern7.hasMatch(value434)) {
+        if (!_pattern7.hasMatch(value436)) {
           addFieldError(
             errors,
             joinPath(path, 'permissionVersion'),
@@ -16001,15 +16101,15 @@ abstract final class PermissionsChangedPayloadSchema {
       );
     }
     if (json.containsKey('changedAt')) {
-      final value435 = json['changedAt'];
-      if (value435 is! String) {
+      final value437 = json['changedAt'];
+      if (value437 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'changedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value435)) {
+        if (!_pattern2.hasMatch(value437)) {
           addFieldError(
             errors,
             joinPath(path, 'changedAt'),
@@ -16071,15 +16171,15 @@ abstract final class ApiKeyCreatedPayloadSchema {
       return;
     }
     if (json.containsKey('apiKeyId')) {
-      final value436 = json['apiKeyId'];
-      if (value436 is! String) {
+      final value438 = json['apiKeyId'];
+      if (value438 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value436)) {
+        if (!_pattern0.hasMatch(value438)) {
           addFieldError(
             errors,
             joinPath(path, 'apiKeyId'),
@@ -16095,15 +16195,15 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('serviceAccountId')) {
-      final value437 = json['serviceAccountId'];
-      if (value437 is! String) {
+      final value439 = json['serviceAccountId'];
+      if (value439 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'serviceAccountId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value437)) {
+        if (!_pattern0.hasMatch(value439)) {
           addFieldError(
             errors,
             joinPath(path, 'serviceAccountId'),
@@ -16119,15 +16219,15 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value438 = json['tenantId'];
-      if (value438 is! String) {
+      final value440 = json['tenantId'];
+      if (value440 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value438)) {
+        if (!_pattern0.hasMatch(value440)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -16143,22 +16243,22 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('prefix')) {
-      final value439 = json['prefix'];
-      if (value439 is! String) {
+      final value441 = json['prefix'];
+      if (value441 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'prefix'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value439.length < 12) {
+        if (value441.length < 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value439.length > 12) {
+        if (value441.length > 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
@@ -16174,9 +16274,9 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('environment')) {
-      final value440 = json['environment'];
-      if (value440 is! String ||
-          !const <String>{'live', 'test'}.contains(value440)) {
+      final value442 = json['environment'];
+      if (value442 is! String ||
+          !const <String>{'live', 'test'}.contains(value442)) {
         addFieldError(
           errors,
           joinPath(path, 'environment'),
@@ -16191,15 +16291,15 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('createdBy')) {
-      final value441 = json['createdBy'];
-      if (value441 is! String) {
+      final value443 = json['createdBy'];
+      if (value443 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdBy'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value441)) {
+        if (!_pattern0.hasMatch(value443)) {
           addFieldError(
             errors,
             joinPath(path, 'createdBy'),
@@ -16215,15 +16315,15 @@ abstract final class ApiKeyCreatedPayloadSchema {
       );
     }
     if (json.containsKey('createdAt')) {
-      final value442 = json['createdAt'];
-      if (value442 is! String) {
+      final value444 = json['createdAt'];
+      if (value444 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'createdAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value442)) {
+        if (!_pattern2.hasMatch(value444)) {
           addFieldError(
             errors,
             joinPath(path, 'createdAt'),
@@ -16284,15 +16384,15 @@ abstract final class ApiKeyRevokedPayloadSchema {
       return;
     }
     if (json.containsKey('apiKeyId')) {
-      final value443 = json['apiKeyId'];
-      if (value443 is! String) {
+      final value445 = json['apiKeyId'];
+      if (value445 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiKeyId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value443)) {
+        if (!_pattern0.hasMatch(value445)) {
           addFieldError(
             errors,
             joinPath(path, 'apiKeyId'),
@@ -16308,15 +16408,15 @@ abstract final class ApiKeyRevokedPayloadSchema {
       );
     }
     if (json.containsKey('tenantId')) {
-      final value444 = json['tenantId'];
-      if (value444 is! String) {
+      final value446 = json['tenantId'];
+      if (value446 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value444)) {
+        if (!_pattern0.hasMatch(value446)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -16332,22 +16432,22 @@ abstract final class ApiKeyRevokedPayloadSchema {
       );
     }
     if (json.containsKey('prefix')) {
-      final value445 = json['prefix'];
-      if (value445 is! String) {
+      final value447 = json['prefix'];
+      if (value447 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'prefix'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value445.length < 12) {
+        if (value447.length < 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value445.length > 12) {
+        if (value447.length > 12) {
           addFieldError(
             errors,
             joinPath(path, 'prefix'),
@@ -16363,15 +16463,15 @@ abstract final class ApiKeyRevokedPayloadSchema {
       );
     }
     if (json.containsKey('revokedAt')) {
-      final value446 = json['revokedAt'];
-      if (value446 is! String) {
+      final value448 = json['revokedAt'];
+      if (value448 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'revokedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value446)) {
+        if (!_pattern2.hasMatch(value448)) {
           addFieldError(
             errors,
             joinPath(path, 'revokedAt'),
@@ -16432,15 +16532,15 @@ abstract final class SecurityAlertRaisedPayloadSchema {
       return;
     }
     if (json.containsKey('alertId')) {
-      final value447 = json['alertId'];
-      if (value447 is! String) {
+      final value449 = json['alertId'];
+      if (value449 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'alertId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value447)) {
+        if (!_pattern0.hasMatch(value449)) {
           addFieldError(
             errors,
             joinPath(path, 'alertId'),
@@ -16456,15 +16556,15 @@ abstract final class SecurityAlertRaisedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value448 = json['userId'];
-      if (value448 is! String) {
+      final value450 = json['userId'];
+      if (value450 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value448)) {
+        if (!_pattern0.hasMatch(value450)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -16480,8 +16580,8 @@ abstract final class SecurityAlertRaisedPayloadSchema {
       );
     }
     if (json.containsKey('type')) {
-      final value449 = json['type'];
-      if (value449 is! String ||
+      final value451 = json['type'];
+      if (value451 is! String ||
           !const <String>{
             'new_device_sign_in',
             'verifier_registered',
@@ -16497,7 +16597,7 @@ abstract final class SecurityAlertRaisedPayloadSchema {
             'account_locked',
             'protected_mode_enabled',
             'device_approval_denied',
-          }.contains(value449)) {
+          }.contains(value451)) {
         addFieldError(
           errors,
           joinPath(path, 'type'),
@@ -16512,15 +16612,15 @@ abstract final class SecurityAlertRaisedPayloadSchema {
       );
     }
     if (json.containsKey('raisedAt')) {
-      final value450 = json['raisedAt'];
-      if (value450 is! String) {
+      final value452 = json['raisedAt'];
+      if (value452 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'raisedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value450)) {
+        if (!_pattern2.hasMatch(value452)) {
           addFieldError(
             errors,
             joinPath(path, 'raisedAt'),
@@ -16582,15 +16682,15 @@ abstract final class TenantCreationSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value451 = json['tenantId'];
-      if (value451 is! String) {
+      final value453 = json['tenantId'];
+      if (value453 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value451)) {
+        if (!_pattern0.hasMatch(value453)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -16606,15 +16706,15 @@ abstract final class TenantCreationSchema {
       );
     }
     if (json.containsKey('sagaId')) {
-      final value452 = json['sagaId'];
-      if (value452 is! String) {
+      final value454 = json['sagaId'];
+      if (value454 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value452)) {
+        if (!_pattern0.hasMatch(value454)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -16675,15 +16775,15 @@ abstract final class AccountDeletionStartedSchema {
       return;
     }
     if (json.containsKey('sagaId')) {
-      final value453 = json['sagaId'];
-      if (value453 is! String) {
+      final value455 = json['sagaId'];
+      if (value455 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value453)) {
+        if (!_pattern0.hasMatch(value455)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -16745,15 +16845,15 @@ abstract final class GetSagaRequestSchema {
       return;
     }
     if (json.containsKey('sagaId')) {
-      final value454 = json['sagaId'];
-      if (value454 is! String) {
+      final value456 = json['sagaId'];
+      if (value456 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value454)) {
+        if (!_pattern0.hasMatch(value456)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -16823,15 +16923,15 @@ abstract final class SagaSummarySchema {
       return;
     }
     if (json.containsKey('sagaId')) {
-      final value455 = json['sagaId'];
-      if (value455 is! String) {
+      final value457 = json['sagaId'];
+      if (value457 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value455)) {
+        if (!_pattern0.hasMatch(value457)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -16847,13 +16947,13 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('saga')) {
-      final value456 = json['saga'];
-      if (value456 is! String ||
+      final value458 = json['saga'];
+      if (value458 is! String ||
           !const <String>{
             'identity.tenant-onboarding',
             'identity.delete-account',
             'identity.move-tenant',
-          }.contains(value456)) {
+          }.contains(value458)) {
         addFieldError(
           errors,
           joinPath(path, 'saga'),
@@ -16868,8 +16968,8 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value457 = json['status'];
-      if (value457 is! String ||
+      final value459 = json['status'];
+      if (value459 is! String ||
           !const <String>{
             'running',
             'suspended',
@@ -16878,7 +16978,7 @@ abstract final class SagaSummarySchema {
             'compensated',
             'compensation_failed',
             'requires_intervention',
-          }.contains(value457)) {
+          }.contains(value459)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -16893,15 +16993,15 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('startedAt')) {
-      final value458 = json['startedAt'];
-      if (value458 is! String) {
+      final value460 = json['startedAt'];
+      if (value460 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'startedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value458)) {
+        if (!_pattern2.hasMatch(value460)) {
           addFieldError(
             errors,
             joinPath(path, 'startedAt'),
@@ -16917,16 +17017,16 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('finishedAt')) {
-      final value459 = json['finishedAt'];
-      if (value459 != null) {
-        if (value459 is! String) {
+      final value461 = json['finishedAt'];
+      if (value461 != null) {
+        if (value461 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'finishedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value459)) {
+          if (!_pattern2.hasMatch(value461)) {
             addFieldError(
               errors,
               joinPath(path, 'finishedAt'),
@@ -16988,15 +17088,15 @@ abstract final class EraseUserInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value460 = json['userId'];
-      if (value460 is! String) {
+      final value462 = json['userId'];
+      if (value462 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value460)) {
+        if (!_pattern0.hasMatch(value462)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -17066,15 +17166,15 @@ abstract final class EraseUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value461 = json['userId'];
-      if (value461 is! String) {
+      final value463 = json['userId'];
+      if (value463 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value461)) {
+        if (!_pattern0.hasMatch(value463)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -17090,15 +17190,15 @@ abstract final class EraseUserResultSchema {
       );
     }
     if (json.containsKey('erasedAt')) {
-      final value462 = json['erasedAt'];
-      if (value462 is! String) {
+      final value464 = json['erasedAt'];
+      if (value464 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value462)) {
+        if (!_pattern2.hasMatch(value464)) {
           addFieldError(
             errors,
             joinPath(path, 'erasedAt'),
@@ -17159,15 +17259,15 @@ abstract final class RestoreUserInputSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value463 = json['userId'];
-      if (value463 is! String) {
+      final value465 = json['userId'];
+      if (value465 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value463)) {
+        if (!_pattern0.hasMatch(value465)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -17237,15 +17337,15 @@ abstract final class RestoreUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value464 = json['userId'];
-      if (value464 is! String) {
+      final value466 = json['userId'];
+      if (value466 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value464)) {
+        if (!_pattern0.hasMatch(value466)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -17261,8 +17361,8 @@ abstract final class RestoreUserResultSchema {
       );
     }
     if (json.containsKey('restored')) {
-      final value465 = json['restored'];
-      if (value465 is! bool) {
+      final value467 = json['restored'];
+      if (value467 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'restored'),
@@ -17322,9 +17422,9 @@ abstract final class ListPushTargetsInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value466 = json['user'];
+      final value468 = json['user'];
       UserRefSchema.check(
-        value466,
+        value468,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -17391,15 +17491,15 @@ abstract final class PushTargetSchema {
       return;
     }
     if (json.containsKey('deviceId')) {
-      final value467 = json['deviceId'];
-      if (value467 is! String) {
+      final value469 = json['deviceId'];
+      if (value469 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deviceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value467)) {
+        if (!_pattern0.hasMatch(value469)) {
           addFieldError(
             errors,
             joinPath(path, 'deviceId'),
@@ -17415,8 +17515,8 @@ abstract final class PushTargetSchema {
       );
     }
     if (json.containsKey('platform')) {
-      final value468 = json['platform'];
-      if (value468 is! String ||
+      final value470 = json['platform'];
+      if (value470 is! String ||
           !const <String>{
             'ios',
             'android',
@@ -17424,7 +17524,7 @@ abstract final class PushTargetSchema {
             'macos',
             'windows',
             'linux',
-          }.contains(value468)) {
+          }.contains(value470)) {
         addFieldError(
           errors,
           joinPath(path, 'platform'),
@@ -17439,22 +17539,22 @@ abstract final class PushTargetSchema {
       );
     }
     if (json.containsKey('pushToken')) {
-      final value469 = json['pushToken'];
-      if (value469 is! String) {
+      final value471 = json['pushToken'];
+      if (value471 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'pushToken'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value469.isEmpty) {
+        if (value471.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'pushToken'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value469.length > 512) {
+        if (value471.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'pushToken'),
@@ -17515,26 +17615,26 @@ abstract final class PushTargetsSchema {
       return;
     }
     if (json.containsKey('targets')) {
-      final value470 = json['targets'];
-      if (value470 is! List) {
+      final value472 = json['targets'];
+      if (value472 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'targets'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value470.length > 50) {
+        if (value472.length > 50) {
           addFieldError(
             errors,
             joinPath(path, 'targets'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i471 = 0; i471 < value470.length; i471++) {
-          final item472 = value470[i471];
+        for (var i473 = 0; i473 < value472.length; i473++) {
+          final item474 = value472[i473];
           PushTargetSchema.check(
-            item472,
-            joinPath(joinPath(path, 'targets'), '$i471'),
+            item474,
+            joinPath(joinPath(path, 'targets'), '$i473'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -17593,15 +17693,15 @@ abstract final class ListMembersByPermissionInputSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value473 = json['tenantId'];
-      if (value473 is! String) {
+      final value475 = json['tenantId'];
+      if (value475 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value473)) {
+        if (!_pattern0.hasMatch(value475)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -17617,8 +17717,8 @@ abstract final class ListMembersByPermissionInputSchema {
       );
     }
     if (json.containsKey('permission')) {
-      final value474 = json['permission'];
-      if (value474 is! String ||
+      final value476 = json['permission'];
+      if (value476 is! String ||
           !const <String>{
             'tasks:read',
             'tasks:write',
@@ -17635,7 +17735,7 @@ abstract final class ListMembersByPermissionInputSchema {
             'identity:service-accounts:manage',
             'identity:api-keys:manage',
             'identity:tenant:manage',
-          }.contains(value474)) {
+          }.contains(value476)) {
         addFieldError(
           errors,
           joinPath(path, 'permission'),
@@ -17650,24 +17750,24 @@ abstract final class ListMembersByPermissionInputSchema {
       );
     }
     if (json.containsKey('limit')) {
-      final value475 = json['limit'];
-      if (value475 is! num ||
-          !value475.isFinite ||
-          value475 != value475.roundToDouble()) {
+      final value477 = json['limit'];
+      if (value477 is! num ||
+          !value477.isFinite ||
+          value477 != value477.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'limit'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value475 < 1) {
+        if (value477 < 1) {
           addFieldError(
             errors,
             joinPath(path, 'limit'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value475 > 100) {
+        if (value477 > 100) {
           addFieldError(
             errors,
             joinPath(path, 'limit'),
@@ -17677,29 +17777,29 @@ abstract final class ListMembersByPermissionInputSchema {
       }
     }
     if (json.containsKey('after')) {
-      final value476 = json['after'];
-      if (value476 is! String) {
+      final value478 = json['after'];
+      if (value478 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'after'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value476.isEmpty) {
+        if (value478.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value476.length > 512) {
+        if (value478.length > 512) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern3.hasMatch(value476)) {
+        if (!_pattern3.hasMatch(value478)) {
           addFieldError(
             errors,
             joinPath(path, 'after'),
@@ -17770,26 +17870,26 @@ abstract final class UserRefPageSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value477 = json['items'];
-      if (value477 is! List) {
+      final value479 = json['items'];
+      if (value479 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value477.length > 100) {
+        if (value479.length > 100) {
           addFieldError(
             errors,
             joinPath(path, 'items'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        for (var i478 = 0; i478 < value477.length; i478++) {
-          final item479 = value477[i478];
+        for (var i480 = 0; i480 < value479.length; i480++) {
+          final item481 = value479[i480];
           UserRefSchema.check(
-            item479,
-            joinPath(joinPath(path, 'items'), '$i478'),
+            item481,
+            joinPath(joinPath(path, 'items'), '$i480'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -17803,30 +17903,30 @@ abstract final class UserRefPageSchema {
       );
     }
     if (json.containsKey('nextCursor')) {
-      final value480 = json['nextCursor'];
-      if (value480 != null) {
-        if (value480 is! String) {
+      final value482 = json['nextCursor'];
+      if (value482 != null) {
+        if (value482 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'nextCursor'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (value480.isEmpty) {
+          if (value482.isEmpty) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooShort.code,
             );
           }
-          if (value480.length > 512) {
+          if (value482.length > 512) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
               PlatformErrorCode.validationTooLong.code,
             );
           }
-          if (!_pattern3.hasMatch(value480)) {
+          if (!_pattern3.hasMatch(value482)) {
             addFieldError(
               errors,
               joinPath(path, 'nextCursor'),
@@ -17888,15 +17988,15 @@ abstract final class UserErasedPayloadSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value481 = json['userId'];
-      if (value481 is! String) {
+      final value483 = json['userId'];
+      if (value483 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value481)) {
+        if (!_pattern0.hasMatch(value483)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -17912,15 +18012,15 @@ abstract final class UserErasedPayloadSchema {
       );
     }
     if (json.containsKey('homeTenantId')) {
-      final value482 = json['homeTenantId'];
-      if (value482 is! String) {
+      final value484 = json['homeTenantId'];
+      if (value484 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'homeTenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value482)) {
+        if (!_pattern0.hasMatch(value484)) {
           addFieldError(
             errors,
             joinPath(path, 'homeTenantId'),
@@ -17936,15 +18036,15 @@ abstract final class UserErasedPayloadSchema {
       );
     }
     if (json.containsKey('erasedAt')) {
-      final value483 = json['erasedAt'];
-      if (value483 is! String) {
+      final value485 = json['erasedAt'];
+      if (value485 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value483)) {
+        if (!_pattern2.hasMatch(value485)) {
           addFieldError(
             errors,
             joinPath(path, 'erasedAt'),

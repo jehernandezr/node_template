@@ -66,7 +66,7 @@ export class IssueAccessTokenUseCase implements UseCase<
   ): AccessTokenClaims {
     return {
       iss: this.settings.values.AUTH_ISSUER,
-      aud: TokenAudience.Api,
+      aud: input.audience ?? TokenAudience.Api,
       sub: input.userId,
       tid: input.tenantId,
       htid: input.homeTenantId,

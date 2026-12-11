@@ -173,6 +173,56 @@
         }
       }
     },
+    "/v1/auth/backoffice-token": {
+      "post": {
+        "callId": "identity.auth.backoffice-token",
+        "description": "Issues an access token with audience backoffice to a platform role holder with a recent MFA.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BackofficeToken" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.MFA.STEP_UP_REQUIRED, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.MFA.STEP_UP_REQUIRED",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/auth/sign-out": {
       "post": {
         "callId": "identity.auth.sign-out",
@@ -3650,6 +3700,21 @@
         },
         "required": ["accessToken", "accessExpiresAt"],
         "description": "Tokens of a session."
+      },
+      "BackofficeToken": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "accessExpiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["accessToken", "accessExpiresAt"],
+        "description": "Access token with audience backoffice, for the backoffice BFF."
       },
       "PendingMfa": {
         "type": "object",

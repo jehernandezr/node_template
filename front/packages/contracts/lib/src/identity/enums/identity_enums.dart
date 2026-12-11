@@ -880,6 +880,7 @@ enum IdentityRoute {
   verifyMfa('identity.auth.mfa-verify'),
   refreshSession('identity.auth.refresh'),
   signOut('identity.auth.sign-out'),
+  issueBackofficeToken('identity.auth.backoffice-token'),
   startStepUp('identity.step-up.start'),
   requestStepUpChallenge('identity.step-up.challenge'),
   verifyStepUp('identity.step-up.verify'),

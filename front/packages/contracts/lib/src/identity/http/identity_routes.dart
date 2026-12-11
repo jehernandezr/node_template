@@ -120,6 +120,38 @@ abstract final class IdentityRoutes {
         decodeResponse: SessionTokens.fromJson,
       );
 
+  /// Issues an access token with audience backoffice to a platform role holder with a recent MFA.
+  ///
+  /// `POST /v1/auth/backoffice-token`
+  static const issueBackofficeToken = RouteDescriptor<Empty, BackofficeToken>(
+    id: 'identity.auth.backoffice-token',
+    method: HttpMethod.post,
+    path: '/v1/auth/backoffice-token',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.body,
+    successStatus: 201,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+      'IDENTITY.MFA.STEP_UP_REQUIRED',
+      'PLATFORM.RATE_LIMIT.EXCEEDED',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
+    mfaMaxAgeMinutes: 10,
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: BackofficeTokenSchema.validateIncoming,
+    decodeResponse: BackofficeToken.fromJson,
+  );
+
   /// Closes the session of the session token, revokes its tokens and clears the cookie on web.
   ///
   /// `POST /v1/auth/sign-out`

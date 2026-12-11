@@ -8,12 +8,20 @@ import {
   CreateTenantCall,
   identityContract,
   IdentityErrorCode,
+  PlatformRole,
   TenantKind,
   TenantRole,
+  TokenAudience,
 } from '@contracts/identity';
+
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { AccessMatrix, IdentityTestApp } from './utils/index.ts';
+import {
+  AccessMatrix,
+  AccessTokenClaimsReader,
+  IdentityTestApp,
+} from './utils/index.ts';
+import { UserAccessRepository } from '../modules/access/ports/user-access.repository.ts';
 import { SystemRolePermissions } from '../shared/constants/system-roles.constants.ts';
 import {
   IdentityJourney,
@@ -38,10 +46,15 @@ const BEYOND_MEMBER = AUTHENTICATED.filter((route) =>
       ),
   ),
 );
+/** Routes only a platform role reaches. */
+const PLATFORM_ONLY = AUTHENTICATED.filter(
+  (route) => (route.access.platformRoles ?? []).length > 0,
+);
 const WITH_STEP_UP = AUTHENTICATED.filter(
   (route) =>
     route.access.mfaMaxAgeMinutes !== undefined &&
-    (route.access.permissions ?? []).length === 0,
+    (route.access.permissions ?? []).length === 0 &&
+    !PLATFORM_ONLY.includes(route),
 );
 
 /** Those that also ask for permissions, all within reach of the owner of a tenant. */
@@ -149,6 +162,46 @@ runtime.describeIfAvailable('identity access matrix', () => {
       });
     },
   );
+
+  it.each(PLATFORM_ONLY.map((route) => [route.id, route]))(
+    '%s rejects a user without a platform role',
+    async (_, route) => {
+      const response = await send(member.bearer(withMfa.accessToken), route);
+
+      expect(response.status).toBe(403);
+      expect(response.body).toMatchObject({
+        code: PlatformErrorCode.AuthForbidden,
+      });
+    },
+  );
+
+  it('issues a backoffice token that only the backoffice audience accepts', async () => {
+    const staff = new IdentityJourney(app, 'sofia.support@example.com');
+    await staff.register();
+    const first = await staff.signInWithEmailCode();
+    const claims = AccessTokenClaimsReader.read(first.accessToken);
+    await app
+      .get(UserAccessRepository)
+      .forUser({
+        userId: String(claims['sub']),
+        homeTenantId: String(claims['htid']),
+      })
+      .grantPlatformRole(String(claims['sub']), PlatformRole.Support);
+    const session = await staff.signInWithEmailCode();
+
+    const issued = await staff
+      .bearer(session.accessToken)
+      .post('/v1/auth/backoffice-token', {});
+    const token = (issued.body as { accessToken: string }).accessToken;
+    const rejected = await staff.bearer(token).get('/v1/me/access');
+
+    expect(issued.status).toBe(201);
+    expect(AccessTokenClaimsReader.read(token)).toMatchObject({
+      aud: TokenAudience.Backoffice,
+      proles: [PlatformRole.Support],
+    });
+    expect(rejected.status).toBe(401);
+  });
 
   it('covers routes that ask for a permission and a recent second factor', () => {
     expect(WITH_STEP_UP_AND_PERMISSION.length).toBeGreaterThan(0);

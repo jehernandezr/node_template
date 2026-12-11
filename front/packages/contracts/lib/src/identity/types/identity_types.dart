@@ -328,6 +328,50 @@ final class SessionTokens {
       contractHash([accessToken, accessExpiresAt, sessionToken]);
 }
 
+/// Access token with audience backoffice, for the backoffice BFF.
+@immutable
+final class BackofficeToken {
+  const BackofficeToken({
+    required this.accessToken,
+    required this.accessExpiresAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory BackofficeToken.fromJson(Map<String, dynamic> json) {
+    try {
+      return BackofficeToken(
+        accessToken: json['accessToken'] as String,
+        accessExpiresAt: DateTime.parse(json['accessExpiresAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid BackofficeToken: $error', json);
+    }
+  }
+
+  final String accessToken;
+
+  final DateTime accessExpiresAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'accessToken': accessToken,
+    'accessExpiresAt': accessExpiresAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(BackofficeToken value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackofficeToken &&
+          contractEquals(accessToken, other.accessToken) &&
+          contractEquals(accessExpiresAt, other.accessExpiresAt);
+
+  @override
+  int get hashCode => contractHash([accessToken, accessExpiresAt]);
+}
+
 /// Pending MFA challenge.
 @immutable
 final class PendingMfa {
