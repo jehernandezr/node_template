@@ -20,6 +20,40 @@ abstract final class CompanyConsoleMapper {
     api.TenantSagaDirection.compensate: SagaDirection.compensation,
   };
 
+  /// The page of companies of [page].
+  static CompanyPage page(api.CompanyPage page) => CompanyPage(
+    items: [
+      for (final item in page.items)
+        CompanySummary(
+          id: item.id,
+          slug: item.slug,
+          name: item.name,
+          region: item.region,
+          status: status(item.status),
+          createdAt: item.createdAt,
+        ),
+    ],
+    nextCursor: page.nextCursor,
+    partial: page.partial,
+  );
+
+  /// The screen status of the API lifecycle [lifecycle].
+  static TenantStatus status(api.TenantLifecycle lifecycle) =>
+      switch (lifecycle) {
+        api.TenantLifecycle.provisioning => TenantStatus.provisioning,
+        api.TenantLifecycle.active => TenantStatus.active,
+        api.TenantLifecycle.suspended => TenantStatus.suspended,
+        api.TenantLifecycle.deleting => TenantStatus.deleting,
+      };
+
+  /// The API lifecycle of the screen status [status].
+  static api.TenantLifecycle lifecycle(TenantStatus status) => switch (status) {
+    TenantStatus.provisioning => api.TenantLifecycle.provisioning,
+    TenantStatus.active => api.TenantLifecycle.active,
+    TenantStatus.suspended => api.TenantLifecycle.suspended,
+    TenantStatus.deleting => api.TenantLifecycle.deleting,
+  };
+
   /// The console of [console], keeping each panel null when the API left it
   /// out.
   static CompanyConsole console(api.CompanyConsole console) => CompanyConsole(

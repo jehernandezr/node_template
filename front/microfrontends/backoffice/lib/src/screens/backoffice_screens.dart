@@ -21,9 +21,10 @@ abstract final class BackofficeScreens {
   static Widget overview(MicrofrontendScope scope) =>
       _localized(OverviewScreen(repository: _repository(scope)));
 
-  /// Tenant list.
-  static Widget tenants(MicrofrontendScope scope) =>
-      _localized(TenantsScreen(repository: _repository(scope)));
+  /// Company list.
+  static Widget tenants(MicrofrontendScope scope) => _localized(
+    TenantsScreen(repository: scope.repository(CompanyConsoleData.repository)),
+  );
 
   /// Detail of the tenant [tenantId].
   static Widget tenantDetail(MicrofrontendScope scope, String tenantId) =>

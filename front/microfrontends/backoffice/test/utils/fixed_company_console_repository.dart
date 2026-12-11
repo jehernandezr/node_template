@@ -1,4 +1,5 @@
 import 'package:mf_backoffice/src/data/company_console_repository.dart';
+import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:mf_backoffice/src/shared/types/backoffice_types.dart';
 
 /// Company console repository that answers every tenant with [answer], or
@@ -9,6 +10,13 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
   final CompanyConsole answer;
   Object? error;
   final List<String> requested = [];
+
+  @override
+  Future<CompanyPage> companies({
+    String query = '',
+    TenantStatus? status,
+    String? after,
+  }) async => const CompanyPage(items: [], nextCursor: null, partial: false);
 
   @override
   Future<CompanyConsole> console(String tenantId) async {

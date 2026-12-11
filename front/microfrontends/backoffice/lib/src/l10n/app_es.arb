@@ -7,7 +7,6 @@
   "loadError": "No se pudo cargar la información. Intenta de nuevo.",
   "notFound": "No encontramos este registro.",
   "filterStatus": "Estado",
-  "filterRegion": "Región",
   "auditTitle": "Auditoría",
   "auditEmpty": "Sin registros de auditoría.",
   "overviewTitle": "Backoffice",
@@ -17,7 +16,7 @@
   "cardDlq": "Mensajes en colas muertas",
   "cardOpen": "Ver detalle",
   "tenantsTitle": "Tenants",
-  "tenantSearchLabel": "Buscar por nombre o id",
+  "tenantSearchLabel": "Buscar por nombre o slug",
   "tenantsEmpty": "Ningún tenant coincide con los filtros.",
   "tenantDetailTitle": "Detalle del tenant",
   "tenantStatusActive": "Activo",
@@ -109,7 +108,6 @@
   "navSectionsLabel": "Secciones del backoffice",
   "valueNone": "-",
   "filterStatusAll": "Todos",
-  "filterRegionAll": "Todas",
   "auditActorLine": "Actor: {actor}",
   "@auditActorLine": {
     "placeholders": {
@@ -325,5 +323,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tenantsPartial": "Una parte de las empresas no respondió: la lista puede estar incompleta.",
+  "tenantsLoadMore": "Cargar más",
+  "tenantsLoadMoreError": "No se pudo cargar la siguiente página. Intenta de nuevo."
 }

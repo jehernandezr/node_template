@@ -38,4 +38,36 @@ void main() {
 
     expect(repository.isDisposed, isTrue);
   });
+
+  test('pages the demo companies by slug', () async {
+    final paged = FakeCompanyConsoleRepository(
+      behavior: DemoBehavior(),
+      pageSize: 3,
+    );
+
+    final first = await paged.companies();
+    final second = await paged.companies(after: first.nextCursor);
+
+    expect(first.items.map((c) => c.slug), [
+      'acme-logistica',
+      'clinica-norte',
+      'fintech-rio',
+    ]);
+    expect(first.nextCursor, 'fintech-rio');
+    expect(second.items.map((c) => c.slug), [
+      'panaderia-luna',
+      'textiles-andes',
+    ]);
+    expect(second.nextCursor, isNull);
+  });
+
+  test('filters the demo companies by text and status', () async {
+    final byName = await repository.companies(query: 'NORTE');
+    final provisioning = await repository.companies(
+      status: TenantStatus.provisioning,
+    );
+
+    expect(byName.items.single.id, 't-003');
+    expect(provisioning.items.single.slug, 'textiles-andes');
+  });
 }

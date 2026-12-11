@@ -1,8 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
+import 'package:utils/utils.dart' show formatDate;
 
-import '../data/backoffice_repository.dart';
+import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import '../shared/constants/backoffice_paths.dart';
@@ -14,13 +15,14 @@ import 'enum_filter.dart';
 import 'sliver_gap.dart';
 import 'tenants_controller.dart';
 
-/// Tenant list with search by name or id, and region and status filters.
+/// Company list of the region, by slug, with search by name or slug, a status
+/// filter and one more page at a time.
 class TenantsScreen extends StatelessWidget {
   /// Tenants screen backed by [repository].
   const TenantsScreen({super.key, required this.repository});
 
   /// Data source of the screen.
-  final BackofficeRepository repository;
+  final CompanyConsoleRepository repository;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<TenantsController>(
@@ -47,15 +49,6 @@ class TenantsScreen extends StatelessWidget {
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.sm,
               children: [
-                EnumFilter<TenantRegion>(
-                  key: const Key('tenant-region-filter'),
-                  label: l10n.filterRegion,
-                  allLabel: l10n.filterRegionAll,
-                  values: TenantRegion.values,
-                  valueLabel: (region) => regionLabel(l10n, region),
-                  value: controller.region,
-                  onChanged: controller.filterByRegion,
-                ),
                 EnumFilter<TenantStatus>(
                   key: const Key('tenant-status-filter'),
                   label: l10n.filterStatus,
@@ -69,10 +62,10 @@ class TenantsScreen extends StatelessWidget {
             ),
           ),
           const SliverGap(AppSpacing.md),
-          AsyncSliver<List<Tenant>>(
-            value: controller.tenants,
+          AsyncSliver<CompanyPage>(
+            value: controller.companies,
             onRetry: controller.start,
-            data: (tenants) => tenants.isEmpty
+            data: (page) => page.items.isEmpty
                 ? [
                     SliverToBoxAdapter(
                       child: EmptyState(
@@ -82,13 +75,27 @@ class TenantsScreen extends StatelessWidget {
                     ),
                   ]
                 : [
+                    if (page.partial)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: Text(
+                            l10n.tenantsPartial,
+                            key: const Key('tenant-list-partial'),
+                          ),
+                        ),
+                      ),
                     SliverList.separated(
-                      itemCount: tenants.length,
+                      itemCount: page.items.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (context, index) =>
-                          _TenantTile(tenant: tenants[index]),
+                          _TenantTile(company: page.items[index]),
                     ),
+                    if (page.nextCursor != null)
+                      SliverToBoxAdapter(
+                        child: _LoadMore(controller: controller),
+                      ),
                   ],
           ),
         ],
@@ -97,29 +104,57 @@ class TenantsScreen extends StatelessWidget {
   );
 }
 
-class _TenantTile extends StatelessWidget {
-  const _TenantTile({required this.tenant});
+class _LoadMore extends StatelessWidget {
+  const _LoadMore({required this.controller});
 
-  final Tenant tenant;
+  final TenantsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = BackofficeLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        children: [
+          if (controller.loadMoreFailed)
+            Text(
+              l10n.tenantsLoadMoreError,
+              key: const Key('tenant-list-more-error'),
+            ),
+          TextButton(
+            key: const Key('tenant-list-more'),
+            onPressed: controller.loadingMore ? null : controller.loadMore,
+            child: Text(l10n.tenantsLoadMore),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TenantTile extends StatelessWidget {
+  const _TenantTile({required this.company});
+
+  final CompanySummary company;
 
   @override
   Widget build(BuildContext context) {
     final l10n = BackofficeLocalizations.of(context);
     final theme = Theme.of(context);
     return AppCard(
-      onTap: () => context.go(BackofficePaths.tenant(tenant.id)),
+      onTap: () => context.go(BackofficePaths.tenant(company.id)),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tenant.name, style: theme.textTheme.titleMedium),
+                Text(company.name, style: theme.textTheme.titleMedium),
                 MetaLine(
                   parts: [
-                    tenant.id,
-                    regionLabel(l10n, tenant.region),
-                    tenant.plan,
+                    company.slug,
+                    company.region,
+                    formatDate(company.createdAt, locale: context.localeTag),
                   ],
                   style: theme.textTheme.bodySmall,
                 ),
@@ -127,7 +162,7 @@ class _TenantTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Chip(label: Text(tenantStatusLabel(l10n, tenant.status))),
+          Chip(label: Text(tenantStatusLabel(l10n, company.status))),
         ],
       ),
     );

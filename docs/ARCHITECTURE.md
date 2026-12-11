@@ -926,7 +926,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them and the company list, and the console panel of the tenant detail in the `backoffice` microfrontend exist; the actions and the company list screen do not. The microfrontend is still demo only: its console repository has a live binding over `ShellServices.backofficeApi`, but its other screens have no contract yet.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them and the company list, and in the `backoffice` microfrontend the company list (by slug, with search, a status filter, one more page at a time and a notice when the page is partial) and the console panel of the tenant detail exist; the actions do not. The microfrontend is still demo only: its company repository has a live binding over `ShellServices.backofficeApi`, but its other screens have no contract yet.
 
 **What a company page shows**
 

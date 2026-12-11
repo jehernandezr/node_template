@@ -363,3 +363,53 @@ final class CompanyConsole {
   /// Billing summary.
   final CompanyBillingPanel? billing;
 }
+
+/// One company in the list of companies of the region.
+class CompanySummary {
+  /// Company as the company list shows it.
+  const CompanySummary({
+    required this.id,
+    required this.slug,
+    required this.name,
+    required this.region,
+    required this.status,
+    required this.createdAt,
+  });
+
+  /// Id of the company, which is its tenant id.
+  final String id;
+
+  /// Readable identifier, unique across the platform.
+  final String slug;
+
+  /// Name of the company.
+  final String name;
+
+  /// Region code where its data lives, for example `eu-west-1`.
+  final String region;
+
+  /// Lifecycle status.
+  final TenantStatus status;
+
+  /// When it was created.
+  final DateTime createdAt;
+}
+
+/// One page of the company list.
+class CompanyPage {
+  /// Page of companies ordered by slug.
+  const CompanyPage({
+    required this.items,
+    required this.nextCursor,
+    required this.partial,
+  });
+
+  /// Companies of the page.
+  final List<CompanySummary> items;
+
+  /// Cursor of the next page, or null on the last one.
+  final String? nextCursor;
+
+  /// Whether a shard did not answer and its companies are missing.
+  final bool partial;
+}

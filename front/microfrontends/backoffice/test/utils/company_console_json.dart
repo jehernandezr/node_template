@@ -72,3 +72,24 @@ Map<String, Object?> consoleJson() => {
   ],
   'billing': {'available': true, 'summary': consoleSummary()},
 };
+
+/// One page of the company list as the backoffice API answers it.
+Map<String, Object?> companyPageJson({
+  String status = 'suspended',
+  String? nextCursor = 'acme',
+  bool partial = true,
+}) => {
+  'items': [
+    {
+      'id': consoleTenantId,
+      'slug': 'acme',
+      'name': 'Acme',
+      'region': 'eu-west-1',
+      'kind': 'organization',
+      'status': status,
+      'createdAt': '2026-12-01T09:00:00.000Z',
+    },
+  ],
+  'nextCursor': nextCursor,
+  'partial': partial,
+};

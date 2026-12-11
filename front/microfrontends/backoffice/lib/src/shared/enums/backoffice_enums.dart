@@ -98,8 +98,8 @@ enum BackofficeOperation {
   /// Loading the overview.
   overview,
 
-  /// Listing tenants.
-  listTenants,
+  /// Listing companies.
+  listCompanies,
 
   /// Loading one tenant.
   tenant,

@@ -7,6 +7,18 @@ import '../utils/company_console_json.dart';
 
 void main() {
   group(CompanyConsoleMapper, () {
+    for (final status in TenantStatus.values) {
+      test('maps the lifecycle ${status.name} both ways', () {
+        final lifecycle = CompanyConsoleMapper.lifecycle(status);
+        final page = CompanyConsoleMapper.page(
+          api.CompanyPage.fromJson(companyPageJson(status: lifecycle.wireCode)),
+        );
+
+        expect(page.items.single.status, status);
+        expect(page.items.single.createdAt, DateTime.utc(2026, 12, 1, 9));
+      });
+    }
+
     test('maps placements, sagas and billing of every service', () {
       final console = CompanyConsoleMapper.console(
         api.CompanyConsole.fromJson(consoleJson()),

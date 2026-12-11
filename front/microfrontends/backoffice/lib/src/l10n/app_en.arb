@@ -7,7 +7,6 @@
   "loadError": "Could not load the information. Try again.",
   "notFound": "We could not find this record.",
   "filterStatus": "Status",
-  "filterRegion": "Region",
   "auditTitle": "Audit",
   "auditEmpty": "No audit records.",
   "overviewTitle": "Backoffice",
@@ -17,7 +16,7 @@
   "cardDlq": "Messages in dead-letter queues",
   "cardOpen": "View details",
   "tenantsTitle": "Tenants",
-  "tenantSearchLabel": "Search by name or id",
+  "tenantSearchLabel": "Search by name or slug",
   "tenantsEmpty": "No tenant matches the filters.",
   "tenantDetailTitle": "Tenant details",
   "tenantStatusActive": "Active",
@@ -109,7 +108,6 @@
   "navSectionsLabel": "Backoffice sections",
   "valueNone": "-",
   "filterStatusAll": "All",
-  "filterRegionAll": "All",
   "auditActorLine": "Actor: {actor}",
   "@auditActorLine": {
     "placeholders": {
@@ -325,5 +323,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tenantsPartial": "Some companies did not answer: the list may be incomplete.",
+  "tenantsLoadMore": "Load more",
+  "tenantsLoadMoreError": "Could not load the next page. Try again."
 }

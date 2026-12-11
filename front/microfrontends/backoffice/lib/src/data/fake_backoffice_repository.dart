@@ -50,24 +50,6 @@ final class FakeBackofficeRepository implements BackofficeRepository {
   }, operation: BackofficeOperation.overview);
 
   @override
-  Future<List<Tenant>> listTenants({
-    String query = '',
-    TenantRegion? region,
-    TenantStatus? status,
-  }) => _behavior.respond(() {
-    final needle = query.trim().toLowerCase();
-    return _tenants.where((t) {
-      final matchesQuery =
-          needle.isEmpty ||
-          t.name.toLowerCase().contains(needle) ||
-          t.id.toLowerCase().contains(needle);
-      final matchesRegion = region == null || t.region == region;
-      final matchesStatus = status == null || t.status == status;
-      return matchesQuery && matchesRegion && matchesStatus;
-    }).toList();
-  }, operation: BackofficeOperation.listTenants);
-
-  @override
   Future<Tenant?> tenant(String id) => _behavior.respond(() {
     for (final tenant in _tenants) {
       if (tenant.id == id) return tenant;

@@ -1,6 +1,7 @@
 import 'package:api/api.dart';
 import 'package:contracts/contracts.dart' as api;
 
+import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'company_console_mapper.dart';
 import 'company_console_repository.dart';
@@ -13,6 +14,22 @@ final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
   ApiCompanyConsoleRepository({required this._client});
 
   final ApiClient _client;
+
+  @override
+  Future<CompanyPage> companies({
+    String query = '',
+    TenantStatus? status,
+    String? after,
+  }) async => CompanyConsoleMapper.page(
+    await _client.send(
+      api.BackofficeApiRoutes.listCompanies,
+      api.ListCompaniesRequest(
+        q: query.isEmpty ? null : query,
+        status: status == null ? null : CompanyConsoleMapper.lifecycle(status),
+        after: after,
+      ),
+    ),
+  );
 
   @override
   Future<CompanyConsole> console(String tenantId) async =>
