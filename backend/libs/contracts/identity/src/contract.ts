@@ -1,6 +1,7 @@
 import {
   defineServiceContract,
   defineTenantDirectoryDescribeCall,
+  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -179,6 +180,9 @@ export const IdentityTenantMoveCalls = defineTenantMoveCalls('identity');
 /** The identity tenant directory describe call, with its exact type to register and call it. */
 export const IdentityTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('identity');
+
+/** The identity call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
+export const IdentityTenantSagasCall = defineTenantSagasCall('identity');
 
 /** Contract of the identity service: access, sessions, accounts, tenants, API keys and events. */
 export const identityContract = defineServiceContract({
@@ -484,6 +488,7 @@ export const identityContract = defineServiceContract({
     tenantMoveReopen: IdentityTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: IdentityTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeCall,
+    tenantSagas: IdentityTenantSagasCall,
     finishTenantMove: FinishTenantMoveCall,
   },
   events: {

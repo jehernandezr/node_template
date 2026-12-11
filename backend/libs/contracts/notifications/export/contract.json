@@ -142,6 +142,10 @@
           "value": "notifications.tenant-directory.describe.v1"
         },
         {
+          "name": "TenantSagasList",
+          "value": "notifications.sagas.list-unsettled.v1"
+        },
+        {
           "name": "TenantDirectoryPlace",
           "value": "notifications.tenant-directory.place.v1"
         },
@@ -863,6 +867,22 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where notifications routes a tenant."
+    },
+    {
+      "name": "tenantSagas",
+      "id": "notifications.sagas.list-unsettled.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantSagas"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the sagas of a tenant in notifications that have not finished, newest first, with their status and current step."
     },
     {
       "name": "tenantDirectoryPlace",

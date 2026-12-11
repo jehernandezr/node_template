@@ -2,6 +2,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryCalls,
   defineTenantDirectoryDescribeCall,
+  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -66,6 +67,9 @@ export const BillingTenantMoveCalls = defineTenantMoveCalls('billing');
 /** The billing tenant directory describe call, with its exact type to register and call it. */
 export const BillingTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('billing');
+
+/** The billing call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
+export const BillingTenantSagasCall = defineTenantSagasCall('billing');
 
 /** The billing tenant directory calls, with their exact type to register and call them. */
 export const BillingTenantDirectoryCalls =
@@ -168,6 +172,7 @@ export const billingContract = defineServiceContract({
     tenantMoveReopen: BillingTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: BillingTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: BillingTenantDirectoryDescribeCall,
+    tenantSagas: BillingTenantSagasCall,
     tenantDirectoryPlace: BillingTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove: BillingTenantDirectoryCalls.tenantDirectoryRemove,
   },

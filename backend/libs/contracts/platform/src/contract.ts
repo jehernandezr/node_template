@@ -4,6 +4,7 @@ import { MoneyLimits } from './constants/money.constants.ts';
 import { Pagination } from './constants/pagination.constants.ts';
 import { TenantDirectoryLimits } from './constants/tenant-directory.constants.ts';
 import { TenantMoveLimits } from './constants/tenant-move.constants.ts';
+import { TenantSagaLimits } from './constants/tenant-sagas.constants.ts';
 import { ValidationRules } from './constants/validation.constants.ts';
 import { AccessKind } from './enums/access-kind.enum.ts';
 import { ErrorAudience } from './enums/error-audience.enum.ts';
@@ -12,6 +13,8 @@ import { MessageKind } from './enums/message-kind.enum.ts';
 import { PlatformErrorCode } from './enums/platform-error-code.enum.ts';
 import { QueryValueKind } from './enums/query-value-kind.enum.ts';
 import { TenantPlacementStatus } from './enums/tenant-placement-status.enum.ts';
+import { TenantSagaDirection } from './enums/tenant-saga-direction.enum.ts';
+import { TenantSagaStatus } from './enums/tenant-saga-status.enum.ts';
 import { platformErrorCatalog } from './errors/platform-error-catalog.ts';
 import { defineServiceContract } from './kit/define-service-contract.ts';
 import { CalendarDateSchema } from './schemas/calendar-date.schema.ts';
@@ -48,6 +51,10 @@ import {
   TenantDirectoryRefSchema,
   TenantShardPlacementSchema,
 } from './schemas/tenant-directory.schema.ts';
+import {
+  TenantSagaSchema,
+  TenantSagasSchema,
+} from './schemas/tenant-sagas.schema.ts';
 import { UserRefSchema } from './schemas/user-ref.schema.ts';
 
 /** Cross-cutting pieces used by every contract and client. */
@@ -63,6 +70,8 @@ export const platformContract = defineServiceContract({
     MessageKind,
     QueryValueKind,
     TenantPlacementStatus,
+    TenantSagaStatus,
+    TenantSagaDirection,
   },
   constants: {
     Pagination,
@@ -72,6 +81,7 @@ export const platformContract = defineServiceContract({
     CalendarDateFormat,
     TenantMoveLimits,
     TenantDirectoryLimits,
+    TenantSagaLimits,
   },
   schemas: {
     Id: IdSchema,
@@ -99,6 +109,8 @@ export const platformContract = defineServiceContract({
     TenantShardPlacement: TenantShardPlacementSchema,
     TenantDirectoryPlacement: TenantDirectoryPlacementSchema,
     TenantDirectoryDescription: TenantDirectoryDescriptionSchema,
+    TenantSaga: TenantSagaSchema,
+    TenantSagas: TenantSagasSchema,
   },
   errors: { PlatformErrorCode: platformErrorCatalog },
 });

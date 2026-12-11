@@ -6,4 +6,5 @@ export * from './problem-details.type.ts';
 export * from './problem-details-input.type.ts';
 export * from './tenant-directory.type.ts';
 export * from './tenant-move.type.ts';
+export * from './tenant-sagas.type.ts';
 export * from './user-ref.type.ts';

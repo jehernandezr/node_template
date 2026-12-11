@@ -489,3 +489,52 @@ enum TenantPlacementStatus {
     return null;
   }
 }
+
+/// Enum `TenantSagaStatus` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum TenantSagaStatus {
+  running('running'),
+  suspended('suspended'),
+  compensating('compensating'),
+  completed('completed'),
+  compensated('compensated'),
+  compensationFailed('compensation_failed'),
+  requiresIntervention('requires_intervention');
+
+  const TenantSagaStatus(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static TenantSagaStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `TenantSagaDirection` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum TenantSagaDirection {
+  forward('forward'),
+  compensate('compensate');
+
+  const TenantSagaDirection(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static TenantSagaDirection? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}

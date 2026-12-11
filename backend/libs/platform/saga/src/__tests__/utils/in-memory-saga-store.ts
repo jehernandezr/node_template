@@ -77,6 +77,24 @@ export class InMemorySagaStore extends SagaStore {
       .map((entry) => InMemorySagaStore.copyEntry(entry));
   }
 
+  override async unsettled(limit: number): Promise<SagaInstance[]> {
+    const settled: readonly SagaStatus[] = [
+      SagaStatus.Completed,
+      SagaStatus.Compensated,
+    ];
+    return [...this.instances.values()]
+      .filter((instance) => !settled.includes(instance.status))
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() ||
+          b.id.localeCompare(a.id),
+      )
+      .slice(0, limit)
+      .map((instance) =>
+        SagaInstance.rehydrate(InMemorySagaStore.copy(instance)),
+      );
+  }
+
   override async findRecoverable(
     now: Date,
     limit: number,
