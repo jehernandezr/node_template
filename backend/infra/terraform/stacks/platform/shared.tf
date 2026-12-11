@@ -10,7 +10,7 @@ module "files_bucket" {
 }
 
 locals {
-  ses_zone_id = var.route53_zone_id != null ? var.route53_zone_id : one(data.aws_route53_zone.environment[*].zone_id)
+  ses_zone_id = var.route53_zone_id != null ? var.route53_zone_id : data.aws_route53_zone.environment.zone_id
 }
 
 module "ses" {
@@ -28,7 +28,7 @@ module "ses" {
 # the suite reads. It needs a zone for its MX record. SES allows one active receipt rule set per account and region,
 # and this inbox takes it.
 locals {
-  smoke_inbox_enabled = var.environment != "prod" && var.ses_domain != null && (var.route53_zone_id != null || var.compute_enabled)
+  smoke_inbox_enabled = var.environment != "prod" && var.ses_domain != null
 }
 
 module "smoke_inbox" {

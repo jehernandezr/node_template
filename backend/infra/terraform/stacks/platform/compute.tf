@@ -2,10 +2,7 @@
 # behind CloudFront. Services connect to them from their own stack.
 
 locals {
-  network = var.compute_enabled ? data.terraform_remote_state.network[0].outputs : null
-
-  realtime_alb_enabled = var.compute_enabled
-  api_alb_enabled      = var.compute_enabled
+  network = data.terraform_remote_state.network.outputs
 
   # The real-time origin host: realtime-<code>.<env>.<domain>, and realtime-<code>.<domain> in prod, in
   # the environment zone the global stack creates.
@@ -16,7 +13,7 @@ locals {
 
   # The hosts of the internal ALBs when they serve TLS: API Gateway verifies the API one through the VPC
   # link, and the services export to OpenObserve at the other, whose record points at its internal ALB.
-  internal_tls           = var.compute_enabled && coalesce(var.internal_alb_tls, contains(["staging", "prod"], var.environment))
+  internal_tls           = coalesce(var.internal_alb_tls, contains(["staging", "prod"], var.environment))
   internal_api_host      = "api-internal-${local.region_code}.${local.zone_name}"
   observability_host     = "observability-${local.region_code}.${local.zone_name}"
   internal_certificates  = local.internal_tls ? { api = local.internal_api_host, observability = local.observability_host } : {}
@@ -37,7 +34,7 @@ resource "aws_acm_certificate" "internal" {
 resource "aws_route53_record" "internal_validation" {
   for_each = local.internal_certificates
 
-  zone_id         = data.aws_route53_zone.environment[0].zone_id
+  zone_id         = data.aws_route53_zone.environment.zone_id
   name            = one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_name
   type            = one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_type
   records         = [one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_value]
@@ -57,7 +54,6 @@ resource "aws_acm_certificate_validation" "internal" {
 # the KMS calls without isolating anything that matters: each component's roles already limit
 # which log group they write to. ECS Exec keeps the cluster key.
 module "compute_logs_kms" {
-  count  = var.compute_enabled ? 1 : 0
   source = "../../modules/kms-key"
 
   alias       = "${var.name_prefix}-compute-logs"
@@ -70,7 +66,6 @@ module "compute_logs_kms" {
 }
 
 module "ecs_cluster" {
-  count  = var.compute_enabled ? 1 : 0
   source = "../../modules/ecs-cluster"
 
   name_prefix = var.name_prefix
@@ -79,19 +74,19 @@ module "ecs_cluster" {
 # OpenObserve behind its internal ALB, which admits only the VPC CIDR; operators reach the console through ECS
 # Exec with SSM port forwarding. Each service exports to it directly, with no Collector.
 module "observability" {
-  count  = var.compute_enabled && var.observability_enabled ? 1 : 0
+  count  = var.observability_enabled ? 1 : 0
   source = "../../modules/observability"
 
   name_prefix                      = var.name_prefix
   vpc_id                           = local.network.vpc_id
   vpc_cidr                         = local.network.vpc_cidr
   subnet_ids                       = local.network.private_subnet_ids
-  cluster_arn                      = module.ecs_cluster[0].cluster_arn
+  cluster_arn                      = module.ecs_cluster.cluster_arn
   create_internal_alb              = true
   internal_alb_client_cidr_blocks  = [local.network.vpc_cidr]
   internal_alb_deletion_protection = var.alb_deletion_protection
   root_user_email                  = coalesce(var.observability_root_user_email, "observability@${var.domain}")
-  exec_kms_key_arn                 = module.ecs_cluster[0].kms_key_arn
+  exec_kms_key_arn                 = module.ecs_cluster.kms_key_arn
   data_retention_days              = var.observability_data_retention_days
   secret_recovery_window_days      = var.secret_recovery_window_days
   storage_force_destroy            = var.force_destroy_buckets
@@ -104,7 +99,7 @@ module "observability" {
 resource "aws_route53_record" "observability" {
   count = local.observability_tls_host == null ? 0 : 1
 
-  zone_id = data.aws_route53_zone.environment[0].zone_id
+  zone_id = data.aws_route53_zone.environment.zone_id
   name    = local.observability_tls_host
   type    = "A"
 
@@ -120,14 +115,13 @@ resource "aws_route53_record" "observability" {
 # Each service adds its routes: Lambda directly or Fargate through the VPC link and the internal ALB.
 
 module "http_api" {
-  count  = var.compute_enabled ? 1 : 0
   source = "../../modules/http-api"
 
   name_prefix = var.name_prefix
-  vpc_link = local.api_alb_enabled ? {
+  vpc_link = {
     vpc_id     = local.network.vpc_id
     subnet_ids = local.network.private_subnet_ids
-  } : null
+  }
   throttling_burst_limit      = var.api_throttling_burst_limit
   throttling_rate_limit       = var.api_throttling_rate_limit
   log_retention_days          = var.log_retention_days
@@ -135,10 +129,9 @@ module "http_api" {
   permissions_boundary        = local.pipeline_boundary_arn
 }
 
-# Internal ALB for the APIs that run on Fargate. It always exists with compute, so a service
+# Internal ALB for the APIs that run on Fargate. It always exists, so a service
 # changes its API runtime without touching this stack. Only the VPC link reaches it.
 module "api_alb" {
-  count  = local.api_alb_enabled ? 1 : 0
   source = "../../modules/alb"
 
   name_prefix                = var.name_prefix
@@ -150,19 +143,17 @@ module "api_alb" {
   https                      = local.internal_tls
   ingress_cidr_blocks        = []
   ingress_ipv6_cidr_blocks   = []
-  ingress_security_group_ids = [module.http_api[0].vpc_link_security_group_id]
+  ingress_security_group_ids = [module.http_api.vpc_link_security_group_id]
   idle_timeout_seconds       = 60
   deletion_protection        = var.alb_deletion_protection
   access_logs_force_destroy  = var.force_destroy_buckets
 }
 
 resource "aws_vpc_security_group_egress_rule" "vpc_link_to_api_alb" {
-  count = local.api_alb_enabled ? 1 : 0
-
-  security_group_id            = module.http_api[0].vpc_link_security_group_id
-  referenced_security_group_id = module.api_alb[0].security_group_id
-  from_port                    = module.api_alb[0].listener_port
-  to_port                      = module.api_alb[0].listener_port
+  security_group_id            = module.http_api.vpc_link_security_group_id
+  referenced_security_group_id = module.api_alb.security_group_id
+  from_port                    = module.api_alb.listener_port
+  to_port                      = module.api_alb.listener_port
   ip_protocol                  = "tcp"
   description                  = "VPC link to the internal ALB of the APIs"
 }
@@ -174,21 +165,15 @@ resource "aws_vpc_security_group_egress_rule" "vpc_link_to_api_alb" {
 
 # The environment zone the global stack creates; the real-time records and, by default, the SES records go there.
 data "aws_route53_zone" "environment" {
-  count = var.compute_enabled ? 1 : 0
-
   name         = local.zone_name
   private_zone = false
 }
 
 data "aws_ec2_managed_prefix_list" "cloudfront" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
   name = "com.amazonaws.global.cloudfront.origin-facing"
 }
 
 resource "aws_acm_certificate" "realtime" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
   domain_name       = local.realtime_host
   validation_method = "DNS"
 
@@ -198,32 +183,27 @@ resource "aws_acm_certificate" "realtime" {
 }
 
 resource "aws_route53_record" "realtime_validation" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
-  zone_id         = data.aws_route53_zone.environment[0].zone_id
-  name            = one(aws_acm_certificate.realtime[0].domain_validation_options).resource_record_name
-  type            = one(aws_acm_certificate.realtime[0].domain_validation_options).resource_record_type
-  records         = [one(aws_acm_certificate.realtime[0].domain_validation_options).resource_record_value]
+  zone_id         = data.aws_route53_zone.environment.zone_id
+  name            = one(aws_acm_certificate.realtime.domain_validation_options).resource_record_name
+  type            = one(aws_acm_certificate.realtime.domain_validation_options).resource_record_type
+  records         = [one(aws_acm_certificate.realtime.domain_validation_options).resource_record_value]
   ttl             = 300
   allow_overwrite = true
 }
 
 resource "aws_acm_certificate_validation" "realtime" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
-  certificate_arn         = aws_acm_certificate.realtime[0].arn
-  validation_record_fqdns = [aws_route53_record.realtime_validation[0].fqdn]
+  certificate_arn         = aws_acm_certificate.realtime.arn
+  validation_record_fqdns = [aws_route53_record.realtime_validation.fqdn]
 }
 
 module "realtime_alb" {
-  count  = local.realtime_alb_enabled ? 1 : 0
   source = "../../modules/alb"
 
   name_prefix               = var.name_prefix
   name                      = "rt"
   vpc_id                    = local.network.vpc_id
   subnet_ids                = local.network.public_subnet_ids
-  certificate_arn           = aws_acm_certificate_validation.realtime[0].certificate_arn
+  certificate_arn           = aws_acm_certificate_validation.realtime.certificate_arn
   https                     = true
   ingress_cidr_blocks       = []
   ingress_ipv6_cidr_blocks  = []
@@ -233,10 +213,8 @@ module "realtime_alb" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "realtime_from_cloudfront" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
-  security_group_id = module.realtime_alb[0].security_group_id
-  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront[0].id
+  security_group_id = module.realtime_alb.security_group_id
+  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
   from_port         = local.realtime_https
   to_port           = local.realtime_https
   ip_protocol       = "tcp"
@@ -244,15 +222,13 @@ resource "aws_vpc_security_group_ingress_rule" "realtime_from_cloudfront" {
 }
 
 resource "aws_route53_record" "realtime" {
-  count = local.realtime_alb_enabled ? 1 : 0
-
-  zone_id = data.aws_route53_zone.environment[0].zone_id
+  zone_id = data.aws_route53_zone.environment.zone_id
   name    = local.realtime_host
   type    = "A"
 
   alias {
-    name                   = module.realtime_alb[0].dns_name
-    zone_id                = module.realtime_alb[0].zone_id
+    name                   = module.realtime_alb.dns_name
+    zone_id                = module.realtime_alb.zone_id
     evaluate_target_health = true
   }
 }

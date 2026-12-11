@@ -5,19 +5,15 @@
 # policy only the roles of its callers.
 
 locals {
-  lattice_services = var.compute_enabled ? toset(var.services) : toset([])
+  lattice_services = toset(var.services)
 }
 
 resource "aws_vpclattice_service_network" "internal" {
-  count = var.compute_enabled ? 1 : 0
-
   name      = "${var.name_prefix}-internal"
   auth_type = "AWS_IAM"
 }
 
 data "aws_iam_policy_document" "lattice_network" {
-  count = var.compute_enabled ? 1 : 0
-
   statement {
     sid       = "InvokeFromThisAccount"
     actions   = ["vpc-lattice-svcs:Invoke"]
@@ -37,25 +33,19 @@ data "aws_iam_policy_document" "lattice_network" {
 }
 
 resource "aws_vpclattice_auth_policy" "network" {
-  count = var.compute_enabled ? 1 : 0
-
-  resource_identifier = aws_vpclattice_service_network.internal[0].arn
-  policy              = data.aws_iam_policy_document.lattice_network[0].json
+  resource_identifier = aws_vpclattice_service_network.internal.arn
+  policy              = data.aws_iam_policy_document.lattice_network.json
 }
 
 # Who in the VPC may send to the service network: every component reaches it on 443, its only egress.
 resource "aws_security_group" "lattice_clients" {
-  count = var.compute_enabled ? 1 : 0
-
   name        = "${var.name_prefix}-lattice-clients"
   description = "Traffic from the VPC to the internal service network"
   vpc_id      = local.network.vpc_id
 }
 
 resource "aws_vpc_security_group_ingress_rule" "lattice_clients_https" {
-  count = var.compute_enabled ? 1 : 0
-
-  security_group_id = aws_security_group.lattice_clients[0].id
+  security_group_id = aws_security_group.lattice_clients.id
   cidr_ipv4         = local.network.vpc_cidr
   from_port         = 443
   to_port           = 443
@@ -64,11 +54,9 @@ resource "aws_vpc_security_group_ingress_rule" "lattice_clients_https" {
 }
 
 resource "aws_vpclattice_service_network_vpc_association" "internal" {
-  count = var.compute_enabled ? 1 : 0
-
   vpc_identifier             = local.network.vpc_id
-  service_network_identifier = aws_vpclattice_service_network.internal[0].id
-  security_group_ids         = [aws_security_group.lattice_clients[0].id]
+  service_network_identifier = aws_vpclattice_service_network.internal.id
+  security_group_ids         = [aws_security_group.lattice_clients.id]
 }
 
 resource "aws_vpclattice_service" "internal" {
@@ -82,7 +70,7 @@ resource "aws_vpclattice_service_network_service_association" "internal" {
   for_each = local.lattice_services
 
   service_identifier         = aws_vpclattice_service.internal[each.key].id
-  service_network_identifier = aws_vpclattice_service_network.internal[0].id
+  service_network_identifier = aws_vpclattice_service_network.internal.id
 }
 
 # HTTPS on the Lattice-generated name, with a certificate Lattice manages. Only the rules of the service stacks
@@ -104,8 +92,6 @@ resource "aws_vpclattice_listener" "internal" {
 
 # ECS registers the tasks of a Fargate API in its Lattice target group with this role.
 data "aws_iam_policy_document" "ecs_lattice_assume" {
-  count = var.compute_enabled ? 1 : 0
-
   statement {
     actions = ["sts:AssumeRole"]
 
@@ -123,16 +109,12 @@ data "aws_iam_policy_document" "ecs_lattice_assume" {
 }
 
 resource "aws_iam_role" "ecs_lattice" {
-  count = var.compute_enabled ? 1 : 0
-
   name                 = "${var.name_prefix}-ecs-lattice"
-  assume_role_policy   = data.aws_iam_policy_document.ecs_lattice_assume[0].json
+  assume_role_policy   = data.aws_iam_policy_document.ecs_lattice_assume.json
   permissions_boundary = local.pipeline_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_lattice" {
-  count = var.compute_enabled ? 1 : 0
-
-  role       = aws_iam_role.ecs_lattice[0].name
+  role       = aws_iam_role.ecs_lattice.name
   policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/AmazonECSInfrastructureRolePolicyForVpcLattice"
 }

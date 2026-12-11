@@ -75,20 +75,8 @@ resource "terraform_data" "service_check" {
       error_message = "A Fargate API or realtime needs the service in listener-priorities.json, with a priority no other service uses."
     }
     precondition {
-      condition     = !local.api_fargate || local.platform.api_alb != null
-      error_message = "A Fargate API needs the internal ALB of the platform stack, which exists with compute_enabled."
-    }
-    precondition {
       condition     = var.api == null || local.lattice != null
       error_message = "The API needs its VPC Lattice service for internal calls: add the service to services of the platform stack."
-    }
-    precondition {
-      condition     = !local.api_fargate || local.platform.lattice != null
-      error_message = "A Fargate API needs the ECS infrastructure role for Lattice of the platform stack, which exists with compute_enabled."
-    }
-    precondition {
-      condition     = var.realtime == null || local.platform.realtime_alb != null
-      error_message = "realtime needs the real-time ALB of the platform stack, which exists with compute_enabled."
     }
     precondition {
       condition     = var.realtime == null || local.origin_verify_secret_arn != null

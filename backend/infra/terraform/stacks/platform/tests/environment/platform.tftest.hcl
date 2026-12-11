@@ -37,23 +37,18 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = length(module.api_alb) == (var.compute_enabled ? 1 : 0)
-    error_message = "Every environment with compute has the internal ALB of the Fargate APIs."
+    condition     = length(aws_vpclattice_service.internal) == length(var.services) && alltrue([for service in var.services : contains(keys(aws_vpclattice_service.internal), service)])
+    error_message = "Every environment has one VPC Lattice service network and one Lattice service per service of its catalog."
   }
 
   assert {
-    condition     = length(aws_vpclattice_service.internal) == (var.compute_enabled ? length(var.services) : 0) && alltrue([for service in var.services : !var.compute_enabled || contains(keys(aws_vpclattice_service.internal), service)]) && length(aws_vpclattice_service_network.internal) == (var.compute_enabled ? 1 : 0)
-    error_message = "Every environment with compute has one VPC Lattice service network and one Lattice service per service of its catalog."
+    condition     = length(module.observability) == (var.observability_enabled ? 1 : 0) && (length(module.observability) == 0 || toset(module.observability[0].alb_client_cidr_blocks) == toset(["10.10.0.0/16"]))
+    error_message = "Every environment with observability runs OpenObserve behind its internal ALB, open only to the VPC CIDR."
   }
 
   assert {
-    condition     = length(module.observability) == (var.compute_enabled && var.observability_enabled ? 1 : 0) && (length(module.observability) == 0 || toset(module.observability[0].alb_client_cidr_blocks) == toset(["10.10.0.0/16"]))
-    error_message = "Every environment with compute runs OpenObserve behind its internal ALB, open only to the VPC CIDR."
-  }
-
-  assert {
-    condition     = !var.compute_enabled || length(var.services) > 0
-    error_message = "An environment with compute lists its services, so each one gets a VPC Lattice service for its internal API."
+    condition     = length(var.services) > 0
+    error_message = "Every environment lists its services, so each one gets a VPC Lattice service for its internal API."
   }
 
   assert {
@@ -64,8 +59,8 @@ run "plans_with_the_environment_values" {
   assert {
     condition = alltrue([
       for boundary in concat(
-        [for role in aws_iam_role.ecs_lattice : role.permissions_boundary],
-        flatten([for api in module.http_api : values(api.role_permissions_boundaries)]),
+        [aws_iam_role.ecs_lattice.permissions_boundary],
+        values(module.http_api.role_permissions_boundaries),
         flatten([for observability in module.observability : values(observability.role_permissions_boundaries)]),
       ) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")
     ])
@@ -73,12 +68,12 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = !var.compute_enabled || ((output.api_alb.tls_server_name != null) == contains(["staging", "prod"], var.environment) && length(aws_acm_certificate_validation.internal) == (contains(["staging", "prod"], var.environment) ? 2 : 0))
+    condition     = (output.api_alb.tls_server_name != null) == contains(["staging", "prod"], var.environment) && length(aws_acm_certificate_validation.internal) == (contains(["staging", "prod"], var.environment) ? 2 : 0)
     error_message = "Staging and prod issue a certificate for the internal API ALB and the OpenObserve ALB, and API Gateway verifies the API one; dev stays on plain HTTP inside the VPC."
   }
 
   assert {
-    condition     = length(module.smoke_inbox) == (var.environment != "prod" && var.ses_domain != null && (var.route53_zone_id != null || var.compute_enabled) ? 1 : 0)
+    condition     = length(module.smoke_inbox) == (var.environment != "prod" && var.ses_domain != null ? 1 : 0)
     error_message = "Every environment but prod with an SES domain has the deploy smoke test inbox, and prod never has one."
   }
 }
