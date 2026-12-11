@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import {
   __Name__TenantDirectoryCalls,
   __Name__TenantDirectoryDescribeCall,
+  __Name__TenantSagasCall,
   __Name__TenantMoveCalls,
   __nameCamel__Contract,
 } from '@contracts/__name__';
@@ -12,6 +13,7 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
+import { TenantSagasModule } from '@platform/saga/nest';
 import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.ts';
 // generated:modules:imports
 
@@ -30,6 +32,7 @@ import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catal
       ],
     }),
     TenantDirectoryDescribeModule.forFeature(__Name__TenantDirectoryDescribeCall),
+    TenantSagasModule.forFeature(__Name__TenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: __nameCamel__Contract.service,
       manifests: [

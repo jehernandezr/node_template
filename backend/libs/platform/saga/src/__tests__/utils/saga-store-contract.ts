@@ -364,6 +364,50 @@ export function runSagaStoreContract(
         }));
     });
 
+    describe('unsettled', () => {
+      it('lists the sagas that have not finished, newest first', () =>
+        inStore(async () => {
+          await harness.store.create(
+            saga(1)
+              .with({ createdAt: at(1_000) })
+              .build(),
+          );
+          await harness.store.create(
+            saga(2)
+              .with({ status: SagaStatus.Completed, createdAt: at(2_000) })
+              .build(),
+          );
+          await harness.store.create(
+            saga(3)
+              .with({ status: SagaStatus.Compensated, createdAt: at(3_000) })
+              .build(),
+          );
+          await harness.store.create(
+            saga(4)
+              .with({
+                status: SagaStatus.RequiresIntervention,
+                createdAt: at(4_000),
+              })
+              .build(),
+          );
+          const listed = await harness.store.unsettled(10);
+          expect(listed.map((instance) => instance.id)).toEqual([id(4), id(1)]);
+        }));
+
+      it('returns at most the requested number', () =>
+        inStore(async () => {
+          for (const n of [1, 2, 3]) {
+            await harness.store.create(
+              saga(n)
+                .with({ createdAt: at(n) })
+                .build(),
+            );
+          }
+          const listed = await harness.store.unsettled(2);
+          expect(listed.map((instance) => instance.id)).toEqual([id(3), id(2)]);
+        }));
+    });
+
     describe('purge', () => {
       it('deletes only old sagas that finished successfully, with their log', () =>
         inStore(async () => {

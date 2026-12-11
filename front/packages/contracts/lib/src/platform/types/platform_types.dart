@@ -811,6 +811,146 @@ final class TenantDirectoryDescription {
   int get hashCode => contractHash([tenantId, placement]);
 }
 
+/// An unfinished saga of a tenant: type, status, direction, current step, attempts and last error.
+@immutable
+final class TenantSaga {
+  const TenantSaga({
+    required this.sagaId,
+    required this.type,
+    required this.status,
+    required this.direction,
+    required this.currentStep,
+    required this.attempts,
+    required this.lastErrorCode,
+    required this.startedAt,
+    required this.updatedAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantSaga.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantSaga(
+        sagaId: json['sagaId'] as String,
+        type: json['type'] as String,
+        status: json['status'] as String,
+        direction: json['direction'] as String,
+        currentStep: (json['currentStep'] as num).toInt(),
+        attempts: (json['attempts'] as num).toInt(),
+        lastErrorCode: json['lastErrorCode'] as String?,
+        startedAt: DateTime.parse(json['startedAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantSaga: $error', json);
+    }
+  }
+
+  final String sagaId;
+
+  final String type;
+
+  final String status;
+
+  final String direction;
+
+  final int currentStep;
+
+  final int attempts;
+
+  final String? lastErrorCode;
+
+  final DateTime startedAt;
+
+  final DateTime updatedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'sagaId': sagaId,
+    'type': type,
+    'status': status,
+    'direction': direction,
+    'currentStep': currentStep,
+    'attempts': attempts,
+    'lastErrorCode': lastErrorCode,
+    'startedAt': startedAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantSaga value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantSaga &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(type, other.type) &&
+          contractEquals(status, other.status) &&
+          contractEquals(direction, other.direction) &&
+          contractEquals(currentStep, other.currentStep) &&
+          contractEquals(attempts, other.attempts) &&
+          contractEquals(lastErrorCode, other.lastErrorCode) &&
+          contractEquals(startedAt, other.startedAt) &&
+          contractEquals(updatedAt, other.updatedAt);
+
+  @override
+  int get hashCode => contractHash([
+    sagaId,
+    type,
+    status,
+    direction,
+    currentStep,
+    attempts,
+    lastErrorCode,
+    startedAt,
+    updatedAt,
+  ]);
+}
+
+/// The unfinished sagas of a tenant in one service, newest first.
+@immutable
+final class TenantSagas {
+  const TenantSagas({required this.tenantId, required this.sagas});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantSagas.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantSagas(
+        tenantId: json['tenantId'] as String,
+        sagas: [
+          for (final e0 in json['sagas'] as List<dynamic>)
+            TenantSaga.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantSagas: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final List<TenantSaga> sagas;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'sagas': [for (final e0 in sagas) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantSagas value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantSagas &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(sagas, other.sagas);
+
+  @override
+  int get hashCode => contractHash([tenantId, sagas]);
+}
+
 /// Public error data, for example the URL of the tenant region.
 @immutable
 final class ProblemDetailsDetails {

@@ -11,3 +11,4 @@ export * from './saga-retention-job.ts';
 export * from './saga-settings.ts';
 export * from './saga-step-runner.ts';
 export * from './saga-store.ts';
+export * from './tenant-sagas.ts';

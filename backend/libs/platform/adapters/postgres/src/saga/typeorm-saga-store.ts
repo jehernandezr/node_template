@@ -23,7 +23,12 @@ import {
   type SagaPurge,
   type StepLogEntry,
 } from '@platform/saga';
-import type { EntityManager, QueryDeepPartialEntity } from 'typeorm';
+import {
+  In,
+  Not,
+  type EntityManager,
+  type QueryDeepPartialEntity,
+} from 'typeorm';
 import { SagaInstanceEntity } from './saga-instance.entity.ts';
 import type { SagaInstanceMapper } from './saga-instance.mapper.ts';
 import { SagaStepLogEntity } from './saga-step-log.entity.ts';
@@ -221,6 +226,21 @@ export class TypeOrmSagaStore extends SagaStore {
    * another node already took are skipped, and so are the rows of tenants fenced on the shard. It runs beside a move,
    * whose own saga it may have to resume. There is no request, so it does not use the context tenant.
    */
+  override async unsettled(limit: number): Promise<SagaInstance[]> {
+    const tenantId = this.tenantId();
+    const rows = await this.read(tenantId, (manager) =>
+      manager.find(SagaInstanceEntity, {
+        where: {
+          tenantId,
+          status: Not(In([SagaStatus.Completed, SagaStatus.Compensated])),
+        },
+        order: { createdAt: 'DESC', id: 'DESC' },
+        take: limit,
+      }),
+    );
+    return rows.map((row) => this.deps.instances.toDomain(row));
+  }
+
   override async findRecoverable(
     now: Date,
     limit: number,

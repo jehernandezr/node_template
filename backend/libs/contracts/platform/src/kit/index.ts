@@ -9,6 +9,7 @@ export * from './define-route.ts';
 export * from './define-service-contract.ts';
 export * from './define-tenant-directory.ts';
 export * from './define-tenant-move.ts';
+export * from './define-tenant-sagas.ts';
 export * from './error-catalog.ts';
 export * from './field-errors.ts';
 export * from './message-definition.ts';
