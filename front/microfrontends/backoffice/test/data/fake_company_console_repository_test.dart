@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:contracts/contracts.dart'
+    show ApiErrorException, PlatformErrorCode;
 import 'package:mf_backoffice/src/data/fake_company_console_repository.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:shell_core/shell_core.dart';
@@ -69,5 +71,44 @@ void main() {
 
     expect(byName.items.single.id, 't-003');
     expect(provisioning.items.single.slug, 'textiles-andes');
+  });
+
+  test('suspending a company changes its status in the list', () async {
+    final status = await repository.changeStatus(
+      't-001',
+      CompanyStatusChange.suspend,
+      reason: 'Unpaid invoices',
+    );
+
+    expect(status, TenantStatus.suspended);
+    final page = await repository.companies(query: 'acme');
+    expect(page.items.single.status, TenantStatus.suspended);
+  });
+
+  test('a change that does not apply leaves the status as it was', () async {
+    final status = await repository.changeStatus(
+      't-004',
+      CompanyStatusChange.reactivate,
+      reason: 'Still provisioning',
+    );
+
+    expect(status, TenantStatus.provisioning);
+  });
+
+  test('changing an unknown company fails as not found', () async {
+    await expectLater(
+      repository.changeStatus(
+        't-999',
+        CompanyStatusChange.suspend,
+        reason: 'Unknown',
+      ),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.resourceNotFound,
+        ),
+      ),
+    );
   });
 }

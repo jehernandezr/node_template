@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/fake_company_console_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/tenant_detail_screen.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
@@ -60,6 +61,46 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('an operator suspends the company with a reason', (
+      tester,
+    ) async {
+      final console = FakeCompanyConsoleRepository(behavior: behavior);
+      await harness.pump(
+        tester,
+        location: '/backoffice/tenants/t-001',
+        repository: repo,
+        consoleRepository: console,
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('company-suspend')));
+      await tester.tap(find.byKey(const Key('company-suspend')));
+      await tester.pumpAndSettle();
+      expect(find.text(_es.companySuspend), findsNWidgets(2));
+      await tester.enterText(
+        find.byKey(const Key('reason-field')),
+        'Unpaid invoices',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('reason-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_es.companyStatusChanged), findsOneWidget);
+      expect(find.text(_es.tenantStatusSuspended), findsOneWidget);
+      expect(find.byKey(const Key('company-reactivate')), findsOneWidget);
+    });
+
+    testWidgets('read-only sessions see no status change', (tester) async {
+      await harness.pump(
+        tester,
+        session: harness.platformUser({PlatformRole.readOnly}),
+        location: '/backoffice/tenants/t-001',
+        repository: repo,
+      );
+
+      expect(find.text(_es.tenantPlanLine('Enterprise')), findsOneWidget);
+      expect(find.byKey(const Key('company-suspend')), findsNothing);
     });
 
     testWidgets('going from one tenant to another shows the new one', (

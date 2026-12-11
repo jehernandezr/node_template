@@ -1,4 +1,5 @@
-import 'package:contracts/contracts.dart' show PlatformErrorCode;
+import 'package:contracts/contracts.dart'
+    show ApiErrorException, PlatformErrorCode, ProblemDetails;
 import 'package:shell_core/shell_core.dart';
 
 import '../shared/enums/backoffice_enums.dart';
@@ -16,6 +17,8 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
 
   /// Companies per page of the list.
   final int pageSize;
+
+  final Map<String, TenantStatus> _changedStatus = {};
 
   static final List<CompanySummary> _companies = [
     CompanySummary(
@@ -105,7 +108,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
   }) => _behavior.respond(() {
     final needle = query.trim().toLowerCase();
     final matching = [
-      for (final company in _companies)
+      for (final company in _companies.map(_current))
         if ((needle.isEmpty ||
                 company.slug.contains(needle) ||
                 company.name.toLowerCase().contains(needle)) &&
@@ -120,6 +123,49 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
       partial: false,
     );
   }, operation: BackofficeOperation.listCompanies);
+
+  @override
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  }) => _behavior.respond(() {
+    final company = _companies.where((c) => c.id == tenantId).firstOrNull;
+    if (company == null) {
+      throw ApiErrorException(
+        ProblemDetails(
+          type: 'about:blank',
+          title: 'Company not found',
+          status: PlatformErrorCode.resourceNotFound.httpStatus,
+          code: PlatformErrorCode.resourceNotFound.code,
+        ),
+      );
+    }
+    final current = _current(company).status;
+    final next = switch ((change, current)) {
+      (CompanyStatusChange.suspend, TenantStatus.active) =>
+        TenantStatus.suspended,
+      (CompanyStatusChange.reactivate, TenantStatus.suspended) =>
+        TenantStatus.active,
+      _ => current,
+    };
+    _changedStatus[tenantId] = next;
+    return next;
+  }, operation: BackofficeOperation.changeCompanyStatus);
+
+  CompanySummary _current(CompanySummary company) {
+    final status = _changedStatus[company.id];
+    return status == null
+        ? company
+        : CompanySummary(
+            id: company.id,
+            slug: company.slug,
+            name: company.name,
+            region: company.region,
+            status: status,
+            createdAt: company.createdAt,
+          );
+  }
 
   @override
   Future<CompanyConsole> console(String tenantId) => _behavior.respond(() {

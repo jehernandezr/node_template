@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 
 import '../data/backoffice_repository.dart';
 import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
+import '../shared/constants/backoffice_access.dart';
+import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'async_sliver.dart';
 import 'audit_timeline.dart';
 import 'backoffice_page.dart';
 import 'company_console_section.dart';
+import 'reason_dialog.dart';
 import 'sliver_gap.dart';
 import 'tenant_detail_controller.dart';
 
@@ -37,8 +41,11 @@ class TenantDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) =>
       ControllerBuilder<TenantDetailController>(
         key: ValueKey((repository, tenantId)),
-        create: (_) =>
-            TenantDetailController(repository, tenantId: tenantId)..start(),
+        create: (_) => TenantDetailController(
+          repository,
+          consoleRepository,
+          tenantId: tenantId,
+        )..start(),
         builder: (context, controller) {
           final l10n = BackofficeLocalizations.of(context);
           return BackofficePage(
@@ -60,7 +67,12 @@ class TenantDetailScreen extends StatelessWidget {
                     ];
                   }
                   return [
-                    SliverToBoxAdapter(child: _TenantSummary(tenant: tenant)),
+                    SliverToBoxAdapter(
+                      child: _TenantSummary(
+                        tenant: tenant,
+                        controller: controller,
+                      ),
+                    ),
                     const SliverGap(AppSpacing.lg),
                     SliverToBoxAdapter(
                       child: CompanyConsoleSection(
@@ -90,9 +102,10 @@ class TenantDetailScreen extends StatelessWidget {
 }
 
 class _TenantSummary extends StatelessWidget {
-  const _TenantSummary({required this.tenant});
+  const _TenantSummary({required this.tenant, required this.controller});
 
   final Tenant tenant;
+  final TenantDetailController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -111,8 +124,64 @@ class _TenantSummary extends StatelessWidget {
           _Fact(l10n.tenantRegionLine(regionLabel(l10n, tenant.region))),
           _Fact(l10n.tenantShardGroupLine(tenant.shardGroup)),
           _Fact(l10n.tenantUsersLine(tenant.usersCount)),
+          AccessGate(
+            rule: BackofficeAccess.operationsWrite,
+            child: _StatusAction(tenant: tenant, controller: controller),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _StatusAction extends StatelessWidget {
+  const _StatusAction({required this.tenant, required this.controller});
+
+  final Tenant tenant;
+  final TenantDetailController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = switch (tenant.status) {
+      TenantStatus.active => CompanyStatusChange.suspend,
+      TenantStatus.suspended => CompanyStatusChange.reactivate,
+      TenantStatus.provisioning || TenantStatus.deleting => null,
+    };
+    if (change == null) return const SizedBox.shrink();
+    final label = companyStatusChangeLabel(
+      BackofficeLocalizations.of(context),
+      change,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton(
+          key: Key('company-${change.name}'),
+          onPressed: controller.isBusy
+              ? null
+              : () => _run(context, change, label),
+          child: Text(label),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    CompanyStatusChange change,
+    String label,
+  ) async {
+    final reason = await context.showLocalizedDialog<String>(
+      builder: (_) => ReasonDialog(title: label),
+    );
+    if (reason == null || !context.mounted) return;
+    final result = await controller.changeStatus(change, reason);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).companyStatusChanged,
     );
   }
 }

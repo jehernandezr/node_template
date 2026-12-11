@@ -114,6 +114,16 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get sagaActionDone => 'Acción registrada en la auditoría.';
 
   @override
+  String get companySuspend => 'Suspender empresa';
+
+  @override
+  String get companyReactivate => 'Reactivar empresa';
+
+  @override
+  String get companyStatusChanged =>
+      'Estado de la empresa actualizado y registrado en la auditoría.';
+
+  @override
   String get reasonLabel => 'Motivo (obligatorio)';
 
   @override

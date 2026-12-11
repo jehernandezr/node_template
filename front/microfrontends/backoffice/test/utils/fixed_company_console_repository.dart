@@ -10,6 +10,22 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
   final CompanyConsole answer;
   Object? error;
   final List<String> requested = [];
+  final List<(String, CompanyStatusChange, String)> statusChanges = [];
+
+  @override
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  }) async {
+    statusChanges.add((tenantId, change, reason));
+    final failure = error;
+    if (failure != null) throw failure;
+    return switch (change) {
+      CompanyStatusChange.suspend => TenantStatus.suspended,
+      CompanyStatusChange.reactivate => TenantStatus.active,
+    };
+  }
 
   @override
   Future<CompanyPage> companies({

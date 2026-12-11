@@ -2,24 +2,23 @@ import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
-import '../shared/enums/backoffice_enums.dart';
 
-/// Asks for the reason of a manual saga action. Pops with the trimmed reason,
-/// or with null when the operator cancels.
-class SagaReasonDialog extends StatefulWidget {
-  /// Dialog that asks for the reason of [action].
-  const SagaReasonDialog({super.key, required this.action});
+/// Asks for the reason of an operator action, which the API records in the
+/// audit log. Pops with the trimmed reason, or with null when the operator
+/// cancels.
+class ReasonDialog extends StatefulWidget {
+  /// Dialog titled [title], the name of the action the reason is given for.
+  const ReasonDialog({super.key, required this.title});
 
-  /// Action the reason is given for.
-  final SagaManualAction action;
+  /// Name of the action.
+  final String title;
 
   @override
-  State<SagaReasonDialog> createState() => _SagaReasonDialogState();
+  State<ReasonDialog> createState() => _ReasonDialogState();
 }
 
-class _SagaReasonDialogState extends State<SagaReasonDialog> {
+class _ReasonDialogState extends State<ReasonDialog> {
   final TextEditingController _controller = TextEditingController();
 
   @override
@@ -34,7 +33,7 @@ class _SagaReasonDialogState extends State<SagaReasonDialog> {
     final shared = AppLocalizations.of(context);
     final reason = _controller.text.trim();
     return AlertDialog(
-      title: Text(manualActionLabel(l10n, widget.action)),
+      title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +41,7 @@ class _SagaReasonDialogState extends State<SagaReasonDialog> {
           Text(l10n.reasonHelp),
           const SizedBox(height: AppSpacing.md),
           TextField(
-            key: const Key('saga-reason-field'),
+            key: const Key('reason-field'),
             controller: _controller,
             autofocus: true,
             minLines: 2,
@@ -59,7 +58,7 @@ class _SagaReasonDialogState extends State<SagaReasonDialog> {
           child: Text(shared.actionCancel),
         ),
         FilledButton(
-          key: const Key('saga-reason-confirm'),
+          key: const Key('reason-confirm'),
           onPressed: reason.isEmpty
               ? null
               : () => Navigator.of(context).pop(reason),

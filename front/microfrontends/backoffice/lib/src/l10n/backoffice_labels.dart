@@ -52,6 +52,15 @@ String stepStatusLabel(BackofficeLocalizations l10n, SagaStepStatus status) =>
       SagaStepStatus.failed => l10n.stepStatusFailed,
     };
 
+/// Label of a company status change in the user's language.
+String companyStatusChangeLabel(
+  BackofficeLocalizations l10n,
+  CompanyStatusChange change,
+) => switch (change) {
+  CompanyStatusChange.suspend => l10n.companySuspend,
+  CompanyStatusChange.reactivate => l10n.companyReactivate,
+};
+
 /// Label of a manual saga action in the user's language.
 String manualActionLabel(
   BackofficeLocalizations l10n,

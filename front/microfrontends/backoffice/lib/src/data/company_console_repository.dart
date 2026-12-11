@@ -17,6 +17,15 @@ abstract interface class CompanyConsoleRepository implements ScopedResource {
     String? after,
   });
 
+  /// Applies [change] to the company [tenantId] with the operator's [reason],
+  /// which the API keeps in the company's audit log. Returns its status
+  /// afterwards; a change that does not apply leaves it as it was.
+  Future<TenantStatus> changeStatus(
+    String tenantId,
+    CompanyStatusChange change, {
+    required String reason,
+  });
+
   /// Placements, unsettled sagas and billing of the company [tenantId], with
   /// the panels the operator's role cannot see left null.
   Future<CompanyConsole> console(String tenantId);
