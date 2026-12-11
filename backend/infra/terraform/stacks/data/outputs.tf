@@ -43,8 +43,8 @@ output "valkey" {
     cache_name            = module.valkey.cache_name
     port                  = module.valkey.port
     kms_key_arn           = module.valkey.kms_key_arn
-    user_names            = module.valkey.iam_user_names
-    connect_resource_arns = module.valkey.connect_resource_arns
+    user_names            = { for key, user in module.valkey.iam_user_names : lookup(local.valkey_user_services, key, key) => user }
+    connect_resource_arns = { for key, arn in module.valkey.connect_resource_arns : lookup(local.valkey_user_services, key, key) => arn }
   }
 }
 

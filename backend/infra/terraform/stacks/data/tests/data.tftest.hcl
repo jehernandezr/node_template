@@ -151,6 +151,24 @@ run "acl_overrides_replace_the_generated_rules" {
   }
 }
 
+run "a_service_named_with_an_underscore_gets_a_hyphenated_valkey_user" {
+  command = plan
+
+  variables {
+    valkey_services = ["identity", "backoffice_api"]
+  }
+
+  assert {
+    condition     = local.valkey_users["backoffice-api"] == "on ~backoffice_api:* &backoffice_api:* %R~auth:* &auth:revocations +@all -@dangerous"
+    error_message = "ElastiCache user ids take hyphens only; the keys and channels keep the service name."
+  }
+
+  assert {
+    condition     = output.valkey.user_names["backoffice_api"] == "nt-dev-backoffice-api"
+    error_message = "The stacks look up the Valkey user by the service name."
+  }
+}
+
 # Without TENANT_MOVE_TARGETS, group shard_<n> maps to <service>_shard_<n> in every service, so a
 # service with fewer shards than identity fails the onboarding of every tenant identity places beyond them.
 run "every_service_has_the_same_number_of_shards" {

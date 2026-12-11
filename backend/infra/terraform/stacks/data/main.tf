@@ -69,9 +69,13 @@ locals {
   valkey_auth_write_rules = "~auth:* &auth:*"
   valkey_auth_read_rules  = "%R~auth:* &auth:revocations"
 
+  # ElastiCache user ids take hyphens only, so a service named with an underscore gets a hyphenated
+  # user while its keys and channels keep the service name.
+  valkey_user_services = { for name in var.valkey_services : replace(name, "_", "-") => name }
+
   valkey_users = merge(
     {
-      for name in var.valkey_services : name => join(" ", [
+      for name in var.valkey_services : replace(name, "_", "-") => join(" ", [
         "on ~${name}:* &${name}:*",
         name == var.valkey_auth_writer ? local.valkey_auth_write_rules : local.valkey_auth_read_rules,
         "+@all -@dangerous",
