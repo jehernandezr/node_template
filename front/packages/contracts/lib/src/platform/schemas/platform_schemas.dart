@@ -12,6 +12,9 @@ final _pattern1 = RegExp('^[A-Z]{3}\$');
 final _pattern2 = RegExp(
   '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\$',
 );
+final _pattern3 = RegExp(
+  '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))\$',
+);
 
 /// Validator for [PageQuery] generated from the contract JSON Schema.
 ///
@@ -2435,6 +2438,425 @@ extension TenantDirectoryDescriptionValidation on TenantDirectoryDescription {
       TenantDirectoryDescriptionSchema.validate(toJson());
 }
 
+/// Validator for [TenantSaga] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantSagaSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('sagaId')) {
+      final value66 = json['sagaId'];
+      if (value66 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagaId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value66)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagaId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagaId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('type')) {
+      final value67 = json['type'];
+      if (value67 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'type'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value67.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'type'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value67.length > 120) {
+          addFieldError(
+            errors,
+            joinPath(path, 'type'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'type'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('status')) {
+      final value68 = json['status'];
+      if (value68 is! String ||
+          !const <String>{
+            'running',
+            'suspended',
+            'compensating',
+            'completed',
+            'compensated',
+            'compensation_failed',
+            'requires_intervention',
+          }.contains(value68)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'status'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'status'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('direction')) {
+      final value69 = json['direction'];
+      if (value69 is! String ||
+          !const <String>{'forward', 'compensate'}.contains(value69)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'direction'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'direction'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('currentStep')) {
+      final value70 = json['currentStep'];
+      if (value70 is! num ||
+          !value70.isFinite ||
+          value70 != value70.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'currentStep'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value70 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'currentStep'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value70 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'currentStep'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'currentStep'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('attempts')) {
+      final value71 = json['attempts'];
+      if (value71 is! num ||
+          !value71.isFinite ||
+          value71 != value71.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'attempts'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value71 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'attempts'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value71 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'attempts'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'attempts'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('lastErrorCode')) {
+      final value72 = json['lastErrorCode'];
+      if (value72 != null) {
+        if (value72 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'lastErrorCode'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (value72.isEmpty) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastErrorCode'),
+              PlatformErrorCode.validationTooShort.code,
+            );
+          }
+          if (value72.length > 120) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastErrorCode'),
+              PlatformErrorCode.validationTooLong.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'lastErrorCode'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('startedAt')) {
+      final value73 = json['startedAt'];
+      if (value73 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'startedAt'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern3.hasMatch(value73)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'startedAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'startedAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('updatedAt')) {
+      final value74 = json['updatedAt'];
+      if (value74 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'updatedAt'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern3.hasMatch(value74)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'updatedAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'updatedAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'sagaId',
+        'type',
+        'status',
+        'direction',
+        'currentStep',
+        'attempts',
+        'lastErrorCode',
+        'startedAt',
+        'updatedAt',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [TenantSaga] against its contract.
+extension TenantSagaValidation on TenantSaga {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => TenantSagaSchema.validate(toJson());
+}
+
+/// Validator for [TenantSagas] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantSagasSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value75 = json['tenantId'];
+      if (value75 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value75)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('sagas')) {
+      final value76 = json['sagas'];
+      if (value76 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagas'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value76.length > 50) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagas'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i77 = 0; i77 < value76.length; i77++) {
+          final item78 = value76[i77];
+          TenantSagaSchema.check(
+            item78,
+            joinPath(joinPath(path, 'sagas'), '$i77'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagas'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenantId', 'sagas'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [TenantSagas] against its contract.
+extension TenantSagasValidation on TenantSagas {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => TenantSagasSchema.validate(toJson());
+}
+
 /// Validator for [ProblemDetailsDetails] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -2472,15 +2894,15 @@ abstract final class ProblemDetailsDetailsSchema {
       return;
     }
     if (json.containsKey('apiBaseUrl')) {
-      final value66 = json['apiBaseUrl'];
-      if (value66 is! String) {
+      final value79 = json['apiBaseUrl'];
+      if (value79 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'apiBaseUrl'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value66.length > 2048) {
+        if (value79.length > 2048) {
           addFieldError(
             errors,
             joinPath(path, 'apiBaseUrl'),
@@ -2490,15 +2912,15 @@ abstract final class ProblemDetailsDetailsSchema {
       }
     }
     if (json.containsKey('region')) {
-      final value67 = json['region'];
-      if (value67 is! String) {
+      final value80 = json['region'];
+      if (value80 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'region'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value67.length > 64) {
+        if (value80.length > 64) {
           addFieldError(
             errors,
             joinPath(path, 'region'),

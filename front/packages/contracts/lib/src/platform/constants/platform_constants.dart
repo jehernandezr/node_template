@@ -57,3 +57,10 @@ abstract final class TenantDirectoryLimits {
   static const int removeTimeoutMs = 5000;
   static const int describeTimeoutMs = 3000;
 }
+
+/// `TenantSagaLimits` constants of the `platform` contract.
+abstract final class TenantSagaLimits {
+  static const int maxListed = 50;
+  static const int fieldMaxLength = 120;
+  static const int listTimeoutMs = 3000;
+}

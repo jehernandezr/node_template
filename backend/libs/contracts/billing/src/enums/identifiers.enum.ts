@@ -38,6 +38,7 @@ export enum BillingCall {
   TenantMoveReopen = 'billing.tenant-move.reopen.v1',
   TenantMoveCleanup = 'billing.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'billing.tenant-directory.describe.v1',
+  TenantSagasList = 'billing.sagas.list-unsettled.v1',
   TenantDirectoryPlace = 'billing.tenant-directory.place.v1',
   TenantDirectoryRemove = 'billing.tenant-directory.remove.v1',
 }

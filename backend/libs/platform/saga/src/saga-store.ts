@@ -85,6 +85,14 @@ export abstract class SagaStore {
   abstract findRecoverable(now: Date, limit: number): Promise<SagaInstance[]>;
 
   /**
+   * Sagas of the store's tenant that have not finished: every status but `Completed` and `Compensated`,
+   * newest first (`createdAt`, then `id`).
+   * @param limit Maximum instances.
+   * @returns The instances.
+   */
+  abstract unsettled(limit: number): Promise<SagaInstance[]>;
+
+  /**
    * Takes the lease for `token` until `until` if it is free or expired.
    * @param id Saga id.
    * @param token Token of the run.

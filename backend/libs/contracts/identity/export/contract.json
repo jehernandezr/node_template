@@ -527,6 +527,10 @@
           "value": "identity.tenant-directory.describe.v1"
         },
         {
+          "name": "TenantSagasList",
+          "value": "identity.sagas.list-unsettled.v1"
+        },
+        {
           "name": "FinishTenantMove",
           "value": "identity.tenant-moves.finish.v1"
         }
@@ -5466,6 +5470,22 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where identity routes a tenant."
+    },
+    {
+      "name": "tenantSagas",
+      "id": "identity.sagas.list-unsettled.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantSagas"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the sagas of a tenant in identity that have not finished, newest first, with their status and current step."
     },
     {
       "name": "finishTenantMove",

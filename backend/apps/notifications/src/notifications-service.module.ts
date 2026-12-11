@@ -4,6 +4,7 @@ import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   notificationsContract,
   NotificationsTenantDirectoryDescribeCall,
+  NotificationsTenantSagasCall,
   NotificationsTenantDirectoryCalls,
   NotificationsTenantMoveCalls,
 } from '@contracts/notifications';
@@ -15,6 +16,7 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
+import { TenantSagasModule } from '@platform/saga/nest';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.ts';
 import { DispatchModule } from './modules/dispatch/dispatch.module.ts';
 import { EmailModule } from './modules/email/email.module.ts';
@@ -59,6 +61,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.ts';
     TenantDirectoryDescribeModule.forFeature(
       NotificationsTenantDirectoryDescribeCall,
     ),
+    TenantSagasModule.forFeature(NotificationsTenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: notificationsContract.service,
       manifests: [

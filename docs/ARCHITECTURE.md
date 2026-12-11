@@ -926,18 +926,18 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the pieces it reads and the `describe` and `summary` calls exist; the console and its BFF do not.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the pieces it reads and the `describe`, `summary` and saga list calls exist; the console and its BFF do not.
 
 **What a company page shows**
 
-| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                                              |
-| --------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                                              |
-| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                                       |
-| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                                  |
-| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                                  |
-| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                                          |
-| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `saga_directory` of each catalog, then `saga.instances` and `saga.step_log` on the tenant shard |
+| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                                             |
+| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                                      |
+| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                                 |
+| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                                 |
+| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                                         |
+| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `<service>.sagas.list-unsettled.v1` of each service, from `saga.instances` on the tenant shard |
 
 **Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
 
@@ -949,7 +949,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 **How it is built**
 
 - The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the planned BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database.
-- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. Sagas are listed by tenant from `saga_directory`, which already stores the tenant of each tracked saga.
+- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. Each service also answers the read-only `<service>.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads `saga.instances` on the tenant shard through `SagaStore.unsettled`; `defineTenantSagasCall` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
 - Reads across companies (the company list, sorting by usage or shard) use `AcrossShards` and the catalogs, never a full scan of the shards from the browser.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
 

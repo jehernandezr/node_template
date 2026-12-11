@@ -6,5 +6,6 @@ export * from './pagination.schema.ts';
 export * from './problem-details.schema.ts';
 export * from './tenant-directory.schema.ts';
 export * from './tenant-move.schema.ts';
+export * from './tenant-sagas.schema.ts';
 export * from './timestamp.schema.ts';
 export * from './user-ref.schema.ts';

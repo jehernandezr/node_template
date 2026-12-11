@@ -315,6 +315,71 @@
         "required": ["tenantId", "placement"],
         "additionalProperties": false,
         "description": "What the shard directory of a service holds for a tenant, with a null placement when it does not hold it."
+      },
+      "TenantSaga": {
+        "type": "object",
+        "properties": {
+          "sagaId": { "$ref": "#/components/schemas/Id" },
+          "type": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "suspended",
+              "compensating",
+              "completed",
+              "compensated",
+              "compensation_failed",
+              "requires_intervention"
+            ]
+          },
+          "direction": { "type": "string", "enum": ["forward", "compensate"] },
+          "currentStep": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastErrorCode": {
+            "anyOf": [
+              { "type": "string", "minLength": 1, "maxLength": 120 },
+              { "type": "null" }
+            ]
+          },
+          "startedAt": { "$ref": "#/components/schemas/Timestamp" },
+          "updatedAt": { "$ref": "#/components/schemas/Timestamp" }
+        },
+        "required": [
+          "sagaId",
+          "type",
+          "status",
+          "direction",
+          "currentStep",
+          "attempts",
+          "lastErrorCode",
+          "startedAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "description": "An unfinished saga of a tenant: type, status, direction, current step, attempts and last error."
+      },
+      "TenantSagas": {
+        "type": "object",
+        "properties": {
+          "tenantId": { "$ref": "#/components/schemas/Id" },
+          "sagas": {
+            "maxItems": 50,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TenantSaga" }
+          }
+        },
+        "required": ["tenantId", "sagas"],
+        "additionalProperties": false,
+        "description": "The unfinished sagas of a tenant in one service, newest first."
       }
     },
     "securitySchemes": {

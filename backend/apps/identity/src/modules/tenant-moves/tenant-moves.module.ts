@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import {
   IdentityTenantDirectoryDescribeCall,
+  IdentityTenantSagasCall,
   IdentityTenantMoveCalls,
 } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
-import { SagaModule } from '@platform/saga/nest';
+import { SagaModule, TenantSagasModule } from '@platform/saga/nest';
 import {
   TenantMoveConfig,
   TenantMoves,
@@ -74,6 +75,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     TenantDirectoryDescribeModule.forFeature(
       IdentityTenantDirectoryDescribeCall,
     ),
+    TenantSagasModule.forFeature(IdentityTenantSagasCall),
     TenantMoveModule.forFeature({
       calls: IdentityTenantMoveCalls,
       manifests: IDENTITY_TENANT_MOVE_MANIFESTS,

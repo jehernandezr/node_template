@@ -152,6 +152,7 @@ export enum IdentityCall {
   TenantMoveReopen = 'identity.tenant-move.reopen.v1',
   TenantMoveCleanup = 'identity.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'identity.tenant-directory.describe.v1',
+  TenantSagasList = 'identity.sagas.list-unsettled.v1',
   FinishTenantMove = 'identity.tenant-moves.finish.v1',
 }
 
