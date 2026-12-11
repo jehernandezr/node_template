@@ -11,7 +11,7 @@ Map<String, Object?> consoleSaga({
   'direction': direction,
   'currentStep': 2,
   'attempts': 3,
-  'lastErrorCode': 'IDENTITY.TENANT_MOVE.COPY_FAILED',
+  'lastErrorCode': 'PLATFORM.DEPENDENCY.UNAVAILABLE',
   'startedAt': '2026-12-01T09:00:00.000Z',
   'updatedAt': '2026-12-01T09:30:00.000Z',
 };

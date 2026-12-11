@@ -38,7 +38,7 @@ final _full = CompanyConsole(
           direction: SagaDirection.forward,
           currentStep: 2,
           attempts: 3,
-          lastErrorCode: 'IDENTITY.TENANT_MOVE.COPY_FAILED',
+          lastErrorCode: 'PLATFORM.DEPENDENCY.UNAVAILABLE',
           updatedAt: DateTime.utc(2026, 12),
         ),
         CompanySaga(
@@ -113,7 +113,7 @@ void main() {
       expect(find.text(_es.sagaStatusRequiresIntervention), findsOneWidget);
       expect(find.text(_es.consoleUnknownStatus), findsOneWidget);
       expect(
-        find.text(_es.consoleSagaError('IDENTITY.TENANT_MOVE.COPY_FAILED')),
+        find.text(_es.consoleSagaError('PLATFORM.DEPENDENCY.UNAVAILABLE')),
         findsOneWidget,
       );
       expect(

@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart';
 import 'package:shell_core/shell_core.dart';
 
 import '../shared/enums/backoffice_enums.dart';
@@ -36,7 +37,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
       direction: SagaDirection.forward,
       currentStep: 2,
       attempts: 3,
-      lastErrorCode: 'IDENTITY.TENANT_MOVE.COPY_FAILED',
+      lastErrorCode: PlatformErrorCode.dependencyUnavailable.code,
       updatedAt: DateTime.utc(2026, 12, 1, 9, 30),
     ),
   };

@@ -21,7 +21,7 @@ void main() {
       expect(saga.id, consoleSagaId);
       expect(saga.status, SagaStatus.requiresIntervention);
       expect(saga.direction, SagaDirection.forward);
-      expect(saga.lastErrorCode, 'IDENTITY.TENANT_MOVE.COPY_FAILED');
+      expect(saga.lastErrorCode, 'PLATFORM.DEPENDENCY.UNAVAILABLE');
       expect(console.billing!.planName, 'Pro');
       expect(console.billing!.subscriptionStatus, 'past_due');
       expect(console.billing!.openInvoices, 1);
