@@ -103,13 +103,16 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
   });
 
   it('pages the tenants of the region by slug across the shards, with filters', async () => {
+    const lena = new IdentityJourney(app, 'lena.labs@example.com');
+    await lena.register();
+    const lenaSession = await lena.signInWithEmailCode();
     await app.internal().invoke(CreateTenantCall, {
       tenantId: TestIds.next(),
       slug: 'acme-labs',
       name: 'Acme Labs',
       region: 'eu',
       kind: TenantKind.Organization,
-      ownerUserId: ownerId,
+      ownerUserId: IdentityJourney.userIdFrom(lenaSession.accessToken),
     });
 
     const first = await app
