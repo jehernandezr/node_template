@@ -920,7 +920,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 - Platform roles are independent of tenant roles: `PlatformRole.SuperAdmin`, `Support`, `Finance`, `ReadOnly`, extensible.
 - Planned, not built: `backend/apps/backoffice-api` is a BFF with its own audience (`aud: backoffice`) that calls each service's internal API.
-- Access with mandatory MFA (passkey recommended) and an optional IP list.
+- Access with mandatory MFA (passkey recommended) and an optional IP list. Built: identity's `POST /v1/auth/backoffice-token` issues an access token with `aud: backoffice` to a user who holds a platform role and passed a second factor in the last `MfaRules.stepUpMaxAgeMinutes`. It keeps the session, `amr` and `auth_time` of the caller's token. The services accept only `aud: api`, so this token reaches the backoffice BFF and nothing else.
 - Impersonation ("view as") with a reason, limited duration, full auditing and a notice to the user.
 - Initial views: tenants and users, sessions and devices, audit history, sagas and DLQs, billing and usage, feature flags, deprecations.
 

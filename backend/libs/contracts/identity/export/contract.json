@@ -322,6 +322,10 @@
         { "name": "VerifyMfa", "value": "identity.auth.mfa-verify" },
         { "name": "RefreshSession", "value": "identity.auth.refresh" },
         { "name": "SignOut", "value": "identity.auth.sign-out" },
+        {
+          "name": "IssueBackofficeToken",
+          "value": "identity.auth.backoffice-token"
+        },
         { "name": "StartStepUp", "value": "identity.step-up.start" },
         {
           "name": "RequestStepUpChallenge",
@@ -956,6 +960,17 @@
       },
       "required": ["accessToken", "accessExpiresAt"],
       "description": "Tokens of a session."
+    },
+    "BackofficeToken": {
+      "type": "object",
+      "properties": {
+        "accessToken": { "type": "string", "minLength": 1, "maxLength": 8192 },
+        "accessExpiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["accessToken", "accessExpiresAt"],
+      "description": "Access token with audience backoffice, for the backoffice BFF."
     },
     "PendingMfa": {
       "type": "object",
@@ -3265,6 +3280,38 @@
       ],
       "access": { "kind": "public" },
       "description": "Rotates the session token (body on mobile, httpOnly cookie on web) and issues a new access token."
+    },
+    {
+      "name": "issueBackofficeToken",
+      "id": "identity.auth.backoffice-token",
+      "method": "POST",
+      "path": "/v1/auth/backoffice-token",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/BackofficeToken" },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.MFA.STEP_UP_REQUIRED",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"],
+        "mfaMaxAgeMinutes": 10
+      },
+      "description": "Issues an access token with audience backoffice to a platform role holder with a recent MFA."
     },
     {
       "name": "signOut",

@@ -18,6 +18,7 @@ const knownErrorCodes = new Set<string>([
 /** Step-up routes: sensitive calls that require a recent MFA. */
 const StepUpRouteIds = [
   IdentityRoute.ChangePassword,
+  IdentityRoute.IssueBackofficeToken,
   IdentityRoute.RequestEmailChange,
   IdentityRoute.StartTotpEnrollment,
   IdentityRoute.RemoveTotp,

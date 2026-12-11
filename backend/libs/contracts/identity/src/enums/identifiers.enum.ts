@@ -53,6 +53,7 @@ export enum IdentityRoute {
   VerifyMfa = 'identity.auth.mfa-verify',
   RefreshSession = 'identity.auth.refresh',
   SignOut = 'identity.auth.sign-out',
+  IssueBackofficeToken = 'identity.auth.backoffice-token',
   StartStepUp = 'identity.step-up.start',
   RequestStepUpChallenge = 'identity.step-up.challenge',
   VerifyStepUp = 'identity.step-up.verify',

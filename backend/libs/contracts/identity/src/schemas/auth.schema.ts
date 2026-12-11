@@ -16,6 +16,7 @@ import type {
   SignInRequest,
   SignInResponse,
   StepUpResult,
+  BackofficeToken,
   StepUpVerifyRequest,
 } from '../types/auth.type.ts';
 import { DeviceSignatureSchema } from './device.schema.ts';
@@ -147,6 +148,15 @@ export const StepUpVerifyRequestSchema = z
   .describe(
     'Verification of the step-up of an open session.',
   ) satisfies z.ZodType<StepUpVerifyRequest>;
+
+export const BackofficeTokenSchema = z
+  .object({
+    accessToken: z.string().min(1).max(IdentityLimits.tokenMaxLength),
+    accessExpiresAt: TimestampSchema,
+  })
+  .describe(
+    'Access token with audience backoffice, for the backoffice BFF.',
+  ) satisfies z.ZodType<BackofficeToken>;
 
 export const StepUpResultSchema = z
   .object({

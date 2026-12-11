@@ -69,6 +69,7 @@ export class AccessMatrix {
       'Id',
       'Access',
       'Permissions',
+      'Platform roles',
       'Recent MFA',
       ...AccessMatrix.ROLES.map((role) => `\`${role}\``),
     ];
@@ -91,6 +92,7 @@ export class AccessMatrix {
       'Generated from `@contracts/identity` by `src/__tests__/access-matrix.spec.ts`; do not edit by hand. To regenerate it: `UPDATE_ACCESS_MATRIX=true pnpm nx test identity --testPathPatterns=access-matrix.spec`.',
       '',
       '- **Access**: `public` requires no token; `session` requires a valid access token for the active tenant.',
+      '- **Platform roles**: the route requires any one of them; no tenant role reaches it.',
       '- **Recent MFA**: maximum minutes since the last second factor (step-up); with no value, it is not required.',
       "- **Roles**: `yes` when the system role has all the route's permissions. A tenant's own role reaches the route if it adds up to those permissions.",
       '- All public routes are approved in `AccessMatrix.APPROVED_PUBLIC_ROUTES`; the integration test `access-matrix.int.spec.ts` walks every session route with no token, no permission and no recent MFA.',
@@ -113,6 +115,7 @@ export class AccessMatrix {
       `\`${route.id}\``,
       authenticated ? 'session' : 'public',
       (access.permissions ?? []).map((p) => `\`${p}\``).join(', '),
+      (access.platformRoles ?? []).map((role) => `\`${role}\``).join(', '),
       access.mfaMaxAgeMinutes === undefined
         ? ''
         : `${access.mfaMaxAgeMinutes} min`,
@@ -123,6 +126,9 @@ export class AccessMatrix {
   }
 
   private grants(role: TenantRole, access: AccessRequirement): boolean {
+    if ((access.platformRoles ?? []).length > 0) {
+      return false;
+    }
     return (access.permissions ?? []).every((permission) =>
       this.rolePermissions[role].includes(permission),
     );
