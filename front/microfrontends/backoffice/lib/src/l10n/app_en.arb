@@ -245,5 +245,85 @@
         "type": "String"
       }
     }
+  },
+  "companyConsoleTitle": "Company console",
+  "consolePlacementsTitle": "Placement per service",
+  "consoleSagasTitle": "Unsettled sagas",
+  "consoleBillingTitle": "Billing",
+  "consoleServiceUnavailable": "{service}: no answer",
+  "@consoleServiceUnavailable": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleNoPlacement": "{service}: no data for this company",
+  "@consoleNoPlacement": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "consolePlacementLine": "{service}: {region} · {status} · {shards}",
+  "@consolePlacementLine": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "shards": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleNoSagas": "No unsettled sagas.",
+  "consoleSagaLine": "{service} · {type} · step {step} · {attempts} attempts",
+  "@consoleSagaLine": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      },
+      "step": {
+        "type": "int"
+      },
+      "attempts": {
+        "type": "int"
+      }
+    }
+  },
+  "consoleSagaError": "Last error: {code}",
+  "@consoleSagaError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleUnknownStatus": "Unknown",
+  "consoleBillingUnavailable": "Billing did not answer",
+  "consoleNoSubscription": "No subscription",
+  "consoleBillingLine": "Plan {plan} · {status} · {count} open invoices",
+  "@consoleBillingLine": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

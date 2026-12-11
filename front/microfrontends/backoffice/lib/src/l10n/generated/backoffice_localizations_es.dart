@@ -331,4 +331,63 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String dlqSentAtLine(String sentAt) {
     return 'Enviado: $sentAt';
   }
+
+  @override
+  String get companyConsoleTitle => 'Consola de la empresa';
+
+  @override
+  String get consolePlacementsTitle => 'Ubicación por servicio';
+
+  @override
+  String get consoleSagasTitle => 'Sagas sin cerrar';
+
+  @override
+  String get consoleBillingTitle => 'Facturación';
+
+  @override
+  String consoleServiceUnavailable(String service) {
+    return '$service: sin respuesta';
+  }
+
+  @override
+  String consoleNoPlacement(String service) {
+    return '$service: sin datos de la empresa';
+  }
+
+  @override
+  String consolePlacementLine(
+    String service,
+    String region,
+    String status,
+    String shards,
+  ) {
+    return '$service: $region · $status · $shards';
+  }
+
+  @override
+  String get consoleNoSagas => 'Ninguna saga pendiente.';
+
+  @override
+  String consoleSagaLine(String service, String type, int step, int attempts) {
+    return '$service · $type · paso $step · $attempts intentos';
+  }
+
+  @override
+  String consoleSagaError(String code) {
+    return 'Último error: $code';
+  }
+
+  @override
+  String get consoleUnknownStatus => 'Desconocido';
+
+  @override
+  String get consoleBillingUnavailable => 'Facturación no respondió';
+
+  @override
+  String get consoleNoSubscription => 'Sin suscripción';
+
+  @override
+  String consoleBillingLine(String plan, String status, int count) {
+    return 'Plan $plan · $status · $count facturas abiertas';
+  }
 }

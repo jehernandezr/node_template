@@ -1,0 +1,45 @@
+import 'package:contracts/contracts.dart' as api;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mf_backoffice/src/data/api_company_console_repository.dart';
+import 'package:test_utils/test_utils.dart';
+
+import '../utils/company_console_json.dart';
+
+void main() {
+  late ScriptedTransport transport;
+  late ApiCompanyConsoleRepository repository;
+
+  setUp(() {
+    transport = ScriptedTransport();
+    repository = ApiCompanyConsoleRepository(
+      client: ScriptedApi.client(transport),
+    );
+  });
+
+  test('reads the console of the company from the backoffice API', () async {
+    transport.json(200, consoleJson());
+
+    final console = await repository.console(consoleTenantId);
+
+    expect(console.tenantId, consoleTenantId);
+    expect(console.placements, hasLength(2));
+    expect(console.billing!.planName, 'Pro');
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/companies/$consoleTenantId',
+    );
+  });
+
+  test('a refused request reaches the caller as an API error', () async {
+    transport.problem(ProblemFixtures.withCode('IDENTITY.AUTH.FORBIDDEN'));
+
+    await expectLater(
+      repository.console(consoleTenantId),
+      throwsA(isA<api.ApiErrorException>()),
+    );
+  });
+
+  test('disposing it releases nothing', () {
+    expect(repository.dispose, returnsNormally);
+  });
+}

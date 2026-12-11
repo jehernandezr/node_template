@@ -18,7 +18,8 @@ import 'src/shared/constants/backoffice_paths.dart';
 /// Any platform role enters with a recent second factor; without one the shell
 /// sends the user to its step-up page. Sagas and dead-letter queues are not
 /// for `finance`; their actions are only for `superAdmin` and `support`.
-/// Demo only: the backoffice API has no contract yet.
+/// Demo only: the company console has a live repository over the backoffice
+/// API, but the other screens have no contract yet.
 final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},

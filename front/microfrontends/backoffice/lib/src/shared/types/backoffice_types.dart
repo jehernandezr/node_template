@@ -232,3 +232,134 @@ final class TenantWithAudit {
   /// Audit entries of the tenant.
   final List<AuditEntry> audit;
 }
+
+/// Where one service keeps the data of a company.
+final class ServicePlacement {
+  /// Placement reported by [service].
+  const ServicePlacement({
+    required this.service,
+    required this.available,
+    this.region,
+    this.status,
+    this.shards = const [],
+  });
+
+  /// Service that answered.
+  final String service;
+
+  /// False when the service did not answer in time.
+  final bool available;
+
+  /// Region of the data, or null when the service holds none for the company.
+  final String? region;
+
+  /// Placement status as the service reports it, such as `active` or `moving`.
+  final String? status;
+
+  /// Logical shards, with the instance after `@` when the service pins one.
+  final List<String> shards;
+}
+
+/// A saga of a company that has not settled yet.
+final class CompanySaga {
+  /// Unsettled saga as one service reports it.
+  const CompanySaga({
+    required this.id,
+    required this.type,
+    required this.status,
+    required this.direction,
+    required this.currentStep,
+    required this.attempts,
+    required this.updatedAt,
+    this.lastErrorCode,
+  });
+
+  /// Id of the saga.
+  final String id;
+
+  /// Saga type, such as `tenant-move`.
+  final String type;
+
+  /// Status, or null when this client does not know the code.
+  final SagaStatus? status;
+
+  /// Direction, or null when this client does not know the code.
+  final SagaDirection? direction;
+
+  /// Index of the step it is on.
+  final int currentStep;
+
+  /// Attempts of the current step.
+  final int attempts;
+
+  /// Code of the last failure, if any.
+  final String? lastErrorCode;
+
+  /// Last change.
+  final DateTime updatedAt;
+}
+
+/// Unsettled sagas of a company in one service.
+final class ServiceSagas {
+  /// Sagas reported by [service].
+  const ServiceSagas({
+    required this.service,
+    required this.available,
+    this.sagas = const [],
+  });
+
+  /// Service that answered.
+  final String service;
+
+  /// False when the service did not answer in time.
+  final bool available;
+
+  /// Unsettled sagas, most recent first.
+  final List<CompanySaga> sagas;
+}
+
+/// Billing of a company as the console shows it.
+final class CompanyBillingPanel {
+  /// Billing panel; [planName] is null when the company has no subscription.
+  const CompanyBillingPanel({
+    required this.available,
+    this.planName,
+    this.subscriptionStatus,
+    this.openInvoices = 0,
+  });
+
+  /// False when billing did not answer in time.
+  final bool available;
+
+  /// Name of the current plan.
+  final String? planName;
+
+  /// Subscription status as billing reports it.
+  final String? subscriptionStatus;
+
+  /// Invoices not paid yet.
+  final int openInvoices;
+}
+
+/// Company console: each panel is null when the operator's role cannot see it.
+final class CompanyConsole {
+  /// Console of the company [tenantId].
+  const CompanyConsole({
+    required this.tenantId,
+    this.placements,
+    this.sagas,
+    this.billing,
+  });
+
+  /// Id of the company.
+  final String tenantId;
+
+  /// Placement per service.
+  final List<ServicePlacement>? placements;
+
+  /// Unsettled sagas per service.
+  final List<ServiceSagas>? sagas;
+
+  /// Billing summary.
+  final CompanyBillingPanel? billing;
+}
