@@ -187,7 +187,10 @@ runtime.describeIfAvailable('identity access matrix', () => {
         homeTenantId: String(claims['htid']),
       })
       .grantPlatformRole(String(claims['sub']), PlatformRole.Support);
-    const session = await staff.signInWithEmailCode();
+    const refreshed = await staff.native().post('/v1/auth/refresh', {
+      body: { sessionToken: first.sessionToken },
+    });
+    const session = refreshed.body as { accessToken: string };
 
     const issued = await staff
       .bearer(session.accessToken)
