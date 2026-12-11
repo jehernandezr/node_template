@@ -108,10 +108,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `IDENTITY_DEVICE_ID_KEY` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
-| `IDENTITY_ISSUER` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_MAILER` | optional | service-base | all | dev, staging, prod |
 | `IDENTITY_PLATFORM_TENANT_ID` | required | service-base | all | dev, staging, prod |
-| `IDENTITY_REGION` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_SIGNING_KEYS` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_TOKEN_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
@@ -143,7 +141,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `QUEUE_URL` | - | service-base | worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
-| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | required | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_ABSOLUTE_TTL` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
@@ -159,9 +157,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_URL` | optional | schema default | - | - |
 | `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
-| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
-| `WEBAUTHN_ORIGINS` | required | service-base | all | dev, staging, prod |
-| `WEBAUTHN_RP_ID` | required | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | required | service-base | all | dev, staging, prod |
 | `WEBAUTHN_RP_NAME` | required | service-base | all | dev, staging, prod |
 
 ## notifications

@@ -28,6 +28,7 @@ variables {
   name_prefix  = "nt-dev"
   state_bucket = "nt-dev-tfstate"
   service_name = "identity"
+  task_secrets = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
 }
 
 override_data {
@@ -214,12 +215,12 @@ run "lambda_api_with_consumer" {
   # Contract with the adapters' configuration schemas: changing a name here
   # requires changing it in backend/libs and backend/.env.example too.
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], []))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], []))
     error_message = "The Lambda API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["QUEUE_URL"]))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["QUEUE_URL"]))
     error_message = "A Lambda consumer receives the same variables as the Lambda API, and the URL of its queue."
   }
 
@@ -280,12 +281,12 @@ run "fargate_api_with_realtime_and_workers" {
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION"]))
     error_message = "The Fargate API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
     error_message = "A worker receives the Fargate variables and the URL of its queue."
   }
 
@@ -628,7 +629,6 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
   variables {
     api           = { runtime = "fargate" }
     workers       = { commands = { queue = "identity-commands" } }
-    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
     one_off_tasks = { signing-keys = { phase = "before_migrate", fills = ["IDENTITY_SIGNING_KEYS"] }, seed = { phase = "after_services" } }
   }
 
@@ -800,6 +800,7 @@ run "every_service_receives_its_region_and_issuer" {
   command = plan
 
   variables {
+    task_secrets    = {}
     service_name    = "tasks"
     database_access = false
     api             = { runtime = "lambda" }
@@ -911,7 +912,6 @@ run "a_task_fills_the_empty_secrets_it_names" {
 
   variables {
     api           = { runtime = "fargate" }
-    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
     one_off_tasks = { signing-keys = { phase = "before_migrate", fills = ["IDENTITY_SIGNING_KEYS"] }, seed = { phase = "after_services" } }
   }
 
@@ -922,7 +922,7 @@ run "a_task_fills_the_empty_secrets_it_names" {
   }
 
   assert {
-    condition     = output.one_off_tasks["signing-keys"].environment == { AWS_REGION = "us-east-1", IDENTITY_SIGNING_KEYS_SECRET_ARN = aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].arn } && length(output.one_off_tasks["signing-keys"].secrets) == 0
+    condition     = jsonencode(output.one_off_tasks["signing-keys"].environment) == jsonencode({ AWS_REGION = "us-east-1", IDENTITY_SIGNING_KEYS_SECRET_ARN = aws_secretsmanager_secret.task["IDENTITY_SIGNING_KEYS"].arn }) && length(output.one_off_tasks["signing-keys"].secrets) == 0
     error_message = "A task that fills secrets gets only the region and the ARN of each secret it fills, and no secret: ECS would not start it while one is empty."
   }
 
@@ -984,7 +984,6 @@ run "a_one_off_task_fills_only_task_secrets_and_only_before_migrate" {
   command = plan
 
   variables {
-    task_secrets  = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
     one_off_tasks = { seed = { phase = "after_services", fills = ["IDENTITY_SIGNING_KEYS"] }, keys = { phase = "before_migrate", fills = ["OTHER"] } }
   }
 
@@ -1104,8 +1103,7 @@ run "an_external_secret_cannot_take_the_name_of_a_stack_secret" {
   command = plan
 
   variables {
-    task_secrets = { IDENTITY_SIGNING_KEYS = "ES256 private JWKs" }
-    secrets      = { IDENTITY_SIGNING_KEYS = "arn:aws:secretsmanager:us-east-1:123456789012:secret:keys-AbCdEf" }
+    secrets = { IDENTITY_SIGNING_KEYS = "arn:aws:secretsmanager:us-east-1:123456789012:secret:keys-AbCdEf" }
   }
 
   expect_failures = [terraform_data.service_check]

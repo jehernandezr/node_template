@@ -73,8 +73,8 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = alltrue([for name, t in output.one_off_tasks : t.task_role_arn == output.one_off_task.task_role_arn && length(t.fills) == length(var.one_off_tasks[name].fills)])
-    error_message = "Every task of one_off_tasks runs on the one-off role, with the ARN of each secret it fills."
+    condition     = jsonencode(sort(keys(output.one_off_tasks))) == jsonencode(sort(keys(var.one_off_tasks))) && alltrue([for name, t in output.one_off_tasks : t.phase == var.one_off_tasks[name].phase && jsonencode(sort(keys(t.fills))) == jsonencode(sort(var.one_off_tasks[name].fills))])
+    error_message = "Every task of one_off_tasks reaches the pipeline with its phase and the secrets it fills."
   }
 
   assert {
