@@ -90,6 +90,14 @@ export interface TenantListPage extends Page<TenantListItem> {
 /** Input of the internal call that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;
+  /** Why it is suspended, kept on the tenant and in its audit log. */
+  reason?: string;
+}
+
+/** Input of the internal call that reactivates a tenant. */
+export interface ReactivateTenantInput {
+  tenantId: string;
+  /** Why it is reactivated, kept on the tenant and in its audit log. */
   reason?: string;
 }
 

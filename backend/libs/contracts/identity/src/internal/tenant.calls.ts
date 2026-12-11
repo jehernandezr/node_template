@@ -3,6 +3,7 @@ import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   CreateTenantInputSchema,
   ListTenantsInputSchema,
+  ReactivateTenantInputSchema,
   SuspendTenantInputSchema,
   TenantCallResultSchema,
   TenantListPageSchema,
@@ -57,7 +58,7 @@ export const SuspendTenantCall = defineCall({
 /** Reactivates a suspended tenant. Its reversal suspends it again. */
 export const ReactivateTenantCall = defineCall({
   id: IdentityCall.ReactivateTenant,
-  input: TenantRefInputSchema,
+  input: ReactivateTenantInputSchema,
   output: TenantCallResultSchema,
   idempotent: true,
   compensatedBy: IdentityCall.SuspendTenant,

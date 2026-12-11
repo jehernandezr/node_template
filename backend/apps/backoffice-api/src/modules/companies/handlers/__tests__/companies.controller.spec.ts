@@ -8,10 +8,31 @@ import type { UserActor } from '@platform/auth';
 import { ActorType } from '@platform/observability';
 import { FixedCompanyPanels } from '../../__tests__/utils/fixed-company-panels.ts';
 import { GetCompanyConsoleUseCase } from '../../application/get-company-console.use-case.ts';
+import type { CompanyStatus } from '@contracts/backoffice-api';
+import { ChangeCompanyStatusUseCase } from '../../application/change-company-status.use-case.ts';
 import { ListCompaniesUseCase } from '../../application/list-companies.use-case.ts';
+import {
+  CompanyActions,
+  type CompanyAction,
+} from '../../ports/company-actions.ts';
 import { CompaniesController } from '../companies.controller.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+
+/** Records each action and answers the status it leads to. */
+class RecordingCompanyActions extends CompanyActions {
+  readonly actions: [string, CompanyAction][] = [];
+
+  override async suspend(action: CompanyAction): Promise<CompanyStatus> {
+    this.actions.push(['suspend', action]);
+    return { tenantId: action.tenantId, status: TenantLifecycle.Suspended };
+  }
+
+  override async reactivate(action: CompanyAction): Promise<CompanyStatus> {
+    this.actions.push(['reactivate', action]);
+    return { tenantId: action.tenantId, status: TenantLifecycle.Active };
+  }
+}
 
 function operator(platformRoles: PlatformRole[]): UserActor {
   return {
@@ -38,6 +59,7 @@ describe('CompaniesController', () => {
     const controller = new CompaniesController(
       new GetCompanyConsoleUseCase(panels),
       new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(new RecordingCompanyActions()),
     );
 
     const console = await controller.getCompanyConsole(
@@ -58,6 +80,7 @@ describe('CompaniesController', () => {
     const controller = new CompaniesController(
       new GetCompanyConsoleUseCase(panels),
       new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(new RecordingCompanyActions()),
     );
 
     expect(() =>
@@ -70,6 +93,7 @@ describe('CompaniesController', () => {
     const controller = new CompaniesController(
       new GetCompanyConsoleUseCase(panels),
       new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(new RecordingCompanyActions()),
     );
 
     const page = await controller.listCompanies({
@@ -83,6 +107,41 @@ describe('CompaniesController', () => {
     expect(panels.filters).toEqual([
       { search: 'acme', status: TenantLifecycle.Active, limit: 10 },
       { after: 'acme' },
+    ]);
+  });
+
+  it('suspends and reactivates with the operator of the token and the reason', async () => {
+    const actions = new RecordingCompanyActions();
+    const panels = new FixedCompanyPanels();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(actions),
+    );
+    const support = operator([PlatformRole.Support]);
+
+    const suspended = await controller.suspendCompany(
+      { tenantId: TENANT, reason: 'Unpaid' },
+      support,
+    );
+    const reactivated = await controller.reactivateCompany(
+      { tenantId: TENANT, reason: 'Paid' },
+      support,
+    );
+
+    expect([suspended.status, reactivated.status]).toEqual([
+      TenantLifecycle.Suspended,
+      TenantLifecycle.Active,
+    ]);
+    expect(actions.actions).toEqual([
+      [
+        'suspend',
+        { tenantId: TENANT, operatorId: support.userId, reason: 'Unpaid' },
+      ],
+      [
+        'reactivate',
+        { tenantId: TENANT, operatorId: support.userId, reason: 'Paid' },
+      ],
     ]);
   });
 });

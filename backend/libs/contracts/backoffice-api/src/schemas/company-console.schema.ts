@@ -17,8 +17,10 @@ import {
 import { BackofficeApiLimits } from '../constants/backoffice-api.constants.ts';
 import type {
   CompanyBilling,
+  ChangeCompanyStatusRequest,
   CompanyConsole,
   CompanyPage,
+  CompanyStatus,
   CompanyServicePlacement,
   CompanyServiceSagas,
   GetCompanyConsoleRequest,
@@ -46,6 +48,21 @@ export const CompanyPageSchema = pageOf(TenantListItemSchema)
   .describe(
     'Page of companies of the region; partial when a shard did not answer.',
   ) satisfies z.ZodType<CompanyPage>;
+
+export const ChangeCompanyStatusRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    reason: z.string().trim().min(1).max(IdentityLimits.reasonMaxLength),
+  })
+  .describe(
+    'Company whose status the operator changes and why.',
+  ) satisfies z.ZodType<ChangeCompanyStatusRequest>;
+
+export const CompanyStatusSchema = z
+  .strictObject({ tenantId: IdSchema, status: TenantLifecycleSchema })
+  .describe(
+    'Status of a company after the operator changed it.',
+  ) satisfies z.ZodType<CompanyStatus>;
 
 export const GetCompanyConsoleRequestSchema = z
   .strictObject({ tenantId: IdSchema })

@@ -12,6 +12,8 @@ export interface TenantState {
   readonly region: string;
   readonly kind: TenantKind;
   readonly status: TenantLifecycle;
+  /** Why its status last changed, as the operator gave it, or `null`. */
+  readonly statusReason: string | null;
   readonly pinnedApiVersion?: string;
   /** Features of the current plan according to billing; when empty, those of the tenant type. */
   readonly planFeatures?: readonly PlanFeature[];
@@ -29,8 +31,14 @@ export class Tenant {
    * @param state Tenant data.
    * @returns The tenant.
    */
-  static provision(state: Omit<TenantState, 'status' | 'version'>): Tenant {
-    return new Tenant({ ...state, status: TenantLifecycle.Provisioning });
+  static provision(
+    state: Omit<TenantState, 'status' | 'statusReason' | 'version'>,
+  ): Tenant {
+    return new Tenant({
+      ...state,
+      status: TenantLifecycle.Provisioning,
+      statusReason: null,
+    });
   }
 
   /**
@@ -102,21 +110,23 @@ export class Tenant {
   }
 
   /**
-   * Suspends the tenant.
+   * Suspends the tenant and keeps why.
    * Returns `false` if it was not active: the operation is idempotent.
+   * @param reason Why it is suspended, or `null`.
    * @returns Whether it changed.
    */
-  suspend(): boolean {
-    return this.move(TenantLifecycle.Active, TenantLifecycle.Suspended);
+  suspend(reason: string | null = null): boolean {
+    return this.move(TenantLifecycle.Active, TenantLifecycle.Suspended, reason);
   }
 
   /**
-   * Reactivates a suspended tenant.
+   * Reactivates a suspended tenant and keeps why.
    * Returns `false` if it was not suspended.
+   * @param reason Why it is reactivated, or `null`.
    * @returns Whether it changed.
    */
-  reactivate(): boolean {
-    return this.move(TenantLifecycle.Suspended, TenantLifecycle.Active);
+  reactivate(reason: string | null = null): boolean {
+    return this.move(TenantLifecycle.Suspended, TenantLifecycle.Active, reason);
   }
 
   /**
@@ -135,11 +145,15 @@ export class Tenant {
     this.state = { ...this.state, name };
   }
 
-  private move(from: TenantLifecycle, to: TenantLifecycle): boolean {
+  private move(
+    from: TenantLifecycle,
+    to: TenantLifecycle,
+    reason: string | null = null,
+  ): boolean {
     if (this.state.status !== from) {
       return false;
     }
-    this.state = { ...this.state, status: to };
+    this.state = { ...this.state, status: to, statusReason: reason };
     return true;
   }
 }

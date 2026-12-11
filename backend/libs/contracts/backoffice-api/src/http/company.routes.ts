@@ -7,8 +7,10 @@ import {
 import { PlatformRole, SessionGuardErrors } from '@contracts/identity';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
+  ChangeCompanyStatusRequestSchema,
   CompanyConsoleSchema,
   CompanyPageSchema,
+  CompanyStatusSchema,
   GetCompanyConsoleRequestSchema,
   ListCompaniesRequestSchema,
 } from '../schemas/company-console.schema.ts';
@@ -46,4 +48,44 @@ export const ListCompaniesRoute = defineRoute({
   ],
   access: Access.authenticated({ platformRoles: Object.values(PlatformRole) }),
   description: 'Pages the companies of the region for the backoffice.',
+});
+
+const STATUS_CHANGE_ERRORS = [
+  ...SessionGuardErrors,
+  PlatformErrorCode.AuthForbidden,
+  PlatformErrorCode.ResourceNotFound,
+  PlatformErrorCode.DependencyUnavailable,
+] as const;
+
+const STATUS_CHANGE_ROLES = [PlatformRole.SuperAdmin, PlatformRole.Support];
+
+/**
+ * `POST /v1/companies/{tenantId}/suspend`: suspends a company through identity, which rejects its tokens. The reason
+ * stays on the company and, with the operator as actor, in its audit log. Suspending a suspended company changes nothing.
+ */
+export const SuspendCompanyRoute = defineRoute({
+  id: BackofficeApiRoute.SuspendCompany,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/suspend',
+  request: ChangeCompanyStatusRequestSchema,
+  response: CompanyStatusSchema,
+  errors: [...STATUS_CHANGE_ERRORS],
+  access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
+  description: 'Suspends a company with a reason for the audit log.',
+});
+
+/**
+ * `POST /v1/companies/{tenantId}/reactivate`: reactivates a suspended company through identity, with the reason and
+ * the operator in its audit log. Reactivating an active company changes nothing.
+ */
+export const ReactivateCompanyRoute = defineRoute({
+  id: BackofficeApiRoute.ReactivateCompany,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/reactivate',
+  request: ChangeCompanyStatusRequestSchema,
+  response: CompanyStatusSchema,
+  errors: [...STATUS_CHANGE_ERRORS],
+  access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
+  description:
+    'Reactivates a suspended company with a reason for the audit log.',
 });

@@ -1,5 +1,9 @@
 import {
   GetCompanyConsoleRoute,
+  ReactivateCompanyRoute,
+  SuspendCompanyRoute,
+  type ChangeCompanyStatusRequest,
+  type CompanyStatus,
   ListCompaniesRoute,
   type CompanyConsole,
   type CompanyPage,
@@ -9,16 +13,54 @@ import {
 import { ActingUser, type Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { BackofficeApiResource } from '../../../shared/enums/backoffice-api-resource.enum.ts';
+import { ChangeCompanyStatusUseCase } from '../application/change-company-status.use-case.ts';
 import { GetCompanyConsoleUseCase } from '../application/get-company-console.use-case.ts';
 import { ListCompaniesUseCase } from '../application/list-companies.use-case.ts';
 
-/** HTTP routes of the company list and the company console. */
+/** HTTP routes of the company list, the company console and the status changes of a company. */
 @Resource(BackofficeApiResource.Companies)
 export class CompaniesController {
   constructor(
     private readonly console: GetCompanyConsoleUseCase,
     private readonly list: ListCompaniesUseCase,
+    private readonly status: ChangeCompanyStatusUseCase,
   ) {}
+
+  /**
+   * Suspends a company on behalf of the operator.
+   * @param input Company and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns The status of the company afterwards.
+   */
+  @Endpoint(SuspendCompanyRoute)
+  suspendCompany(
+    @Input() input: ChangeCompanyStatusRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CompanyStatus> {
+    return this.status.suspend({
+      tenantId: input.tenantId,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
+
+  /**
+   * Reactivates a suspended company on behalf of the operator.
+   * @param input Company and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns The status of the company afterwards.
+   */
+  @Endpoint(ReactivateCompanyRoute)
+  reactivateCompany(
+    @Input() input: ChangeCompanyStatusRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CompanyStatus> {
+    return this.status.reactivate({
+      tenantId: input.tenantId,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
 
   /**
    * Pages the companies of the region for any platform role.

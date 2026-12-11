@@ -21,6 +21,14 @@ export class TenantEntity extends AuditedEntity {
 
   @Column({
     type: 'varchar',
+    length: 200,
+    name: 'status_reason',
+    nullable: true,
+  })
+  statusReason!: string | null;
+
+  @Column({
+    type: 'varchar',
     length: 16,
     name: 'pinned_api_version',
     nullable: true,

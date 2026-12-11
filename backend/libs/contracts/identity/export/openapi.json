@@ -4885,6 +4885,18 @@
         "additionalProperties": false,
         "description": "Tenant to query or change."
       },
+      "ReactivateTenantInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Reactivates a suspended tenant."
+      },
       "SuspendTenantInput": {
         "type": "object",
         "properties": {

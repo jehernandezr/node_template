@@ -3789,6 +3789,48 @@ final class TenantRefInput {
   int get hashCode => contractHash([tenantId]);
 }
 
+/// Reactivates a suspended tenant.
+@immutable
+final class ReactivateTenantInput {
+  const ReactivateTenantInput({required this.tenantId, this.reason});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ReactivateTenantInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return ReactivateTenantInput(
+        tenantId: json['tenantId'] as String,
+        reason: json['reason'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ReactivateTenantInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String? reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'reason': ?reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ReactivateTenantInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReactivateTenantInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, reason]);
+}
+
 /// Suspends a tenant and revokes its tokens.
 @immutable
 final class SuspendTenantInput {

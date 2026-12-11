@@ -20,6 +20,19 @@ export interface CompanyPage extends Page<TenantListItem> {
   partial: boolean;
 }
 
+/** Company whose status the operator changes, and why. */
+export interface ChangeCompanyStatusRequest {
+  tenantId: string;
+  /** Kept on the company and in its audit log, with the operator as actor. */
+  reason: string;
+}
+
+/** Status of a company after the operator changed it. */
+export interface CompanyStatus {
+  tenantId: string;
+  status: TenantLifecycle;
+}
+
 /** Company whose console is read. */
 export interface GetCompanyConsoleRequest {
   tenantId: string;
