@@ -20,7 +20,7 @@ const handlers = () => {
   return {
     consumer: new SagasConsumer(harness.starter),
     controller: new SagasController(harness.reader),
-    internal: new SagasInternalHandler(harness.reader),
+    internal: new SagasInternalHandler(harness.reader, harness.unsettled),
   };
 };
 
@@ -60,6 +60,20 @@ describe('sagas handlers', () => {
     });
     expect(after.outcome).toMatchObject({
       value: { saga: { sagaId: SAGA_ID } },
+    });
+  });
+
+  it('lists the unsettled sagas of a tenant for the company console', async () => {
+    const { consumer, internal } = handlers();
+    await consumer.onStart(START);
+
+    const listed = await internal.listUnsettled({
+      tenantId: USER.homeTenantId,
+    });
+
+    expect(listed.outcome).toMatchObject({
+      kind: CallOutcomeKind.Success,
+      value: { tenantId: USER.homeTenantId, sagas: [] },
     });
   });
 });

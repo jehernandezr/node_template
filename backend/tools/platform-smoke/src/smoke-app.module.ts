@@ -16,8 +16,6 @@ import {
   DirectoryShardLister,
   platformCatalogEntities,
   platformCatalogMigrations,
-  platformSagaShardEntities,
-  platformSagaShardMigrations,
   platformShardEntities,
   platformShardMigrations,
   ShardedRelayScopes,
@@ -25,12 +23,8 @@ import {
   TypeOrmIdempotencyStore,
   TypeOrmOutboxStore,
   TypeOrmProcessedMessageStore,
-  TypeOrmSagaStore,
 } from '@platform/adapters-postgres';
-import {
-  PostgresPlatformModule,
-  SagaPostgresModule,
-} from '@platform/adapters-postgres/nest';
+import { PostgresPlatformModule } from '@platform/adapters-postgres/nest';
 import { ConfigModule } from '@platform/config/nest';
 import { LoggerPort, MetricsPort } from '@platform/observability';
 import { ObservabilityModule } from '@platform/observability/nest';
@@ -46,7 +40,6 @@ import {
   InternalApiModule,
   InternalTransportKind,
 } from '@platform/internal-api/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { SmokeOrdersModule } from './orders/smoke-orders.module.ts';
 import { SmokeCalls } from './orders/smoke-calls.ts';
 import { SmokeQueue } from './orders/smoke-queue.enum.ts';
@@ -92,14 +85,9 @@ export class SmokeAppModule {
         }),
         PersistenceModule.forRoot({
           shard: {
-            entities: [
-              ...platformShardEntities,
-              ...platformSagaShardEntities,
-              SmokeOrderEntity,
-            ],
+            entities: [...platformShardEntities, SmokeOrderEntity],
             migrations: [
               ...platformShardMigrations,
-              ...platformSagaShardMigrations,
               CreateSmokeOrdersMigration,
             ],
           },
@@ -140,10 +128,6 @@ export class SmokeAppModule {
           calls: SmokeCalls.all,
           transport: InternalTransportKind.InProcess,
           processedStore: TypeOrmIdempotencyStore,
-        }),
-        SagaPostgresModule,
-        SagaModule.forRoot({
-          store: TypeOrmSagaStore,
         }),
         SmokeFailuresModule,
         SmokeTenancyModule,

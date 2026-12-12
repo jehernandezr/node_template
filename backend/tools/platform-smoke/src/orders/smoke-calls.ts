@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { SmokeErrorCode } from './smoke-error-code.enum.ts';
 import { SmokeCallId } from './smoke-call-id.enum.ts';
 
-/** Internal calls the welcome saga calls. Each one has its handler in `SmokeStockHandlers`. */
+/** Internal calls the smoke app serves in process. Each one has its handler in `SmokeStockHandlers`. */
 export class SmokeCalls {
   static readonly Reserve = defineCall({
     id: SmokeCallId.ReserveStock,

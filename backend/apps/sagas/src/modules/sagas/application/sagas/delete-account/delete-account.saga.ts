@@ -7,7 +7,7 @@ import { EraseNotificationsUserDataCall } from '@contracts/notifications';
 import { EraseReportsUserDataCall } from '@contracts/reports';
 import { EraseTasksUserDataCall } from '@contracts/tasks';
 import { SagaType, type DeleteAccountState } from '@contracts/sagas';
-import { Saga } from '@platform/saga';
+import { Saga } from '../../saga.ts';
 
 /**
  * Account deletion (habeas data). The user is suspended first; then each service erases its own data and identity

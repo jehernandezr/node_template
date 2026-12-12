@@ -14,7 +14,6 @@ What each module provides and which lifecycle hooks it implements.
 - `InternalApiModule`: provides: `InternalClient`, `InternalRouter`, `Transport`, `InternalApiController`, jobs; hooks: `OnApplicationBootstrap` (`assertComplete`)
 - `PersistenceModule`: provides: `TransactionManager`, `EntityManagerProvider`, `ShardResolver`, `AcrossShards`, `TenantFanOut`; hooks: `OnModuleDestroy` (closes the `DataSource` instances)
 - `PostgresPlatformModule`: provides: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`, `TypeOrmIdempotencyStore`, `TypeOrmDirectoryStore`
-- `SagaModule`: provides: `SagaManager`, `SagaStore`, `SagaRecoveryJob`, `SagaRetentionJob`; `forFeature([sagas])`; hooks: `OnApplicationBootstrap` (validates every saga)
 - `AwsModule`: provides: `SNS_CLIENT`, `SQS_CLIENT`, `SnsSqsMessageBus`, `SnsSqsEnvelopePublisher`, `AwsMessagingNames`, `AwsErrorTranslator`; hooks: `OnModuleDestroy`
 - `SqsConsumerModule`: provides: `SqsPoller`, `SqsDeliveryProcessor`, `SqsDeadLetterRedriver`; not global; hooks: `OnApplicationBootstrap`, `OnModuleDestroy`
 - `ValkeyModule`: provides: `VALKEY_CLIENT`, `ValkeyCache`, `ValkeyRateLimiter`, `ValkeyRoutingCache`, `ValkeyShardDirectoryChannel`, `ValkeyBloomFilterFactory`, `ValkeyJobLock`, `ValkeyHealthIndicator`; hooks: `OnModuleDestroy` (`quit`)

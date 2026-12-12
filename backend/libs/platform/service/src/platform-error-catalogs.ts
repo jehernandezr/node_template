@@ -7,7 +7,6 @@ import { messagingErrorCatalog } from '@platform/messaging';
 import { observabilityErrorCatalog } from '@platform/observability';
 import { persistenceErrorCatalog } from '@platform/persistence';
 import { resilienceErrorCatalog } from '@platform/resilience';
-import { sagaErrorCatalog } from '@platform/saga';
 import { schedulingErrorCatalog } from '@platform/scheduling';
 import { shardingErrorCatalog } from '@platform/sharding';
 import { serviceErrorCatalog } from './errors/service-error-catalog.ts';
@@ -21,7 +20,6 @@ export const PLATFORM_LIBRARY_ERROR_CATALOGS: readonly (readonly ErrorCatalogEnt
     cacheErrorCatalog,
     messagingErrorCatalog,
     internalApiErrorCatalog,
-    sagaErrorCatalog,
     schedulingErrorCatalog,
     serviceErrorCatalog,
     observabilityErrorCatalog,

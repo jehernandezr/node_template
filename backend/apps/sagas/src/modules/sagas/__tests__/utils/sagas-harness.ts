@@ -1,8 +1,7 @@
-import {
-  InMemorySagaDirectory,
-  SagaEngineKit,
-} from '@platform/saga/test-utils';
+import { InMemorySagaDirectory } from './in-memory-saga-directory.ts';
+import { SagaEngineKit } from './saga-engine-kit.ts';
 import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
+import { ListUnsettledSagasUseCase } from '../../application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from '../../application/read-saga.use-case.ts';
 import { StartSagaUseCase } from '../../application/start-saga.use-case.ts';
 import { DeleteAccountSaga } from '../../application/sagas/delete-account/delete-account.saga.ts';
@@ -30,4 +29,5 @@ export class SagasHarness {
   });
   readonly starter = new StartSagaUseCase(this.kit.sagas);
   readonly reader = new ReadSagaUseCase(this.kit.sagas, this.directory);
+  readonly unsettled = new ListUnsettledSagasUseCase(this.kit.store);
 }

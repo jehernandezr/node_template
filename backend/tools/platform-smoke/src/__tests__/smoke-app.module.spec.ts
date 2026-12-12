@@ -4,17 +4,13 @@ import { ResilienceModule } from '@platform/resilience/nest';
 import { SchedulingModule } from '@platform/scheduling/nest';
 import { ValkeyModule } from '@platform/adapters-valkey/nest';
 import { AwsModule, SqsConsumerModule } from '@platform/adapters-aws/nest';
-import {
-  PostgresPlatformModule,
-  SagaPostgresModule,
-} from '@platform/adapters-postgres/nest';
+import { PostgresPlatformModule } from '@platform/adapters-postgres/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardingModule } from '@platform/sharding/nest';
 import { CacheModule } from '@platform/cache/nest';
 import { RateLimitModule } from '@platform/rate-limit/nest';
 import { MessagingModule } from '@platform/messaging/nest';
 import { InternalApiModule } from '@platform/internal-api/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { SmokeAppModule } from '../smoke-app.module.ts';
 import { SmokeOrdersModule } from '../orders/smoke-orders.module.ts';
 import { SmokeFailuresModule } from '../smoke-failures.module.ts';
@@ -38,8 +34,6 @@ const EXPECTED_ORDER: readonly unknown[] = [
   MessagingModule,
   SqsConsumerModule,
   InternalApiModule,
-  SagaPostgresModule,
-  SagaModule,
   SmokeFailuresModule,
   SmokeTenancyModule,
   SmokeOrdersModule,

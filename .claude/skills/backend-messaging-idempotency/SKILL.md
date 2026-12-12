@@ -4,7 +4,7 @@ description: 'Outbox, SNS/SQS consumers, idempotency, event versioning, DLQ and 
 paths:
   - 'backend/**/messaging/**'
   - 'backend/libs/platform/messaging/**'
-  - 'backend/libs/platform/saga/**'
+  - 'backend/apps/sagas/**'
   - 'backend/libs/platform/internal-api/**'
   - 'backend/libs/contracts/**/events/**'
 ---

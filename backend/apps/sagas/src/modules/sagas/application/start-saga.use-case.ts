@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SagaType, type StartSagaPayload } from '@contracts/sagas';
-import { SagaManager, type SagaClass } from '@platform/saga';
+import { SagaManager } from './saga-manager.ts';
+import { type SagaClass } from './saga.ts';
 import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts';
 import { MoveTenantSaga } from './sagas/move-tenant/move-tenant.saga.ts';
 import { TenantOnboardingSaga } from './sagas/tenant-onboarding/tenant-onboarding.saga.ts';

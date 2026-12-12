@@ -1,12 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { TenantSagaStatus } from '@contracts/platform';
 import { SagaType, type SagaSummary } from '@contracts/sagas';
-import {
-  SagaDirectory,
-  SagaManager,
-  SagaStatus,
-  type TrackedSagaView,
-} from '@platform/saga';
+import { SagaDirectory, type TrackedSagaView } from './saga-directory.ts';
+import { SagaManager } from './saga-manager.ts';
+import { SagaStatus } from '../domain/saga.enum.ts';
 
 /** Reads the status of a saga, for the user who requested it or for the service that started it. */
 @Injectable()

@@ -55,7 +55,7 @@ pnpm install                                                      # installs Nx 
 pnpm nx affected -t lint test test-int typecheck build analyze format-check   # validates what changed (same as CI)
 pnpm nx format:check                                              # checks formatting with Prettier
 pnpm nx run-many -t lint test typecheck build analyze             # validates the whole workspace (pnpm check)
-pnpm nx test platform-saga                                        # tests one backend project
+pnpm nx test platform-persistence                                 # tests one backend project
 pnpm nx test front-shell_core                                     # tests one front package
 pnpm nx run contracts-export:export                               # exports the contracts to JSON
 pnpm nx run contracts-export:check                                # fails if the exported JSON is out of date

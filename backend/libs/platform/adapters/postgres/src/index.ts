@@ -36,4 +36,3 @@ export * from './stores/typeorm-idempotency-store.ts';
 export * from './stores/typeorm-outbox-store.ts';
 export * from './stores/typeorm-processed-message-store.ts';
 export * from './stores/typeorm-user-erasures.ts';
-export * from './saga/index.ts';

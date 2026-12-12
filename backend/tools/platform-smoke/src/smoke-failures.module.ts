@@ -6,7 +6,7 @@ import { FailureClassifier } from '@platform/primitives';
 
 /**
  * The failure classifier with the rules of the Postgres, AWS and Valkey adapters, as a service runtime provides it.
- * The internal API, the consumers and the sagas inject it, so it lives in a global module.
+ * The internal API and the consumers inject it, so it lives in a global module.
  */
 @Global()
 @Module({

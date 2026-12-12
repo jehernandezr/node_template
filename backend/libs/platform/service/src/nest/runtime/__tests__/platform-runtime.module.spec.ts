@@ -33,7 +33,6 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { SchedulingModule } from '@platform/scheduling/nest';
 import { MessagingModule } from '@platform/messaging/nest';
 import { InternalApiModule } from '@platform/internal-api/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { RecordingEnvelopePublisher } from '@platform/messaging/test-utils';
 import { ServiceInternalTransport } from '../../../service-internal-api.ts';
 import { UseCaseRunner } from '../../../use-case-runner.ts';
@@ -284,7 +283,6 @@ describe('PlatformRuntimeModule', () => {
         expect(scheduling).toBeGreaterThan(modules.indexOf(PersistenceModule));
         expect(scheduling).toBeGreaterThan(modules.indexOf(MessagingModule));
         expect(scheduling).toBeGreaterThan(modules.indexOf(InternalApiModule));
-        expect(scheduling).toBeGreaterThan(modules.indexOf(SagaModule));
         expect(modules.at(-1)).toBe(HealthModule);
       });
     });

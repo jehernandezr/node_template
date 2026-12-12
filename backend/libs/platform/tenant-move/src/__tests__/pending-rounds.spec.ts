@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SagaSettings } from '@platform/saga';
 import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
 import { PendingRounds } from './utils/pending-rounds.ts';
 
@@ -34,7 +33,7 @@ describe('PendingRounds', () => {
     await expect(
       PendingRounds.untilDone(() => step.run()),
     ).rejects.toMatchObject({ code: TenantMoveErrorCode.RoundPending });
-    expect(step.calls).toBe(SagaSettings.DEFAULT_MAX_SUSPEND_ATTEMPTS);
+    expect(step.calls).toBe(PendingRounds.MAX_ROUNDS);
   });
 
   it('is the only round limit of the tenant-move tests', () => {

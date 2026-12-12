@@ -5,12 +5,13 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { ReportsCall } from '@contracts/reports';
 import { TasksCall } from '@contracts/tasks';
 import { CallOutcome } from '@platform/primitives';
-import { SagaRecoveryJob, SagaStatus } from '@platform/saga';
+import { SagaRecoveryJob } from '../../../saga-recovery-job.ts';
+import { SagaStatus } from '../../../../domain/saga.enum.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-  SagaEngineKit,
-} from '@platform/saga/test-utils';
+} from '../../../../__tests__/utils/crashing-saga-store.ts';
+import { SagaEngineKit } from '../../../../__tests__/utils/saga-engine-kit.ts';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
 import { SagasCall, type MoveTenantState } from '@contracts/sagas';

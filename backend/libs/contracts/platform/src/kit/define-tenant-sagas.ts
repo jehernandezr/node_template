@@ -4,9 +4,9 @@ import { TenantSagasSchema } from '../schemas/tenant-sagas.schema.ts';
 import { defineCall, type CallDefinition } from './define-call.ts';
 
 /**
- * Declares the read-only `<service>.sagas.list-unsettled.v1` call that `@platform/saga` registers in every
- * service: the sagas of a tenant that have not finished, read from its shard. The id is built from the service
- * name and the `<S>Call` enum of each contract must repeat it.
+ * Declares the read-only `<service>.sagas.list-unsettled.v1` call: the sagas of a tenant that have not finished. The
+ * sagas service answers it. The id is built from the service name and the `<S>Call` enum of the contract must repeat
+ * it.
  * @param service Service name.
  * @returns The call.
  */

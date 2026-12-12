@@ -1,6 +1,7 @@
 /**
  * All error codes that existed before cleaning up the central catalog (101). A test requires that
- * each one is still declared by the central catalog or by its library's, so no observable one is lost.
+ * each one is still declared by the central catalog or by its library's, so no observable one is lost. The saga
+ * codes are left out: the sagas service declares them since the engine moved there.
  */
 export class PreviousErrorCodes {
   static readonly ALL: readonly string[] = [
@@ -57,23 +58,6 @@ export class PreviousErrorCodes {
     'PLATFORM.MESSAGING.DUPLICATE_HANDLER',
     'PLATFORM.MESSAGING.PERMANENT_ERROR',
     'PLATFORM.MESSAGING.PAYLOAD_TOO_LARGE',
-    'PLATFORM.SAGA.NOT_FOUND',
-    'PLATFORM.SAGA.DUPLICATE_SAGA',
-    'PLATFORM.SAGA.UNKNOWN_DEFINITION',
-    'PLATFORM.SAGA.INVALID_DEFINITION',
-    'PLATFORM.SAGA.INVALID_CONFIGURATION',
-    'PLATFORM.SAGA.INVALID_STATE',
-    'PLATFORM.SAGA.MISSING_COMPENSATION',
-    'PLATFORM.SAGA.CONCURRENT_MODIFICATION',
-    'PLATFORM.SAGA.LEASE_NOT_ACQUIRED',
-    'PLATFORM.SAGA.LEASE_LOST',
-    'PLATFORM.SAGA.TRANSIENT_FAILURE',
-    'PLATFORM.SAGA.PROTOCOL_VIOLATION',
-    'PLATFORM.SAGA.UNCERTAIN_OUTCOME',
-    'PLATFORM.SAGA.STATE_UPDATE_FAILED',
-    'PLATFORM.SAGA.INPUT_BUILD_FAILED',
-    'PLATFORM.SAGA.IDEMPOTENCY_KEY_CONFLICT',
-    'PLATFORM.SAGA.DEADLINE_EXCEEDED',
     'PLATFORM.BLOOM.INVALID_PARAMETERS',
     'PLATFORM.BLOOM.CORRUPTED_DATA',
     'PLATFORM.BLOOM.INCOMPATIBLE_FILTERS',

@@ -14,7 +14,7 @@ import {
   TENANT_DIRECTORY_FOLLOWERS,
   type TenantOnboardingState,
 } from '@contracts/sagas';
-import { Saga } from '@platform/saga';
+import { Saga } from '../../saga.ts';
 
 /**
  * Tenant creation: creates the tenant in provisioning, records it in each service's shard directory with the

@@ -60,7 +60,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **A single graph for backend and front**
 
-- Each backend project is a `project.json` with its name and tags: `platform-saga`, `contracts-identity`, `shared-utils`. The libraries are not npm packages: they have no `package.json` or `node_modules`, and they are imported through the aliases in `backend/tsconfig.base.json`. Nx reads those aliases to build the graph and enforce the boundaries between projects.
+- Each backend project is a `project.json` with its name and tags: `platform-persistence`, `contracts-identity`, `shared-utils`. The libraries are not npm packages: they have no `package.json` or `node_modules`, and they are imported through the aliases in `backend/tsconfig.base.json`. Nx reads those aliases to build the graph and enforce the boundaries between projects.
 - `nx.json` registers the plugins `@nx/jest/plugin` (`test`) and `@nx/eslint/plugin` (`lint`), limited to `backend/**`. `typecheck` and `build` come from `targetDefaults`: each project declares them empty in its `project.json`.
 - `front/tools/nx-plugin/index.cjs` reads the `workspace:` list in `front/pubspec.yaml` and registers each member as a project `front-<pubspec name>`: `front-shell_core`, `front-mf_tasks`, `front-web_shell`. Each one has `analyze`, `format-check` and, if it has a `test/` folder, `test`, all cached. The dependencies between Dart packages come from their `pubspec.yaml`.
 - `front-contracts` depends on the projects in `backend/libs/contracts`. A contract change marks the front packages and microfrontends that use it as affected.
@@ -1193,9 +1193,9 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 ## How a saga works
 
-`backend/libs/platform/saga` coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
+The saga engine coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
 
-Every saga runs in one service, `backend/apps/sagas`. It holds the saga definitions (`TenantOnboarding`, `DeleteAccount`, `MoveTenant` in `modules/sagas/application/sagas/`), the only saga log and the only `SagaModule`. The other services do not run sagas: they start one with the `sagas.saga.start.v1` command and answer its steps as participants.
+Every saga runs in one service, `backend/apps/sagas`. It holds the saga definitions (`TenantOnboarding`, `DeleteAccount`, `MoveTenant` in `modules/sagas/application/sagas/`), the only saga log and the engine itself: `SagaManager` and its step runner, the `SagaStore` port with `TypeOrmSagaStore`, the recovery and retention jobs, all wired by one `SagasModule` in `modules/sagas/`. No library holds saga code. The other services do not run sagas: they start one with the `sagas.saga.start.v1` command and answer its steps as participants.
 
 In short:
 
@@ -1244,7 +1244,7 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
   }
 }
 
-// In the sagas service, with SagaModule.forFeature([TenantOnboardingSaga]) in the module:
+// In the sagas service, with TenantOnboardingSaga registered by SagasModule:
 await this.sagas.start(TenantOnboardingSaga, {
   state,
   sagaId,
@@ -1263,7 +1263,7 @@ The real saga places the tenant in every directory follower before opening the b
 
 **Log in the database**
 
-The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `SagaHomeTenant` makes `TypeOrmSagaStore` route every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its calls use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
+The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `TypeOrmSagaStore` routes every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its calls use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
 
 | Table                                | Content                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1312,7 +1312,7 @@ A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or end
 
 Simple flows, with no need to undo, remain as event choreography.
 
-**Current code.** `@platform/saga` provides the complete protocol (write-ahead, lease, forward-only steps, uncertain outcome, recovery) on the `SagaStore` port, persisted by `TypeOrmSagaStore` in the shard's `saga` schema; `CrashingSagaStore` tests recovery (persistence design, section 5).
+**Current code.** The `sagas` service provides the complete protocol (write-ahead, lease, forward-only steps, uncertain outcome, recovery) on the `SagaStore` port, persisted by `TypeOrmSagaStore` in the shard's `saga` schema; `CrashingSagaStore` tests recovery (persistence design, section 5).
 
 ## Shared capabilities
 
@@ -1570,19 +1570,19 @@ The backend libraries are not compiled. Jest, `tsc` and the tools read their Typ
 
 All of them run from the root:
 
-| Command                                                                       | What it does                                                           |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm nx affected -t lint test test-int typecheck build analyze format-check` | Validates what changed against `main`, the same as CI                  |
-| `pnpm nx format:check`                                                        | Checks formatting with Prettier                                        |
-| `pnpm nx test platform-saga`                                                  | Runs the unit tests of a backend project                               |
-| `INTEGRATION_TESTS=require pnpm nx test-int platform-saga -c ci --coverage`   | Runs its unit and container tests together with the coverage threshold |
-| `pnpm nx typecheck platform-saga`                                             | Checks the types of a project's code and tests                         |
-| `pnpm nx build <app>`                                                         | Bundles a backend app into `backend/dist/<app>/`                       |
-| `pnpm nx test front-shell_core`                                               | Tests a front package                                                  |
-| `pnpm nx run contracts-export:export`                                         | Exports the contracts in `backend/libs/contracts` to JSON              |
-| `pnpm nx run contracts-export:check`                                          | Fails if the exported JSON is out of date                              |
-| `pnpm nx show projects`                                                       | Lists the backend and front projects                                   |
-| `pnpm nx graph`                                                               | Opens the project graph                                                |
+| Command                                                                            | What it does                                                           |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm nx affected -t lint test test-int typecheck build analyze format-check`      | Validates what changed against `main`, the same as CI                  |
+| `pnpm nx format:check`                                                             | Checks formatting with Prettier                                        |
+| `pnpm nx test platform-persistence`                                                | Runs the unit tests of a backend project                               |
+| `INTEGRATION_TESTS=require pnpm nx test-int platform-persistence -c ci --coverage` | Runs its unit and container tests together with the coverage threshold |
+| `pnpm nx typecheck platform-persistence`                                           | Checks the types of a project's code and tests                         |
+| `pnpm nx build <app>`                                                              | Bundles a backend app into `backend/dist/<app>/`                       |
+| `pnpm nx test front-shell_core`                                                    | Tests a front package                                                  |
+| `pnpm nx run contracts-export:export`                                              | Exports the contracts in `backend/libs/contracts` to JSON              |
+| `pnpm nx run contracts-export:check`                                               | Fails if the exported JSON is out of date                              |
+| `pnpm nx show projects`                                                            | Lists the backend and front projects                                   |
+| `pnpm nx graph`                                                                    | Opens the project graph                                                |
 
 The `test` target runs the unit tests. Integration tests (`*.int.spec.ts`) run with the `test-int` target against one real PostgreSQL and one Valkey per Jest run, started with Testcontainers, and need Docker running. For example, `pnpm nx test-int platform-persistence` and `pnpm nx test-int platform-adapters-valkey`; `pnpm nx test-int <project> -c ci --coverage` runs both kinds with coverage, as CI does. The guards of the repository run with `node .claude/guards/run-gate.mjs`.
 
@@ -2302,7 +2302,7 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 - Each backend library has its `jest.config.cjs` with `@swc/jest`. The preset (`backend/jest.preset.js`) only looks for tests in `src/**/__tests__/` (`*.spec.ts` and `*.int.spec.ts`) and sets the minimum coverage. Type checking runs separately, in the `typecheck` target.
 - Each pub workspace member with a `test/` folder has the `test` target (`flutter test`).
-- The `@platform/saga` tests simulate the process crashing right after recording a step (`CrashingSagaStore.crashAfterDispatch`, in `__tests__/utils`) and verify that the resumed saga repeats the call with the same key and produces a single effect.
+- The saga engine tests simulate the process crashing right after recording a step (`CrashingSagaStore.crashAfterDispatch`, in `__tests__/utils`) and verify that the resumed saga repeats the call with the same key and produces a single effect.
 - Integration tests (`*.int.spec.ts`) run against real Postgres and Valkey with Testcontainers.
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int.spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.

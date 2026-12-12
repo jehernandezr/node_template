@@ -3,7 +3,6 @@ import { Clock, IdGenerator } from '@platform/kernel';
 import { EnvelopeFactory } from '@platform/messaging';
 import { CacheModule } from '@platform/cache/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { ChangeSmokeOrderStatus } from './change-smoke-order-status.ts';
 import { RegisterSmokeOrder } from './register-smoke-order.ts';
 import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.ts';
@@ -14,16 +13,14 @@ import { SmokeOrderLedger } from './smoke-order-ledger.ts';
 import { SmokeOrderMapper } from './smoke-order.mapper.ts';
 import { SmokeOrderRepository } from './smoke-order.repository.ts';
 import { SmokeStockHandlers } from './smoke-stock-handlers.ts';
-import { SmokeWelcomeSaga } from './smoke-welcome-saga.ts';
 
-/** Business module of the test: its per-tenant table, its cache, its saga and its pieces. */
+/** Business module of the test: its per-tenant table, its cache and its pieces. */
 @Module({
   imports: [
     PersistenceModule.forFeature({
       entities: [SmokeOrderEntity],
     }),
     CacheModule.forFeature({ namespace: SmokeCacheNamespace.Orders }),
-    SagaModule.forFeature([SmokeWelcomeSaga]),
   ],
   providers: [
     SmokeOrderMapper,
