@@ -20,7 +20,7 @@ import { LedgerShardMigration1900000000030 } from '../../nest/__tests__/utils/in
 const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
 const newId = (): string => ids.next().toString();
 
-/** Repeats the step while its round does not finish within the call's deadline, like the saga. */
+/** Repeats the step while its round does not finish within the RPC's deadline, like the saga. */
 async function untilDone<T>(step: () => Promise<T>): Promise<T> {
   for (;;) {
     try {

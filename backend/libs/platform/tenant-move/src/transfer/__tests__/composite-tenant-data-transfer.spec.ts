@@ -62,7 +62,7 @@ class ScriptedTransfer extends TenantDataTransfer {
   }
 }
 
-/** A copy that spends `spentMs` of the call deadline on each table it copies or deletes. */
+/** A copy that spends `spentMs` of the RPC deadline on each table it copies or deletes. */
 class SlowTransfer extends TenantDataTransfer {
   constructor(
     private readonly table: string,
@@ -178,7 +178,7 @@ describe('CompositeTenantDataTransfer', () => {
     });
   });
 
-  it('gives every part of a call the same budget, so the call ends when the parts together spend it', async () => {
+  it('gives every part of an RPC the same budget, so the RPC ends when the parts together spend it', async () => {
     const clock = new FixedClock();
     const composite = new CompositeTenantDataTransfer(
       ['ledgers', 'entries', 'saga.instances'].map(
@@ -198,7 +198,7 @@ describe('CompositeTenantDataTransfer', () => {
     });
   });
 
-  it('starts a new budget on every call', async () => {
+  it('starts a new budget on every RPC', async () => {
     const clock = new FixedClock();
     const composite = new CompositeTenantDataTransfer(
       ['ledgers', 'saga.instances'].map(

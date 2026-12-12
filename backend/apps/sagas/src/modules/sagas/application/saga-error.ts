@@ -32,7 +32,7 @@ const CONTENTION: ReadonlySet<SagaErrorCode> = new Set([
 
 /**
  * Base error of the saga engine, with a stable `code`. Contention is
- * transient; everything else is permanent, because repeating the same call
+ * transient; everything else is permanent, because repeating the same RPC
  * against the same instance gives the same response.
  */
 export class SagaError extends PlatformError {

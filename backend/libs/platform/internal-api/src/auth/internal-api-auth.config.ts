@@ -9,7 +9,7 @@ const CallersSchema = z.string().transform((raw) =>
 );
 
 /**
- * Variables that choose how a service authenticates its incoming internal calls. With `INTERNAL_API_AUTH=iam`,
+ * Variables that choose how a service authenticates its incoming internal RPCs. With `INTERNAL_API_AUTH=iam`,
  * `INTERNAL_API_ROLE_PREFIX` is the name prefix of the caller roles and `INTERNAL_API_CALLERS` the comma-separated
  * services that may call this one.
  */
@@ -21,7 +21,7 @@ export const internalApiAuthConfigSchema = z.object({
   INTERNAL_API_CALLERS: CallersSchema.default([]),
 });
 
-/** Validated configuration of the internal call authentication. */
+/** Validated configuration of the internal RPC authentication. */
 export type InternalApiAuthSettings = z.output<
   typeof internalApiAuthConfigSchema
 >;

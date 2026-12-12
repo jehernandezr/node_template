@@ -339,9 +339,9 @@ describe('check-structure.mjs', () => {
       assert.equal(repo.check().status, 0);
     });
 
-    it('accepts the call-outcome.ts guards', () => {
+    it('accepts the rpc-outcome.ts guards', () => {
       repo.write(
-        'backend/libs/platform/primitives/src/call-outcome.ts',
+        'backend/libs/platform/primitives/src/rpc-outcome.ts',
         LOOSE_FUNCTION,
       );
 
@@ -709,7 +709,7 @@ describe('check-structure.mjs', () => {
       );
     });
 
-    it('accepts an internal call handler in its .internal.ts file', () => {
+    it('accepts an internal RPC handler in its .internal.ts file', () => {
       repo.write(
         `${MODULE}/handlers/tasks.internal.ts`,
         'export class TasksInternalHandler {}\n',

@@ -28,7 +28,7 @@ import { TasksInternalHandler } from './handlers/tasks.internal.ts';
 import { taskModuleShardMigrations } from './adapters/migrations/index.ts';
 import { TasksTenantMoveManifest } from './adapters/tasks-tenant-move.manifest.ts';
 
-/** Tenant tasks: routes, internal calls, search, events and the purge of deleted ones. */
+/** Tenant tasks: routes, internal RPCs, search, events and the purge of deleted ones. */
 @Module({
   imports: [
     PersistenceModule.forFeature({

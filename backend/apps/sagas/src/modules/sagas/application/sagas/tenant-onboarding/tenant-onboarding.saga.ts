@@ -1,12 +1,12 @@
-import { OpenAccountCall } from '@contracts/billing';
+import { OpenAccountRpc } from '@contracts/billing';
 import {
-  ActivateTenantCall,
-  CreateTenantCall,
+  ActivateTenantRpc,
+  CreateTenantRpc,
   TenantKind,
 } from '@contracts/identity';
 import {
   NotificationType,
-  NotifyUserCall,
+  NotifyUserRpc,
   TemplateParameter,
 } from '@contracts/notifications';
 import {
@@ -27,7 +27,7 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
   readonly type = SagaType.TenantOnboarding;
 
   protected override define(): void {
-    this.step(CreateTenantCall, {
+    this.step(CreateTenantRpc, {
       input: (state) => ({
         tenantId: state.tenantId,
         slug: state.slug,
@@ -44,18 +44,18 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
         compensationInput: (state) => ({ tenantId: state.tenantId }),
       });
     }
-    this.step(OpenAccountCall, {
+    this.step(OpenAccountRpc, {
       input: (state) => ({
         tenantId: state.tenantId,
         ownerUserId: state.owner.userId,
       }),
       compensationInput: (state) => ({ tenantId: state.tenantId }),
     });
-    this.step(ActivateTenantCall, {
+    this.step(ActivateTenantRpc, {
       input: (state) => ({ tenantId: state.tenantId }),
       compensationInput: (state) => ({ tenantId: state.tenantId }),
     });
-    this.step(NotifyUserCall, {
+    this.step(NotifyUserRpc, {
       input: (state) => ({
         notificationId: state.welcomeId,
         user: state.owner,

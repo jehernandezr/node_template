@@ -5,7 +5,7 @@ import { MigrationTarget } from '../../migration-target.enum.ts';
 import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.ts';
 import type { RunningService } from '../../nest/bootstrap/running-service.ts';
 import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.ts';
-import { InternalCallsClient } from './internal-calls-client.ts';
+import { InternalRpcsClient } from './internal-rpcs-client.ts';
 import type { ProbeDatabase } from './probe-database.ts';
 import type { ServiceTestAppOptions } from './service-test-app-options.ts';
 import type { TestServer } from './test-server.ts';
@@ -105,8 +105,8 @@ export class ServiceTestApp {
   }
 
   /** A client of the service's internal API, signed with the secret of its environment. */
-  internal(): InternalCallsClient {
-    return new InternalCallsClient(
+  internal(): InternalRpcsClient {
+    return new InternalRpcsClient(
       this.options.definition.name,
       this.baseUrl(),
       String(this.env['INTERNAL_API_SHARED_SECRET']),

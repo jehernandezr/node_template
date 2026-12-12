@@ -1,4 +1,4 @@
-/** Values of `INTERNAL_API_SIGNER`: how a service signs its internal calls. */
+/** Values of `INTERNAL_API_SIGNER`: how a service signs its internal RPCs. */
 export enum InternalApiSignerKind {
   /** HMAC-SHA256 with a secret shared between services. */
   Hmac = 'hmac',

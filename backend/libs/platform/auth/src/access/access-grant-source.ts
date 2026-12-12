@@ -2,7 +2,7 @@ import type { AccessGrant } from './access-grant.ts';
 
 /**
  * Source of truth for access: identity implements it in process with its
- * `access` facade, and the other services with the internal call `GetUserAccess`.
+ * `access` facade, and the other services with the internal RPC `GetUserAccess`.
  */
 export abstract class AccessGrantSource {
   /**

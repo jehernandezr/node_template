@@ -987,11 +987,11 @@ enum IdentityRoute {
   }
 }
 
-/// Enum `IdentityCall` of the `identity` contract.
+/// Enum `IdentityRpc` of the `identity` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum IdentityCall {
+enum IdentityRpc {
   revokeUserSessions('identity.sessions.revoke-for-user.v1'),
   getUserAccess('identity.users.get-access.v1'),
   suspendUser('identity.users.suspend.v1'),
@@ -1019,13 +1019,13 @@ enum IdentityCall {
   tenantDirectoryDescribe('identity.tenant-directory.describe.v1'),
   finishTenantMove('identity.tenant-moves.finish.v1');
 
-  const IdentityCall(this.wireCode);
+  const IdentityRpc(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static IdentityCall? tryParse(String code) {
+  static IdentityRpc? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

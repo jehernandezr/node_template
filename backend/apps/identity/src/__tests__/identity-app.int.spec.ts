@@ -1,5 +1,5 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import { GetUserProfileCall, IdentityErrorCode } from '@contracts/identity';
+import { GetUserProfileRpc, IdentityErrorCode } from '@contracts/identity';
 import {
   HmacSigner,
   HttpOutcomeReader,
@@ -12,7 +12,7 @@ import {
   ContainerRuntime,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { CallOutcomeKind, RetryAfterParser } from '@platform/primitives';
+import { RpcOutcomeKind, RetryAfterParser } from '@platform/primitives';
 import { IdentityTestApp } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
@@ -72,7 +72,7 @@ runtime.describeIfAvailable('identity app', () => {
     });
   });
 
-  it('runs a signed internal call up to its handler, with and without a tenant', async () => {
+  it('runs a signed internal RPC up to its handler, with and without a tenant', async () => {
     const env = app.env();
     const transport = transportFor(
       app.baseUrl(),
@@ -80,38 +80,38 @@ runtime.describeIfAvailable('identity app', () => {
     );
     const input = { userId: new SequentialIdGenerator().next().toString() };
 
-    const withTenant = await transport.invoke(GetUserProfileCall.id, input, {
+    const withTenant = await transport.invoke(GetUserProfileRpc.id, input, {
       ...meta('profile-with-tenant'),
       tenantId: String(env['IDENTITY_DEFAULT_TENANT_ID']),
     });
     const withoutTenant = await transport.invoke(
-      GetUserProfileCall.id,
+      GetUserProfileRpc.id,
       input,
       meta('profile-without-tenant'),
     );
 
     expect(withTenant).toMatchObject({
-      kind: CallOutcomeKind.BusinessError,
+      kind: RpcOutcomeKind.BusinessError,
       code: IdentityErrorCode.UserNotFound,
     });
     expect(withoutTenant).toMatchObject({
-      kind: CallOutcomeKind.BusinessError,
+      kind: RpcOutcomeKind.BusinessError,
       code: IdentityErrorCode.UserNotFound,
     });
   });
 
-  it('rejects an internal call signed with another secret', async () => {
+  it('rejects an internal RPC signed with another secret', async () => {
     const forged = await transportFor(
       app.baseUrl(),
       'another-secret-of-the-identity-test',
     ).invoke(
-      GetUserProfileCall.id,
+      GetUserProfileRpc.id,
       { userId: new SequentialIdGenerator().next().toString() },
       meta('profile-forged'),
     );
 
     expect(forged).toMatchObject({
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
       reason: InternalApiReason.Unauthenticated,
     });
   });

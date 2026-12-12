@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import {
   IdentityErrorCode,
-  ReactivateTenantCall,
-  SuspendTenantCall,
+  ReactivateTenantRpc,
+  SuspendTenantRpc,
 } from '@contracts/identity';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind, type CallOutcome } from '@platform/primitives';
+import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import {
@@ -16,7 +16,7 @@ import {
 } from '../ports/company-actions.ts';
 
 /**
- * Changes the status of a company through identity's internal calls, sending the operator as actor so identity's
+ * Changes the status of a company through identity's internal RPCs, sending the operator as actor so identity's
  * audit log records who did it.
  */
 @Injectable()
@@ -31,10 +31,10 @@ export class InternalCompanyActions extends CompanyActions {
   /** {@inheritDoc CompanyActions.suspend} */
   override async suspend(action: CompanyAction): Promise<CompanyStatus> {
     return InternalCompanyActions.statusOf(
-      SuspendTenantCall.id,
+      SuspendTenantRpc.id,
       action.tenantId,
       await this.client.call(
-        SuspendTenantCall,
+        SuspendTenantRpc,
         { tenantId: action.tenantId, reason: action.reason },
         this.options(action),
       ),
@@ -44,10 +44,10 @@ export class InternalCompanyActions extends CompanyActions {
   /** {@inheritDoc CompanyActions.reactivate} */
   override async reactivate(action: CompanyAction): Promise<CompanyStatus> {
     return InternalCompanyActions.statusOf(
-      ReactivateTenantCall.id,
+      ReactivateTenantRpc.id,
       action.tenantId,
       await this.client.call(
-        ReactivateTenantCall,
+        ReactivateTenantRpc,
         { tenantId: action.tenantId, reason: action.reason },
         this.options(action),
       ),
@@ -65,13 +65,13 @@ export class InternalCompanyActions extends CompanyActions {
   private static statusOf(
     callId: string,
     tenantId: string,
-    outcome: CallOutcome<CompanyStatus>,
+    outcome: RpcOutcome<CompanyStatus>,
   ): CompanyStatus {
-    if (outcome.kind === CallOutcomeKind.Success) {
+    if (outcome.kind === RpcOutcomeKind.Success) {
       return { tenantId: outcome.value.tenantId, status: outcome.value.status };
     }
     if (
-      outcome.kind === CallOutcomeKind.BusinessError &&
+      outcome.kind === RpcOutcomeKind.BusinessError &&
       outcome.code === IdentityErrorCode.TenantNotFound
     ) {
       throw new CompanyNotFoundError(tenantId);

@@ -31,11 +31,11 @@ export class LatticeEventBuilder {
   }
 
   /**
-   * Starts a POST to an internal call.
+   * Starts a POST to an internal RPC.
    * @param callId Call id.
    * @returns The builder.
    */
-  static anInternalCall(callId: string): LatticeEventBuilder {
+  static anInternalRpc(callId: string): LatticeEventBuilder {
     return new LatticeEventBuilder('POST', `/internal/calls/${callId}`);
   }
 

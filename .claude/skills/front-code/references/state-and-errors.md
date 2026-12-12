@@ -92,7 +92,7 @@ final class SessionsController extends ChangeNotifier {
 - `ActionFailed<T>(error, stackTrace)`: it threw an `Exception`. An `Error` escapes.
 - `ActionSkipped<T>()`: it did not run, because an action was already in progress (`ActionConcurrency.dropWhileRunning`) or because a precondition was rejected (a step-up).
 
-`ActionConcurrency` has three modes: `parallel`, `serial` (each call waits for the previous one) and `dropWhileRunning`, which is the default. `isRunning` says whether an action is pending, and the controller exposes it to disable the button.
+`ActionConcurrency` has three modes: `parallel`, `serial` (each RPC waits for the previous one) and `dropWhileRunning`, which is the default. `isRunning` says whether an action is pending, and the controller exposes it to disable the button.
 
 ```dart
 Future<ActionResult<void>> closeSession(String id) async {

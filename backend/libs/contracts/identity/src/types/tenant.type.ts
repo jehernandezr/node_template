@@ -46,12 +46,12 @@ export interface SwitchTenantRequest {
 }
 
 /** Result of suspending, reactivating or discarding a tenant. */
-export interface TenantCallResult {
+export interface TenantRpcResult {
   tenantId: string;
   status: TenantLifecycle;
 }
 
-/** Input of the internal call that creates a tenant in provisioning. */
+/** Input of the internal RPC that creates a tenant in provisioning. */
 export interface CreateTenantInput {
   tenantId: string;
   slug: string;
@@ -61,12 +61,12 @@ export interface CreateTenantInput {
   ownerUserId: string;
 }
 
-/** Input of the internal calls that only need the tenant. */
+/** Input of the internal RPCs that only need the tenant. */
 export interface TenantRefInput {
   tenantId: string;
 }
 
-/** Input of the internal call that pages the tenants of the region, ordered by slug. */
+/** Input of the internal RPC that pages the tenants of the region, ordered by slug. */
 export interface ListTenantsInput {
   /** Only tenants in this lifecycle. */
   status?: TenantLifecycle;
@@ -87,14 +87,14 @@ export interface TenantListPage extends Page<TenantListItem> {
   partial: boolean;
 }
 
-/** Input of the internal call that suspends a tenant. */
+/** Input of the internal RPC that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;
   /** Why it is suspended, kept on the tenant and in its audit log. */
   reason?: string;
 }
 
-/** Input of the internal call that reactivates a tenant. */
+/** Input of the internal RPC that reactivates a tenant. */
 export interface ReactivateTenantInput {
   tenantId: string;
   /** Why it is reactivated, kept on the tenant and in its audit log. */

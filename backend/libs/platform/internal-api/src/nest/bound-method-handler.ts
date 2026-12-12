@@ -1,14 +1,14 @@
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type { HandlerResult } from '../server/handler-result.ts';
-import { CallHandler } from '../server/call-handler.ts';
-import type { CallMeta } from '../transport/call-meta.ts';
+import { RpcHandler } from '../server/rpc-handler.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
 
-/** Adapts a method decorated with `@InternalHandler` to the `CallHandler` port. */
-export class BoundMethodHandler extends CallHandler {
+/** Adapts a method decorated with `@InternalHandler` to the `RpcHandler` port. */
+export class BoundMethodHandler extends RpcHandler {
   private readonly method: (
     input: unknown,
-    context: CallMeta,
+    context: RpcMeta,
   ) => Promise<HandlerResult<unknown>>;
 
   constructor(
@@ -29,7 +29,7 @@ export class BoundMethodHandler extends CallHandler {
   /** Calls `instance[methodName](input, context)` and returns what that method returns. */
   override handle(
     input: unknown,
-    context: CallMeta,
+    context: RpcMeta,
   ): Promise<HandlerResult<unknown>> {
     return this.method.call(this.instance, input, context);
   }

@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { FinishTenantMoveUseCase } from '../../application/finish-tenant-move.use-case.ts';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
@@ -29,7 +29,7 @@ describe('TenantMovesInternalHandler', () => {
     const result = await handlers.finish(MOVE);
 
     expect(result).toEqual({
-      outcome: CallOutcome.success({ moveId: MOVE.moveId }),
+      outcome: RpcOutcome.success({ moveId: MOVE.moveId }),
     });
     expect(log.find(MOVE.moveId)?.status).toBe(TenantMoveStatus.Switched);
   });

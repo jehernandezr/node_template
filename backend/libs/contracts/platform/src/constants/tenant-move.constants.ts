@@ -1,4 +1,4 @@
-/** Limits and timeouts of the calls that move a tenant between shards and regions. */
+/** Limits and timeouts of the RPCs that move a tenant between shards and regions. */
 export const TenantMoveLimits = {
   /** Maximum length of the identifier of a shard group or a region. */
   targetMaxLength: 64,
@@ -10,7 +10,7 @@ export const TenantMoveLimits = {
   checksumMaxLength: 64,
   /** Timeout of a copy call: copies a bounded batch and returns the progress; the saga repeats until the round finishes. */
   syncTimeoutMs: 6_000,
-  /** Timeout of a call of the final round and the verification, in batches like the copy. */
+  /** Timeout of an RPC of the final round and the verification, in batches like the copy. */
   finalizeTimeoutMs: 6_000,
   /** Timeout of a cancellation call, in batches. */
   abortTimeoutMs: 6_000,

@@ -2,7 +2,7 @@ import type { RequestContextStore } from './request-context-store.ts';
 import type { TenantContextInit } from './tenant-context-init.ts';
 
 /**
- * Opens the tenant of a message, an internal call, a saga or a job item as the ambient tenant of the request context,
+ * Opens the tenant of a message, an internal RPC, a saga or a job item as the ambient tenant of the request context,
  * which persistence routes by. Only the platform entries use it; a use case never opens a tenant.
  */
 export class TenantContext {

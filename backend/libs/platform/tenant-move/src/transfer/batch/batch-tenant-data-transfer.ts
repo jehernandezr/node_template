@@ -249,7 +249,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
 
   /**
    * Initial copy and one delta round of a table. Returns how many rows it inserted or changed on the target. A table without
-   * `updated_at` (a log like `login_attempts`) only receives its new rows: rereading it in full on every call
+   * `updated_at` (a log like `login_attempts`) only receives its new rows: rereading it in full on every RPC
    * would always exhaust the deadline on it. What changed or was deleted there is fixed by `verify` in ranges.
    */
   private async copy(

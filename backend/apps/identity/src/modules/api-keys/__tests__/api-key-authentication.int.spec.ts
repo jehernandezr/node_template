@@ -1,14 +1,14 @@
 import {
-  ActivateTenantCall,
-  AuthenticateApiKeyCall,
-  CreateTenantCall,
+  ActivateTenantRpc,
+  AuthenticateApiKeyRpc,
+  CreateTenantRpc,
   IdentityErrorCode,
   Permission,
   TenantKind,
 } from '@contracts/identity';
 import { ApiKeyFormat, AuthStateReader } from '@platform/auth';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import {
   IdentityJourney,
@@ -36,7 +36,7 @@ runtime.describeIfAvailable(
       const olga = new IdentityJourney(app, 'olga.keys@example.com');
       await olga.register();
       const session = await olga.signInWithEmailCode();
-      await app.internal().invoke(CreateTenantCall, {
+      await app.internal().invoke(CreateTenantRpc, {
         tenantId,
         slug: 'keys',
         name: 'Keys',
@@ -44,7 +44,7 @@ runtime.describeIfAvailable(
         kind: TenantKind.Organization,
         ownerUserId: IdentityJourney.userIdFrom(session.accessToken),
       });
-      await app.internal().invoke(ActivateTenantCall, { tenantId });
+      await app.internal().invoke(ActivateTenantRpc, { tenantId });
       const switched = await olga
         .bearer(session.accessToken)
         .post('/v1/me/tenant-switch', { body: { tenantId } });
@@ -61,7 +61,7 @@ runtime.describeIfAvailable(
       const journey = new IdentityJourney(app, user.email);
       const session = await journey.signInWithEmailCode();
       const organization = TestIds.next();
-      await app.internal().invoke(CreateTenantCall, {
+      await app.internal().invoke(CreateTenantRpc, {
         tenantId: organization,
         slug: `keys-${organization.slice(-12)}`,
         name: 'Keys',
@@ -71,7 +71,7 @@ runtime.describeIfAvailable(
       });
       await app
         .internal()
-        .invoke(ActivateTenantCall, { tenantId: organization });
+        .invoke(ActivateTenantRpc, { tenantId: organization });
       const switched = await journey
         .bearer(session.accessToken)
         .post('/v1/me/tenant-switch', { body: { tenantId: organization } });
@@ -136,7 +136,7 @@ runtime.describeIfAvailable(
           return {
             authenticated: await app
               .internal()
-              .invoke(AuthenticateApiKeyCall, { apiKey: secret }),
+              .invoke(AuthenticateApiKeyRpc, { apiKey: secret }),
             rows: await probe.shardsWith(
               `SELECT 1 FROM api_keys WHERE id = '${id}'`,
             ),
@@ -153,7 +153,7 @@ runtime.describeIfAvailable(
       ).toEqual(
         outcomes.map(({ expected }) => ({
           authenticated: expect.objectContaining({
-            kind: CallOutcomeKind.Success,
+            kind: RpcOutcomeKind.Success,
             value: expect.objectContaining({ tenantId: expected.tenantId }),
           }),
           rows: [expected.shard],
@@ -166,15 +166,15 @@ runtime.describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(AuthenticateApiKeyCall, { apiKey: secret });
+        .invoke(AuthenticateApiKeyRpc, { apiKey: secret });
       const shared = await copyOf(secret);
       const revoked = await owner.delete(`/v1/tenant/api-keys/${id}`);
       const afterRevoke = await copyOf(secret);
       const rejected = await app
         .internal()
-        .invoke(AuthenticateApiKeyCall, { apiKey: secret });
+        .invoke(AuthenticateApiKeyRpc, { apiKey: secret });
 
-      expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
+      expect(first).toMatchObject({ kind: RpcOutcomeKind.Success });
       expect(shared).toMatchObject({ apiKeyId: id, tenantId });
       expect(revoked.status).toBe(204);
       expect(afterRevoke).toBeNull();
@@ -183,7 +183,7 @@ runtime.describeIfAvailable(
 
     it('writes the last use to the key when the job flushes the buffer', async () => {
       const { id, secret } = await issueKey();
-      await app.internal().invoke(AuthenticateApiKeyCall, { apiKey: secret });
+      await app.internal().invoke(AuthenticateApiKeyRpc, { apiKey: secret });
 
       await app.get(FlushApiKeyUsageJob).run();
 

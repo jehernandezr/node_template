@@ -1,12 +1,12 @@
-import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcome, RpcOutcomeKind } from '@platform/primitives';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { ScriptedHandler } from '../../server/__tests__/utils/scripted-handler.ts';
 import { ServerHarness } from '../../server/__tests__/utils/server-harness.ts';
 import { InProcessTransport } from '../in-process-transport.ts';
-import { defineCall } from '@contracts/platform';
+import { defineRpc } from '@contracts/platform';
 import { z } from 'zod';
 
-const Reserve = defineCall({
+const Reserve = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -17,10 +17,10 @@ const Reserve = defineCall({
 });
 
 describe('InProcessTransport', () => {
-  it('invoke, registered call, delivers the input and the call metadata and returns the handler result', async () => {
+  it('invoke, registered call, delivers the input and the RPC metadata and returns the handler result', async () => {
     const harness = new ServerHarness();
     const handler = new ScriptedHandler<typeof Reserve>().thenReturn({
-      outcome: CallOutcome.success({ reservationId: 'r-1' }),
+      outcome: RpcOutcome.success({ reservationId: 'r-1' }),
     });
     harness.router.register(Reserve, handler);
     const transport = new InProcessTransport(harness.router);
@@ -32,7 +32,7 @@ describe('InProcessTransport', () => {
       meta,
     );
 
-    expect(outcome).toEqual(CallOutcome.success({ reservationId: 'r-1' }));
+    expect(outcome).toEqual(RpcOutcome.success({ reservationId: 'r-1' }));
     expect(handler.inputs).toEqual([{ sku: 'A', qty: 1 }]);
     expect(handler.contexts).toEqual([
       { ...meta, signal: expect.any(AbortSignal) },
@@ -50,7 +50,7 @@ describe('InProcessTransport', () => {
     );
 
     expect(outcome).toMatchObject({
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
       reason: InternalApiReason.UnknownCall,
     });
   });

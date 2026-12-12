@@ -7,7 +7,7 @@ import { ContractDefinitionError } from '../contract-definition-error.ts';
 import { defineCommand } from '../define-command.ts';
 import { defineEvent } from '../define-event.ts';
 import { defineQueue, defineTopic } from '../define-messaging.ts';
-import { defineCall } from '../define-call.ts';
+import { defineRpc } from '../define-rpc.ts';
 import { defineRoute } from '../define-route.ts';
 import type { ServiceContract } from '../define-service-contract.ts';
 import { defineErrorCatalog } from '../error-catalog.ts';
@@ -90,7 +90,7 @@ const base: ServiceContract = {
   constants: {},
   schemas: {},
   routes: {},
-  calls: {},
+  rpcs: {},
   events: {},
   commands: {},
   topics: {},
@@ -135,11 +135,11 @@ const invalidContracts: [string, ServiceContract, string][] = [
     'duplicate method and path',
   ],
   [
-    'two call keys with the same call id',
+    'two call keys with the same RPC id',
     {
       ...base,
-      calls: {
-        get: defineCall({
+      rpcs: {
+        get: defineRpc({
           id: 'demo.items.get.v1',
           input: Item,
           output: Item,
@@ -147,7 +147,7 @@ const invalidContracts: [string, ServiceContract, string][] = [
           mutating: false,
           description: 'Reads.',
         }),
-        fetch: defineCall({
+        fetch: defineRpc({
           id: 'demo.items.get.v1',
           input: Item,
           output: Item,
@@ -157,7 +157,7 @@ const invalidContracts: [string, ServiceContract, string][] = [
         }),
       },
     },
-    'duplicate call id',
+    'duplicate RPC id',
   ],
   [
     'a deprecated route whose replacement is missing',
@@ -182,11 +182,11 @@ const invalidContracts: [string, ServiceContract, string][] = [
     'which is not in the contract',
   ],
   [
-    'a call compensated by a missing call',
+    'an RPC compensated by a missing call',
     {
       ...base,
-      calls: {
-        create: defineCall({
+      rpcs: {
+        create: defineRpc({
           id: 'demo.items.create.v1',
           input: Item,
           output: Item,
@@ -199,11 +199,11 @@ const invalidContracts: [string, ServiceContract, string][] = [
     'which is not in the contract',
   ],
   [
-    'a read-only call as compensation',
+    'a read-only RPC as compensation',
     {
       ...base,
-      calls: {
-        create: defineCall({
+      rpcs: {
+        create: defineRpc({
           id: 'demo.items.create.v1',
           input: Item,
           output: Item,
@@ -211,7 +211,7 @@ const invalidContracts: [string, ServiceContract, string][] = [
           compensatedBy: 'demo.items.remove.v1',
           description: 'Creates.',
         }),
-        remove: defineCall({
+        remove: defineRpc({
           id: 'demo.items.remove.v1',
           input: Item,
           output: Item,
@@ -224,11 +224,11 @@ const invalidContracts: [string, ServiceContract, string][] = [
     'is read-only',
   ],
   [
-    'a non idempotent call as compensation',
+    'a non idempotent RPC as compensation',
     {
       ...base,
-      calls: {
-        create: defineCall({
+      rpcs: {
+        create: defineRpc({
           id: 'demo.items.create.v1',
           input: Item,
           output: Item,
@@ -236,7 +236,7 @@ const invalidContracts: [string, ServiceContract, string][] = [
           compensatedBy: 'demo.items.remove.v1',
           description: 'Creates.',
         }),
-        remove: defineCall({
+        remove: defineRpc({
           id: 'demo.items.remove.v1',
           input: Item,
           output: Item,

@@ -1,19 +1,19 @@
 import {
   BillingErrorCode,
-  BillingTenantDirectoryDescribeCall,
-  SummarizeUsageCall,
+  BillingTenantDirectoryDescribeRpc,
+  SummarizeUsageRpc,
 } from '@contracts/billing';
 import {
-  IdentityTenantDirectoryDescribeCall,
-  ListTenantsCall,
+  IdentityTenantDirectoryDescribeRpc,
+  ListTenantsRpc,
   TenantKind,
   TenantLifecycle,
   type ListTenantsInput,
   type TenantListPage,
 } from '@contracts/identity';
-import { NotificationsTenantDirectoryDescribeCall } from '@contracts/notifications';
-import { ReportsTenantDirectoryDescribeCall } from '@contracts/reports';
-import { TasksTenantDirectoryDescribeCall } from '@contracts/tasks';
+import { NotificationsTenantDirectoryDescribeRpc } from '@contracts/notifications';
+import { ReportsTenantDirectoryDescribeRpc } from '@contracts/reports';
+import { TasksTenantDirectoryDescribeRpc } from '@contracts/tasks';
 import {
   TenantPlacementStatus,
   TenantSagaDirection,
@@ -23,34 +23,34 @@ import {
   type TenantSagas,
 } from '@contracts/platform';
 import {
-  SagasTenantDirectoryDescribeCall,
-  SagasTenantSagasCall,
+  SagasTenantDirectoryDescribeRpc,
+  SagasTenantSagasRpc,
 } from '@contracts/sagas';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalCompanyPanels } from '../internal-company-panels.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
 const DESCRIBES = [
-  IdentityTenantDirectoryDescribeCall,
-  BillingTenantDirectoryDescribeCall,
-  NotificationsTenantDirectoryDescribeCall,
-  ReportsTenantDirectoryDescribeCall,
-  TasksTenantDirectoryDescribeCall,
-  SagasTenantDirectoryDescribeCall,
+  IdentityTenantDirectoryDescribeRpc,
+  BillingTenantDirectoryDescribeRpc,
+  NotificationsTenantDirectoryDescribeRpc,
+  ReportsTenantDirectoryDescribeRpc,
+  TasksTenantDirectoryDescribeRpc,
+  SagasTenantDirectoryDescribeRpc,
 ];
 
 /** A directory that holds the tenant on one shard. */
-class PlacedDirectory extends CallHandler<
-  typeof IdentityTenantDirectoryDescribeCall
+class PlacedDirectory extends RpcHandler<
+  typeof IdentityTenantDirectoryDescribeRpc
 > {
   override async handle(
     input: TenantDirectoryRef,
   ): Promise<HandlerResult<TenantDirectoryDescription>> {
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         tenantId: input.tenantId,
         placement: {
           region: 'eu',
@@ -65,12 +65,12 @@ class PlacedDirectory extends CallHandler<
 }
 
 /** The sagas service with one saga of the tenant awaiting a person. */
-class StuckSagas extends CallHandler<typeof SagasTenantSagasCall> {
+class StuckSagas extends RpcHandler<typeof SagasTenantSagasRpc> {
   override async handle(
     input: TenantDirectoryRef,
   ): Promise<HandlerResult<TenantSagas>> {
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         tenantId: input.tenantId,
         sagas: [
           {
@@ -91,12 +91,12 @@ class StuckSagas extends CallHandler<typeof SagasTenantSagasCall> {
 }
 
 /** Identity with one tenant, echoing the search it received as the cursor. */
-class OneTenant extends CallHandler<typeof ListTenantsCall> {
+class OneTenant extends RpcHandler<typeof ListTenantsRpc> {
   override async handle(
     input: ListTenantsInput,
   ): Promise<HandlerResult<TenantListPage>> {
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         items: [
           {
             id: TENANT,
@@ -116,10 +116,10 @@ class OneTenant extends CallHandler<typeof ListTenantsCall> {
 }
 
 /** Billing without a subscription for the tenant. */
-class NoSubscription extends CallHandler<typeof SummarizeUsageCall> {
+class NoSubscription extends RpcHandler<typeof SummarizeUsageRpc> {
   override async handle(): Promise<HandlerResult<never>> {
     return {
-      outcome: CallOutcome.businessError(BillingErrorCode.SubscriptionNotFound),
+      outcome: RpcOutcome.businessError(BillingErrorCode.SubscriptionNotFound),
     };
   }
 }
@@ -131,9 +131,9 @@ const setup = () => {
     ids,
     calls: [
       ...DESCRIBES,
-      SagasTenantSagasCall,
-      SummarizeUsageCall,
-      ListTenantsCall,
+      SagasTenantSagasRpc,
+      SummarizeUsageRpc,
+      ListTenantsRpc,
     ],
   });
   return { api, panels: new InternalCompanyPanels(api.client, ids) };
@@ -142,7 +142,7 @@ const setup = () => {
 describe('InternalCompanyPanels', () => {
   it('pages the companies with the tenants identity lists', async () => {
     const { api, panels } = setup();
-    api.router.register(ListTenantsCall, new OneTenant());
+    api.router.register(ListTenantsRpc, new OneTenant());
 
     const page = await panels.companies({ search: 'acme', limit: 5 });
 
@@ -192,7 +192,7 @@ describe('InternalCompanyPanels', () => {
 
   it('lists the unfinished sagas of the tenant from the sagas service', async () => {
     const { api, panels } = setup();
-    api.router.register(SagasTenantSagasCall, new StuckSagas());
+    api.router.register(SagasTenantSagasRpc, new StuckSagas());
 
     const sagas = await panels.sagas(TENANT);
 
@@ -206,7 +206,7 @@ describe('InternalCompanyPanels', () => {
 
   it('answers an empty billing panel for a company without a subscription', async () => {
     const { api, panels } = setup();
-    api.router.register(SummarizeUsageCall, new NoSubscription());
+    api.router.register(SummarizeUsageRpc, new NoSubscription());
 
     expect(await panels.billing(TENANT)).toEqual({
       available: true,

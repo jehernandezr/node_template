@@ -2,17 +2,17 @@ import 'reflect-metadata';
 import { Global, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TransactionManager } from '@platform/kernel';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalClient } from '../../client/internal-client.ts';
 import {
-  InMemoryProcessedCallStore,
+  InMemoryProcessedRpcStore,
   RecordingTransactionManager,
 } from '../../__tests__/utils/index.ts';
 import { HandlerUnitOfWork } from '../handler-unit-of-work.enum.ts';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
-import { E2eCalls } from './utils/e2e-calls.ts';
+import { E2eCalls } from './utils/e2e-rpcs.ts';
 import { GreeterHandlers } from './utils/greeter-handlers.ts';
 
 const transactions = new RecordingTransactionManager();
@@ -32,8 +32,8 @@ async function greetWith(unitOfWork?: HandlerUnitOfWork): Promise<unknown> {
       RecordingTransactionsModule,
       InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedCallStore,
-        calls: [E2eCalls.Greet],
+        processedStore: InMemoryProcessedRpcStore,
+        rpcs: [E2eCalls.Greet],
         ...(unitOfWork === undefined ? {} : { unitOfWork }),
       }),
     ],
@@ -57,14 +57,14 @@ describe('InternalApiModule unit of work', () => {
   it('runs the handler and the stored result in one transaction by default', async () => {
     const outcome = await greetWith();
 
-    expect(outcome).toEqual(CallOutcome.success({ greeting: 'Hello Ana' }));
+    expect(outcome).toEqual(RpcOutcome.success({ greeting: 'Hello Ana' }));
     expect(transactions.commits).toBe(1);
   });
 
   it('lets the handler open its own transactions with HandlerUnitOfWork.Handler', async () => {
     const outcome = await greetWith(HandlerUnitOfWork.Handler);
 
-    expect(outcome).toEqual(CallOutcome.success({ greeting: 'Hello Ana' }));
+    expect(outcome).toEqual(RpcOutcome.success({ greeting: 'Hello Ana' }));
     expect(transactions.commits).toBe(0);
   });
 });

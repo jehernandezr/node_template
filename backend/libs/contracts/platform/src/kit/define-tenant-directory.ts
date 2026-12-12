@@ -6,15 +6,15 @@ import {
   TenantDirectoryEntrySchema,
   TenantDirectoryRefSchema,
 } from '../schemas/tenant-directory.schema.ts';
-import { defineCall, type CallDefinition } from './define-call.ts';
+import { defineRpc, type RpcDefinition } from './define-rpc.ts';
 
-/** The two tenant directory calls of a service, with the keys its contract uses. */
-export interface TenantDirectoryCalls {
-  readonly tenantDirectoryPlace: CallDefinition<
+/** The two tenant directory RPCs of a service, with the keys its contract uses. */
+export interface TenantDirectoryRpcs {
+  readonly tenantDirectoryPlace: RpcDefinition<
     typeof TenantDirectoryEntrySchema,
     typeof TenantDirectoryAckSchema
   >;
-  readonly tenantDirectoryRemove: CallDefinition<
+  readonly tenantDirectoryRemove: RpcDefinition<
     typeof TenantDirectoryRefSchema,
     typeof TenantDirectoryAckSchema
   >;
@@ -25,12 +25,12 @@ export interface TenantDirectoryCalls {
  * each service that follows the placement identity chooses. The ids are built from the service name and the
  * `<S>Call` enum of each contract must repeat them.
  */
-export function defineTenantDirectoryCalls(
+export function defineTenantDirectoryRpcs(
   service: string,
-): TenantDirectoryCalls {
+): TenantDirectoryRpcs {
   const id = (step: string) => `${service}.tenant-directory.${step}.v1`;
   return {
-    tenantDirectoryPlace: defineCall({
+    tenantDirectoryPlace: defineRpc({
       id: id('place'),
       input: TenantDirectoryEntrySchema,
       output: TenantDirectoryAckSchema,
@@ -39,7 +39,7 @@ export function defineTenantDirectoryCalls(
       timeoutMs: TenantDirectoryLimits.placeTimeoutMs,
       description: `Records a new tenant in the ${service} shard directory with the region and groups identity chose; if it is already there, leaves it as is.`,
     }),
-    tenantDirectoryRemove: defineCall({
+    tenantDirectoryRemove: defineRpc({
       id: id('remove'),
       input: TenantDirectoryRefSchema,
       output: TenantDirectoryAckSchema,
@@ -58,15 +58,15 @@ export function defineTenantDirectoryCalls(
  * every service: where its shard directory routes a tenant, read from its own catalog. The id is built from the
  * service name and the `<S>Call` enum of each contract must repeat it.
  * @param service Service name.
- * @returns The call.
+ * @returns The RPC.
  */
-export function defineTenantDirectoryDescribeCall(
+export function defineTenantDirectoryDescribeRpc(
   service: string,
-): CallDefinition<
+): RpcDefinition<
   typeof TenantDirectoryRefSchema,
   typeof TenantDirectoryDescriptionSchema
 > {
-  return defineCall({
+  return defineRpc({
     id: `${service}.tenant-directory.describe.v1`,
     input: TenantDirectoryRefSchema,
     output: TenantDirectoryDescriptionSchema,

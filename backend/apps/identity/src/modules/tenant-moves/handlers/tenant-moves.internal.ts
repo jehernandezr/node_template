@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { FinishTenantMoveCall } from '@contracts/identity';
+import { FinishTenantMoveRpc } from '@contracts/identity';
 import type { TenantMoveAck, TenantMoveRef } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { FinishTenantMoveUseCase } from '../application/finish-tenant-move.use-case.ts';
 
 /** The last step of `MoveTenant`, which only identity handles: the move log lives in its catalog. */
@@ -12,14 +12,14 @@ export class TenantMovesInternalHandler {
   constructor(private readonly finishMove: FinishTenantMoveUseCase) {}
 
   /**
-   * Internal call the move saga calls when the tenant was switched.
+   * Internal RPC the move saga calls when the tenant was switched.
    * @param input Tenant and move.
    * @returns The acknowledgment.
    */
-  @InternalHandler(FinishTenantMoveCall)
+  @InternalHandler(FinishTenantMoveRpc)
   async finish(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>> {
     return {
-      outcome: CallOutcome.success(await this.finishMove.execute(input)),
+      outcome: RpcOutcome.success(await this.finishMove.execute(input)),
     };
   }
 }

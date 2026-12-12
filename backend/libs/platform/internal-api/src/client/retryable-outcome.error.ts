@@ -7,7 +7,7 @@ import type {
  * Flow control: an attempt that ended in a non-final result throws it
  * so the `ResilienceRegistry` retries it (`retryable` marks it as
  * transient and `retryAfterMs` is the wait hint it already knows how to read). If no
- * attempts remain, the `CallErrorTranslator` converts it back into its
+ * attempts remain, the `RpcErrorTranslator` converts it back into its
  * result. It never leaves the client.
  */
 export class RetryableOutcomeError extends Error {

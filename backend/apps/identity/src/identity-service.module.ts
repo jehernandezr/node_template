@@ -27,7 +27,7 @@ import { TokensModule } from './modules/tokens/tokens.module.ts';
 import { UsersModule } from './modules/users/users.module.ts';
 // generated:modules:imports
 
-/** Root module of identity: users, credentials, sessions, tenants, access and their internal calls over the platform runtime. */
+/** Root module of identity: users, credentials, sessions, tenants, access and their internal RPCs over the platform runtime. */
 @Module({
   imports: [
     IdentityAuthModule,

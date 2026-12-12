@@ -1,4 +1,4 @@
-import type { CallOutcome, FinalOutcome } from '@platform/primitives';
+import type { RpcOutcome, FinalOutcome } from '@platform/primitives';
 import { UnitStage } from './unit-stage.enum.ts';
 
 /**
@@ -9,7 +9,7 @@ import { UnitStage } from './unit-stage.enum.ts';
 export class UnitProgress {
   stage: UnitStage = UnitStage.Begin;
   /** Result that is not stored (transient, uncertain or violation): the unit is rolled back. */
-  rejected?: CallOutcome<unknown>;
+  rejected?: RpcOutcome<unknown>;
   /** The handler threw: the error is classified when recovering. */
   thrown?: { readonly error: unknown };
   /** The handler asked to roll back its unit with a final result: it is stored separately. */

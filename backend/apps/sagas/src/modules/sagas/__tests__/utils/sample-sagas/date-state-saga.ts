@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { STEP_A } from './sample-calls.ts';
+import { STEP_A } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /** Its state rule leaves a date in the state: it does not survive JSON. */

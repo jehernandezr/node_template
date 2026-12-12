@@ -1,15 +1,15 @@
-import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from './call-meta.ts';
+import type { RpcOutcome } from '@platform/primitives';
+import type { RpcMeta } from './rpc-meta.ts';
 
 /**
- * Port that carries a call to the server. The input is transmitted
+ * Port that carries an RPC to the server. The input is transmitted
  * unchanged. A transport makes a single attempt: retries belong to the
  * `InternalClient`, which runs them with the `ResilienceRegistry`.
  */
 export abstract class Transport {
   /**
-   * Sends a call to the owner of the call.
-   * @param callId Call id.
+   * Sends an RPC to the owner of the RPC.
+   * @param callId RPC id.
    * @param input Call input.
    * @param meta Call metadata.
    * @returns The outcome.
@@ -17,6 +17,6 @@ export abstract class Transport {
   abstract invoke(
     callId: string,
     input: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>>;
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>>;
 }

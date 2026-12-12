@@ -1,6 +1,6 @@
 import {
-  CallOutcome,
-  type CallOutcomeFactory,
+  RpcOutcome,
+  type RpcOutcomeFactory,
   type Deadline,
   type FinalOutcome,
 } from '@platform/primitives';
@@ -8,21 +8,21 @@ import { ClaimState, type ClaimResult } from '@platform/kernel';
 import { CompensationKey } from '../contract/compensation-key.ts';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
-import type { ClaimedCall } from './claimed-call.ts';
+import type { ClaimedRpc } from './claimed-rpc.ts';
 import { GateDecisionKind, type GateDecision } from './gate-decision.ts';
 import type { IdempotencyGateOptions } from './idempotency-gate-options.ts';
-import type { ProcessedCallStore } from './processed-call-store.ts';
+import type { ProcessedRpcStore } from './processed-rpc-store.ts';
 
-/** Claim, complete and release of the idempotency key of a call on top of the `ProcessedCallStore`. */
+/** Claim, complete and release of the idempotency key of an RPC on top of the `ProcessedRpcStore`. */
 export class IdempotencyGate {
   constructor(
-    private readonly store: ProcessedCallStore,
-    private readonly outcomes: CallOutcomeFactory,
+    private readonly store: ProcessedRpcStore,
+    private readonly outcomes: RpcOutcomeFactory,
     private readonly options: IdempotencyGateOptions = {},
   ) {}
 
   /**
-   * Requests the claim of `key` with the hash `fingerprint`, for the call's tenant if it has one; the lease lasts until
+   * Requests the claim of `key` with the hash `fingerprint`, for the RPC's tenant if it has one; the lease lasts until
    * `deadline` plus the margin.
    * - The store throws: `Respond` with `outcomes.fromError(error)`.
    * - The key has the tombstone of its compensation: `Respond` with the tombstone result, without running the step.
@@ -35,7 +35,7 @@ export class IdempotencyGate {
    * @param key Idempotency key.
    * @param fingerprint Fingerprint of the input.
    * @param deadline Call deadline.
-   * @param tenantId Tenant of the call.
+   * @param tenantId Tenant of the RPC.
    * @returns The decision.
    */
   async claim(
@@ -76,7 +76,7 @@ export class IdempotencyGate {
       }
       return {
         kind: GateDecisionKind.Respond,
-        outcome: CallOutcome.protocolViolation(
+        outcome: RpcOutcome.protocolViolation(
           InternalApiReason.IdempotencyKeyReuse,
           InternalApiErrorCode.IdempotencyKeyReuse,
         ),
@@ -89,7 +89,7 @@ export class IdempotencyGate {
       case ClaimState.InProgress:
         return {
           kind: GateDecisionKind.Respond,
-          outcome: CallOutcome.transientFailure(InternalApiReason.InProgress),
+          outcome: RpcOutcome.transientFailure(InternalApiReason.InProgress),
         };
       case ClaimState.Acquired:
         return {
@@ -105,20 +105,17 @@ export class IdempotencyGate {
    * @param claimed Claimed call.
    * @param outcome Final outcome.
    */
-  complete(
-    claimed: ClaimedCall,
-    outcome: FinalOutcome<unknown>,
-  ): Promise<void> {
+  complete(claimed: ClaimedRpc, outcome: FinalOutcome<unknown>): Promise<void> {
     return this.store.complete(claimed.key, claimed.claimToken, outcome);
   }
 
   /**
    * Releases the claim. A stale token means another attempt owns the
-   * key: it never throws, because the result of this call is already decided.
+   * key: it never throws, because the result of this RPC is already decided.
    * The lease expires on its own: failing here does not change the response already decided.
    * @param claimed Claimed call.
    */
-  async release(claimed: ClaimedCall): Promise<void> {
+  async release(claimed: ClaimedRpc): Promise<void> {
     try {
       await this.store.release(claimed.key, claimed.claimToken);
     } catch {}

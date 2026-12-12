@@ -14,8 +14,8 @@ export enum TasksRoute {
   DeleteTask = 'tasks.task.delete',
 }
 
-/** Identifiers of the internal calls of tasks. */
-export enum TasksCall {
+/** Identifiers of the internal RPCs of tasks. */
+export enum TasksRpc {
   ListChanges = 'tasks.tasks.list-changes.v1',
   EraseUserData = 'tasks.user-data.erase.v1',
   RestoreUserData = 'tasks.user-data.restore.v1',

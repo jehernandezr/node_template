@@ -1,18 +1,18 @@
-import { defineCall } from '@contracts/platform';
+import { defineRpc } from '@contracts/platform';
 import { DomainError, FailureKind } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcome, RpcOutcomeKind } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { RecordingTransactionManager } from '../../__tests__/utils/recording-transaction-manager.ts';
 import { FailingCommitTransactionManager } from './utils/failing-commit-transaction-manager.ts';
-import { FailingProcessedCallStore } from './utils/failing-processed-call-store.ts';
+import { FailingProcessedRpcStore } from './utils/failing-processed-rpc-store.ts';
 import { OutOfStockError } from './utils/out-of-stock.error.ts';
 import { ScriptedHandler } from './utils/scripted-handler.ts';
 import { ServerHarness } from './utils/server-harness.ts';
 
-const Reserve = defineCall({
+const Reserve = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -24,7 +24,7 @@ const Reserve = defineCall({
 
 const input = { sku: 'A', qty: 1 };
 const success = (reservationId = 'r-1') =>
-  CallOutcome.success({ reservationId });
+  RpcOutcome.success({ reservationId });
 const outage = (): Error =>
   Object.assign(new Error('terminating connection'), {
     code: '57P01',
@@ -87,7 +87,7 @@ describe('UnitOfWorkRunner', () => {
       const second = await callReserve(harness, 'k');
 
       const expected = {
-        kind: CallOutcomeKind.BusinessError,
+        kind: RpcOutcomeKind.BusinessError,
         code: ServerHarness.OUT_OF_STOCK,
         message: 'No stock left',
         details: { sku: 'A' },
@@ -137,7 +137,7 @@ describe('UnitOfWorkRunner', () => {
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>()
         .thenReturn({
-          outcome: CallOutcome.transientFailure('db-down'),
+          outcome: RpcOutcome.transientFailure('db-down'),
           commit: false,
         })
         .thenReturn({ outcome: success() });
@@ -146,7 +146,7 @@ describe('UnitOfWorkRunner', () => {
       const first = await callReserve(harness, 'k');
       const second = await callReserve(harness, 'k');
 
-      expect(first.kind).toBe(CallOutcomeKind.TransientFailure);
+      expect(first.kind).toBe(RpcOutcomeKind.TransientFailure);
       expect(second).toEqual(success());
       expect(transactions.rollbacks).toBe(1);
       expect(handler.calls).toBe(2);
@@ -163,7 +163,7 @@ describe('UnitOfWorkRunner', () => {
       const second = await callReserve(harness, 'k');
 
       expect(first).toMatchObject({
-        kind: CallOutcomeKind.TransientFailure,
+        kind: RpcOutcomeKind.TransientFailure,
         reason: '57P01',
       });
       expect(second).toEqual(success());
@@ -180,7 +180,7 @@ describe('UnitOfWorkRunner', () => {
       const first = await callReserve(harness, 'k');
       const second = await callReserve(harness, 'k');
 
-      expect(first).toEqual(CallOutcome.protocolViolation('TypeError'));
+      expect(first).toEqual(RpcOutcome.protocolViolation('TypeError'));
       expect(second).toEqual(success());
     });
 
@@ -197,7 +197,7 @@ describe('UnitOfWorkRunner', () => {
       );
 
       await expect(callReserve(harness, 'k')).resolves.toMatchObject({
-        kind: CallOutcomeKind.Uncertain,
+        kind: RpcOutcomeKind.Uncertain,
       });
       await expect(callReserve(harness, 'k')).resolves.toEqual(success());
     });
@@ -210,7 +210,7 @@ describe('UnitOfWorkRunner', () => {
       );
 
       await expect(callReserve(harness, 'k')).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UndeclaredError,
           'STOCK.RESERVE.SURPRISE',
         ),
@@ -221,7 +221,7 @@ describe('UnitOfWorkRunner', () => {
       const transactions = new RecordingTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>()
-        .thenReturn({ outcome: CallOutcome.success({ wrong: 1 }) })
+        .thenReturn({ outcome: RpcOutcome.success({ wrong: 1 }) })
         .thenReturn({ outcome: success('r-valid') });
       harness.router.register(Reserve, handler);
 
@@ -229,7 +229,7 @@ describe('UnitOfWorkRunner', () => {
       const second = await callReserve(harness, 'k');
 
       expect(first).toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.InvalidOutput,
           InternalApiErrorCode.InvalidOutput,
         ),
@@ -244,12 +244,12 @@ describe('UnitOfWorkRunner', () => {
       harness.router.register(
         Reserve,
         new ScriptedHandler<typeof Reserve>().thenReturn({
-          outcome: CallOutcome.businessError('SURPRISE'),
+          outcome: RpcOutcome.businessError('SURPRISE'),
         }),
       );
 
       await expect(callReserve(harness, 'k')).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UndeclaredError,
           'SURPRISE',
         ),
@@ -264,7 +264,7 @@ describe('UnitOfWorkRunner', () => {
       );
 
       await expect(callReserve(harness, 'k')).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.InvalidHandlerResult,
           InternalApiErrorCode.InvalidHandlerResult,
         ),
@@ -285,14 +285,14 @@ describe('UnitOfWorkRunner', () => {
       );
 
       await expect(callReserve(harness, 'k')).resolves.toMatchObject({
-        kind: CallOutcomeKind.Uncertain,
+        kind: RpcOutcomeKind.Uncertain,
         reason: InternalApiReason.CommitFailed,
       });
     });
 
     it('run, storing the result fails inside the unit of work, answers the error and frees the key', async () => {
       const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
-      const store = new FailingProcessedCallStore(
+      const store = new FailingProcessedRpcStore(
         clock,
         new SequentialIdGenerator(),
       ).failComplete(outage());
@@ -310,7 +310,7 @@ describe('UnitOfWorkRunner', () => {
       await callReserve(harness, 'k');
 
       expect(first).toMatchObject({
-        kind: CallOutcomeKind.TransientFailure,
+        kind: RpcOutcomeKind.TransientFailure,
         reason: '57P01',
       });
       expect(handler.calls).toBe(2);
@@ -322,7 +322,7 @@ describe('UnitOfWorkRunner', () => {
 
       expect(fast).toEqual(success('r-fast'));
       await expect(slow).resolves.toMatchObject({
-        kind: CallOutcomeKind.Uncertain,
+        kind: RpcOutcomeKind.Uncertain,
         reason: InternalApiReason.StaleClaim,
       });
     });
@@ -334,7 +334,7 @@ describe('UnitOfWorkRunner', () => {
 
       expect(fast).toEqual(success('r-fast'));
       await expect(slow).resolves.toMatchObject({
-        kind: CallOutcomeKind.TransientFailure,
+        kind: RpcOutcomeKind.TransientFailure,
         reason: InternalApiReason.StaleClaim,
       });
       await expect(callReserve(harness, 'k')).resolves.toEqual(

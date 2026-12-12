@@ -14,7 +14,7 @@ enum PlacementKind {
 /**
  * Checks the local consistency of a contract: names, identifiers that are unique
  * and belong to the service itself, a complete catalog for each error enum, the
- * reverse of each call and the placement of each event and command on a
+ * reverse of each RPC and the placement of each event and command on a
  * topic or queue of the service. Throws `ContractDefinitionError` at the first
  * violation.
  */
@@ -52,7 +52,7 @@ export class ServiceContractValidator {
       ['constant', contract.constants, TYPE_NAME],
       ['schema', contract.schemas, TYPE_NAME],
       ['route', contract.routes, MEMBER_NAME],
-      ['call', contract.calls, MEMBER_NAME],
+      ['call', contract.rpcs, MEMBER_NAME],
       ['event', contract.events, MEMBER_NAME],
       ['command', contract.commands, MEMBER_NAME],
       ['topic', contract.topics, MEMBER_NAME],
@@ -71,7 +71,7 @@ export class ServiceContractValidator {
     const { service } = contract;
     const routes = Object.values(contract.routes);
     const routeIds = routes.map((r) => r.id);
-    const callIds = Object.values(contract.calls).map((o) => o.id);
+    const callIds = Object.values(contract.rpcs).map((o) => o.id);
     const eventTypes = Object.values(contract.events).map((e) => e.type);
     const commandTypes = Object.values(contract.commands).map((c) => c.type);
     this.checkUnique(service, 'route id', routeIds);
@@ -80,7 +80,7 @@ export class ServiceContractValidator {
       'method and path',
       routes.map((r) => `${r.method} ${r.path}`),
     );
-    this.checkUnique(service, 'call id', callIds);
+    this.checkUnique(service, 'RPC id', callIds);
     this.checkUnique(service, 'message type', [...eventTypes, ...commandTypes]);
 
     const idPrefix = `${service}.`;
@@ -179,14 +179,12 @@ export class ServiceContractValidator {
   }
 
   /**
-   * Checks the reverse of each call: `compensatedBy` is `Compensation.None`
+   * Checks the reverse of each RPC: `compensatedBy` is `Compensation.None`
    * or the id of another call of the same contract that modifies data and is
    * idempotent, because a saga may repeat it.
    */
   private checkCompensations(contract: ServiceContract): void {
-    const byId = new Map(
-      Object.values(contract.calls).map((op) => [op.id, op]),
-    );
+    const byId = new Map(Object.values(contract.rpcs).map((op) => [op.id, op]));
     for (const op of byId.values()) {
       const target = op.compensatedBy;
       if (target === undefined || target === Compensation.None) continue;

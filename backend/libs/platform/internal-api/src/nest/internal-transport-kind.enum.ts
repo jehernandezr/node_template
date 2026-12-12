@@ -1,4 +1,4 @@
-/** How a call reaches the service that owns the call. */
+/** How an RPC reaches the service that owns the RPC. */
 export enum InternalTransportKind {
   /** Over signed HTTP to another process. */
   Http = 'http',

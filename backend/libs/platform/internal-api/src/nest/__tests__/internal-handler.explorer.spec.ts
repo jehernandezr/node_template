@@ -1,15 +1,15 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { Clock } from '@platform/kernel';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
 import { InternalRouter } from '../../server/internal-router.ts';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
 import { DecoratedHandlers } from './utils/decorated-handlers.ts';
 import { DuplicateHandlers } from './utils/duplicate-handlers.ts';
-import { ExplorerCalls } from './utils/explorer-calls.ts';
+import { ExplorerRpcs } from './utils/explorer-rpcs.ts';
 import { InternalApiPlatformTestingModule } from './utils/index.ts';
 
 describe('InternalHandlerExplorer', () => {
@@ -19,8 +19,8 @@ describe('InternalHandlerExplorer', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [ExplorerCalls.Count, ExplorerCalls.Echo],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [ExplorerRpcs.Count, ExplorerRpcs.Echo],
         }),
       ],
       providers: [DecoratedHandlers],
@@ -28,7 +28,7 @@ describe('InternalHandlerExplorer', () => {
     await ref.init();
 
     const outcome = await ref.get(InternalRouter).handle(
-      ExplorerCalls.Count.id,
+      ExplorerRpcs.Count.id,
       { sku: 'A' },
       {
         idempotencyKey: 'k',
@@ -36,7 +36,7 @@ describe('InternalHandlerExplorer', () => {
       },
     );
 
-    expect(outcome).toEqual(CallOutcome.success({ total: 3 }));
+    expect(outcome).toEqual(RpcOutcome.success({ total: 3 }));
     expect(ref.get(DecoratedHandlers).countCalls).toBe(1);
     await ref.close();
   });
@@ -47,8 +47,8 @@ describe('InternalHandlerExplorer', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [ExplorerCalls.Count],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [ExplorerRpcs.Count],
         }),
       ],
     }).compile();
@@ -58,14 +58,14 @@ describe('InternalHandlerExplorer', () => {
     });
   });
 
-  it('init, two methods for one call, rejects with DuplicateCall', async () => {
+  it('init, two methods for one RPC, rejects with DuplicateCall', async () => {
     const ref = await Test.createTestingModule({
       imports: [
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [ExplorerCalls.Count],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [ExplorerRpcs.Count],
         }),
       ],
       providers: [DuplicateHandlers],
@@ -82,9 +82,9 @@ describe('InternalHandlerExplorer', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [],
-          remoteCalls: [ExplorerCalls.Remote],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [],
+          remoteRpcs: [ExplorerRpcs.Remote],
         }),
       ],
     }).compile();

@@ -6,11 +6,11 @@ import {
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
-  GetUserAccessCall,
-  GetUserProfileCall,
+  GetUserAccessRpc,
+  GetUserProfileRpc,
   IdentityErrorCode,
-  ListMembersByPermissionCall,
-  ListPushTargetsCall,
+  ListMembersByPermissionRpc,
+  ListPushTargetsRpc,
   TokenAudience,
   UserStatus,
   type FeatureFlag,
@@ -30,7 +30,7 @@ import type { AccessGrant } from '@platform/auth';
 import { AccessTokenBuilder, TestKeyPair } from '@platform/auth/test-utils';
 import { InternalApiRoute } from '@platform/internal-api';
 import { SystemClock } from '@platform/kernel';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 
 /** A tenant member as identity would see it: their access, their profile and their token session. */
 export interface StubMember {
@@ -145,20 +145,20 @@ export class IdentityStub {
       String(input['userId'] ?? (input['user'] as UserRef | undefined)?.userId),
     );
     switch (path) {
-      case InternalApiRoute.pathOf(GetUserProfileCall.id):
+      case InternalApiRoute.pathOf(GetUserProfileRpc.id):
         return member === undefined
-          ? CallOutcome.businessError(IdentityErrorCode.UserNotFound)
-          : CallOutcome.success(this.profileOf(member));
-      case InternalApiRoute.pathOf(GetUserAccessCall.id):
+          ? RpcOutcome.businessError(IdentityErrorCode.UserNotFound)
+          : RpcOutcome.success(this.profileOf(member));
+      case InternalApiRoute.pathOf(GetUserAccessRpc.id):
         return member === undefined
-          ? CallOutcome.businessError(IdentityErrorCode.UserNotFound)
-          : CallOutcome.success({ ...this.grantOf(member), roles: [] });
-      case InternalApiRoute.pathOf(ListPushTargetsCall.id):
-        return CallOutcome.success({
+          ? RpcOutcome.businessError(IdentityErrorCode.UserNotFound)
+          : RpcOutcome.success({ ...this.grantOf(member), roles: [] });
+      case InternalApiRoute.pathOf(ListPushTargetsRpc.id):
+        return RpcOutcome.success({
           targets: [...(member?.pushTargets ?? [])],
         });
-      case InternalApiRoute.pathOf(ListMembersByPermissionCall.id):
-        return CallOutcome.success({
+      case InternalApiRoute.pathOf(ListMembersByPermissionRpc.id):
+        return RpcOutcome.success({
           items: [...this.members.values()]
             .filter(
               (m) =>

@@ -37,7 +37,7 @@ export interface ServiceAccountActor {
   readonly permissions: readonly Permission[];
 }
 
-/** The system itself: jobs and internal calls. It does not satisfy any access requirement of a route. */
+/** The system itself: jobs and internal RPCs. It does not satisfy any access requirement of a route. */
 export interface SystemActor {
   readonly kind: ActorType.System;
   readonly name: string;

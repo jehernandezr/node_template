@@ -11,11 +11,11 @@ import {
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
-import { CallOutcomeFactory } from '@platform/primitives';
-import { DenyAllInternalCallAuthenticator } from '../auth/deny-all-internal-call-authenticator.ts';
-import { HmacInternalCallAuthenticator } from '../auth/hmac-internal-call-authenticator.ts';
-import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
-import { CallResolver } from '../contract/call-resolver.ts';
+import { RpcOutcomeFactory } from '@platform/primitives';
+import { DenyAllInternalRpcAuthenticator } from '../auth/deny-all-internal-rpc-authenticator.ts';
+import { HmacInternalRpcAuthenticator } from '../auth/hmac-internal-rpc-authenticator.ts';
+import { InternalRpcAuthenticator } from '../auth/internal-rpc-authenticator.ts';
+import { RpcResolver } from '../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../contract/payload-limit.ts';
 import { HandlerOutcomeChecker } from '../server/handler-outcome-checker.ts';
 import { ClaimKeeper } from '../server/claim-keeper.ts';
@@ -23,11 +23,11 @@ import { CompensationTombstones } from '../server/compensation-tombstones.ts';
 import { IdempotencyGate } from '../server/idempotency-gate.ts';
 import { InternalRouter } from '../server/internal-router.ts';
 import { LatticeEntries } from '../server/lattice-entries.ts';
-import { CallDispatcher } from '../server/call-dispatcher.ts';
-import { ProcessedCallRetentionJob } from '../server/processed-call-retention-job.ts';
-import { ProcessedCallStore } from '../server/processed-call-store.ts';
+import { RpcDispatcher } from '../server/rpc-dispatcher.ts';
+import { ProcessedRpcRetentionJob } from '../server/processed-rpc-retention-job.ts';
+import { ProcessedRpcStore } from '../server/processed-rpc-store.ts';
 import { UnitOfWorkRunner } from '../server/unit-of-work-runner.ts';
-import { CallMetaReader } from '../transport/call-meta-reader.ts';
+import { RpcMetaReader } from '../transport/rpc-meta-reader.ts';
 import { HandlerUnitOfWork } from './handler-unit-of-work.enum.ts';
 import { InternalHandlerExplorer } from './internal-handler.explorer.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
@@ -49,7 +49,7 @@ export class InternalApiServerProviders {
    */
   static build(extras: ResolvedInternalApiExtras): Provider[] {
     return [
-      { provide: ProcessedCallStore, useExisting: extras.processedStore },
+      { provide: ProcessedRpcStore, useExisting: extras.processedStore },
       ...InternalApiServerProviders.pipeline(
         extras.unitOfWork ?? HandlerUnitOfWork.Shared,
       ),
@@ -63,8 +63,8 @@ export class InternalApiServerProviders {
       {
         provide: IdempotencyGate,
         useFactory: (
-          store: ProcessedCallStore,
-          outcomes: CallOutcomeFactory,
+          store: ProcessedRpcStore,
+          outcomes: RpcOutcomeFactory,
           options: InternalApiModuleOptions,
         ) =>
           new IdempotencyGate(store, outcomes, {
@@ -75,7 +75,7 @@ export class InternalApiServerProviders {
               minLeaseMs: options.minLeaseMs,
             }),
           }),
-        inject: [ProcessedCallStore, CallOutcomeFactory, INTERNAL_API_OPTIONS],
+        inject: [ProcessedRpcStore, RpcOutcomeFactory, INTERNAL_API_OPTIONS],
       },
       {
         provide: HandlerOutcomeChecker,
@@ -88,7 +88,7 @@ export class InternalApiServerProviders {
         useFactory: (
           gate: IdempotencyGate,
           checker: HandlerOutcomeChecker,
-          outcomes: CallOutcomeFactory,
+          outcomes: RpcOutcomeFactory,
           transactions?: TransactionManager,
         ) =>
           new UnitOfWorkRunner(
@@ -100,23 +100,23 @@ export class InternalApiServerProviders {
         inject: [
           IdempotencyGate,
           HandlerOutcomeChecker,
-          CallOutcomeFactory,
+          RpcOutcomeFactory,
           InternalApiOptionalDependency.TRANSACTIONS,
         ],
       },
       {
-        provide: CallDispatcher,
+        provide: RpcDispatcher,
         useFactory: (
           payload: PayloadLimit,
           gate: IdempotencyGate,
           runner: UnitOfWorkRunner,
           clock: Clock,
-          outcomes: CallOutcomeFactory,
-          store: ProcessedCallStore,
+          outcomes: RpcOutcomeFactory,
+          store: ProcessedRpcStore,
           logger: LoggerPort | undefined,
           context: RequestContextStore,
         ) =>
-          new CallDispatcher(
+          new RpcDispatcher(
             payload,
             gate,
             runner,
@@ -131,8 +131,8 @@ export class InternalApiServerProviders {
           IdempotencyGate,
           UnitOfWorkRunner,
           Clock,
-          CallOutcomeFactory,
-          ProcessedCallStore,
+          RpcOutcomeFactory,
+          ProcessedRpcStore,
           InternalApiOptionalDependency.LOGGER,
           RequestContextStore,
         ],
@@ -140,24 +140,24 @@ export class InternalApiServerProviders {
       {
         provide: InternalRouter,
         useFactory: (
-          resolver: CallResolver,
-          dispatcher: CallDispatcher,
+          resolver: RpcResolver,
+          dispatcher: RpcDispatcher,
           tracing: Tracing,
           restorer: TraceContextRestorer,
         ) => new InternalRouter(resolver, dispatcher, tracing, restorer),
-        inject: [CallResolver, CallDispatcher, Tracing, TraceContextRestorer],
+        inject: [RpcResolver, RpcDispatcher, Tracing, TraceContextRestorer],
       },
       InternalHandlerExplorer,
     ];
   }
 
-  /** What the controller uses: without `http` options there is no credential to check, so it rejects every call. */
+  /** What the controller uses: without `http` options there is no credential to check, so it rejects every RPC. */
   private static edge(): Provider[] {
     return [
-      { provide: CallMetaReader, useFactory: () => new CallMetaReader() },
+      { provide: RpcMetaReader, useFactory: () => new RpcMetaReader() },
       { provide: LatticeEntries, useFactory: () => new LatticeEntries() },
       {
-        provide: InternalCallAuthenticator,
+        provide: InternalRpcAuthenticator,
         useFactory: (
           options: InternalApiModuleOptions,
           clock: Clock,
@@ -178,9 +178,9 @@ export class InternalApiServerProviders {
     http: InternalApiHttpOptions | undefined,
     clock: Clock,
     logger: LoggerPort | undefined,
-  ): InternalCallAuthenticator {
+  ): InternalRpcAuthenticator {
     if (http === undefined) {
-      return new DenyAllInternalCallAuthenticator();
+      return new DenyAllInternalRpcAuthenticator();
     }
     if (http.authenticator !== undefined) {
       return http.authenticator;
@@ -191,7 +191,7 @@ export class InternalApiServerProviders {
         'The http options need an authenticator or the HMAC secret',
       );
     }
-    return new HmacInternalCallAuthenticator(
+    return new HmacInternalRpcAuthenticator(
       [
         http.secret,
         ...(http.previousSecret === undefined ? [] : [http.previousSecret]),
@@ -210,13 +210,13 @@ export class InternalApiServerProviders {
     }
     return [
       {
-        provide: ProcessedCallRetentionJob,
+        provide: ProcessedRpcRetentionJob,
         useFactory: (
           purgeable: PurgeableStore,
           clock: Clock,
           options: InternalApiModuleOptions,
         ) =>
-          new ProcessedCallRetentionJob(purgeable, clock, options.retentionMs),
+          new ProcessedRpcRetentionJob(purgeable, clock, options.retentionMs),
         inject: [store, Clock, INTERNAL_API_OPTIONS],
       },
     ];

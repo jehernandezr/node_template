@@ -1,12 +1,12 @@
 import { sagasContract } from '../contract.ts';
-import { SagasCall } from '../enums/identifiers.enum.ts';
+import { SagasRpc } from '../enums/identifiers.enum.ts';
 
 describe('sagasContract', () => {
-  it('declares every SagasCall value exactly once', () => {
+  it('declares every SagasRpc value exactly once', () => {
     expect(
-      Object.values(sagasContract.calls)
+      Object.values(sagasContract.rpcs)
         .map((call) => call.id)
         .sort(),
-    ).toEqual(Object.values(SagasCall).sort());
+    ).toEqual(Object.values(SagasRpc).sort());
   });
 });

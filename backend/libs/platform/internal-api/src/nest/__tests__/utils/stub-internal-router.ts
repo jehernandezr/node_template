@@ -1,23 +1,23 @@
-import { CallOutcome, type CallOutcome as Outcome } from '@platform/primitives';
-import { CallResolver } from '../../../contract/call-resolver.ts';
+import { RpcOutcome, type RpcOutcome as Outcome } from '@platform/primitives';
+import { RpcResolver } from '../../../contract/rpc-resolver.ts';
 import { InternalRouter } from '../../../server/internal-router.ts';
-import type { CallMeta } from '../../../transport/call-meta.ts';
+import type { RpcMeta } from '../../../transport/rpc-meta.ts';
 
 /** Call received by the test router. */
-export interface RouterCall {
+export interface RouterRpc {
   readonly callId: string;
   readonly input: unknown;
-  readonly meta: CallMeta;
+  readonly meta: RpcMeta;
 }
 
-/** Test router that records the calls and responds with what was programmed. */
+/** Test router that records the RPCs and responds with what was programmed. */
 export class StubInternalRouter extends InternalRouter {
-  readonly calls: RouterCall[] = [];
-  private result: Outcome<unknown> = CallOutcome.success(null);
+  readonly calls: RouterRpc[] = [];
+  private result: Outcome<unknown> = RpcOutcome.success(null);
 
   constructor() {
     super(
-      new CallResolver(),
+      new RpcResolver(),
       undefined as never,
       undefined as never,
       undefined as never,
@@ -32,7 +32,7 @@ export class StubInternalRouter extends InternalRouter {
   override handle(
     callId: string,
     rawInput: unknown,
-    meta: CallMeta,
+    meta: RpcMeta,
   ): Promise<Outcome<unknown>> {
     this.calls.push({ callId, input: rawInput, meta });
     return Promise.resolve(this.result);

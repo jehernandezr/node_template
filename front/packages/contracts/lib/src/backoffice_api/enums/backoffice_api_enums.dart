@@ -3,11 +3,11 @@
 // Regenerate: cd front && dart run contracts_gen
 // ignore_for_file: public_member_api_docs
 
-/// Enum `BackofficeApiCall` of the `backoffice-api` contract.
+/// Enum `BackofficeApiRpc` of the `backoffice-api` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum BackofficeApiCall {
+enum BackofficeApiRpc {
   tenantMoveSync('backoffice-api.tenant-move.sync.v1'),
   tenantMoveFinalize('backoffice-api.tenant-move.finalize.v1'),
   tenantMoveAbort('backoffice-api.tenant-move.abort.v1'),
@@ -19,13 +19,13 @@ enum BackofficeApiCall {
   tenantDirectoryRemove('backoffice-api.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1');
 
-  const BackofficeApiCall(this.wireCode);
+  const BackofficeApiRpc(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static BackofficeApiCall? tryParse(String code) {
+  static BackofficeApiRpc? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

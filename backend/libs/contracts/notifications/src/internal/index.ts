@@ -1,1 +1,1 @@
-export * from './notification.calls.ts';
+export * from './notification.rpcs.ts';

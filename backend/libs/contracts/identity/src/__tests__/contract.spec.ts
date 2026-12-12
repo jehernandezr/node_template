@@ -16,7 +16,7 @@ import {
   PlanFeature,
   PlatformRole,
 } from '../enums/access.enum.ts';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
+import { IdentityErrorCode, IdentityRpc } from '../enums/identifiers.enum.ts';
 import { identityErrorCatalog } from '../errors/identity-error-catalog.ts';
 import {
   GetSessionAccessRoute,
@@ -38,7 +38,7 @@ import {
 } from '../http/step-up.routes.ts';
 import { IdentityEventsTopic } from '../events/identity.topics.ts';
 import { SessionRevokedEvent } from '../events/identity.events.ts';
-import { RevokeUserSessionsCall } from '../internal/identity.calls.ts';
+import { RevokeUserSessionsRpc } from '../internal/identity.rpcs.ts';
 
 describe('identity access enums', () => {
   it('keep the wire values the front already uses and add the identity ones', () => {
@@ -329,7 +329,7 @@ describe('identityContract', () => {
   });
 
   it.each(
-    Object.values(identityContract.calls).map((op) => [op.id, op] as const),
+    Object.values(identityContract.rpcs).map((op) => [op.id, op] as const),
   )('registers the input and output of %s', (_id, op) => {
     expect(registered.has(op.input)).toBe(true);
     expect(registered.has(op.output)).toBe(true);
@@ -343,7 +343,7 @@ describe('identityContract', () => {
     expect(registered.has(payload)).toBe(true);
   });
 
-  it.each(Object.values(IdentityCall))('versions %s', (id) => {
+  it.each(Object.values(IdentityRpc))('versions %s', (id) => {
     expect(id).toMatch(/\.v1$/);
   });
 
@@ -353,8 +353,8 @@ describe('identityContract', () => {
     expect(SessionRevokedEvent.kind).toBe(MessageKind.Event);
   });
 
-  it('declares the compensation of mutating calls', () => {
-    expect(RevokeUserSessionsCall.compensatedBy).toBe('none');
-    expect(RevokeUserSessionsCall.compensationReason).toBeTruthy();
+  it('declares the compensation of mutating RPCs', () => {
+    expect(RevokeUserSessionsRpc.compensatedBy).toBe('none');
+    expect(RevokeUserSessionsRpc.compensationReason).toBeTruthy();
   });
 });

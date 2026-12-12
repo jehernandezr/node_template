@@ -1,22 +1,22 @@
-import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from '../../../transport/call-meta.ts';
+import type { RpcOutcome } from '@platform/primitives';
+import type { RpcMeta } from '../../../transport/rpc-meta.ts';
 import { Transport } from '../../../transport/transport.ts';
 
 /** Script step: produces the result of an attempt from its metadata. */
-type ScriptedStep = (meta: CallMeta) => Promise<CallOutcome<unknown>>;
+type ScriptedStep = (meta: RpcMeta) => Promise<RpcOutcome<unknown>>;
 
 /**
  * Test transport with a script of steps in order. The last step repeats
- * when the script runs out. It counts the calls and stores their metadata.
+ * when the script runs out. It counts the RPCs and stores their metadata.
  */
 export class ScriptedTransport extends Transport {
   calls = 0;
-  readonly metas: CallMeta[] = [];
+  readonly metas: RpcMeta[] = [];
   readonly inputs: unknown[] = [];
   private readonly steps: ScriptedStep[] = [];
 
   /** Makes the next attempt return `outcome`. */
-  thenReturn(outcome: CallOutcome<unknown>): this {
+  thenReturn(outcome: RpcOutcome<unknown>): this {
     this.steps.push(() => Promise.resolve(outcome));
     return this;
   }
@@ -51,8 +51,8 @@ export class ScriptedTransport extends Transport {
   override invoke(
     _callId: string,
     input: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>> {
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>> {
     this.calls += 1;
     this.metas.push(meta);
     this.inputs.push(input);

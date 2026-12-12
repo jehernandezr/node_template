@@ -1,6 +1,6 @@
 import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.ts';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome, type FinalOutcome } from '../../call-outcome.ts';
+import { RpcOutcome, type FinalOutcome } from '../../rpc-outcome.ts';
 import { Deadline } from '../../deadline.ts';
 import {
   DeadlineExceededError,
@@ -89,7 +89,7 @@ describe('InMemoryIdempotencyStore', () => {
 
     it('returns the stored result once completed, even after the lease', async () => {
       const claim = expectAcquired(await store.claim(KEY, request()));
-      const result = CallOutcome.success({ orderId: 'o-1' });
+      const result = RpcOutcome.success({ orderId: 'o-1' });
       await store.complete(KEY, claim.claimToken, result);
 
       clock.advance(1_000_000);
@@ -102,7 +102,7 @@ describe('InMemoryIdempotencyStore', () => {
 
     it('stores business errors as final results', async () => {
       const claim = expectAcquired(await store.claim(KEY, request()));
-      const result = CallOutcome.businessError('SALES.STOCK.OUT_OF_STOCK');
+      const result = RpcOutcome.businessError('SALES.STOCK.OUT_OF_STOCK');
       await store.complete(KEY, claim.claimToken, result);
       const again = await store.claim(KEY, request());
       expect(again.state === ClaimState.Completed && again.result).toEqual(
@@ -134,7 +134,7 @@ describe('InMemoryIdempotencyStore', () => {
       await store.complete(
         KEY,
         claim.claimToken,
-        CallOutcome.success({ orderId: 'o' }),
+        RpcOutcome.success({ orderId: 'o' }),
       );
       const deadline = Deadline.after(0, clock);
       const again = await store.claim(KEY, { fingerprint: 'fp-1', deadline });
@@ -187,14 +187,14 @@ describe('InMemoryIdempotencyStore', () => {
       const late = store.complete(
         KEY,
         first.claimToken,
-        CallOutcome.success({ orderId: 'stale' }),
+        RpcOutcome.success({ orderId: 'stale' }),
       );
       await expect(late).rejects.toBeInstanceOf(StaleClaimError);
       await expect(late).rejects.toMatchObject({
         code: PrimitivesErrorCode.StaleClaim,
       });
 
-      const fresh = CallOutcome.success({ orderId: 'fresh' });
+      const fresh = RpcOutcome.success({ orderId: 'fresh' });
       await store.complete(KEY, second.claimToken, fresh);
       const after = await store.claim(KEY, request());
       expect(after.state === ClaimState.Completed && after.result).toEqual(
@@ -223,7 +223,7 @@ describe('InMemoryIdempotencyStore', () => {
         store.complete(
           KEY,
           claim.claimToken,
-          CallOutcome.success({ orderId: 'o' }),
+          RpcOutcome.success({ orderId: 'o' }),
         ),
       ).resolves.toBeUndefined();
     });
@@ -233,13 +233,13 @@ describe('InMemoryIdempotencyStore', () => {
       await store.complete(
         KEY,
         claim.claimToken,
-        CallOutcome.success({ orderId: '1' }),
+        RpcOutcome.success({ orderId: '1' }),
       );
       await expect(
         store.complete(
           KEY,
           claim.claimToken,
-          CallOutcome.success({ orderId: '2' }),
+          RpcOutcome.success({ orderId: '2' }),
         ),
       ).rejects.toBeInstanceOf(StaleClaimError);
     });
@@ -249,7 +249,7 @@ describe('InMemoryIdempotencyStore', () => {
       await store.complete(
         KEY,
         claim.claimToken,
-        CallOutcome.success({ orderId: '1' }),
+        RpcOutcome.success({ orderId: '1' }),
       );
       await expect(store.release(KEY, claim.claimToken)).rejects.toBeInstanceOf(
         StaleClaimError,
@@ -264,7 +264,7 @@ describe('InMemoryIdempotencyStore', () => {
         store.complete(
           'missing',
           'token',
-          CallOutcome.success({ orderId: '1' }),
+          RpcOutcome.success({ orderId: '1' }),
         ),
       ).rejects.toBeInstanceOf(StaleClaimError);
       await expect(store.release('missing', 'token')).rejects.toBeInstanceOf(

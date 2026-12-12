@@ -2,7 +2,7 @@ import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import { InternalHeader } from '../transport/internal-header.enum.ts';
 import type { InternalCaller } from './internal-caller.ts';
-import { InternalCallAuthenticator } from './internal-call-authenticator.ts';
+import { InternalRpcAuthenticator } from './internal-rpc-authenticator.ts';
 import type { LatticeIdentitySettings } from './lattice-identity-settings.ts';
 import type { SignableRequest } from './signable-request.ts';
 
@@ -13,7 +13,7 @@ import type { SignableRequest } from './signable-request.ts';
  * one service never matches the roles of another. The header is trusted only because the target admits traffic from
  * Lattice alone.
  */
-export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
+export class LatticeIdentityAuthenticator extends InternalRpcAuthenticator {
   private static readonly PRINCIPAL_FIELD = 'Principal';
   private static readonly FIELD_SEPARATOR = ';';
   private static readonly ROLE_ARN =
@@ -61,7 +61,7 @@ export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
   private static rejection(): InternalApiError {
     return new InternalApiError(
       InternalApiErrorCode.Unauthenticated,
-      'The internal call is not authenticated',
+      'The internal RPC is not authenticated',
     );
   }
 }

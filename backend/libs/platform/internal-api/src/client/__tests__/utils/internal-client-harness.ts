@@ -6,15 +6,15 @@ import {
   Tracing,
   TraceContextRestorer,
 } from '@platform/observability';
-import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
+import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { ContractRegistry } from '../../../contract/contract-registry.ts';
 import { PayloadLimit } from '../../../contract/payload-limit.ts';
-import { CallResolver } from '../../../contract/call-resolver.ts';
-import { CallErrorTranslator } from '../../call-error-translator.ts';
+import { RpcResolver } from '../../../contract/rpc-resolver.ts';
+import { RpcErrorTranslator } from '../../rpc-error-translator.ts';
 import { ClientOutcomeChecker } from '../../client-outcome-checker.ts';
 import { ExternalApiPolicy } from '../../external-api-policy.ts';
 import { InternalClient } from '../../internal-client.ts';
-import { CallPolicyResolver } from '../../call-policy-resolver.ts';
+import { RpcPolicyResolver } from '../../rpc-policy-resolver.ts';
 import { ScriptedTransport } from './scripted-transport.ts';
 
 /**
@@ -41,10 +41,10 @@ export class InternalClientHarness {
     this.client = new InternalClient({
       transport: this.transport,
       resilience: this.resilience,
-      resolver: new CallResolver(),
-      policies: new CallPolicyResolver(this.resilience),
-      translator: new CallErrorTranslator(
-        new CallOutcomeFactory(new FailureClassifier()),
+      resolver: new RpcResolver(),
+      policies: new RpcPolicyResolver(this.resilience),
+      translator: new RpcErrorTranslator(
+        new RpcOutcomeFactory(new FailureClassifier()),
       ),
       checker: new ClientOutcomeChecker(new PayloadLimit()),
       restorer: new TraceContextRestorer(new Tracing(new Redactor())),

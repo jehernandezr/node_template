@@ -1,6 +1,6 @@
-/** Limits and timeout of the call that lists the unfinished sagas of a tenant in a service. */
+/** Limits and timeout of the RPC that lists the unfinished sagas of a tenant in a service. */
 export const TenantSagaLimits = {
-  /** Most sagas one call lists, newest first. */
+  /** Most sagas one RPC lists, newest first. */
   maxListed: 50,
   /** Maximum length of a saga type or an error code. */
   fieldMaxLength: 120,

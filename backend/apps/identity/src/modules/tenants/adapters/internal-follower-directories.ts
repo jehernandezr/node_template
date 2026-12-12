@@ -3,11 +3,11 @@ import { Injectable } from '@nestjs/common';
 import type { TenantDirectoryEntry } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { FollowerDirectoryUnavailableError } from '../../../shared/errors/follower-directory-unavailable.error.ts';
 import { FollowerDirectories } from '../ports/follower-directories.ts';
 
-/** Places the tenant in each service's directory through its internal call, one after another. */
+/** Places the tenant in each service's directory through its internal RPC, one after another. */
 @Injectable()
 export class InternalFollowerDirectories extends FollowerDirectories {
   constructor(
@@ -23,7 +23,7 @@ export class InternalFollowerDirectories extends FollowerDirectories {
       const outcome = await this.client.call(call, entry, {
         idempotencyKey: this.ids.next().toString(),
       });
-      if (outcome.kind !== CallOutcomeKind.Success) {
+      if (outcome.kind !== RpcOutcomeKind.Success) {
         throw new FollowerDirectoryUnavailableError(call.id, outcome.kind);
       }
     }

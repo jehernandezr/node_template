@@ -17,7 +17,7 @@ import {
   UpdateTaskRequestSchema,
 } from '../schemas/task.schema.ts';
 
-/** The task routes are the integration ones: a service account consumes its call quota. */
+/** The task routes are the integration ones: a service account consumes its RPC quota. */
 const integrationErrors = [
   ...SessionGuardErrors,
   BillingErrorCode.QuotaExceeded,

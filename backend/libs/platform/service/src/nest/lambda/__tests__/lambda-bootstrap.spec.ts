@@ -192,11 +192,11 @@ describe('LambdaBootstrap', () => {
   });
 
   describe('with a VPC Lattice event', () => {
-    it('forwards an internal call with the caller identity and answers in the Lattice shape', async () => {
+    it('forwards an internal RPC with the caller identity and answers in the Lattice shape', async () => {
       const handler = LambdaBootstrap.http(definition, { env, applications });
 
       const response = await handler(
-        LatticeEventBuilder.anInternalCall('billing.invoices.create.v1')
+        LatticeEventBuilder.anInternalRpc('billing.invoices.create.v1')
           .fromRole('nt-dev-tasks-api-task')
           .withBody('{"input":{}}')
           .build(),

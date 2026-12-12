@@ -1,0 +1,76 @@
+import type { ResilienceAttempt } from '@platform/resilience';
+import type { TraceContextRestorer } from '@platform/observability';
+import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
+import type { RpcDescriptor } from '../contract/rpc-descriptor.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
+import type { Transport } from '../transport/transport.ts';
+import type { RpcOptions } from './rpc-options.ts';
+import type { ClientOutcomeChecker } from './client-outcome-checker.ts';
+import { RetryableOutcomeError } from './retryable-outcome.error.ts';
+
+/**
+ * One attempt of an RPC: builds the `RpcMeta` and sends it through the transport.
+ * It is created once per call and `ResilienceRegistry.execute` runs it once
+ * per attempt.
+ */
+export class RpcAttempt {
+  private sent = false;
+
+  constructor(
+    private readonly transport: Transport,
+    private readonly checker: ClientOutcomeChecker,
+    private readonly restorer: TraceContextRestorer,
+    private readonly descriptor: RpcDescriptor,
+    private readonly input: unknown,
+    private readonly options: RpcOptions,
+  ) {}
+
+  /** Whether any attempt was sent: before that, stopping leaves no uncertain effects. */
+  get started(): boolean {
+    return this.sent;
+  }
+
+  /**
+   * Marks `started` and sends the attempt. `RpcMeta`: the key, `tenantId` and
+   * `actorId` from `options`, `traceparent` from `options` or `restorer.current()`,
+   * `deadline` from the attempt deadline (`attempt.deadline.atMs`) and `signal`. The result goes through
+   * `checker.settle`. If it is `transient-failure` or `uncertain`, it throws
+   * `RetryableOutcomeError` so it is retried; otherwise, it returns it. A transport
+   * error propagates: the resilience registry classifies it.
+   * The attempt deadline is already the child of the RPC deadline that the resilience registry computed.
+   * @param signal Abort signal of the attempt.
+   * @param attempt Number and deadline of the attempt.
+   * @returns The outcome.
+   */
+  async run(
+    signal: AbortSignal,
+    attempt: ResilienceAttempt,
+  ): Promise<RpcOutcome<unknown>> {
+    this.sent = true;
+    const traceparent =
+      this.options.traceparent ?? this.restorer.current() ?? null;
+    const meta: RpcMeta = {
+      idempotencyKey: this.options.idempotencyKey,
+      deadline: attempt.deadline.atMs,
+      signal,
+      ...(traceparent !== null && { traceparent }),
+      ...(this.options.tenantId !== undefined && {
+        tenantId: this.options.tenantId,
+      }),
+      ...(this.options.actorId !== undefined && {
+        actorId: this.options.actorId,
+      }),
+    };
+    const outcome = this.checker.settle(
+      this.descriptor,
+      await this.transport.invoke(this.descriptor.id, this.input, meta),
+    );
+    if (
+      outcome.kind === RpcOutcomeKind.TransientFailure ||
+      outcome.kind === RpcOutcomeKind.Uncertain
+    ) {
+      throw new RetryableOutcomeError(outcome);
+    }
+    return outcome;
+  }
+}

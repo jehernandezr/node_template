@@ -1,10 +1,10 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import {
-  CallOutcome,
-  CallOutcomeKind,
+  RpcOutcome,
+  RpcOutcomeKind,
   RetryAfterParser,
 } from '@platform/primitives';
-import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.ts';
+import { HmacInternalRpcAuthenticator } from '../../auth/hmac-internal-rpc-authenticator.ts';
 import { RecordingRequestSigner } from '../../__tests__/utils/index.ts';
 import { HmacSigner } from '../../signing/hmac-signer.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
@@ -43,7 +43,7 @@ describe('HttpTransport', () => {
     );
   }
 
-  it('posts the input to the call route of the owning service', async () => {
+  it('posts the input to the RPC route of the owning service', async () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
 
@@ -91,7 +91,7 @@ describe('HttpTransport', () => {
     await build(fetcher).invoke(CALL_ID, { amount: 3 }, meta);
 
     const sent = fetcher.requests[0];
-    const authenticator = new HmacInternalCallAuthenticator([SECRET], clock);
+    const authenticator = new HmacInternalRpcAuthenticator([SECRET], clock);
     await expect(
       authenticator.authenticate({
         method: 'POST',
@@ -102,7 +102,7 @@ describe('HttpTransport', () => {
     ).resolves.toEqual({});
   });
 
-  it('passes the call signal to the fetcher', async () => {
+  it('passes the RPC signal to the fetcher', async () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
     const controller = new AbortController();
@@ -123,7 +123,7 @@ describe('HttpTransport', () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(
       new Response(
-        JSON.stringify({ outcome: CallOutcome.success({ id: 'i-1' }) }),
+        JSON.stringify({ outcome: RpcOutcome.success({ id: 'i-1' }) }),
         {
           status: 200,
         },
@@ -133,7 +133,7 @@ describe('HttpTransport', () => {
     const outcome = await build(fetcher).invoke(CALL_ID, {}, meta);
 
     expect(outcome).toEqual({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: { id: 'i-1' },
     });
   });

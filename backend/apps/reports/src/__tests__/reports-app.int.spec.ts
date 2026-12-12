@@ -7,8 +7,8 @@ import {
 } from '@contracts/notifications';
 import { PlatformErrorCode } from '@contracts/platform';
 import {
-  EraseReportsUserDataCall,
-  RestoreReportsUserDataCall,
+  EraseReportsUserDataRpc,
+  RestoreReportsUserDataRpc,
   type ReportDownload,
   ReportFormat,
   ReportGranularity,
@@ -18,14 +18,14 @@ import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
-  ReportsTenantDirectoryCalls,
+  ReportsTenantDirectoryRpcs,
   ReportType,
 } from '@contracts/reports';
 import { TaskField, TasksEvent, TaskStatus } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { UserErasures } from '@platform/persistence';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
   TenantIsolationCoverage,
@@ -528,13 +528,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(EraseReportsUserDataCall, { user: author });
+        .invoke(EraseReportsUserDataRpc, { user: author });
       const again = await app
         .internal()
-        .invoke(EraseReportsUserDataCall, { user: author });
+        .invoke(EraseReportsUserDataRpc, { user: author });
 
       expect(first).toMatchObject({
-        kind: CallOutcomeKind.Success,
+        kind: RpcOutcomeKind.Success,
         value: { userId: ANA },
       });
       expect(again).toEqual(first);
@@ -549,7 +549,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([{ requested_by: ANA }]);
 
       await expect(
-        app.internal().invoke(RestoreReportsUserDataCall, { user: author }),
+        app.internal().invoke(RestoreReportsUserDataRpc, { user: author }),
       ).resolves.toMatchObject({ value: { restored: true } });
       expect((await run.detail()).requestedBy).toEqual(author);
 
@@ -576,7 +576,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        ReportsTenantDirectoryCalls,
+        ReportsTenantDirectoryRpcs,
         app.internal(),
         app.servers,
       );
@@ -584,8 +584,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const report = await rehearsal.rehearse();
 
       expect(report.placements).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.placedRows).toEqual([
         {
@@ -595,12 +595,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         },
       ]);
       expect(report.removals).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.rowsAfterRemoval).toEqual([]);
       expect(report.unknownGroup).toMatchObject({
-        kind: CallOutcomeKind.ProtocolViolation,
+        kind: RpcOutcomeKind.ProtocolViolation,
         code: TenantMoveErrorCode.UnknownTarget,
       });
     });

@@ -14,7 +14,7 @@ import {
 } from '../../domain/saga.enum.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import {
   CrashingSagaStore,
   FakeParticipant,
@@ -344,7 +344,7 @@ describe('SagaRecoveryJob after the process crashes', () => {
 
   it('a three-step saga that fails on the third still compensates after the crash', async () => {
     const participant = new FakeParticipant();
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
     const store = new CrashingSagaStore();
     const kit = crashingKit(participant, store);
     store.crashBeforeOutcome(1);

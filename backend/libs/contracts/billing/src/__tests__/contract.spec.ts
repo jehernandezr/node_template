@@ -11,13 +11,13 @@ import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
-  BillingCall,
+  BillingRpc,
   BillingRoute,
 } from '../enums/identifiers.enum.ts';
 import { billingErrorCatalog } from '../errors/billing-error-catalog.ts';
 
 const routes = Object.values(billingContract.routes);
-const calls = Object.values(billingContract.calls);
+const calls = Object.values(billingContract.rpcs);
 const events = Object.values(billingContract.events);
 const commands = Object.values(billingContract.commands);
 
@@ -40,9 +40,9 @@ describe('billingContract', () => {
     );
   });
 
-  it('declares every BillingCall value exactly once', () => {
+  it('declares every BillingRpc value exactly once', () => {
     expect(calls.map((op) => op.id).sort()).toEqual(
-      Object.values(BillingCall).sort(),
+      Object.values(BillingRpc).sort(),
     );
   });
 

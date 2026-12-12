@@ -1,14 +1,14 @@
 import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
 import { HttpJwksFetcher } from '../http-jwks-fetcher.ts';
 
-interface RecordedCall {
+interface RecordedRpc {
   readonly url: string;
   readonly init: RequestInit | undefined;
 }
 
 /** Fake `fetch` that remembers the last call and answers what it is told. */
 class RecordingFetch {
-  lastCall: RecordedCall | undefined;
+  lastCall: RecordedRpc | undefined;
 
   constructor(private readonly respond: () => Response | Promise<Response>) {}
 

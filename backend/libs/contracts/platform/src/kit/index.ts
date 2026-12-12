@@ -3,7 +3,7 @@ export * from './contract-definition-error.ts';
 export * from './define-command.ts';
 export * from './define-event.ts';
 export * from './define-messaging.ts';
-export * from './define-call.ts';
+export * from './define-rpc.ts';
 export * from './define-reference.ts';
 export * from './define-route.ts';
 export * from './define-service-contract.ts';

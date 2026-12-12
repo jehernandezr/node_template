@@ -5,7 +5,7 @@
   "service": "backoffice-api",
   "description": "Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.",
   "enums": {
-    "BackofficeApiCall": {
+    "BackofficeApiRpc": {
       "values": [
         {
           "name": "TenantMoveSync",

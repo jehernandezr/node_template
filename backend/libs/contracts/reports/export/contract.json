@@ -69,7 +69,7 @@
         { "name": "DownloadRun", "value": "reports.run.download" }
       ]
     },
-    "ReportsCall": {
+    "ReportsRpc": {
       "values": [
         { "name": "EraseUserData", "value": "reports.user-data.erase.v1" },
         { "name": "RestoreUserData", "value": "reports.user-data.restore.v1" },

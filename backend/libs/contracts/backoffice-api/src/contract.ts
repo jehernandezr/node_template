@@ -1,12 +1,12 @@
 import {
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { BackofficeApiLimits } from './constants/backoffice-api.constants.ts';
 import {
-  BackofficeApiCall,
+  BackofficeApiRpc,
   BackofficeApiRoute,
 } from './enums/identifiers.enum.ts';
 import {
@@ -17,24 +17,24 @@ import {
 } from './http/company.routes.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The tenant move calls of backoffice-api, with their exact type to register and call them. */
-export const BackofficeApiTenantMoveCalls =
-  defineTenantMoveCalls('backoffice-api');
+/** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
+export const BackofficeApiTenantMoveRpcs =
+  defineTenantMoveRpcs('backoffice-api');
 
-/** The tenant directory calls of backoffice-api, with their exact type to register and call them. */
-export const BackofficeApiTenantDirectoryCalls =
-  defineTenantDirectoryCalls('backoffice-api');
+/** The tenant directory RPCs of backoffice-api, with their exact type to register and call them. */
+export const BackofficeApiTenantDirectoryRpcs =
+  defineTenantDirectoryRpcs('backoffice-api');
 
-/** The backoffice-api tenant directory describe call, with its exact type to register and call it. */
-export const BackofficeApiTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('backoffice-api');
+/** The backoffice-api tenant directory describe RPC, with its exact type to register and call it. */
+export const BackofficeApiTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('backoffice-api');
 
 /** Contract of the backoffice-api service. Its routes, events and errors are added here with their enums. */
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
     'Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.',
-  enums: { BackofficeApiCall, BackofficeApiRoute },
+  enums: { BackofficeApiRpc, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
     ListCompaniesRequest: schemas.ListCompaniesRequestSchema,
@@ -53,9 +53,9 @@ export const backofficeApiContract = defineServiceContract({
     suspendCompany: SuspendCompanyRoute,
     reactivateCompany: ReactivateCompanyRoute,
   },
-  calls: {
-    ...BackofficeApiTenantMoveCalls,
-    ...BackofficeApiTenantDirectoryCalls,
-    tenantDirectoryDescribe: BackofficeApiTenantDirectoryDescribeCall,
+  rpcs: {
+    ...BackofficeApiTenantMoveRpcs,
+    ...BackofficeApiTenantDirectoryRpcs,
+    tenantDirectoryDescribe: BackofficeApiTenantDirectoryDescribeRpc,
   },
 });

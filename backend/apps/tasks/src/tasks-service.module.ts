@@ -3,9 +3,9 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   tasksContract,
-  TasksTenantDirectoryDescribeCall,
-  TasksTenantDirectoryCalls,
-  TasksTenantMoveCalls,
+  TasksTenantDirectoryDescribeRpc,
+  TasksTenantDirectoryRpcs,
+  TasksTenantMoveRpcs,
 } from '@contracts/tasks';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -21,7 +21,7 @@ import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.co
 import { TasksModule } from './modules/tasks/tasks.module.ts';
 // generated:modules:imports
 
-/** Root module of tasks: the tasks of each tenant, their search and its internal calls over the platform runtime. */
+/** Root module of tasks: the tasks of each tenant, their search and its internal RPCs over the platform runtime. */
 @Module({
   imports: [
     RemoteIdentityAuthModule,
@@ -38,20 +38,20 @@ import { TasksModule } from './modules/tasks/tasks.module.ts';
     QuotasModule,
     TasksModule,
     TenantMoveModule.forFeature({
-      calls: TasksTenantMoveCalls,
+      rpcs: TasksTenantMoveRpcs,
       manifests: [
         TasksModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
     }),
-    TenantDirectoryDescribeModule.forFeature(TasksTenantDirectoryDescribeCall),
+    TenantDirectoryDescribeModule.forFeature(TasksTenantDirectoryDescribeRpc),
     TenantDirectoryModule.forFeature({
       service: tasksContract.service,
       manifests: [
         TasksModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      calls: TasksTenantDirectoryCalls,
+      rpcs: TasksTenantDirectoryRpcs,
     }),
     // generated:modules
   ],

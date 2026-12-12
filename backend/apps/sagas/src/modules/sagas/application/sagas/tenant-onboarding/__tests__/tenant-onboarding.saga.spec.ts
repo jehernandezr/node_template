@@ -1,19 +1,19 @@
-import { BillingErrorCode, BillingCall } from '@contracts/billing';
+import { BillingErrorCode, BillingRpc } from '@contracts/billing';
 import {
   IdentityErrorCode,
-  IdentityCall,
+  IdentityRpc,
   TenantKind,
 } from '@contracts/identity';
 import {
   NotificationsErrorCode,
-  NotificationsCall,
+  NotificationsRpc,
   NotificationType,
   TemplateParameter,
 } from '@contracts/notifications';
-import { ReportsCall } from '@contracts/reports';
-import { TasksCall } from '@contracts/tasks';
+import { ReportsRpc } from '@contracts/reports';
+import { TasksRpc } from '@contracts/tasks';
 import { InternalApiReason } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { SagaRecoveryJob } from '../../../saga-recovery-job.ts';
 import { SagaStatus } from '../../../../domain/saga.enum.ts';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -23,7 +23,7 @@ import {
 } from '../../../../__tests__/utils/crashing-saga-store.ts';
 import { SagaEngineKit } from '../../../../__tests__/utils/saga-engine-kit.ts';
 import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
-import { SagasCall, type TenantOnboardingState } from '@contracts/sagas';
+import { SagasRpc, type TenantOnboardingState } from '@contracts/sagas';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;
@@ -49,19 +49,19 @@ const STATE: TenantOnboardingState = {
 };
 /** The steps that record the tenant in each service's directory, in order. */
 const PLACEMENTS = [
-  TasksCall.TenantDirectoryPlace,
-  NotificationsCall.TenantDirectoryPlace,
-  ReportsCall.TenantDirectoryPlace,
-  BillingCall.TenantDirectoryPlace,
-  SagasCall.TenantDirectoryPlace,
+  TasksRpc.TenantDirectoryPlace,
+  NotificationsRpc.TenantDirectoryPlace,
+  ReportsRpc.TenantDirectoryPlace,
+  BillingRpc.TenantDirectoryPlace,
+  SagasRpc.TenantDirectoryPlace,
 ];
 /** Their reversals, in the order in which compensation runs them. */
 const REMOVALS = [
-  SagasCall.TenantDirectoryRemove,
-  BillingCall.TenantDirectoryRemove,
-  ReportsCall.TenantDirectoryRemove,
-  NotificationsCall.TenantDirectoryRemove,
-  TasksCall.TenantDirectoryRemove,
+  SagasRpc.TenantDirectoryRemove,
+  BillingRpc.TenantDirectoryRemove,
+  ReportsRpc.TenantDirectoryRemove,
+  NotificationsRpc.TenantDirectoryRemove,
+  TasksRpc.TenantDirectoryRemove,
 ];
 
 const kitOf = (
@@ -85,16 +85,16 @@ describe('TenantOnboardingSaga', () => {
 
     expect(saga.status).toBe(SagaStatus.Completed);
     expect(participants.callIds()).toEqual([
-      IdentityCall.CreateTenant,
+      IdentityRpc.CreateTenant,
       ...PLACEMENTS,
-      BillingCall.OpenAccount,
-      IdentityCall.ActivateTenant,
-      NotificationsCall.NotifyUser,
+      BillingRpc.OpenAccount,
+      IdentityRpc.ActivateTenant,
+      NotificationsRpc.NotifyUser,
     ]);
     for (const placement of PLACEMENTS) {
       expect(participants.inputOf(placement)).toEqual(STATE.directory);
     }
-    expect(participants.inputOf(IdentityCall.CreateTenant)).toEqual({
+    expect(participants.inputOf(IdentityRpc.CreateTenant)).toEqual({
       tenantId: STATE.tenantId,
       slug: 'acme',
       name: 'Acme',
@@ -102,7 +102,7 @@ describe('TenantOnboardingSaga', () => {
       kind: TenantKind.Organization,
       ownerUserId: STATE.owner.userId,
     });
-    expect(participants.inputOf(NotificationsCall.NotifyUser)).toEqual({
+    expect(participants.inputOf(NotificationsRpc.NotifyUser)).toEqual({
       notificationId: STATE.welcomeId,
       user: STATE.owner,
       tenantId: STATE.tenantId,
@@ -114,8 +114,8 @@ describe('TenantOnboardingSaga', () => {
   it('takes the tenant out of every directory and discards it when billing refuses to open its account', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      BillingCall.OpenAccount,
-      CallOutcome.businessError(BillingErrorCode.PlanNotAvailable),
+      BillingRpc.OpenAccount,
+      RpcOutcome.businessError(BillingErrorCode.PlanNotAvailable),
     );
 
     const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
@@ -125,18 +125,18 @@ describe('TenantOnboardingSaga', () => {
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
-      IdentityCall.CreateTenant,
+      IdentityRpc.CreateTenant,
       ...PLACEMENTS,
-      BillingCall.OpenAccount,
+      BillingRpc.OpenAccount,
       ...REMOVALS,
-      IdentityCall.DiscardTenant,
+      IdentityRpc.DiscardTenant,
     ]);
     for (const removal of REMOVALS) {
       expect(participants.inputOf(removal)).toEqual({
         tenantId: STATE.tenantId,
       });
     }
-    expect(participants.inputOf(IdentityCall.DiscardTenant)).toEqual({
+    expect(participants.inputOf(IdentityRpc.DiscardTenant)).toEqual({
       tenantId: STATE.tenantId,
     });
   });
@@ -144,8 +144,8 @@ describe('TenantOnboardingSaga', () => {
   it('takes the tenant out of every directory it reached when a service refuses to place it', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      ReportsCall.TenantDirectoryPlace,
-      CallOutcome.protocolViolation(
+      ReportsRpc.TenantDirectoryPlace,
+      RpcOutcome.protocolViolation(
         InternalApiReason.UndeclaredError,
         TenantMoveErrorCode.UnknownTarget,
       ),
@@ -158,22 +158,22 @@ describe('TenantOnboardingSaga', () => {
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
-      IdentityCall.CreateTenant,
-      TasksCall.TenantDirectoryPlace,
-      NotificationsCall.TenantDirectoryPlace,
-      ReportsCall.TenantDirectoryPlace,
-      ReportsCall.TenantDirectoryRemove,
-      NotificationsCall.TenantDirectoryRemove,
-      TasksCall.TenantDirectoryRemove,
-      IdentityCall.DiscardTenant,
+      IdentityRpc.CreateTenant,
+      TasksRpc.TenantDirectoryPlace,
+      NotificationsRpc.TenantDirectoryPlace,
+      ReportsRpc.TenantDirectoryPlace,
+      ReportsRpc.TenantDirectoryRemove,
+      NotificationsRpc.TenantDirectoryRemove,
+      TasksRpc.TenantDirectoryRemove,
+      IdentityRpc.DiscardTenant,
     ]);
   });
 
   it('ends compensated without opening an account when another tenant took the slug first', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      IdentityCall.CreateTenant,
-      CallOutcome.businessError(IdentityErrorCode.TenantSlugTaken),
+      IdentityRpc.CreateTenant,
+      RpcOutcome.businessError(IdentityErrorCode.TenantSlugTaken),
     );
 
     const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
@@ -182,14 +182,14 @@ describe('TenantOnboardingSaga', () => {
     });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
-    expect(participants.callIds()).toEqual([IdentityCall.CreateTenant]);
+    expect(participants.callIds()).toEqual([IdentityRpc.CreateTenant]);
   });
 
   it('undoes the activation and everything before it when the welcome fails for good', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      NotificationsCall.NotifyUser,
-      CallOutcome.businessError(NotificationsErrorCode.EmailTemplateUnknown),
+      NotificationsRpc.NotifyUser,
+      RpcOutcome.businessError(NotificationsErrorCode.EmailTemplateUnknown),
     );
 
     const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
@@ -199,20 +199,20 @@ describe('TenantOnboardingSaga', () => {
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
-      IdentityCall.CreateTenant,
+      IdentityRpc.CreateTenant,
       ...PLACEMENTS,
-      BillingCall.OpenAccount,
-      IdentityCall.ActivateTenant,
-      NotificationsCall.NotifyUser,
-      IdentityCall.DeactivateTenant,
-      BillingCall.CloseAccount,
+      BillingRpc.OpenAccount,
+      IdentityRpc.ActivateTenant,
+      NotificationsRpc.NotifyUser,
+      IdentityRpc.DeactivateTenant,
+      BillingRpc.CloseAccount,
       ...REMOVALS,
-      IdentityCall.DiscardTenant,
+      IdentityRpc.DiscardTenant,
     ]);
     expect(participants.callIds()).not.toContain(
-      NotificationsCall.WithdrawNotification,
+      NotificationsRpc.WithdrawNotification,
     );
-    expect(participants.inputOf(IdentityCall.DeactivateTenant)).toEqual({
+    expect(participants.inputOf(IdentityRpc.DeactivateTenant)).toEqual({
       tenantId: STATE.tenantId,
     });
   });
@@ -239,11 +239,9 @@ describe('TenantOnboardingSaga', () => {
       }).run();
 
       expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
-      expect(new Set(participants.keysOf(BillingCall.OpenAccount)).size).toBe(
-        1,
-      );
-      expect(participants.effectsOf(BillingCall.OpenAccount)).toBe(1);
-      expect(participants.effectsOf(IdentityCall.ActivateTenant)).toBe(1);
+      expect(new Set(participants.keysOf(BillingRpc.OpenAccount)).size).toBe(1);
+      expect(participants.effectsOf(BillingRpc.OpenAccount)).toBe(1);
+      expect(participants.effectsOf(IdentityRpc.ActivateTenant)).toBe(1);
     });
 
     it('places the tenant once in a directory whose answer was lost in a crash and then finishes the onboarding', async () => {
@@ -251,7 +249,7 @@ describe('TenantOnboardingSaga', () => {
       const store = new CrashingSagaStore();
       const kit = kitOf(participants, store);
       store.crashBeforeOutcome(
-        PLACEMENTS.indexOf(NotificationsCall.TenantDirectoryPlace) + 1,
+        PLACEMENTS.indexOf(NotificationsRpc.TenantDirectoryPlace) + 1,
       );
 
       await expect(
@@ -270,7 +268,7 @@ describe('TenantOnboardingSaga', () => {
 
       expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
       expect(
-        new Set(participants.keysOf(NotificationsCall.TenantDirectoryPlace))
+        new Set(participants.keysOf(NotificationsRpc.TenantDirectoryPlace))
           .size,
       ).toBe(1);
       for (const placement of PLACEMENTS) {
@@ -281,8 +279,8 @@ describe('TenantOnboardingSaga', () => {
     it('takes the tenant out of every directory when billing refuses after a crash right after placing it in billing', async () => {
       const participants = new RecordingParticipants();
       participants.answer(
-        BillingCall.OpenAccount,
-        CallOutcome.businessError(BillingErrorCode.PlanNotAvailable),
+        BillingRpc.OpenAccount,
+        RpcOutcome.businessError(BillingErrorCode.PlanNotAvailable),
       );
       const store = new CrashingSagaStore();
       const kit = kitOf(participants, store);
@@ -308,14 +306,14 @@ describe('TenantOnboardingSaga', () => {
       for (const removal of REMOVALS) {
         expect(participants.effectsOf(removal)).toBe(1);
       }
-      expect(participants.effectsOf(BillingCall.TenantDirectoryPlace)).toBe(1);
+      expect(participants.effectsOf(BillingRpc.TenantDirectoryPlace)).toBe(1);
     });
 
     it('frees the slug it reserved when the process dies right after creating the tenant and billing then refuses', async () => {
       const participants = new RecordingParticipants();
       participants.answer(
-        BillingCall.OpenAccount,
-        CallOutcome.businessError(BillingErrorCode.PlanNotAvailable),
+        BillingRpc.OpenAccount,
+        RpcOutcome.businessError(BillingErrorCode.PlanNotAvailable),
       );
       const store = new CrashingSagaStore();
       const kit = kitOf(participants, store);
@@ -338,8 +336,8 @@ describe('TenantOnboardingSaga', () => {
       expect((await kit.store.get(SAGA_ID))?.status).toBe(
         SagaStatus.Compensated,
       );
-      expect(participants.effectsOf(IdentityCall.CreateTenant)).toBe(1);
-      expect(participants.inputOf(IdentityCall.DiscardTenant)).toEqual({
+      expect(participants.effectsOf(IdentityRpc.CreateTenant)).toBe(1);
+      expect(participants.inputOf(IdentityRpc.DiscardTenant)).toEqual({
         tenantId: STATE.tenantId,
       });
     });
@@ -347,8 +345,8 @@ describe('TenantOnboardingSaga', () => {
     it('still discards the tenant when billing refuses after a crash while it opens the account', async () => {
       const participants = new RecordingParticipants();
       participants.answer(
-        BillingCall.OpenAccount,
-        CallOutcome.businessError(BillingErrorCode.PlanNotAvailable),
+        BillingRpc.OpenAccount,
+        RpcOutcome.businessError(BillingErrorCode.PlanNotAvailable),
       );
       const store = new CrashingSagaStore();
       const kit = kitOf(participants, store);
@@ -371,8 +369,8 @@ describe('TenantOnboardingSaga', () => {
       expect((await kit.store.get(SAGA_ID))?.status).toBe(
         SagaStatus.Compensated,
       );
-      expect(participants.effectsOf(IdentityCall.DiscardTenant)).toBe(1);
-      expect(participants.callIds()).not.toContain(IdentityCall.ActivateTenant);
+      expect(participants.effectsOf(IdentityRpc.DiscardTenant)).toBe(1);
+      expect(participants.callIds()).not.toContain(IdentityRpc.ActivateTenant);
     });
   });
 });

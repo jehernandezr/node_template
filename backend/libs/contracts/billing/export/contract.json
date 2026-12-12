@@ -92,7 +92,7 @@
         { "name": "GetInvoice", "value": "billing.invoice.get" }
       ]
     },
-    "BillingCall": {
+    "BillingRpc": {
       "values": [
         { "name": "OpenAccount", "value": "billing.accounts.open.v1" },
         { "name": "CloseAccount", "value": "billing.accounts.close.v1" },
@@ -859,7 +859,7 @@
         "status": { "$ref": "#/schemas/InvoiceStatus" }
       },
       "required": ["invoiceId", "status"],
-      "description": "Invoice status after the call."
+      "description": "Invoice status after the RPC."
     },
     "InvoiceChange": {
       "type": "object",

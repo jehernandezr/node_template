@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { LOOKUP, STEP_A, STEP_C } from './sample-calls.ts';
+import { LOOKUP, STEP_A, STEP_C } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /** A read-only step between two writes: when undoing, it is skipped. */

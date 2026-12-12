@@ -1,16 +1,16 @@
-import { defineCall } from '@contracts/platform';
-import { CallOutcome } from '@platform/primitives';
+import { defineRpc } from '@contracts/platform';
+import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
-import { CallResolver } from '../../contract/call-resolver.ts';
+import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../../contract/payload-limit.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { HandlerOutcomeChecker } from '../handler-outcome-checker.ts';
-import { CallRoute } from '../call-route.ts';
+import { RpcRoute } from '../rpc-route.ts';
 import { ScriptedHandler } from './utils/scripted-handler.ts';
 import { ServerHarness } from './utils/server-harness.ts';
 
-const Reserve = defineCall({
+const Reserve = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -20,8 +20,8 @@ const Reserve = defineCall({
   description: 'Reserves stock.',
 });
 
-const route = CallRoute.bind(
-  new CallResolver().resolve(Reserve),
+const route = RpcRoute.bind(
+  new RpcResolver().resolve(Reserve),
   new ScriptedHandler(),
 );
 
@@ -39,7 +39,7 @@ describe('HandlerOutcomeChecker', () => {
         expect(
           checker.check(route, HandlerOutcomeChecker.outcomeOf(value)),
         ).toEqual(
-          CallOutcome.protocolViolation(
+          RpcOutcome.protocolViolation(
             InternalApiReason.InvalidHandlerResult,
             InternalApiErrorCode.InvalidHandlerResult,
           ),
@@ -50,8 +50,8 @@ describe('HandlerOutcomeChecker', () => {
     it('check, success whose output breaks the schema, answers invalid-output', () => {
       const checker = new HandlerOutcomeChecker(new PayloadLimit(1024));
 
-      expect(checker.check(route, CallOutcome.success({ wrong: 1 }))).toEqual(
-        CallOutcome.protocolViolation(
+      expect(checker.check(route, RpcOutcome.success({ wrong: 1 }))).toEqual(
+        RpcOutcome.protocolViolation(
           InternalApiReason.InvalidOutput,
           InternalApiErrorCode.InvalidOutput,
         ),
@@ -64,10 +64,10 @@ describe('HandlerOutcomeChecker', () => {
       expect(
         checker.check(
           route,
-          CallOutcome.success({ reservationId: 'r'.repeat(40) }),
+          RpcOutcome.success({ reservationId: 'r'.repeat(40) }),
         ),
       ).toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.PayloadTooLarge,
           InternalApiErrorCode.PayloadTooLarge,
         ),
@@ -78,13 +78,13 @@ describe('HandlerOutcomeChecker', () => {
       const checker = new HandlerOutcomeChecker(new PayloadLimit(1024));
 
       expect(
-        checker.check(route, CallOutcome.success({ reservationId: 'r-1' })),
-      ).toEqual(CallOutcome.success({ reservationId: 'r-1' }));
+        checker.check(route, RpcOutcome.success({ reservationId: 'r-1' })),
+      ).toEqual(RpcOutcome.success({ reservationId: 'r-1' }));
     });
 
     it('check, declared business error, returns it unchanged', () => {
       const checker = new HandlerOutcomeChecker(new PayloadLimit(1024));
-      const outcome = CallOutcome.businessError(ServerHarness.OUT_OF_STOCK);
+      const outcome = RpcOutcome.businessError(ServerHarness.OUT_OF_STOCK);
 
       expect(checker.check(route, outcome)).toEqual(outcome);
     });
@@ -93,9 +93,9 @@ describe('HandlerOutcomeChecker', () => {
       const checker = new HandlerOutcomeChecker(new PayloadLimit(1024));
 
       expect(
-        checker.check(route, CallOutcome.businessError('SURPRISE')),
+        checker.check(route, RpcOutcome.businessError('SURPRISE')),
       ).toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UndeclaredError,
           'SURPRISE',
         ),
@@ -103,8 +103,8 @@ describe('HandlerOutcomeChecker', () => {
     });
 
     it.each([
-      ['transient failure', CallOutcome.transientFailure('db-down')],
-      ['uncertain', CallOutcome.uncertain('timeout')],
+      ['transient failure', RpcOutcome.transientFailure('db-down')],
+      ['uncertain', RpcOutcome.uncertain('timeout')],
     ])('check, %s, returns it unchanged', (_label, outcome) => {
       const checker = new HandlerOutcomeChecker(new PayloadLimit(1024));
 
@@ -114,7 +114,7 @@ describe('HandlerOutcomeChecker', () => {
 
   describe('outcomeOf', () => {
     it('outcomeOf, handler result with an outcome, returns that outcome', () => {
-      const outcome = CallOutcome.transientFailure('db-down');
+      const outcome = RpcOutcome.transientFailure('db-down');
 
       expect(HandlerOutcomeChecker.outcomeOf({ outcome })).toBe(outcome);
     });

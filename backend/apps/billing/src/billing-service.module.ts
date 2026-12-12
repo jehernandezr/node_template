@@ -3,9 +3,9 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   billingContract,
-  BillingTenantDirectoryDescribeCall,
-  BillingTenantDirectoryCalls,
-  BillingTenantMoveCalls,
+  BillingTenantDirectoryDescribeRpc,
+  BillingTenantDirectoryRpcs,
+  BillingTenantMoveRpcs,
 } from '@contracts/billing';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -46,7 +46,7 @@ import { UsageModule } from './modules/usage/usage.module.ts';
     EntitlementsModule,
     AccountsModule,
     TenantMoveModule.forFeature({
-      calls: BillingTenantMoveCalls,
+      rpcs: BillingTenantMoveRpcs,
       manifests: [
         SubscriptionsModule.tenantMoveManifest,
         UsageModule.tenantMoveManifest,
@@ -55,9 +55,7 @@ import { UsageModule } from './modules/usage/usage.module.ts';
         // generated:modules:manifests
       ],
     }),
-    TenantDirectoryDescribeModule.forFeature(
-      BillingTenantDirectoryDescribeCall,
-    ),
+    TenantDirectoryDescribeModule.forFeature(BillingTenantDirectoryDescribeRpc),
     TenantDirectoryModule.forFeature({
       service: billingContract.service,
       manifests: [
@@ -67,7 +65,7 @@ import { UsageModule } from './modules/usage/usage.module.ts';
         PaymentsModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      calls: BillingTenantDirectoryCalls,
+      rpcs: BillingTenantDirectoryRpcs,
     }),
     // generated:modules
   ],

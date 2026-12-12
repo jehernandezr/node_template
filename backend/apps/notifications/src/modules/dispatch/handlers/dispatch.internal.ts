@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  NotifyUserCall,
-  WithdrawNotificationCall,
+  NotifyUserRpc,
+  WithdrawNotificationRpc,
   type NotifyUserInput,
   type NotifyUserResult,
   type WithdrawNotificationInput,
@@ -9,7 +9,7 @@ import {
 } from '@contracts/notifications';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { DispatchFacade } from '../application/dispatch.facade.ts';
 import { WithdrawNotificationUseCase } from '../application/withdraw-notification.use-case.ts';
 
@@ -22,11 +22,11 @@ export class DispatchInternalHandler {
   ) {}
 
   /**
-   * Internal call that notifies a user through the channels its preferences allow.
+   * Internal RPC that notifies a user through the channels its preferences allow.
    * @param input User, type, parameters and idempotency id.
    * @returns The channels used.
    */
-  @InternalHandler(NotifyUserCall)
+  @InternalHandler(NotifyUserRpc)
   async notify(
     input: NotifyUserInput,
   ): Promise<HandlerResult<NotifyUserResult>> {
@@ -38,7 +38,7 @@ export class DispatchInternalHandler {
       parameters: new Map(input.parameters.map((p) => [p.name, p.value])),
     });
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         notificationId: input.notificationId,
         channels: [...channels],
       }),
@@ -46,11 +46,11 @@ export class DispatchInternalHandler {
   }
 
   /**
-   * Internal call that withdraws a notification, the compensation of notifying a user.
+   * Internal RPC that withdraws a notification, the compensation of notifying a user.
    * @param input Notification and its owner.
    * @returns Whether the inbox still held it.
    */
-  @InternalHandler(WithdrawNotificationCall)
+  @InternalHandler(WithdrawNotificationRpc)
   async withdraw(
     input: WithdrawNotificationInput,
   ): Promise<HandlerResult<WithdrawNotificationResult>> {
@@ -59,7 +59,7 @@ export class DispatchInternalHandler {
       input.notificationId,
     );
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         notificationId: input.notificationId,
         withdrawn,
       }),

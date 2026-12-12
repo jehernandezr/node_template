@@ -1,6 +1,6 @@
 import {
   FeatureFlag,
-  GetUserAccessCall,
+  GetUserAccessRpc,
   IdentityErrorCode,
   Permission,
   PlanFeature,
@@ -8,10 +8,10 @@ import {
   type UserAccess,
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalAccessGrantSource } from '../internal-access-grant-source.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
@@ -19,17 +19,17 @@ const MEMBER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
 const STRANGER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f09';
 
 /** Fake identity: knows the access of a single tenant member. */
-class StubUserAccessHandler extends CallHandler<typeof GetUserAccessCall> {
+class StubUserAccessHandler extends RpcHandler<typeof GetUserAccessRpc> {
   override async handle(
     input: GetUserAccessInput,
   ): Promise<HandlerResult<UserAccess>> {
     if (input.userId !== MEMBER || input.tenantId !== TENANT) {
       return {
-        outcome: CallOutcome.businessError(IdentityErrorCode.UserNotFound),
+        outcome: RpcOutcome.businessError(IdentityErrorCode.UserNotFound),
       };
     }
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         permissions: [Permission.TasksRead],
         roles: ['member'],
         permissionVersion: '3.7',
@@ -46,9 +46,9 @@ describe('InternalAccessGrantSource', () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [GetUserAccessCall],
+    calls: [GetUserAccessRpc],
   });
-  api.router.register(GetUserAccessCall, new StubUserAccessHandler());
+  api.router.register(GetUserAccessRpc, new StubUserAccessHandler());
   const source = new InternalAccessGrantSource(api.client, ids);
 
   it('returns the permissions, features and flags identity answers', async () => {

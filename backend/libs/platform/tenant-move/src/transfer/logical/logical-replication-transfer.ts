@@ -251,7 +251,7 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
   /**
    * Deletes the slot once nobody uses it: the process that sent changes to the subscription takes a moment to
    * finish after the subscription is dropped.
-   * @throws TenantMoveError `RoundPending` if it is still in use when the call's budget runs out.
+   * @throws TenantMoveError `RoundPending` if it is still in use when the RPC's budget runs out.
    */
   private async dropSlot(
     source: DataSource,

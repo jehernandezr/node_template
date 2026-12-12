@@ -1,13 +1,13 @@
-import type { TenantDirectoryCalls } from '@contracts/platform';
+import type { TenantDirectoryRpcs } from '@contracts/platform';
 import {
   UuidV7IdGenerator,
   SystemClock,
   SystemRandomSource,
 } from '@platform/kernel';
-import type { CallOutcome } from '@platform/primitives';
+import type { RpcOutcome } from '@platform/primitives';
 import {
   ProvisionedService,
-  type InternalCallsClient,
+  type InternalRpcsClient,
   type ServiceTestServers,
 } from '@platform/service/test-utils';
 
@@ -21,16 +21,16 @@ export interface DirectoryRow {
 /** What a rehearsal leaves: two identical sign-ups, the resulting row and two identical removals. */
 export interface TenantDirectoryReport {
   readonly tenantId: string;
-  readonly placements: readonly CallOutcome<unknown>[];
+  readonly placements: readonly RpcOutcome<unknown>[];
   readonly placedRows: readonly DirectoryRow[];
-  readonly removals: readonly CallOutcome<unknown>[];
+  readonly removals: readonly RpcOutcome<unknown>[];
   readonly rowsAfterRemoval: readonly DirectoryRow[];
   /** What the sign-up of a group the service does not have returns. */
-  readonly unknownGroup: CallOutcome<unknown>;
+  readonly unknownGroup: RpcOutcome<unknown>;
 }
 
 /**
- * Calls the tenant directory calls of a running service, as the sign-up saga does: places a new
+ * Calls the tenant directory RPCs of a running service, as the sign-up saga does: places a new
  * tenant twice in the second group and removes it twice, like a repeated compensation.
  */
 export class TenantDirectoryRehearsal {
@@ -40,8 +40,8 @@ export class TenantDirectoryRehearsal {
   );
 
   constructor(
-    private readonly calls: TenantDirectoryCalls,
-    private readonly internal: InternalCallsClient,
+    private readonly calls: TenantDirectoryRpcs,
+    private readonly internal: InternalRpcsClient,
     private readonly servers: ServiceTestServers,
   ) {}
 

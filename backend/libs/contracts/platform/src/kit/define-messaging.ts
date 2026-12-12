@@ -1,7 +1,7 @@
 import { ContractDefinitionError } from './contract-definition-error.ts';
 import type { CommandDefinition } from './define-command.ts';
 import type { EventDefinition } from './define-event.ts';
-import type { CallRetryPolicy } from './define-call.ts';
+import type { RpcRetryPolicy } from './define-rpc.ts';
 
 /**
  * Topic of a service: the broadcast point of its events. Each event of the
@@ -37,7 +37,7 @@ export interface QueueSubscriptionSpec {
 }
 
 /** Retry policy of a queue: total deliveries and exponential backoff. */
-export type QueueRetryPolicy = CallRetryPolicy;
+export type QueueRetryPolicy = RpcRetryPolicy;
 
 /** Destination queue for messages that fail all their attempts. */
 export interface DeadLetterPolicy {

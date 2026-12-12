@@ -10,13 +10,13 @@ import { notificationsContract } from '../contract.ts';
 import {
   NotificationsErrorCode,
   NotificationsEvent,
-  NotificationsCall,
+  NotificationsRpc,
   NotificationsRoute,
 } from '../enums/identifiers.enum.ts';
 import { notificationsErrorCatalog } from '../errors/notifications-error-catalog.ts';
 
 const routes = Object.values(notificationsContract.routes);
-const calls = Object.values(notificationsContract.calls);
+const calls = Object.values(notificationsContract.rpcs);
 const events = Object.values(notificationsContract.events);
 const commands = Object.values(notificationsContract.commands);
 
@@ -39,9 +39,9 @@ describe('notificationsContract', () => {
     );
   });
 
-  it('declares every NotificationsCall value exactly once', () => {
+  it('declares every NotificationsRpc value exactly once', () => {
     expect(calls.map((op) => op.id).sort()).toEqual(
-      Object.values(NotificationsCall).sort(),
+      Object.values(NotificationsRpc).sort(),
     );
   });
 

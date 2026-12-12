@@ -4,7 +4,7 @@ import {
   InternalApiAuthKind,
   InternalApiSignerKind,
   LatticeIdentityAuthenticator,
-  type InternalCallAuthenticator,
+  type InternalRpcAuthenticator,
   type InternalRequestSigner,
 } from '@platform/internal-api';
 import type {
@@ -69,7 +69,7 @@ export class SignedInternalHttp {
   }
 
   private authenticatorOf(values: InternalHttpConfig): {
-    authenticator?: InternalCallAuthenticator;
+    authenticator?: InternalRpcAuthenticator;
   } {
     if (values.INTERNAL_API_AUTH === InternalApiAuthKind.Hmac) {
       return {};

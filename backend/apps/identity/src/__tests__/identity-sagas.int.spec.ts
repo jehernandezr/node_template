@@ -1,11 +1,11 @@
 import { UserErasures } from '@platform/persistence';
 import { BillingEvent } from '@contracts/billing';
 import {
-  ActivateTenantCall,
-  CreateTenantCall,
-  EraseUserCall,
-  RestoreUserCall,
-  SuspendUserCall,
+  ActivateTenantRpc,
+  CreateTenantRpc,
+  EraseUserRpc,
+  RestoreUserRpc,
+  SuspendUserRpc,
   IdentityErrorCode,
   IdentityEvent,
   MembershipChangeKind,
@@ -103,7 +103,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
 
   it('stores the plan features that billing reports and suspends and reactivates the tenant with its subscription', async () => {
     acme = { tenantId: TestIds.next() };
-    await app.internal().invoke(CreateTenantCall, {
+    await app.internal().invoke(CreateTenantRpc, {
       tenantId: acme.tenantId,
       slug: 'acme-billing',
       name: 'Acme',
@@ -111,9 +111,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       kind: TenantKind.Organization,
       ownerUserId: IdentityJourney.userIdFrom(anaSession.accessToken),
     });
-    await app
-      .internal()
-      .invoke(ActivateTenantCall, { tenantId: acme.tenantId });
+    await app.internal().invoke(ActivateTenantRpc, { tenantId: acme.tenantId });
     const features = await deliver(
       BillingEvent.EntitlementsChanged,
       acme.tenantId,
@@ -175,11 +173,11 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
 
     expect(started.status).toBe(202);
     await expect(queuedStarts(sagaId)).resolves.toHaveLength(1);
-    await app.internal().invoke(SuspendUserCall, {
+    await app.internal().invoke(SuspendUserRpc, {
       userId,
       reason: UserSuspensionReason.AccountDeletion,
     });
-    await app.internal().invoke(EraseUserCall, { userId });
+    await app.internal().invoke(EraseUserRpc, { userId });
     await expect(userRow()).resolves.toEqual([
       { status: UserStatus.Suspended, email: 'ana.sagas@example.com' },
     ]);
@@ -244,10 +242,10 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     const kept = await users.register('kept.erase@example.com');
     const purged = await users.register('purged.erase@example.com');
 
-    await app.internal().invoke(EraseUserCall, { userId: kept.userId });
+    await app.internal().invoke(EraseUserRpc, { userId: kept.userId });
     const restored = await app
       .internal()
-      .invoke(RestoreUserCall, { userId: kept.userId });
+      .invoke(RestoreUserRpc, { userId: kept.userId });
     await app
       .get(UserErasures)
       .mark(purged, new Date('2020-01-01T00:00:00.000Z'));
@@ -269,7 +267,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     const second = await users.register('second.removals@example.com');
     const member = await users.register('member.removals@example.com');
     const tenantId = TestIds.next();
-    await app.internal().invoke(CreateTenantCall, {
+    await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug: 'two-removals',
       name: 'two-removals',
@@ -277,7 +275,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       kind: TenantKind.Organization,
       ownerUserId: first.userId,
     });
-    await app.internal().invoke(ActivateTenantCall, { tenantId });
+    await app.internal().invoke(ActivateTenantRpc, { tenantId });
     const probe = app.shards();
     const shard = await probe.shardOfTenant(tenantId);
     const [owners] = await probe.rowsIn<{ id: string }>(
@@ -298,7 +296,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         (error: unknown) => error,
       );
 
-    await app.internal().invoke(EraseUserCall, { userId: first.userId });
+    await app.internal().invoke(EraseUserRpc, { userId: first.userId });
     await app.get(PurgeUserUseCase).execute(first.userId);
     expect(secondDeletion).toMatchObject({
       code: IdentityErrorCode.AccessLastOwner,

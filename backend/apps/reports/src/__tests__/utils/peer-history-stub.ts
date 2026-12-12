@@ -5,10 +5,10 @@ import {
   type ServerResponse,
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { ListInvoiceChangesCall, type InvoiceChange } from '@contracts/billing';
-import { ListTaskChangesCall, type TaskChange } from '@contracts/tasks';
+import { ListInvoiceChangesRpc, type InvoiceChange } from '@contracts/billing';
+import { ListTaskChangesRpc, type TaskChange } from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 
 interface PageInput {
   readonly tenantId: string;
@@ -75,13 +75,13 @@ export class PeerHistoryStub {
   }
 
   private outcomeOf(url: string | undefined, input: PageInput) {
-    if (url === InternalApiRoute.pathOf(ListTaskChangesCall.id)) {
-      return CallOutcome.success(this.pageOf(this.tasks, input));
+    if (url === InternalApiRoute.pathOf(ListTaskChangesRpc.id)) {
+      return RpcOutcome.success(this.pageOf(this.tasks, input));
     }
-    if (url === InternalApiRoute.pathOf(ListInvoiceChangesCall.id)) {
-      return CallOutcome.success(this.pageOf(this.invoices, input));
+    if (url === InternalApiRoute.pathOf(ListInvoiceChangesRpc.id)) {
+      return RpcOutcome.success(this.pageOf(this.invoices, input));
     }
-    return CallOutcome.protocolViolation(`unknown ${url ?? ''}`);
+    return RpcOutcome.protocolViolation(`unknown ${url ?? ''}`);
   }
 
   private pageOf<T>(

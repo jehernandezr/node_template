@@ -1890,18 +1890,18 @@ final class ReactivateUserInput {
 
 /// Result of suspending or reactivating a user.
 @immutable
-final class UserCallResult {
-  const UserCallResult({required this.userId, required this.status});
+final class UserRpcResult {
+  const UserRpcResult({required this.userId, required this.status});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory UserCallResult.fromJson(Map<String, dynamic> json) {
+  factory UserRpcResult.fromJson(Map<String, dynamic> json) {
     try {
-      return UserCallResult(
+      return UserRpcResult(
         userId: json['userId'] as String,
         status: decodeEnum(json['status'], UserStatus.tryParse, 'UserStatus'),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid UserCallResult: $error', json);
+      throw FormatException('Invalid UserRpcResult: $error', json);
     }
   }
 
@@ -1916,12 +1916,12 @@ final class UserCallResult {
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(UserCallResult value) => value.toJson();
+  static Map<String, dynamic> encode(UserRpcResult value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is UserCallResult &&
+      other is UserRpcResult &&
           contractEquals(userId, other.userId) &&
           contractEquals(status, other.status);
 
@@ -3644,15 +3644,15 @@ final class SwitchTenantRequest {
   int get hashCode => contractHash([tenantId]);
 }
 
-/// Result of a call on the lifecycle of a tenant.
+/// Result of an RPC on the lifecycle of a tenant.
 @immutable
-final class TenantCallResult {
-  const TenantCallResult({required this.tenantId, required this.status});
+final class TenantRpcResult {
+  const TenantRpcResult({required this.tenantId, required this.status});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory TenantCallResult.fromJson(Map<String, dynamic> json) {
+  factory TenantRpcResult.fromJson(Map<String, dynamic> json) {
     try {
-      return TenantCallResult(
+      return TenantRpcResult(
         tenantId: json['tenantId'] as String,
         status: decodeEnum(
           json['status'],
@@ -3661,7 +3661,7 @@ final class TenantCallResult {
         ),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid TenantCallResult: $error', json);
+      throw FormatException('Invalid TenantRpcResult: $error', json);
     }
   }
 
@@ -3676,12 +3676,12 @@ final class TenantCallResult {
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(TenantCallResult value) => value.toJson();
+  static Map<String, dynamic> encode(TenantRpcResult value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is TenantCallResult &&
+      other is TenantRpcResult &&
           contractEquals(tenantId, other.tenantId) &&
           contractEquals(status, other.status);
 

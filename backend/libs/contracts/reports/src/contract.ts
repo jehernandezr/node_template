@@ -1,16 +1,16 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { ReportsLimits } from './constants/reports.constants.ts';
 import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
-  ReportsCall,
+  ReportsRpc,
   ReportsQueue,
   ReportsRoute,
   ReportsTopic,
@@ -32,9 +32,9 @@ import {
   RunsQueue,
 } from './events/index.ts';
 import {
-  EraseReportsUserDataCall,
-  RestoreReportsUserDataCall,
-} from './internal/report.calls.ts';
+  EraseReportsUserDataRpc,
+  RestoreReportsUserDataRpc,
+} from './internal/report.rpcs.ts';
 import {
   CreateRunRoute,
   DownloadRunRoute,
@@ -44,16 +44,15 @@ import {
 } from './http/report.routes.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The tenant move calls of reports, with their exact type to register and call them. */
-export const ReportsTenantMoveCalls = defineTenantMoveCalls('reports');
+/** The tenant move RPCs of reports, with their exact type to register and call them. */
+export const ReportsTenantMoveRpcs = defineTenantMoveRpcs('reports');
 
-/** The reports tenant directory describe call, with its exact type to register and call it. */
-export const ReportsTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('reports');
+/** The reports tenant directory describe RPC, with its exact type to register and call it. */
+export const ReportsTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('reports');
 
-/** The tenant directory calls of reports, with their exact type to register and call them. */
-export const ReportsTenantDirectoryCalls =
-  defineTenantDirectoryCalls('reports');
+/** The tenant directory RPCs of reports, with their exact type to register and call them. */
+export const ReportsTenantDirectoryRpcs = defineTenantDirectoryRpcs('reports');
 
 /** Contract of the reports service: report catalog, runs and event-driven projections. */
 export const reportsContract = defineServiceContract({
@@ -68,7 +67,7 @@ export const reportsContract = defineServiceContract({
     ReportColumnKind,
     ReportsErrorCode,
     ReportsRoute,
-    ReportsCall,
+    ReportsRpc,
     ReportsEvent,
     ReportsCommand,
     ReportsTopic,
@@ -110,19 +109,19 @@ export const reportsContract = defineServiceContract({
     getRun: GetRunRoute,
     downloadRun: DownloadRunRoute,
   },
-  calls: {
-    eraseUserData: EraseReportsUserDataCall,
-    restoreUserData: RestoreReportsUserDataCall,
-    tenantMoveSync: ReportsTenantMoveCalls.tenantMoveSync,
-    tenantMoveFinalize: ReportsTenantMoveCalls.tenantMoveFinalize,
-    tenantMoveAbort: ReportsTenantMoveCalls.tenantMoveAbort,
-    tenantMovePoint: ReportsTenantMoveCalls.tenantMovePoint,
-    tenantMoveUnpoint: ReportsTenantMoveCalls.tenantMoveUnpoint,
-    tenantMoveReopen: ReportsTenantMoveCalls.tenantMoveReopen,
-    tenantMoveCleanup: ReportsTenantMoveCalls.tenantMoveCleanup,
-    tenantDirectoryDescribe: ReportsTenantDirectoryDescribeCall,
-    tenantDirectoryPlace: ReportsTenantDirectoryCalls.tenantDirectoryPlace,
-    tenantDirectoryRemove: ReportsTenantDirectoryCalls.tenantDirectoryRemove,
+  rpcs: {
+    eraseUserData: EraseReportsUserDataRpc,
+    restoreUserData: RestoreReportsUserDataRpc,
+    tenantMoveSync: ReportsTenantMoveRpcs.tenantMoveSync,
+    tenantMoveFinalize: ReportsTenantMoveRpcs.tenantMoveFinalize,
+    tenantMoveAbort: ReportsTenantMoveRpcs.tenantMoveAbort,
+    tenantMovePoint: ReportsTenantMoveRpcs.tenantMovePoint,
+    tenantMoveUnpoint: ReportsTenantMoveRpcs.tenantMoveUnpoint,
+    tenantMoveReopen: ReportsTenantMoveRpcs.tenantMoveReopen,
+    tenantMoveCleanup: ReportsTenantMoveRpcs.tenantMoveCleanup,
+    tenantDirectoryDescribe: ReportsTenantDirectoryDescribeRpc,
+    tenantDirectoryPlace: ReportsTenantDirectoryRpcs.tenantDirectoryPlace,
+    tenantDirectoryRemove: ReportsTenantDirectoryRpcs.tenantDirectoryRemove,
   },
   events: { runCompleted: RunCompletedEvent },
   commands: { executeRun: ExecuteRunCommand },

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { GetUserProfileCall, IdentityErrorCode } from '@contracts/identity';
+import { GetUserProfileRpc, IdentityErrorCode } from '@contracts/identity';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.ts';
 import type { Recipient } from '../domain/recipient.ts';
 import { RecipientDirectory } from '../ports/recipient-directory.ts';
@@ -20,18 +20,18 @@ export class IdentityRecipientDirectory extends RecipientDirectory {
   /** @throws IdentityUnavailableError if identity does not respond. */
   override async find(userId: string): Promise<Recipient | null> {
     const outcome = await this.client.call(
-      GetUserProfileCall,
+      GetUserProfileRpc,
       { userId },
       { idempotencyKey: this.ids.next().toString() },
     );
     if (
-      outcome.kind === CallOutcomeKind.BusinessError &&
+      outcome.kind === RpcOutcomeKind.BusinessError &&
       outcome.code === IdentityErrorCode.UserNotFound
     ) {
       return null;
     }
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new IdentityUnavailableError(GetUserProfileCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new IdentityUnavailableError(GetUserProfileRpc.id, outcome.kind);
     }
     const profile = outcome.value;
     return {

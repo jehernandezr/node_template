@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { LOOSE_A } from './sample-calls.ts';
+import { LOOSE_A } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /** A step whose input has a cycle: it is not JSON. */

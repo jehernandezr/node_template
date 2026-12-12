@@ -3,7 +3,7 @@ import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.ts';
 import type { CommandDefinition } from './define-command.ts';
 import type { EventDefinition } from './define-event.ts';
 import type { QueueDefinition, TopicDefinition } from './define-messaging.ts';
-import type { CallDefinition } from './define-call.ts';
+import type { RpcDefinition } from './define-rpc.ts';
 import type { RouteDefinition } from './define-route.ts';
 import { ServiceContractValidator } from './service-contract-validator.ts';
 
@@ -30,7 +30,7 @@ export interface ServiceContract {
   /** Named schemas. Every route, call and message uses schemas from here or from another contract. */
   readonly schemas: Readonly<Record<string, z.ZodType>>;
   readonly routes: Readonly<Record<string, RouteDefinition>>;
-  readonly calls: Readonly<Record<string, CallDefinition>>;
+  readonly rpcs: Readonly<Record<string, RpcDefinition>>;
   /** Events the service publishes. Each one goes in one of its `topics`. */
   readonly events: Readonly<Record<string, EventDefinition>>;
   /** Commands the service handles. Each one arrives at one of its `queues`. */
@@ -65,7 +65,7 @@ export function defineServiceContract(
     constants: spec.constants ?? {},
     schemas: spec.schemas ?? {},
     routes: spec.routes ?? {},
-    calls: spec.calls ?? {},
+    rpcs: spec.rpcs ?? {},
     events: spec.events ?? {},
     commands: spec.commands ?? {},
     topics: spec.topics ?? {},

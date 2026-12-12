@@ -6,7 +6,7 @@ export enum InternalApiErrorCode {
   MissingCompensation = 'PLATFORM.INTERNAL_API.MISSING_COMPENSATION',
   MissingHandler = 'PLATFORM.INTERNAL_API.MISSING_HANDLER',
   NonJsonSafeSchema = 'PLATFORM.INTERNAL_API.NON_JSON_SAFE_SCHEMA',
-  /** The value received as a call is not a `defineCall` descriptor. */
+  /** The value received as an RPC is not a `defineRpc` descriptor. */
   InvalidCall = 'PLATFORM.INTERNAL_API.INVALID_CALL',
   /** Idempotency key or tenant missing, empty or too long. */
   InvalidIdempotencyKey = 'PLATFORM.INTERNAL_API.INVALID_IDEMPOTENCY_KEY',
@@ -16,16 +16,16 @@ export enum InternalApiErrorCode {
   IdempotencyKeyReuse = 'PLATFORM.INTERNAL_API.IDEMPOTENCY_KEY_REUSE',
   /** The serialized input or output exceeds the limit. */
   PayloadTooLarge = 'PLATFORM.INTERNAL_API.PAYLOAD_TOO_LARGE',
-  /** A handler returned something that is not a `CallOutcome`. */
+  /** A handler returned something that is not an `RpcOutcome`. */
   InvalidHandlerResult = 'PLATFORM.INTERNAL_API.INVALID_HANDLER_RESULT',
-  /** A call can take longer than the registry allows per call, retries included. */
+  /** An RPC can take longer than the registry allows per call, retries included. */
   CallBudgetExceeded = 'PLATFORM.INTERNAL_API.CALL_BUDGET_EXCEEDED',
-  /** The call signature is missing, does not match or is outside the time window. */
+  /** The RPC signature is missing, does not match or is outside the time window. */
   Unauthenticated = 'PLATFORM.INTERNAL_API.UNAUTHENTICATED',
-  /** The body or the headers of the call do not have the protocol shape. */
+  /** The body or the headers of the RPC do not have the protocol shape. */
   InvalidRequest = 'PLATFORM.INTERNAL_API.INVALID_REQUEST',
   /** The transport or signing options are not valid. */
   InvalidConfiguration = 'PLATFORM.INTERNAL_API.INVALID_CONFIGURATION',
-  /** No base URL is configured for the service that owns the call. */
+  /** No base URL is configured for the service that owns the RPC. */
   UnknownService = 'PLATFORM.INTERNAL_API.UNKNOWN_SERVICE',
 }

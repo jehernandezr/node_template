@@ -294,11 +294,11 @@ enum BillingRoute {
   }
 }
 
-/// Enum `BillingCall` of the `billing` contract.
+/// Enum `BillingRpc` of the `billing` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum BillingCall {
+enum BillingRpc {
   openAccount('billing.accounts.open.v1'),
   closeAccount('billing.accounts.close.v1'),
   getEntitlements('billing.entitlements.get.v1'),
@@ -318,13 +318,13 @@ enum BillingCall {
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1');
 
-  const BillingCall(this.wireCode);
+  const BillingRpc(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static BillingCall? tryParse(String code) {
+  static BillingRpc? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

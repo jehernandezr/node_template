@@ -1,10 +1,10 @@
 import {
   Compensation,
-  defineCall,
-  type CallDefinition,
+  defineRpc,
+  type RpcDefinition,
 } from '@contracts/platform';
 import {
-  CallResolver,
+  RpcResolver,
   ContractRegistry,
   JsonSafetyChecker,
 } from '@platform/internal-api';
@@ -21,7 +21,7 @@ import type { SagaManager } from '../saga-manager.ts';
 import { FakeParticipant, SagaEngineKit } from '../../__tests__/utils/index.ts';
 
 /** Declares a step of an `InlineSaga`. */
-type StepOf<S> = <D extends CallDefinition>(
+type StepOf<S> = <D extends RpcDefinition>(
   call: D,
   options?: SagaStepOptions<S, StepInputOf<D>, StepOutputOf<D>>,
 ) => void;
@@ -55,7 +55,7 @@ class InlineSaga<S> extends Saga<S> {
 }
 
 describe('Saga.compile', () => {
-  const CREATE_A = defineCall({
+  const CREATE_A = defineRpc({
     id: 'a.item.create.v1',
     input: z.object({ name: z.string() }),
     output: z.object({ id: z.string() }),
@@ -63,7 +63,7 @@ describe('Saga.compile', () => {
     compensatedBy: 'a.item.remove.v1',
     description: 'Creates an a.',
   });
-  const CREATE_B = defineCall({
+  const CREATE_B = defineRpc({
     id: 'b.item.create.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -71,7 +71,7 @@ describe('Saga.compile', () => {
     compensatedBy: 'b.item.remove.v1',
     description: 'Creates a b.',
   });
-  const SEND = defineCall({
+  const SEND = defineRpc({
     id: 'post.item.send.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -80,7 +80,7 @@ describe('Saga.compile', () => {
     compensationReason: 'A sent post cannot be recalled.',
     description: 'Sends a post.',
   });
-  const UNDOABLE_A = defineCall({
+  const UNDOABLE_A = defineRpc({
     id: 'a.item.create-final.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -89,7 +89,7 @@ describe('Saga.compile', () => {
     compensationReason: 'Nothing undoes it.',
     description: 'Creates an a for good.',
   });
-  const RESERVE = defineCall({
+  const RESERVE = defineRpc({
     id: 'stock.reserve.v1',
     input: z.object({ sku: z.string() }),
     output: z.object({ reservationId: z.string() }),
@@ -97,7 +97,7 @@ describe('Saga.compile', () => {
     compensatedBy: 'stock.release.v1',
     description: 'Reserves stock.',
   });
-  const LOOKUP = defineCall({
+  const LOOKUP = defineRpc({
     id: 'stock.lookup.v1',
     input: z.object({ sku: z.string() }),
     output: z.object({ price: z.number() }),
@@ -105,7 +105,7 @@ describe('Saga.compile', () => {
     mutating: false,
     description: 'Reads a price.',
   });
-  const SHIP = defineCall({
+  const SHIP = defineRpc({
     id: 'stock.ship.v1',
     input: z.object({ reservationId: z.string() }),
     output: z.object({ shipmentId: z.string() }),
@@ -114,7 +114,7 @@ describe('Saga.compile', () => {
     compensationReason: 'A shipment cannot be recalled.',
     description: 'Ships.',
   });
-  const EMAIL = defineCall({
+  const EMAIL = defineRpc({
     id: 'mail.send.v1',
     input: z.object({ to: z.string() }),
     output: z.object({ sent: z.boolean() }),
@@ -139,9 +139,9 @@ describe('Saga.compile', () => {
     return undefined;
   }
 
-  const resolver = new CallResolver();
+  const resolver = new RpcResolver();
 
-  it('compiles the steps, the forward-only boundary and the compensation calls', () => {
+  it('compiles the steps, the forward-only boundary and the compensation RPCs', () => {
     const saga = new InlineSaga<Order>('valid', 60_000, (step) => {
       step(CREATE_A, { input: () => ({ name: 'a' }) });
       step(CREATE_B);
@@ -267,7 +267,7 @@ describe('Saga.compile', () => {
     expect(compiled.steps[0]?.definition).toBe(RESERVE);
   });
 
-  it('rejects a call with Compensation.None that is not forward-only', () => {
+  it('rejects an RPC with Compensation.None that is not forward-only', () => {
     const saga = new InlineSaga<Order>('order', (step) => {
       step(SHIP);
     });
@@ -276,7 +276,7 @@ describe('Saga.compile', () => {
     );
   });
 
-  it('accepts a read-only call that is not forward-only, with nothing to compensate', () => {
+  it('accepts a read-only RPC that is not forward-only, with nothing to compensate', () => {
     const saga = new InlineSaga<Order>('order', (step) => {
       step(LOOKUP, {
         onSuccess: (s, out) => {
@@ -316,7 +316,7 @@ describe('Saga.compile', () => {
 });
 
 describe('SagaManager registration', () => {
-  const CREATE = defineCall({
+  const CREATE = defineRpc({
     id: 'a.item.create.v1',
     input: z.object({ name: z.string() }),
     output: z.object({ id: z.string() }),
@@ -324,7 +324,7 @@ describe('SagaManager registration', () => {
     compensatedBy: 'a.item.remove.v1',
     description: 'Creates an a.',
   });
-  const REMOVE = defineCall({
+  const REMOVE = defineRpc({
     id: 'a.item.remove.v1',
     input: z.object({ id: z.string() }),
     output: z.object({ removed: z.boolean() }),
@@ -333,7 +333,7 @@ describe('SagaManager registration', () => {
     compensationReason: 'Removing is not undone.',
     description: 'Removes an a.',
   });
-  const SEND = defineCall({
+  const SEND = defineRpc({
     id: 'post.item.send.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -342,7 +342,7 @@ describe('SagaManager registration', () => {
     compensationReason: 'A sent post cannot be recalled.',
     description: 'Sends a post.',
   });
-  const UNDOABLE = defineCall({
+  const UNDOABLE = defineRpc({
     id: 'a.item.create-final.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -492,7 +492,7 @@ describe('SagaManager registration', () => {
 
 describe('Saga.issues', () => {
   const REGISTRY_COLLABORATORS = {
-    resolver: new CallResolver(),
+    resolver: new RpcResolver(),
     jsonSafety: new JsonSafetyChecker(),
   };
 
@@ -501,7 +501,7 @@ describe('Saga.issues', () => {
     retry: { maxAttempts: 2, baseMs: 10, maxMs: 100 },
   } as const;
 
-  const CREATE = defineCall({
+  const CREATE = defineRpc({
     id: 'a.item.create.v1',
     input: z.object({ name: z.string() }),
     output: z.object({ id: z.string() }),
@@ -510,7 +510,7 @@ describe('Saga.issues', () => {
     description: 'Creates an a.',
     ...FAST,
   });
-  const REMOVE = defineCall({
+  const REMOVE = defineRpc({
     id: 'a.item.remove.v1',
     input: z.object({ id: z.string() }),
     output: z.object({ removed: z.boolean() }),
@@ -520,7 +520,7 @@ describe('Saga.issues', () => {
     description: 'Removes an a.',
     ...FAST,
   });
-  const SEND = defineCall({
+  const SEND = defineRpc({
     id: 'post.item.send.v1',
     input: z.unknown(),
     output: z.unknown(),
@@ -540,9 +540,9 @@ describe('Saga.issues', () => {
     }
   }
 
-  const resolver = new CallResolver();
+  const resolver = new RpcResolver();
 
-  function registryWith(...definitions: CallDefinition[]): ContractRegistry {
+  function registryWith(...definitions: RpcDefinition[]): ContractRegistry {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(...definitions);
     return registry;
@@ -567,7 +567,7 @@ describe('Saga.issues', () => {
     ).toEqual([]);
   });
 
-  it('reports a call that is not registered', () => {
+  it('reports an RPC that is not registered', () => {
     const issues = new FlowSaga().issues(resolver, {
       maxStepDurationMs: 10_000,
       contracts: registryWith(REMOVE, SEND),
@@ -579,7 +579,7 @@ describe('Saga.issues', () => {
   });
 
   it('reports a compensation that differs from the contract compensatedBy', () => {
-    const CreateOther = defineCall({
+    const CreateOther = defineRpc({
       id: 'a.item.create.v1',
       input: z.object({ name: z.string() }),
       output: z.object({ id: z.string() }),
@@ -598,7 +598,7 @@ describe('Saga.issues', () => {
   });
 
   it('reports a mutating step that can be undone whose contract declares no compensation', () => {
-    const CreateFinal = defineCall({
+    const CreateFinal = defineRpc({
       id: 'a.item.create.v1',
       input: z.object({ name: z.string() }),
       output: z.object({ id: z.string() }),
@@ -618,7 +618,7 @@ describe('Saga.issues', () => {
   });
 
   it('reports a forward-only step that the contract does not mark idempotent', () => {
-    const SendOnce = defineCall({
+    const SendOnce = defineRpc({
       id: 'post.item.send.v1',
       input: z.unknown(),
       output: z.unknown(),
@@ -638,7 +638,7 @@ describe('Saga.issues', () => {
   });
 
   it('reports a registered compensation that is not idempotent', () => {
-    const RemoveOnce = defineCall({
+    const RemoveOnce = defineRpc({
       id: 'a.item.remove.v1',
       input: z.object({ id: z.string() }),
       output: z.object({ removed: z.boolean() }),
@@ -666,7 +666,7 @@ describe('Saga.issues', () => {
     expect(codesOf(issues)).toContain(SagaIssueCode.UnregisteredCompensation);
   });
 
-  it('reports a call whose budget exceeds maxStepDurationMs', () => {
+  it('reports an RPC whose budget exceeds maxStepDurationMs', () => {
     const issues = new FlowSaga().issues(resolver, {
       maxStepDurationMs: 100,
       contracts: registryWith(CREATE, REMOVE, SEND),

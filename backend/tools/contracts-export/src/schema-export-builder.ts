@@ -180,7 +180,7 @@ export class SchemaExportBuilder {
     contract: ServiceContract,
     context: ServiceExportContext,
   ): Json[] {
-    return Object.entries(contract.calls).map(([name, op]) => {
+    return Object.entries(contract.rpcs).map(([name, op]) => {
       const where = `call ${name}`;
       this.checkErrors(context, op.errors, where);
       const entry: JsonObject = {

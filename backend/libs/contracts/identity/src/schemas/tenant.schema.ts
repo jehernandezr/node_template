@@ -22,7 +22,7 @@ import type {
   ReactivateTenantInput,
   SuspendTenantInput,
   SwitchTenantRequest,
-  TenantCallResult,
+  TenantRpcResult,
   TenantListItem,
   TenantListPage,
   TenantRefInput,
@@ -148,11 +148,11 @@ export const SwitchTenantRequestSchema = z
     'Tenant the open session switches to.',
   ) satisfies z.ZodType<SwitchTenantRequest>;
 
-export const TenantCallResultSchema = z
+export const TenantRpcResultSchema = z
   .object({ tenantId: IdSchema, status: TenantLifecycleSchema })
   .describe(
-    'Result of a call on the lifecycle of a tenant.',
-  ) satisfies z.ZodType<TenantCallResult>;
+    'Result of an RPC on the lifecycle of a tenant.',
+  ) satisfies z.ZodType<TenantRpcResult>;
 
 export const CreateTenantInputSchema = z
   .strictObject({

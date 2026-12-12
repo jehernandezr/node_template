@@ -1,8 +1,8 @@
-import { Compensation, defineCall } from '@contracts/platform';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { Compensation, defineRpc } from '@contracts/platform';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import { Saga } from '../../application/saga.ts';
 import { InternalClientInvoker } from '../internal-client-invoker.ts';
@@ -19,7 +19,7 @@ const FAST = {
   retry: { maxAttempts: 2, baseMs: 10, maxMs: 100 },
 } as const;
 
-const CreateAccount = defineCall({
+const CreateAccount = defineRpc({
   id: 'acct.create.v1',
   input: z.object({ name: z.string().min(1) }),
   output: z.object({ accountId: z.string() }),
@@ -29,7 +29,7 @@ const CreateAccount = defineCall({
   ...FAST,
 });
 
-const RemoveAccount = defineCall({
+const RemoveAccount = defineRpc({
   id: 'acct.remove.v1',
   input: z.object({ accountId: z.string() }),
   output: z.object({ removed: z.boolean() }),
@@ -40,7 +40,7 @@ const RemoveAccount = defineCall({
   ...FAST,
 });
 
-const Notify = defineCall({
+const Notify = defineRpc({
   id: 'acct.notify.v1',
   input: z.object({ accountId: z.string() }),
   output: z.object({ sent: z.boolean() }),
@@ -50,8 +50,8 @@ const Notify = defineCall({
   ...FAST,
 });
 
-/** Handler that counts its calls and always responds with success. */
-class CountingHandler extends CallHandler {
+/** Handler that counts its RPCs and always responds with success. */
+class CountingHandler extends RpcHandler {
   calls = 0;
 
   constructor(private readonly answer: Record<string, unknown>) {
@@ -61,7 +61,7 @@ class CountingHandler extends CallHandler {
   override handle(): Promise<HandlerResult<never>> {
     this.calls += 1;
     return Promise.resolve({
-      outcome: CallOutcome.success(this.answer),
+      outcome: RpcOutcome.success(this.answer),
     } as HandlerResult<never>);
   }
 }

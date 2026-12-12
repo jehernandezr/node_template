@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { CallOutcomeKind, FailureClassifier } from '@platform/primitives';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { RpcOutcomeKind, FailureClassifier } from '@platform/primitives';
+import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
 import { InternalRouter } from '../../server/internal-router.ts';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
-import { E2eCalls } from './utils/e2e-calls.ts';
+import { E2eCalls } from './utils/e2e-rpcs.ts';
 import { FailoverHandlers } from './utils/failover-handlers.ts';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
 import { SqlStateFailureRule } from './utils/sql-state-failure-rule.ts';
@@ -18,8 +18,8 @@ async function greetDuringFailover(
       InternalApiPlatformTestingModule,
       InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedCallStore,
-        calls: [E2eCalls.Greet],
+        processedStore: InMemoryProcessedRpcStore,
+        rpcs: [E2eCalls.Greet],
       }),
     ],
     providers: [FailoverHandlers],
@@ -50,14 +50,14 @@ describe('InternalApiModule failure classification', () => {
           new SqlStateFailureRule(new Set([FailoverHandlers.ADMIN_SHUTDOWN])),
         ]),
       ),
-    ).resolves.toMatchObject({ kind: CallOutcomeKind.TransientFailure });
+    ).resolves.toMatchObject({ kind: RpcOutcomeKind.TransientFailure });
   });
 
   it('answers the same failure as a protocol violation with a classifier that lacks the database rules', async () => {
     await expect(
       greetDuringFailover(new FailureClassifier()),
     ).resolves.toMatchObject({
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
     });
   });
 });

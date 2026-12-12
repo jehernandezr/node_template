@@ -1,29 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalHandler } from '../../internal-handler.decorator.ts';
-import type { HandlerInputOf } from '../../../contract/call-io.type.ts';
+import type { HandlerInputOf } from '../../../contract/rpc-io.type.ts';
 import type { HandlerResult } from '../../../server/handler-result.ts';
-import { ExplorerCalls } from './explorer-calls.ts';
+import { ExplorerRpcs } from './explorer-rpcs.ts';
 
-/** Provider with decorated methods that count their calls. */
+/** Provider with decorated methods that count their RPCs. */
 @Injectable()
 export class DecoratedHandlers {
   countCalls = 0;
   echoCalls = 0;
 
-  @InternalHandler(ExplorerCalls.Count)
+  @InternalHandler(ExplorerRpcs.Count)
   count(): Promise<HandlerResult<unknown>> {
     this.countCalls += 1;
-    return Promise.resolve({ outcome: CallOutcome.success({ total: 3 }) });
+    return Promise.resolve({ outcome: RpcOutcome.success({ total: 3 }) });
   }
 
-  @InternalHandler(ExplorerCalls.Echo)
+  @InternalHandler(ExplorerRpcs.Echo)
   echo(
-    input: HandlerInputOf<typeof ExplorerCalls.Echo>,
+    input: HandlerInputOf<typeof ExplorerRpcs.Echo>,
   ): Promise<HandlerResult<unknown>> {
     this.echoCalls += 1;
     return Promise.resolve({
-      outcome: CallOutcome.success({ sku: input.sku }),
+      outcome: RpcOutcome.success({ sku: input.sku }),
     });
   }
 }

@@ -1,0 +1,172 @@
+import type { Clock } from '@platform/kernel';
+import { validateContract } from '@contracts/platform';
+import type { TenantContext } from '@platform/observability';
+import {
+  RpcOutcome,
+  CanonicalJson,
+  Deadline,
+  DeadlineExceededError,
+  TimerScheduler,
+  type RpcOutcomeFactory,
+} from '@platform/primitives';
+import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.ts';
+import { InputViolation } from '../contract/input-violation.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { RpcTenant } from '../contract/rpc-tenant.ts';
+import type { PayloadLimit } from '../contract/payload-limit.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
+import type { ClaimKeeper } from './claim-keeper.ts';
+import type { CompensationTombstones } from './compensation-tombstones.ts';
+import { GateDecisionKind } from './gate-decision.ts';
+import type { IdempotencyGate } from './idempotency-gate.ts';
+import type { RpcRoute } from './rpc-route.ts';
+import type { UnitOfWorkRunner } from './unit-of-work-runner.ts';
+
+/**
+ * Validates an incoming call against the contract, opens the tenant it names as the ambient tenant and takes it to its
+ * handler with the idempotency key claimed.
+ */
+export class RpcDispatcher {
+  /**
+   * @param tenants Opens the tenant of the RPC, which the handler's repositories route by.
+   */
+  constructor(
+    private readonly payload: PayloadLimit,
+    private readonly gate: IdempotencyGate,
+    private readonly runner: UnitOfWorkRunner,
+    private readonly clock: Clock,
+    private readonly outcomes: RpcOutcomeFactory,
+    private readonly keeper: ClaimKeeper,
+    private readonly tombstones: CompensationTombstones,
+    private readonly tenants: TenantContext,
+  ) {}
+
+  /**
+   * In this order:
+   * 1. `rawInput` exceeds the cap: `protocol-violation` `payload-too-large`.
+   * 2. Invalid key or tenant (`IdempotencyKeyPolicy.isValid`): `protocol-violation` `invalid-idempotency-key`.
+   * 3. Input that breaks the contract: `InputViolation.outcome` (not stored).
+   * 4. The rest runs in the request context with the input's top-level `tenantId`, else `meta.tenantId`, and the actor
+   *    of `meta`. `meta.tenantId` is the caller's tenant and namespaces its key, so an operator flow may act on another.
+   * 5. Deadline (`Deadline.at(meta.deadline, clock)`) and hash (`CanonicalJson.digest` of the parsed
+   *    input); if they throw, `outcomes.fromError`. Expired deadline: `transient-failure` `deadline-exceeded`.
+   * 6. Store key (`IdempotencyKeyPolicy.storeKey`) that does not fit: `protocol-violation` `invalid-idempotency-key`.
+   * 7. With `forwards`, the RPC is the compensation of those RPCs: `tombstones.lay` lays the tombstone of the step it
+   *    undoes and, if that step is still in progress, that is the response.
+   * 8. `gate.claim`: if it responds, that is the response; otherwise, `runner.run` with the parsed input, while
+   *    `keeper` renews the key lease. The handler receives in `meta.signal` a signal that aborts when the attempt
+   *    deadline expires or when the caller cancels.
+   * @param route Call route.
+   * @param rawInput Raw input.
+   * @param meta Call metadata.
+   * @param forwards Forward keys a compensation undoes.
+   * @returns The outcome.
+   */
+  async dispatch(
+    route: RpcRoute,
+    rawInput: unknown,
+    meta: RpcMeta,
+    forwards: readonly string[] = [],
+  ): Promise<RpcOutcome<unknown>> {
+    if (!this.payload.fits(rawInput)) {
+      return RpcOutcome.protocolViolation(
+        InternalApiReason.PayloadTooLarge,
+        InternalApiErrorCode.PayloadTooLarge,
+      );
+    }
+    if (!IdempotencyKeyPolicy.isValid(meta.idempotencyKey, meta.tenantId)) {
+      return RpcOutcome.protocolViolation(
+        InternalApiReason.InvalidIdempotencyKey,
+        InternalApiErrorCode.InvalidIdempotencyKey,
+      );
+    }
+
+    const validation = validateContract(route.descriptor.input, rawInput);
+    if (!validation.ok) {
+      return InputViolation.outcome(route.descriptor.id, validation.errors);
+    }
+    const tenantId = RpcTenant.of(validation.value) ?? meta.tenantId ?? null;
+    const admit = (): Promise<RpcOutcome<unknown>> =>
+      this.admit(route, validation.value, meta, forwards);
+    return tenantId === null
+      ? admit()
+      : this.tenants.run(
+          {
+            tenantId,
+            ...(meta.actorId === undefined ? {} : { actorId: meta.actorId }),
+          },
+          admit,
+        );
+  }
+
+  /** Steps 5 to 8 of `dispatch`, with the input already valid. */
+  private async admit(
+    route: RpcRoute,
+    input: unknown,
+    meta: RpcMeta,
+    forwards: readonly string[],
+  ): Promise<RpcOutcome<unknown>> {
+    let deadline: Deadline;
+    let fingerprint: string;
+    try {
+      deadline = Deadline.at(meta.deadline, this.clock);
+      fingerprint = CanonicalJson.digest(input);
+    } catch (error) {
+      return this.outcomes.fromError(error);
+    }
+    if (deadline.isExpired()) {
+      return RpcOutcome.transientFailure(InternalApiReason.DeadlineExceeded);
+    }
+
+    const key = IdempotencyKeyPolicy.storeKey({
+      tenantId: meta.tenantId,
+      callId: route.descriptor.id,
+      idempotencyKey: meta.idempotencyKey,
+    });
+    if (!IdempotencyKeyPolicy.fitsStore(key)) {
+      return RpcOutcome.protocolViolation(
+        InternalApiReason.InvalidIdempotencyKey,
+        InternalApiErrorCode.InvalidIdempotencyKey,
+      );
+    }
+
+    if (forwards.length > 0) {
+      let waiting: RpcOutcome<never> | null;
+      try {
+        waiting = await this.tombstones.lay(forwards, meta, deadline);
+      } catch (error) {
+        return this.outcomes.fromError(error);
+      }
+      if (waiting !== null) {
+        return waiting;
+      }
+    }
+
+    const decision = await this.gate.claim(
+      key,
+      fingerprint,
+      deadline,
+      meta.tenantId,
+    );
+    if (decision.kind === GateDecisionKind.Respond) {
+      return decision.outcome;
+    }
+    const claimed = decision.claimed;
+    const expiry = new AbortController();
+    const cancel = TimerScheduler.armDetached(deadline.remainingMs(), () =>
+      expiry.abort(new DeadlineExceededError(deadline.atMs)),
+    );
+    const signal =
+      meta.signal === undefined
+        ? expiry.signal
+        : AbortSignal.any([expiry.signal, meta.signal]);
+    try {
+      return await this.keeper.during(claimed, () =>
+        this.runner.run(route, claimed, input, { ...meta, signal }),
+      );
+    } finally {
+      cancel();
+    }
+  }
+}

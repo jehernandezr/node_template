@@ -48,11 +48,11 @@ export const tenantMoveConfigSchema = z
       .default(TenantMoveStrategy.Batch),
     /** Rows per read and write batch. */
     TENANT_MOVE_BATCH_SIZE: envNumber({ min: 1, max: 10_000 }).default(500),
-    /** Working time of a call; stays under the 6 s deadline of each move call. */
+    /** Working time of an RPC; stays under the 6 s deadline of each move RPC. */
     TENANT_MOVE_CALL_BUDGET_MS: envNumber({ min: 100, max: 5_000 }).default(
       4_000,
     ),
-    /** Cleanup pause between a call that answers that its round continues and the next one. */
+    /** Cleanup pause between an RPC that answers that its round continues and the next one. */
     TENANT_MOVE_CLEANUP_PAUSE_MS: envNumber({ min: 0, max: 60_000 }).default(
       1_000,
     ),

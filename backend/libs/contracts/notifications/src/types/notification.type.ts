@@ -51,7 +51,7 @@ export interface TemplateParameterValue {
   value: string;
 }
 
-/** Input of the call that sends a transactional email. */
+/** Input of the RPC that sends a transactional email. */
 export interface SendEmailInput {
   messageId: string;
   template: EmailTemplate;
@@ -65,7 +65,7 @@ export interface SendEmailResult {
   messageId: string;
 }
 
-/** Input of the call that notifies a user through their channels. */
+/** Input of the RPC that notifies a user through their channels. */
 export interface NotifyUserInput {
   notificationId: string;
   user: UserRef;
@@ -80,7 +80,7 @@ export interface NotifyUserResult {
   channels: NotificationChannel[];
 }
 
-/** Input of the call that withdraws a notification from a user's inbox. */
+/** Input of the RPC that withdraws a notification from a user's inbox. */
 export interface WithdrawNotificationInput {
   notificationId: string;
   user: UserRef;
@@ -93,7 +93,7 @@ export interface WithdrawNotificationResult {
   withdrawn: boolean;
 }
 
-/** Input of the call that deletes a user's notification data. */
+/** Input of the RPC that deletes a user's notification data. */
 export interface EraseNotificationsUserInput {
   user: UserRef;
 }
@@ -104,7 +104,7 @@ export interface EraseNotificationsUserResult {
   erasedAt: string;
 }
 
-/** Input of the call that undoes an erase before the purge. */
+/** Input of the RPC that undoes an erase before the purge. */
 export interface RestoreNotificationsUserInput {
   user: UserRef;
 }

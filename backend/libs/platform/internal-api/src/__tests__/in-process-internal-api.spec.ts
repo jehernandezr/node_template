@@ -1,15 +1,15 @@
-import { defineCall } from '@contracts/platform';
+import { defineRpc } from '@contracts/platform';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import type { HandlerResult } from '../server/handler-result.ts';
-import { CallHandler } from '../server/call-handler.ts';
+import { RpcHandler } from '../server/rpc-handler.ts';
 import {
   InProcessInternalApi,
   RecordingTransactionManager,
 } from './utils/index.ts';
 
-const OpenAccount = defineCall({
+const OpenAccount = defineRpc({
   id: 'ledger.accounts.open.v1',
   idempotent: true,
   mutating: false,
@@ -18,7 +18,7 @@ const OpenAccount = defineCall({
   output: z.object({ accountId: z.string() }),
 });
 
-class OpenAccountHandler extends CallHandler<typeof OpenAccount> {
+class OpenAccountHandler extends RpcHandler<typeof OpenAccount> {
   calls = 0;
 
   constructor(private readonly commit: boolean) {
@@ -30,7 +30,7 @@ class OpenAccountHandler extends CallHandler<typeof OpenAccount> {
   }): Promise<HandlerResult<{ accountId: string }>> {
     this.calls += 1;
     return Promise.resolve({
-      outcome: CallOutcome.success({ accountId: `acc-${input.owner}` }),
+      outcome: RpcOutcome.success({ accountId: `acc-${input.owner}` }),
       commit: this.commit,
     });
   }
@@ -59,7 +59,7 @@ describe('InProcessInternalApi', () => {
       { idempotencyKey: 'open-ana-1' },
     );
 
-    expect(outcome).toEqual(CallOutcome.success({ accountId: 'acc-ana' }));
+    expect(outcome).toEqual(RpcOutcome.success({ accountId: 'acc-ana' }));
     expect(transactions.commits).toBe(1);
   });
 

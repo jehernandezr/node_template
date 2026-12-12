@@ -38,9 +38,9 @@ export class InternalApiCapability {
    * @returns The module.
    */
   module(): DynamicModule {
-    const calls = Object.values(this.definition.contract.calls);
-    const remoteCalls = (this.definition.peerContracts ?? []).flatMap(
-      (contract) => Object.values(contract.calls),
+    const calls = Object.values(this.definition.contract.rpcs);
+    const remoteRpcs = (this.definition.peerContracts ?? []).flatMap(
+      (contract) => Object.values(contract.rpcs),
     );
     const resolveHttp = this.definition.internalApi?.http;
     const extras = {
@@ -52,8 +52,8 @@ export class InternalApiCapability {
     };
     if (resolveHttp === undefined) {
       return InternalApiModule.forRoot({
-        calls,
-        remoteCalls,
+        rpcs: calls,
+        remoteRpcs,
         ...extras,
       });
     }
@@ -65,8 +65,8 @@ export class InternalApiCapability {
         credentials?: AwsCredentialsProvider,
         aws?: AwsSettings,
       ) => ({
-        calls,
-        remoteCalls,
+        rpcs: calls,
+        remoteRpcs,
         http: resolveHttp(config, {
           clock,
           ...(credentials === undefined || aws === undefined
@@ -85,7 +85,7 @@ export class InternalApiCapability {
   }
 
   /**
-   * The shard of an internal call is the tenant its entry opens, so the idempotency key cannot live in a shard
+   * The shard of an internal RPC is the tenant its entry opens, so the idempotency key cannot live in a shard
    * that is not yet known: it goes to the catalog and the handler opens its own transactions.
    */
   private idempotency(): {

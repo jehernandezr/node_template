@@ -1,5 +1,5 @@
 import type { TransactionManager } from '@platform/kernel';
-import type { CallResolver, ContractRegistry } from '@platform/internal-api';
+import type { RpcResolver, ContractRegistry } from '@platform/internal-api';
 import {
   AlarmMetric,
   type AlarmMetricsPort,
@@ -17,7 +17,7 @@ import type { SagaDirectory, TrackedSagaView } from './saga-directory.ts';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
 import {
   SagaInstance,
-  type SagaCallContext,
+  type SagaRpcContext,
   type SagaEvent,
   type SagaEventListener,
 } from './saga-instance.ts';
@@ -52,12 +52,12 @@ export interface SagaStart<TState> {
 
 /** Collaborators of `SagaManager`: those of its `SagaStepRunner`, plus what starting and tracking a saga needs. */
 export interface SagaManagerDeps extends Omit<SagaStepRunnerDeps, 'publish'> {
-  readonly resolver: CallResolver;
+  readonly resolver: RpcResolver;
   /** Calls the steps call, to validate the sagas against them. */
   readonly contracts?: ContractRegistry;
   /** Where each requested saga lives and who requested it; without it `requestedBy` only sets the actor. */
   readonly directory?: SagaDirectory;
-  /** Without it, the calls' context is only what the start passes. */
+  /** Without it, the RPCs' context is only what the start passes. */
   readonly requestContext?: RequestContextStore;
   /** With it, a saga is created and run with its tenant in the request context, which the store routes by. */
   readonly tenants?: TenantContext;
@@ -331,7 +331,7 @@ export class SagaManager {
     sagaId: string,
     key: string | null,
     start: SagaStart<unknown>,
-    context: SagaCallContext,
+    context: SagaRpcContext,
   ): Promise<SagaInstance> {
     const { store, clock } = this.deps;
     const runner = this.runner;
@@ -435,7 +435,7 @@ export class SagaManager {
 
   /** Runs `fn` with the saga's tenant, and its actor, in the request context; without either it runs as it is. */
   private inTenantOf<T>(
-    context: SagaCallContext,
+    context: SagaRpcContext,
     fn: () => Promise<T>,
   ): Promise<T> {
     const { tenants } = this.deps;
@@ -452,7 +452,7 @@ export class SagaManager {
   }
 
   /** Whatever the start does not provide comes from the current request and the active span. */
-  private contextOf(start: SagaStart<unknown>): SagaCallContext {
+  private contextOf(start: SagaStart<unknown>): SagaRpcContext {
     const request = this.deps.requestContext?.current();
     const tenantId = start.tenantId ?? request?.tenantId;
     const actorId = start.requestedBy ?? request?.actorId;

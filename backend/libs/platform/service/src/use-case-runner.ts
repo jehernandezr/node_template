@@ -8,7 +8,7 @@ import { UseCaseOutcome } from './use-case-outcome.enum.ts';
 
 /**
  * Runs use cases with a span, latency and error metrics and, if requested, inside
- * a transaction. Shared by HTTP, consumers and internal calls.
+ * a transaction. Shared by HTTP, consumers and internal RPCs.
  */
 export class UseCaseRunner {
   private static readonly SPAN_PREFIX = 'use-case';

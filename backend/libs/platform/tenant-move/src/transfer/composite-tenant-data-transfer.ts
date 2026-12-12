@@ -11,7 +11,7 @@ import { TransferBudget } from './transfer-budget.ts';
 /**
  * Several copies of the same move over different tables, one after another: logical replication for the service
  * tables and batch copy for the platform tables, which replication cannot filter by tenant. All
- * parts of a call spend the same budget, so the call never lasts longer than `callBudgetMs`.
+ * parts of an RPC spend the same budget, so the RPC never lasts longer than `callBudgetMs`.
  */
 export class CompositeTenantDataTransfer extends TenantDataTransfer {
   constructor(

@@ -1,4 +1,4 @@
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { ServerHarness } from './utils/server-harness.ts';
@@ -6,10 +6,10 @@ import {
   ReleaseHandler,
   ReserveHandler,
   StockLedger,
-  StockCalls,
+  StockRpcs,
 } from './utils/stock-ledger.ts';
 
-const { Reserve, Release } = StockCalls;
+const { Reserve, Release } = StockRpcs;
 const FORWARD = 'saga-1:0:forward';
 const COMPENSATE = 'saga-1:0:compensate';
 
@@ -35,7 +35,7 @@ describe('CompensationTombstones', () => {
     );
     const late = await call(Reserve.id, { sku: 'sku-1' }, FORWARD);
 
-    expect(released).toEqual(CallOutcome.success({ released: false }));
+    expect(released).toEqual(RpcOutcome.success({ released: false }));
     expect(late).toMatchObject({
       code: InternalApiErrorCode.StepCompensated,
     });
@@ -67,9 +67,9 @@ describe('CompensationTombstones', () => {
     );
 
     expect(early).toEqual(
-      CallOutcome.transientFailure(InternalApiReason.InProgress),
+      RpcOutcome.transientFailure(InternalApiReason.InProgress),
     );
-    expect(retried).toEqual(CallOutcome.success({ released: true }));
+    expect(retried).toEqual(RpcOutcome.success({ released: true }));
     expect(ledger.reserved.size).toBe(0);
   });
 
@@ -84,8 +84,8 @@ describe('CompensationTombstones', () => {
     );
     const replay = await call(Reserve.id, { sku: 'sku-3' }, FORWARD);
 
-    expect(released).toEqual(CallOutcome.success({ released: true }));
-    expect(replay).toEqual(CallOutcome.success({ reservationId: 'sku-3' }));
+    expect(released).toEqual(RpcOutcome.success({ released: true }));
+    expect(replay).toEqual(RpcOutcome.success({ reservationId: 'sku-3' }));
     expect(ledger.reserved.size).toBe(0);
   });
 });

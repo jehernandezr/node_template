@@ -8,34 +8,34 @@ import type {
 import {
   BillingErrorCode,
   billingContract,
-  BillingTenantDirectoryDescribeCall,
-  SummarizeUsageCall,
+  BillingTenantDirectoryDescribeRpc,
+  SummarizeUsageRpc,
 } from '@contracts/billing';
 import {
   identityContract,
-  IdentityTenantDirectoryDescribeCall,
-  ListTenantsCall,
+  IdentityTenantDirectoryDescribeRpc,
+  ListTenantsRpc,
 } from '@contracts/identity';
 import {
   notificationsContract,
-  NotificationsTenantDirectoryDescribeCall,
+  NotificationsTenantDirectoryDescribeRpc,
 } from '@contracts/notifications';
 import {
   reportsContract,
-  ReportsTenantDirectoryDescribeCall,
+  ReportsTenantDirectoryDescribeRpc,
 } from '@contracts/reports';
 import {
   tasksContract,
-  TasksTenantDirectoryDescribeCall,
+  TasksTenantDirectoryDescribeRpc,
 } from '@contracts/tasks';
 import {
   sagasContract,
-  SagasTenantDirectoryDescribeCall,
-  SagasTenantSagasCall,
+  SagasTenantDirectoryDescribeRpc,
+  SagasTenantSagasRpc,
 } from '@contracts/sagas';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { CompanyPanels, type CompanyFilter } from '../ports/company-panels.ts';
 
@@ -48,27 +48,27 @@ export class InternalCompanyPanels extends CompanyPanels {
   private static readonly SERVICES = [
     {
       service: identityContract.service,
-      describe: IdentityTenantDirectoryDescribeCall,
+      describe: IdentityTenantDirectoryDescribeRpc,
     },
     {
       service: billingContract.service,
-      describe: BillingTenantDirectoryDescribeCall,
+      describe: BillingTenantDirectoryDescribeRpc,
     },
     {
       service: notificationsContract.service,
-      describe: NotificationsTenantDirectoryDescribeCall,
+      describe: NotificationsTenantDirectoryDescribeRpc,
     },
     {
       service: reportsContract.service,
-      describe: ReportsTenantDirectoryDescribeCall,
+      describe: ReportsTenantDirectoryDescribeRpc,
     },
     {
       service: tasksContract.service,
-      describe: TasksTenantDirectoryDescribeCall,
+      describe: TasksTenantDirectoryDescribeRpc,
     },
     {
       service: sagasContract.service,
-      describe: SagasTenantDirectoryDescribeCall,
+      describe: SagasTenantDirectoryDescribeRpc,
     },
   ] as const;
 
@@ -81,11 +81,11 @@ export class InternalCompanyPanels extends CompanyPanels {
 
   /** {@inheritDoc CompanyPanels.companies} */
   override async companies(filter: CompanyFilter): Promise<CompanyPage> {
-    const outcome = await this.client.call(ListTenantsCall, filter, {
+    const outcome = await this.client.call(ListTenantsRpc, filter, {
       idempotencyKey: this.ids.next().toString(),
     });
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new PeerUnavailableError(ListTenantsCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(ListTenantsRpc.id, outcome.kind);
     }
     return outcome.value;
   }
@@ -99,7 +99,7 @@ export class InternalCompanyPanels extends CompanyPanels {
           { tenantId },
           { idempotencyKey: this.ids.next().toString() },
         );
-        return outcome.kind === CallOutcomeKind.Success
+        return outcome.kind === RpcOutcomeKind.Success
           ? { service, available: true, placement: outcome.value.placement }
           : { service, available: false, placement: null };
       }),
@@ -109,13 +109,13 @@ export class InternalCompanyPanels extends CompanyPanels {
   /** {@inheritDoc CompanyPanels.sagas} */
   override async sagas(tenantId: string): Promise<CompanyServiceSagas[]> {
     const outcome = await this.client.call(
-      SagasTenantSagasCall,
+      SagasTenantSagasRpc,
       { tenantId },
       { idempotencyKey: this.ids.next().toString() },
     );
     const service = sagasContract.service;
     return [
-      outcome.kind === CallOutcomeKind.Success
+      outcome.kind === RpcOutcomeKind.Success
         ? { service, available: true, sagas: outcome.value.sagas }
         : { service, available: false, sagas: [] },
     ];
@@ -124,15 +124,15 @@ export class InternalCompanyPanels extends CompanyPanels {
   /** {@inheritDoc CompanyPanels.billing} */
   override async billing(tenantId: string): Promise<CompanyBilling> {
     const outcome = await this.client.call(
-      SummarizeUsageCall,
+      SummarizeUsageRpc,
       { tenantId },
       { idempotencyKey: this.ids.next().toString() },
     );
-    if (outcome.kind === CallOutcomeKind.Success) {
+    if (outcome.kind === RpcOutcomeKind.Success) {
       return { available: true, summary: outcome.value };
     }
     const noSubscription =
-      outcome.kind === CallOutcomeKind.BusinessError &&
+      outcome.kind === RpcOutcomeKind.BusinessError &&
       outcome.code === BillingErrorCode.SubscriptionNotFound;
     return { available: noSubscription, summary: null };
   }

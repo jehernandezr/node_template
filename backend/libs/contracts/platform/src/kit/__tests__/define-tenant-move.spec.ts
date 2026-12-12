@@ -1,9 +1,9 @@
 import { Compensation } from '../../enums/compensation.enum.ts';
-import { defineTenantMoveCalls } from '../define-tenant-move.ts';
+import { defineTenantMoveRpcs } from '../define-tenant-move.ts';
 import { defineServiceContract } from '../define-service-contract.ts';
 
-describe('defineTenantMoveCalls', () => {
-  const moves = defineTenantMoveCalls('sample');
+describe('defineTenantMoveRpcs', () => {
+  const moves = defineTenantMoveRpcs('sample');
 
   it('names the seven calls after the service', () => {
     expect(moves.tenantMoveSync.id).toBe('sample.tenant-move.sync.v1');
@@ -34,7 +34,7 @@ describe('defineTenantMoveCalls', () => {
     }
   });
 
-  it('makes every call idempotent so a saga can repeat it', () => {
+  it('makes every RPC idempotent so a saga can repeat it', () => {
     for (const op of Object.values(moves)) {
       expect(op.idempotent).toBe(true);
       expect(op.timeoutMs).toBeGreaterThan(0);
@@ -45,9 +45,9 @@ describe('defineTenantMoveCalls', () => {
     const contract = defineServiceContract({
       service: 'sample',
       description: 'Test service.',
-      calls: { ...moves },
+      rpcs: { ...moves },
     });
-    expect(Object.keys(contract.calls)).toEqual([
+    expect(Object.keys(contract.rpcs)).toEqual([
       'tenantMoveSync',
       'tenantMoveFinalize',
       'tenantMoveAbort',

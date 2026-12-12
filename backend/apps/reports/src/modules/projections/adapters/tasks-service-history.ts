@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Page } from '@contracts/platform';
-import { ListTaskChangesCall, type TaskChange } from '@contracts/tasks';
+import { ListTaskChangesRpc, type TaskChange } from '@contracts/tasks';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { TaskHistory } from '../ports/task-history.ts';
 
@@ -24,12 +24,12 @@ export class TasksServiceHistory extends TaskHistory {
     limit: number,
   ): Promise<Page<TaskChange>> {
     const outcome = await this.client.call(
-      ListTaskChangesCall,
+      ListTaskChangesRpc,
       { tenantId, limit, ...(after === undefined ? {} : { after }) },
       { idempotencyKey: this.ids.next().toString() },
     );
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new PeerUnavailableError(ListTaskChangesCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(ListTaskChangesRpc.id, outcome.kind);
     }
     return outcome.value;
   }

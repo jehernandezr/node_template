@@ -1,15 +1,15 @@
 import {
   EmailTemplate,
-  EraseNotificationsUserDataCall,
-  RestoreNotificationsUserDataCall,
+  EraseNotificationsUserDataRpc,
+  RestoreNotificationsUserDataRpc,
   NotificationChannel,
   NotificationFrameType,
   NotificationsErrorCode,
-  NotificationsTenantDirectoryCalls,
+  NotificationsTenantDirectoryRpcs,
   NotificationType,
-  NotifyUserCall,
-  WithdrawNotificationCall,
-  SendEmailCall,
+  NotifyUserRpc,
+  WithdrawNotificationRpc,
+  SendEmailRpc,
   TemplateParameter,
 } from '@contracts/notifications';
 import { IdentityEvent, RevocationScope } from '@contracts/identity';
@@ -17,7 +17,7 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder, Eventually } from '@platform/messaging/test-utils';
 import { UserErasures } from '@platform/persistence';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
   TenantIsolationCoverage,
@@ -72,7 +72,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       reference: string,
     ) => {
       notificationSeq += 1;
-      return app.internal().invoke(NotifyUserCall, {
+      return app.internal().invoke(NotifyUserRpc, {
         notificationId: `0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d${String(notificationSeq).padStart(2, '0')}`,
         user: { userId: member.userId, homeTenantId: member.tenantId },
         tenantId: member.tenantId,
@@ -148,7 +148,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await bea.post(`/v1/notifications/${String(notification?.id)}/read`);
       const unreadAfter = await bea.get('/v1/notifications/unread-count');
 
-      expect(outcome).toMatchObject({ kind: CallOutcomeKind.Success });
+      expect(outcome).toMatchObject({ kind: RpcOutcomeKind.Success });
       expect(notification?.title).toBe('Invoice issued');
       expect(unreadBefore.body).toEqual({ count: 1 });
       expect(unreadAfter.body).toEqual({ count: 0 });
@@ -223,17 +223,17 @@ new ContainerRuntime(process.env).describeIfAvailable(
         parameters: [{ name: TemplateParameter.Code, value: '482913' }],
       };
 
-      const first = await app.internal().invoke(SendEmailCall, input);
-      const again = await app.internal().invoke(SendEmailCall, input);
+      const first = await app.internal().invoke(SendEmailRpc, input);
+      const again = await app.internal().invoke(SendEmailRpc, input);
       await app.waitForMailTo('codigo@example.com', 10_000);
 
       expect([first, again]).toEqual([
         {
-          kind: CallOutcomeKind.Success,
+          kind: RpcOutcomeKind.Success,
           value: { messageId: input.messageId },
         },
         {
-          kind: CallOutcomeKind.Success,
+          kind: RpcOutcomeKind.Success,
           value: { messageId: input.messageId },
         },
       ]);
@@ -254,14 +254,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
       };
 
       await Promise.allSettled([
-        app.internal().invoke(SendEmailCall, input),
-        app.internal().invoke(SendEmailCall, input),
+        app.internal().invoke(SendEmailRpc, input),
+        app.internal().invoke(SendEmailRpc, input),
       ]);
       await app.waitForMailTo('double@example.com', 10_000);
-      const retried = await app.internal().invoke(SendEmailCall, input);
+      const retried = await app.internal().invoke(SendEmailRpc, input);
 
       expect(retried).toEqual({
-        kind: CallOutcomeKind.Success,
+        kind: RpcOutcomeKind.Success,
         value: { messageId: input.messageId },
       });
       expect(
@@ -281,14 +281,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
       };
 
       const outcomes = await Promise.all([
-        app.internal().invoke(NotifyUserCall, input),
-        app.internal().invoke(NotifyUserCall, input),
+        app.internal().invoke(NotifyUserRpc, input),
+        app.internal().invoke(NotifyUserRpc, input),
       ]);
       await app.waitForMailTo(BEA.email, 10_000);
 
       expect(outcomes).toEqual([
-        expect.objectContaining({ kind: CallOutcomeKind.Success }),
-        expect.objectContaining({ kind: CallOutcomeKind.Success }),
+        expect.objectContaining({ kind: RpcOutcomeKind.Success }),
+        expect.objectContaining({ kind: RpcOutcomeKind.Success }),
       ]);
       await expect(
         rowsIn(
@@ -384,14 +384,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(EraseNotificationsUserDataCall, { user });
+        .invoke(EraseNotificationsUserDataRpc, { user });
       const again = await app
         .internal()
-        .invoke(EraseNotificationsUserDataCall, { user });
+        .invoke(EraseNotificationsUserDataRpc, { user });
       await notify(ANA, 'F-0201');
 
       expect(first).toMatchObject({
-        kind: CallOutcomeKind.Success,
+        kind: RpcOutcomeKind.Success,
         value: { userId: ANA.userId },
       });
       expect(again).toEqual(first);
@@ -403,7 +403,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([]);
 
       await expect(
-        app.internal().invoke(RestoreNotificationsUserDataCall, { user }),
+        app.internal().invoke(RestoreNotificationsUserDataRpc, { user }),
       ).resolves.toMatchObject({ value: { restored: true } });
       await app
         .get(UserErasures)
@@ -558,7 +558,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       app.refuseEmails();
       const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f90';
       try {
-        await app.internal().invoke(NotifyUserCall, {
+        await app.internal().invoke(NotifyUserRpc, {
           notificationId,
           user: { userId: erin.userId, homeTenantId: erin.tenantId },
           tenantId: erin.tenantId,
@@ -569,13 +569,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
         app.acceptEmails();
       }
 
-      const withdrawn = await app.internal().invoke(WithdrawNotificationCall, {
+      const withdrawn = await app.internal().invoke(WithdrawNotificationRpc, {
         notificationId,
         user: { userId: erin.userId, homeTenantId: erin.tenantId },
       });
 
       expect(withdrawn).toEqual({
-        kind: CallOutcomeKind.Success,
+        kind: RpcOutcomeKind.Success,
         value: { notificationId, withdrawn: true },
       });
       await expect(
@@ -620,7 +620,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        NotificationsTenantDirectoryCalls,
+        NotificationsTenantDirectoryRpcs,
         app.internal(),
         app.servers,
       );
@@ -628,8 +628,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const report = await rehearsal.rehearse();
 
       expect(report.placements).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.placedRows).toEqual([
         {
@@ -639,12 +639,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         },
       ]);
       expect(report.removals).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.rowsAfterRemoval).toEqual([]);
       expect(report.unknownGroup).toMatchObject({
-        kind: CallOutcomeKind.ProtocolViolation,
+        kind: RpcOutcomeKind.ProtocolViolation,
         code: TenantMoveErrorCode.UnknownTarget,
       });
     });

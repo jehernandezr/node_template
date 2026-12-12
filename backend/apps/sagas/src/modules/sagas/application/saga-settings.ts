@@ -1,4 +1,4 @@
-import { ProcessedCallRetentionJob } from '@platform/internal-api';
+import { ProcessedRpcRetentionJob } from '@platform/internal-api';
 import { DurationMs, type RandomSource } from '@platform/kernel';
 import { Backoff, BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
@@ -37,7 +37,7 @@ export class SagaSettings {
 
   /**
    * @throws SagaError `InvalidConfiguration` if the lease does not exceed the time
-   *   of a step: another node could take the saga in the middle of a call.
+   *   of a step: another node could take the saga in the middle of an RPC.
    */
   constructor(input: SagaSettingsInput, random: RandomSource) {
     this.owner = input.owner;
@@ -51,7 +51,7 @@ export class SagaSettings {
     this.retentionMs = input.retentionMs ?? SagaSettings.DEFAULT_RETENTION_MS;
     this.participantRetentionMs =
       input.participantRetentionMs ??
-      ProcessedCallRetentionJob.DEFAULT_RETENTION_MS;
+      ProcessedRpcRetentionJob.DEFAULT_RETENTION_MS;
     this.recoveryBatchSize =
       input.recoveryBatchSize ?? SagaSettings.DEFAULT_RECOVERY_BATCH_SIZE;
     this.backoff = new Backoff(SagaSettings.BACKOFF, random);
@@ -65,7 +65,7 @@ export class SagaSettings {
 
   /**
    * Longest `maxLifetimeMs` a saga may declare: a compensation that starts at the end of the lifetime may still be
-   * suspended `maxSuspendAgeMs`, and all of it must fit in the time participants keep the result of a call.
+   * suspended `maxSuspendAgeMs`, and all of it must fit in the time participants keep the result of an RPC.
    * @returns The limit in milliseconds.
    */
   lifetimeLimitMs(): number {
@@ -92,7 +92,7 @@ export interface SagaSettingsInput {
   readonly owner: string;
   /** Lease duration in milliseconds. Must exceed `maxStepDurationMs`. */
   readonly leaseMs?: number;
-  /** Longest expected call to a call, in milliseconds. */
+  /** Longest expected call to an RPC, in milliseconds. */
   readonly maxStepDurationMs?: number;
   /** Failed attempts in suspension before requiring intervention. */
   readonly maxSuspendAttempts?: number;
@@ -101,7 +101,7 @@ export interface SagaSettingsInput {
   /** How long a finished saga is kept before `SagaRetentionJob` deletes it, in milliseconds. */
   readonly retentionMs?: number;
   /**
-   * How long participants keep the result of a call (`ProcessedCallRetentionJob`), in milliseconds. A saga's lifetime
+   * How long participants keep the result of an RPC (`ProcessedRpcRetentionJob`), in milliseconds. A saga's lifetime
    * plus `maxSuspendAgeMs` must fit in it, so an uncertain step can still be repeated with its key.
    */
   readonly participantRetentionMs?: number;

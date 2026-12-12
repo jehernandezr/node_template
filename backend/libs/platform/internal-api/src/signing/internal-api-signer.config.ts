@@ -2,19 +2,19 @@ import { ConfigSection } from '@platform/config';
 import { z } from 'zod';
 import { InternalApiSignerKind } from './internal-api-signer-kind.enum.ts';
 
-/** Variable that chooses the signer of a service's internal calls. */
+/** Variable that chooses the signer of a service's internal RPCs. */
 export const internalApiSignerConfigSchema = z.object({
   INTERNAL_API_SIGNER: z
     .enum(InternalApiSignerKind)
     .default(InternalApiSignerKind.Hmac),
 });
 
-/** Validated configuration of the internal call signer. */
+/** Validated configuration of the internal RPC signer. */
 export type InternalApiSignerSettings = z.infer<
   typeof internalApiSignerConfigSchema
 >;
 
-/** Configuration section of the internal call signer. */
+/** Configuration section of the internal RPC signer. */
 export const InternalApiSignerConfig =
   new ConfigSection<InternalApiSignerSettings>(
     'internalApiSigner',

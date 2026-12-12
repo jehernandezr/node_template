@@ -1,4 +1,4 @@
-/** What gets signed from a call: method, path, body and the protocol headers. */
+/** What gets signed from an RPC: method, path, body and the protocol headers. */
 export interface SignableRequest {
   /** Uppercase HTTP method. */
   readonly method: string;

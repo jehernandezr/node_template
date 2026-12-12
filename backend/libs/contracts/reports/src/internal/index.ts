@@ -1,1 +1,1 @@
-export * from './report.calls.ts';
+export * from './report.rpcs.ts';

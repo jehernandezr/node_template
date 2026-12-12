@@ -1,15 +1,15 @@
 import {
   BillingErrorCode,
-  CheckQuotaCall,
+  CheckQuotaRpc,
   UsageMetric,
   type CheckQuotaInput,
   type QuotaCheck as BillingQuotaCheck,
 } from '@contracts/billing';
 import { PlatformErrorCode } from '@contracts/platform';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { BillingQuotaChecker } from '../billing-quota-checker.ts';
 import { BillingUnavailableError } from '../billing-unavailable.error.ts';
 
@@ -20,7 +20,7 @@ const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a04';
 const THIRD = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
 
 /** Fake billing: a limit of 100 calls and the usage the test sets. */
-class QuotaLedger extends CallHandler<typeof CheckQuotaCall> {
+class QuotaLedger extends RpcHandler<typeof CheckQuotaRpc> {
   used = 0;
   answered = 0;
   suspended = false;
@@ -30,17 +30,17 @@ class QuotaLedger extends CallHandler<typeof CheckQuotaCall> {
   ): Promise<HandlerResult<BillingQuotaCheck>> {
     if (input.tenantId === UNSUBSCRIBED) {
       return {
-        outcome: CallOutcome.businessError(
+        outcome: RpcOutcome.businessError(
           BillingErrorCode.SubscriptionNotFound,
         ),
       };
     }
     if (input.tenantId === BROKEN) {
-      return { outcome: CallOutcome.transientFailure('billing is down') };
+      return { outcome: RpcOutcome.transientFailure('billing is down') };
     }
     this.answered += 1;
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         metric: input.metric,
         limit: 100,
         used: this.used,
@@ -56,10 +56,10 @@ const setup = (maxEntries?: number) => {
   const api = new InProcessInternalApi({
     clock,
     ids,
-    calls: [CheckQuotaCall],
+    calls: [CheckQuotaRpc],
   });
   const billing = new QuotaLedger();
-  api.router.register(CheckQuotaCall, billing);
+  api.router.register(CheckQuotaRpc, billing);
   return {
     billing,
     clock,

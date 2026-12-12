@@ -137,11 +137,11 @@ enum TasksRoute {
   }
 }
 
-/// Enum `TasksCall` of the `tasks` contract.
+/// Enum `TasksRpc` of the `tasks` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum TasksCall {
+enum TasksRpc {
   listChanges('tasks.tasks.list-changes.v1'),
   eraseUserData('tasks.user-data.erase.v1'),
   restoreUserData('tasks.user-data.restore.v1'),
@@ -156,13 +156,13 @@ enum TasksCall {
   tenantDirectoryPlace('tasks.tenant-directory.place.v1'),
   tenantDirectoryRemove('tasks.tenant-directory.remove.v1');
 
-  const TasksCall(this.wireCode);
+  const TasksRpc(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static TasksCall? tryParse(String code) {
+  static TasksRpc? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

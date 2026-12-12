@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { CallMetadata } from '../../contract/call-metadata.ts';
+import { RpcMetadata } from '../../contract/rpc-metadata.ts';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { HmacSigner } from '../../signing/hmac-signer.ts';
 import { InternalClient } from '../../client/internal-client.ts';
@@ -11,16 +11,16 @@ import { HttpOutcomeReader } from '../../transport/http-outcome-reader.ts';
 import { HttpTransport } from '../../transport/http-transport.ts';
 import { ServiceBaseUrls } from '../../transport/service-base-urls.ts';
 import {
-  CallOutcome,
-  CallOutcomeKind,
+  RpcOutcome,
+  RpcOutcomeKind,
   RetryAfterParser,
 } from '@platform/primitives';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
 import { randomBytes } from 'node:crypto';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
-import { E2eCalls } from './utils/e2e-calls.ts';
+import { E2eCalls } from './utils/e2e-rpcs.ts';
 import { GreeterHandlers } from './utils/greeter-handlers.ts';
 import { NodeHttpTestServer } from './utils/node-http-test-server.ts';
 
@@ -28,19 +28,19 @@ const SECRET = randomBytes(32).toString('hex');
 const PREVIOUS_SECRET = randomBytes(32).toString('hex');
 const TRACEPARENT = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01';
 const SKEW_TABLE: Array<[number, Record<string, unknown>]> = [
-  [-59_000, { kind: CallOutcomeKind.Success }],
-  [59_000, { kind: CallOutcomeKind.Success }],
+  [-59_000, { kind: RpcOutcomeKind.Success }],
+  [59_000, { kind: RpcOutcomeKind.Success }],
   [
     -61_000,
     {
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
       reason: InternalApiReason.Unauthenticated,
     },
   ],
   [
     61_000,
     {
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
       reason: InternalApiReason.Unauthenticated,
     },
   ],
@@ -60,8 +60,8 @@ describe('Internal API end to end over HTTP', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [E2eCalls.Greet, E2eCalls.Flaky],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [E2eCalls.Greet, E2eCalls.Flaky],
           http: {
             baseUrls: {},
             secret: SECRET,
@@ -81,9 +81,9 @@ describe('Internal API end to end over HTTP', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.Http,
-          processedStore: InMemoryProcessedCallStore,
-          calls: [],
-          remoteCalls: [E2eCalls.Greet, E2eCalls.Flaky],
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [],
+          remoteRpcs: [E2eCalls.Greet, E2eCalls.Flaky],
           http: { baseUrls: { greeter: serverUrl }, secret: SECRET },
         }),
       ],
@@ -98,7 +98,7 @@ describe('Internal API end to end over HTTP', () => {
     await serverRef.close();
   });
 
-  it('calls a remote call and carries the call metadata to the handler', async () => {
+  it('calls a remote call and carries the RPC metadata to the handler', async () => {
     const outcome = await client.call(
       E2eCalls.Greet,
       { name: 'Ana' },
@@ -110,7 +110,7 @@ describe('Internal API end to end over HTTP', () => {
       },
     );
 
-    expect(outcome).toEqual(CallOutcome.success({ greeting: 'Hello Ana' }));
+    expect(outcome).toEqual(RpcOutcome.success({ greeting: 'Hello Ana' }));
     expect(handlers.lastContext).toMatchObject({
       idempotencyKey: 'greet-ana-1',
       traceparent: TRACEPARENT,
@@ -129,13 +129,13 @@ describe('Internal API end to end over HTTP', () => {
     );
 
     expect(outcome).toMatchObject({
-      kind: CallOutcomeKind.BusinessError,
-      code: CallMetadata.INVALID_INPUT_CODE,
+      kind: RpcOutcomeKind.BusinessError,
+      code: RpcMetadata.INVALID_INPUT_CODE,
     });
     expect(handlers.greetCalls).toBe(before);
   });
 
-  it('accepts a call signed with the previous secret while a rotation reaches every service', async () => {
+  it('accepts an RPC signed with the previous secret while a rotation reaches every service', async () => {
     const transport = new HttpTransport(
       new ServiceBaseUrls({ greeter: serverUrl }),
       new HmacSigner(PREVIOUS_SECRET, new SystemClock()),
@@ -152,10 +152,10 @@ describe('Internal API end to end over HTTP', () => {
       },
     );
 
-    expect(outcome).toMatchObject({ kind: CallOutcomeKind.Success });
+    expect(outcome).toMatchObject({ kind: RpcOutcomeKind.Success });
   });
 
-  it('rejects a call signed with another secret as unauthenticated', async () => {
+  it('rejects an RPC signed with another secret as unauthenticated', async () => {
     const before = handlers.greetCalls;
     const transport = new HttpTransport(
       new ServiceBaseUrls({ greeter: serverUrl }),
@@ -174,14 +174,14 @@ describe('Internal API end to end over HTTP', () => {
     );
 
     expect(outcome).toMatchObject({
-      kind: CallOutcomeKind.ProtocolViolation,
+      kind: RpcOutcomeKind.ProtocolViolation,
       reason: InternalApiReason.Unauthenticated,
     });
     expect(handlers.greetCalls).toBe(before);
   });
 
   it.each(SKEW_TABLE)(
-    'accepts or rejects a call whose clock is off by %i ms',
+    'accepts or rejects an RPC whose clock is off by %i ms',
     async (skewMs, expected) => {
       const transport = new HttpTransport(
         new ServiceBaseUrls({ greeter: serverUrl }),
@@ -210,11 +210,11 @@ describe('Internal API end to end over HTTP', () => {
       { idempotencyKey: 'flaky-1' },
     );
 
-    expect(outcome).toEqual(CallOutcome.success({ attempts: 2 }));
+    expect(outcome).toEqual(RpcOutcome.success({ attempts: 2 }));
     expect(handlers.flakyCalls).toBe(2);
   });
 
-  it('runs the handler once for two calls with the same idempotency key', async () => {
+  it('runs the handler once for two RPCs with the same idempotency key', async () => {
     const before = handlers.greetCalls;
     const options = { idempotencyKey: 'bea-1' };
 

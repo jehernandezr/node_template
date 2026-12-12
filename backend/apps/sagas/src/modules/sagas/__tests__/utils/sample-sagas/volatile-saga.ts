@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { STEP_A, STEP_B, STEP_C } from './sample-calls.ts';
+import { STEP_A, STEP_B, STEP_C } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /**

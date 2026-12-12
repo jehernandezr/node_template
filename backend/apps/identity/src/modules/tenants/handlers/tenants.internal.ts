@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import {
-  CreateTenantCall,
-  DiscardTenantCall,
-  SuspendTenantCall,
-  ReactivateTenantCall,
-  ActivateTenantCall,
-  DeactivateTenantCall,
-  ListTenantsCall,
+  CreateTenantRpc,
+  DiscardTenantRpc,
+  SuspendTenantRpc,
+  ReactivateTenantRpc,
+  ActivateTenantRpc,
+  DeactivateTenantRpc,
+  ListTenantsRpc,
   type CreateTenantInput,
   type ListTenantsInput,
   type ReactivateTenantInput,
   type SuspendTenantInput,
-  type TenantCallResult,
+  type TenantRpcResult,
   type TenantListPage,
   type TenantRefInput,
   type TenantSummary,
@@ -24,7 +24,7 @@ import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.u
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
 
 /**
- * Internal calls the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants, and
+ * Internal RPCs the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants, and
  * the one the backoffice calls to page the tenants of the region.
  */
 @Injectable()
@@ -36,30 +36,30 @@ export class TenantsInternalHandler {
   ) {}
 
   /**
-   * Internal call that provisions a tenant.
+   * Internal RPC that provisions a tenant.
    * @param input Tenant data and owner.
    * @returns The new tenant.
    */
-  @InternalHandler(CreateTenantCall)
+  @InternalHandler(CreateTenantRpc)
   async createTenant(
     input: CreateTenantInput,
   ): Promise<HandlerResult<TenantSummary>> {
     return {
-      outcome: CallOutcome.success(await this.provision.execute(input)),
+      outcome: RpcOutcome.success(await this.provision.execute(input)),
     };
   }
 
   /**
-   * Internal call that discards a tenant still provisioning, the compensation of creating it.
+   * Internal RPC that discards a tenant still provisioning, the compensation of creating it.
    * @param input Tenant to discard.
    * @returns The outcome.
    */
-  @InternalHandler(DiscardTenantCall)
+  @InternalHandler(DiscardTenantRpc)
   async discardTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantCallResult>> {
+  ): Promise<HandlerResult<TenantRpcResult>> {
     return {
-      outcome: CallOutcome.success(await this.status.discard(input.tenantId)),
+      outcome: RpcOutcome.success(await this.status.discard(input.tenantId)),
     };
   }
 
@@ -69,72 +69,70 @@ export class TenantsInternalHandler {
    * @param input Tenant and reason.
    * @returns The outcome.
    */
-  @InternalHandler(SuspendTenantCall)
+  @InternalHandler(SuspendTenantRpc)
   async suspendTenant(
     input: SuspendTenantInput,
-  ): Promise<HandlerResult<TenantCallResult>> {
+  ): Promise<HandlerResult<TenantRpcResult>> {
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         await this.status.suspend(input.tenantId, input.reason ?? null),
       ),
     };
   }
 
   /**
-   * Internal call that reactivates a suspended tenant.
+   * Internal RPC that reactivates a suspended tenant.
    * @param input Tenant to reactivate and why.
    * @returns The outcome.
    */
-  @InternalHandler(ReactivateTenantCall)
+  @InternalHandler(ReactivateTenantRpc)
   async reactivateTenant(
     input: ReactivateTenantInput,
-  ): Promise<HandlerResult<TenantCallResult>> {
+  ): Promise<HandlerResult<TenantRpcResult>> {
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         await this.status.reactivate(input.tenantId, input.reason ?? null),
       ),
     };
   }
 
   /**
-   * Internal call that activates a provisioned tenant.
+   * Internal RPC that activates a provisioned tenant.
    * @param input Tenant to activate.
    * @returns The outcome.
    */
-  @InternalHandler(ActivateTenantCall)
+  @InternalHandler(ActivateTenantRpc)
   async activateTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantCallResult>> {
+  ): Promise<HandlerResult<TenantRpcResult>> {
     return {
-      outcome: CallOutcome.success(await this.status.activate(input.tenantId)),
+      outcome: RpcOutcome.success(await this.status.activate(input.tenantId)),
     };
   }
 
   /**
-   * Internal call that returns an active tenant to provisioning, the compensation of activating it.
+   * Internal RPC that returns an active tenant to provisioning, the compensation of activating it.
    * @param input Tenant to deactivate.
    * @returns The outcome.
    */
-  @InternalHandler(DeactivateTenantCall)
+  @InternalHandler(DeactivateTenantRpc)
   async deactivateTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantCallResult>> {
+  ): Promise<HandlerResult<TenantRpcResult>> {
     return {
-      outcome: CallOutcome.success(
-        await this.status.deactivate(input.tenantId),
-      ),
+      outcome: RpcOutcome.success(await this.status.deactivate(input.tenantId)),
     };
   }
 
   /**
-   * Internal call that pages the tenants of the region for the backoffice.
+   * Internal RPC that pages the tenants of the region for the backoffice.
    * @param input Filters, cursor and page size.
    * @returns The page, partial when a shard did not answer.
    */
-  @InternalHandler(ListTenantsCall)
+  @InternalHandler(ListTenantsRpc)
   async listTenants(
     input: ListTenantsInput,
   ): Promise<HandlerResult<TenantListPage>> {
-    return { outcome: CallOutcome.success(await this.listing.execute(input)) };
+    return { outcome: RpcOutcome.success(await this.listing.execute(input)) };
   }
 }

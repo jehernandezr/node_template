@@ -9,18 +9,18 @@ import {
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
-import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
+import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import type { TransactionManager } from '@platform/kernel';
-import type { CallMeta } from '../../../transport/call-meta.ts';
-import { CallResolver } from '../../../contract/call-resolver.ts';
+import type { RpcMeta } from '../../../transport/rpc-meta.ts';
+import { RpcResolver } from '../../../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../../../contract/payload-limit.ts';
 import { HandlerOutcomeChecker } from '../../handler-outcome-checker.ts';
 import { IdempotencyGate } from '../../idempotency-gate.ts';
 import { InternalRouter } from '../../internal-router.ts';
-import { CallDispatcher } from '../../call-dispatcher.ts';
-import type { ProcessedCallStore } from '../../processed-call-store.ts';
+import { RpcDispatcher } from '../../rpc-dispatcher.ts';
+import type { ProcessedRpcStore } from '../../processed-rpc-store.ts';
 import { UnitOfWorkRunner } from '../../unit-of-work-runner.ts';
-import { RecordingProcessedCallStore } from './recording-processed-call-store.ts';
+import { RecordingProcessedRpcStore } from './recording-processed-rpc-store.ts';
 
 /** Options of the server harness. */
 export interface ServerHarnessOptions {
@@ -29,7 +29,7 @@ export interface ServerHarnessOptions {
   readonly leaseMarginMs?: number;
   readonly minLeaseMs?: number;
   readonly maxPayloadBytes?: number;
-  readonly store?: ProcessedCallStore;
+  readonly store?: ProcessedRpcStore;
   readonly tracing?: Tracing;
   readonly keeper?: ClaimKeeperOptions;
 }
@@ -43,16 +43,16 @@ export class ServerHarness {
   static readonly OUT_OF_STOCK = 'STOCK.RESERVE.OUT_OF_STOCK';
 
   readonly clock: FixedClock;
-  readonly store: ProcessedCallStore;
-  readonly outcomes = new CallOutcomeFactory(new FailureClassifier());
+  readonly store: ProcessedRpcStore;
+  readonly outcomes = new RpcOutcomeFactory(new FailureClassifier());
   readonly payload: PayloadLimit;
   readonly gate: IdempotencyGate;
   readonly checker: HandlerOutcomeChecker;
   readonly runner: UnitOfWorkRunner;
-  readonly resolver = new CallResolver();
+  readonly resolver = new RpcResolver();
   readonly tracing: Tracing;
   readonly restorer: TraceContextRestorer;
-  readonly dispatcher: CallDispatcher;
+  readonly dispatcher: RpcDispatcher;
   readonly router: InternalRouter;
   readonly context: RequestContextStore;
 
@@ -64,7 +64,7 @@ export class ServerHarness {
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.store =
       options.store ??
-      new RecordingProcessedCallStore(this.clock, new SequentialIdGenerator());
+      new RecordingProcessedRpcStore(this.clock, new SequentialIdGenerator());
     this.payload = new PayloadLimit(options.maxPayloadBytes);
     this.gate = new IdempotencyGate(this.store, this.outcomes, {
       ...(options.leaseMarginMs !== undefined && {
@@ -81,7 +81,7 @@ export class ServerHarness {
       this.outcomes,
       options.transactions,
     );
-    this.dispatcher = new CallDispatcher(
+    this.dispatcher = new RpcDispatcher(
       this.payload,
       this.gate,
       this.runner,
@@ -101,14 +101,14 @@ export class ServerHarness {
 
   /**
    * Lets pending continuations run (in memory there is no I/O): when it
-   * returns, a call has already claimed its key or reached its handler.
+   * returns, an RPC has already claimed its key or reached its handler.
    */
   async settle(): Promise<void> {
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 
   /** Returns call metadata with a one-second deadline from the harness clock. */
-  meta(idempotencyKey: string, overrides: Partial<CallMeta> = {}): CallMeta {
+  meta(idempotencyKey: string, overrides: Partial<RpcMeta> = {}): RpcMeta {
     return {
       idempotencyKey,
       deadline: this.clock.now().getTime() + 1000,

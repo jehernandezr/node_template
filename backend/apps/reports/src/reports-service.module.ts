@@ -3,9 +3,9 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   reportsContract,
-  ReportsTenantDirectoryDescribeCall,
-  ReportsTenantDirectoryCalls,
-  ReportsTenantMoveCalls,
+  ReportsTenantDirectoryDescribeRpc,
+  ReportsTenantDirectoryRpcs,
+  ReportsTenantMoveRpcs,
 } from '@contracts/reports';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -38,16 +38,14 @@ import { RunsModule } from './modules/runs/runs.module.ts';
     CatalogModule,
     RunsModule,
     TenantMoveModule.forFeature({
-      calls: ReportsTenantMoveCalls,
+      rpcs: ReportsTenantMoveRpcs,
       manifests: [
         RunsModule.tenantMoveManifest,
         ProjectionsModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
     }),
-    TenantDirectoryDescribeModule.forFeature(
-      ReportsTenantDirectoryDescribeCall,
-    ),
+    TenantDirectoryDescribeModule.forFeature(ReportsTenantDirectoryDescribeRpc),
     TenantDirectoryModule.forFeature({
       service: reportsContract.service,
       manifests: [
@@ -55,7 +53,7 @@ import { RunsModule } from './modules/runs/runs.module.ts';
         ProjectionsModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      calls: ReportsTenantDirectoryCalls,
+      rpcs: ReportsTenantDirectoryRpcs,
     }),
     // generated:modules
   ],

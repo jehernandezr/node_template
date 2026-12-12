@@ -1,12 +1,12 @@
-/** Attributes of the server span of each call. */
+/** Attributes of the server span of each RPC. */
 export enum InternalApiSpanAttribute {
   /** RPC system (OpenTelemetry semantic conventions). */
   RpcSystem = 'rpc.system',
-  /** Call id. */
+  /** RPC id. */
   RpcMethod = 'rpc.method',
-  /** Service that made the call, when its identity was authenticated. */
+  /** Service that made the RPC, when its identity was authenticated. */
   CallerService = 'platform.call.caller',
-  /** `CallOutcomeKind` of the call. */
+  /** `RpcOutcomeKind` of the RPC. */
   Outcome = 'platform.call.outcome',
 }
 

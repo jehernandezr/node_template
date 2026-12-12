@@ -41,7 +41,7 @@ import {
   InternalTransportKind,
 } from '@platform/internal-api/nest';
 import { SmokeOrdersModule } from './orders/smoke-orders.module.ts';
-import { SmokeCalls } from './orders/smoke-calls.ts';
+import { SmokeRpcs } from './orders/smoke-rpcs.ts';
 import { SmokeQueue } from './orders/smoke-queue.enum.ts';
 import { SmokeTopology } from './orders/smoke-topology.ts';
 import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.ts';
@@ -125,7 +125,7 @@ export class SmokeAppModule {
           queue: SmokeQueue.Orders,
         }),
         InternalApiModule.forRoot({
-          calls: SmokeCalls.all,
+          rpcs: SmokeRpcs.all,
           transport: InternalTransportKind.InProcess,
           processedStore: TypeOrmIdempotencyStore,
         }),

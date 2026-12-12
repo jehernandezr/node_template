@@ -1,7 +1,7 @@
 import { PlatformErrorCode, TenantSagaStatus } from '@contracts/platform';
 import { SagaType } from '@contracts/sagas';
 import { TestActors } from '@platform/auth/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { SagasHarness } from '../../__tests__/utils/index.ts';
 import { SagasConsumer } from '../sagas.consumer.ts';
 import { SagasController } from '../sagas.controller.ts';
@@ -55,7 +55,7 @@ describe('sagas handlers', () => {
     const after = await internal.getSaga({ sagaId: SAGA_ID });
 
     expect(before.outcome).toEqual({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: { saga: null },
     });
     expect(after.outcome).toMatchObject({
@@ -72,7 +72,7 @@ describe('sagas handlers', () => {
     });
 
     expect(listed.outcome).toMatchObject({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: { tenantId: USER.homeTenantId, sagas: [] },
     });
   });

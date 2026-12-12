@@ -1,6 +1,6 @@
 import {
-  ActivateTenantCall,
-  CreateTenantCall,
+  ActivateTenantRpc,
+  CreateTenantRpc,
   IdentityErrorCode,
   IdentityEvent,
   TenantKind,
@@ -68,7 +68,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     owner: UserRef,
   ): Promise<string> => {
     const tenantId = TestIds.next();
-    await app.internal().invoke(CreateTenantCall, {
+    await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug,
       name: slug,
@@ -76,7 +76,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
       kind: TenantKind.Organization,
       ownerUserId: owner.userId,
     });
-    await app.internal().invoke(ActivateTenantCall, { tenantId });
+    await app.internal().invoke(ActivateTenantRpc, { tenantId });
     return tenantId;
   };
 

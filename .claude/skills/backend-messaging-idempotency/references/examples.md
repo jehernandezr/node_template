@@ -36,12 +36,12 @@ export class WelcomeEmailConsumer {
 }
 ```
 
-## Internal call handler
+## Internal RPC handler
 
 ```ts
 @Injectable()
 export class CreateTenantHandler {
-  @InternalHandler(CreateTenantCall)
+  @InternalHandler(CreateTenantRpc)
   handle(
     input: CreateTenantInput,
     call: CallContext,
@@ -56,6 +56,6 @@ export class CreateTenantHandler {
 - `OutboxRelayJob`: owner: messaging; schedule: every 1 s with jitter
 - `OutboxRetentionJob`: owner: messaging; schedule: every hour
 - `ProcessedMessageRetentionJob`: owner: messaging; schedule: every hour
-- `ProcessedCallRetentionJob`: owner: internal-api; schedule: every hour
+- `ProcessedRpcRetentionJob`: owner: internal-api; schedule: every hour
 - `SagaRecoveryJob`: owner: saga; schedule: every 5 s
 - `SagaRetentionJob`: owner: saga; schedule: every hour

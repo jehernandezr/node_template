@@ -2,11 +2,11 @@ import type { Clock } from '@platform/kernel';
 import type { AwsCredentialsProvider } from '@platform/adapters-aws';
 import type { AppConfig } from '@platform/config';
 import type {
-  InternalCallAuthenticator,
+  InternalRpcAuthenticator,
   InternalRequestSigner,
 } from '@platform/internal-api';
 
-/** How an internal call reaches the owner of the call. */
+/** How an internal RPC reaches the owner of the call. */
 export enum ServiceInternalTransport {
   /** Straight to the router of the same process: local mode and test mode. */
   InProcess = 'in-process',
@@ -25,7 +25,7 @@ export interface ServiceInternalHttpSettings {
   /** Outgoing signer; without a value, HMAC with `secret`. The service builds it according to `INTERNAL_API_SIGNER`. */
   readonly signer?: InternalRequestSigner;
   /** Verifier of incoming calls; without a value, HMAC with `secret`. The service builds it according to `INTERNAL_API_AUTH`. */
-  readonly authenticator?: InternalCallAuthenticator;
+  readonly authenticator?: InternalRpcAuthenticator;
   readonly signatureWindowMs?: number;
 }
 

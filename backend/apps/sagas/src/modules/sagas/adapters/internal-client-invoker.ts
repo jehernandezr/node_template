@@ -1,23 +1,20 @@
 import {
-  type CallOptions,
+  type RpcOptions,
   type ContractRegistry,
   type InternalClient,
 } from '@platform/internal-api';
-import { type CallOutcome } from '@platform/primitives';
-import {
-  type InvokeOptions,
-  CallInvoker,
-} from '../application/call-invoker.ts';
+import { type RpcOutcome } from '@platform/primitives';
+import { type InvokeOptions, RpcInvoker } from '../application/rpc-invoker.ts';
 
 /**
- * `CallInvoker` backed by the `InternalClient` of `@platform/internal-api`.
+ * `RpcInvoker` backed by the `InternalClient` of `@platform/internal-api`.
  * Each step call carries the saved context (tenant, actor, traceparent),
  * the step `Deadline` and its abort signal, so the client validates the input
  * against the contract, retries within the budget and the server derives its
  * idempotency lease from the same deadline. Exposes the client catalog, which
  * the saga registry uses to validate sagas at startup.
  */
-export class InternalClientInvoker extends CallInvoker {
+export class InternalClientInvoker extends RpcInvoker {
   constructor(
     private readonly client: Pick<InternalClient, 'callById'> &
       Partial<Pick<InternalClient, 'contracts'>>,
@@ -34,9 +31,9 @@ export class InternalClientInvoker extends CallInvoker {
     input: unknown,
     idempotencyKey: string,
     options: InvokeOptions = {},
-  ): Promise<CallOutcome<unknown>> {
+  ): Promise<RpcOutcome<unknown>> {
     const { context, deadline, signal } = options;
-    const call: CallOptions = {
+    const call: RpcOptions = {
       idempotencyKey,
       ...(context?.tenantId !== undefined && { tenantId: context.tenantId }),
       ...(context?.actorId !== undefined && { actorId: context.actorId }),

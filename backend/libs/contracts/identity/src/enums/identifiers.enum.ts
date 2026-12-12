@@ -126,8 +126,8 @@ export enum IdentityRoute {
   StartAccountDeletion = 'identity.me.deletion',
 }
 
-/** Ids of the internal calls of identity. */
-export enum IdentityCall {
+/** Ids of the internal RPCs of identity. */
+export enum IdentityRpc {
   RevokeUserSessions = 'identity.sessions.revoke-for-user.v1',
   GetUserAccess = 'identity.users.get-access.v1',
   SuspendUser = 'identity.users.suspend.v1',

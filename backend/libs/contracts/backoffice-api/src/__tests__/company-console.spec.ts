@@ -4,9 +4,9 @@ import {
   TenantSagaStatus,
 } from '@contracts/platform';
 import {
-  BackofficeApiTenantDirectoryCalls,
-  BackofficeApiTenantDirectoryDescribeCall,
-  BackofficeApiTenantMoveCalls,
+  BackofficeApiTenantDirectoryRpcs,
+  BackofficeApiTenantDirectoryDescribeRpc,
+  BackofficeApiTenantMoveRpcs,
   backofficeApiContract,
 } from '../contract.ts';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
@@ -32,12 +32,12 @@ describe('company console contract', () => {
     expect(GetCompanyConsoleRoute.access.platformRoles).toHaveLength(4);
   });
 
-  it('registers the tenant calls every service answers', () => {
+  it('registers the tenant RPCs every service answers', () => {
     expect(
       [
-        ...Object.values(BackofficeApiTenantMoveCalls),
-        ...Object.values(BackofficeApiTenantDirectoryCalls),
-        BackofficeApiTenantDirectoryDescribeCall,
+        ...Object.values(BackofficeApiTenantMoveRpcs),
+        ...Object.values(BackofficeApiTenantDirectoryRpcs),
+        BackofficeApiTenantDirectoryDescribeRpc,
       ].every((call) => call.id.startsWith('backoffice-api.')),
     ).toBe(true);
   });

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import {
-  BackofficeApiTenantDirectoryCalls,
-  BackofficeApiTenantDirectoryDescribeCall,
-  BackofficeApiTenantMoveCalls,
+  BackofficeApiTenantDirectoryRpcs,
+  BackofficeApiTenantDirectoryDescribeRpc,
+  BackofficeApiTenantMoveRpcs,
   backofficeApiContract,
 } from '@contracts/backoffice-api';
 import { TokenAudience } from '@contracts/identity';
@@ -30,20 +30,20 @@ import { CompaniesModule } from './modules/companies/companies.module.ts';
       audience: TokenAudience.Backoffice,
     }),
     TenantMoveModule.forFeature({
-      calls: BackofficeApiTenantMoveCalls,
+      rpcs: BackofficeApiTenantMoveRpcs,
       manifests: [
         // generated:modules:manifests
       ],
     }),
     TenantDirectoryDescribeModule.forFeature(
-      BackofficeApiTenantDirectoryDescribeCall,
+      BackofficeApiTenantDirectoryDescribeRpc,
     ),
     TenantDirectoryModule.forFeature({
       service: backofficeApiContract.service,
       manifests: [
         // generated:modules:manifests
       ],
-      calls: BackofficeApiTenantDirectoryCalls,
+      rpcs: BackofficeApiTenantDirectoryRpcs,
     }),
     CompaniesModule,
     // generated:modules

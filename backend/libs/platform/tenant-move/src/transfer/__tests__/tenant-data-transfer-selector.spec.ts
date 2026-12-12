@@ -92,7 +92,7 @@ describe('TenantDataTransferSelector', () => {
 });
 
 describe('TransferBudget', () => {
-  it('lets the round go on within the budget and asks to repeat the call once it is spent', () => {
+  it('lets the round go on within the budget and asks to repeat the RPC once it is spent', () => {
     const clock = new FixedClock();
     const budget = new TransferBudget(clock, 1_000);
 

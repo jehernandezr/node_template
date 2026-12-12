@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { TenantSagaStatus } from '@contracts/platform';
 import {
-  GetSagaCall,
+  GetSagaRpc,
   StartSagaCommand,
   type StartSagaPayload,
 } from '@contracts/sagas';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { IdentitySettings } from '../../identity.settings.ts';
 import { SagasUnavailableError } from '../errors/sagas-unavailable.error.ts';
 import { SagaRequests } from './saga-requests.ts';
@@ -43,12 +43,12 @@ export class PlatformSagaRequests extends SagaRequests {
 
   override async isUnsettled(sagaId: string): Promise<boolean> {
     const outcome = await this.client.call(
-      GetSagaCall,
+      GetSagaRpc,
       { sagaId },
       { idempotencyKey: this.ids.next().toString() },
     );
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new SagasUnavailableError(GetSagaCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new SagasUnavailableError(GetSagaRpc.id, outcome.kind);
     }
     const saga = outcome.value.saga;
     return saga !== null && !PlatformSagaRequests.SETTLED.has(saga.status);

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ListMembersByPermissionCall,
+  ListMembersByPermissionRpc,
   type Permission,
 } from '@contracts/identity';
 import type { UserRef } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.ts';
 import { TenantMembers } from '../ports/tenant-members.ts';
 
@@ -29,13 +29,13 @@ export class IdentityTenantMembers extends TenantMembers {
     let after: string | undefined;
     do {
       const outcome = await this.client.call(
-        ListMembersByPermissionCall,
+        ListMembersByPermissionRpc,
         { tenantId, permission, ...(after === undefined ? {} : { after }) },
         { idempotencyKey: this.ids.next().toString(), tenantId },
       );
-      if (outcome.kind !== CallOutcomeKind.Success) {
+      if (outcome.kind !== RpcOutcomeKind.Success) {
         throw new IdentityUnavailableError(
-          ListMembersByPermissionCall.id,
+          ListMembersByPermissionRpc.id,
           outcome.kind,
         );
       }

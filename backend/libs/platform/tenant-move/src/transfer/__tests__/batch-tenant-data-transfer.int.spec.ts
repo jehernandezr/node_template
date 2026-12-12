@@ -213,7 +213,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       }
     });
 
-    it('stops at the call budget and continues where it left on the next call', async () => {
+    it('stops at the RPC budget and continues where it left on the next call', async () => {
       for (let i = 0; i < 30; i++) {
         await seedLedger(source, tenantId, `${i}`, []);
       }
@@ -239,7 +239,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
     });
 
-    it('catches up with a large table without updated_at whose full read does not fit in one call', async () => {
+    it('catches up with a large table without updated_at whose full read does not fit in one RPC', async () => {
       for (let i = 0; i < 30; i++) {
         await source.transaction(async (manager) => {
           await manager.query("SELECT set_config('app.tenant_id', $1, true)", [
@@ -283,7 +283,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([{ count: 30 }]);
     });
 
-    it('verifies a table too large for one call over several calls, each one going on where the last stopped', async () => {
+    it('verifies a table too large for one RPC over several calls, each one going on where the last stopped', async () => {
       const ledgers: string[] = [];
       for (let i = 0; i < 30; i++) {
         ledgers.push(await seedLedger(source, tenantId, `${i}`, [`${i}`]));

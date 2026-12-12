@@ -6,7 +6,7 @@ export interface ContractVersions {
   readonly events: readonly string[];
   /** Command types, such as `billing.usage.record.v1`. */
   readonly commands: readonly string[];
-  /** Internal call ids, such as `tasks.user-data.erase.v1`. */
+  /** Internal RPC ids, such as `tasks.user-data.erase.v1`. */
   readonly calls: readonly string[];
 }
 

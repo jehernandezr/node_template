@@ -30,23 +30,23 @@ import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
 import { TenantDataTransfer } from '../transfer/tenant-data-transfer.ts';
 import { TenantDataTransferSelector } from '../transfer/tenant-data-transfer-selector.ts';
 import type { TenantMoveFeatureOptions } from './tenant-move-feature-options.ts';
-import { TenantMoveCallsFactory } from './tenant-move-calls.factory.ts';
+import { TenantMoveRpcsFactory } from './tenant-move-rpcs.factory.ts';
 
 /**
- * Registers the move calls of a service over its manifest. Requires the platform persistence and
+ * Registers the move RPCs of a service over its manifest. Requires the platform persistence and
  * sharding (`ShardRouter`, `DirectoryStore`, `TenantWriteGate`, `PlacementTransition`,
  * `ShardDataSources`, `ShardLister`, `TenantWriteFence` and `DatabaseTokenProvider`) in the context, which the `@platform/service` runtime mounts as globals.
  */
 @Module({})
 export class TenantMoveModule {
   /**
-   * Registers the move steps of the service over its manifest and exposes its move calls.
+   * Registers the move steps of the service over its manifest and exposes its move RPCs.
    * @param options The contract calls, the manifest of each module, the optional listener and, in `imports`, the
    *   service modules whose exports the listener injects.
    * @returns The module.
    */
   static forFeature(options: TenantMoveFeatureOptions): DynamicModule {
-    const calls = TenantMoveCallsFactory.create(options.calls);
+    const calls = TenantMoveRpcsFactory.create(options.rpcs);
     return {
       module: TenantMoveModule,
       imports: [

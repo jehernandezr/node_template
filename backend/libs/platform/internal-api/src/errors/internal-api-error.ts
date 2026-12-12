@@ -4,7 +4,7 @@ import { InternalApiErrorCode } from './internal-api-error-code.enum.ts';
 /**
  * Thrown for contract violations when defining or registering calls, and
  * for invalid configuration. Calls never throw it: the client and the
- * router report contract problems as a `CallOutcome`.
+ * router report contract problems as an `RpcOutcome`.
  */
 export class InternalApiError extends PlatformError {
   override readonly code: InternalApiErrorCode;

@@ -14,19 +14,19 @@ import {
   type LoggerPort,
   type RequestContextStore,
 } from '@platform/observability';
-import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { CallResolver } from '@platform/internal-api';
+import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
+import { RpcResolver } from '@platform/internal-api';
 import type { Saga } from '../../application/saga.ts';
 import { SagaManager } from '../../application/saga-manager.ts';
 import { SagaSettings } from '../../application/saga-settings.ts';
 import type { SagaSettingsInput } from '../../application/saga-settings.ts';
-import type { CallInvoker } from '../../application/call-invoker.ts';
+import type { RpcInvoker } from '../../application/rpc-invoker.ts';
 import type { SagaStore } from '../../application/saga-store.ts';
 import type { SagaDirectory } from '../../application/saga-directory.ts';
 import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
 export interface SagaEngineKitOptions {
-  readonly invoker: CallInvoker;
+  readonly invoker: RpcInvoker;
   readonly definitions: readonly Saga[];
   /** Defaults to a new `InMemorySagaStore`. */
   readonly store?: SagaStore;
@@ -95,8 +95,8 @@ export class SagaEngineKit {
       ids: this.ids,
       tracing,
       restorer: new TraceContextRestorer(tracing),
-      resolver: new CallResolver(),
-      outcomes: new CallOutcomeFactory(new FailureClassifier()),
+      resolver: new RpcResolver(),
+      outcomes: new RpcOutcomeFactory(new FailureClassifier()),
       ...(contracts === null ? {} : { contracts }),
       ...(logger === undefined ? {} : { logger }),
       ...(directory === undefined ? {} : { directory }),

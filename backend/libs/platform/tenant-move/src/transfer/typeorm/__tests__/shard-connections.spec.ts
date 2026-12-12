@@ -25,7 +25,7 @@ describe('ShardConnections', () => {
     });
   });
 
-  it('keeps the shared budget of the call', async () => {
+  it('keeps the shared budget of the RPC', async () => {
     const connections = new AssignedShardConnections();
     const budget = new TransferBudget(new FixedClock(), 1_000);
 

@@ -1,13 +1,13 @@
 import {
-  EraseTasksUserDataCall,
-  RestoreTasksUserDataCall,
+  EraseTasksUserDataRpc,
+  RestoreTasksUserDataRpc,
   TasksErrorCode,
   TasksEvent,
-  TasksTenantDirectoryCalls,
+  TasksTenantDirectoryRpcs,
 } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { UserErasures } from '@platform/persistence';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
   TenantIsolationCoverage,
@@ -173,13 +173,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(EraseTasksUserDataCall, { user });
+        .invoke(EraseTasksUserDataRpc, { user });
       const again = await app
         .internal()
-        .invoke(EraseTasksUserDataCall, { user });
+        .invoke(EraseTasksUserDataRpc, { user });
 
       expect(first).toMatchObject({
-        kind: CallOutcomeKind.Success,
+        kind: RpcOutcomeKind.Success,
         value: { userId: erased },
       });
       expect(again).toEqual(first);
@@ -195,10 +195,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const restored = await app
         .internal()
-        .invoke(RestoreTasksUserDataCall, { user });
+        .invoke(RestoreTasksUserDataRpc, { user });
       const restoredAgain = await app
         .internal()
-        .invoke(RestoreTasksUserDataCall, { user });
+        .invoke(RestoreTasksUserDataRpc, { user });
 
       expect(restored).toMatchObject({ value: { restored: true } });
       expect(restoredAgain).toMatchObject({ value: { restored: false } });
@@ -244,7 +244,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        TasksTenantDirectoryCalls,
+        TasksTenantDirectoryRpcs,
         app.internal(),
         app.servers,
       );
@@ -252,8 +252,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const report = await rehearsal.rehearse();
 
       expect(report.placements).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.placedRows).toEqual([
         {
@@ -263,12 +263,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         },
       ]);
       expect(report.removals).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: report.tenantId } },
       ]);
       expect(report.rowsAfterRemoval).toEqual([]);
       expect(report.unknownGroup).toMatchObject({
-        kind: CallOutcomeKind.ProtocolViolation,
+        kind: RpcOutcomeKind.ProtocolViolation,
         code: TenantMoveErrorCode.UnknownTarget,
       });
     });

@@ -1,11 +1,11 @@
 import {
-  EraseUserCall,
-  SuspendUserCall,
+  EraseUserRpc,
+  SuspendUserRpc,
   UserSuspensionReason,
 } from '@contracts/identity';
-import { EraseNotificationsUserDataCall } from '@contracts/notifications';
-import { EraseReportsUserDataCall } from '@contracts/reports';
-import { EraseTasksUserDataCall } from '@contracts/tasks';
+import { EraseNotificationsUserDataRpc } from '@contracts/notifications';
+import { EraseReportsUserDataRpc } from '@contracts/reports';
+import { EraseTasksUserDataRpc } from '@contracts/tasks';
 import { SagaType, type DeleteAccountState } from '@contracts/sagas';
 import { Saga } from '../../saga.ts';
 
@@ -20,23 +20,23 @@ export class DeleteAccountSaga extends Saga<DeleteAccountState> {
   readonly type = SagaType.DeleteAccount;
 
   protected override define(): void {
-    this.step(SuspendUserCall, {
+    this.step(SuspendUserRpc, {
       input: (state) => ({
         userId: state.user.userId,
         reason: UserSuspensionReason.AccountDeletion,
       }),
       compensationInput: (state) => ({ userId: state.user.userId }),
     });
-    this.step(EraseTasksUserDataCall, {
+    this.step(EraseTasksUserDataRpc, {
       input: (state) => ({ user: state.user }),
     });
-    this.step(EraseNotificationsUserDataCall, {
+    this.step(EraseNotificationsUserDataRpc, {
       input: (state) => ({ user: state.user }),
     });
-    this.step(EraseReportsUserDataCall, {
+    this.step(EraseReportsUserDataRpc, {
       input: (state) => ({ user: state.user }),
     });
-    this.step(EraseUserCall, {
+    this.step(EraseUserRpc, {
       input: (state) => ({ userId: state.user.userId }),
     });
   }

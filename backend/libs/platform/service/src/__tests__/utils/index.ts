@@ -15,7 +15,7 @@ export { TestRootModule } from './test-root.module.ts';
 export { IdentityStub, type StubMember } from './identity-stub.ts';
 export { ProvisionedService } from './provisioned-service.ts';
 export { ServiceTestServers } from './service-test-servers.ts';
-export { InternalCallsClient } from './internal-calls-client.ts';
+export { InternalRpcsClient } from './internal-rpcs-client.ts';
 export { ServiceTestApp } from './service-test-app.ts';
 export type { ServiceTestAppOptions } from './service-test-app-options.ts';
 export type { TestServer } from './test-server.ts';

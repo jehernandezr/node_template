@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import {
   EmailTemplate,
   NotificationsErrorCode,
-  SendEmailCall,
+  SendEmailRpc,
   TemplateParameter,
 } from '@contracts/notifications';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { CallOutcomeKind, type CallOutcome } from '@platform/primitives';
+import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
 import { NotificationsUnavailableError } from '../../../shared/errors/notifications-unavailable.error.ts';
 import { IdentityMailer } from '../ports/identity-mailer.ts';
@@ -57,7 +57,7 @@ export class NotificationsIdentityMailer extends IdentityMailer {
     const messageId = this.ids.next().toString();
     const template = NotificationsIdentityMailer.TEMPLATES[email.template];
     const outcome = await this.client.call(
-      SendEmailCall,
+      SendEmailRpc,
       {
         messageId,
         template,
@@ -77,14 +77,14 @@ export class NotificationsIdentityMailer extends IdentityMailer {
       });
       return;
     }
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new NotificationsUnavailableError(SendEmailCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new NotificationsUnavailableError(SendEmailRpc.id, outcome.kind);
     }
   }
 
-  private static suppressed(outcome: CallOutcome<unknown>): boolean {
+  private static suppressed(outcome: RpcOutcome<unknown>): boolean {
     return (
-      outcome.kind === CallOutcomeKind.BusinessError &&
+      outcome.kind === RpcOutcomeKind.BusinessError &&
       outcome.code === NotificationsErrorCode.EmailRecipientSuppressed
     );
   }

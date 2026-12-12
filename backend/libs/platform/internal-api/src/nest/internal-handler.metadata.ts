@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import type { CallDefinition } from '@contracts/platform';
+import type { RpcDefinition } from '@contracts/platform';
 
 /** Metadata of `@InternalHandler`: which call a method handles. */
 export class InternalHandlerMetadata {
@@ -10,22 +10,22 @@ export class InternalHandlerMetadata {
    * @param call Call contract.
    * @returns The decorator.
    */
-  static decorator(call: CallDefinition): MethodDecorator {
+  static decorator(call: RpcDefinition): MethodDecorator {
     return SetMetadata(InternalHandlerMetadata.KEY, call);
   }
 
   /**
-   * Returns the call `method` handles, or `null` if it has no `@InternalHandler`.
+   * Returns the RPC `method` handles, or `null` if it has no `@InternalHandler`.
    * @param method Method to read.
-   * @returns The call, or `null`.
+   * @returns The RPC, or `null`.
    */
-  static read(method: unknown): CallDefinition | null {
+  static read(method: unknown): RpcDefinition | null {
     if (typeof method !== 'function') {
       return null;
     }
     return (
       (Reflect.getMetadata(InternalHandlerMetadata.KEY, method) as
-        CallDefinition | undefined) ?? null
+        RpcDefinition | undefined) ?? null
     );
   }
 }

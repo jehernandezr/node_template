@@ -1943,7 +1943,7 @@ final class MarkInvoiceFailedInput {
       contractHash([tenantId, invoiceId, failedAt, reason, attemptId]);
 }
 
-/// Invoice status after the call.
+/// Invoice status after the RPC.
 @immutable
 final class InvoiceStateResult {
   const InvoiceStateResult({required this.invoiceId, required this.status});

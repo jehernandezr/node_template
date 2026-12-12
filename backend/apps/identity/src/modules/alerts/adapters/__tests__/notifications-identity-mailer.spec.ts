@@ -1,15 +1,15 @@
 import {
   EmailTemplate,
   NotificationsErrorCode,
-  SendEmailCall,
+  SendEmailRpc,
   TemplateParameter,
   type SendEmailInput,
   type SendEmailResult,
 } from '@contracts/notifications';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
 import { NotificationsUnavailableError } from '../../../../shared/errors/notifications-unavailable.error.ts';
 import { RecordingLogger } from '../../__tests__/utils/index.ts';
@@ -19,7 +19,7 @@ import { NotificationsIdentityMailer } from '../notifications-identity-mailer.ts
  * Fake notifications: stores each requested email, discards those addressed to a suppressed address and
  * fails for those with a template it does not know.
  */
-class RecordingSendEmailHandler extends CallHandler<typeof SendEmailCall> {
+class RecordingSendEmailHandler extends RpcHandler<typeof SendEmailRpc> {
   static readonly SUPPRESSED = 'bounces@example.com';
   static readonly BROKEN = 'roto@example.com';
   readonly received: SendEmailInput[] = [];
@@ -29,20 +29,20 @@ class RecordingSendEmailHandler extends CallHandler<typeof SendEmailCall> {
   ): Promise<HandlerResult<SendEmailResult>> {
     if (input.to === RecordingSendEmailHandler.SUPPRESSED) {
       return {
-        outcome: CallOutcome.businessError(
+        outcome: RpcOutcome.businessError(
           NotificationsErrorCode.EmailRecipientSuppressed,
         ),
       };
     }
     if (input.to === RecordingSendEmailHandler.BROKEN) {
       return {
-        outcome: CallOutcome.businessError(
+        outcome: RpcOutcome.businessError(
           NotificationsErrorCode.EmailTemplateUnknown,
         ),
       };
     }
     this.received.push(input);
-    return { outcome: CallOutcome.success({ messageId: input.messageId }) };
+    return { outcome: RpcOutcome.success({ messageId: input.messageId }) };
   }
 }
 
@@ -51,11 +51,11 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [SendEmailCall],
+    calls: [SendEmailRpc],
   });
   const notifications = new RecordingSendEmailHandler();
   const logger = new RecordingLogger();
-  api.router.register(SendEmailCall, notifications);
+  api.router.register(SendEmailRpc, notifications);
   return {
     notifications,
     logger,
