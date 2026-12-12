@@ -140,6 +140,7 @@ const SERVICES = [
   'identity',
   'notifications',
   'reports',
+  'sagas',
   'tasks',
 ];
 const GLOBAL_OUTPUTS: [string, number, string] = [
