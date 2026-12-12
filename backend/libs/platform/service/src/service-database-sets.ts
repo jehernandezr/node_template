@@ -1,20 +1,13 @@
 import {
   platformCatalogEntities,
   platformCatalogMigrations,
-  platformSagaCatalogEntities,
-  platformSagaCatalogMigrations,
-  platformSagaShardEntities,
-  platformSagaShardMigrations,
   platformShardEntities,
   platformShardMigrations,
 } from '@platform/adapters-postgres';
 import type { DatabaseSetDefinition } from '@platform/persistence';
 import type { ServiceMigrations } from './service-migrations.ts';
 
-/**
- * Adds the platform table entities and migrations to the service ones, including the saga
- * journal: the runtime mounts `SagaModule` in every service and its recovery reads it in each shard at startup.
- */
+/** Adds the platform table entities and migrations (outbox, processed messages, idempotency, shard directory) to the service ones. */
 export class ServiceDatabaseSets {
   /**
    * Merges the platform tables and migrations with the service's ones.
@@ -30,24 +23,20 @@ export class ServiceDatabaseSets {
       shard: {
         entities: [
           ...platformShardEntities,
-          ...platformSagaShardEntities,
           ...service.shard.entities,
         ],
         migrations: [
           ...platformShardMigrations,
-          ...platformSagaShardMigrations,
           ...service.shard.migrations,
         ],
       },
       catalog: {
         entities: [
           ...platformCatalogEntities,
-          ...platformSagaCatalogEntities,
           ...service.catalog.entities,
         ],
         migrations: [
           ...platformCatalogMigrations,
-          ...platformSagaCatalogMigrations,
           ...service.catalog.migrations,
         ],
       },

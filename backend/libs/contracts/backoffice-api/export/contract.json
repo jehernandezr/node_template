@@ -46,10 +46,6 @@
         {
           "name": "TenantDirectoryDescribe",
           "value": "backoffice-api.tenant-directory.describe.v1"
-        },
-        {
-          "name": "TenantSagasList",
-          "value": "backoffice-api.sagas.list-unsettled.v1"
         }
       ]
     },
@@ -521,22 +517,6 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where backoffice-api routes a tenant."
-    },
-    {
-      "name": "tenantSagas",
-      "id": "backoffice-api.sagas.list-unsettled.v1",
-      "version": 1,
-      "input": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
-      },
-      "output": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantSagas"
-      },
-      "idempotent": true,
-      "mutating": false,
-      "errors": [],
-      "timeoutMs": 3000,
-      "description": "Lists the sagas of a tenant in backoffice-api that have not finished, newest first, with their status and current step."
     }
   ],
   "events": [],

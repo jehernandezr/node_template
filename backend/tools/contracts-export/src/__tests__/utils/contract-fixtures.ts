@@ -10,6 +10,7 @@ import {
   type ServiceContract,
 } from '@contracts/platform';
 import { billingContract } from '@contracts/billing';
+import { sagasContract } from '@contracts/sagas';
 import { identityContract } from '@contracts/identity';
 
 const TaskPayload = z.object({ taskId: IdSchema });
@@ -172,7 +173,7 @@ const reporting = defineServiceContract({
 export class ContractFixtures {
   /** The contracts of the real registry, in export order. */
   static registered(): readonly ServiceContract[] {
-    return [platformContract, identityContract, billingContract];
+    return [platformContract, identityContract, billingContract, sagasContract];
   }
 
   /** Service with a topic and a command, without its own schemas. */

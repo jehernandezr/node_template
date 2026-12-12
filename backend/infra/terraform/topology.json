@@ -289,6 +289,22 @@
       "consumer": "reports",
       "producers": ["reports"],
       "description": "Report runs that reports sends to itself."
+    },
+    {
+      "name": "sagas-start",
+      "fifo": false,
+      "visibilityTimeoutSeconds": 30,
+      "maxAttempts": 10,
+      "retry": { "maxAttempts": 10, "baseMs": 1000, "maxMs": 300000 },
+      "dlq": {
+        "name": "sagas-start-dlq",
+        "maxReceiveCount": 100,
+        "retentionSeconds": 1209600
+      },
+      "subscriptions": [],
+      "consumer": "sagas",
+      "producers": ["identity"],
+      "description": "Sagas to start, sent by the services that need them."
     }
   ],
   "routes": [
@@ -499,6 +515,14 @@
       "producers": ["reports"]
     },
     {
+      "type": "sagas.saga.start.v1",
+      "kind": "command",
+      "target": "sagas-start",
+      "targetKind": "queue",
+      "owner": "sagas",
+      "producers": ["identity"]
+    },
+    {
       "type": "tasks.task.created.v1",
       "kind": "event",
       "target": "tasks-events",
@@ -526,12 +550,14 @@
       "identity",
       "notifications",
       "reports",
+      "sagas",
       "tasks"
     ],
     "billing": ["identity"],
-    "identity": ["billing", "notifications", "reports", "tasks"],
+    "identity": ["billing", "notifications", "reports", "sagas", "tasks"],
     "notifications": ["identity"],
     "reports": ["billing", "identity", "tasks"],
+    "sagas": ["billing", "identity", "notifications", "reports", "tasks"],
     "tasks": ["billing", "identity"]
   }
 }

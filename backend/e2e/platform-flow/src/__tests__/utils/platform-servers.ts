@@ -7,7 +7,7 @@ import {
 import { PlatformService } from './platform-service.enum.ts';
 
 /**
- * One PostgreSQL and one Valkey for the five services, as in an environment: each service with its catalog, its two
+ * One PostgreSQL and one Valkey for the six services, as in an environment: each service with its catalog, its two
  * shards and its role, and all over the same Valkey, where identity writes the access the others read.
  */
 export class PlatformServers {

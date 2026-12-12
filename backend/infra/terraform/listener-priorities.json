@@ -4,5 +4,6 @@
   "notifications": 30,
   "reports": 40,
   "tasks": 50,
-  "backoffice_api": 60
+  "backoffice_api": 60,
+  "sagas": 70
 }

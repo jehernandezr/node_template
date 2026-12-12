@@ -47,7 +47,7 @@ describe('identityService', () => {
     expect(settings?.signer).toBeUndefined();
   });
 
-  it('refuses to start without the URL of a service that its sagas call', () => {
+  it('refuses to start without the URL of a service it calls', () => {
     const withoutBilling = Object.fromEntries(
       Object.entries(IdentityTestEnvironment.PEERS).filter(
         ([service]) => service !== 'billing',

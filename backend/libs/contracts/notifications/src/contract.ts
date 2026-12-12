@@ -3,7 +3,6 @@ import {
   defineServiceContract,
   defineTenantDirectoryCalls,
   defineTenantDirectoryDescribeCall,
-  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -43,10 +42,6 @@ export const NotificationsTenantMoveCalls =
 /** The notifications tenant directory describe call, with its exact type to register and call it. */
 export const NotificationsTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('notifications');
-
-/** The notifications call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
-export const NotificationsTenantSagasCall =
-  defineTenantSagasCall('notifications');
 
 /** The tenant directory calls of notifications, with their exact type to register and call them. */
 export const NotificationsTenantDirectoryCalls =
@@ -118,7 +113,6 @@ export const notificationsContract = defineServiceContract({
     tenantMoveReopen: NotificationsTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: NotificationsTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeCall,
-    tenantSagas: NotificationsTenantSagasCall,
     tenantDirectoryPlace:
       NotificationsTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove:

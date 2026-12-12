@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
 import {
   IdentityTenantDirectoryDescribeCall,
-  IdentityTenantSagasCall,
   IdentityTenantMoveCalls,
 } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
-import { SagaModule, TenantSagasModule } from '@platform/saga/nest';
 import {
   TenantMoveConfig,
   TenantMoves,
@@ -20,7 +18,6 @@ import {
 import { TenantMoveOptions } from './application/tenant-move-options.ts';
 import { FinishTenantMoveUseCase } from './application/finish-tenant-move.use-case.ts';
 import { IdentityTenantMoveListener } from './handlers/identity-tenant-move.listener.ts';
-import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.ts';
 import { StartTenantMoveUseCase } from './application/start-tenant-move.use-case.ts';
 import { CleanUpTenantMovesUseCase } from './application/clean-up-tenant-moves.use-case.ts';
 import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.ts';
@@ -44,6 +41,7 @@ import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.ts';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import { tenantMovesCatalogMigrations } from './adapters/migrations/index.ts';
+import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
 // generated:modules:imports
 
 /** The manifests of identity's modules in copy order: `users` first, because the tables of its users hang off it. */
@@ -71,11 +69,10 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     TenantMovesCoreModule,
     TenantsCoreModule,
     ConfigModule.forFeature(TenantMoveConfig),
-    SagaModule.forFeature([MoveTenantSaga]),
+    SagaRequestsModule,
     TenantDirectoryDescribeModule.forFeature(
       IdentityTenantDirectoryDescribeCall,
     ),
-    TenantSagasModule.forFeature(IdentityTenantSagasCall),
     TenantMoveModule.forFeature({
       calls: IdentityTenantMoveCalls,
       manifests: IDENTITY_TENANT_MOVE_MANIFESTS,

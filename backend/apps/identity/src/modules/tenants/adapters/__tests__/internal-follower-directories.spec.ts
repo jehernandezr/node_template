@@ -1,3 +1,4 @@
+import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import type {
   TenantDirectoryAck,
   TenantDirectoryEntry,
@@ -9,7 +10,6 @@ import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { FollowerDirectoryUnavailableError } from '../../../../shared/errors/follower-directory-unavailable.error.ts';
-import { TenantDirectoryFollowers } from '../../application/sagas/tenant-onboarding/tenant-directory-followers.ts';
 import { InternalFollowerDirectories } from '../internal-follower-directories.ts';
 
 const ENTRY: TenantDirectoryEntry = {
@@ -41,13 +41,13 @@ class RecordingDirectory extends CallHandler<
 
 const setup = () => {
   const ids = new SequentialIdGenerator();
-  const calls = TenantDirectoryFollowers.ALL.map(
+  const calls = TENANT_DIRECTORY_FOLLOWERS.map(
     (follower) => follower.tenantDirectoryPlace,
   );
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: TenantDirectoryFollowers.ALL.flatMap((follower) => [
+    calls: TENANT_DIRECTORY_FOLLOWERS.flatMap((follower) => [
       follower.tenantDirectoryPlace,
       follower.tenantDirectoryRemove,
     ]),

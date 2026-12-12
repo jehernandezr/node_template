@@ -80,9 +80,11 @@ describe('ContractExporter', () => {
           `Wrote ${paths.contractExportOf('platform')}`,
           `Wrote ${paths.contractExportOf('identity')}`,
           `Wrote ${paths.contractExportOf('billing')}`,
+          `Wrote ${paths.contractExportOf('sagas')}`,
           `Wrote ${paths.openApiOf('platform')}`,
           `Wrote ${paths.openApiOf('identity')}`,
           `Wrote ${paths.openApiOf('billing')}`,
+          `Wrote ${paths.openApiOf('sagas')}`,
           `Wrote ${paths.topology}`,
           `Wrote ${paths.asyncApi}`,
           `Wrote ${paths.databaseConfig}`,
@@ -151,6 +153,7 @@ describe('ContractExporter', () => {
         `Wrote ${paths.openApiOf('platform')}`,
         `Wrote ${paths.openApiOf('identity')}`,
         `Wrote ${paths.openApiOf('billing')}`,
+        `Wrote ${paths.openApiOf('sagas')}`,
       ]);
       expect(
         fileSystem.contentOf(paths.contractExportOf('identity')),

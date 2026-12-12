@@ -1,3 +1,4 @@
+import { sagasContract } from '@contracts/sagas';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { tasksContract } from '@contracts/tasks';
@@ -19,7 +20,7 @@ export const tasksService: ServiceDefinition<TasksConfig> = {
   configSchema: tasksConfigSchema,
   rootModule: TasksServiceModule,
   contract: tasksContract,
-  peerContracts: [identityContract, billingContract],
+  peerContracts: [identityContract, billingContract, sagasContract],
   migrations: {
     catalog: { entities: [], migrations: [] },
     shard: {

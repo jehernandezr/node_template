@@ -94,11 +94,6 @@ export class UsersEmailChecker {
       transport: InternalTransportKind.Http,
       processedStore: TypeOrmIdempotencyStore,
     }),
-    SagaPostgresModule,
-    SagaModule.forRoot({
-      store: TypeOrmSagaStore,
-      directory: TypeOrmSagaDirectory,
-    }),
 
     // Business modules.
     UsersModule,

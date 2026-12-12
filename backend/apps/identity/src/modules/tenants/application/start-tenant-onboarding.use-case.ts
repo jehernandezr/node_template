@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { SagaManager } from '@platform/saga';
 import {
   IdentityErrorCode,
   type CreateTenantRequest,
   type TenantCreation,
 } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
+import { SagaType } from '@contracts/sagas';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SagaRequests } from '../../../shared/sagas/saga-requests.ts';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { TenantPlacement } from '../ports/tenant-placement.ts';
 import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.ts';
-import { TenantOnboardingSaga } from './sagas/tenant-onboarding/tenant-onboarding.saga.ts';
 
 /**
  * `POST /v1/tenants`: places the tenant in a shard of its region (the saga's log lives there) and starts
@@ -27,7 +27,7 @@ export class StartTenantOnboardingUseCase {
     private readonly directory: TenantDirectory,
     private readonly placement: TenantPlacement,
     private readonly entries: TenantDirectoryEntryFactory,
-    private readonly sagas: SagaManager,
+    private readonly sagas: SagaRequests,
     private readonly ids: IdGenerator,
     private readonly settings: IdentitySettings,
   ) {}
@@ -51,18 +51,21 @@ export class StartTenantOnboardingUseCase {
       throw new IdentityError(IdentityErrorCode.TenantSlugTaken);
     }
     const placed = await this.placement.place(tenantId, region, false);
-    await this.sagas.start(TenantOnboardingSaga, {
+    await this.sagas.start({
       sagaId,
       tenantId,
       requestedBy: owner.userId,
-      state: {
-        tenantId,
-        slug: request.slug,
-        name: request.name,
-        region,
-        owner,
-        welcomeId: this.ids.next().toString(),
-        directory: this.entries.of(tenantId, placed),
+      saga: {
+        type: SagaType.TenantOnboarding,
+        state: {
+          tenantId,
+          slug: request.slug,
+          name: request.name,
+          region,
+          owner,
+          welcomeId: this.ids.next().toString(),
+          directory: this.entries.of(tenantId, placed),
+        },
       },
     });
     return { tenantId, sagaId };

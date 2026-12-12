@@ -3358,51 +3358,6 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
-    },
-    "/v1/sagas/{sagaId}": {
-      "get": {
-        "callId": "identity.sagas.get",
-        "description": "Returns the status of an own saga or one of the tenant.",
-        "parameters": [
-          {
-            "name": "sagaId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/SagaSummary" }
-              }
-            }
-          },
-          "default": {
-            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.RESOURCE.NOT_FOUND.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "x-error-codes": [
-          "IDENTITY.SESSION.REVOKED",
-          "IDENTITY.SESSION.EXPIRED",
-          "IDENTITY.TOKEN.REVOKED",
-          "IDENTITY.USER.SUSPENDED",
-          "IDENTITY.TENANT.SUSPENDED",
-          "IDENTITY.TOKEN.STALE_PERMISSIONS",
-          "PLATFORM.RESOURCE.NOT_FOUND"
-        ],
-        "security": [{ "bearerAuth": [] }],
-        "x-permissions": []
-      }
     }
   },
   "components": {
@@ -5911,28 +5866,6 @@
         "required": ["alertId", "userId", "type", "raisedAt"],
         "description": "A security alert was raised on an account."
       },
-      "IdentitySaga": {
-        "type": "string",
-        "enum": [
-          "identity.tenant-onboarding",
-          "identity.delete-account",
-          "identity.move-tenant"
-        ],
-        "description": "Saga orchestrated by identity."
-      },
-      "IdentitySagaStatus": {
-        "type": "string",
-        "enum": [
-          "running",
-          "suspended",
-          "compensating",
-          "completed",
-          "compensated",
-          "compensation_failed",
-          "requires_intervention"
-        ],
-        "description": "Status of an identity saga."
-      },
       "TenantCreation": {
         "type": "object",
         "properties": {
@@ -5955,40 +5888,6 @@
         },
         "required": ["sagaId"],
         "description": "Saga that deletes the user account."
-      },
-      "GetSagaRequest": {
-        "type": "object",
-        "properties": {
-          "sagaId": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-          }
-        },
-        "required": ["sagaId"],
-        "additionalProperties": false,
-        "description": "Saga to query."
-      },
-      "SagaSummary": {
-        "type": "object",
-        "properties": {
-          "sagaId": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-          },
-          "saga": { "$ref": "#/components/schemas/IdentitySaga" },
-          "status": { "$ref": "#/components/schemas/IdentitySagaStatus" },
-          "startedAt": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
-          },
-          "finishedAt": {
-            "anyOf": [
-              {
-                "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
-              },
-              { "type": "null" }
-            ]
-          }
-        },
-        "required": ["sagaId", "saga", "status", "startedAt", "finishedAt"],
-        "description": "Status of an identity saga."
       },
       "EraseUserInput": {
         "type": "object",

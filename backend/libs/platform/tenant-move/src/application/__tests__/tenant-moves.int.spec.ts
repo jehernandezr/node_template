@@ -5,7 +5,6 @@ import {
   SystemRandomSource,
 } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { SagaStatus } from '@platform/saga';
 import { TenantStatus } from '@platform/sharding';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
@@ -76,23 +75,6 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
       ])) as { id: string }[]
     ).map((row) => row.id);
 
-  const sagaOf = async (
-    shard: RehearsalShard,
-    tenantId: string,
-    status: SagaStatus,
-  ): Promise<string> => {
-    const id = newId();
-    await (
-      await rehearsal.shard(shard)
-    ).query(
-      `INSERT INTO saga.instances (id, tenant_id, type, status, current_step, direction, version, attempts,
-         input_digest, created_at, updated_at)
-       VALUES ($1, $2, 'ledger.saga', $3, 0, 'forward', 1, 0, 'digest', now(), now())`,
-      [id, tenantId, status],
-    );
-    return id;
-  };
-
   beforeAll(async () => {
     await rehearsal.start();
   });
@@ -127,38 +109,6 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
       shardGroup: [RehearsalShard.A],
       status: TenantStatus.Active,
     });
-  });
-
-  it('waits for the sagas of the tenant before copying and refuses to freeze a tenant with a saga behind the fence', async () => {
-    const tenant = newId();
-    await rehearsal.seed(tenant, RehearsalShard.A);
-    const saga = await sagaOf(RehearsalShard.A, tenant, SagaStatus.Running);
-    const moves = rehearsal.steps();
-    const move = rehearsal.refTo(tenant, RehearsalShard.B);
-
-    await expect(moves.sync(move)).rejects.toMatchObject({
-      code: TenantMoveErrorCode.RoundPending,
-      retryable: true,
-    });
-    await (
-      await rehearsal.shard(RehearsalShard.A)
-    ).query('UPDATE saga.instances SET status = $2 WHERE id = $1', [
-      saga,
-      SagaStatus.Completed,
-    ]);
-    await untilDone(() => moves.sync(move));
-    await sagaOf(RehearsalShard.A, tenant, SagaStatus.Suspended);
-
-    await expect(moves.finalize(move)).rejects.toMatchObject({
-      code: TenantMoveErrorCode.TenantBusy,
-      retryable: false,
-    });
-    await moves.abort(move);
-    await expect(rehearsal.placement(tenant)).resolves.toMatchObject({
-      shardGroup: [RehearsalShard.A],
-      status: TenantStatus.Active,
-    });
-    await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
   });
 
   it('refuses to clean a source that the directory of the service still routes the tenant to', async () => {

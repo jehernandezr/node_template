@@ -15,8 +15,7 @@ import type { TenantDataTransfer } from './tenant-data-transfer.ts';
  * Chooses the copy strategy from `TENANT_MOVE_STRATEGY` and adds the platform tables to the service manifest.
  * A manifest that logical replication cannot copy (some table reaches the tenant through its parent, as
  * in identity) uses the batch copy even if the variable asks for logical: the variable is deployment-wide and each
- * service uses the best one its manifest allows. Platform tables always go by batch, because the
- * saga step log reaches the tenant through its saga.
+ * service uses the best one its manifest allows. Platform tables always go by batch.
  */
 export class TenantDataTransferSelector {
   constructor(

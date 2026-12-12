@@ -153,7 +153,6 @@ enum TasksCall {
   tenantMoveReopen('tasks.tenant-move.reopen.v1'),
   tenantMoveCleanup('tasks.tenant-move.cleanup.v1'),
   tenantDirectoryDescribe('tasks.tenant-directory.describe.v1'),
-  tenantSagasList('tasks.sagas.list-unsettled.v1'),
   tenantDirectoryPlace('tasks.tenant-directory.place.v1'),
   tenantDirectoryRemove('tasks.tenant-directory.remove.v1');
 

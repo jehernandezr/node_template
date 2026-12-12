@@ -8,8 +8,6 @@ export enum TenantMoveErrorCode {
   RoundPending = 'PLATFORM.TENANT_MOVE.ROUND_PENDING',
   /** With the tenant frozen, the target did not end up equal to the source. */
   VerificationFailed = 'PLATFORM.TENANT_MOVE.VERIFICATION_FAILED',
-  /** With the fence raised, the tenant still has open work on the source (a half-finished saga). */
-  TenantBusy = 'PLATFORM.TENANT_MOVE.TENANT_BUSY',
   /** The service directory still routes the tenant to the shard the cleanup was going to delete. */
   NotSwitched = 'PLATFORM.TENANT_MOVE.NOT_SWITCHED',
   /** Another move of the tenant is between `finalize` and `switch`: cleaning up now could delete its copy. */

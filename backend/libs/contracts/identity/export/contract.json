@@ -155,6 +155,9 @@
         { "name": "Deleted", "value": "deleted" }
       ]
     },
+    "UserSuspensionReason": {
+      "values": [{ "name": "AccountDeletion", "value": "account_deletion" }]
+    },
     "SecurityAlertType": {
       "values": [
         { "name": "NewDeviceSignIn", "value": "new_device_sign_in" },
@@ -467,8 +470,7 @@
         { "name": "CreateApiKey", "value": "identity.api-keys.create" },
         { "name": "RotateApiKey", "value": "identity.api-keys.rotate" },
         { "name": "RevokeApiKey", "value": "identity.api-keys.revoke" },
-        { "name": "StartAccountDeletion", "value": "identity.me.deletion" },
-        { "name": "GetSaga", "value": "identity.sagas.get" }
+        { "name": "StartAccountDeletion", "value": "identity.me.deletion" }
       ]
     },
     "IdentityCall": {
@@ -532,10 +534,6 @@
           "value": "identity.tenant-directory.describe.v1"
         },
         {
-          "name": "TenantSagasList",
-          "value": "identity.sagas.list-unsettled.v1"
-        },
-        {
           "name": "FinishTenantMove",
           "value": "identity.tenant-moves.finish.v1"
         }
@@ -597,24 +595,6 @@
         { "name": "AuthState", "value": "identity-auth-state" },
         { "name": "Billing", "value": "identity-billing" },
         { "name": "PasswordResets", "value": "identity-password-resets" }
-      ]
-    },
-    "IdentitySaga": {
-      "values": [
-        { "name": "TenantOnboarding", "value": "identity.tenant-onboarding" },
-        { "name": "DeleteAccount", "value": "identity.delete-account" },
-        { "name": "MoveTenant", "value": "identity.move-tenant" }
-      ]
-    },
-    "IdentitySagaStatus": {
-      "values": [
-        { "name": "Running", "value": "running" },
-        { "name": "Suspended", "value": "suspended" },
-        { "name": "Compensating", "value": "compensating" },
-        { "name": "Completed", "value": "completed" },
-        { "name": "Compensated", "value": "compensated" },
-        { "name": "CompensationFailed", "value": "compensation_failed" },
-        { "name": "RequiresIntervention", "value": "requires_intervention" }
       ]
     }
   },
@@ -3046,28 +3026,6 @@
       "required": ["alertId", "userId", "type", "raisedAt"],
       "description": "A security alert was raised on an account."
     },
-    "IdentitySaga": {
-      "type": "string",
-      "enum": [
-        "identity.tenant-onboarding",
-        "identity.delete-account",
-        "identity.move-tenant"
-      ],
-      "description": "Saga orchestrated by identity."
-    },
-    "IdentitySagaStatus": {
-      "type": "string",
-      "enum": [
-        "running",
-        "suspended",
-        "compensating",
-        "completed",
-        "compensated",
-        "compensation_failed",
-        "requires_intervention"
-      ],
-      "description": "Status of an identity saga."
-    },
     "TenantCreation": {
       "type": "object",
       "properties": {
@@ -3086,36 +3044,6 @@
       },
       "required": ["sagaId"],
       "description": "Saga that deletes the user account."
-    },
-    "GetSagaRequest": {
-      "type": "object",
-      "properties": {
-        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
-      },
-      "required": ["sagaId"],
-      "additionalProperties": false,
-      "description": "Saga to query."
-    },
-    "SagaSummary": {
-      "type": "object",
-      "properties": {
-        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
-        "saga": { "$ref": "#/schemas/IdentitySaga" },
-        "status": { "$ref": "#/schemas/IdentitySagaStatus" },
-        "startedAt": {
-          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
-        },
-        "finishedAt": {
-          "anyOf": [
-            {
-              "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
-            },
-            { "type": "null" }
-          ]
-        }
-      },
-      "required": ["sagaId", "saga", "status", "startedAt", "finishedAt"],
-      "description": "Status of an identity saga."
     },
     "EraseUserInput": {
       "type": "object",
@@ -5211,30 +5139,6 @@
       ],
       "access": { "kind": "authenticated", "mfaMaxAgeMinutes": 10 },
       "description": "Starts the deletion of the account of the authenticated user, unless they are the last owner of a tenant with other members. The saga is read with its id."
-    },
-    {
-      "name": "getSaga",
-      "id": "identity.sagas.get",
-      "method": "GET",
-      "path": "/v1/sagas/{sagaId}",
-      "version": 1,
-      "pathParams": ["sagaId"],
-      "requestLocation": "query",
-      "queryParams": [],
-      "request": { "$ref": "#/schemas/GetSagaRequest" },
-      "response": { "$ref": "#/schemas/SagaSummary" },
-      "successStatus": 200,
-      "errors": [
-        "IDENTITY.SESSION.REVOKED",
-        "IDENTITY.SESSION.EXPIRED",
-        "IDENTITY.TOKEN.REVOKED",
-        "IDENTITY.USER.SUSPENDED",
-        "IDENTITY.TENANT.SUSPENDED",
-        "IDENTITY.TOKEN.STALE_PERMISSIONS",
-        "PLATFORM.RESOURCE.NOT_FOUND"
-      ],
-      "access": { "kind": "authenticated" },
-      "description": "Returns the status of an own saga or one of the tenant."
     }
   ],
   "calls": [
@@ -5600,22 +5504,6 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where identity routes a tenant."
-    },
-    {
-      "name": "tenantSagas",
-      "id": "identity.sagas.list-unsettled.v1",
-      "version": 1,
-      "input": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
-      },
-      "output": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantSagas"
-      },
-      "idempotent": true,
-      "mutating": false,
-      "errors": [],
-      "timeoutMs": 3000,
-      "description": "Lists the sagas of a tenant in identity that have not finished, newest first, with their status and current step."
     },
     {
       "name": "finishTenantMove",

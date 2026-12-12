@@ -1,16 +1,10 @@
 import {
   IdentityErrorCode,
-  IdentityCall,
   TenantKind,
   TenantLifecycle,
 } from '@contracts/identity';
+import { SagaType } from '@contracts/sagas';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
-import { SagaStatus } from '@platform/saga';
-import {
-  InMemorySagaDirectory,
-  SagaEngineKit,
-} from '@platform/saga/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
   TenantMoveTargets,
@@ -19,7 +13,7 @@ import {
 import { IdentitySettings } from '../../../../identity.settings.ts';
 import { TenantMoveOptions } from '../tenant-move-options.ts';
 import {
-  RecordingParticipants,
+  RecordingSagaRequests,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
@@ -28,7 +22,6 @@ import {
   InMemoryTenantMoveLog,
   StaticTenantMoveOrigins,
 } from '../../__tests__/utils/index.ts';
-import { MoveTenantSaga } from '../sagas/move-tenant/move-tenant.saga.ts';
 import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.ts';
 
 const PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
@@ -46,12 +39,8 @@ const tenantOf = (id: string, kind: TenantKind) => ({
 });
 
 describe('StartTenantMove', () => {
-  const setup = (participants = new RecordingParticipants()) => {
-    const kit = new SagaEngineKit({
-      invoker: participants,
-      definitions: [new MoveTenantSaga()],
-      directory: new InMemorySagaDirectory(),
-    });
+  const setup = () => {
+    const sagas = new RecordingSagaRequests();
     const log = new InMemoryTenantMoveLog();
     const start = new StartTenantMoveUseCase(
       new InMemoryTenantsFacade()
@@ -75,7 +64,7 @@ describe('StartTenantMove', () => {
         }),
       ),
       log,
-      kit.sagas,
+      sagas,
       new SequentialIdGenerator(),
       new FixedClock(),
       new IdentitySettings(
@@ -88,41 +77,46 @@ describe('StartTenantMove', () => {
         .place(ACME, { group: 'us-group-1', region: 'us-east-1' })
         .place(SHARED, { group: 'us-group-1', region: 'us-east-1' }),
     );
-    return { kit, log, participants, start };
+    return { log, sagas, start };
   };
 
-  it('records the move and runs the saga in the shard of the platform tenant', async () => {
-    const { kit, log, participants, start } = setup();
+  it('records the move and asks for its saga with the move deadline, requested by the platform tenant', async () => {
+    const { log, sagas, start } = setup();
 
     const launch = await start.execute({
       tenantId: ACME,
       targetGroup: 'sa-group-1',
     });
 
-    const saga = await kit.store.get(launch.sagaId);
-    expect(saga).toMatchObject({
-      status: SagaStatus.Completed,
-      tenantId: PLATFORM,
-    });
-    expect(saga?.deadlineAt?.getTime()).toBe(
-      (saga?.createdAt.getTime() ?? 0) + 3_600_000,
-    );
     expect(log.find(launch.moveId)).toMatchObject({
       tenantId: ACME,
       targetGroup: 'sa-group-1',
       targetRegion: 'sa-east-1',
       sagaId: launch.sagaId,
     });
-    expect(participants.inputOf(IdentityCall.TenantMoveSync)).toEqual({
-      moveId: launch.moveId,
-      tenantId: ACME,
-      targetGroup: 'sa-group-1',
-      targetRegion: 'sa-east-1',
-    });
+    expect(sagas.started).toEqual([
+      {
+        sagaId: launch.sagaId,
+        tenantId: ACME,
+        requestedBy: PLATFORM,
+        deadlineMs: 3_600_000,
+        saga: {
+          type: SagaType.MoveTenant,
+          state: {
+            moveId: launch.moveId,
+            tenantId: ACME,
+            targetGroup: 'sa-group-1',
+            targetRegion: 'sa-east-1',
+            sourceGroup: 'us-group-1',
+            sourceRegion: 'us-east-1',
+          },
+        },
+      },
+    ]);
   });
 
-  it('carries the lowercase tenant id to the log and to every step of the saga when the request names it in upper case', async () => {
-    const { log, participants, start } = setup();
+  it('carries the lowercase tenant id to the log and to the saga when the request names it in upper case', async () => {
+    const { log, sagas, start } = setup();
 
     const launch = await start.execute({
       tenantId: ACME.toUpperCase(),
@@ -130,18 +124,12 @@ describe('StartTenantMove', () => {
     });
 
     expect(log.find(launch.moveId)?.tenantId).toBe(ACME);
-    expect(participants.inputOf(IdentityCall.TenantMoveSync)).toMatchObject({
-      tenantId: ACME,
-    });
+    expect(sagas.started[0]?.tenantId).toBe(ACME);
+    expect(sagas.started[0]?.saga.state).toMatchObject({ tenantId: ACME });
   });
 
   it('refuses a second concurrent move of the tenant, whatever case it names the tenant in', async () => {
-    const participants = new RecordingParticipants();
-    participants.answer(
-      IdentityCall.TenantMoveSync,
-      CallOutcome.transientFailure('round pending'),
-    );
-    const { start } = setup(participants);
+    const { start } = setup();
 
     const outcomes = await Promise.allSettled([
       start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' }),
@@ -189,14 +177,18 @@ describe('StartTenantMove', () => {
     },
   );
 
-  it('refuses a second move while the first one is still waiting to retry', async () => {
-    const participants = new RecordingParticipants();
-    participants.answer(
-      IdentityCall.TenantMoveSync,
-      CallOutcome.transientFailure('round pending'),
-    );
-    const { start } = setup(participants);
-    await start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' });
+  it('refuses a second move while the saga of the first one is unsettled', async () => {
+    const { log, sagas, start } = setup();
+    await log.start({
+      moveId: 'running-move',
+      tenantId: ACME,
+      targetGroup: 'sa-group-1',
+      targetRegion: 'sa-east-1',
+      sagaId: 'running-saga',
+      status: TenantMoveStatus.Running,
+      startedAt: new Date(0),
+    });
+    sagas.unsettled.add('running-saga');
 
     await expect(
       start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' }),

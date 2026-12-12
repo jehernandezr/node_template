@@ -32,6 +32,7 @@
       "@apps/reports/test-utils": [
         "./apps/reports/src/__tests__/utils/index.ts"
       ],
+      "@apps/sagas/test-utils": ["./apps/sagas/src/__tests__/utils/index.ts"],
       "@apps/tasks/test-utils": ["./apps/tasks/src/__tests__/utils/index.ts"],
       "@contracts/billing": ["./libs/contracts/billing/src/index.ts"],
       "@contracts/backoffice-api": [
@@ -43,6 +44,7 @@
       ],
       "@contracts/platform": ["./libs/contracts/platform/src/index.ts"],
       "@contracts/reports": ["./libs/contracts/reports/src/index.ts"],
+      "@contracts/sagas": ["./libs/contracts/sagas/src/index.ts"],
       "@contracts/tasks": ["./libs/contracts/tasks/src/index.ts"],
       "@platform/adapters-aws": ["./libs/platform/adapters/aws/src/index.ts"],
       "@platform/adapters-aws/nest": [

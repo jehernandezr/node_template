@@ -10,5 +10,4 @@ export enum __Name__Call {
   TenantDirectoryPlace = '__name__.tenant-directory.place.v1',
   TenantDirectoryRemove = '__name__.tenant-directory.remove.v1',
   TenantDirectoryDescribe = '__name__.tenant-directory.describe.v1',
-  TenantSagasList = '__name__.sagas.list-unsettled.v1',
 }

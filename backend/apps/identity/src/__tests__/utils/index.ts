@@ -20,14 +20,12 @@ export { TotpCodes } from './totp-codes.ts';
 export { CborWriter, type CborValue } from './cbor-writer.ts';
 export { SoftwareAuthenticator } from './software-authenticator.ts';
 export { Eventually } from './eventually.ts';
-export { RecordingParticipants } from './recording-participants.ts';
 export { PeerServicesStub } from './peer-services-stub.ts';
 export { QueuedCommands } from './queued-commands.ts';
 export {
   RecordingMessageBus,
   type RecordedMessage,
 } from './recording-message-bus.ts';
-export { ErasureHold } from './erasure-hold.ts';
 export { RuntimeTestValue } from './runtime-test-value.ts';
 export { identityService } from '../../identity.service.ts';
 export { MemoryIdentityMailer } from '../../modules/alerts/index.ts';
@@ -36,3 +34,4 @@ export { StartTenantMoveUseCase } from '../../modules/tenant-moves/index.ts';
 export { TenantMoveStatus } from '../../modules/tenant-moves/domain/tenant-move-status.enum.ts';
 export { TenantAccessSetup } from '../../modules/access/application/tenant-access-setup.ts';
 export { IdentityEmailTemplate } from '../../shared/enums/identity-email-template.enum.ts';
+export { RecordingSagaRequests } from './recording-saga-requests.ts';

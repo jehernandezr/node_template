@@ -18,11 +18,12 @@ db_services = {
   reports        = { shards = 2 }
   billing        = { shards = 2 }
   backoffice_api = { shards = 2 }
+  sagas          = { shards = 2 }
 }
 db_secret_recovery_window_days = 0
 
 # One Valkey user per service, limited to its <service>:* keys.
-valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api"]
+valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api", "sagas"]
 valkey_snapshot_retention_limit = 0
 
 log_retention_days = 14

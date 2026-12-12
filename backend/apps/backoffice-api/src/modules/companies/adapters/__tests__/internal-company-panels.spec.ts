@@ -1,30 +1,19 @@
 import {
   BillingErrorCode,
   BillingTenantDirectoryDescribeCall,
-  BillingTenantSagasCall,
   SummarizeUsageCall,
 } from '@contracts/billing';
 import {
   IdentityTenantDirectoryDescribeCall,
-  IdentityTenantSagasCall,
   ListTenantsCall,
   TenantKind,
   TenantLifecycle,
   type ListTenantsInput,
   type TenantListPage,
 } from '@contracts/identity';
-import {
-  NotificationsTenantDirectoryDescribeCall,
-  NotificationsTenantSagasCall,
-} from '@contracts/notifications';
-import {
-  ReportsTenantDirectoryDescribeCall,
-  ReportsTenantSagasCall,
-} from '@contracts/reports';
-import {
-  TasksTenantDirectoryDescribeCall,
-  TasksTenantSagasCall,
-} from '@contracts/tasks';
+import { NotificationsTenantDirectoryDescribeCall } from '@contracts/notifications';
+import { ReportsTenantDirectoryDescribeCall } from '@contracts/reports';
+import { TasksTenantDirectoryDescribeCall } from '@contracts/tasks';
 import {
   TenantPlacementStatus,
   TenantSagaDirection,
@@ -33,6 +22,10 @@ import {
   type TenantDirectoryRef,
   type TenantSagas,
 } from '@contracts/platform';
+import {
+  SagasTenantDirectoryDescribeCall,
+  SagasTenantSagasCall,
+} from '@contracts/sagas';
 import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -46,13 +39,7 @@ const DESCRIBES = [
   NotificationsTenantDirectoryDescribeCall,
   ReportsTenantDirectoryDescribeCall,
   TasksTenantDirectoryDescribeCall,
-];
-const SAGA_LISTS = [
-  IdentityTenantSagasCall,
-  BillingTenantSagasCall,
-  NotificationsTenantSagasCall,
-  ReportsTenantSagasCall,
-  TasksTenantSagasCall,
+  SagasTenantDirectoryDescribeCall,
 ];
 
 /** A directory that holds the tenant on one shard. */
@@ -77,8 +64,8 @@ class PlacedDirectory extends CallHandler<
   }
 }
 
-/** A service with one saga awaiting a person. */
-class StuckSagas extends CallHandler<typeof IdentityTenantSagasCall> {
+/** The sagas service with one saga of the tenant awaiting a person. */
+class StuckSagas extends CallHandler<typeof SagasTenantSagasCall> {
   override async handle(
     input: TenantDirectoryRef,
   ): Promise<HandlerResult<TenantSagas>> {
@@ -142,7 +129,12 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [...DESCRIBES, ...SAGA_LISTS, SummarizeUsageCall, ListTenantsCall],
+    calls: [
+      ...DESCRIBES,
+      SagasTenantSagasCall,
+      SummarizeUsageCall,
+      ListTenantsCall,
+    ],
   });
   return { api, panels: new InternalCompanyPanels(api.client, ids) };
 };
@@ -166,6 +158,14 @@ describe('InternalCompanyPanels', () => {
     });
   });
 
+  it('marks the sagas unavailable when the sagas service does not answer', async () => {
+    const { panels } = setup();
+
+    expect(await panels.sagas(TENANT)).toEqual([
+      { service: 'sagas', available: false, sagas: [] },
+    ]);
+  });
+
   it('reads the placement of every service and marks the silent ones unavailable', async () => {
     const { api, panels } = setup();
     for (const call of DESCRIBES.slice(1)) {
@@ -181,6 +181,7 @@ describe('InternalCompanyPanels', () => {
         ['notifications', true],
         ['reports', true],
         ['tasks', true],
+        ['sagas', true],
       ],
     );
     expect(placements[0]?.placement).toBeNull();
@@ -189,16 +190,15 @@ describe('InternalCompanyPanels', () => {
     ]);
   });
 
-  it('lists the unfinished sagas of every service', async () => {
+  it('lists the unfinished sagas of the tenant from the sagas service', async () => {
     const { api, panels } = setup();
-    for (const call of SAGA_LISTS) {
-      api.router.register(call, new StuckSagas());
-    }
+    api.router.register(SagasTenantSagasCall, new StuckSagas());
 
     const sagas = await panels.sagas(TENANT);
 
-    expect(sagas).toHaveLength(SAGA_LISTS.length);
-    expect(sagas.every((entry) => entry.available)).toBe(true);
+    expect(sagas.map((entry) => [entry.service, entry.available])).toEqual([
+      ['sagas', true],
+    ]);
     expect(sagas[0]?.sagas[0]?.status).toBe(
       TenantSagaStatus.RequiresIntervention,
     );

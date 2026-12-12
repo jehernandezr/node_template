@@ -31,7 +31,6 @@ export enum ReportsCall {
   TenantMoveReopen = 'reports.tenant-move.reopen.v1',
   TenantMoveCleanup = 'reports.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'reports.tenant-directory.describe.v1',
-  TenantSagasList = 'reports.sagas.list-unsettled.v1',
   TenantDirectoryPlace = 'reports.tenant-directory.place.v1',
   TenantDirectoryRemove = 'reports.tenant-directory.remove.v1',
 }

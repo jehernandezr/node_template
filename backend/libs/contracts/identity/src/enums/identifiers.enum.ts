@@ -124,7 +124,6 @@ export enum IdentityRoute {
   RotateApiKey = 'identity.api-keys.rotate',
   RevokeApiKey = 'identity.api-keys.revoke',
   StartAccountDeletion = 'identity.me.deletion',
-  GetSaga = 'identity.sagas.get',
 }
 
 /** Ids of the internal calls of identity. */
@@ -154,7 +153,6 @@ export enum IdentityCall {
   TenantMoveReopen = 'identity.tenant-move.reopen.v1',
   TenantMoveCleanup = 'identity.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'identity.tenant-directory.describe.v1',
-  TenantSagasList = 'identity.sagas.list-unsettled.v1',
   FinishTenantMove = 'identity.tenant-moves.finish.v1',
 }
 
@@ -197,24 +195,6 @@ export enum IdentityQueue {
   PasswordResets = 'identity-password-resets',
 }
 
-/** Sagas identity orchestrates. */
-export enum IdentitySaga {
-  TenantOnboarding = 'identity.tenant-onboarding',
-  DeleteAccount = 'identity.delete-account',
-  MoveTenant = 'identity.move-tenant',
-}
-
-/** Status of an identity saga as whoever started it sees it. It repeats the values of the saga engine. */
-export enum IdentitySagaStatus {
-  Running = 'running',
-  Suspended = 'suspended',
-  Compensating = 'compensating',
-  Completed = 'completed',
-  Compensated = 'compensated',
-  CompensationFailed = 'compensation_failed',
-  RequiresIntervention = 'requires_intervention',
-}
-
 /**
  * Names of the billing messages identity consumes or sends, and the code of the
  * quota identity answers when adding a member. They are repeated here because
@@ -228,4 +208,12 @@ export enum BillingReference {
   EntitlementsChanged = 'billing.entitlements.changed.v1',
   RecordUsage = 'billing.usage.record.v1',
   QuotaExceeded = 'BILLING.QUOTA.EXCEEDED',
+}
+
+/**
+ * Messages of the sagas service that identity uses, referenced by name because the sagas contract imports identity;
+ * `contracts-export` checks that they exist.
+ */
+export enum SagasReference {
+  StartSaga = 'sagas.saga.start.v1',
 }

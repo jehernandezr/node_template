@@ -1,7 +1,6 @@
 import {
   defineServiceContract,
   defineTenantDirectoryDescribeCall,
-  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
@@ -36,8 +35,6 @@ import {
   IdentityCall,
   IdentityQueue,
   IdentityRoute,
-  IdentitySaga,
-  IdentitySagaStatus,
   IdentityTopic,
 } from './enums/identifiers.enum.ts';
 import {
@@ -47,7 +44,11 @@ import {
   TenantLifecycle,
   TenantRole,
 } from './enums/tenant.enum.ts';
-import { SecurityAlertType, UserStatus } from './enums/user.enum.ts';
+import {
+  SecurityAlertType,
+  UserStatus,
+  UserSuspensionReason,
+} from './enums/user.enum.ts';
 import { identityErrorCatalog } from './errors/identity-error-catalog.ts';
 import {
   AccessProjectionQueue,
@@ -62,6 +63,7 @@ import {
   PasswordResetsQueue,
   PermissionsChangedEvent,
   RecordUsageReference,
+  StartSagaReference,
   SecurityAlertRaisedEvent,
   SendPasswordResetCommand,
   SessionRevokedEvent,
@@ -94,7 +96,6 @@ import {
   DenyDeviceApprovalRoute,
   GetJwksRoute,
   GetProfileRoute,
-  GetSagaRoute,
   GetSessionAccessRoute,
   GetTenantRoute,
   InviteUserRoute,
@@ -183,9 +184,6 @@ export const IdentityTenantMoveCalls = defineTenantMoveCalls('identity');
 export const IdentityTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('identity');
 
-/** The identity call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
-export const IdentityTenantSagasCall = defineTenantSagasCall('identity');
-
 /** Contract of the identity service: access, sessions, accounts, tenants, API keys and events. */
 export const identityContract = defineServiceContract({
   service: 'identity',
@@ -209,6 +207,7 @@ export const identityContract = defineServiceContract({
     InvitationStatus,
     MembershipChangeKind,
     UserStatus,
+    UserSuspensionReason,
     SecurityAlertType,
     ApiKeyEnvironment,
     ApiKeyStatus,
@@ -220,8 +219,6 @@ export const identityContract = defineServiceContract({
     IdentityTopic,
     IdentityCommand,
     IdentityQueue,
-    IdentitySaga,
-    IdentitySagaStatus,
   },
   constants: { IdentityLimits, MfaRules, AccessTokenRules },
   schemas: {
@@ -375,12 +372,8 @@ export const identityContract = defineServiceContract({
     ApiKeyCreatedPayload: schemas.ApiKeyCreatedPayloadSchema,
     ApiKeyRevokedPayload: schemas.ApiKeyRevokedPayloadSchema,
     SecurityAlertRaisedPayload: schemas.SecurityAlertRaisedPayloadSchema,
-    IdentitySaga: schemas.IdentitySagaSchema,
-    IdentitySagaStatus: schemas.IdentitySagaStatusSchema,
     TenantCreation: schemas.TenantCreationSchema,
     AccountDeletionStarted: schemas.AccountDeletionStartedSchema,
-    GetSagaRequest: schemas.GetSagaRequestSchema,
-    SagaSummary: schemas.SagaSummarySchema,
     EraseUserInput: schemas.EraseUserInputSchema,
     EraseUserResult: schemas.EraseUserResultSchema,
     RestoreUserInput: schemas.RestoreUserInputSchema,
@@ -469,7 +462,6 @@ export const identityContract = defineServiceContract({
     rotateApiKey: RotateApiKeyRoute,
     revokeApiKey: RevokeApiKeyRoute,
     startAccountDeletion: StartAccountDeletionRoute,
-    getSaga: GetSagaRoute,
   },
   calls: {
     revokeUserSessions: RevokeUserSessionsCall,
@@ -497,7 +489,6 @@ export const identityContract = defineServiceContract({
     tenantMoveReopen: IdentityTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: IdentityTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeCall,
-    tenantSagas: IdentityTenantSagasCall,
     finishTenantMove: FinishTenantMoveCall,
   },
   events: {
@@ -527,6 +518,6 @@ export const identityContract = defineServiceContract({
     billing: BillingEventsQueue,
     passwordResets: PasswordResetsQueue,
   },
-  sends: [SendPasswordResetCommand, RecordUsageReference],
+  sends: [SendPasswordResetCommand, RecordUsageReference, StartSagaReference],
   errors: { IdentityErrorCode: identityErrorCatalog },
 });

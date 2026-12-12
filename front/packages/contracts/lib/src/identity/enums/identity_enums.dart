@@ -418,6 +418,27 @@ enum UserStatus {
   }
 }
 
+/// Enum `UserSuspensionReason` of the `identity` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum UserSuspensionReason {
+  accountDeletion('account_deletion');
+
+  const UserSuspensionReason(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static UserSuspensionReason? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Security alert on an account.
 ///
 /// [tryParse] returns null for values this client does not know,
@@ -950,8 +971,7 @@ enum IdentityRoute {
   createApiKey('identity.api-keys.create'),
   rotateApiKey('identity.api-keys.rotate'),
   revokeApiKey('identity.api-keys.revoke'),
-  startAccountDeletion('identity.me.deletion'),
-  getSaga('identity.sagas.get');
+  startAccountDeletion('identity.me.deletion');
 
   const IdentityRoute(this.wireCode);
 
@@ -997,7 +1017,6 @@ enum IdentityCall {
   tenantMoveReopen('identity.tenant-move.reopen.v1'),
   tenantMoveCleanup('identity.tenant-move.cleanup.v1'),
   tenantDirectoryDescribe('identity.tenant-directory.describe.v1'),
-  tenantSagasList('identity.sagas.list-unsettled.v1'),
   finishTenantMove('identity.tenant-moves.finish.v1');
 
   const IdentityCall(this.wireCode);
@@ -1110,56 +1129,6 @@ enum IdentityQueue {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static IdentityQueue? tryParse(String code) {
-    for (final value in values) {
-      if (value.wireCode == code) return value;
-    }
-    return null;
-  }
-}
-
-/// Saga orchestrated by identity.
-///
-/// [tryParse] returns null for values this client does not know,
-/// so a new backend value is ignored instead of breaking.
-enum IdentitySaga {
-  tenantOnboarding('identity.tenant-onboarding'),
-  deleteAccount('identity.delete-account'),
-  moveTenant('identity.move-tenant');
-
-  const IdentitySaga(this.wireCode);
-
-  /// Value used by the backend.
-  final String wireCode;
-
-  /// Value whose `wireCode` is [code], or null if unknown.
-  static IdentitySaga? tryParse(String code) {
-    for (final value in values) {
-      if (value.wireCode == code) return value;
-    }
-    return null;
-  }
-}
-
-/// Status of an identity saga.
-///
-/// [tryParse] returns null for values this client does not know,
-/// so a new backend value is ignored instead of breaking.
-enum IdentitySagaStatus {
-  running('running'),
-  suspended('suspended'),
-  compensating('compensating'),
-  completed('completed'),
-  compensated('compensated'),
-  compensationFailed('compensation_failed'),
-  requiresIntervention('requires_intervention');
-
-  const IdentitySagaStatus(this.wireCode);
-
-  /// Value used by the backend.
-  final String wireCode;
-
-  /// Value whose `wireCode` is [code], or null if unknown.
-  static IdentitySagaStatus? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

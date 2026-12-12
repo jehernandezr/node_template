@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { SagaManager } from '@platform/saga';
 import { IdentityErrorCode } from '@contracts/identity';
+import { SagaType } from '@contracts/sagas';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
 import { TenantMoveTargets } from '@platform/tenant-move';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { TenantMoveOptions } from './tenant-move-options.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SagaRequests } from '../../../shared/sagas/saga-requests.ts';
 import { TenantsFacade } from '../../tenants/index.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
 import { TenantMoveOrigins } from '../ports/tenant-move-origins.ts';
 import { TenantMovePolicy } from '../domain/tenant-move-policy.ts';
 import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
-import { MoveTenantSaga } from './sagas/move-tenant/move-tenant.saga.ts';
 
 /** What the requester of a move asks for: the tenant and the target shard group. */
 export interface TenantMoveRequest {
@@ -41,7 +41,7 @@ export class StartTenantMoveUseCase {
     private readonly targets: TenantMoveTargets,
     private readonly regions: ServiceRegions,
     private readonly log: TenantMoveLog,
-    private readonly sagas: SagaManager,
+    private readonly sagas: SagaRequests,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
@@ -87,18 +87,21 @@ export class StartTenantMoveUseCase {
       throw new IdentityError(IdentityErrorCode.TenantMoveInProgress);
     }
     const platformTenantId = this.settings.values.IDENTITY_PLATFORM_TENANT_ID;
-    await this.sagas.start(MoveTenantSaga, {
+    await this.sagas.start({
       sagaId: launch.sagaId,
-      tenantId: platformTenantId,
+      tenantId,
       requestedBy: platformTenantId,
       deadlineMs: this.moveSettings.values.TENANT_MOVE_DEADLINE_MS,
-      state: {
-        moveId: launch.moveId,
-        tenantId,
-        targetGroup: request.targetGroup,
-        targetRegion,
-        sourceGroup: origin.group,
-        sourceRegion: origin.region,
+      saga: {
+        type: SagaType.MoveTenant,
+        state: {
+          moveId: launch.moveId,
+          tenantId,
+          targetGroup: request.targetGroup,
+          targetRegion,
+          sourceGroup: origin.group,
+          sourceRegion: origin.region,
+        },
       },
     });
     return launch;

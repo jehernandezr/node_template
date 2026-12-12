@@ -1,3 +1,4 @@
+import { TENANT_MOVE_PARTICIPANTS } from '@contracts/sagas';
 import { Injectable } from '@nestjs/common';
 import type {
   TenantMoveAck,
@@ -16,7 +17,6 @@ import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { TenantMoveOptions } from './tenant-move-options.ts';
 import type { TenantMove } from '../domain/tenant-move.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
-import { TenantMoveParticipants } from './sagas/move-tenant/tenant-move-participants.ts';
 
 /**
  * Once the grace period has passed since every service points to the target, asks each one to delete what remained of the tenant
@@ -94,7 +94,7 @@ export class CleanUpTenantMovesUseCase {
       targetRegion: move.targetRegion,
     };
     const pending: string[] = [];
-    for (const service of TenantMoveParticipants.ALL) {
+    for (const service of TENANT_MOVE_PARTICIPANTS) {
       const call = service.tenantMoveCleanup;
       const sliceEndsAt = Math.min(
         runEndsAt,

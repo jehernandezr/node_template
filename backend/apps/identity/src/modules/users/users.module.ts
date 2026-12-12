@@ -1,9 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SagaModule } from '@platform/saga/nest';
 import { ChangeUserStatusUseCase } from './application/change-user-status.use-case.ts';
 import { ConfirmEmailChangeUseCase } from './application/confirm-email-change.use-case.ts';
 import { ConfirmEmailVerificationUseCase } from './application/confirm-email-verification.use-case.ts';
-import { DeleteAccountSaga } from './application/sagas/delete-account/delete-account.saga.ts';
 import { EraseUserUseCase } from './application/erase-user.use-case.ts';
 import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.ts';
 import { PurgeUserUseCase } from './application/purge-user.use-case.ts';
@@ -36,12 +34,14 @@ import {
   usersCatalogMigrations,
 } from './adapters/migrations/index.ts';
 import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.ts';
+import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */
 @Module({
   imports: [
     UsersCoreModule,
     AccessCoreModule,
+    SagaRequestsModule,
     AlertsModule,
     AuthenticationModule,
     DevicesCoreModule,
@@ -50,7 +50,6 @@ import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.t
     PasskeysCoreModule,
     PasswordsCoreModule,
     SessionsModule,
-    SagaModule.forFeature([DeleteAccountSaga]),
   ],
   controllers: [UsersController],
   providers: [

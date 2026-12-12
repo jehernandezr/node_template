@@ -7,7 +7,6 @@ import {
   BackofficeApiTenantDirectoryCalls,
   BackofficeApiTenantDirectoryDescribeCall,
   BackofficeApiTenantMoveCalls,
-  BackofficeApiTenantSagasCall,
   backofficeApiContract,
 } from '../contract.ts';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
@@ -39,7 +38,6 @@ describe('company console contract', () => {
         ...Object.values(BackofficeApiTenantMoveCalls),
         ...Object.values(BackofficeApiTenantDirectoryCalls),
         BackofficeApiTenantDirectoryDescribeCall,
-        BackofficeApiTenantSagasCall,
       ].every((call) => call.id.startsWith('backoffice-api.')),
     ).toBe(true);
   });

@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import {
   BackofficeApiTenantDirectoryCalls,
   BackofficeApiTenantDirectoryDescribeCall,
-  BackofficeApiTenantSagasCall,
   BackofficeApiTenantMoveCalls,
   backofficeApiContract,
 } from '@contracts/backoffice-api';
@@ -14,7 +13,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { TenantSagasModule } from '@platform/saga/nest';
 import { BACKOFFICE_API_ERROR_CATALOGS } from './shared/constants/backoffice-api-error-catalogs.constants.ts';
 import { CompaniesModule } from './modules/companies/companies.module.ts';
 // generated:modules:imports
@@ -40,7 +38,6 @@ import { CompaniesModule } from './modules/companies/companies.module.ts';
     TenantDirectoryDescribeModule.forFeature(
       BackofficeApiTenantDirectoryDescribeCall,
     ),
-    TenantSagasModule.forFeature(BackofficeApiTenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: backofficeApiContract.service,
       manifests: [

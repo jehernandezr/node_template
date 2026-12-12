@@ -60,6 +60,13 @@ export class PlatformEnvironment {
           BILLING_GRACE_DAYS: String(PlatformEnvironment.GRACE_DAYS),
           ...DemoPlanCatalog.environment(),
         };
+      case PlatformService.Sagas:
+        return {
+          ...shared,
+          SAGAS_HOME_TENANT_ID: String(
+            this.identityBase['IDENTITY_PLATFORM_TENANT_ID'],
+          ),
+        };
       default:
         return shared;
     }

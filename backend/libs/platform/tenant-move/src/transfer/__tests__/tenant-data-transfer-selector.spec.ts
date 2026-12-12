@@ -52,8 +52,6 @@ describe('TenantDataTransferSelector', () => {
       'entries',
       'idempotency_keys',
       'processed_messages',
-      'saga.instances',
-      'saga.step_log',
     ]);
   });
 

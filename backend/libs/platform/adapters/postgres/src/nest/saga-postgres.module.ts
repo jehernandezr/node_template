@@ -1,4 +1,10 @@
-import { Global, Module } from '@nestjs/common';
+import {
+  Global,
+  Module,
+  type DynamicModule,
+  type Provider,
+  type Type,
+} from '@nestjs/common';
 import {
   LoggerPort,
   RequestContextStore,
@@ -17,6 +23,7 @@ import { SagaInstanceMapper } from '../saga/saga-instance.mapper.ts';
 import { SagaStepLogMapper } from '../saga/saga-step-log.mapper.ts';
 import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.ts';
 import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
+import { SagaHomeTenant } from '../saga/saga-home-tenant.ts';
 
 /**
  * Postgres saga store for `SagaModule`: declares the log tables
@@ -32,6 +39,8 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
  *   }),
  * ]
  * ```
+ *
+ * A service that keeps every saga under one home tenant imports `SagaPostgresModule.withHomeTenant(...)` instead.
  */
 @Global()
 @Module({
@@ -54,6 +63,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
         steps: SagaStepLogMapper,
         requests: RequestContextStore,
         logger?: LoggerPort,
+        home?: SagaHomeTenant,
       ) =>
         new TypeOrmSagaStore({
           provider,
@@ -64,6 +74,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
           steps,
           tenants: new TenantContext(requests),
           ...(logger === undefined ? {} : { logger }),
+          ...(home === undefined ? {} : { homeTenantId: home.tenantId }),
         }),
       inject: [
         EntityManagerProvider,
@@ -74,6 +85,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
         SagaStepLogMapper,
         RequestContextStore,
         { token: LoggerPort, optional: true },
+        { token: SagaHomeTenant, optional: true },
       ],
     },
     {
@@ -85,4 +97,23 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
   ],
   exports: [TypeOrmSagaStore, TypeOrmSagaDirectory],
 })
-export class SagaPostgresModule {}
+export class SagaPostgresModule {
+  /**
+   * The same store, routing every saga to the shard of one home tenant.
+   * @param homeTenant Class that gives the home tenant.
+   * @param dependencies Providers the home tenant class needs.
+   * @returns The module.
+   */
+  static withHomeTenant(
+    homeTenant: Type<SagaHomeTenant>,
+    dependencies: readonly Provider[] = [],
+  ): DynamicModule {
+    return {
+      module: SagaPostgresModule,
+      providers: [
+        ...dependencies,
+        { provide: SagaHomeTenant, useClass: homeTenant },
+      ],
+    };
+  }
+}

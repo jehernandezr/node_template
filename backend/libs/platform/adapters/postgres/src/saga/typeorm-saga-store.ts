@@ -44,6 +44,11 @@ export interface TypeOrmSagaStoreDeps {
   readonly steps: SagaStepLogMapper;
   /** Opens the saga tenant in the request context for `runIn`. */
   readonly tenants: TenantContext;
+  /**
+   * Tenant whose shard holds every saga, whatever tenant each one acts for. Without it, each saga lives in the shard
+   * of its own tenant.
+   */
+  readonly homeTenantId?: string;
   readonly logger?: LoggerPort;
 }
 
@@ -81,15 +86,15 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
 
 /**
  * `SagaStore` on TypeORM and Postgres. The log lives in the `saga` schema
- * of the shard of the saga tenant: `create` routes by the instance's tenant, and every other query by the tenant
+ * of the shard of the home tenant when there is one, else of the saga tenant: `create` routes by the instance's tenant, and every other query by the tenant
  * `forTenant` pinned or, without a pin, the tenant of the request context, which `runIn` and
  * `SagaManager.start` open for the saga. Each guarded write is an `UPDATE ...
  * WHERE id = :id AND version = :v AND lease_token = :t`, and the instance and its
  * step are saved in the same transaction. Every read goes to the primary,
  * because fencing needs freshly committed data.
  *
- * Every query of one saga runs in a transaction with the saga tenant in `app.tenant_id`, and recovery and retention
- * run in a `TenantMaintenanceSession`, so the store works the same with row security on the `saga` tables.
+ * With a home tenant, every query is routed to that tenant's shard while the `tenant_id` column keeps the tenant the
+ * saga acts on; recovery and retention run in a `TenantMaintenanceSession`.
  */
 export class TypeOrmSagaStore extends SagaStore {
   private pinnedTenant: string | null = null;
@@ -547,7 +552,10 @@ export class TypeOrmSagaStore extends SagaStore {
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
     return this.deps.provider.run(
-      { target: ShardTargets.tenant(tenantId), intent },
+      {
+        target: ShardTargets.tenant(this.deps.homeTenantId ?? tenantId),
+        intent,
+      },
       async (manager) => {
         if (manager.queryRunner?.isTransactionActive === true) {
           await TypeOrmSagaStore.bindTenant(manager, tenantId);

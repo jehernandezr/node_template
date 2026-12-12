@@ -11,6 +11,7 @@ import {
 } from '@apps/identity/test-utils';
 import { notificationsService } from '@apps/notifications/test-utils';
 import { reportsService } from '@apps/reports/test-utils';
+import { sagasService } from '@apps/sagas/test-utils';
 import { tasksService } from '@apps/tasks/test-utils';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { JobContexts } from '@platform/kernel/test-utils';
@@ -30,7 +31,7 @@ import { PlatformServers } from './platform-servers.ts';
 import { PlatformService } from './platform-service.enum.ts';
 
 /**
- * The five services in one process, over a real PostgreSQL and Valkey, joined by an in-memory bus instead of
+ * The six services in one process, over a real PostgreSQL and Valkey, joined by an in-memory bus instead of
  * SNS and SQS and by signed HTTP on the internal API. Jobs do not run on their own: the test publishes the outboxes with
  * `settle` and runs by hand the ones it needs, so each step finishes before checking the result.
  */
@@ -45,6 +46,7 @@ export class PlatformApp {
     [PlatformService.Notifications]: notificationsService,
     [PlatformService.Reports]: reportsService,
     [PlatformService.Billing]: billingService,
+    [PlatformService.Sagas]: sagasService,
   };
 
   private readonly servers = new PlatformServers();
@@ -111,7 +113,7 @@ export class PlatformApp {
   }
 
   /**
-   * Publishes the outboxes of the five services and delivers what was published until nothing is in flight, including the
+   * Publishes the outboxes of the six services and delivers what was published until nothing is in flight, including the
    * messages a delivery produces and the retries.
    * @throws Error if a message ends up in the error queue or the flow does not stop in time.
    */

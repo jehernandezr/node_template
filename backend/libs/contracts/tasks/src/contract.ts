@@ -3,7 +3,6 @@ import {
   defineServiceContract,
   defineTenantDirectoryCalls,
   defineTenantDirectoryDescribeCall,
-  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import { TasksLimits } from './constants/tasks.constants.ts';
@@ -32,9 +31,6 @@ export const TasksTenantMoveCalls = defineTenantMoveCalls('tasks');
 /** The tasks tenant directory describe call, with its exact type to register and call it. */
 export const TasksTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('tasks');
-
-/** The tasks call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
-export const TasksTenantSagasCall = defineTenantSagasCall('tasks');
 
 /** The tenant directory calls of tasks, with their exact type to register and call them. */
 export const TasksTenantDirectoryCalls = defineTenantDirectoryCalls('tasks');
@@ -94,7 +90,6 @@ export const tasksContract = defineServiceContract({
     tenantMoveReopen: TasksTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: TasksTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: TasksTenantDirectoryDescribeCall,
-    tenantSagas: TasksTenantSagasCall,
     tenantDirectoryPlace: TasksTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove: TasksTenantDirectoryCalls.tenantDirectoryRemove,
   },
