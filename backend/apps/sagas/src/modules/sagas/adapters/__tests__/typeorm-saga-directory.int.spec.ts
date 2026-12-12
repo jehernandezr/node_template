@@ -19,6 +19,7 @@ runtime.describeIfAvailable('TypeOrmSagaDirectory over PostgreSQL', () => {
 
   beforeAll(async () => {
     await database.db.start();
+    await database.db.migrate();
     directory = new TypeOrmSagaDirectory(database.db.catalog);
   });
 
