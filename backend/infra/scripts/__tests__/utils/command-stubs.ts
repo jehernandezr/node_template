@@ -20,9 +20,11 @@ const args = process.argv.slice(2);
 const line = [command, ...args].join(' ');
 appendFileSync(process.env.PIPELINE_LOG, '> ' + line + '\\n');
 const backend = args.find((arg) => arg.startsWith('-backend-config='));
-if (command === 'terraform' && backend !== undefined) writeFileSync(process.env.STUB_STATE, backend);
+const dataDir = process.env.TF_DATA_DIR;
+const stateFile = process.env.STUB_STATE + (dataDir ? '.' + dataDir.replace(/\\W/g, '_') : '');
+if (command === 'terraform' && backend !== undefined) writeFileSync(stateFile, backend);
 let state = '';
-try { state = readFileSync(process.env.STUB_STATE, 'utf8'); } catch {}
+try { state = readFileSync(stateFile, 'utf8'); } catch {}
 const subject = args.join(' ') + (command === 'terraform' ? ' @' + state : '');
 const rules = JSON.parse(readFileSync(process.env.STUB_RULES, 'utf8'));
 const rule = rules.find((item) => item.command === command && new RegExp(item.match).test(subject));
@@ -38,7 +40,8 @@ process.exit(rule.exitCode ?? 0);
  * to the run's PIPELINE_LOG as "> <command> <args>", next to the "+ <command>" lines the script prints for the writes
  * DRY_RUN skips, and answers with the stdout and exit code of the first rule whose command and pattern match. A
  * terraform call with -out=<file> creates that file, and the pattern of a terraform rule also sees " @-backend-config=<file>"
- * of the last init, so a rule can answer for one state.
+ * of the last init in the same TF_DATA_DIR, as Terraform keeps one backend per data folder, so a rule can answer for
+ * one state.
  */
 export class CommandStubs {
   static COMMANDS = Object.freeze([

@@ -22,7 +22,9 @@ import type { EmulatorStack } from './emulator.ts';
  * runs deploy-smoke against the public API. The scripts reach the emulator through the variables of `emulator:env`
  * and the account of the environment alone, as they reach AWS through a session; nothing in them knows the emulator.
  * With `destroy`, every stack is destroyed afterwards, services first. With `record`, every Terraform run logs its AWS
- * calls, and the run writes them to `recorded.json` of the work folder for the deploy policy test.
+ * calls, and the run writes them to `recorded.json` of the work folder for the deploy policy test. Without it, the
+ * services deploy at the same time (`PARALLEL_SERVICES`); a recording keeps them one after another, because it reads
+ * one Terraform log in order.
  */
 export class EmulatorDeploy {
   root: string;
@@ -173,6 +175,7 @@ export class EmulatorDeploy {
         MANIFEST: manifest,
         PREVIEW_DIR: preview,
         PLAN_DIR: join(this.workDir, 'plans'),
+        PARALLEL_SERVICES: this.record ? '0' : '1',
       });
     }
   }

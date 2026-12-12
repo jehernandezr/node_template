@@ -24,8 +24,9 @@
 # other stack the preview did not plan once that stack has a state.
 # Variables: MANIFEST (the artifact manifest), ECR_PREFIX, ARTIFACTS_BUCKET, AWS_REGION (required), PREVIEW_DIR
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
-# skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
-# (apply, one-off task, suite) instead of running it while the reads still run.
+# skips the suite, PARALLEL_SERVICES=1 deploys the services of a deploy at the same time (never while Terraform runs
+# are recorded: a recording reads one log in order), TF_ROOT (in a rollback, the Terraform tree of the rollback
+# commit), DRY_RUN=1 prints every write (apply, one-off task, suite) instead of running it while the reads still run.
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -50,6 +51,7 @@ esac
 : "${AWS_REGION:?missing AWS_REGION}"
 : "${PREVIEW_DIR:?missing PREVIEW_DIR}"
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
+PARALLEL_SERVICES="${PARALLEL_SERVICES:-0}"
 export ENV="$ENVIRONMENT" ARTIFACTS_DIR
 if ((PLAN_ONLY)); then
   export READ_ONLY=1 PLAN_DIR="$PREVIEW_DIR"
@@ -227,6 +229,56 @@ task_unfilled() {
   return 1
 }
 
+# $1: service. Applies its service-base, runs its before_migrate tasks whose secrets have no version and its
+# migrate task, applies its service stack and waits until it is stable.
+deploy_service() {
+  local service=$1 task
+  load_artifacts "$service"
+  plan_and_apply "services-$service-base" "services/$service/base" service-base "$service"
+  stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
+  for task in $(phase_tasks "$work/$service.base.json" before_migrate); do
+    require_identifier "task" "$task"
+    if task_unfilled "$work/$service.base.json" "$task"; then
+      run_task "$work/$service.base.json" "$(named_task "$work/$service.base.json" "$task")" "$task" "$service"
+    fi
+  done
+  run_task "$work/$service.base.json" "$(output_value "$work/$service.base.json" migrate_task)" migrate "$service"
+  plan_and_apply "services-$service" "services/$service" service "$service"
+  wait_until_stable "$service" "$work/$service.base.json"
+}
+
+# $@: services. Deploys them at the same time, each with its own Terraform data folder because the service stacks
+# share their code folder, and prints each one's output in order once all are done. The provider cache is filled
+# first, one stack at a time, because concurrent inits cannot share it while they fill it. Fails when any fails.
+deploy_in_parallel() {
+  local service stack failed=()
+  local -A pids=()
+  if [[ -n "${TF_PLUGIN_CACHE_DIR:-}" ]]; then
+    for stack in service-base service; do
+      TF_DATA_DIR="$work/terraform-data/cache-$stack" \
+        terraform -chdir="$TF_ROOT/stacks/$stack" init -input=false -backend=false >/dev/null
+    done
+  fi
+  for service in "$@"; do
+    (
+      export TF_DATA_DIR="$work/terraform-data/$service"
+      deploy_service "$service"
+    ) > "$work/$service.deploy.log" 2>&1 &
+    pids[$service]=$!
+  done
+  for service in "$@"; do
+    wait "${pids[$service]}" || failed+=("$service")
+  done
+  for service in "$@"; do
+    log "== $service"
+    cat "$work/$service.deploy.log"
+  done
+  if ((${#failed[@]} > 0)); then
+    log "The deploy of ${failed[*]} failed"
+    exit 1
+  fi
+}
+
 # Runs deploy-smoke with the test inbox of the platform stack as its mailbox; prod has no inbox and runs no suite.
 run_smoke() {
   local base_url queue_url email_domain
@@ -277,6 +329,7 @@ if ((!SERVICES_ONLY)); then
 fi
 
 after_services=()
+deploying=()
 for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   service="$(basename "$dir")"
   require_identifier "service" "$service"
@@ -303,18 +356,17 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
     continue
   fi
 
-  plan_and_apply "services-$service-base" "services/$service/base" service-base "$service"
-  stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
-  for task in $(phase_tasks "$work/$service.base.json" before_migrate); do
-    require_identifier "task" "$task"
-    if task_unfilled "$work/$service.base.json" "$task"; then
-      run_task "$work/$service.base.json" "$(named_task "$work/$service.base.json" "$task")" "$task" "$service"
-    fi
-  done
-  run_task "$work/$service.base.json" "$(output_value "$work/$service.base.json" migrate_task)" migrate "$service"
-  plan_and_apply "services-$service" "services/$service" service "$service"
-  wait_until_stable "$service" "$work/$service.base.json"
+  deploying+=("$service")
+done
 
+if ((PARALLEL_SERVICES)); then
+  deploy_in_parallel "${deploying[@]}"
+else
+  for service in "${deploying[@]}"; do
+    deploy_service "$service"
+  done
+fi
+for service in "${deploying[@]}"; do
   for task in $(phase_tasks "$work/$service.base.json" after_services); do
     require_identifier "task" "$task"
     after_services+=("$service:$task")
