@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { SagaManager } from '@platform/saga';
 import type { AccountDeletionStarted } from '@contracts/identity';
+import { SagaType } from '@contracts/sagas';
 import { IdGenerator } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { AccessFacade } from '../../access/index.ts';
-import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts';
+import { SagaRequests } from '../../../shared/sagas/saga-requests.ts';
 
 /**
  * `POST /v1/me/deletion`: starts `DeleteAccount` for the user, in the shard of their home tenant. There is no
@@ -16,7 +16,7 @@ import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts
 @Injectable()
 export class StartAccountDeletionUseCase {
   constructor(
-    private readonly sagas: SagaManager,
+    private readonly sagas: SagaRequests,
     private readonly access: AccessFacade,
     private readonly ids: IdGenerator,
   ) {}
@@ -32,11 +32,11 @@ export class StartAccountDeletionUseCase {
     const reserved = await this.access.reserveDepartures(user);
     const sagaId = this.ids.next().toString();
     try {
-      await this.sagas.start(DeleteAccountSaga, {
+      await this.sagas.start({
         sagaId,
         tenantId: user.homeTenantId,
         requestedBy: user.userId,
-        state: { user },
+        saga: { type: SagaType.DeleteAccount, state: { user } },
       });
     } catch (error) {
       await this.access.releaseDepartures(user, reserved);

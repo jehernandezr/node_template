@@ -3,6 +3,7 @@ import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
+import { sagasContract } from '@contracts/sagas';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,
@@ -27,6 +28,7 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
     tasksContract,
     billingContract,
     notificationsContract,
+    sagasContract,
   ],
   migrations: {
     catalog: { entities: [], migrations: [] },

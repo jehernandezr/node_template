@@ -1,28 +1,26 @@
 import { UserErasures } from '@platform/persistence';
-import { BillingEvent, BillingCall } from '@contracts/billing';
+import { BillingEvent } from '@contracts/billing';
 import {
   ActivateTenantCall,
   CreateTenantCall,
   EraseUserCall,
   RestoreUserCall,
+  SuspendUserCall,
   IdentityErrorCode,
   IdentityEvent,
-  IdentitySagaStatus,
   MembershipChangeKind,
   PlanFeature,
   TenantKind,
   TenantLifecycle,
   TenantRole,
   UserStatus,
+  UserSuspensionReason,
   type TenantCreation,
 } from '@contracts/identity';
-import { NotificationsCall } from '@contracts/notifications';
-import { ReportsCall } from '@contracts/reports';
-import { TasksCall } from '@contracts/tasks';
+import { SagasCommand, TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
-import { TenantDirectoryFollowers } from '../modules/tenants/index.ts';
 import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-case.ts';
 import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.ts';
 import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.ts';
@@ -40,17 +38,13 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   const app = new IdentityTestApp();
   const peers = app.peers;
   const ana = new IdentityJourney(app, 'ana.sagas@example.com');
-  const bea = new IdentityJourney(app, 'bea.sagas@example.com');
   let anaSession: SessionTokensBody;
-  let beaSession: SessionTokensBody;
-  let acme: TenantCreation;
+  let acme: { tenantId: string };
 
   beforeAll(async () => {
     await app.start();
     await ana.register();
     anaSession = await ana.signInWithEmailCode();
-    await bea.register();
-    beaSession = await bea.signInWithEmailCode();
   });
 
   afterAll(async () => {
@@ -83,135 +77,43 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       String(app.env()['IDENTITY_PLATFORM_TENANT_ID']),
     ];
 
-    for (const follower of TenantDirectoryFollowers.ALL) {
+    for (const follower of TENANT_DIRECTORY_FOLLOWERS) {
       expect([
         ...(peers.placed.get(follower.tenantDirectoryPlace.id) ?? []),
       ]).toEqual(expect.arrayContaining(seeded));
     }
   });
 
-  it('onboards a tenant: creates it, places it in every service, opens its billing account, activates it and welcomes its owner', async () => {
+  const queuedStarts = (sagaId: string) =>
+    app
+      .shards()
+      .shardsWith(
+        `SELECT 1 FROM outbox WHERE envelope->>'type' = '${SagasCommand.StartSaga}' AND envelope->'data'->>'sagaId' = '${sagaId}'`,
+      );
+
+  it('accepts a new tenant and queues its onboarding for the sagas service', async () => {
     const created = await ana
       .bearer(anaSession.accessToken)
       .post('/v1/tenants', { body: { slug: 'acme-sagas', name: 'Acme' } });
-    acme = created.body as TenantCreation;
-
-    const saga = await ana
-      .bearer(anaSession.accessToken)
-      .get(`/v1/sagas/${acme.sagaId}`);
+    const { sagaId } = created.body as TenantCreation;
 
     expect(created.status).toBe(202);
-    expect(saga.body).toMatchObject({
-      sagaId: acme.sagaId,
-      status: IdentitySagaStatus.Completed,
-      finishedAt: expect.any(String),
-    });
-    await expect(tenantStatus(acme.tenantId)).resolves.toEqual([
-      { status: TenantLifecycle.Active, plan_features: null },
-    ]);
-    expect(peers.received).toEqual(
-      expect.arrayContaining([
-        BillingCall.OpenAccount,
-        NotificationsCall.NotifyUser,
-      ]),
-    );
-    for (const follower of TenantDirectoryFollowers.ALL) {
-      expect(peers.placed.get(follower.tenantDirectoryPlace.id)).toContain(
-        acme.tenantId,
-      );
-    }
-  });
-
-  it('discards the tenant, its access and the projection of its owner when billing refuses the account', async () => {
-    peers.refuseAccountsOf(IdentityJourney.userIdFrom(beaSession.accessToken));
-
-    const created = await bea
-      .bearer(beaSession.accessToken)
-      .post('/v1/tenants', { body: { slug: 'rejected', name: 'Rejected' } });
-    const { tenantId, sagaId } = created.body as TenantCreation;
-    const saga = await bea
-      .bearer(beaSession.accessToken)
-      .get(`/v1/sagas/${sagaId}`);
-
-    expect(saga.body).toMatchObject({
-      status: IdentitySagaStatus.Compensated,
-    });
-    await expect(tenantStatus(tenantId)).resolves.toEqual([]);
-    for (const follower of TenantDirectoryFollowers.ALL) {
-      expect(peers.placed.get(follower.tenantDirectoryPlace.id)).not.toContain(
-        tenantId,
-      );
-      expect(peers.received).toContain(follower.tenantDirectoryRemove.id);
-    }
-    await expect(
-      app
-        .shards()
-        .catalogRows(`SELECT 1 FROM tenant_lookup WHERE slug = 'rejected'`),
-    ).resolves.toEqual([]);
-    await expect(
-      app
-        .shards()
-        .shardsWith(
-          [
-            'tenant_members',
-            'groups',
-            'roles',
-            'tenant_access_versions',
-            'user_tenants',
-          ]
-            .map(
-              (table) =>
-                `SELECT 1 FROM ${table} WHERE tenant_id = '${tenantId}'`,
-            )
-            .join(' UNION ALL '),
-        ),
-    ).resolves.toEqual([]);
-    const mine = await bea.bearer(beaSession.accessToken).get('/v1/me/tenants');
-    expect(mine.status).toBe(200);
-    expect(
-      (mine.body as { items: Array<{ id: string }> }).items.map(
-        (tenant) => tenant.id,
-      ),
-    ).not.toContain(tenantId);
-  });
-
-  it('returns the tenant to provisioning and discards it when its welcome fails for good', async () => {
-    peers.refuseWelcomesTo('Unwelcome');
-
-    const created = await ana
-      .bearer(anaSession.accessToken)
-      .post('/v1/tenants', { body: { slug: 'unwelcome', name: 'Unwelcome' } });
-    const { tenantId, sagaId } = created.body as TenantCreation;
-    const saga = await ana
-      .bearer(anaSession.accessToken)
-      .get(`/v1/sagas/${sagaId}`);
-
-    expect(saga.body).toMatchObject({
-      status: IdentitySagaStatus.Compensated,
-    });
-    await expect(tenantStatus(tenantId)).resolves.toEqual([]);
-    expect(peers.received).toEqual(
-      expect.arrayContaining([
-        NotificationsCall.NotifyUser,
-        BillingCall.CloseAccount,
-      ]),
-    );
-    await expect(
-      app
-        .shards()
-        .catalogRows(`SELECT 1 FROM tenant_lookup WHERE slug = 'unwelcome'`),
-    ).resolves.toEqual([]);
-  });
-
-  it('shows a saga only to whoever started it', async () => {
-    const response = await bea
-      .bearer(beaSession.accessToken)
-      .get(`/v1/sagas/${acme.sagaId}`);
-
-    expect(response.status).toBe(404);
+    await expect(queuedStarts(sagaId)).resolves.toHaveLength(1);
   });
 
   it('stores the plan features that billing reports and suspends and reactivates the tenant with its subscription', async () => {
+    acme = { tenantId: TestIds.next() };
+    await app.internal().invoke(CreateTenantCall, {
+      tenantId: acme.tenantId,
+      slug: 'acme-billing',
+      name: 'Acme',
+      region: 'eu',
+      kind: TenantKind.Organization,
+      ownerUserId: IdentityJourney.userIdFrom(anaSession.accessToken),
+    });
+    await app
+      .internal()
+      .invoke(ActivateTenantCall, { tenantId: acme.tenantId });
     const features = await deliver(
       BillingEvent.EntitlementsChanged,
       acme.tenantId,
@@ -253,7 +155,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ]);
   });
 
-  it('deletes an account: every service erases the user, identity suspends it and revokes its sessions, and the purge erases the user, its memberships, its sign-in history, its second factors and its email lookup', async () => {
+  it('deletes an account: identity queues the saga, its steps suspend the user and revokes its sessions, and the purge erases the user, its memberships, its sign-in history, its second factors and its email lookup', async () => {
     const userId = IdentityJourney.userIdFrom(anaSession.accessToken);
 
     const started = await ana
@@ -272,6 +174,12 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       );
 
     expect(started.status).toBe(202);
+    await expect(queuedStarts(sagaId)).resolves.toHaveLength(1);
+    await app.internal().invoke(SuspendUserCall, {
+      userId,
+      reason: UserSuspensionReason.AccountDeletion,
+    });
+    await app.internal().invoke(EraseUserCall, { userId });
     await expect(userRow()).resolves.toEqual([
       { status: UserStatus.Suspended, email: 'ana.sagas@example.com' },
     ]);
@@ -297,11 +205,6 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       ),
     ).resolves.toEqual([]);
     await expect(
-      probe.catalogRows(
-        `SELECT type AS saga FROM saga_directory WHERE saga_id = '${sagaId}'`,
-      ),
-    ).resolves.toHaveLength(1);
-    await expect(
       probe.shardsWith(
         `SELECT 1 FROM password_credentials WHERE id = '${userId}'`,
       ),
@@ -311,13 +214,6 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         `SELECT 1 FROM devices WHERE user_id = '${userId}' AND removed_at IS NULL`,
       ),
     ).resolves.toEqual([]);
-    expect(peers.received).toEqual(
-      expect.arrayContaining([
-        TasksCall.EraseUserData,
-        NotificationsCall.EraseUserData,
-        ReportsCall.EraseUserData,
-      ]),
-    );
     await expect(
       probe.shardsWith(
         `SELECT 1 FROM outbox WHERE envelope->>'type' = '${IdentityEvent.UserErased}' AND envelope->'data'->>'userId' = '${userId}'`,
@@ -392,9 +288,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       .get(TenantAccessSetup)
       .addMember(tenantId, second, [String(owners?.id)]);
     await app.get(TenantAccessSetup).addMember(tenantId, member, []);
-    const hold = peers.holdErasureOf(first.userId);
-    const firstDeletion = app.get(StartAccountDeletionUseCase).execute(first);
-    await hold.reached;
+    await app.get(StartAccountDeletionUseCase).execute(first);
 
     const secondDeletion = await app
       .get(StartAccountDeletionUseCase)
@@ -404,8 +298,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         (error: unknown) => error,
       );
 
-    hold.release();
-    await firstDeletion;
+    await app.internal().invoke(EraseUserCall, { userId: first.userId });
     await app.get(PurgeUserUseCase).execute(first.userId);
     expect(secondDeletion).toMatchObject({
       code: IdentityErrorCode.AccessLastOwner,

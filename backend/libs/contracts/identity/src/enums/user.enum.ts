@@ -23,3 +23,8 @@ export enum SecurityAlertType {
   ProtectedModeEnabled = 'protected_mode_enabled',
   DeviceApprovalDenied = 'device_approval_denied',
 }
+
+/** Why identity suspends a user on its own; travels in `identity.user.suspended.v1`. */
+export enum UserSuspensionReason {
+  AccountDeletion = 'account_deletion',
+}

@@ -6,7 +6,7 @@ service_name = "identity"
 # API on Fargate behind the internal ALB. To move it to Lambda:
 # runtime = "lambda" (uses lambda.handler).
 api = {
-  route_prefixes    = ["/v1/auth", "/v1/me", "/v1/tenant", "/v1/tenants", "/v1/invitations", "/v1/sagas"]
+  route_prefixes    = ["/v1/auth", "/v1/me", "/v1/tenant", "/v1/tenants", "/v1/invitations"]
   desired_count     = 2
   min_capacity      = 2
   max_capacity      = 6

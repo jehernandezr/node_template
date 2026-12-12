@@ -13,12 +13,9 @@ import {
   ShardRouter,
   TenantWriteGate,
 } from '@platform/sharding';
-import { OpenSagaActivity } from '../activity/open-saga-activity.ts';
-import { TenantMoveActivity } from '../application/tenant-move-activity.ts';
 import { TenantMoveFence } from '../application/tenant-move-fence.ts';
 import { TenantMoveListener } from '../application/tenant-move-listener.ts';
 import { ShardTenantMoveFence } from '../fence/shard-tenant-move-fence.ts';
-import { TenantSession } from '../transfer/batch/tenant-session.ts';
 import { PooledShardConnections } from '../transfer/typeorm/pooled-shard-connections.ts';
 import { ShardConnections } from '../transfer/typeorm/shard-connections.ts';
 import { TenantMoveShards } from '../application/tenant-move-shards.ts';
@@ -66,12 +63,6 @@ export class TenantMoveModule {
           useFactory: (sources: ShardDataSources) =>
             new PooledShardConnections(sources),
           inject: [ShardDataSources],
-        },
-        {
-          provide: TenantMoveActivity,
-          useFactory: (connections: ShardConnections) =>
-            new OpenSagaActivity(connections, new TenantSession()),
-          inject: [ShardConnections],
         },
         {
           provide: TenantMoveFence,
@@ -126,7 +117,6 @@ export class TenantMoveModule {
             fence: TenantMoveFence,
             transition: PlacementTransition,
             lister: ShardLister,
-            activity: TenantMoveActivity,
             listener: TenantMoveListener | undefined,
           ) =>
             new TenantMoves(
@@ -136,7 +126,6 @@ export class TenantMoveModule {
               fence,
               transition,
               lister,
-              activity,
               listener,
             ),
           inject: [
@@ -146,7 +135,6 @@ export class TenantMoveModule {
             TenantMoveFence,
             PlacementTransition,
             ShardLister,
-            TenantMoveActivity,
             { token: TenantMoveListener, optional: true },
           ],
         },

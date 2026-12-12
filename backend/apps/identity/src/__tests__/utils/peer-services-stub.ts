@@ -1,3 +1,4 @@
+import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import {
   createServer,
   type IncomingMessage,
@@ -8,31 +9,10 @@ import type { AddressInfo } from 'node:net';
 import {
   BillingErrorCode,
   CheckQuotaCall,
-  CloseAccountCall,
-  OpenAccountCall,
-  SubscriptionStatus,
   type UsageMetric,
 } from '@contracts/billing';
-import {
-  EraseNotificationsUserDataCall,
-  RestoreNotificationsUserDataCall,
-  NotificationChannel,
-  NotificationsErrorCode,
-  NotifyUserCall,
-  WithdrawNotificationCall,
-} from '@contracts/notifications';
-import {
-  EraseReportsUserDataCall,
-  RestoreReportsUserDataCall,
-} from '@contracts/reports';
-import {
-  EraseTasksUserDataCall,
-  RestoreTasksUserDataCall,
-} from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
-import { TenantDirectoryFollowers } from '../../modules/tenants/index.ts';
-import { ErasureHold } from './erasure-hold.ts';
 
 /** What the plan of a tenant allows of a metric and what it already used. */
 export interface StubQuota {
@@ -43,22 +23,16 @@ export interface StubQuota {
 type Input = Record<string, unknown> & {
   tenantId?: string;
   metric?: UsageMetric;
-  notificationId?: string;
-  user?: { userId: string };
 };
 
 /**
- * Fake billing, notifications, tasks and reports for identity: they answer the saga steps, the placements in their
- * directories and the quota checks, and record every call they receive. A tenant without a set quota has no
- * subscription.
+ * Fake peers of identity: they answer the placements in their directories and the quota checks, and record every
+ * call they receive. A tenant without a set quota has no subscription.
  */
 export class PeerServicesStub {
   readonly received: string[] = [];
   /** The tenants each directory has recorded, by the id of the call that places them. */
   readonly placed = new Map<string, Set<string>>();
-  private readonly refused = new Set<string>();
-  private readonly unwelcome = new Set<string>();
-  private readonly holds = new Map<string, ErasureHold>();
   private readonly quotas = new Map<string, StubQuota>();
   private readonly unlimitedChecks = new Map<string, number>();
   private readonly server: Server = createServer((request, response) => {
@@ -84,41 +58,19 @@ export class PeerServicesStub {
   }
 
   /**
-   * The URLs of the four services, all pointing at this stub.
+   * The URLs of the peer services, all pointing at this stub.
    * @returns The base URL of each service.
    */
   baseUrls(): Record<string, string> {
     const { port } = this.server.address() as AddressInfo;
     const url = `http://127.0.0.1:${port}`;
-    return { billing: url, notifications: url, tasks: url, reports: url };
-  }
-
-  /**
-   * Billing refuses the account of the tenants this user creates.
-   * @param ownerUserId Owner whose tenants are refused.
-   */
-  refuseAccountsOf(ownerUserId: string): void {
-    this.refused.add(ownerUserId);
-  }
-
-  /**
-   * Notifications refuses for good the welcome of the tenants with this name.
-   * @param tenantName Name of the tenants whose welcome fails.
-   */
-  refuseWelcomesTo(tenantName: string): void {
-    this.unwelcome.add(tenantName);
-  }
-
-  /**
-   * Holds the answer to the tasks erasure step of a user until the returned hold is released, so a test can act
-   * while the deletion of that account is in flight.
-   * @param userId User whose erasure is held.
-   * @returns The hold.
-   */
-  holdErasureOf(userId: string): ErasureHold {
-    const hold = new ErasureHold();
-    this.holds.set(userId, hold);
-    return hold;
+    return {
+      billing: url,
+      notifications: url,
+      tasks: url,
+      reports: url,
+      sagas: url,
+    };
   }
 
   /**
@@ -165,7 +117,6 @@ export class PeerServicesStub {
       (request.url ?? '').split('/').at(-1) ?? '',
     );
     this.received.push(callId);
-    await this.heldErasure(callId, input)?.arrive();
     response
       .writeHead(200, { 'content-type': 'application/json' })
       .end(
@@ -180,71 +131,17 @@ export class PeerServicesStub {
       return this.answerDirectory(path, directory, tenantId);
     }
     switch (path) {
-      case InternalApiRoute.pathOf(OpenAccountCall.id):
-        return this.refused.has(String(input['ownerUserId']))
-          ? CallOutcome.businessError(BillingErrorCode.PlanNotAvailable)
-          : CallOutcome.success({
-              tenantId,
-              subscriptionId: tenantId,
-              status: SubscriptionStatus.Trialing,
-            });
       case InternalApiRoute.pathOf(CheckQuotaCall.id):
         return this.quotaOf(tenantId, input);
-      case InternalApiRoute.pathOf(CloseAccountCall.id):
-        return CallOutcome.success({ tenantId });
-      case InternalApiRoute.pathOf(NotifyUserCall.id):
-        return this.isUnwelcome(input)
-          ? CallOutcome.businessError(
-              NotificationsErrorCode.EmailTemplateUnknown,
-            )
-          : CallOutcome.success({
-              notificationId: input.notificationId,
-              channels: [NotificationChannel.InApp],
-            });
-      case InternalApiRoute.pathOf(WithdrawNotificationCall.id):
-        return CallOutcome.success({
-          notificationId: input.notificationId,
-          withdrawn: true,
-        });
-      case InternalApiRoute.pathOf(EraseTasksUserDataCall.id):
-      case InternalApiRoute.pathOf(EraseNotificationsUserDataCall.id):
-      case InternalApiRoute.pathOf(EraseReportsUserDataCall.id):
-        return CallOutcome.success({
-          userId: input.user?.userId,
-          erasedAt: new Date().toISOString(),
-        });
-      case InternalApiRoute.pathOf(RestoreTasksUserDataCall.id):
-      case InternalApiRoute.pathOf(RestoreNotificationsUserDataCall.id):
-      case InternalApiRoute.pathOf(RestoreReportsUserDataCall.id):
-        return CallOutcome.success({
-          userId: input.user?.userId,
-          restored: true,
-        });
       default:
         return CallOutcome.protocolViolation(`unexpected ${path}`);
     }
   }
 
-  private isUnwelcome(input: Input): boolean {
-    const parameters = (input['parameters'] ?? []) as Array<{
-      value: string;
-    }>;
-    return parameters.some((parameter) => this.unwelcome.has(parameter.value));
-  }
-
-  private heldErasure(callId: string, input: Input): ErasureHold | null {
-    if (callId !== EraseTasksUserDataCall.id) {
-      return null;
-    }
-    const hold = this.holds.get(String(input.user?.userId));
-    this.holds.delete(String(input.user?.userId));
-    return hold ?? null;
-  }
-
   /** The placement call of the directory a placement or removal call goes to. */
   private directoryOf(path: string): string | null {
     return (
-      TenantDirectoryFollowers.ALL.find((follower) =>
+      TENANT_DIRECTORY_FOLLOWERS.find((follower) =>
         [follower.tenantDirectoryPlace, follower.tenantDirectoryRemove].some(
           (call) => InternalApiRoute.pathOf(call.id) === path,
         ),

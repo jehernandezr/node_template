@@ -66,7 +66,6 @@
           "name": "TenantDirectoryDescribe",
           "value": "tasks.tenant-directory.describe.v1"
         },
-        { "name": "TenantSagasList", "value": "tasks.sagas.list-unsettled.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "tasks.tenant-directory.place.v1"
@@ -757,22 +756,6 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where tasks routes a tenant."
-    },
-    {
-      "name": "tenantSagas",
-      "id": "tasks.sagas.list-unsettled.v1",
-      "version": 1,
-      "input": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryRef"
-      },
-      "output": {
-        "$ref": "../../platform/export/contract.json#/schemas/TenantSagas"
-      },
-      "idempotent": true,
-      "mutating": false,
-      "errors": [],
-      "timeoutMs": 3000,
-      "description": "Lists the sagas of a tenant in tasks that have not finished, newest first, with their status and current step."
     },
     {
       "name": "tenantDirectoryPlace",

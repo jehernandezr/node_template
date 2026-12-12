@@ -9,7 +9,6 @@ import {
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import type { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
 import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';
-import type { TenantMoveActivity } from '../tenant-move-activity.ts';
 import type { TenantMoveFence } from '../tenant-move-fence.ts';
 import { TenantMoveShards } from '../tenant-move-shards.ts';
 import { TenantMoves } from '../tenant-moves.ts';
@@ -85,7 +84,6 @@ describe('TenantMoves', () => {
       Unreachable.of<TenantMoveFence>('fence'),
       Unreachable.of<PlacementTransition>('transition'),
       Unreachable.of<ShardLister>('lister'),
-      Unreachable.of<TenantMoveActivity>('activity'),
     );
 
     await expect(moves.finalize(MOVE)).rejects.toMatchObject({

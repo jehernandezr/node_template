@@ -1,12 +1,7 @@
-import { SagaStatus } from '@platform/saga';
-import {
-  InMemorySagaDirectory,
-  SagaEngineKit,
-} from '@platform/saga/test-utils';
+import { SagaType } from '@contracts/sagas';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
+import { RecordingSagaRequests } from '../../../../__tests__/utils/index.ts';
 import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.ts';
-import { DeleteAccountSaga } from '../sagas/delete-account/delete-account.saga.ts';
 import { StartAccountDeletionUseCase } from '../start-account-deletion.use-case.ts';
 
 const HOME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
@@ -16,38 +11,14 @@ const USER = {
   homeTenantId: HOME,
 };
 
-/** Saga catalog that can stop answering, so the saga never starts. */
-class UnreachableSagaDirectory extends InMemorySagaDirectory {
-  reachable = true;
-
-  /**
-   * Records the saga while the catalog answers.
-   * @param entry Saga to record.
-   * @throws Error if the catalog is unreachable.
-   */
-  override async record(
-    entry: Parameters<InMemorySagaDirectory['record']>[0],
-  ): Promise<void> {
-    if (!this.reachable) {
-      throw new Error('saga catalog unreachable');
-    }
-    await super.record(entry);
-  }
-}
-
 /** A user who belongs to two tenants, and the use case that starts the deletion of their account. */
 class AccountDeletionFixture {
   readonly access = new InMemoryAccessFacade()
     .addMembership(USER.userId, HOME)
     .addMembership(USER.userId, ACME);
-  readonly directory = new UnreachableSagaDirectory();
-  readonly kit = new SagaEngineKit({
-    invoker: new RecordingParticipants(),
-    definitions: [new DeleteAccountSaga()],
-    directory: this.directory,
-  });
+  readonly sagas = new RecordingSagaRequests();
   readonly start = new StartAccountDeletionUseCase(
-    this.kit.sagas,
+    this.sagas,
     this.access,
     new SequentialIdGenerator(),
   );
@@ -64,38 +35,43 @@ class AccountDeletionFixture {
 }
 
 describe('StartAccountDeletion', () => {
-  it('reserves the departure from every tenant and runs the deletion saga', async () => {
+  it('reserves the departure from every tenant and asks for the deletion saga in the home tenant', async () => {
     const fixture = new AccountDeletionFixture();
 
     const { sagaId } = await fixture.start.execute(USER);
 
     expect(fixture.leavingTenants()).toEqual([HOME, ACME]);
-    expect(await fixture.kit.store.get(sagaId)).toMatchObject({
-      status: SagaStatus.Completed,
-    });
+    expect(fixture.sagas.started).toEqual([
+      {
+        sagaId,
+        tenantId: HOME,
+        requestedBy: USER.userId,
+        saga: { type: SagaType.DeleteAccount, state: { user: USER } },
+      },
+    ]);
   });
 
-  it('gives back the departures it reserved when the saga does not start', async () => {
+  it('gives back the departures it reserved when the saga cannot be asked for', async () => {
     const fixture = new AccountDeletionFixture();
-    fixture.directory.reachable = false;
+    fixture.sagas.failure = new Error('outbox unavailable');
 
     await expect(fixture.start.execute(USER)).rejects.toThrow(
-      'saga catalog unreachable',
+      'outbox unavailable',
     );
 
     expect(fixture.leavingTenants()).toEqual([]);
   });
 
-  it('keeps the departures of an earlier deletion in flight when a repeated request does not start', async () => {
+  it('keeps the departures of an earlier deletion in flight when a repeated request fails', async () => {
     const fixture = new AccountDeletionFixture();
     await fixture.access.reserveDepartures({
       userId: USER.userId,
       homeTenantId: HOME,
     });
-    fixture.directory.reachable = false;
+    fixture.sagas.failure = new Error('outbox unavailable');
 
     await expect(fixture.start.execute(USER)).rejects.toThrow(
-      'saga catalog unreachable',
+      'outbox unavailable',
     );
 
     expect(fixture.leavingTenants()).toEqual([HOME, ACME]);

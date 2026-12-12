@@ -1,11 +1,6 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
-  TypeOrmSagaDirectory,
-  TypeOrmSagaStore,
-} from '@platform/adapters-postgres';
-import { SagaPostgresModule } from '@platform/adapters-postgres/nest';
-import {
   ValkeyBloomFilterFactory,
   ValkeyCache,
   ValkeyJobLock,
@@ -22,7 +17,6 @@ import { ObservabilityModule } from '@platform/observability/nest';
 import { FailureClassifier } from '@platform/primitives';
 import { RateLimitModule } from '@platform/rate-limit/nest';
 import { ResilienceModule } from '@platform/resilience/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { SchedulingMode } from '@platform/scheduling';
 import { SchedulingModule } from '@platform/scheduling/nest';
 import { PlatformFailureClassifier } from '../../failures/platform-failure-classifier.ts';
@@ -50,19 +44,19 @@ import { RuntimeAdapterSelector } from './runtime-adapter-selector.ts';
 /**
  * Composition of the platform library modules for a service: configuration,
  * observability, resilience, adapters, persistence, sharding, cache, rate limiting,
- * Bloom, messaging, internal API, sagas, jobs and health. Each capability with choices of its own composes its
+ * Bloom, messaging, internal API, jobs and health. Each capability with choices of its own composes its
  * modules in its own class: `AdapterCapability`, `PersistenceCapability`, `MessagingCapability` and
  * `InternalApiCapability`.
  *
  * The order of `imports` sets the shutdown. Nest destroys modules in reverse order, so what
  * closes resources (AWS, Valkey, persistence) goes first and what generates work (relay, jobs,
- * sagas, internal API) goes after. Outside `local`, `LocalOnlyAdapters` stops the start when a platform port
+ * internal API) goes after. Outside `local`, `LocalOnlyAdapters` stops the start when a platform port
  * resolves to an adapter that keeps its state in one process.
  */
 @Module({})
 export class PlatformRuntimeModule {
   /**
-   * Composes the platform runtime of a service: configuration, observability, persistence, messaging, sagas and jobs.
+   * Composes the platform runtime of a service: configuration, observability, persistence, messaging and jobs.
    * @param definition Service definition.
    * @param options Environment and adapter overrides.
    * @returns The module.
@@ -121,11 +115,6 @@ export class PlatformRuntimeModule {
         ...PlatformRuntimeModule.sharedStateModules(adapters),
         messaging.module(),
         new InternalApiCapability(definition, adapters).module(),
-        SagaPostgresModule,
-        SagaModule.forRoot({
-          store: TypeOrmSagaStore,
-          directory: TypeOrmSagaDirectory,
-        }),
         SchedulingModule.forRoot({
           mode: options.schedulingMode ?? SchedulingMode.InProcess,
           logger: LoggerPort,
@@ -195,7 +184,7 @@ export class PlatformRuntimeModule {
     };
   }
 
-  /** The classifier with the Postgres, AWS and Valkey rules, for the internal API, the consumers and the sagas. */
+  /** The classifier with the Postgres, AWS and Valkey rules, for the internal API and the consumers. */
   private static failureClassifierProvider(): Provider {
     return {
       provide: FailureClassifier,

@@ -10,7 +10,6 @@ export enum BackofficeApiCall {
   TenantDirectoryPlace = 'backoffice-api.tenant-directory.place.v1',
   TenantDirectoryRemove = 'backoffice-api.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'backoffice-api.tenant-directory.describe.v1',
-  TenantSagasList = 'backoffice-api.sagas.list-unsettled.v1',
 }
 
 /** Identifiers of the HTTP routes of backoffice-api. */

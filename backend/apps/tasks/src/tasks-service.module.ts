@@ -4,7 +4,6 @@ import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   tasksContract,
   TasksTenantDirectoryDescribeCall,
-  TasksTenantSagasCall,
   TasksTenantDirectoryCalls,
   TasksTenantMoveCalls,
 } from '@contracts/tasks';
@@ -18,7 +17,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { TenantSagasModule } from '@platform/saga/nest';
 import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.ts';
 import { TasksModule } from './modules/tasks/tasks.module.ts';
 // generated:modules:imports
@@ -47,7 +45,6 @@ import { TasksModule } from './modules/tasks/tasks.module.ts';
       ],
     }),
     TenantDirectoryDescribeModule.forFeature(TasksTenantDirectoryDescribeCall),
-    TenantSagasModule.forFeature(TasksTenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: tasksContract.service,
       manifests: [

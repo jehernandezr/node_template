@@ -27,7 +27,6 @@ export enum TasksCall {
   TenantMoveReopen = 'tasks.tenant-move.reopen.v1',
   TenantMoveCleanup = 'tasks.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'tasks.tenant-directory.describe.v1',
-  TenantSagasList = 'tasks.sagas.list-unsettled.v1',
   TenantDirectoryPlace = 'tasks.tenant-directory.place.v1',
   TenantDirectoryRemove = 'tasks.tenant-directory.remove.v1',
 }

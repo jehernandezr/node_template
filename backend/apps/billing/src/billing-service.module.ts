@@ -4,7 +4,6 @@ import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   billingContract,
   BillingTenantDirectoryDescribeCall,
-  BillingTenantSagasCall,
   BillingTenantDirectoryCalls,
   BillingTenantMoveCalls,
 } from '@contracts/billing';
@@ -16,7 +15,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { TenantSagasModule } from '@platform/saga/nest';
 import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.ts';
 import { AccountsModule } from './modules/accounts/accounts.module.ts';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module.ts';
@@ -60,7 +58,6 @@ import { UsageModule } from './modules/usage/usage.module.ts';
     TenantDirectoryDescribeModule.forFeature(
       BillingTenantDirectoryDescribeCall,
     ),
-    TenantSagasModule.forFeature(BillingTenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: billingContract.service,
       manifests: [

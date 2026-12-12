@@ -34,7 +34,6 @@ export enum NotificationsCall {
   TenantMoveReopen = 'notifications.tenant-move.reopen.v1',
   TenantMoveCleanup = 'notifications.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'notifications.tenant-directory.describe.v1',
-  TenantSagasList = 'notifications.sagas.list-unsettled.v1',
   TenantDirectoryPlace = 'notifications.tenant-directory.place.v1',
   TenantDirectoryRemove = 'notifications.tenant-directory.remove.v1',
 }

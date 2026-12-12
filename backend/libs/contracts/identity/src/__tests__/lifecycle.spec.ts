@@ -12,24 +12,21 @@ import {
   IdentityCall,
   IdentityQueue,
   IdentityRoute,
-  IdentitySaga,
-  IdentitySagaStatus,
+  SagasReference,
 } from '../enums/identifiers.enum.ts';
 import {
   BillingEventsReference,
   RecordUsageReference,
 } from '../events/billing.references.ts';
 import { SendPasswordResetCommand } from '../events/identity.commands.ts';
+import { StartSagaReference } from '../events/sagas.references.ts';
 import {
   BillingEventsQueue,
   PasswordResetsQueue,
 } from '../events/identity.queues.ts';
 import { IdentityEventsTopic } from '../events/identity.topics.ts';
 import { UserErasedEvent } from '../events/user.events.ts';
-import {
-  GetSagaRoute,
-  StartAccountDeletionRoute,
-} from '../http/lifecycle.routes.ts';
+import { StartAccountDeletionRoute } from '../http/lifecycle.routes.ts';
 import { CreateTenantRoute } from '../http/tenant.routes.ts';
 import { SignInRoute } from '../http/auth.routes.ts';
 import { Ids, Now } from './utils/fixtures.ts';
@@ -62,22 +59,6 @@ describe('identity lifecycle contract', () => {
     ).toBe(true);
   });
 
-  it('reads a saga by id', () => {
-    expect(GetSagaRoute.pathParams).toEqual(['sagaId']);
-    expect(
-      validateContract(GetSagaRoute.response as never, {
-        sagaId: Ids.session,
-        saga: IdentitySaga.TenantOnboarding,
-        status: IdentitySagaStatus.Compensated,
-        startedAt: Now,
-        finishedAt: null,
-      }).ok,
-    ).toBe(true);
-    expect(validateContract(GetSagaRoute.request, { sagaId: 'x' }).ok).toBe(
-      false,
-    );
-  });
-
   it('adds the region and the regional API to the sign-in answer', () => {
     expect(
       validateContract(SignInRoute.response as never, {
@@ -94,15 +75,10 @@ describe('identity lifecycle contract', () => {
     ).toBe(false);
   });
 
-  it('adds the reports permissions, the advanced reports feature and the sagas', () => {
+  it('adds the reports permissions and the advanced reports feature', () => {
     expect(Permission.ReportsRead).toBe('reports:read');
     expect(Permission.ReportsWrite).toBe('reports:write');
     expect(PlanFeature.AdvancedReports).toBe('advanced_reports');
-    expect(Object.values(IdentitySaga)).toEqual([
-      'identity.tenant-onboarding',
-      'identity.delete-account',
-      'identity.move-tenant',
-    ]);
   });
 
   it('compensates the user erase with the restore, which is not compensated itself', () => {
@@ -197,16 +173,18 @@ describe('identity lifecycle contract', () => {
     ]);
   });
 
-  it('declares the password reset command it sends to itself and the usage command it sends to billing', () => {
+  it('declares the password reset command it sends to itself, the usage command it sends to billing and the saga start', () => {
     expect(identityContract.sends).toEqual([
       SendPasswordResetCommand,
       RecordUsageReference,
+      StartSagaReference,
     ]);
     expect(RecordUsageReference.type).toBe(BillingReference.RecordUsage);
+    expect(StartSagaReference.type).toBe(SagasReference.StartSaga);
   });
 
-  it('lists the routes of the deletion and the saga in the route map', () => {
+  it('lists the route of the deletion and leaves the saga status to the sagas service', () => {
     expect(IdentityRoute.StartAccountDeletion).toBe('identity.me.deletion');
-    expect(identityContract.routes['getSaga']).toBe(GetSagaRoute);
+    expect(identityContract.routes['getSaga']).toBeUndefined();
   });
 });

@@ -41,13 +41,13 @@ describe('ServiceDatabaseSets', () => {
     expect(shard.migrations.at(-1)).toBe(ServiceShardMigration1900000000010);
   });
 
-  it('adds the saga log to every shard, which the runtime reads on start', () => {
+  it('leaves the saga log out, which only the sagas service holds', () => {
     const { shard } = new ServiceDatabaseSets().merge(serviceMigrations());
 
-    expect(shard.entities).toEqual(
+    expect(shard.entities).not.toEqual(
       expect.arrayContaining([...platformSagaShardEntities]),
     );
-    expect(shard.migrations).toEqual(
+    expect(shard.migrations).not.toEqual(
       expect.arrayContaining([...platformSagaShardMigrations]),
     );
   });

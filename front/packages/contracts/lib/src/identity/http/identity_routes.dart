@@ -2184,33 +2184,4 @@ abstract final class IdentityRoutes {
         validateResponse: AccountDeletionStartedSchema.validateIncoming,
         decodeResponse: AccountDeletionStarted.fromJson,
       );
-
-  /// Returns the status of an own saga or one of the tenant.
-  ///
-  /// `GET /v1/sagas/{sagaId}`
-  static const getSaga = RouteDescriptor<GetSagaRequest, SagaSummary>(
-    id: 'identity.sagas.get',
-    method: HttpMethod.get,
-    path: '/v1/sagas/{sagaId}',
-    version: 1,
-    pathParams: <String>['sagaId'],
-    requestLocation: RequestLocation.query,
-    successStatus: 200,
-    errors: <String>[
-      'IDENTITY.SESSION.REVOKED',
-      'IDENTITY.SESSION.EXPIRED',
-      'IDENTITY.TOKEN.REVOKED',
-      'IDENTITY.USER.SUSPENDED',
-      'IDENTITY.TENANT.SUSPENDED',
-      'IDENTITY.TOKEN.STALE_PERMISSIONS',
-      'PLATFORM.RESOURCE.NOT_FOUND',
-    ],
-    requiresAuth: true,
-    permissions: <String>[],
-    platformRoles: <String>[],
-    encodeRequest: GetSagaRequest.encode,
-    validateRequest: GetSagaRequestSchema.validate,
-    validateResponse: SagaSummarySchema.validateIncoming,
-    decodeResponse: SagaSummary.fromJson,
-  );
 }

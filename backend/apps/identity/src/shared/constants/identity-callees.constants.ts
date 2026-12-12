@@ -1,6 +1,7 @@
 import { billingContract } from '@contracts/billing';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
+import { sagasContract } from '@contracts/sagas';
 import { tasksContract } from '@contracts/tasks';
 
 /**
@@ -12,4 +13,5 @@ export const IDENTITY_CALLEES: readonly string[] = [
   notificationsContract.service,
   tasksContract.service,
   reportsContract.service,
+  sagasContract.service,
 ];

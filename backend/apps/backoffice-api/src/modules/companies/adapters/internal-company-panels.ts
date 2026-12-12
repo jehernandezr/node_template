@@ -9,64 +9,66 @@ import {
   BillingErrorCode,
   billingContract,
   BillingTenantDirectoryDescribeCall,
-  BillingTenantSagasCall,
   SummarizeUsageCall,
 } from '@contracts/billing';
 import {
   identityContract,
   IdentityTenantDirectoryDescribeCall,
-  IdentityTenantSagasCall,
   ListTenantsCall,
 } from '@contracts/identity';
 import {
   notificationsContract,
   NotificationsTenantDirectoryDescribeCall,
-  NotificationsTenantSagasCall,
 } from '@contracts/notifications';
 import {
   reportsContract,
   ReportsTenantDirectoryDescribeCall,
-  ReportsTenantSagasCall,
 } from '@contracts/reports';
 import {
   tasksContract,
   TasksTenantDirectoryDescribeCall,
-  TasksTenantSagasCall,
 } from '@contracts/tasks';
+import {
+  sagasContract,
+  SagasTenantDirectoryDescribeCall,
+  SagasTenantSagasCall,
+} from '@contracts/sagas';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { CompanyPanels, type CompanyFilter } from '../ports/company-panels.ts';
 
-/** Reads the company list from identity and the console panels through the read-only calls every service answers. */
+/**
+ * Reads the company list from identity, the placements through the describe call every service answers, the unsettled
+ * sagas from the sagas service and the billing summary from billing.
+ */
 @Injectable()
 export class InternalCompanyPanels extends CompanyPanels {
   private static readonly SERVICES = [
     {
       service: identityContract.service,
       describe: IdentityTenantDirectoryDescribeCall,
-      sagas: IdentityTenantSagasCall,
     },
     {
       service: billingContract.service,
       describe: BillingTenantDirectoryDescribeCall,
-      sagas: BillingTenantSagasCall,
     },
     {
       service: notificationsContract.service,
       describe: NotificationsTenantDirectoryDescribeCall,
-      sagas: NotificationsTenantSagasCall,
     },
     {
       service: reportsContract.service,
       describe: ReportsTenantDirectoryDescribeCall,
-      sagas: ReportsTenantSagasCall,
     },
     {
       service: tasksContract.service,
       describe: TasksTenantDirectoryDescribeCall,
-      sagas: TasksTenantSagasCall,
+    },
+    {
+      service: sagasContract.service,
+      describe: SagasTenantDirectoryDescribeCall,
     },
   ] as const;
 
@@ -105,19 +107,18 @@ export class InternalCompanyPanels extends CompanyPanels {
   }
 
   /** {@inheritDoc CompanyPanels.sagas} */
-  override sagas(tenantId: string): Promise<CompanyServiceSagas[]> {
-    return Promise.all(
-      InternalCompanyPanels.SERVICES.map(async ({ service, sagas }) => {
-        const outcome = await this.client.call(
-          sagas,
-          { tenantId },
-          { idempotencyKey: this.ids.next().toString() },
-        );
-        return outcome.kind === CallOutcomeKind.Success
-          ? { service, available: true, sagas: outcome.value.sagas }
-          : { service, available: false, sagas: [] };
-      }),
+  override async sagas(tenantId: string): Promise<CompanyServiceSagas[]> {
+    const outcome = await this.client.call(
+      SagasTenantSagasCall,
+      { tenantId },
+      { idempotencyKey: this.ids.next().toString() },
     );
+    const service = sagasContract.service;
+    return [
+      outcome.kind === CallOutcomeKind.Success
+        ? { service, available: true, sagas: outcome.value.sagas }
+        : { service, available: false, sagas: [] },
+    ];
   }
 
   /** {@inheritDoc CompanyPanels.billing} */

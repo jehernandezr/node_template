@@ -1,5 +1,3 @@
-export * from './activity/open-saga-activity.ts';
-export * from './application/tenant-move-activity.ts';
 export * from './application/tenant-move-fence.ts';
 export * from './application/tenant-move-listener.ts';
 export * from './application/tenant-move-shards.ts';

@@ -20,7 +20,6 @@ import { InvitationsModule } from './modules/invitations/invitations.module.ts';
 import { MfaModule } from './modules/mfa/mfa.module.ts';
 import { PasskeysModule } from './modules/passkeys/passkeys.module.ts';
 import { PasswordsModule } from './modules/passwords/passwords.module.ts';
-import { SagasModule } from './modules/sagas/sagas.module.ts';
 import { SessionsModule } from './modules/sessions/sessions.module.ts';
 import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.ts';
 import { TenantsModule } from './modules/tenants/tenants.module.ts';
@@ -46,7 +45,6 @@ import { UsersModule } from './modules/users/users.module.ts';
       counters: ValkeyUsageCounterStore,
     }),
     QuotasModule,
-    SagasModule,
     UsersModule,
     PasswordsModule,
     AuthenticationModule,

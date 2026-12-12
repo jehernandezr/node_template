@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { identityContract } from '@contracts/identity';
 import { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
 import { ConfigModule } from '@platform/config/nest';
-import { SagaModule } from '@platform/saga/nest';
 import { LeastLoadedPlacementPolicy, TenantPlacer } from '@platform/sharding';
 import {
   TenantMoveConfig,
@@ -17,7 +16,6 @@ import { ListMyTenantsUseCase } from './application/list-my-tenants.use-case.ts'
 import { ProvisionTenantUseCase } from './application/provision-tenant.use-case.ts';
 import { SeedRegionTenantsUseCase } from './application/seed-region-tenants.use-case.ts';
 import { StartTenantOnboardingUseCase } from './application/start-tenant-onboarding.use-case.ts';
-import { TenantOnboardingSaga } from './application/sagas/tenant-onboarding/tenant-onboarding.saga.ts';
 import { TenantDirectoryEntryFactory } from './application/tenant-directory-entry.factory.ts';
 import { UpdateTenantUseCase } from './application/update-tenant.use-case.ts';
 import { FollowerDirectories } from './ports/follower-directories.ts';
@@ -38,6 +36,7 @@ import {
   tenantsCatalogMigrations,
 } from './adapters/migrations/index.ts';
 import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manifest.ts';
+import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
 
 /**
  * Tenants, slug, shard placement (identity's and the one it records in the other services), saga-based creation and
@@ -47,8 +46,8 @@ import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manife
   imports: [
     TenantsCoreModule,
     AccessCoreModule,
+    SagaRequestsModule,
     UsersCoreModule,
-    SagaModule.forFeature([TenantOnboardingSaga]),
     ConfigModule.forFeature(TenantMoveConfig),
   ],
   controllers: [TenantsController],

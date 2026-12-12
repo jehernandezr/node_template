@@ -60,8 +60,8 @@ export class ServiceGenerator {
       `backend/infra/terraform/environments/dev/platform/terraform.tfvars: "${kebab}" in services, for its VPC Lattice service`,
       `backend/.env.example: DB_CATALOG_NAME=${serviceName}_catalog to run ${kebab} locally`,
       `backend/tools/contracts-export/project.json (implicitDependencies): "contracts-${kebab}", then nx run contracts-export:export`,
-      `backend/apps/identity/src/modules/tenant-moves/application/tenant-move-participants.ts: ${forms.pascal}TenantMoveCalls in ALL, so the MoveTenant saga moves its data`,
-      `backend/apps/identity/src/modules/tenants/application/tenant-directory-followers.ts: ${forms.pascal}TenantDirectoryCalls in ALL, so registering a tenant also places it in ${kebab}`,
+      `backend/libs/contracts/sagas/src/constants/tenant-participants.constants.ts: ${forms.pascal}TenantMoveCalls in TENANT_MOVE_PARTICIPANTS, so the MoveTenant saga moves its data`,
+      `backend/libs/contracts/sagas/src/constants/tenant-participants.constants.ts: ${forms.pascal}TenantDirectoryCalls in TENANT_DIRECTORY_FOLLOWERS, so registering a tenant also places it in ${kebab}`,
     ];
   }
 }

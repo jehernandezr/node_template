@@ -6,12 +6,13 @@ const ISSUER = 'https://identity.test';
 
 /** Valid environment variables for `identityConfigSchema`, with new secrets on each call. */
 export class IdentityTestEnvironment {
-  /** URLs of the services the sagas call; the tests that exercise them replace them with stubs. */
+  /** URLs of the services identity calls; the tests that exercise them replace them with stubs. */
   static readonly PEERS = {
     billing: 'http://billing.test',
     notifications: 'http://notifications.test',
     tasks: 'http://tasks.test',
     reports: 'http://reports.test',
+    sagas: 'http://sagas.test',
   } as const;
 
   /**

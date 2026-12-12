@@ -7,7 +7,7 @@ import {
 } from '@platform/messaging';
 import { InMemoryBus } from '@platform/messaging/test-utils';
 
-/** The relay publisher of each service: drops the envelope on the in-memory bus shared by all five. */
+/** The relay publisher of each service: drops the envelope on the in-memory bus shared by all six. */
 @Injectable()
 export class BusEnvelopePublisher extends EnvelopePublisher {
   constructor(private readonly bus: InMemoryBus) {

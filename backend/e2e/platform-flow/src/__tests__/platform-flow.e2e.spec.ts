@@ -13,10 +13,8 @@ import {
   type Subscription,
 } from '@contracts/billing';
 import {
-  IdentitySagaStatus,
   TenantLifecycle,
   TenantRole,
-  type SagaSummary,
   type TenantCreation,
 } from '@contracts/identity';
 import {
@@ -31,6 +29,8 @@ import {
   type ReportRunCreated,
   type ReportRunDetail,
 } from '@contracts/reports';
+import { TenantSagaStatus } from '@contracts/platform';
+import type { SagaSummary } from '@contracts/sagas';
 import { TaskStatus, type Task, type TaskPage } from '@contracts/tasks';
 import type {
   HttpTestClient,
@@ -182,10 +182,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
         .bearer(olgaSession.accessToken)
         .post('/v1/tenants', { body: { slug: 'acme-flow', name: 'Acme' } });
       ({ tenantId } = created.body as TenantCreation);
-      const saga = await olga
-        .bearer(olgaSession.accessToken)
-        .get(`/v1/sagas/${(created.body as TenantCreation).sagaId}`);
       await app.settle();
+      const saga = await callAs(
+        PlatformService.Sagas,
+        olgaSession.accessToken,
+      ).get(`/v1/sagas/${(created.body as TenantCreation).sagaId}`);
       owner = await tokenIn(olga, olgaSession);
       const tenant = await olga.bearer(owner).get('/v1/tenant');
       const subscription = await callAs(PlatformService.Billing, owner).get(
@@ -194,7 +195,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       expect(created.status).toBe(202);
       expect((saga.body as SagaSummary).status).toBe(
-        IdentitySagaStatus.Completed,
+        TenantSagaStatus.Completed,
       );
       expect(tenant.body).toMatchObject({
         id: tenantId,

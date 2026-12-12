@@ -48,10 +48,9 @@ describe('notifications internal calls', () => {
     },
   );
 
-  it('has only the tenant directory describe and the saga list as read calls', () => {
+  it('has only the tenant directory describe as a read call', () => {
     expect(calls.filter((op) => !op.mutating).map((op) => op.id)).toEqual([
       NotificationsCall.TenantDirectoryDescribe,
-      NotificationsCall.TenantSagasList,
     ]);
   });
 

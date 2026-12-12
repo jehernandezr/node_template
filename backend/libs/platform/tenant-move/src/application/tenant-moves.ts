@@ -15,7 +15,6 @@ import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
 import { TenantMoveError } from '../errors/tenant-move.error.ts';
 import type { TenantDataTransfer } from '../transfer/tenant-data-transfer.ts';
 import type { TenantTransfer } from '../transfer/tenant-transfer.ts';
-import type { TenantMoveActivity } from './tenant-move-activity.ts';
 import type { TenantMoveFence } from './tenant-move-fence.ts';
 import type { TenantMoveListener } from './tenant-move-listener.ts';
 import type { TenantMoveShards } from './tenant-move-shards.ts';
@@ -43,7 +42,6 @@ export class TenantMoves {
     private readonly fence: TenantMoveFence,
     private readonly transition: PlacementTransition,
     private readonly lister: ShardLister,
-    private readonly activity: TenantMoveActivity,
     private readonly listener?: TenantMoveListener,
   ) {}
 
@@ -62,15 +60,10 @@ export class TenantMoves {
    * Runs one copy round while the tenant keeps writing.
    * @param move Tenant and move.
    * @returns The progress of the round.
-   * @throws TenantMoveError `RoundPending` while the copy has not caught up with the source or the tenant has unfinished sagas.
+   * @throws TenantMoveError `RoundPending` while the copy has not caught up with the source.
    */
   async sync(move: TenantMoveRef): Promise<TenantMoveProgress> {
     const transfer = await this.transferOf(move);
-    await this.assertNoOpenWork(
-      transfer,
-      TenantMoveErrorCode.RoundPending,
-      'The tenant has work in progress in the source',
-    );
     const progress = await this.transfer.sync(transfer);
     if (!progress.caughtUp) {
       throw new TenantMoveError(
@@ -87,7 +80,6 @@ export class TenantMoves {
    * @param move Tenant and move.
    * @returns The verification.
    * @throws TenantMoveError `MoveInProgress` if another move of the tenant holds its write gate.
-   * @throws TenantMoveError `TenantBusy` if, with the fence raised, the tenant has half-finished sagas on the source.
    * @throws TenantMoveError `VerificationFailed` if the target did not end up equal to the source.
    */
   async finalize(move: TenantMoveRef): Promise<TenantMoveVerification> {
@@ -100,11 +92,6 @@ export class TenantMoves {
       );
     }
     await this.fence.raise(transfer.source, move.tenantId, move.moveId);
-    await this.assertNoOpenWork(
-      transfer,
-      TenantMoveErrorCode.TenantBusy,
-      'The tenant has work in progress behind the fence',
-    );
     const verification = await this.transfer.verify(transfer);
     if (!verification.verified) {
       throw new TenantMoveError(
@@ -252,21 +239,6 @@ export class TenantMoves {
       }
     }
     return fenced;
-  }
-
-  /** @throws TenantMoveError with `code` if the tenant has open work on the source. */
-  private async assertNoOpenWork(
-    transfer: TenantTransfer,
-    code: TenantMoveErrorCode,
-    message: string,
-  ): Promise<void> {
-    const openWork = await this.activity.openWork(
-      transfer.source,
-      transfer.tenantId,
-    );
-    if (openWork > 0) {
-      throw new TenantMoveError(code, message, { openWork });
-    }
   }
 
   /** Points the directory to one shard in a region, with the tenant active; nothing changes when it already does. */

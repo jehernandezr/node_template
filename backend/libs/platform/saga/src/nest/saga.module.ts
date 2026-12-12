@@ -10,7 +10,7 @@ import {
 import type { RandomSource } from '@platform/kernel';
 import type { CallInvoker } from '../call-invoker.ts';
 import type { Saga } from '../saga.ts';
-import type { SagaDirectory } from '../saga-directory.ts';
+import { SagaDirectory } from '../saga-directory.ts';
 import { SagaError, SagaErrorCode } from '../saga-error.ts';
 import { SagaManager } from '../saga-manager.ts';
 import { SagaRecoveryJob } from '../saga-recovery-job.ts';
@@ -164,7 +164,13 @@ export class SagaModule
       global: true,
       imports: [...(base.imports ?? [])],
       providers: [...(base.providers ?? []), ...SagaProviders.build(extras)],
-      exports: [SagaManager, SagaStore, SagaRecoveryJob, SagaRetentionJob],
+      exports: [
+        SagaManager,
+        SagaStore,
+        SagaRecoveryJob,
+        SagaRetentionJob,
+        ...(extras.directory === undefined ? [] : [SagaDirectory]),
+      ],
     };
   }
 }

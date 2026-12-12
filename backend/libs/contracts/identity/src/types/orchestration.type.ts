@@ -1,10 +1,6 @@
 import type { Page, UserRef } from '@contracts/platform';
 import type { ClientPlatform } from '../enums/auth.enum.ts';
 import type { Permission } from '../enums/access.enum.ts';
-import type {
-  IdentitySaga,
-  IdentitySagaStatus,
-} from '../enums/identifiers.enum.ts';
 
 /** 202 response of `POST /v1/tenants`: the tenant is provisioned in a saga. */
 export interface TenantCreation {
@@ -15,21 +11,6 @@ export interface TenantCreation {
 /** 202 response of `POST /v1/me/deletion`. */
 export interface AccountDeletionStarted {
   sagaId: string;
-}
-
-/** Query of one's own saga. */
-export interface GetSagaRequest {
-  sagaId: string;
-}
-
-/** Status of an identity saga. */
-export interface SagaSummary {
-  sagaId: string;
-  saga: IdentitySaga;
-  status: IdentitySagaStatus;
-  startedAt: string;
-  /** Instant it finished; null while it runs. */
-  finishedAt: string | null;
 }
 
 /** Deletes a user's personal data. */

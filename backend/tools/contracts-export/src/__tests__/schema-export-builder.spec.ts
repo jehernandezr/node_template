@@ -55,7 +55,12 @@ describe('SchemaExportBuilder', () => {
     const exported = builder.build(ContractFixtures.registered());
 
     it('exports one document per registered service', () => {
-      expect([...exported.keys()]).toEqual(['platform', 'identity', 'billing']);
+      expect([...exported.keys()]).toEqual([
+        'platform',
+        'identity',
+        'billing',
+        'sagas',
+      ]);
       const identity = exported.get('identity') as Obj;
       expect(identity['jsonSchemaDialect']).toBe(
         'https://json-schema.org/draft/2020-12/schema',

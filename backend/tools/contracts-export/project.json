@@ -11,7 +11,8 @@
     "contracts-notifications",
     "contracts-reports",
     "contracts-billing",
-    "contracts-backoffice-api"
+    "contracts-backoffice-api",
+    "contracts-sagas"
   ],
   "targets": {
     "typecheck": {},

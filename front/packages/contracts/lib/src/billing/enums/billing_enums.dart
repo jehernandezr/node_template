@@ -315,7 +315,6 @@ enum BillingCall {
   tenantMoveReopen('billing.tenant-move.reopen.v1'),
   tenantMoveCleanup('billing.tenant-move.cleanup.v1'),
   tenantDirectoryDescribe('billing.tenant-directory.describe.v1'),
-  tenantSagasList('billing.sagas.list-unsettled.v1'),
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1');
 

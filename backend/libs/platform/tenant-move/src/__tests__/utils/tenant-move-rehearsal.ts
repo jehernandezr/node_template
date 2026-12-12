@@ -7,9 +7,7 @@ import {
   UuidV7IdGenerator,
   SystemRandomSource,
 } from '@platform/kernel';
-import { platformSagaShardMigrations } from '@platform/adapters-postgres';
 import { TenantWriteFence, type MigrationClass } from '@platform/persistence';
-import { SagaStatus } from '@platform/saga';
 import { ManifestRowWriter } from './manifest-row-writer.ts';
 import { PendingRounds } from './pending-rounds.ts';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
@@ -22,7 +20,6 @@ import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
 import { ShardTenantMoveFence } from '../../fence/shard-tenant-move-fence.ts';
 import { PooledShardConnections } from '../../transfer/typeorm/pooled-shard-connections.ts';
-import { OpenSagaActivity } from '../../activity/open-saga-activity.ts';
 import { TenantMoveShards } from '../../application/tenant-move-shards.ts';
 import { TenantMoves } from '../../application/tenant-moves.ts';
 import { MergedTenantMoveManifest } from '../../manifest/merged-tenant-move-manifest.ts';
@@ -126,13 +123,6 @@ export class TenantMoveRehearsal {
     [RehearsalShard.B]: 'rehearsal-b',
   };
 
-  /** The seeded sagas already finished: an open one would hold back the move. */
-  private static readonly SETTLED_SAGAS: FixedColumns = {
-    [PlatformTenantMoveManifest.SAGA_INSTANCES]: {
-      status: () => SagaStatus.Completed,
-    },
-  };
-
   readonly fence = new TenantWriteFence();
   /** The service manifest with the platform tables, as the module copies it. */
   readonly manifest: TenantMoveManifest;
@@ -152,10 +142,7 @@ export class TenantMoveRehearsal {
     this.db = new ShardedTestDatabase({
       shard: {
         entities: [],
-        migrations: [
-          ...options.shardMigrations,
-          ...platformSagaShardMigrations,
-        ],
+        migrations: [...options.shardMigrations],
       },
       catalog: { entities: [], migrations: [] },
       shardExtensions: options.extensions ?? [],
@@ -166,7 +153,6 @@ export class TenantMoveRehearsal {
       new PlatformTenantMoveManifest(),
     ]);
     this.seeder = new ManifestRowSeeder(this.manifest, {
-      ...TenantMoveRehearsal.SETTLED_SAGAS,
       ...options.fixedColumns,
     });
     this.filter = new TenantRowFilter(this.manifest);
@@ -434,7 +420,6 @@ export class TenantMoveRehearsal {
       new ShardTenantMoveFence(this.fence, this.connections()),
       parts.transition,
       this.db.lister,
-      new OpenSagaActivity(this.connections(), new TenantSession()),
     );
   }
 

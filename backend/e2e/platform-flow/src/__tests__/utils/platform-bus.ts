@@ -20,7 +20,7 @@ interface ConsumedQueue {
 }
 
 /**
- * The in-memory bus that joins the five services instead of SNS and SQS: the relays of their outboxes publish to it and
+ * The in-memory bus that joins the six services instead of SNS and SQS: the relays of their outboxes publish to it and
  * each queue is delivered to the dispatcher of the service that declares it in its contract.
  */
 export class PlatformBus {

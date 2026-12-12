@@ -17,8 +17,7 @@ enum BackofficeApiCall {
   tenantMoveCleanup('backoffice-api.tenant-move.cleanup.v1'),
   tenantDirectoryPlace('backoffice-api.tenant-directory.place.v1'),
   tenantDirectoryRemove('backoffice-api.tenant-directory.remove.v1'),
-  tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1'),
-  tenantSagasList('backoffice-api.sagas.list-unsettled.v1');
+  tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1');
 
   const BackofficeApiCall(this.wireCode);
 

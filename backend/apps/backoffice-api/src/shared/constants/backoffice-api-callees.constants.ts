@@ -1,3 +1,4 @@
+import { sagasContract } from '@contracts/sagas';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
@@ -14,4 +15,5 @@ export const BACKOFFICE_API_CALLEES: readonly string[] = [
   notificationsContract.service,
   reportsContract.service,
   tasksContract.service,
+  sagasContract.service,
 ];

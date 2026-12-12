@@ -43,7 +43,7 @@ describe('SharedFileEdits', () => {
     );
 
     expect(SharedFileEdits.withServiceScope(config, INVENTORY)).toContain(
-      "'backoffice-api', 'inventory'].map(",
+      "'sagas', 'inventory'].map(",
     );
   });
 

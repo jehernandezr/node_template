@@ -37,7 +37,7 @@ backend/                       backend: all its external dependencies in backend
                                search, realtime, quotas, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
   apps/<service>/              identity, tasks, notifications, reports and billing
-  e2e/platform-flow/           the five services in one process (platform-flow:e2e)
+  e2e/platform-flow/           the six services in one process (platform-flow:e2e)
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
   tools/app-bundler/           bundles the apps with esbuild into backend/dist/<app>/
@@ -142,7 +142,7 @@ The layout is fixed by. An adapter implements a port; a handler does not, it cal
 - One public class per file, and the file is that class in kebab case. `check-structure.mjs` checks the folders of a service and of its modules and this naming rule.
 - `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws` (`@platform/adapters-aws`); a `no-restricted-imports` rule blocks it everywhere else. It provides `SnsSqsEnvelopePublisher` (used by the outbox relay), `SnsSqsMessageBus`, `SqsPoller` (long polling, inside `SqsConsumerModule`, which is not global so it closes before `AwsModule`) and `SqsLambdaHandler` (Lambda with partial batch failures). Both use `SqsDeliveryProcessor`, which applies `ChangeMessageVisibility` and sends permanent failures to the DLQ. The runtime topology comes from the contracts with `topologyFromContracts`.
 - The transaction ports (`TransactionManager`, `UnitOfWork`) and the idempotency port (`IdempotencyStore`) live in `@platform/kernel`, so `messaging` and `internal-api` use the transaction without depending on `@platform/persistence`.
-- The PostgreSQL adapters for other libraries' ports live in `backend/libs/platform/adapters/postgres` (`@platform/adapters-postgres`): `TypeOrmOutboxStore` writes the outbox in the same transaction as the business change and claims it with `FOR UPDATE SKIP LOCKED`, a lease with fencing and FIFO order per group; `TypeOrmProcessedMessageStore` stores consumer idempotency in `processed_messages`; `TypeOrmIdempotencyStore` stores the internal API's and `TypeOrmDirectoryStore` the shard directory. Their tables are TypeORM entities and migrations (`platformShardEntities`, `platformCatalogEntities` and their migrations), together with the saga log (persistence design).
+- The PostgreSQL adapters for other libraries' ports live in `backend/libs/platform/adapters/postgres` (`@platform/adapters-postgres`): `TypeOrmOutboxStore` writes the outbox in the same transaction as the business change and claims it with `FOR UPDATE SKIP LOCKED`, a lease with fencing and FIFO order per group; `TypeOrmProcessedMessageStore` stores consumer idempotency in `processed_messages`; `TypeOrmIdempotencyStore` stores the internal API's and `TypeOrmDirectoryStore` the shard directory. Their tables are TypeORM entities and migrations (`platformShardEntities`, `platformCatalogEntities` and their migrations); the saga log has its own (`platformSaga*`), which only the sagas service applies.
 
 ## Front: shells and microfrontends
 
@@ -652,7 +652,7 @@ Moving a whole logical shard to another instance (`MoveShard`) is planned, not b
 **Data residency by region**
 
 - Each tenant chooses a country or region when it is created; the directory stores it and the onboarding saga places it in a shard group of that region.
-- Each service has its own directory in its own catalog. Identity picks the tenant's region and shard group, and the onboarding saga records it in tasks, notifications, reports and billing with `<service>.tenant-directory.place.v1` before opening its billing account, with `<service>.tenant-directory.remove.v1` as the reverse; the identity seed does the same with the region's fixed tenants. A group is the one declared in `TENANT_MOVE_TARGETS` or, without it, the shard name without the service prefix.
+- Each service has its own directory in its own catalog. Identity picks the tenant's region and shard group, and the onboarding saga records it in every service in `TENANT_DIRECTORY_FOLLOWERS` (`@contracts/sagas`) with `<service>.tenant-directory.place.v1` before opening its billing account, with `<service>.tenant-directory.remove.v1` as the reverse; the identity seed does the same with the region's fixed tenants. A group is the one declared in `TENANT_MOVE_TARGETS` or, without it, the shard name without the service prefix.
 - Each region deploys its own stack: services, shards, Valkey, queues and file storage. The tenant's data stays in its region.
 - Sign-in answers with the tenant's region and its `apiBaseUrl` (for example `co.api.<domain>`). The JWT carries the region (`rgn`) and the client uses that URL. A request that arrives at another region answers 421 `PLATFORM.SHARDING.WRONG_REGION` with `details.apiBaseUrl`, and the client repeats it once there.
 - Changing region is a `MoveTenant` between regions.
@@ -804,7 +804,7 @@ Each filter declares its false positive rate (1 % by default) and its periodic r
 
 The `identity` service issues and controls all identity: users, sessions, devices, MFA, API keys, tenants and groups. The other services only verify, with `@platform/auth`.
 
-`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int.spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](#rotate-the-identity-signing-keys). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant`; the move is operated with its [runbook](#move-a-tenant).
+`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int.spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](#rotate-the-identity-signing-keys). Tenant onboarding through `POST /v1/tenants` starts the `TenantOnboarding` saga in the sagas service, account deletion starts `DeleteAccount` and moving a tenant starts `MoveTenant`; the move is operated with its [runbook](#move-a-tenant).
 
 **Sessions and JWT**
 
@@ -930,14 +930,14 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 **What a company page shows**
 
-| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                                             |
-| --------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                                             |
-| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                                      |
-| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                                 |
-| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                                 |
-| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                                         |
-| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `<service>.sagas.list-unsettled.v1` of each service, from `saga.instances` on the tenant shard |
+| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                              |
+| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                       |
+| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                  |
+| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                  |
+| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                          |
+| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `sagas.sagas.list-unsettled.v1` of the sagas service, from its `saga.instances` |
 
 **Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
 
@@ -948,8 +948,8 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 **How it is built**
 
-- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database. `GET /v1/companies/{tenantId}` returns the placement in every service, the unfinished sagas of every service and the billing summary; a service that does not answer marks its entry unavailable instead of failing the page, and a panel the operator's platform roles do not see is `null`.
-- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. Each service also answers the read-only `<service>.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads `saga.instances` on the tenant shard through `SagaStore.unsettled`; `defineTenantSagasCall` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
+- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database. `GET /v1/companies/{tenantId}` returns the placement in every service, the unfinished sagas of the company and the billing summary; a service that does not answer marks its entry unavailable instead of failing the page, and a panel the operator's platform roles do not see is `null`.
+- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. The sagas service answers the read-only `sagas.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads its `saga.instances` through `SagaStore.unsettled`; `defineTenantSagasCall` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
 - Reads across companies use `AcrossShards` and the catalogs, never a full scan of the shards from the browser. The company list is `GET /v1/companies` over identity's `identity.tenants.list.v1`: each shard of the region returns its first tenants by slug that match the lifecycle and text, the merge keeps the first page, and the cursor is the last slug. It reads beside moves, so a move never blocks it, and a shard that does not answer leaves its companies out and marks the page `partial`. Sorting by usage or shard is not built.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
 
@@ -1195,14 +1195,16 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 `backend/libs/platform/saga` coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
 
+Every saga runs in one service, `backend/apps/sagas`. It holds the saga definitions (`TenantOnboarding`, `DeleteAccount`, `MoveTenant` in `modules/sagas/application/sagas/`), the only saga log and the only `SagaModule`. The other services do not run sagas: they start one with the `sagas.saga.start.v1` command and answer its steps as participants.
+
 In short:
 
 1. **Define.** A class that extends `Saga` lists its steps in `define` with `this.step(Call, { input, onSuccess, compensationInput })`. Each step names the `defineCall` contract of the service that runs it, and the compensation comes from that contract's `compensatedBy`. Only the last steps can be `forwardOnly`. `maxLifetimeMs` bounds the saga (one day by default).
-2. **Start.** A use case injects `SagaManager` and calls `start(TheSaga, { state, sagaId, tenantId, requestedBy })`. With a requester, the manager records the saga in the catalog `saga_directory` and starts it in that tenant's shard, acting as the requester; without one, nobody queries it. `SagaManager` is the only class a service uses: it starts, runs, persists, recovers and reports every saga.
+2. **Start.** The service that needs a saga sends `StartSagaCommand` (`sagas.saga.start.v1`, queue `sagas-start`) through its outbox, in the same transaction as the change that needs it, with the saga type, its id, the acting tenant, the requester and the initial state. In identity, `SagaRequests` does it. The sagas service consumes it and calls `SagaManager.start(TheSaga, { state, sagaId, tenantId, requestedBy })`; the saga id is the idempotency key, so a repeated command starts nothing. `SagaManager` is the only engine class the sagas service uses: it starts, runs, persists, recovers and reports every saga.
 3. **Run.** Each step is written as `Dispatched` before the call and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
 4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person.
 5. **Recover.** `SagaRecoveryJob` resumes sagas whose lease expired or whose retry is due, from the log.
-6. **Query.** `SagaManager.view` reads the status for the requester; identity answers it on `GET /v1/sagas/{sagaId}`.
+6. **Query.** The sagas service answers `GET /v1/sagas/{sagaId}` for the requester, `sagas.sagas.get.v1` for the service that started a saga, and `sagas.sagas.list-unsettled.v1` with the unfinished sagas of a tenant for the company console.
 
 **Definition with classes and contracts**
 
@@ -1242,7 +1244,7 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
   }
 }
 
-// From a use case, with SagaModule.forFeature([TenantOnboardingSaga]) in the module:
+// In the sagas service, with SagaModule.forFeature([TenantOnboardingSaga]) in the module:
 await this.sagas.start(TenantOnboardingSaga, {
   state,
   sagaId,
@@ -1251,7 +1253,7 @@ await this.sagas.start(TenantOnboardingSaga, {
 });
 ```
 
-The real saga places the tenant in tasks, notifications, reports and billing before opening the billing account; the example shows one of the four placements, and the names are illustrative. Each step receives the `defineCall` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse calls that service already declares. Renaming a call breaks the build.
+The real saga places the tenant in every directory follower before opening the billing account; the example shows one of the placements, and the names are illustrative. Each step receives the `defineCall` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse calls that service already declares. Renaming a call breaks the build.
 
 **Startup validations**
 
@@ -1261,15 +1263,15 @@ The real saga places the tenant in tasks, notifications, reports and billing bef
 
 **Log in the database**
 
-Each service that orchestrates stores its log in a `saga` schema inside its shard database, with its own migrations and permissions. That way the saga starts in the same transaction as the local change that triggers it, and its data stays in the tenant's region. A database shared by every service would couple them and would be a single point of failure.
+The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `SagaHomeTenant` makes `TypeOrmSagaStore` route every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its calls use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
 
-| Table                                     | Content                                                                                                                                                                                       |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `saga.instances`                          | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel           |
-| `saga.step_log`                           | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates |
-| `saga_directory` (each service's catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `SagaManager` finds a saga by its id without walking shards                                                  |
+| Table                                | Content                                                                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saga.instances`                     | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel           |
+| `saga.step_log`                      | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates |
+| `saga_directory` (the sagas catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `SagaManager` finds a saga by its id without walking shards                                                  |
 
-`TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result goes out through the outbox as an event (`SagaCompleted`, `SagaCompensated`) or through `GET /v1/sagas/{sagaId}`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
+`TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result is read through `GET /v1/sagas/{sagaId}` or `sagas.sagas.get.v1`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
 
 **Protocol of each step (write-ahead)**
 
@@ -2304,7 +2306,7 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 - Integration tests (`*.int.spec.ts`) run against real Postgres and Valkey with Testcontainers.
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int.spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.
-- `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step.
+- `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the six services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step.
 - `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack. `pnpm nx run emulator:deploy` runs it at the end of the `dev` deploy on the emulator, reading the emails from the inbox queue of the emulated SES; the CI job `emulator-deploy` does the same.
 - `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the emulator and the emulator deploy, which the pipeline never imports (a test fails when it does).
 

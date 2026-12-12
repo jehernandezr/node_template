@@ -261,6 +261,23 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(found?.id).toBe(ID_C);
       });
 
+      it('(i) with a home tenant, a TENANT_B saga lives on the home shard and keeps TENANT_B as its tenant', async () => {
+        const home = saga.createStore(ShardedTestDatabase.TENANT_A);
+        const foreign = SagaInstanceBuilder.aSaga()
+          .with({
+            id: ID_C,
+            context: { tenantId: ShardedTestDatabase.TENANT_B },
+          })
+          .build();
+
+        await inB(() => home.create(foreign));
+        const found = await inB(() => home.get(ID_C));
+
+        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_C)).toBe(1);
+        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_C)).toBe(0);
+        expect(found?.context?.tenantId).toBe(ShardedTestDatabase.TENANT_B);
+      });
+
       it('(h) a TENANT_B saga without context shows up as recoverable with its tenant and is read inside runIn', async () => {
         await inB(() =>
           store.create(

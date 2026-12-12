@@ -87,7 +87,9 @@ describe('ServiceGenerator', () => {
       'backend/.env.example: DB_CATALOG_NAME=stock_items_catalog to run stock-items locally',
     );
     expect(lines.join('\n')).toContain('"stock-items" in services');
-    expect(lines.join('\n')).toContain('StockItemsTenantMoveCalls in ALL');
+    expect(lines.join('\n')).toContain(
+      'StockItemsTenantMoveCalls in TENANT_MOVE_PARTICIPANTS',
+    );
   });
 
   it('writes nothing over a service that already exists', async () => {

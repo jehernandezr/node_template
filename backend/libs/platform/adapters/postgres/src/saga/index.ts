@@ -8,3 +8,4 @@ export * from './saga-step-log.mapper.ts';
 export * from './typeorm-saga-store.ts';
 export * from './saga-directory.entity.ts';
 export * from './typeorm-saga-directory.ts';
+export * from './saga-home-tenant.ts';

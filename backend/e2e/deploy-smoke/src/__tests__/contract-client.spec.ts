@@ -101,6 +101,33 @@ describe('ContractClient', () => {
     );
   });
 
+  it('finds nothing while the resource does not exist yet, and the resource once it does', async () => {
+    api.answer((_, response) => {
+      response.writeHead(404, { 'content-type': 'application/problem+json' });
+      response.end('{"code":"PLATFORM.RESOURCE.NOT_FOUND"}');
+    });
+    const missing = await client.find(GetTaskRoute, { taskId: TASK_ID });
+    api.answer((_, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(task));
+    });
+    const found = await client.find(GetTaskRoute, { taskId: TASK_ID });
+
+    expect(missing).toBeNull();
+    expect(found).toEqual(task);
+  });
+
+  it('fails a find on any other unexpected answer', async () => {
+    api.answer((_, response) => {
+      response.writeHead(401, { 'content-type': 'application/problem+json' });
+      response.end('{"code":"PLATFORM.AUTH.UNAUTHENTICATED"}');
+    });
+
+    await expect(
+      client.find(GetTaskRoute, { taskId: TASK_ID }),
+    ).rejects.toThrow('GET /v1/tasks/{taskId} answered 401');
+  });
+
   it('rejects a request the contract refuses before sending it', async () => {
     const sent = api.received.length;
 

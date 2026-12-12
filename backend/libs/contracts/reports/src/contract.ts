@@ -3,7 +3,6 @@ import {
   defineServiceContract,
   defineTenantDirectoryCalls,
   defineTenantDirectoryDescribeCall,
-  defineTenantSagasCall,
   defineTenantMoveCalls,
 } from '@contracts/platform';
 import { ReportsLimits } from './constants/reports.constants.ts';
@@ -51,9 +50,6 @@ export const ReportsTenantMoveCalls = defineTenantMoveCalls('reports');
 /** The reports tenant directory describe call, with its exact type to register and call it. */
 export const ReportsTenantDirectoryDescribeCall =
   defineTenantDirectoryDescribeCall('reports');
-
-/** The reports call that lists a tenant's unsettled sagas, with its exact type to register and call it. */
-export const ReportsTenantSagasCall = defineTenantSagasCall('reports');
 
 /** The tenant directory calls of reports, with their exact type to register and call them. */
 export const ReportsTenantDirectoryCalls =
@@ -125,7 +121,6 @@ export const reportsContract = defineServiceContract({
     tenantMoveReopen: ReportsTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: ReportsTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryDescribe: ReportsTenantDirectoryDescribeCall,
-    tenantSagas: ReportsTenantSagasCall,
     tenantDirectoryPlace: ReportsTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove: ReportsTenantDirectoryCalls.tenantDirectoryRemove,
   },

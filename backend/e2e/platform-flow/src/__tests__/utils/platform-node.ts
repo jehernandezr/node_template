@@ -7,7 +7,7 @@ import type {
 } from '@platform/service/test-utils';
 import type { PlatformService } from './platform-service.enum.ts';
 
-/** One of the five running services, with its databases and its URL. */
+/** One of the six running services, with its databases and its URL. */
 export class PlatformNode {
   constructor(
     readonly service: PlatformService,

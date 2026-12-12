@@ -10,33 +10,20 @@ import {
 import { IdentityLimits } from '../constants/identity.constants.ts';
 import { Permission } from '../enums/access.enum.ts';
 import { ClientPlatform } from '../enums/auth.enum.ts';
-import { IdentitySaga, IdentitySagaStatus } from '../enums/identifiers.enum.ts';
 import type {
   AccountDeletionStarted,
   EraseUserInput,
   EraseUserResult,
   RestoreUserInput,
   RestoreUserResult,
-  GetSagaRequest,
   ListMembersByPermissionInput,
   ListPushTargetsInput,
   PushTarget,
   PushTargets,
-  SagaSummary,
   TenantCreation,
   UserErasedPayload,
   UserRefPage,
 } from '../types/orchestration.type.ts';
-
-export const IdentitySagaSchema = z
-  .enum(IdentitySaga)
-  .describe('Saga orchestrated by identity.') satisfies z.ZodType<IdentitySaga>;
-
-export const IdentitySagaStatusSchema = z
-  .enum(IdentitySagaStatus)
-  .describe(
-    'Status of an identity saga.',
-  ) satisfies z.ZodType<IdentitySagaStatus>;
 
 export const TenantCreationSchema = z
   .object({ tenantId: IdSchema, sagaId: IdSchema })
@@ -49,20 +36,6 @@ export const AccountDeletionStartedSchema = z
   .describe(
     'Saga that deletes the user account.',
   ) satisfies z.ZodType<AccountDeletionStarted>;
-
-export const GetSagaRequestSchema = z
-  .strictObject({ sagaId: IdSchema })
-  .describe('Saga to query.') satisfies z.ZodType<GetSagaRequest>;
-
-export const SagaSummarySchema = z
-  .object({
-    sagaId: IdSchema,
-    saga: IdentitySagaSchema,
-    status: IdentitySagaStatusSchema,
-    startedAt: TimestampSchema,
-    finishedAt: TimestampSchema.nullable(),
-  })
-  .describe('Status of an identity saga.') satisfies z.ZodType<SagaSummary>;
 
 export const EraseUserInputSchema = z
   .strictObject({ userId: IdSchema })

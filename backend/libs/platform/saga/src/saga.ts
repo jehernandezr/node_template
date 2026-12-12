@@ -88,7 +88,7 @@ interface StepDraft {
  *
  * ```ts
  * class CreateTenantSaga extends Saga<CreateTenantState> {
- *   readonly type = IdentitySaga.TenantOnboarding;
+ *   readonly type = SagaType.TenantOnboarding;
  *   protected define(): void {
  *     this.step(CreateTenantCall, { input: (s) => s.tenant, compensationInput: (s) => ({ tenantId: s.tenant.id }) });
  *     this.step(ActivateTenantCall, { input: (s) => ({ tenantId: s.tenant.id }) });

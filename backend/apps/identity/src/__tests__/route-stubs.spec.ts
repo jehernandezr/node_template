@@ -26,7 +26,6 @@ import { InvitationsController } from '../modules/invitations/handlers/invitatio
 import { MfaController } from '../modules/mfa/handlers/mfa.controller.ts';
 import { PasskeysController } from '../modules/passkeys/handlers/passkeys.controller.ts';
 import { PasswordsController } from '../modules/passwords/handlers/passwords.controller.ts';
-import { SagasController } from '../modules/sagas/handlers/sagas.controller.ts';
 import { SessionsController } from '../modules/sessions/handlers/sessions.controller.ts';
 import { TenantsController } from '../modules/tenants/handlers/tenants.controller.ts';
 import { TokensController } from '../modules/tokens/handlers/tokens.controller.ts';
@@ -47,7 +46,6 @@ const CONTROLLERS: readonly ControllerClass[] = [
   AccessController,
   InvitationsController,
   ApiKeysController,
-  SagasController,
 ];
 
 interface StubEndpoint {

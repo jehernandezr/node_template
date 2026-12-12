@@ -1,10 +1,10 @@
+import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import { Injectable } from '@nestjs/common';
 import type { TenantDirectoryEntry } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
 import { FollowerDirectoryUnavailableError } from '../../../shared/errors/follower-directory-unavailable.error.ts';
-import { TenantDirectoryFollowers } from '../application/sagas/tenant-onboarding/tenant-directory-followers.ts';
 import { FollowerDirectories } from '../ports/follower-directories.ts';
 
 /** Places the tenant in each service's directory through its internal call, one after another. */
@@ -18,7 +18,7 @@ export class InternalFollowerDirectories extends FollowerDirectories {
   }
 
   override async place(entry: TenantDirectoryEntry): Promise<void> {
-    for (const follower of TenantDirectoryFollowers.ALL) {
+    for (const follower of TENANT_DIRECTORY_FOLLOWERS) {
       const call = follower.tenantDirectoryPlace;
       const outcome = await this.client.call(call, entry, {
         idempotencyKey: this.ids.next().toString(),

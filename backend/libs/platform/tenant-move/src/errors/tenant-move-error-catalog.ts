@@ -23,11 +23,6 @@ export const tenantMoveErrorCatalog = defineErrorCatalog(TenantMoveErrorCode, {
     false,
     'The target did not end up equal to the source with the tenant frozen.',
   ),
-  [TenantMoveErrorCode.TenantBusy]: ErrorSpecs.internal(
-    409,
-    false,
-    'The tenant has unfinished sagas in the source; the move is cancelled and launched again when they finish.',
-  ),
   [TenantMoveErrorCode.NotSwitched]: ErrorSpecs.internal(
     409,
     false,

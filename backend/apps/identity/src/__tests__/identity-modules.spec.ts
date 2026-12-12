@@ -166,7 +166,7 @@ describe('identity business modules', () => {
   });
 
   it('finds every business module and its core modules', () => {
-    expect(modules.length).toBeGreaterThanOrEqual(22);
+    expect(modules.length).toBeGreaterThanOrEqual(21);
     expect(
       modules.filter((module) => module.core).length,
     ).toBeGreaterThanOrEqual(7);

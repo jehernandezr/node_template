@@ -4,7 +4,6 @@ import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   reportsContract,
   ReportsTenantDirectoryDescribeCall,
-  ReportsTenantSagasCall,
   ReportsTenantDirectoryCalls,
   ReportsTenantMoveCalls,
 } from '@contracts/reports';
@@ -16,7 +15,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { TenantSagasModule } from '@platform/saga/nest';
 import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.ts';
 import { CatalogModule } from './modules/catalog/catalog.module.ts';
 import { ProjectionsModule } from './modules/projections/projections.module.ts';
@@ -50,7 +48,6 @@ import { RunsModule } from './modules/runs/runs.module.ts';
     TenantDirectoryDescribeModule.forFeature(
       ReportsTenantDirectoryDescribeCall,
     ),
-    TenantSagasModule.forFeature(ReportsTenantSagasCall),
     TenantDirectoryModule.forFeature({
       service: reportsContract.service,
       manifests: [

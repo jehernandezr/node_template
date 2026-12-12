@@ -1,3 +1,4 @@
+import { TENANT_MOVE_PARTICIPANTS } from '@contracts/sagas';
 import { DurationMs } from '@platform/kernel';
 import type {
   TenantMoveAck,
@@ -23,7 +24,6 @@ import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
 import { CleanUpTenantMovesUseCase } from '../../application/clean-up-tenant-moves.use-case.ts';
 import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.ts';
-import { TenantMoveParticipants } from '../../application/sagas/move-tenant/tenant-move-participants.ts';
 import { TenantMoveOptions } from '../../application/tenant-move-options.ts';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
@@ -92,7 +92,7 @@ describe('TenantMoveCleanupJob', () => {
   ) => {
     const clock = new FixedClock(NOW);
     const ids = new SequentialIdGenerator();
-    const calls = TenantMoveParticipants.ALL.map(
+    const calls = TENANT_MOVE_PARTICIPANTS.map(
       (service) => service.tenantMoveCleanup,
     );
     const api = new InProcessInternalApi({ clock, ids, calls });
@@ -257,7 +257,7 @@ describe('TenantMoveCleanupJob', () => {
           moveId: OLD_MOVE,
           pending: [
             expect.stringContaining(
-              TenantMoveParticipants.ALL[1]?.tenantMoveCleanup.id ?? '',
+              TENANT_MOVE_PARTICIPANTS[1]?.tenantMoveCleanup.id ?? '',
             ),
           ],
         }),

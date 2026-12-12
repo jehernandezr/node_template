@@ -89,7 +89,7 @@ describe('ExportCommand', () => {
       expect(fileSystem.contentOf(paths.openApiOf('identity'))).toBeDefined();
       expect(fileSystem.contentOf(paths.databaseConfig)).toBeDefined();
       expect(fileSystem.contentOf(paths.configRequirements)).toBeDefined();
-      expect(output.infoLines).toHaveLength(10);
+      expect(output.infoLines).toHaveLength(12);
     });
 
     it('check passes when the files match the contracts', async () => {
