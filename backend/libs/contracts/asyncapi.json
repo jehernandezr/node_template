@@ -251,15 +251,6 @@
         }
       }
     },
-    "sagas-start": {
-      "address": "sagas-start",
-      "description": "Queue of sagas. Retired: sagas to start, from services deployed before each one ran its own sagas.",
-      "messages": {
-        "sagas.saga.start.v1": {
-          "$ref": "#/components/messages/sagas.saga.start.v1"
-        }
-      }
-    },
     "tasks-events": {
       "address": "tasks-events",
       "description": "Topic of tasks. Tasks events: creation, change and deletion of tasks. Each service subscribes its own queue.",
@@ -574,24 +565,6 @@
         }
       ],
       "x-consumer": "reports"
-    },
-    "sagas-start.receive": {
-      "action": "receive",
-      "channel": { "$ref": "#/channels/sagas-start" },
-      "summary": "sagas consumes the queue.",
-      "messages": [
-        { "$ref": "#/channels/sagas-start/messages/sagas.saga.start.v1" }
-      ],
-      "x-consumer": "sagas"
-    },
-    "sagas-start.send": {
-      "action": "send",
-      "channel": { "$ref": "#/channels/sagas-start" },
-      "summary": "Commands received by sagas.",
-      "messages": [
-        { "$ref": "#/channels/sagas-start/messages/sagas.saga.start.v1" }
-      ],
-      "x-producers": []
     },
     "tasks-events.publish": {
       "action": "send",
@@ -954,18 +927,6 @@
         "x-kind": "command",
         "x-version": 1,
         "x-owner": "reports"
-      },
-      "sagas.saga.start.v1": {
-        "name": "sagas.saga.start.v1",
-        "title": "sagas.saga.start.v1",
-        "summary": "Retired: services start their own sagas. Kept until no deployed service sends it.",
-        "contentType": "application/json",
-        "payload": {
-          "$ref": "sagas/export/contract.json#/schemas/StartSagaPayload"
-        },
-        "x-kind": "command",
-        "x-version": 1,
-        "x-owner": "sagas"
       },
       "tasks.task.created.v1": {
         "name": "tasks.task.created.v1",

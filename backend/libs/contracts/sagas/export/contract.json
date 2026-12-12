@@ -46,15 +46,11 @@
         { "name": "TenantSagasList", "value": "sagas.sagas.list-unsettled.v1" }
       ]
     },
-    "SagasCommand": {
-      "values": [{ "name": "StartSaga", "value": "sagas.saga.start.v1" }]
-    },
-    "SagasQueue": { "values": [{ "name": "Start", "value": "sagas-start" }] },
     "SagasRoute": {
       "values": [{ "name": "GetSaga", "value": "sagas.sagas.get" }]
     }
   },
-  "constants": { "SagasLimits": { "maxDeadlineHours": 24 } },
+  "constants": {},
   "schemas": {
     "SagaType": {
       "type": "string",
@@ -125,65 +121,6 @@
     "MoveTenantState": {
       "description": "Tenant move and where the tenant lived before it.",
       "$ref": "../../platform/export/contract.json#/schemas/TenantMoveReturn"
-    },
-    "TenantOnboardingStart": {
-      "type": "object",
-      "properties": {
-        "type": { "type": "string", "const": "identity.tenant-onboarding" },
-        "state": { "$ref": "#/schemas/TenantOnboardingState" }
-      },
-      "required": ["type", "state"],
-      "additionalProperties": false,
-      "description": "Start of the onboarding of a tenant."
-    },
-    "DeleteAccountStart": {
-      "type": "object",
-      "properties": {
-        "type": { "type": "string", "const": "identity.delete-account" },
-        "state": { "$ref": "#/schemas/DeleteAccountState" }
-      },
-      "required": ["type", "state"],
-      "additionalProperties": false,
-      "description": "Start of the deletion of an account."
-    },
-    "MoveTenantStart": {
-      "type": "object",
-      "properties": {
-        "type": { "type": "string", "const": "identity.move-tenant" },
-        "state": { "$ref": "#/schemas/MoveTenantState" }
-      },
-      "required": ["type", "state"],
-      "additionalProperties": false,
-      "description": "Start of the move of a tenant."
-    },
-    "SagaStart": {
-      "oneOf": [
-        { "$ref": "#/schemas/TenantOnboardingStart" },
-        { "$ref": "#/schemas/DeleteAccountStart" },
-        { "$ref": "#/schemas/MoveTenantStart" }
-      ],
-      "description": "One saga type with its initial state."
-    },
-    "StartSagaPayload": {
-      "type": "object",
-      "properties": {
-        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
-        "tenantId": {
-          "$ref": "../../platform/export/contract.json#/schemas/Id"
-        },
-        "requestedBy": {
-          "$ref": "../../platform/export/contract.json#/schemas/Id"
-        },
-        "deadlineMs": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 86400000
-        },
-        "saga": { "$ref": "#/schemas/SagaStart" }
-      },
-      "required": ["sagaId", "tenantId", "requestedBy", "saga"],
-      "additionalProperties": false,
-      "description": "A saga to start: its id, tenant, requester, deadline, type and initial state."
     },
     "GetSagaRequest": {
       "type": "object",
@@ -457,15 +394,6 @@
     }
   ],
   "events": [],
-  "commands": [
-    {
-      "name": "startSaga",
-      "type": "sagas.saga.start.v1",
-      "kind": "command",
-      "version": 1,
-      "payload": { "$ref": "#/schemas/StartSagaPayload" },
-      "description": "Retired: services start their own sagas. Kept until no deployed service sends it."
-    }
-  ],
+  "commands": [],
   "errors": {}
 }

@@ -58,48 +58,6 @@ enum SagasRpc {
   }
 }
 
-/// Enum `SagasCommand` of the `sagas` contract.
-///
-/// [tryParse] returns null for values this client does not know,
-/// so a new backend value is ignored instead of breaking.
-enum SagasCommand {
-  startSaga('sagas.saga.start.v1');
-
-  const SagasCommand(this.wireCode);
-
-  /// Value used by the backend.
-  final String wireCode;
-
-  /// Value whose `wireCode` is [code], or null if unknown.
-  static SagasCommand? tryParse(String code) {
-    for (final value in values) {
-      if (value.wireCode == code) return value;
-    }
-    return null;
-  }
-}
-
-/// Enum `SagasQueue` of the `sagas` contract.
-///
-/// [tryParse] returns null for values this client does not know,
-/// so a new backend value is ignored instead of breaking.
-enum SagasQueue {
-  start('sagas-start');
-
-  const SagasQueue(this.wireCode);
-
-  /// Value used by the backend.
-  final String wireCode;
-
-  /// Value whose `wireCode` is [code], or null if unknown.
-  static SagasQueue? tryParse(String code) {
-    for (final value in values) {
-      if (value.wireCode == code) return value;
-    }
-    return null;
-  }
-}
-
 /// Enum `SagasRoute` of the `sagas` contract.
 ///
 /// [tryParse] returns null for values this client does not know,

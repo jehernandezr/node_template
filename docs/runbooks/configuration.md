@@ -425,7 +425,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
 | `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
-| `QUEUE_URL` | - | service-base | worker-jobs | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |

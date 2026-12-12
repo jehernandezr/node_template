@@ -16,80 +16,6 @@ final _pattern2 = RegExp(
   '^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))\$',
 );
 
-/// Validator for [SagaStart] generated from the contract JSON Schema.
-///
-/// Returns the same codes and field paths as the server.
-abstract final class SagaStartSchema {
-  /// Errors in [json], or an empty list if it matches the contract.
-  static List<FieldError> validate(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors);
-    return errors;
-  }
-
-  /// Errors in [json] received from the server (response or message).
-  ///
-  /// Like [validate], but accepts enum values this client does not
-  /// know inside a list (for example a new permission):
-  /// `fromJson` drops them instead of failing.
-  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors, acceptUnknownEnums: true);
-    return errors;
-  }
-
-  /// Adds the errors in [json] under [path] to [errors].
-  ///
-  /// With [acceptUnknownEnums], an unknown enum value inside
-  /// a list is not an error.
-  static void check(
-    Object? json,
-    String path,
-    List<FieldError> errors, {
-    bool acceptUnknownEnums = false,
-  }) {
-    if (json is! Map<String, Object?>) {
-      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
-      return;
-    }
-    switch (json['type']) {
-      case 'identity.tenant-onboarding':
-        TenantOnboardingStartSchema.check(
-          json,
-          path,
-          errors,
-          acceptUnknownEnums: acceptUnknownEnums,
-        );
-      case 'identity.delete-account':
-        DeleteAccountStartSchema.check(
-          json,
-          path,
-          errors,
-          acceptUnknownEnums: acceptUnknownEnums,
-        );
-      case 'identity.move-tenant':
-        MoveTenantStartSchema.check(
-          json,
-          path,
-          errors,
-          acceptUnknownEnums: acceptUnknownEnums,
-        );
-      default:
-        addFieldError(
-          errors,
-          joinPath(path, 'type'),
-          PlatformErrorCode.validationInvalidInput.code,
-        );
-    }
-  }
-}
-
-/// Validation of [SagaStart] against its contract.
-extension SagaStartValidation on SagaStart {
-  /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => SagaStartSchema.validate(toJson());
-}
-
 /// Validator for [TenantOnboardingState] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -399,438 +325,6 @@ extension DeleteAccountStateValidation on DeleteAccountState {
   List<FieldError> validate() => DeleteAccountStateSchema.validate(toJson());
 }
 
-/// Validator for [TenantOnboardingStart] generated from the contract JSON Schema.
-///
-/// Returns the same codes and field paths as the server.
-abstract final class TenantOnboardingStartSchema {
-  /// Errors in [json], or an empty list if it matches the contract.
-  static List<FieldError> validate(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors);
-    return errors;
-  }
-
-  /// Errors in [json] received from the server (response or message).
-  ///
-  /// Like [validate], but accepts enum values this client does not
-  /// know inside a list (for example a new permission):
-  /// `fromJson` drops them instead of failing.
-  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors, acceptUnknownEnums: true);
-    return errors;
-  }
-
-  /// Adds the errors in [json] under [path] to [errors].
-  ///
-  /// With [acceptUnknownEnums], an unknown enum value inside
-  /// a list is not an error.
-  static void check(
-    Object? json,
-    String path,
-    List<FieldError> errors, {
-    bool acceptUnknownEnums = false,
-  }) {
-    if (json is! Map<String, Object?>) {
-      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
-      return;
-    }
-    if (json.containsKey('type')) {
-      final value8 = json['type'];
-      if (value8 is! String ||
-          !const <String>{'identity.tenant-onboarding'}.contains(value8)) {
-        addFieldError(
-          errors,
-          joinPath(path, 'type'),
-          PlatformErrorCode.validationInvalidEnum.code,
-        );
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'type'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('state')) {
-      final value9 = json['state'];
-      TenantOnboardingStateSchema.check(
-        value9,
-        joinPath(path, 'state'),
-        errors,
-        acceptUnknownEnums: acceptUnknownEnums,
-      );
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'state'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    for (final key in json.keys) {
-      if (!const <String>{'type', 'state'}.contains(key)) {
-        addFieldError(
-          errors,
-          joinPath(path, key),
-          PlatformErrorCode.validationUnknownField.code,
-        );
-      }
-    }
-  }
-}
-
-/// Validation of [TenantOnboardingStart] against its contract.
-extension TenantOnboardingStartValidation on TenantOnboardingStart {
-  /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => TenantOnboardingStartSchema.validate(toJson());
-}
-
-/// Validator for [DeleteAccountStart] generated from the contract JSON Schema.
-///
-/// Returns the same codes and field paths as the server.
-abstract final class DeleteAccountStartSchema {
-  /// Errors in [json], or an empty list if it matches the contract.
-  static List<FieldError> validate(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors);
-    return errors;
-  }
-
-  /// Errors in [json] received from the server (response or message).
-  ///
-  /// Like [validate], but accepts enum values this client does not
-  /// know inside a list (for example a new permission):
-  /// `fromJson` drops them instead of failing.
-  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors, acceptUnknownEnums: true);
-    return errors;
-  }
-
-  /// Adds the errors in [json] under [path] to [errors].
-  ///
-  /// With [acceptUnknownEnums], an unknown enum value inside
-  /// a list is not an error.
-  static void check(
-    Object? json,
-    String path,
-    List<FieldError> errors, {
-    bool acceptUnknownEnums = false,
-  }) {
-    if (json is! Map<String, Object?>) {
-      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
-      return;
-    }
-    if (json.containsKey('type')) {
-      final value10 = json['type'];
-      if (value10 is! String ||
-          !const <String>{'identity.delete-account'}.contains(value10)) {
-        addFieldError(
-          errors,
-          joinPath(path, 'type'),
-          PlatformErrorCode.validationInvalidEnum.code,
-        );
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'type'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('state')) {
-      final value11 = json['state'];
-      DeleteAccountStateSchema.check(
-        value11,
-        joinPath(path, 'state'),
-        errors,
-        acceptUnknownEnums: acceptUnknownEnums,
-      );
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'state'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    for (final key in json.keys) {
-      if (!const <String>{'type', 'state'}.contains(key)) {
-        addFieldError(
-          errors,
-          joinPath(path, key),
-          PlatformErrorCode.validationUnknownField.code,
-        );
-      }
-    }
-  }
-}
-
-/// Validation of [DeleteAccountStart] against its contract.
-extension DeleteAccountStartValidation on DeleteAccountStart {
-  /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => DeleteAccountStartSchema.validate(toJson());
-}
-
-/// Validator for [MoveTenantStart] generated from the contract JSON Schema.
-///
-/// Returns the same codes and field paths as the server.
-abstract final class MoveTenantStartSchema {
-  /// Errors in [json], or an empty list if it matches the contract.
-  static List<FieldError> validate(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors);
-    return errors;
-  }
-
-  /// Errors in [json] received from the server (response or message).
-  ///
-  /// Like [validate], but accepts enum values this client does not
-  /// know inside a list (for example a new permission):
-  /// `fromJson` drops them instead of failing.
-  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors, acceptUnknownEnums: true);
-    return errors;
-  }
-
-  /// Adds the errors in [json] under [path] to [errors].
-  ///
-  /// With [acceptUnknownEnums], an unknown enum value inside
-  /// a list is not an error.
-  static void check(
-    Object? json,
-    String path,
-    List<FieldError> errors, {
-    bool acceptUnknownEnums = false,
-  }) {
-    if (json is! Map<String, Object?>) {
-      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
-      return;
-    }
-    if (json.containsKey('type')) {
-      final value12 = json['type'];
-      if (value12 is! String ||
-          !const <String>{'identity.move-tenant'}.contains(value12)) {
-        addFieldError(
-          errors,
-          joinPath(path, 'type'),
-          PlatformErrorCode.validationInvalidEnum.code,
-        );
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'type'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('state')) {
-      final value13 = json['state'];
-      TenantMoveReturnSchema.check(
-        value13,
-        joinPath(path, 'state'),
-        errors,
-        acceptUnknownEnums: acceptUnknownEnums,
-      );
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'state'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    for (final key in json.keys) {
-      if (!const <String>{'type', 'state'}.contains(key)) {
-        addFieldError(
-          errors,
-          joinPath(path, key),
-          PlatformErrorCode.validationUnknownField.code,
-        );
-      }
-    }
-  }
-}
-
-/// Validation of [MoveTenantStart] against its contract.
-extension MoveTenantStartValidation on MoveTenantStart {
-  /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => MoveTenantStartSchema.validate(toJson());
-}
-
-/// Validator for [StartSagaPayload] generated from the contract JSON Schema.
-///
-/// Returns the same codes and field paths as the server.
-abstract final class StartSagaPayloadSchema {
-  /// Errors in [json], or an empty list if it matches the contract.
-  static List<FieldError> validate(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors);
-    return errors;
-  }
-
-  /// Errors in [json] received from the server (response or message).
-  ///
-  /// Like [validate], but accepts enum values this client does not
-  /// know inside a list (for example a new permission):
-  /// `fromJson` drops them instead of failing.
-  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
-    final errors = <FieldError>[];
-    check(json, path, errors, acceptUnknownEnums: true);
-    return errors;
-  }
-
-  /// Adds the errors in [json] under [path] to [errors].
-  ///
-  /// With [acceptUnknownEnums], an unknown enum value inside
-  /// a list is not an error.
-  static void check(
-    Object? json,
-    String path,
-    List<FieldError> errors, {
-    bool acceptUnknownEnums = false,
-  }) {
-    if (json is! Map<String, Object?>) {
-      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
-      return;
-    }
-    if (json.containsKey('sagaId')) {
-      final value14 = json['sagaId'];
-      if (value14 is! String) {
-        addFieldError(
-          errors,
-          joinPath(path, 'sagaId'),
-          PlatformErrorCode.validationInvalidType.code,
-        );
-      } else {
-        if (!_pattern0.hasMatch(value14)) {
-          addFieldError(
-            errors,
-            joinPath(path, 'sagaId'),
-            PlatformErrorCode.validationInvalidFormat.code,
-          );
-        }
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'sagaId'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('tenantId')) {
-      final value15 = json['tenantId'];
-      if (value15 is! String) {
-        addFieldError(
-          errors,
-          joinPath(path, 'tenantId'),
-          PlatformErrorCode.validationInvalidType.code,
-        );
-      } else {
-        if (!_pattern0.hasMatch(value15)) {
-          addFieldError(
-            errors,
-            joinPath(path, 'tenantId'),
-            PlatformErrorCode.validationInvalidFormat.code,
-          );
-        }
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'tenantId'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('requestedBy')) {
-      final value16 = json['requestedBy'];
-      if (value16 is! String) {
-        addFieldError(
-          errors,
-          joinPath(path, 'requestedBy'),
-          PlatformErrorCode.validationInvalidType.code,
-        );
-      } else {
-        if (!_pattern0.hasMatch(value16)) {
-          addFieldError(
-            errors,
-            joinPath(path, 'requestedBy'),
-            PlatformErrorCode.validationInvalidFormat.code,
-          );
-        }
-      }
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'requestedBy'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    if (json.containsKey('deadlineMs')) {
-      final value17 = json['deadlineMs'];
-      if (value17 is! num ||
-          !value17.isFinite ||
-          value17 != value17.roundToDouble()) {
-        addFieldError(
-          errors,
-          joinPath(path, 'deadlineMs'),
-          PlatformErrorCode.validationInvalidType.code,
-        );
-      } else {
-        if (value17 <= 0) {
-          addFieldError(
-            errors,
-            joinPath(path, 'deadlineMs'),
-            PlatformErrorCode.validationTooSmall.code,
-          );
-        }
-        if (value17 > 86400000) {
-          addFieldError(
-            errors,
-            joinPath(path, 'deadlineMs'),
-            PlatformErrorCode.validationTooLarge.code,
-          );
-        }
-      }
-    }
-    if (json.containsKey('saga')) {
-      final value18 = json['saga'];
-      SagaStartSchema.check(
-        value18,
-        joinPath(path, 'saga'),
-        errors,
-        acceptUnknownEnums: acceptUnknownEnums,
-      );
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'saga'),
-        PlatformErrorCode.validationRequired.code,
-      );
-    }
-    for (final key in json.keys) {
-      if (!const <String>{
-        'sagaId',
-        'tenantId',
-        'requestedBy',
-        'deadlineMs',
-        'saga',
-      }.contains(key)) {
-        addFieldError(
-          errors,
-          joinPath(path, key),
-          PlatformErrorCode.validationUnknownField.code,
-        );
-      }
-    }
-  }
-}
-
-/// Validation of [StartSagaPayload] against its contract.
-extension StartSagaPayloadValidation on StartSagaPayload {
-  /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => StartSagaPayloadSchema.validate(toJson());
-}
-
 /// Validator for [GetSagaRequest] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -868,15 +362,15 @@ abstract final class GetSagaRequestSchema {
       return;
     }
     if (json.containsKey('sagaId')) {
-      final value19 = json['sagaId'];
-      if (value19 is! String) {
+      final value8 = json['sagaId'];
+      if (value8 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value19)) {
+        if (!_pattern0.hasMatch(value8)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -946,15 +440,15 @@ abstract final class SagaSummarySchema {
       return;
     }
     if (json.containsKey('sagaId')) {
-      final value20 = json['sagaId'];
-      if (value20 is! String) {
+      final value9 = json['sagaId'];
+      if (value9 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'sagaId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value20)) {
+        if (!_pattern0.hasMatch(value9)) {
           addFieldError(
             errors,
             joinPath(path, 'sagaId'),
@@ -970,13 +464,13 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('type')) {
-      final value21 = json['type'];
-      if (value21 is! String ||
+      final value10 = json['type'];
+      if (value10 is! String ||
           !const <String>{
             'identity.tenant-onboarding',
             'identity.delete-account',
             'identity.move-tenant',
-          }.contains(value21)) {
+          }.contains(value10)) {
         addFieldError(
           errors,
           joinPath(path, 'type'),
@@ -991,8 +485,8 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('status')) {
-      final value22 = json['status'];
-      if (value22 is! String ||
+      final value11 = json['status'];
+      if (value11 is! String ||
           !const <String>{
             'running',
             'suspended',
@@ -1001,7 +495,7 @@ abstract final class SagaSummarySchema {
             'compensated',
             'compensation_failed',
             'requires_intervention',
-          }.contains(value22)) {
+          }.contains(value11)) {
         addFieldError(
           errors,
           joinPath(path, 'status'),
@@ -1016,15 +510,15 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('startedAt')) {
-      final value23 = json['startedAt'];
-      if (value23 is! String) {
+      final value12 = json['startedAt'];
+      if (value12 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'startedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern2.hasMatch(value23)) {
+        if (!_pattern2.hasMatch(value12)) {
           addFieldError(
             errors,
             joinPath(path, 'startedAt'),
@@ -1040,16 +534,16 @@ abstract final class SagaSummarySchema {
       );
     }
     if (json.containsKey('finishedAt')) {
-      final value24 = json['finishedAt'];
-      if (value24 != null) {
-        if (value24 is! String) {
+      final value13 = json['finishedAt'];
+      if (value13 != null) {
+        if (value13 is! String) {
           addFieldError(
             errors,
             joinPath(path, 'finishedAt'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          if (!_pattern2.hasMatch(value24)) {
+          if (!_pattern2.hasMatch(value13)) {
             addFieldError(
               errors,
               joinPath(path, 'finishedAt'),
@@ -1111,10 +605,10 @@ abstract final class SagaLookupSchema {
       return;
     }
     if (json.containsKey('saga')) {
-      final value25 = json['saga'];
-      if (value25 != null) {
+      final value14 = json['saga'];
+      if (value14 != null) {
         SagaSummarySchema.check(
-          value25,
+          value14,
           joinPath(path, 'saga'),
           errors,
           acceptUnknownEnums: acceptUnknownEnums,

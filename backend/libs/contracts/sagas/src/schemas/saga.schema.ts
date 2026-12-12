@@ -8,7 +8,6 @@ import {
   UserRefSchema,
 } from '@contracts/platform';
 import { CreateTenantRequestSchema } from '@contracts/identity';
-import { SagasLimits } from '../constants/sagas.constants.ts';
 import { SagaType } from '../enums/identifiers.enum.ts';
 import type {
   DeleteAccountState,
@@ -16,11 +15,6 @@ import type {
   MoveTenantState,
   SagaLookup,
   SagaSummary,
-  DeleteAccountStart,
-  MoveTenantStart,
-  SagaStart,
-  StartSagaPayload,
-  TenantOnboardingStart,
   TenantOnboardingState,
 } from '../types/saga.type.ts';
 
@@ -55,60 +49,6 @@ export const DeleteAccountStateSchema = z
 export const MoveTenantStateSchema = TenantMoveReturnSchema.describe(
   'Tenant move and where the tenant lived before it.',
 ) satisfies z.ZodType<MoveTenantState>;
-
-export const TenantOnboardingStartSchema = z
-  .strictObject({
-    type: z.literal(SagaType.TenantOnboarding),
-    state: TenantOnboardingStateSchema,
-  })
-  .describe(
-    'Start of the onboarding of a tenant.',
-  ) satisfies z.ZodType<TenantOnboardingStart>;
-
-export const DeleteAccountStartSchema = z
-  .strictObject({
-    type: z.literal(SagaType.DeleteAccount),
-    state: DeleteAccountStateSchema,
-  })
-  .describe(
-    'Start of the deletion of an account.',
-  ) satisfies z.ZodType<DeleteAccountStart>;
-
-export const MoveTenantStartSchema = z
-  .strictObject({
-    type: z.literal(SagaType.MoveTenant),
-    state: MoveTenantStateSchema,
-  })
-  .describe(
-    'Start of the move of a tenant.',
-  ) satisfies z.ZodType<MoveTenantStart>;
-
-export const SagaStartSchema = z
-  .discriminatedUnion('type', [
-    TenantOnboardingStartSchema,
-    DeleteAccountStartSchema,
-    MoveTenantStartSchema,
-  ])
-  .describe(
-    'One saga type with its initial state.',
-  ) satisfies z.ZodType<SagaStart>;
-
-export const StartSagaPayloadSchema = z
-  .strictObject({
-    sagaId: IdSchema,
-    tenantId: IdSchema,
-    requestedBy: IdSchema,
-    deadlineMs: z
-      .number()
-      .int()
-      .positive()
-      .max(SagasLimits.maxDeadlineHours * 60 * 60 * 1_000)
-      .optional(),
-    saga: SagaStartSchema,
-  })
-  .describe(
-    'A saga to start: its id, tenant, requester, deadline, type and initial state.',
-  ) satisfies z.ZodType<StartSagaPayload>;
 
 export const GetSagaRequestSchema = z
   .strictObject({ sagaId: IdSchema })

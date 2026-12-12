@@ -125,67 +125,6 @@
         "description": "Tenant move and where the tenant lived before it.",
         "$ref": "../../platform/export/openapi.json#/components/schemas/TenantMoveReturn"
       },
-      "TenantOnboardingStart": {
-        "type": "object",
-        "properties": {
-          "type": { "type": "string", "const": "identity.tenant-onboarding" },
-          "state": { "$ref": "#/components/schemas/TenantOnboardingState" }
-        },
-        "required": ["type", "state"],
-        "additionalProperties": false,
-        "description": "Start of the onboarding of a tenant."
-      },
-      "DeleteAccountStart": {
-        "type": "object",
-        "properties": {
-          "type": { "type": "string", "const": "identity.delete-account" },
-          "state": { "$ref": "#/components/schemas/DeleteAccountState" }
-        },
-        "required": ["type", "state"],
-        "additionalProperties": false,
-        "description": "Start of the deletion of an account."
-      },
-      "MoveTenantStart": {
-        "type": "object",
-        "properties": {
-          "type": { "type": "string", "const": "identity.move-tenant" },
-          "state": { "$ref": "#/components/schemas/MoveTenantState" }
-        },
-        "required": ["type", "state"],
-        "additionalProperties": false,
-        "description": "Start of the move of a tenant."
-      },
-      "SagaStart": {
-        "oneOf": [
-          { "$ref": "#/components/schemas/TenantOnboardingStart" },
-          { "$ref": "#/components/schemas/DeleteAccountStart" },
-          { "$ref": "#/components/schemas/MoveTenantStart" }
-        ],
-        "description": "One saga type with its initial state."
-      },
-      "StartSagaPayload": {
-        "type": "object",
-        "properties": {
-          "sagaId": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-          },
-          "tenantId": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-          },
-          "requestedBy": {
-            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-          },
-          "deadlineMs": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 86400000
-          },
-          "saga": { "$ref": "#/components/schemas/SagaStart" }
-        },
-        "required": ["sagaId", "tenantId", "requestedBy", "saga"],
-        "additionalProperties": false,
-        "description": "A saga to start: its id, tenant, requester, deadline, type and initial state."
-      },
       "GetSagaRequest": {
         "type": "object",
         "properties": {
