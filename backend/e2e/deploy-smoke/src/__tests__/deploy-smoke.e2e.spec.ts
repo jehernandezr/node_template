@@ -3,8 +3,6 @@ import { ListInvoicesRoute } from '@contracts/billing';
 import {
   ConfirmEmailVerificationRoute,
   CreateTenantRoute,
-  GetSagaRoute,
-  IdentitySagaStatus,
   MfaFactor,
   RequestMfaChallengeRoute,
   SignInRoute,
@@ -12,8 +10,9 @@ import {
   SignUpRoute,
   SwitchTenantRoute,
   VerifyMfaRoute,
-  type SagaSummary,
 } from '@contracts/identity';
+import { TenantSagaStatus } from '@contracts/platform';
+import { GetSagaRoute, type SagaSummary } from '@contracts/sagas';
 import {
   AppNotificationSchema,
   NotificationFrameType,
@@ -38,10 +37,10 @@ describe('deploy smoke over the public API, in order, as an account it signs up'
   const CLOCK_SKEW_MS = 5_000;
   const PASSWORD_BYTES = 24;
   const STREAM_PATH = '/v1/notifications/stream';
-  const UNFINISHED_SAGA: ReadonlySet<IdentitySagaStatus> = new Set([
-    IdentitySagaStatus.Running,
-    IdentitySagaStatus.Suspended,
-    IdentitySagaStatus.Compensating,
+  const UNFINISHED_SAGA: ReadonlySet<TenantSagaStatus> = new Set([
+    TenantSagaStatus.Running,
+    TenantSagaStatus.Suspended,
+    TenantSagaStatus.Compensating,
   ]);
 
   jest.setTimeout(300_000);
@@ -122,7 +121,7 @@ describe('deploy smoke over the public API, in order, as an account it signs up'
       SAGA_TIMEOUT_MS,
       `The end of saga ${created.sagaId}`,
     );
-    expect(saga).toMatchObject({ status: IdentitySagaStatus.Completed });
+    expect(saga).toMatchObject({ status: TenantSagaStatus.Completed });
 
     const switched = await api.call(
       SwitchTenantRoute,

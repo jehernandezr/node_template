@@ -69,9 +69,10 @@ override_data {
         notifications = "https://nt-dev-notifications-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
         reports       = "https://nt-dev-reports-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
         tasks         = "https://nt-dev-tasks-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
+        sagas         = "https://nt-dev-sagas-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
       }
       internal_services = {
-        for service in ["billing", "identity", "notifications", "reports", "tasks"] : service => {
+        for service in ["billing", "identity", "notifications", "reports", "tasks", "sagas"] : service => {
           id          = "svc-0${service}"
           arn         = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${service}"
           listener_id = "listener-0${service}"
@@ -349,8 +350,8 @@ run "files_only_where_asked" {
         ses          = null
 
         compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
-        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => "https://nt-dev-${callee}.example.test" }
-        internal_services        = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
       }
     }
   }
@@ -1118,7 +1119,7 @@ run "internal_api_base_urls_hold_exactly_the_callees" {
 
   assert {
     condition = jsondecode(local.fargate_environment["INTERNAL_API_BASE_URLS"]) == {
-      for callee in ["billing", "notifications", "reports", "tasks"] : callee => "https://nt-dev-${callee}-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
+      for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-dev-${callee}-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
     }
     error_message = "INTERNAL_API_BASE_URLS holds the Lattice URL of each callee of topology.json and of nothing else, not even the service itself."
   }
@@ -1154,7 +1155,7 @@ run "every_role_may_invoke_exactly_the_lattice_services_of_its_callees" {
         Sid      = "InvokeCallees"
         Effect   = "Allow"
         Action   = "vpc-lattice-svcs:Invoke"
-        Resource = [for callee in ["billing", "notifications", "reports", "tasks"] : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}/*"]
+        Resource = [for callee in ["billing", "notifications", "reports", "sagas", "tasks"] : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}/*"]
       }]
     ])
     error_message = "Lattice authorizes a call only when the caller role also allows vpc-lattice-svcs:Invoke: every task and function role, one-off and migrate included, allows it on the Lattice service of each callee of topology.json and of nothing else."
@@ -1247,8 +1248,8 @@ run "telemetry_goes_straight_to_openobserve_with_head_sampling" {
         files_bucket             = null
         ses                      = null
         compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
-        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => "https://nt-staging-${callee}.example.test" }
-        internal_services        = { for callee in ["billing", "identity", "notifications", "reports", "tasks"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-staging-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "identity", "notifications", "reports", "sagas", "tasks"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
       }
     }
   }
