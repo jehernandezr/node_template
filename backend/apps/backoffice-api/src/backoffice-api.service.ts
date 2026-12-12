@@ -1,10 +1,10 @@
-import { sagasContract } from '@contracts/sagas';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { backofficeApiContract } from '@contracts/backoffice-api';
+import { sagasContract } from '@contracts/sagas';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,

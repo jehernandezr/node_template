@@ -1,7 +1,7 @@
-import { sagasContract } from '@contracts/sagas';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { tasksContract } from '@contracts/tasks';
+import { sagasContract } from '@contracts/sagas';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,

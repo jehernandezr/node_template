@@ -49,7 +49,7 @@ export class SagaTestDatabase {
   }
 
   /** A `TypeOrmSagaStore` wired as `SagaPostgresModule` does it. */
-  createStore(): TypeOrmSagaStore {
+  createStore(homeTenantId?: string): TypeOrmSagaStore {
     const kit = this.db.kitFor(this.feature);
     return new TypeOrmSagaStore({
       provider: kit.provider,
@@ -59,6 +59,7 @@ export class SagaTestDatabase {
       instances: new SagaInstanceMapper(),
       steps: new SagaStepLogMapper(),
       tenants: new TenantContext(this.db.requests),
+      ...(homeTenantId === undefined ? {} : { homeTenantId }),
     });
   }
 }

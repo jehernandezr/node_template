@@ -57,7 +57,7 @@ describe('DeployedServiceEnvironment', () => {
       INTERNAL_API_SIGNER: 'sigv4',
       INTERNAL_API_SIGV4_SERVICE: 'vpc-lattice-svcs',
       INTERNAL_API_ROLE_PREFIX: 'node-template-prod',
-      INTERNAL_API_CALLERS: 'backoffice-api,identity,reports',
+      INTERNAL_API_CALLERS: 'backoffice-api,identity,reports,sagas',
     });
     expect(
       Object.keys(JSON.parse(environment['INTERNAL_API_BASE_URLS'] ?? '{}')),
