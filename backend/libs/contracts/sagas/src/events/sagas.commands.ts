@@ -3,12 +3,12 @@ import { SagasCommand } from '../enums/identifiers.enum.ts';
 import { StartSagaPayloadSchema } from '../schemas/saga.schema.ts';
 
 /**
- * Starts a saga. The starter sends it through its outbox in the same transaction as the change that needs the saga,
- * and the sagas service records it once by its id.
+ * Retired: each service now starts its own sagas with `SagaManager`. It stays in the contract until no deployed
+ * service sends it, and a later change removes it with its queue.
  */
 export const StartSagaCommand = defineCommand({
   type: SagasCommand.StartSaga,
   payload: StartSagaPayloadSchema,
   description:
-    'Starts a saga of a type with its initial state. A second start with the same saga id changes nothing.',
+    'Retired: services start their own sagas. Kept until no deployed service sends it.',
 });

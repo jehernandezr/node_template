@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema } from '@contracts/platform';
+import { sagaLogConfigSchema } from '@apps/sagas/engine';
 import {
   internalHttpConfigSchema,
   regionsConfigSchema,
@@ -43,6 +44,7 @@ export const identityConfigSchema = serviceConfigSchema
     IDENTITY_DEVICE_ID_KEY: secret({ minLength: 32 }),
     IDENTITY_DATA_KEY: secret({ minLength: 32 }),
     ...internalHttpConfigSchema.shape,
+    ...sagaLogConfigSchema.shape,
     ACCESS_TOKEN_TTL: envDuration()
       .pipe(z.number().min(600_000).max(900_000))
       .default(IdentityDefaults.defaultAccessTokenTtlMs),

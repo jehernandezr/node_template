@@ -1,6 +1,9 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
 
-/** `saga_directory`, in the catalog: the tenant in whose shard each tracked saga lives and who requested it. */
+/**
+ * `saga_directory`, in the catalog of the saga log: the shard that holds each saga, the tenant it acts for, who
+ * requested it and its idempotency key, unique per tenant across every shard.
+ */
 @Entity({ name: 'saga_directory' })
 export class SagaDirectoryEntity {
   @PrimaryColumn({
@@ -10,14 +13,30 @@ export class SagaDirectoryEntity {
   })
   sagaId!: string;
 
-  @Column({ type: 'varchar', length: 64, name: 'type', nullable: false })
+  @Column({ type: 'varchar', length: 120, name: 'type', nullable: false })
   type!: string;
 
   @Column({ type: 'uuid', name: 'tenant_id', nullable: false })
   tenantId!: string;
 
-  @Column({ type: 'uuid', name: 'requested_by', nullable: false })
-  requestedBy!: string;
+  @Column({
+    type: 'varchar',
+    length: 200,
+    name: 'requested_by',
+    nullable: true,
+  })
+  requestedBy!: string | null;
+
+  @Column({
+    type: 'varchar',
+    length: 200,
+    name: 'idempotency_key',
+    nullable: true,
+  })
+  idempotencyKey!: string | null;
+
+  @Column({ type: 'text', name: 'logical_shard', nullable: false })
+  logicalShard!: string;
 
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt?: Date;

@@ -5,6 +5,7 @@ paths:
   - 'backend/**/messaging/**'
   - 'backend/libs/platform/messaging/**'
   - 'backend/apps/sagas/**'
+  - 'backend/apps/*/src/shared/sagas/**'
   - 'backend/libs/platform/internal-api/**'
   - 'backend/libs/contracts/**/events/**'
 ---
@@ -57,6 +58,7 @@ Typed messaging with CloudEvents, sagas and idempotency with shards are describe
 - Any failure of a step that can be undone compensates every finished step: `BusinessError`, protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the saga deadline; `TransientFailure` suspends and retries, never later than the deadline. <!-- id: backend-messaging-idempotency.28 -->
 - Compensation is idempotent and tolerates the step never having been applied. <!-- id: backend-messaging-idempotency.29 -->
 - Log in the orchestrator's `TypeOrmSagaStore`; `SagaRecoveryJob` resumes sagas with an expired lease every 5 s. <!-- id: backend-messaging-idempotency.30 -->
+- A saga lives in the service that owns it and imports only `@apps/sagas/engine` (`Saga`, `SagaManager`) and `@apps/sagas/engine/nest` (`SagaEngineModule.forRoot`). Only the engine's classes reach the saga log database; choreography without undo stays as events. <!-- id: backend-messaging-idempotency.38 -->
 
 ## Jobs
 

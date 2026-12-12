@@ -14,16 +14,13 @@ import { ReportsRpc } from '@contracts/reports';
 import { TasksRpc } from '@contracts/tasks';
 import { InternalApiReason } from '@platform/internal-api';
 import { RpcOutcome } from '@platform/primitives';
-import { SagaRecoveryJob } from '../../../saga-recovery-job.ts';
-import { SagaStatus } from '../../../../domain/saga.enum.ts';
+import { SagaRecoveryJob, SagaStatus } from '@apps/sagas/engine';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import {
-  CrashingSagaStore,
-  ProcessDied,
-} from '../../../../__tests__/utils/crashing-saga-store.ts';
-import { SagaEngineKit } from '../../../../__tests__/utils/saga-engine-kit.ts';
-import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
-import { SagasRpc, type TenantOnboardingState } from '@contracts/sagas';
+import { CrashingSagaStore, ProcessDied } from '@apps/sagas/test-utils';
+import { SagaEngineKit } from '@apps/sagas/test-utils';
+import { RecordingParticipants } from '@apps/sagas/test-utils';
+import { SagasRpc } from '@contracts/sagas';
+import type { TenantOnboardingState } from '../tenant-onboarding.saga.ts';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;

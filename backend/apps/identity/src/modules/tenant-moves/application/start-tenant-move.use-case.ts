@@ -28,8 +28,8 @@ export interface TenantMoveLaunch {
 
 /**
  * Launches a tenant's move: validates the tenant and the target, records it in `tenant_moves` and starts `MoveTenant`.
- * The saga starts with the deadline `TENANT_MOVE_DEADLINE_MS`. The saga's log lives in the platform tenant's shard, which is never moved: the one of the tenant being
- * moved would be left behind its own barrier.
+ * The saga starts with the deadline `TENANT_MOVE_DEADLINE_MS`. Its log lives in the saga log database, which a tenant move
+ * never touches, so the barrier on the tenant being moved does not stop it.
  */
 @Injectable()
 export class StartTenantMoveUseCase {

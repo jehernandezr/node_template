@@ -22,7 +22,6 @@ import { SagaSettings } from '../../application/saga-settings.ts';
 import type { SagaSettingsInput } from '../../application/saga-settings.ts';
 import type { RpcInvoker } from '../../application/rpc-invoker.ts';
 import type { SagaStore } from '../../application/saga-store.ts';
-import type { SagaDirectory } from '../../application/saga-directory.ts';
 import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
 export interface SagaEngineKitOptions {
@@ -43,7 +42,6 @@ export interface SagaEngineKitOptions {
   readonly requestContext?: RequestContextStore;
   /** The transactions of the use case that starts sagas. */
   readonly transactions?: TransactionManager;
-  readonly directory?: SagaDirectory;
   readonly alarms?: AlarmMetricsPort;
 }
 
@@ -84,8 +82,7 @@ export class SagaEngineKit {
 
   private build(settings: SagaSettings): SagaManager {
     const tracing = new Tracing(new Redactor());
-    const { logger, requestContext, transactions, directory, alarms } =
-      this.options;
+    const { logger, requestContext, transactions, alarms } = this.options;
     const contracts = this.options.contracts ?? this.options.invoker.contracts;
     const manager = new SagaManager({
       store: this.store,
@@ -99,7 +96,6 @@ export class SagaEngineKit {
       outcomes: new RpcOutcomeFactory(new FailureClassifier()),
       ...(contracts === null ? {} : { contracts }),
       ...(logger === undefined ? {} : { logger }),
-      ...(directory === undefined ? {} : { directory }),
       ...(requestContext === undefined
         ? {}
         : { requestContext, tenants: new TenantContext(requestContext) }),

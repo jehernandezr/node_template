@@ -1,14 +1,12 @@
-import { InMemorySagaDirectory } from './in-memory-saga-directory.ts';
+import { SagaType } from '@contracts/sagas';
 import { SagaEngineKit } from './saga-engine-kit.ts';
+import { SagaInstanceBuilder } from './saga-instance-builder.ts';
 import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
 import { ListUnsettledSagasUseCase } from '../../application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from '../../application/read-saga.use-case.ts';
-import { StartSagaUseCase } from '../../application/start-saga.use-case.ts';
-import { DeleteAccountSaga } from '../../application/sagas/delete-account/delete-account.saga.ts';
-import { MoveTenantSaga } from '../../application/sagas/move-tenant/move-tenant.saga.ts';
-import { TenantOnboardingSaga } from '../../application/sagas/tenant-onboarding/tenant-onboarding.saga.ts';
+import { SagaStatus } from '../../domain/saga.enum.ts';
 
-/** The use cases of the sagas service over an in-memory engine whose participants answer every step. */
+/** The use cases of the sagas service over an in-memory saga log, where a test records the sagas a service ran. */
 export class SagasHarness {
   static readonly USER = {
     userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
@@ -16,18 +14,33 @@ export class SagasHarness {
   };
   static readonly SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
 
-  readonly participants = new RecordingParticipants();
-  readonly directory = new InMemorySagaDirectory();
   readonly kit = new SagaEngineKit({
-    invoker: this.participants,
-    definitions: [
-      new TenantOnboardingSaga(),
-      new DeleteAccountSaga(),
-      new MoveTenantSaga(),
-    ],
-    directory: this.directory,
+    invoker: new RecordingParticipants(),
+    definitions: [],
   });
-  readonly starter = new StartSagaUseCase(this.kit.sagas);
-  readonly reader = new ReadSagaUseCase(this.kit.sagas, this.directory);
+  readonly reader = new ReadSagaUseCase(this.kit.sagas);
   readonly unsettled = new ListUnsettledSagasUseCase(this.kit.store);
+
+  /**
+   * Records in the log the account deletion that `USER` requested, as identity would have run it.
+   * @param status Status the saga reached.
+   */
+  async record(status: SagaStatus = SagaStatus.Completed): Promise<void> {
+    const now = this.kit.clock.now();
+    await this.kit.store.create(
+      SagaInstanceBuilder.aSaga()
+        .with({
+          id: SagasHarness.SAGA_ID,
+          type: SagaType.DeleteAccount,
+          status,
+          context: {
+            tenantId: SagasHarness.USER.homeTenantId,
+            actorId: SagasHarness.USER.userId,
+          },
+          createdAt: now,
+          updatedAt: now,
+        })
+        .build(),
+    );
+  }
 }

@@ -1,12 +1,11 @@
 import { FinishTenantMoveRpc } from '@contracts/identity';
-import type { TenantMoveRef } from '@contracts/platform';
-import {
-  SagaType,
-  TENANT_MOVE_PARTICIPANTS,
-  type MoveTenantState,
-} from '@contracts/sagas';
-import { Saga } from '../../saga.ts';
+import type { TenantMoveRef, TenantMoveReturn } from '@contracts/platform';
+import { SagaType, TENANT_MOVE_PARTICIPANTS } from '@contracts/sagas';
+import { Saga } from '@apps/sagas/engine';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
+
+/** The move and where the tenant lived before it. */
+export type MoveTenantState = TenantMoveReturn;
 
 /**
  * Move of a tenant to another shard group, in its region or another one. First each service copies with writes open

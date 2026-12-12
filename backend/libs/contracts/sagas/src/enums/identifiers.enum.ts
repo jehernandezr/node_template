@@ -19,7 +19,7 @@ export enum SagasRoute {
   GetSaga = 'sagas.sagas.get',
 }
 
-/** Commands the sagas service receives. */
+/** Commands the sagas service received; retired with `StartSagaCommand`. */
 export enum SagasCommand {
   StartSaga = 'sagas.saga.start.v1',
 }
@@ -29,7 +29,7 @@ export enum SagasQueue {
   Start = 'sagas-start',
 }
 
-/** Every saga the platform runs, named after the service that starts it. */
+/** Every saga the platform runs, named after the service that owns and runs it. */
 export enum SagaType {
   TenantOnboarding = 'identity.tenant-onboarding',
   DeleteAccount = 'identity.delete-account',

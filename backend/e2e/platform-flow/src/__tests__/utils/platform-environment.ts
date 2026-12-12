@@ -38,6 +38,7 @@ export class PlatformEnvironment {
         return {
           ...this.identityBase,
           ...shared,
+          ...this.sagaLog(),
           SERVICE_NAME: PlatformService.Identity,
           FEATURE_FLAGS: JSON.stringify([
             {
@@ -60,13 +61,6 @@ export class PlatformEnvironment {
           BILLING_GRACE_DAYS: String(PlatformEnvironment.GRACE_DAYS),
           ...DemoPlanCatalog.environment(),
         };
-      case PlatformService.Sagas:
-        return {
-          ...shared,
-          SAGAS_HOME_TENANT_ID: String(
-            this.identityBase['IDENTITY_PLATFORM_TENANT_ID'],
-          ),
-        };
       default:
         return shared;
     }
@@ -78,6 +72,17 @@ export class PlatformEnvironment {
 
   baseUrlOf(service: PlatformService): string {
     return this.urlOf(this.portOf(service));
+  }
+
+  private sagaLog(): ConfigEnv {
+    const sagas = this.databases[PlatformService.Sagas].environment();
+    return {
+      SAGA_LOG_DB_USER: sagas['DB_USER'],
+      SAGA_LOG_DB_PASSWORD: sagas['DB_PASSWORD'],
+      SAGA_LOG_DB_CATALOG_NAME: sagas['DB_CATALOG_NAME'],
+      SAGA_LOG_DB_CATALOG_INSTANCE: sagas['DB_CATALOG_INSTANCE'],
+      SAGA_LOG_DB_INSTANCES: sagas['DB_INSTANCES'],
+    };
   }
 
   private sharedOf(service: PlatformService): ConfigEnv {

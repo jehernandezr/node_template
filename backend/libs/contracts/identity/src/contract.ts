@@ -63,7 +63,6 @@ import {
   PasswordResetsQueue,
   PermissionsChangedEvent,
   RecordUsageReference,
-  StartSagaReference,
   SecurityAlertRaisedEvent,
   SendPasswordResetCommand,
   SessionRevokedEvent,
@@ -518,6 +517,6 @@ export const identityContract = defineServiceContract({
     billing: BillingEventsQueue,
     passwordResets: PasswordResetsQueue,
   },
-  sends: [SendPasswordResetCommand, RecordUsageReference, StartSagaReference],
+  sends: [SendPasswordResetCommand, RecordUsageReference],
   errors: { IdentityErrorCode: identityErrorCatalog },
 });

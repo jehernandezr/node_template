@@ -12,14 +12,12 @@ import {
   IdentityRpc,
   IdentityQueue,
   IdentityRoute,
-  SagasReference,
 } from '../enums/identifiers.enum.ts';
 import {
   BillingEventsReference,
   RecordUsageReference,
 } from '../events/billing.references.ts';
 import { SendPasswordResetCommand } from '../events/identity.commands.ts';
-import { StartSagaReference } from '../events/sagas.references.ts';
 import {
   BillingEventsQueue,
   PasswordResetsQueue,
@@ -173,14 +171,12 @@ describe('identity lifecycle contract', () => {
     ]);
   });
 
-  it('declares the password reset command it sends to itself, the usage command it sends to billing and the saga start', () => {
+  it('declares the password reset command it sends to itself and the usage command it sends to billing', () => {
     expect(identityContract.sends).toEqual([
       SendPasswordResetCommand,
       RecordUsageReference,
-      StartSagaReference,
     ]);
     expect(RecordUsageReference.type).toBe(BillingReference.RecordUsage);
-    expect(StartSagaReference.type).toBe(SagasReference.StartSaga);
   });
 
   it('lists the route of the deletion and leaves the saga status to the sagas service', () => {

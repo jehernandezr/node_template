@@ -13,7 +13,6 @@ import {
   SagaIssueCode,
   SagaStatus,
 } from '../domain/saga.enum.ts';
-import type { SagaDirectory, TrackedSagaView } from './saga-directory.ts';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
 import {
   SagaInstance,
@@ -26,6 +25,7 @@ import {
   SagaStepRunner,
   type SagaStepRunnerDeps,
 } from './saga-step-runner.ts';
+import type { TrackedSagaView } from './saga-store.ts';
 
 /** What a saga starts with. */
 export interface SagaStart<TState> {
@@ -35,8 +35,7 @@ export interface SagaStart<TState> {
   /** Tenant in whose shard the saga lives and on whose behalf it calls. Defaults to the current request's. */
   readonly tenantId?: string;
   /**
-   * Who requests the saga: it acts as them. When set, the saga is also recorded in the directory with its tenant, so
-   * only they can follow it with `view`, and its id is its idempotency key.
+   * Who requests the saga: it acts as them, only they can follow it with `view`, and its id is its idempotency key.
    */
   readonly requestedBy?: string;
   /** Budget from the start; it can only shorten the saga's `maxLifetimeMs`. */
@@ -55,8 +54,6 @@ export interface SagaManagerDeps extends Omit<SagaStepRunnerDeps, 'publish'> {
   readonly resolver: RpcResolver;
   /** Calls the steps call, to validate the sagas against them. */
   readonly contracts?: ContractRegistry;
-  /** Where each requested saga lives and who requested it; without it `requestedBy` only sets the actor. */
-  readonly directory?: SagaDirectory;
   /** Without it, the RPCs' context is only what the start passes. */
   readonly requestContext?: RequestContextStore;
   /** With it, a saga is created and run with its tenant in the request context, which the store routes by. */
@@ -134,6 +131,15 @@ export class SagaManager {
       );
     }
     this.pending.push(...sagas);
+  }
+
+  /**
+   * The types of the registered sagas: the ones this manager can run.
+   * @returns The types.
+   */
+  types(): readonly string[] {
+    this.seal();
+    return [...(this.sagas as ReadonlyMap<string, Saga>).keys()];
   }
 
   /**
@@ -225,13 +231,11 @@ export class SagaManager {
   }
 
   /**
-   * Creates an instance and runs it until it pauses or finishes. With `requestedBy` it is first recorded in the
-   * directory: if the process crashes between the two writes, the requester never received the id, and an entry
-   * without an instance reads like a saga that does not exist. Inside an open transaction the instance is created with
-   * it and returned in `Running`, and the steps run after the commit, because a remote call made inside a transaction
-   * that is later rolled back would leave effects without a log to compensate them. The instance is written and run
-   * with the tenant of its context, so it lives on that tenant's shard. If the run fails after the commit, the lease
-   * expires and `SagaRecoveryJob` resumes it.
+   * Creates an instance and runs it until it pauses or finishes. The store records it with the actor of its context
+   * as requester. Inside an open transaction the instance is created with it and returned in `Running`, and the steps
+   * run after the commit, because a remote call made inside a transaction that is later rolled back would leave effects
+   * without a log to compensate them. The instance is written and run with the tenant of its context. If the run fails
+   * after the commit, the lease expires and `SagaRecoveryJob` resumes it.
    * @param saga Saga class.
    * @param start Initial state, id, tenant, requester, deadline and idempotency key.
    * @returns The instance.
@@ -247,17 +251,7 @@ export class SagaManager {
     SagaInstance.assertJson(context);
     const sagaId = start.sagaId ?? this.deps.ids.next().toString();
     const tracked =
-      start.requestedBy !== undefined &&
-      this.deps.directory !== undefined &&
-      context.tenantId !== undefined;
-    if (tracked) {
-      await this.deps.directory?.record({
-        sagaId,
-        type,
-        tenantId: context.tenantId as string,
-        requestedBy: start.requestedBy as string,
-      });
-    }
+      start.requestedBy !== undefined && context.tenantId !== undefined;
     const key = start.idempotencyKey ?? (tracked ? sagaId : null);
     return this.inTenantOf(context, () =>
       this.create(type, sagaId, key, start, context),
@@ -298,10 +292,22 @@ export class SagaManager {
     requestedBy: string,
   ): Promise<TrackedSagaView | null> {
     const found = await this.requested(sagaId);
-    if (found === null || found[0] !== requestedBy) {
-      return null;
-    }
-    const [, instance, type] = found;
+    return found === null || found[0] !== requestedBy
+      ? null
+      : SagaManager.viewOf(found[1], found[2]);
+  }
+
+  /**
+   * Reads the status of a saga, whoever requested it.
+   * @param sagaId Saga to read.
+   * @returns The view, or `null` if the saga does not exist.
+   */
+  async find(sagaId: string): Promise<TrackedSagaView | null> {
+    const found = await this.requested(sagaId);
+    return found === null ? null : SagaManager.viewOf(found[1], found[2]);
+  }
+
+  private static viewOf(instance: SagaInstance, type: string): TrackedSagaView {
     return {
       sagaId: instance.id,
       type,
@@ -315,8 +321,8 @@ export class SagaManager {
 
   private async requested(
     sagaId: string,
-  ): Promise<[string, SagaInstance, string] | null> {
-    const entry = (await this.deps.directory?.find(sagaId)) ?? null;
+  ): Promise<[string | null, SagaInstance, string] | null> {
+    const entry = await this.deps.store.entry(sagaId);
     if (entry === null) {
       return null;
     }

@@ -4,7 +4,7 @@
   "info": {
     "title": "sagas",
     "version": "2",
-    "description": "Sagas: starts, runs, recovers and reports every saga of the platform, and compensates the ones whose run died."
+    "description": "Sagas: keeps the saga log of the region, reports its sagas and compensates the ones whose run died."
   },
   "paths": {
     "/v1/sagas/{sagaId}": {
