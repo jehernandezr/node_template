@@ -18,5 +18,5 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
   chmod 700 "$PGDATA"
 fi
 
-exec postgres -c hot_standby=on -c shared_buffers=64MB -c ssl=on \
+exec postgres -c hot_standby=on -c shared_buffers=64MB -c max_connections=400 -c ssl=on \
   -c ssl_cert_file=/var/lib/postgresql/tls/server.pem -c ssl_key_file=/var/lib/postgresql/tls/server.key

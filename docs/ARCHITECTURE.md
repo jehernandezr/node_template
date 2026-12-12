@@ -1718,6 +1718,7 @@ On the Raspberry Pi, use the Podman socket of the user (`export DOCKER_HOST=unix
 - A script fails as it would in AWS: read its output. The services and one-off tasks run as `nt-emulator-ecs-*` containers (`podman logs`), the Lambda functions as `nt-emulator-localstack-lambda-*` containers, and Moto logs each data plane request it refuses.
 - `<service> has <n> targets that are not healthy`: the health check of the target group fails on that container; `aws elbv2 describe-target-health` gives the reason, and `podman logs` of the container why it does not answer.
 - A service fails with `self-signed certificate in certificate chain`: the emulator CA is not where `NODE_EXTRA_CA_CERTS` points in that container; the ECS agent and LocalStack mount it at the RDS bundle path that `service-base` sets.
+- A service answers 500 and the PostgreSQL log says `remaining connection slots are reserved`: every service connects straight to the primary, with no RDS Proxy to pool its connections, so `max_connections` of the primary (and of the replica, which needs as many) must cover the pools of every running service.
 - `Error: timeout while waiting for plugin to start`: Terraform could not start a provider plugin in time on a loaded host; run the deploy again.
 - A Terraform error names an API that an emulator lacks or answers differently from AWS, or a data plane answers differently from AWS: close the gap in the emulator (`backend/infra/emulator/moto` or `localstack`), never in Terraform or in the pipeline scripts.
 

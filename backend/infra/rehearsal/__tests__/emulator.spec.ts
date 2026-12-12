@@ -340,6 +340,25 @@ describe('EmulatorStack', () => {
     assert.match(full, /EMULATOR_ENGINE_SOCKET.*:\/var\/run\/docker\.sock/);
   });
 
+  it('gives the full profile primary room for the connections of every service, and the replica as many', () => {
+    const full = readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8');
+    const replica = readFileSync(
+      join(ROOT, 'backend/infra/emulator/postgres/replica-entrypoint.sh'),
+      'utf8',
+    );
+
+    const primary = Number(/'max_connections=(\d+)'/.exec(full)?.[1]);
+    assert.ok(
+      primary >= 400,
+      'each service connects straight to the primary, with no RDS Proxy to pool its connections',
+    );
+    assert.equal(
+      Number(/-c max_connections=(\d+)/.exec(replica)?.[1]),
+      primary,
+      'a hot standby refuses to start with fewer connections than its primary',
+    );
+  });
+
   it('starts the light profile from one file and the full profile from both, and stops every service', () => {
     const commands = new FakeCommands([
       [
