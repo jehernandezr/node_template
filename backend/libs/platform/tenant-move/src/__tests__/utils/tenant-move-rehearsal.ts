@@ -142,9 +142,7 @@ export class TenantMoveRehearsal {
     this.db = new ShardedTestDatabase({
       shard: {
         entities: [],
-        migrations: [
-          ...options.shardMigrations,
-        ],
+        migrations: [...options.shardMigrations],
       },
       catalog: { entities: [], migrations: [] },
       shardExtensions: options.extensions ?? [],

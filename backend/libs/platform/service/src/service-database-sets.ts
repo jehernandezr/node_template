@@ -21,20 +21,11 @@ export class ServiceDatabaseSets {
   } {
     return {
       shard: {
-        entities: [
-          ...platformShardEntities,
-          ...service.shard.entities,
-        ],
-        migrations: [
-          ...platformShardMigrations,
-          ...service.shard.migrations,
-        ],
+        entities: [...platformShardEntities, ...service.shard.entities],
+        migrations: [...platformShardMigrations, ...service.shard.migrations],
       },
       catalog: {
-        entities: [
-          ...platformCatalogEntities,
-          ...service.catalog.entities,
-        ],
+        entities: [...platformCatalogEntities, ...service.catalog.entities],
         migrations: [
           ...platformCatalogMigrations,
           ...service.catalog.migrations,
