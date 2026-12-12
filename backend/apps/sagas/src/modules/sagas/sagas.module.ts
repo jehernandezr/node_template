@@ -15,26 +15,23 @@ import {
   Tracing,
 } from '@platform/observability';
 import {
-  AcrossShards,
   CatalogDataSource,
-  EntityManagerProvider,
   PersistenceContextProvider,
-  TenantMaintenanceSession,
+  ShardDataSources,
+  ShardLister,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { SagasSettings } from '../../sagas.settings.ts';
 import { InternalClientInvoker } from './adapters/internal-client-invoker.ts';
 import { SagaInstanceEntity } from './adapters/entities/saga-instance.entity.ts';
 import { SagaStepLogEntity } from './adapters/entities/saga-step-log.entity.ts';
 import { SagaInstanceMapper } from './adapters/saga-instance.mapper.ts';
 import { SagaStepLogMapper } from './adapters/saga-step-log.mapper.ts';
-import { TypeOrmSagaDirectory } from './adapters/typeorm-saga-directory.ts';
+import { SagaLogDatabase } from './adapters/saga-log-database.ts';
 import { TypeOrmSagaStore } from './adapters/typeorm-saga-store.ts';
 import { RpcInvoker } from './application/rpc-invoker.ts';
 import { ListUnsettledSagasUseCase } from './application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from './application/read-saga.use-case.ts';
-import { SagaDirectory } from './application/saga-directory.ts';
 import { SagaManager } from './application/saga-manager.ts';
 import { SagaRecoveryJob } from './application/saga-recovery-job.ts';
 import { SagaRetentionJob } from './application/saga-retention-job.ts';
@@ -49,8 +46,9 @@ import { SagasController } from './handlers/sagas.controller.ts';
 import { SagasInternalHandler } from './handlers/sagas.internal.ts';
 
 /**
- * The saga engine and every saga of the platform. `SagaManager` runs the sagas on the log in the shard of the
- * region's platform tenant (`SAGAS_HOME_TENANT_ID`), calls the participants through the internal client and is sealed
+ * The saga engine and every saga of the platform. `SagaManager` runs the sagas on the saga log, which is this
+ * service's own database set and spreads the sagas over its shards by id, calls the participants through the internal
+ * client and is sealed
  * at bootstrap, so an invalid saga brings down the startup. `SchedulingModule` discovers the recovery and retention
  * jobs. The handlers serve the start command, the status route and the lookup and list-unsettled RPCs.
  */
@@ -62,53 +60,47 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
   ],
   controllers: [SagasController],
   providers: [
-    SagasSettings,
     SagaInstanceMapper,
     SagaStepLogMapper,
     TenantOnboardingSaga,
     DeleteAccountSaga,
     MoveTenantSaga,
     {
+      provide: SagaLogDatabase,
+      useFactory: (
+        shards: ShardDataSources,
+        catalog: CatalogDataSource,
+        lister: ShardLister,
+        clock: Clock,
+      ) => new SagaLogDatabase({ shards, catalog, lister, clock }),
+      inject: [ShardDataSources, CatalogDataSource, ShardLister, Clock],
+    },
+    {
       provide: SagaStore,
       useFactory: (
-        settings: SagasSettings,
-        provider: EntityManagerProvider,
+        database: SagaLogDatabase,
         context: PersistenceContextProvider,
-        acrossShards: AcrossShards,
-        maintenance: TenantMaintenanceSession,
         instances: SagaInstanceMapper,
         steps: SagaStepLogMapper,
         requests: RequestContextStore,
         logger?: LoggerPort,
       ) =>
         new TypeOrmSagaStore({
-          provider,
+          database,
           context,
-          acrossShards,
-          maintenance,
           instances,
           steps,
           tenants: new TenantContext(requests),
-          homeTenantId: settings.values.SAGAS_HOME_TENANT_ID,
           ...(logger === undefined ? {} : { logger }),
         }),
       inject: [
-        SagasSettings,
-        EntityManagerProvider,
+        SagaLogDatabase,
         PersistenceContextProvider,
-        AcrossShards,
-        TenantMaintenanceSession,
         SagaInstanceMapper,
         SagaStepLogMapper,
         RequestContextStore,
         { token: LoggerPort, optional: true },
       ],
-    },
-    {
-      provide: SagaDirectory,
-      useFactory: (catalog: CatalogDataSource) =>
-        new TypeOrmSagaDirectory(catalog),
-      inject: [CatalogDataSource],
     },
     {
       provide: RpcInvoker,
@@ -132,7 +124,6 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
         tracing: Tracing,
         restorer: TraceContextRestorer,
         failures: FailureClassifier,
-        directory: SagaDirectory,
         requestContext: RequestContextStore,
         transactions: TransactionManager,
         alarms?: AlarmMetricsPort,
@@ -151,7 +142,6 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
           ...(invoker.contracts === null
             ? {}
             : { contracts: invoker.contracts }),
-          directory,
           requestContext,
           tenants: new TenantContext(requestContext),
           transactions,
@@ -167,7 +157,6 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
         Tracing,
         TraceContextRestorer,
         FailureClassifier,
-        SagaDirectory,
         RequestContextStore,
         TransactionManager,
         { token: AlarmMetricsPort, optional: true },

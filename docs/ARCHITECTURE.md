@@ -1263,15 +1263,15 @@ The real saga places the tenant in every directory follower before opening the b
 
 **Log in the database**
 
-The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `TypeOrmSagaStore` routes every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its RPCs use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
+The saga log is its own database set: the catalog and the shards of the `sagas` service, apart from the database of the service that runs the saga. `SagaLogDatabase` opens its connections. A new saga goes to the shard its id lands on in a consistent hash ring of `@platform/sharding` over the shards the catalog lists, and `saga_directory` records that shard, so adding a shard never strands a running saga. The `tenant_id` column keeps the tenant the saga acts on, which its RPCs use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The saga starts after the business transaction that needs it commits.
 
-| Table                                | Content                                                                                                                                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `saga.instances`                     | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel           |
-| `saga.step_log`                      | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates |
-| `saga_directory` (the sagas catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `SagaManager` finds a saga by its id without walking shards                                                  |
+| Table                                | Content                                                                                                                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saga.instances`                     | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor, `traceparent` and idempotency key                                         |
+| `saga.step_log`                      | One record per step attempt: RPC, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates |
+| `saga_directory` (the sagas catalog) | Where each saga lives: saga id, type, tenant, requester, idempotency key (unique per tenant across shards) and logical shard. No payloads                                                    |
 
-`TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result is read through `GET /v1/sagas/{sagaId}` or `sagas.sagas.get.v1`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
+`TypeOrmSagaStore` implements the `SagaStore` port over `SagaLogDatabase`: it finds a saga's shard in the directory, or where its id lands when the directory has no entry, stores the instance and its step in the same transaction on that shard, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. Recovery, retention and the unsettled list walk every shard of the set. A saga's result is read through `GET /v1/sagas/{sagaId}` or `sagas.sagas.get.v1`. A job purges finished sagas, with their directory entries, after the retention period, and a large payload is stored by reference.
 
 **Protocol of each step (write-ahead)**
 
@@ -1284,7 +1284,7 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 **Recovery**
 
 - Whoever runs a saga takes a lease (`lease_owner`, `lease_until` = now + 30 s) and renews it while working.
-- `SagaRecoveryJob` runs every 5 seconds and when each instance starts, as a `ScheduledJob` in the worker in every environment. It walks the shards with `AcrossShards`, takes with `FOR UPDATE SKIP LOCKED` the active sagas with an expired lease or a due `next_attempt_at` and resumes them from the log. The owning service resumes it, without depending on whoever invoked it.
+- `SagaRecoveryJob` runs every 5 seconds and when each instance starts, as a `ScheduledJob` in the worker in every environment. It walks the shards of the saga log, takes with `FOR UPDATE SKIP LOCKED` the active sagas with an expired lease or a due `next_attempt_at` and resumes them from the log. The owning service resumes it, without depending on whoever invoked it.
 - Asynchronous steps (reply through a queue) stay in `WaitingReply`, correlated by the key. If the reply takes longer than the contract declares, recovery resends the command with the same key.
 
 **How it reacts to each result**

@@ -91,6 +91,20 @@ export function runSagaStoreContract(
           );
         }));
 
+      it('records the type and the actor of a new saga as its requester, and nothing for an unknown one', () =>
+        inStore(async () => {
+          const original = saga(1)
+            .with({ context: { actorId: 'actor-1' } })
+            .build();
+          await harness.store.create(original);
+          expect(await harness.store.entry(id(1))).toMatchObject({
+            sagaId: id(1),
+            type: original.type,
+            requestedBy: 'actor-1',
+          });
+          expect(await harness.store.entry(id(99))).toBeNull();
+        }));
+
       it('allows several instances without a key', () =>
         inStore(async () => {
           await harness.store.create(saga(1).build());

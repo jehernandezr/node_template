@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { TenantSagaStatus } from '@contracts/platform';
 import { SagaType, type SagaSummary } from '@contracts/sagas';
-import { SagaDirectory, type TrackedSagaView } from './saga-directory.ts';
 import { SagaManager } from './saga-manager.ts';
+import type { TrackedSagaView } from './saga-store.ts';
 import { SagaStatus } from '../domain/saga.enum.ts';
 
 /** Reads the status of a saga, for the user who requested it or for the service that started it. */
@@ -23,10 +23,7 @@ export class ReadSagaUseCase {
     Object.values(SagaType),
   );
 
-  constructor(
-    private readonly sagas: SagaManager,
-    private readonly directory: SagaDirectory,
-  ) {}
+  constructor(private readonly sagas: SagaManager) {}
 
   /**
    * Reads a saga for the user who requested it.
@@ -47,12 +44,7 @@ export class ReadSagaUseCase {
    * @returns Its status, or `null` when it does not exist.
    */
   async byId(sagaId: string): Promise<SagaSummary | null> {
-    const entry = await this.directory.find(sagaId);
-    return entry === null
-      ? null
-      : ReadSagaUseCase.summary(
-          await this.sagas.view(sagaId, entry.requestedBy),
-        );
+    return ReadSagaUseCase.summary(await this.sagas.find(sagaId));
   }
 
   private static summary(view: TrackedSagaView | null): SagaSummary | null {

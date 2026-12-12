@@ -421,7 +421,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-start | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
-| `SAGAS_HOME_TENANT_ID` | required | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |

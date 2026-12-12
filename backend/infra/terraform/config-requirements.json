@@ -346,7 +346,6 @@
       "OTEL_TRACES_SAMPLER_ARG": "optional",
       "PROBLEM_TYPE_BASE_URL": "optional",
       "REGIONS": "optional",
-      "SAGAS_HOME_TENANT_ID": "required",
       "SERVICE_NAME": "required",
       "SERVICE_REGION": "optional",
       "SERVICE_VERSION": "optional",

@@ -54,21 +54,37 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await db.stop();
     });
 
+    async function shardOf(id: string): Promise<string> {
+      return (await saga.database().place(id)).logicalShard;
+    }
+
+    async function otherShard(id: string): Promise<string> {
+      const shard = await shardOf(id);
+      return shard === ShardedTestDatabase.SHARD_A
+        ? ShardedTestDatabase.SHARD_B
+        : ShardedTestDatabase.SHARD_A;
+    }
+
+    async function idsOnBothShards(): Promise<[string, string]> {
+      const first = await shardOf(ID_A);
+      for (let n = 0x10; n < 0xff; n++) {
+        const candidate = `0193f1c2-0000-7000-8000-0000000000${n.toString(16)}`;
+        if ((await shardOf(candidate)) !== first) {
+          return [ID_A, candidate];
+        }
+      }
+      throw new Error('every candidate id lands on the same shard');
+    }
+
     runSagaStoreContract('TypeOrmSagaStore', async () => ({
       store,
       within: (body) => inA(body),
-      reset: async () => {
-        await db.acrossShards.run(({ dataSource }) =>
-          dataSource.query('TRUNCATE "saga"."step_log", "saga"."instances"'),
-        );
-      },
+      reset: () => saga.reset(),
     }));
 
     describe('real store criteria', () => {
       beforeEach(async () => {
-        await db.acrossShards.run(({ dataSource }) =>
-          dataSource.query('TRUNCATE "saga"."step_log", "saga"."instances"'),
-        );
+        await saga.reset();
       });
 
       it('(a) two commitStep calls with the same version: one wins and the other gets ConcurrentModification or LeaseLost', async () => {
@@ -142,7 +158,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           store.create(SagaInstanceBuilder.aSaga().with({ id: ID_C }).build()),
         );
         const source = await db.sources.get({
-          logicalShard: ShardedTestDatabase.SHARD_A,
+          logicalShard: await shardOf(ID_C),
           instance: ShardedTestDatabase.INSTANCE,
         });
         const locker = source.createQueryRunner();
@@ -167,14 +183,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(afterCommit.map((i) => i.id)).toContain(ID_C);
       });
 
-      it('(d) a TENANT_A saga is not visible with TENANT_B and lives only in the A shard', async () => {
+      it('(d) a TENANT_A saga is not visible with TENANT_B and lives only on the shard its id places it on', async () => {
         await inA(() =>
           store.create(SagaInstanceBuilder.aSaga().with({ id: ID_A }).build()),
         );
 
         expect(await inB(() => store.get(ID_A))).toBeNull();
-        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_A)).toBe(1);
-        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_A)).toBe(0);
+        expect(await rowsOn(await shardOf(ID_A), ID_A)).toBe(1);
+        expect(await rowsOn(await otherShard(ID_A), ID_A)).toBe(0);
       });
 
       it('(e) findRecoverable and purge walk both shards', async () => {
@@ -220,8 +236,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
         );
 
         expect(await store.purge({ before: NOW })).toBe(2);
-        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_C)).toBe(0);
-        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_D)).toBe(0);
+        expect(await rowsOn(await shardOf(ID_C), ID_C)).toBe(0);
+        expect(await rowsOn(await shardOf(ID_D), ID_D)).toBe(0);
+        expect(await store.entry(ID_C)).toBeNull();
       });
 
       it('(f) runIn finds a B saga without runAs', async () => {
@@ -240,11 +257,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(found?.id).toBe(ID_B);
       });
 
-      it('(g) create with a TENANT_B instance inside TENANT_A writes it on the B shard, where forTenant reads it', async () => {
+      it('(g) create with a TENANT_B instance inside TENANT_A records it for TENANT_B, where forTenant reads it', async () => {
         const foreign = SagaInstanceBuilder.aSaga()
           .with({
             id: ID_C,
-            context: { tenantId: ShardedTestDatabase.TENANT_B },
+            context: {
+              tenantId: ShardedTestDatabase.TENANT_B,
+              actorId: '0193f1c2-0000-7000-8000-0000000000c1',
+            },
           })
           .build();
 
@@ -253,26 +273,51 @@ new ContainerRuntime(process.env).describeIfAvailable(
           store.forTenant(ShardedTestDatabase.TENANT_B).get(ID_C),
         );
 
-        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_C)).toBe(1);
-        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_C)).toBe(0);
         expect(found?.id).toBe(ID_C);
+        expect(await store.entry(ID_C)).toEqual({
+          sagaId: ID_C,
+          type: foreign.type,
+          tenantId: ShardedTestDatabase.TENANT_B,
+          requestedBy: '0193f1c2-0000-7000-8000-0000000000c1',
+        });
       });
 
-      it('(i) with a home tenant, a TENANT_B saga lives on the home shard and keeps TENANT_B as its tenant', async () => {
-        const home = saga.createStore(ShardedTestDatabase.TENANT_A);
-        const foreign = SagaInstanceBuilder.aSaga()
-          .with({
-            id: ID_C,
-            context: { tenantId: ShardedTestDatabase.TENANT_B },
-          })
-          .build();
+      it('(i) a key already used in the tenant on the other shard is rejected and leaves no row', async () => {
+        const [first, second] = await idsOnBothShards();
+        await inA(() =>
+          store.create(
+            SagaInstanceBuilder.aSaga()
+              .with({ id: first, idempotencyKey: 'same' })
+              .build(),
+          ),
+        );
 
-        await inB(() => home.create(foreign));
-        const found = await inB(() => home.get(ID_C));
+        await expect(
+          inA(() =>
+            store.create(
+              SagaInstanceBuilder.aSaga()
+                .with({ id: second, idempotencyKey: 'same' })
+                .build(),
+            ),
+          ),
+        ).rejects.toMatchObject({ code: SagaErrorCode.DuplicateSaga });
 
-        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_C)).toBe(1);
-        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_C)).toBe(0);
-        expect(found?.context?.tenantId).toBe(ShardedTestDatabase.TENANT_B);
+        expect(await rowsOn(await shardOf(second), second)).toBe(0);
+        expect((await inA(() => store.findByIdempotencyKey('same')))?.id).toBe(
+          first,
+        );
+      });
+
+      it('(j) a saga whose directory entry is gone is still found where its id places it', async () => {
+        await inA(() =>
+          store.create(SagaInstanceBuilder.aSaga().with({ id: ID_A }).build()),
+        );
+        const catalog = await db.catalog.get();
+        await catalog.query('TRUNCATE "saga_directory"');
+
+        const fresh = saga.createStore();
+
+        expect((await inA(() => fresh.get(ID_A)))?.id).toBe(ID_A);
       });
 
       it('(h) a TENANT_B saga without context shows up as recoverable with its tenant and is read inside runIn', async () => {

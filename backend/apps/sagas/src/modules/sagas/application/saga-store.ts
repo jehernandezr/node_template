@@ -1,3 +1,4 @@
+import { type SagaStatus } from '../domain/saga.enum.ts';
 import { type SagaInstance, type StepLogEntry } from './saga-instance.ts';
 
 /**
@@ -27,7 +28,8 @@ export abstract class SagaStore {
   }
 
   /**
-   * Inserts a new instance. @throws SagaError `DuplicateSaga` if the id or the idempotency key already exist.
+   * Inserts a new instance and records it in the directory, with the actor of its context as requester.
+   * @throws SagaError `DuplicateSaga` if the id or the idempotency key already exist.
    * @param instance New instance.
    */
   abstract create(instance: SagaInstance): Promise<void>;
@@ -45,6 +47,13 @@ export abstract class SagaStore {
    * @returns The instance, or `null`.
    */
   abstract findByIdempotencyKey(key: string): Promise<SagaInstance | null>;
+
+  /**
+   * The directory entry of a saga, whatever tenant it acts for.
+   * @param sagaId Saga id.
+   * @returns Its type, tenant and requester, or `null` when the store never recorded it.
+   */
+  abstract entry(sagaId: string): Promise<SagaDirectoryEntry | null>;
 
   /**
    * Atomically checks the lease token and the version, and writes
@@ -152,4 +161,25 @@ export interface SagaPurge {
   readonly before: Date;
   /** Maximum sagas per call. By default, `SagaStore.DEFAULT_PURGE_LIMIT`. */
   readonly limit?: number;
+}
+
+/** What the store records about a saga, whatever tenant it acts for. */
+export interface SagaDirectoryEntry {
+  readonly sagaId: string;
+  /** Type of the saga, as its definition declares it. */
+  readonly type: string;
+  /** Tenant the saga acts for. */
+  readonly tenantId: string;
+  /** Who requested the saga, when someone did: only they can read its status. */
+  readonly requestedBy: string | null;
+}
+
+/** The status of a saga, as its requester reads it. */
+export interface TrackedSagaView {
+  readonly sagaId: string;
+  readonly type: string;
+  readonly status: SagaStatus;
+  readonly startedAt: Date;
+  /** When it finished; `null` while it can still change something. */
+  readonly finishedAt: Date | null;
 }

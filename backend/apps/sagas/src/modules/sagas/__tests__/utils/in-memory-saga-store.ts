@@ -9,6 +9,7 @@ import { StepStatus } from '../../domain/saga.enum.ts';
 import type { DispatchWrite } from '../../application/saga-store.ts';
 import type { FencedWrite } from '../../application/saga-store.ts';
 import type { SagaPurge } from '../../application/saga-store.ts';
+import type { SagaDirectoryEntry } from '../../application/saga-store.ts';
 import { SagaStore } from '../../application/saga-store.ts';
 
 /** In-memory `SagaStore`. Every read and write goes through a JSON copy, as in a real database. */
@@ -51,6 +52,18 @@ export class InMemorySagaStore extends SagaStore {
     return found === undefined
       ? null
       : SagaInstance.rehydrate(InMemorySagaStore.copy(found));
+  }
+
+  override async entry(sagaId: string): Promise<SagaDirectoryEntry | null> {
+    const found = this.instances.get(sagaId);
+    return found === undefined
+      ? null
+      : {
+          sagaId,
+          type: found.type,
+          tenantId: found.context?.tenantId ?? '',
+          requestedBy: found.context?.actorId ?? null,
+        };
   }
 
   override async commitStep(write: FencedWrite): Promise<SagaInstance> {

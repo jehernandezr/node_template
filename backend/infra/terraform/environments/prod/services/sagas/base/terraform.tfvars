@@ -14,9 +14,7 @@ workers = {
 
 # Non-secret values.
 # The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice.
-environment_variables = {
-  SAGAS_HOME_TENANT_ID = "018f0000-0000-7000-8000-0000000000a2"
-}
+environment_variables = {}
 
 # Secrets in Secrets Manager (variable name to ARN).
 secrets = {}

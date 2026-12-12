@@ -1,54 +1,44 @@
 import type { LoggerPort, TenantContext } from '@platform/observability';
 import {
-  AcrossShards,
-  EntityManagerProvider,
-  ManagerIntent,
   PersistenceContextProvider,
   PersistenceError,
-  SessionSetting,
   PersistenceErrorCode,
-  ShardTargets,
-  TenantMaintenanceSession,
-  TenantWriteFence,
 } from '@platform/persistence';
+import {
+  In,
+  Not,
+  type DataSource,
+  type EntityManager,
+  type QueryDeepPartialEntity,
+} from 'typeorm';
 import { SagaError, SagaErrorCode } from '../application/saga-error.ts';
 import {
   SagaInstance,
   type StepLogEntry,
 } from '../application/saga-instance.ts';
-import { SagaStatus, StepStatus } from '../domain/saga.enum.ts';
 import {
   SagaStore,
   type DispatchWrite,
   type FencedWrite,
+  type SagaDirectoryEntry,
   type SagaPurge,
 } from '../application/saga-store.ts';
-import {
-  In,
-  Not,
-  type EntityManager,
-  type QueryDeepPartialEntity,
-} from 'typeorm';
+import { SagaStatus, StepStatus } from '../domain/saga.enum.ts';
+import { SagaDirectoryEntity } from './entities/saga-directory.entity.ts';
 import { SagaInstanceEntity } from './entities/saga-instance.entity.ts';
-import type { SagaInstanceMapper } from './saga-instance.mapper.ts';
 import { SagaStepLogEntity } from './entities/saga-step-log.entity.ts';
+import type { SagaInstanceMapper } from './saga-instance.mapper.ts';
+import type { SagaLogDatabase } from './saga-log-database.ts';
 import type { SagaStepLogMapper } from './saga-step-log.mapper.ts';
 
 /** Collaborators of `TypeOrmSagaStore`. */
 export interface TypeOrmSagaStoreDeps {
-  readonly provider: EntityManagerProvider;
+  readonly database: SagaLogDatabase;
   readonly context: PersistenceContextProvider;
-  readonly acrossShards: AcrossShards;
-  readonly maintenance: TenantMaintenanceSession;
   readonly instances: SagaInstanceMapper;
   readonly steps: SagaStepLogMapper;
   /** Opens the saga tenant in the request context for `runIn`. */
   readonly tenants: TenantContext;
-  /**
-   * Tenant whose shard holds every saga, whatever tenant each one acts for. Without it, each saga lives in the shard
-   * of its own tenant.
-   */
-  readonly homeTenantId?: string;
   readonly logger?: LoggerPort;
 }
 
@@ -78,33 +68,36 @@ const RUNNABLE_STATUSES: readonly SagaStatus[] = [
   SagaStatus.Compensating,
 ];
 
-/** Statuses finished successfully: the ones retention deletes. */
-const PURGEABLE_STATUSES: readonly SagaStatus[] = [
+/** Settled statuses: a saga in one of them changes nothing any more. */
+const SETTLED_STATUSES: readonly SagaStatus[] = [
   SagaStatus.Completed,
   SagaStatus.Compensated,
 ];
 
 /**
- * `SagaStore` on TypeORM and Postgres. The log lives in the `saga` schema
- * of the shard of the home tenant when there is one, else of the saga tenant: `create` routes by the instance's tenant, and every other query by the tenant
- * `forTenant` pinned or, without a pin, the tenant of the request context, which `runIn` and
- * `SagaManager.start` open for the saga. Each guarded write is an `UPDATE ...
- * WHERE id = :id AND version = :v AND lease_token = :t`, and the instance and its
- * step are saved in the same transaction. Every read goes to the primary,
- * because fencing needs freshly committed data.
- *
- * With a home tenant, every query is routed to that tenant's shard while the `tenant_id` column keeps the tenant the
- * saga acts on; recovery and retention run in a `TenantMaintenanceSession`.
+ * `SagaStore` on TypeORM and Postgres, over the saga log database set (`SagaLogDatabase`), apart from the database of
+ * the service that runs the saga. `create` places the saga on a shard by its id and records it in the catalog's saga
+ * directory with its tenant, requester, idempotency key and shard; every later read or write of the saga goes to that
+ * shard, found in the directory (cached) or, for a saga whose directory entry was never written, by the same
+ * placement. Queries are scoped to the tenant `forTenant` pinned or, without a pin, the tenant of the request context,
+ * which `runIn` and `SagaManager.start` open for the saga. Each guarded write is an `UPDATE ... WHERE id = :id AND
+ * version = :v AND lease_token = :t`, and the instance and its step are saved in the same transaction. Every read
+ * goes to the primary, because fencing needs freshly committed data. Recovery, retention and the unsettled list walk
+ * every shard of the set.
  */
 export class TypeOrmSagaStore extends SagaStore {
+  /** Saga shards remembered at most, so the directory is read once per saga and process. */
+  static readonly MAX_REMEMBERED = 10_000;
+
   private pinnedTenant: string | null = null;
+  private readonly remembered = new Map<string, string>();
 
   constructor(private readonly deps: TypeOrmSagaStoreDeps) {
     super();
   }
 
   /**
-   * Runs `body` with the instance tenant in the request context, so every query and call of the run goes to its shard.
+   * Runs `body` with the instance tenant in the request context, so every RPC of the run acts for it.
    * @param instance Saga instance.
    * @param body Work to run.
    * @returns What `body` returns.
@@ -142,36 +135,59 @@ export class TypeOrmSagaStore extends SagaStore {
   }
 
   /**
-   * Inserts the instance in the shard of its tenant, or of the store's tenant when its context names none.
-   * `ON CONFLICT DO NOTHING` does not abort the caller's transaction, unlike a uniqueness
-   * error, so a repeated id and a repeated key are treated the same.
+   * Inserts the instance on the shard its id places it on, then records it in the directory. A repeated id or a
+   * repeated key in the tenant is caught by the directory across every shard: the instance just inserted is deleted
+   * and the saga rejected. `ON CONFLICT DO NOTHING` does not abort the caller's transaction, unlike a uniqueness error.
    * @throws SagaError `DuplicateSaga` if the id or the key already exist.
    * @throws PersistenceError `PersistenceTenantRequired` without a tenant in the instance, a pin or the context.
    */
   override async create(instance: SagaInstance): Promise<void> {
     const tenantId = instance.tenantId ?? this.tenantId();
+    const location = await this.deps.database.place(instance.id);
+    const shard = await this.deps.database.shard(location.logicalShard);
     const row = this.deps.instances.toPersistence(instance, tenantId);
-    await this.write(tenantId, async (manager) => {
-      const result = await manager
+    const inserted = await shard
+      .createQueryBuilder()
+      .insert()
+      .into(SagaInstanceEntity)
+      .values(row as QueryDeepPartialEntity<SagaInstanceEntity>)
+      .orIgnore()
+      .returning('id')
+      .execute();
+    if (inserted.raw.length === 0) {
+      throw TypeOrmSagaStore.duplicate(instance.id);
+    }
+    const catalog = await this.deps.database.catalog();
+    const recorded = await catalog
+      .createQueryBuilder()
+      .insert()
+      .into(SagaDirectoryEntity)
+      .values({
+        sagaId: instance.id,
+        type: instance.type,
+        tenantId,
+        requestedBy: instance.context?.actorId ?? null,
+        idempotencyKey: instance.idempotencyKey,
+        logicalShard: location.logicalShard,
+      })
+      .orIgnore()
+      .returning('saga_id')
+      .execute();
+    if (recorded.raw.length === 0) {
+      await shard
         .createQueryBuilder()
-        .insert()
-        .into(SagaInstanceEntity)
-        .values(row as QueryDeepPartialEntity<SagaInstanceEntity>)
-        .orIgnore()
-        .returning('id')
+        .delete()
+        .from(SagaInstanceEntity)
+        .where('"id" = :id', { id: instance.id })
         .execute();
-      if (result.raw.length === 0) {
-        throw new SagaError(
-          SagaErrorCode.DuplicateSaga,
-          `Saga ${instance.id} or its idempotency key already exists`,
-        );
-      }
-    });
+      throw TypeOrmSagaStore.duplicate(instance.id);
+    }
+    this.remember(instance.id, location.logicalShard);
   }
 
   override async get(id: string): Promise<SagaInstance | null> {
     const tenantId = this.tenantId();
-    const entity = await this.read(tenantId, (manager) =>
+    const entity = await this.read(id, (manager) =>
       manager.findOneBy(SagaInstanceEntity, { id, tenantId }),
     );
     return entity === null ? null : this.deps.instances.toDomain(entity);
@@ -181,10 +197,31 @@ export class TypeOrmSagaStore extends SagaStore {
     key: string,
   ): Promise<SagaInstance | null> {
     const tenantId = this.tenantId();
-    const entity = await this.read(tenantId, (manager) =>
-      manager.findOneBy(SagaInstanceEntity, { idempotencyKey: key, tenantId }),
-    );
-    return entity === null ? null : this.deps.instances.toDomain(entity);
+    const catalog = await this.deps.database.catalog();
+    const entry = await catalog.manager.findOneBy(SagaDirectoryEntity, {
+      tenantId,
+      idempotencyKey: key,
+    });
+    if (entry === null) {
+      return null;
+    }
+    this.remember(entry.sagaId, entry.logicalShard);
+    return this.get(entry.sagaId);
+  }
+
+  override async entry(sagaId: string): Promise<SagaDirectoryEntry | null> {
+    const catalog = await this.deps.database.catalog();
+    const row = await catalog.manager.findOneBy(SagaDirectoryEntity, {
+      sagaId,
+    });
+    return row === null
+      ? null
+      : {
+          sagaId: row.sagaId,
+          type: row.type,
+          tenantId: row.tenantId,
+          requestedBy: row.requestedBy,
+        };
   }
 
   override commitStep(write: FencedWrite): Promise<SagaInstance> {
@@ -210,7 +247,7 @@ export class TypeOrmSagaStore extends SagaStore {
    */
   override async steps(sagaId: string): Promise<StepLogEntry[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read(tenantId, (manager) =>
+    const rows = await this.read(sagaId, (manager) =>
       manager
         .createQueryBuilder(SagaStepLogEntity, 's')
         .innerJoin(SagaInstanceEntity, 'i', 'i.id = s.sagaId')
@@ -225,33 +262,37 @@ export class TypeOrmSagaStore extends SagaStore {
     return rows.map((row) => this.deps.steps.toDomain(row));
   }
 
-  /**
-   * Returns the instances that need a run, across all shards. Each shard is
-   * queried in its own maintenance transaction with `FOR UPDATE SKIP LOCKED`: rows that
-   * another node already took are skipped, and so are the rows of tenants fenced on the shard. It runs beside a move,
-   * whose own saga it may have to resume. There is no request, so it does not use the context tenant.
-   */
+  /** The unfinished sagas of the store's tenant, newest first, from every shard of the set. */
   override async unsettled(limit: number): Promise<SagaInstance[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read(tenantId, (manager) =>
-      manager.find(SagaInstanceEntity, {
-        where: {
-          tenantId,
-          status: Not(In([SagaStatus.Completed, SagaStatus.Compensated])),
-        },
+    const rows = await this.everyShard('saga unsettled list', (shard) =>
+      shard.manager.find(SagaInstanceEntity, {
+        where: { tenantId, status: Not(In([...SETTLED_STATUSES])) },
         order: { createdAt: 'DESC', id: 'DESC' },
         take: limit,
       }),
     );
-    return rows.map((row) => this.deps.instances.toDomain(row));
+    return rows
+      .sort(
+        (a, b) =>
+          b.createdAt.getTime() - a.createdAt.getTime() ||
+          b.id.localeCompare(a.id),
+      )
+      .slice(0, limit)
+      .map((row) => this.deps.instances.toDomain(row));
   }
 
+  /**
+   * Returns the instances that need a run, from every shard of the set. Each shard is queried with
+   * `FOR UPDATE SKIP LOCKED`, so rows another node is writing are skipped. There is no request, so it does not use
+   * the context tenant: the row's tenant completes the candidate for `runIn`.
+   */
   override async findRecoverable(
     now: Date,
     limit: number,
   ): Promise<SagaInstance[]> {
-    const result = await this.deps.acrossShards.run(({ dataSource }) =>
-      this.deps.maintenance.runBesideMoves(dataSource.manager, (manager) =>
+    const rows = await this.everyShard('saga recovery', (shard) =>
+      shard.transaction((manager) =>
         manager
           .createQueryBuilder(SagaInstanceEntity, 'i')
           .setLock('pessimistic_write')
@@ -264,27 +305,20 @@ export class TypeOrmSagaStore extends SagaStore {
               now,
             },
           )
-          .andWhere(TenantWriteFence.unfenced('"i"."tenant_id"'))
           .orderBy('i.updatedAt', 'ASC')
           .addOrderBy('i.id', 'ASC')
           .limit(limit)
           .getMany(),
       ),
     );
-    if (result.partial) {
-      this.deps.logger?.warn('saga recovery skipped shards', {
-        failures: result.failures,
-      });
-    }
-    const rows = result.results
-      .flatMap((shard) => shard.value)
+    return rows
       .sort(
         (a, b) =>
           a.updatedAt.getTime() - b.updatedAt.getTime() ||
           a.id.localeCompare(b.id),
       )
-      .slice(0, limit);
-    return rows.map((row) => this.recoverable(row));
+      .slice(0, limit)
+      .map((row) => this.recoverable(row));
   }
 
   override tryAcquireLease(
@@ -294,7 +328,7 @@ export class TypeOrmSagaStore extends SagaStore {
     now: Date,
   ): Promise<boolean> {
     const tenantId = this.tenantId();
-    return this.write(tenantId, async (manager) => {
+    return this.write(id, async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -314,18 +348,14 @@ export class TypeOrmSagaStore extends SagaStore {
     until: Date,
   ): Promise<boolean> {
     const tenantId = this.tenantId();
-    return this.write(tenantId, async (manager) => {
+    return this.write(id, async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
         .set({ leaseUntil: until })
         .where(
           '"id" = :id AND "tenant_id" = :tenantId AND "lease_token" = :token',
-          {
-            id,
-            tenantId,
-            token,
-          },
+          { id, tenantId, token },
         )
         .execute();
       return result.affected === 1;
@@ -334,70 +364,98 @@ export class TypeOrmSagaStore extends SagaStore {
 
   override async releaseLease(id: string, token: string): Promise<void> {
     const tenantId = this.tenantId();
-    await this.write(tenantId, (manager) =>
+    await this.write(id, (manager) =>
       manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
         .set({ leaseToken: null, leaseUntil: null })
         .where(
           '"id" = :id AND "tenant_id" = :tenantId AND "lease_token" = :token',
-          {
-            id,
-            tenantId,
-            token,
-          },
+          { id, tenantId, token },
         )
         .execute(),
     );
   }
 
   /**
-   * Deletes old sagas finished successfully, with their log, across all
-   * shards. `limit` is per shard: each shard deletes at most that number in one pass. Each shard runs in a
-   * maintenance transaction, so a shard with a move halfway through is skipped until the next pass.
+   * Deletes old sagas finished successfully, with their log, shard by shard until `limit` sagas are gone, and then
+   * their directory entries. A shard that fails is logged and skipped until the next pass.
    */
   override async purge(options: SagaPurge): Promise<number> {
-    const limit = options.limit ?? SagaStore.DEFAULT_PURGE_LIMIT;
-    const result = await this.deps.acrossShards.run(({ dataSource }) =>
-      this.deps.maintenance.run(dataSource.manager, async (manager) => {
-        const doomed = await manager
-          .createQueryBuilder(SagaInstanceEntity, 'i')
-          .select(['i.id'])
-          .setLock('pessimistic_write')
-          .setOnLocked('skip_locked')
-          .where('i.status IN (:...statuses) AND i.updatedAt < :before', {
-            statuses: PURGEABLE_STATUSES,
-            before: options.before,
-          })
-          .andWhere(TenantWriteFence.unfenced('"i"."tenant_id"'))
-          .orderBy('i.updatedAt', 'ASC')
-          .limit(limit)
-          .getMany();
-        const ids = doomed.map((row) => row.id);
-        if (ids.length === 0) {
-          return 0;
-        }
-        await manager
-          .createQueryBuilder()
-          .delete()
-          .from(SagaStepLogEntity)
-          .where('"saga_id" IN (:...ids)', { ids })
-          .execute();
-        await manager
-          .createQueryBuilder()
-          .delete()
-          .from(SagaInstanceEntity)
-          .where('"id" IN (:...ids)', { ids })
-          .execute();
-        return ids.length;
-      }),
-    );
-    if (result.partial) {
-      this.deps.logger?.warn('saga purge skipped shards', {
-        failures: result.failures,
-      });
+    let remaining = options.limit ?? SagaStore.DEFAULT_PURGE_LIMIT;
+    const ids: string[] = [];
+    for (const location of await this.deps.database.shards()) {
+      if (remaining <= 0) {
+        break;
+      }
+      try {
+        const shard = await this.deps.database.shard(location.logicalShard);
+        const purged = await TypeOrmSagaStore.purgeShard(
+          shard,
+          options.before,
+          remaining,
+        );
+        ids.push(...purged);
+        remaining -= purged.length;
+      } catch (error) {
+        this.deps.logger?.warn('saga purge skipped a shard', {
+          shard: location.logicalShard,
+          error,
+        });
+      }
     }
-    return result.results.reduce((total, shard) => total + shard.value, 0);
+    if (ids.length > 0) {
+      const catalog = await this.deps.database.catalog();
+      await catalog
+        .createQueryBuilder()
+        .delete()
+        .from(SagaDirectoryEntity)
+        .where('"saga_id" IN (:...ids)', { ids })
+        .execute();
+      for (const id of ids) {
+        this.remembered.delete(id);
+      }
+    }
+    return ids.length;
+  }
+
+  /** Deletes at most `limit` settled sagas older than `before` from one shard, with their log, and returns their ids. */
+  private static purgeShard(
+    shard: DataSource,
+    before: Date,
+    limit: number,
+  ): Promise<string[]> {
+    return shard.transaction(async (manager) => {
+      const doomed = await manager
+        .createQueryBuilder(SagaInstanceEntity, 'i')
+        .select(['i.id'])
+        .setLock('pessimistic_write')
+        .setOnLocked('skip_locked')
+        .where('i.status IN (:...statuses) AND i.updatedAt < :before', {
+          statuses: SETTLED_STATUSES,
+          before,
+        })
+        .orderBy('i.updatedAt', 'ASC')
+        .limit(limit)
+        .getMany();
+      const ids = doomed.map((row) => row.id);
+      if (ids.length === 0) {
+        return [];
+      }
+      await manager
+        .createQueryBuilder()
+        .delete()
+        .from(SagaStepLogEntity)
+        .where('"saga_id" IN (:...ids)', { ids })
+        .execute();
+      await manager
+        .createQueryBuilder()
+        .delete()
+        .from(SagaInstanceEntity)
+        .where('"id" IN (:...ids)', { ids })
+        .execute();
+      return ids;
+    });
   }
 
   /**
@@ -409,7 +467,7 @@ export class TypeOrmSagaStore extends SagaStore {
     const tenantId = this.tenantId();
     const instance = write.instance;
     const props = instance.toProps();
-    return this.write(tenantId, async (manager) => {
+    return this.write(instance.id, async (manager) => {
       const update = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -509,7 +567,7 @@ export class TypeOrmSagaStore extends SagaStore {
 
   /**
    * Returns the instance that is a candidate for a run. If its context had no tenant, the row's tenant completes it for routing.
-   * This candidate only serves so `runIn` routes it to the shard. The engine reads the instance again with `get`, which keeps the original context.
+   * This candidate only serves so `runIn` opens its tenant. The engine reads the instance again with `get`, which keeps the original context.
    */
   private recoverable(row: SagaInstanceEntity): SagaInstance {
     const instance = this.deps.instances.toDomain(row);
@@ -531,42 +589,85 @@ export class TypeOrmSagaStore extends SagaStore {
     return tenantId;
   }
 
-  private read<T>(
-    tenantId: string,
+  private async read<T>(
+    sagaId: string,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
-    return this.inTenantSession(tenantId, ManagerIntent.ReadPrimary, fn);
+    const shard = await this.shardOf(sagaId);
+    const runner = shard.createQueryRunner('master');
+    try {
+      return await fn(runner.manager);
+    } finally {
+      await runner.release();
+    }
   }
 
-  private write<T>(
-    tenantId: string,
+  private async write<T>(
+    sagaId: string,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
-    return this.inTenantSession(tenantId, ManagerIntent.Write, fn);
+    const shard = await this.shardOf(sagaId);
+    return shard.transaction(fn);
   }
 
-  /** Outside an open transaction, a read runs in a read-only one: `app.tenant_id` only lives inside a transaction. */
-  private inTenantSession<T>(
-    tenantId: string,
-    intent: ManagerIntent,
-    fn: (manager: EntityManager) => Promise<T>,
-  ): Promise<T> {
-    return this.deps.provider.run(
-      {
-        target: ShardTargets.tenant(this.deps.homeTenantId ?? tenantId),
-        intent,
-      },
-      async (manager) => {
-        if (manager.queryRunner?.isTransactionActive === true) {
-          await TypeOrmSagaStore.bindTenant(manager, tenantId);
-          return fn(manager);
-        }
-        return manager.transaction(async (transaction) => {
-          await transaction.query('SET TRANSACTION READ ONLY');
-          await TypeOrmSagaStore.bindTenant(transaction, tenantId);
-          return fn(transaction);
-        });
-      },
+  /** The shard of a saga: remembered, in the directory, or where its id places it when the directory has no entry. */
+  private async shardOf(sagaId: string): Promise<DataSource> {
+    let logicalShard = this.remembered.get(sagaId) ?? null;
+    if (logicalShard === null) {
+      const catalog = await this.deps.database.catalog();
+      const entry = await catalog.manager.findOneBy(SagaDirectoryEntity, {
+        sagaId,
+      });
+      logicalShard =
+        entry?.logicalShard ??
+        (await this.deps.database.place(sagaId)).logicalShard;
+      if (entry !== null) {
+        this.remember(sagaId, logicalShard);
+      }
+    }
+    return this.deps.database.shard(logicalShard);
+  }
+
+  private remember(sagaId: string, logicalShard: string): void {
+    if (this.remembered.size >= TypeOrmSagaStore.MAX_REMEMBERED) {
+      this.remembered.clear();
+    }
+    this.remembered.set(sagaId, logicalShard);
+  }
+
+  /** Runs `query` on every shard of the set and joins the rows; a shard that fails is logged and skipped. */
+  private async everyShard<T>(
+    work: string,
+    query: (shard: DataSource) => Promise<T[]>,
+  ): Promise<T[]> {
+    const shards = await this.deps.database.shards();
+    const results = await Promise.allSettled(
+      shards.map(async (location) =>
+        query(await this.deps.database.shard(location.logicalShard)),
+      ),
+    );
+    const failures = results.flatMap((result, index) =>
+      result.status === 'rejected'
+        ? [
+            {
+              shard: shards[index].logicalShard,
+              error: result.reason as unknown,
+            },
+          ]
+        : [],
+    );
+    if (failures.length > 0) {
+      this.deps.logger?.warn(`${work} skipped shards`, { failures });
+    }
+    return results.flatMap((result) =>
+      result.status === 'fulfilled' ? result.value : [],
+    );
+  }
+
+  private static duplicate(id: string): SagaError {
+    return new SagaError(
+      SagaErrorCode.DuplicateSaga,
+      `Saga ${id} or its idempotency key already exists`,
     );
   }
 
@@ -575,15 +676,5 @@ export class TypeOrmSagaStore extends SagaStore {
       PersistenceErrorCode.TenantRequired,
       'The saga store needs a tenant: the instance, a forTenant pin or the context',
     );
-  }
-
-  private static async bindTenant(
-    manager: EntityManager,
-    tenantId: string,
-  ): Promise<void> {
-    await manager.query('SELECT set_config($1, $2, true)', [
-      SessionSetting.TenantId,
-      tenantId,
-    ]);
   }
 }

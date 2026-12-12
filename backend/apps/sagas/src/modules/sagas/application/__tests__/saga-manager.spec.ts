@@ -14,7 +14,6 @@ import {
   StepStatus,
 } from '../../domain/saga.enum.ts';
 import { RpcOutcome } from '@platform/primitives';
-import { InMemorySagaDirectory } from '../../__tests__/utils/in-memory-saga-directory.ts';
 import { SagaStepRunner } from '../saga-step-runner.ts';
 import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import {
@@ -83,13 +82,11 @@ describe('SagaManager tracking', () => {
 
   function setup() {
     const participant = new FakeParticipant();
-    const directory = new InMemorySagaDirectory();
     const kit = new SagaEngineKit({
       invoker: participant,
       definitions: [new ThreeStepSaga()],
-      directory,
     });
-    return { kit, participant, directory, tracked: kit.sagas };
+    return { kit, participant, tracked: kit.sagas };
   }
 
   const startOf = () => ({
@@ -101,11 +98,11 @@ describe('SagaManager tracking', () => {
 
   describe('requested sagas', () => {
     it('records the saga with its type, tenant and requester and runs it on their behalf', async () => {
-      const { kit, directory, tracked } = setup();
+      const { kit, tracked } = setup();
 
       await tracked.start(ThreeStepSaga, startOf());
 
-      expect(directory.entries.get(SAGA_ID)).toEqual({
+      expect(await kit.store.entry(SAGA_ID)).toEqual({
         sagaId: SAGA_ID,
         type: new ThreeStepSaga().type,
         tenantId: TENANT,
@@ -158,12 +155,12 @@ describe('SagaManager tracking', () => {
     });
 
     it('records the saga once when it is started again with the same id', async () => {
-      const { kit, directory, tracked } = setup();
+      const { kit, tracked } = setup();
 
       await tracked.start(ThreeStepSaga, startOf());
       await tracked.start(ThreeStepSaga, { ...startOf(), requestedBy: BEA });
 
-      expect(directory.entries.get(SAGA_ID)?.requestedBy).toBe(ANA);
+      expect((await kit.store.entry(SAGA_ID))?.requestedBy).toBe(ANA);
       expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
     });
   });
