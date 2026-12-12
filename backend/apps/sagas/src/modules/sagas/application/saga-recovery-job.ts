@@ -16,7 +16,7 @@ import { SagaJob } from '../domain/saga.enum.ts';
 
 /** Collaborators of `SagaRecoveryJob`. */
 export interface SagaRecoveryJobDeps {
-  readonly sagas: Pick<SagaManager, 'resume'>;
+  readonly sagas: Pick<SagaManager, 'resume' | 'types'>;
   readonly store: SagaStore;
   readonly settings: SagaSettings;
   readonly clock: Clock;
@@ -63,9 +63,14 @@ export class SagaRecoveryJob extends ScheduledJob {
    * @returns The report.
    */
   async runOnce(limit: number): Promise<RecoveryReport> {
+    const types = this.deps.sagas.types();
+    if (types.length === 0) {
+      return { resumed: [], failed: [] };
+    }
     const candidates = await this.deps.store.findRecoverable(
       this.deps.clock.now(),
       limit,
+      types,
     );
     const resumed: string[] = [];
     const failed: RecoveryFailure[] = [];

@@ -303,8 +303,8 @@
       },
       "subscriptions": [],
       "consumer": "sagas",
-      "producers": ["identity"],
-      "description": "Sagas to start, sent by the services that need them."
+      "producers": [],
+      "description": "Retired: sagas to start, from services deployed before each one ran its own sagas."
     }
   ],
   "routes": [
@@ -520,7 +520,7 @@
       "target": "sagas-start",
       "targetKind": "queue",
       "owner": "sagas",
-      "producers": ["identity"]
+      "producers": []
     },
     {
       "type": "tasks.task.created.v1",

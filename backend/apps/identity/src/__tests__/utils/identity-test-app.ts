@@ -1,4 +1,5 @@
 import { HttpApplicationSetup } from '@platform/http/nest';
+import { SagaLogTestServer } from '@apps/sagas/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { ViewerAddress, type HttpTestClient } from '@platform/http/test-utils';
 import { ShardRouter } from '@platform/sharding';
@@ -27,6 +28,7 @@ export class IdentityTestApp implements IdentityEntry {
   static readonly DEFAULT_IP = '198.51.100.1';
 
   readonly peers = new PeerServicesStub();
+  private readonly sagaLog = new SagaLogTestServer();
   private readonly servers = new IdentityTestServers();
   private readonly app = new ServiceTestApp({
     definition: identityService,
@@ -36,15 +38,17 @@ export class IdentityTestApp implements IdentityEntry {
     peerUrls: () => this.peers.baseUrls(),
   });
 
-  /** Starts the databases, the peer stubs and identity, and seeds the region's tenants. */
+  /** Starts the databases, the saga log, the peer stubs and identity, and seeds the region's tenants. */
   async start(overrides: ConfigEnv = {}): Promise<void> {
-    await this.app.start(overrides);
+    await this.sagaLog.start();
+    await this.app.start({ ...this.sagaLog.environment(), ...overrides });
     await this.get(SeedRegionTenantsUseCase).execute();
   }
 
-  /** Stops identity, the peer stubs and the databases. */
-  stop(): Promise<void> {
-    return this.app.stop();
+  /** Stops identity, the peer stubs, the saga log and the databases. */
+  async stop(): Promise<void> {
+    await this.app.stop();
+    await this.sagaLog.stop();
   }
 
   /** The environment identity started with. */

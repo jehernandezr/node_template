@@ -179,6 +179,17 @@ const depConstraints = [
 ];
 
 /**
+ * The saga orchestrator is the only code of an app another app may import: `@apps/sagas/engine` (`Saga`,
+ * `SagaManager`), `@apps/sagas/engine/nest` (`SagaEngineModule`) and, in tests, its `@apps/sagas/test-utils`. Every other import of an app stays
+ * forbidden, and the entities of the saga log stay private to the engine.
+ */
+const SAGA_ENGINE_IMPORTS = [
+  '^@apps/sagas/engine$',
+  '^@apps/sagas/engine/nest$',
+  '^@apps/sagas/test-utils$',
+];
+
+/**
  * Exceptions to `scope:platform` for reading a service's contracts: `@platform/auth` and its neighbors read the
  * token format and its codes from `@contracts/identity`; `@platform/quotas` and
  * `@platform/metering` talk to billing through its quota call and its usage command. The rule is declared
@@ -192,7 +203,10 @@ const allowServiceContracts = (scopes) => (files) => ({
       'error',
       {
         enforceBuildableLibDependency: true,
-        allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+        allow: [
+          '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
+          ...SAGA_ENGINE_IMPORTS,
+        ],
         depConstraints: depConstraints.map((constraint) =>
           constraint.sourceTag === 'scope:platform'
             ? {
@@ -230,6 +244,7 @@ const allowAppImports = (files) => ({
         allow: [
           '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
           '^@apps/[a-z-]+/test-utils$',
+          ...SAGA_ENGINE_IMPORTS,
         ],
         depConstraints,
       },
@@ -252,6 +267,7 @@ const allowServiceNameImport = (files) => ({
         allow: [
           '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
           '^(\\.\\./)+infra/scripts/service-name\\.ts$',
+          ...SAGA_ENGINE_IMPORTS,
         ],
         depConstraints,
       },
@@ -348,7 +364,10 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          allow: [
+            '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
+            ...SAGA_ENGINE_IMPORTS,
+          ],
           /** Dependency rules between projects. */
           depConstraints,
         },

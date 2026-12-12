@@ -1,34 +1,25 @@
 import { PlatformErrorCode, TenantSagaStatus } from '@contracts/platform';
-import { SagaType } from '@contracts/sagas';
 import { TestActors } from '@platform/auth/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { SagasHarness } from '../../__tests__/utils/index.ts';
-import { SagasConsumer } from '../sagas.consumer.ts';
 import { SagasController } from '../sagas.controller.ts';
 import { SagasInternalHandler } from '../sagas.internal.ts';
 
 const { USER, SAGA_ID } = SagasHarness;
-const START = {
-  sagaId: SAGA_ID,
-  tenantId: USER.homeTenantId,
-  requestedBy: USER.userId,
-  saga: { type: SagaType.DeleteAccount, state: { user: USER } },
-} as const;
-
 const handlers = () => {
   const harness = new SagasHarness();
   return {
-    consumer: new SagasConsumer(harness.starter),
+    harness,
     controller: new SagasController(harness.reader),
     internal: new SagasInternalHandler(harness.reader, harness.unsettled),
   };
 };
 
 describe('sagas handlers', () => {
-  it('starts the saga a command asks for and shows it to its requester', async () => {
-    const { consumer, controller } = handlers();
+  it('shows a saga to its requester', async () => {
+    const { harness, controller } = handlers();
 
-    await consumer.onStart(START);
+    await harness.record();
 
     await expect(
       controller.get(
@@ -39,8 +30,8 @@ describe('sagas handlers', () => {
   });
 
   it('answers not found to anyone who did not request the saga', async () => {
-    const { consumer, controller } = handlers();
-    await consumer.onStart(START);
+    const { harness, controller } = handlers();
+    await harness.record();
 
     await expect(
       controller.get({ sagaId: SAGA_ID }, TestActors.user(USER.homeTenantId)),
@@ -48,10 +39,10 @@ describe('sagas handlers', () => {
   });
 
   it('answers the saga by id to the service that started it, or null', async () => {
-    const { consumer, internal } = handlers();
+    const { harness, internal } = handlers();
 
     const before = await internal.getSaga({ sagaId: SAGA_ID });
-    await consumer.onStart(START);
+    await harness.record();
     const after = await internal.getSaga({ sagaId: SAGA_ID });
 
     expect(before.outcome).toEqual({
@@ -64,8 +55,8 @@ describe('sagas handlers', () => {
   });
 
   it('lists the unsettled sagas of a tenant for the company console', async () => {
-    const { consumer, internal } = handlers();
-    await consumer.onStart(START);
+    const { harness, internal } = handlers();
+    await harness.record();
 
     const listed = await internal.listUnsettled({
       tenantId: USER.homeTenantId,

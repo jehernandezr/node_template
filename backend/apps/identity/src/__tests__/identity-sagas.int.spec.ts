@@ -17,7 +17,8 @@ import {
   UserSuspensionReason,
   type TenantCreation,
 } from '@contracts/identity';
-import { SagasCommand, TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
+import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
+import { SagaManager } from '@apps/sagas/engine';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
@@ -25,6 +26,7 @@ import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-ca
 import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.ts';
 import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.ts';
 import {
+  Eventually,
   IdentityJourney,
   IdentityTestApp,
   ShardedUsers,
@@ -84,21 +86,20 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     }
   });
 
-  const queuedStarts = (sagaId: string) =>
-    app
-      .shards()
-      .shardsWith(
-        `SELECT 1 FROM outbox WHERE envelope->>'type' = '${SagasCommand.StartSaga}' AND envelope->'data'->>'sagaId' = '${sagaId}'`,
-      );
+  const started = (sagaId: string) =>
+    Eventually.until(
+      async () => (await app.get(SagaManager).find(sagaId)) !== null,
+      10_000,
+    );
 
-  it('accepts a new tenant and queues its onboarding for the sagas service', async () => {
+  it('accepts a new tenant and starts its onboarding on the saga log', async () => {
     const created = await ana
       .bearer(anaSession.accessToken)
       .post('/v1/tenants', { body: { slug: 'acme-sagas', name: 'Acme' } });
     const { sagaId } = created.body as TenantCreation;
 
     expect(created.status).toBe(202);
-    await expect(queuedStarts(sagaId)).resolves.toHaveLength(1);
+    await started(sagaId);
   });
 
   it('stores the plan features that billing reports and suspends and reactivates the tenant with its subscription', async () => {
@@ -153,13 +154,13 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ]);
   });
 
-  it('deletes an account: identity queues the saga, its steps suspend the user and revokes its sessions, and the purge erases the user, its memberships, its sign-in history, its second factors and its email lookup', async () => {
+  it('deletes an account: identity starts the saga, its steps suspend the user and revokes its sessions, and the purge erases the user, its memberships, its sign-in history, its second factors and its email lookup', async () => {
     const userId = IdentityJourney.userIdFrom(anaSession.accessToken);
 
-    const started = await ana
+    const deletion = await ana
       .bearer(anaSession.accessToken)
       .post('/v1/me/deletion');
-    const { sagaId } = started.body as { sagaId: string };
+    const { sagaId } = deletion.body as { sagaId: string };
     const probe = app.shards();
     const userShard =
       (
@@ -171,8 +172,8 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         `SELECT status, email FROM users WHERE id = '${userId}'`,
       );
 
-    expect(started.status).toBe(202);
-    await expect(queuedStarts(sagaId)).resolves.toHaveLength(1);
+    expect(deletion.status).toBe(202);
+    await started(sagaId);
     await app.internal().invoke(SuspendUserRpc, {
       userId,
       reason: UserSuspensionReason.AccountDeletion,

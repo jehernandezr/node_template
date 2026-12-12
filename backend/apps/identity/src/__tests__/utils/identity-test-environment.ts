@@ -47,6 +47,8 @@ export class IdentityTestEnvironment {
       IDENTITY_DEFAULT_TENANT_ID: ids.next().toString(),
       IDENTITY_PLATFORM_TENANT_ID: ids.next().toString(),
       WEBAUTHN_RP_NAME: 'Identity test',
+      SAGA_LOG_DB_USER: 'sagas_app',
+      SAGA_LOG_DB_CATALOG_NAME: 'sagas_catalog',
     };
   }
 

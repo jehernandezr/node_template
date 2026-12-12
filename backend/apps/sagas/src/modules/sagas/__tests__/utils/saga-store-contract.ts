@@ -10,6 +10,7 @@ const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
 const id = (n: number): string =>
   `0193f1c2-0000-7000-8000-${String(n).padStart(12, '0')}`;
 const TOKEN = 'worker-a:1';
+const TYPES = [SagaInstanceBuilder.aSaga().build().type];
 
 /**
  * `SagaStore` contract tests: the same ones run against the in-memory
@@ -356,7 +357,12 @@ export function runSagaStoreContract(
           await create(7, { status: SagaStatus.Compensated });
           await create(8, { status: SagaStatus.CompensationFailed });
           await create(9, { status: SagaStatus.RequiresIntervention });
-          const found = await harness.store.findRecoverable(NOW, 50);
+          await create(10, {
+            type: 'another.saga',
+            status: SagaStatus.Running,
+            leaseUntil: null,
+          });
+          const found = await harness.store.findRecoverable(NOW, 50, TYPES);
           expect(found.map((instance) => instance.id).sort()).toEqual([
             id(1),
             id(2),
@@ -373,7 +379,7 @@ export function runSagaStoreContract(
           ] as const) {
             await harness.store.create(saga(n).with({ updatedAt }).build());
           }
-          const found = await harness.store.findRecoverable(NOW, 2);
+          const found = await harness.store.findRecoverable(NOW, 2, TYPES);
           expect(found.map((instance) => instance.id)).toEqual([id(1), id(3)]);
         }));
     });

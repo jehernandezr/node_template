@@ -9,12 +9,22 @@ import {
   NotifyUserRpc,
   TemplateParameter,
 } from '@contracts/notifications';
-import {
-  SagaType,
-  TENANT_DIRECTORY_FOLLOWERS,
-  type TenantOnboardingState,
-} from '@contracts/sagas';
-import { Saga } from '../../saga.ts';
+import { SagaType, TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
+import type { TenantDirectoryEntry, UserRef } from '@contracts/platform';
+import { Saga } from '@apps/sagas/engine';
+
+/** What tenant onboarding needs to create, place, bill, activate and welcome a tenant. */
+export interface TenantOnboardingState {
+  tenantId: string;
+  slug: string;
+  name: string;
+  region: string;
+  owner: UserRef;
+  /** Id of the welcome notification, fixed at start so a retry does not duplicate it. */
+  welcomeId: string;
+  /** The placement identity chose, which the other services record in their directories. */
+  directory: TenantDirectoryEntry;
+}
 
 /**
  * Tenant creation: creates the tenant in provisioning, records it in each service's shard directory with the

@@ -111,9 +111,11 @@ export class InMemorySagaStore extends SagaStore {
   override async findRecoverable(
     now: Date,
     limit: number,
+    types: readonly string[],
   ): Promise<SagaInstance[]> {
     const time = now.getTime();
     return [...this.instances.values()]
+      .filter((instance) => types.includes(instance.type))
       .filter((instance) => {
         const leaseExpired =
           instance.leaseUntil === null || instance.leaseUntil.getTime() <= time;

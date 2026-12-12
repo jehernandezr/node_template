@@ -109,6 +109,12 @@ variable "database_access" {
   default     = true
 }
 
+variable "saga_log_access" {
+  description = "Runs sagas, so it writes the saga log of the sagas service directly: the SAGA_LOG_DB_* variables name the sagas app and reader roles and catalog, and the components get rds-db:connect for those roles (not the migrate task)."
+  type        = bool
+  default     = false
+}
+
 variable "database_pool_max" {
   description = "Connections of each pool (DB_POOL_MAX). Transactions pin their RDS Proxy connection, so size it for pinned connections."
   type        = number

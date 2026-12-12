@@ -16,6 +16,7 @@ jest.setTimeout(180_000);
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
 const TOKEN = 'worker-a:1';
+const TYPES = [SagaInstanceBuilder.aSaga().build().type];
 const ID_A = '0193f1c2-0000-7000-8000-0000000000f1';
 const ID_B = '0193f1c2-0000-7000-8000-0000000000f2';
 const ID_C = '0193f1c2-0000-7000-8000-0000000000f3';
@@ -170,7 +171,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             [ID_C],
           );
 
-          const whileLocked = await store.findRecoverable(NOW, 50);
+          const whileLocked = await store.findRecoverable(NOW, 50, TYPES);
 
           expect(whileLocked.map((i) => i.id)).not.toContain(ID_C);
         } finally {
@@ -178,7 +179,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await locker.release();
         }
 
-        const afterCommit = await store.findRecoverable(NOW, 50);
+        const afterCommit = await store.findRecoverable(NOW, 50, TYPES);
 
         expect(afterCommit.map((i) => i.id)).toContain(ID_C);
       });
@@ -209,7 +210,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           ),
         );
 
-        const found = await store.findRecoverable(NOW, 50);
+        const found = await store.findRecoverable(NOW, 50, TYPES);
         expect(found.map((i) => i.id)).toEqual([ID_A, ID_B]);
 
         await inA(() =>
@@ -329,7 +330,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           ),
         );
 
-        const candidate = (await store.findRecoverable(NOW, 50)).find(
+        const candidate = (await store.findRecoverable(NOW, 50, TYPES)).find(
           (i) => i.id === ID_B,
         );
 

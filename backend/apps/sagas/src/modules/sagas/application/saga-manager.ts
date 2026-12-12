@@ -134,6 +134,15 @@ export class SagaManager {
   }
 
   /**
+   * The types of the registered sagas: the ones this manager can run.
+   * @returns The types.
+   */
+  types(): readonly string[] {
+    this.seal();
+    return [...(this.sagas as ReadonlyMap<string, Saga>).keys()];
+  }
+
+  /**
    * Compiles and validates every registered saga at once, so an invalid saga fails at startup and not with its first
    * instance. It is idempotent.
    * @throws SagaError `InvalidDefinition` for a repeated type or any issue; `MissingCompensation` from compilation.

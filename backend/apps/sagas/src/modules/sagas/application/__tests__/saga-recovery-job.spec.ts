@@ -34,6 +34,10 @@ class ScriptedEngine {
     this.outcomes.set(sagaId, error);
   }
 
+  types(): readonly string[] {
+    return [SagaInstanceBuilder.aSaga().build().type];
+  }
+
   async resume(sagaId: string): Promise<SagaInstance> {
     this.resumed.push(sagaId);
     const error = this.outcomes.get(sagaId);
@@ -51,9 +55,10 @@ class RecordingStore extends InMemorySagaStore {
   override async findRecoverable(
     now: Date,
     limit: number,
+    types: readonly string[],
   ): Promise<SagaInstance[]> {
     this.limits.push(limit);
-    return super.findRecoverable(now, limit);
+    return super.findRecoverable(now, limit, types);
   }
 }
 
@@ -254,6 +259,40 @@ describe('SagaRecoveryJob', () => {
     expect(store.seen).toEqual(['a', 'b']);
     expect(engine.resumed).toEqual(['a', 'b']);
     expect(report.resumed).toEqual(['a', 'b']);
+  });
+
+  it('resumes only the sagas of the types its manager runs, and nothing without one', async () => {
+    const store = new InMemorySagaStore();
+    await store.create(expiredSaga('mine'));
+    await store.create(
+      SagaInstanceBuilder.aSaga()
+        .with({
+          id: 'theirs',
+          type: 'another.saga',
+          leaseUntil: new Date(NOW.getTime() - 1),
+        })
+        .build(),
+    );
+    const engine = new ScriptedEngine();
+    const idle = new ScriptedEngine();
+    idle.types = () => [];
+
+    const report = await new SagaRecoveryJob({
+      sagas: engine,
+      store,
+      settings: settings(),
+      clock: new FixedClock(NOW),
+    }).runOnce(10);
+    const nothing = await new SagaRecoveryJob({
+      sagas: idle,
+      store,
+      settings: settings(),
+      clock: new FixedClock(NOW),
+    }).runOnce(10);
+
+    expect(report.resumed).toEqual(['mine']);
+    expect(nothing).toEqual({ resumed: [], failed: [] });
+    expect(idle.resumed).toEqual([]);
   });
 
   it('is scheduled every 5 seconds with its enum name', () => {

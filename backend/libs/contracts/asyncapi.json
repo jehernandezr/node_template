@@ -253,7 +253,7 @@
     },
     "sagas-start": {
       "address": "sagas-start",
-      "description": "Queue of sagas. Sagas to start, sent by the services that need them.",
+      "description": "Queue of sagas. Retired: sagas to start, from services deployed before each one ran its own sagas.",
       "messages": {
         "sagas.saga.start.v1": {
           "$ref": "#/components/messages/sagas.saga.start.v1"
@@ -591,7 +591,7 @@
       "messages": [
         { "$ref": "#/channels/sagas-start/messages/sagas.saga.start.v1" }
       ],
-      "x-producers": ["identity"]
+      "x-producers": []
     },
     "tasks-events.publish": {
       "action": "send",
@@ -958,7 +958,7 @@
       "sagas.saga.start.v1": {
         "name": "sagas.saga.start.v1",
         "title": "sagas.saga.start.v1",
-        "summary": "Starts a saga of a type with its initial state. A second start with the same saga id changes nothing.",
+        "summary": "Retired: services start their own sagas. Kept until no deployed service sends it.",
         "contentType": "application/json",
         "payload": {
           "$ref": "sagas/export/contract.json#/schemas/StartSagaPayload"

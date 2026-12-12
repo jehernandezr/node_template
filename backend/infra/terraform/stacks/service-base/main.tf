@@ -45,11 +45,14 @@ locals {
     })
   }
 
-  databases     = try(local.data.service_databases[local.svc], null)
-  db_roles      = var.database_access ? try(local.data.db_roles[local.svc], null) : null
-  db_connect    = var.database_access ? try(local.data.db_connect_arns[local.svc], null) : null
-  valkey_user   = try(local.data.valkey.user_names[local.svc], null)
-  observability = local.platform.observability
+  databases  = try(local.data.service_databases[local.svc], null)
+  db_roles   = var.database_access ? try(local.data.db_roles[local.svc], null) : null
+  db_connect = var.database_access ? try(local.data.db_connect_arns[local.svc], null) : null
+  # The saga log is the sagas service's database set: a service that runs sagas connects to it as the sagas roles.
+  saga_log_roles   = var.saga_log_access ? try(local.data.db_roles["sagas"], null) : null
+  saga_log_connect = var.saga_log_access ? try(local.data.db_connect_arns["sagas"], null) : null
+  valkey_user      = try(local.data.valkey.user_names[local.svc], null)
+  observability    = local.platform.observability
 
   # Telemetry in AWS: each process exports OTLP/HTTP straight to OpenObserve, with head sampling per
   # environment; logs and metrics are not sampled. The alarm counters go to stdout as CloudWatch embedded metrics
@@ -123,6 +126,14 @@ locals {
       # Tenant moves copy in batches; TENANT_MOVE_TARGETS stays unset so each shard's group follows the naming
       # convention of tenant moves.
       TENANT_MOVE_STRATEGY = "batch"
+    } : {},
+    # The saga log on the same instance, as the sagas app and reader roles (sagaLogConfigSchema).
+    var.saga_log_access ? {
+      SAGA_LOG_DB_USER             = try(local.saga_log_roles.app, null)
+      SAGA_LOG_DB_READER_USER      = try(local.saga_log_roles.reader, null)
+      SAGA_LOG_DB_CATALOG_NAME     = try(local.data.service_databases["sagas"].catalog, null)
+      SAGA_LOG_DB_CATALOG_INSTANCE = local.db_instance
+      SAGA_LOG_DB_INSTANCES        = local.db_instances
     } : {},
     # Serverless Valkey requires TLS and IAM authentication: the client signs a token with its role
     # for VALKEY_CACHE_NAME and connects as VALKEY_USER. The ACL limits keys and channels to
@@ -249,6 +260,16 @@ locals {
             Effect   = "Allow"
             Action   = ["rds-db:connect"]
             Resource = key == "migrate" ? local.db_connect.owner : concat(local.db_connect.app, local.db_connect.reader)
+          }]
+        })
+      },
+      local.saga_log_connect == null || key == "migrate" ? {} : {
+        saga-log-connect = jsonencode({
+          Version = "2012-10-17"
+          Statement = [{
+            Effect   = "Allow"
+            Action   = ["rds-db:connect"]
+            Resource = concat(local.saga_log_connect.app, local.saga_log_connect.reader)
           }]
         })
       },

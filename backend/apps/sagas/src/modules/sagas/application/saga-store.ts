@@ -86,12 +86,17 @@ export abstract class SagaStore {
   /**
    * Instances that need a run: `Running` or `Compensating` with an
    * expired lease, or `Suspended` with `nextAttemptAt <= now`. Oldest
-   * first (`updatedAt`, then `id`). With several shards it walks all of them.
+   * first (`updatedAt`, then `id`), of the given types only. With several shards it walks all of them.
    * @param now Current instant.
    * @param limit Maximum instances.
+   * @param types Saga types to look for.
    * @returns The instances.
    */
-  abstract findRecoverable(now: Date, limit: number): Promise<SagaInstance[]>;
+  abstract findRecoverable(
+    now: Date,
+    limit: number,
+    types: readonly string[],
+  ): Promise<SagaInstance[]>;
 
   /**
    * Sagas of the store's tenant that have not finished: every status but `Completed` and `Compensated`,

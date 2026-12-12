@@ -378,6 +378,7 @@ describe('SmokeEnvironment', () => {
 
     assert.equal(tasks.SERVICE_NAME, 'tasks');
     assert.equal(tasks.DB_CATALOG_NAME, 'tasks_catalog');
+    assert.equal(tasks.SAGA_LOG_DB_CATALOG_NAME, 'sagas_catalog');
     assert.equal(tasks.VALKEY_KEY_PREFIX, 'tasks');
     assert.equal(tasks.VALKEY_URL, 'redis://cache:6379');
     assert.deepEqual(JSON.parse(tasks.DB_INSTANCES), {

@@ -32,6 +32,10 @@
       "@apps/reports/test-utils": [
         "./apps/reports/src/__tests__/utils/index.ts"
       ],
+      "@apps/sagas/engine": ["./apps/sagas/src/modules/sagas/index.ts"],
+      "@apps/sagas/engine/nest": [
+        "./apps/sagas/src/modules/sagas/saga-engine.module.ts"
+      ],
       "@apps/sagas/test-utils": ["./apps/sagas/src/__tests__/utils/index.ts"],
       "@apps/tasks/test-utils": ["./apps/tasks/src/__tests__/utils/index.ts"],
       "@contracts/billing": ["./libs/contracts/billing/src/index.ts"],

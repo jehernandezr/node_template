@@ -7,12 +7,7 @@ const OTHER_USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b09';
 
 const started = async () => {
   const harness = new SagasHarness();
-  await harness.starter.execute({
-    sagaId: SAGA_ID,
-    tenantId: USER.homeTenantId,
-    requestedBy: USER.userId,
-    saga: { type: SagaType.DeleteAccount, state: { user: USER } },
-  });
+  await harness.record();
   return harness;
 };
 

@@ -6,10 +6,10 @@ service_name = "sagas"
 # API runtime and what it may use. The service stack runs it with the routes and sizes of its own tfvars.
 api = { runtime = "fargate" }
 
-# One worker per contract queue: each polls only the queue of its QUEUE_URL. It also runs the outbox relay, the
-# jobs and saga recovery.
+# One worker runs the outbox relay and the saga log jobs. It polls the retired sagas-start queue, whose commands
+# have no handler and go to its dead-letter queue, until the queue leaves the contract.
 workers = {
-  start = { queue = "sagas-start" }
+  jobs = { queue = "sagas-start" }
 }
 
 # Non-secret values.

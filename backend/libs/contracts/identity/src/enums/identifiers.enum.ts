@@ -209,11 +209,3 @@ export enum BillingReference {
   RecordUsage = 'billing.usage.record.v1',
   QuotaExceeded = 'BILLING.QUOTA.EXCEEDED',
 }
-
-/**
- * Messages of the sagas service that identity uses, referenced by name because the sagas contract imports identity;
- * `contracts-export` checks that they exist.
- */
-export enum SagasReference {
-  StartSaga = 'sagas.saga.start.v1',
-}

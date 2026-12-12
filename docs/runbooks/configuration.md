@@ -206,6 +206,12 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SAGA_LOG_DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `SAGA_LOG_DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `SAGA_LOG_DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `SAGA_LOG_DB_PASSWORD` | optional | schema default | - | - |
+| `SAGA_LOG_DB_READER_USER` | optional | service-base | all | dev, staging, prod |
+| `SAGA_LOG_DB_USER` | required | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | required | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
@@ -389,7 +395,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
 | `DB_PASSWORD` | optional | schema default | - | - |
 | `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
-| `DB_READER_USER` | optional | service-base | api, one-off, worker-start | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-jobs | dev, staging, prod |
 | `DB_SSL` | optional | service-base | all | dev, staging, prod |
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
@@ -408,18 +414,18 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
-| `NODE_ENV` | optional | service | api, worker-start | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
 | `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
-| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-start | dev, staging, prod |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-jobs | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
-| `OTEL_SERVICE_NAME` | - | service | api, worker-start | dev, staging, prod |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-jobs | dev, staging, prod |
 | `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
 | `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
-| `QUEUE_URL` | - | service-base | worker-start | dev, staging, prod |
+| `QUEUE_URL` | - | service-base | worker-jobs | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |

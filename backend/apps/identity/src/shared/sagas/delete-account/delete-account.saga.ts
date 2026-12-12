@@ -6,8 +6,14 @@ import {
 import { EraseNotificationsUserDataRpc } from '@contracts/notifications';
 import { EraseReportsUserDataRpc } from '@contracts/reports';
 import { EraseTasksUserDataRpc } from '@contracts/tasks';
-import { SagaType, type DeleteAccountState } from '@contracts/sagas';
-import { Saga } from '../../saga.ts';
+import type { UserRef } from '@contracts/platform';
+import { SagaType } from '@contracts/sagas';
+import { Saga } from '@apps/sagas/engine';
+
+/** The user whose account is deleted. */
+export interface DeleteAccountState {
+  user: UserRef;
+}
 
 /**
  * Account deletion (habeas data). The user is suspended first; then each service erases its own data and identity

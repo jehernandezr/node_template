@@ -10,7 +10,7 @@ import '../../sagas/types/sagas_types.dart';
 
 /// Commands handled by the `sagas` contract.
 abstract final class SagasCommands {
-  /// Starts a saga of a type with its initial state. A second start with the same saga id changes nothing.
+  /// Retired: services start their own sagas. Kept until no deployed service sends it.
   ///
   /// `sagas.saga.start.v1`
   static const startSaga = MessageDescriptor<StartSagaPayload>(

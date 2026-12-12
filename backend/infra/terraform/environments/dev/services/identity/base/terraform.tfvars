@@ -47,3 +47,4 @@ one_off_tasks = {
 secrets = {}
 
 database_access = true
+saga_log_access = true

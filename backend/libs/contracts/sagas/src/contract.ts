@@ -20,11 +20,11 @@ import * as schemas from './schemas/index.ts';
 
 export * from './contract-rpcs.ts';
 
-/** Contract of the sagas service: it starts, runs and reports every saga of the platform. */
+/** Contract of the sagas service: it keeps the saga log of the region and reports the sagas in it. */
 export const sagasContract = defineServiceContract({
   service: 'sagas',
   description:
-    'Sagas: starts, runs, recovers and reports every saga of the platform, and compensates the ones whose run died.',
+    'Sagas: keeps the saga log of the region, reports its sagas and compensates the ones whose run died.',
   enums: { SagaType, SagasRpc, SagasCommand, SagasQueue, SagasRoute },
   constants: { SagasLimits },
   schemas: {

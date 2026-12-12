@@ -290,6 +290,7 @@ export class TypeOrmSagaStore extends SagaStore {
   override async findRecoverable(
     now: Date,
     limit: number,
+    types: readonly string[],
   ): Promise<SagaInstance[]> {
     const rows = await this.everyShard('saga recovery', (shard) =>
       shard.transaction((manager) =>
@@ -305,6 +306,7 @@ export class TypeOrmSagaStore extends SagaStore {
               now,
             },
           )
+          .andWhere('i.type IN (:...types)', { types })
           .orderBy('i.updatedAt', 'ASC')
           .addOrderBy('i.id', 'ASC')
           .limit(limit)

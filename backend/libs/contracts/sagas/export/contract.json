@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "sagas",
-  "description": "Sagas: starts, runs, recovers and reports every saga of the platform, and compensates the ones whose run died.",
+  "description": "Sagas: keeps the saga log of the region, reports its sagas and compensates the ones whose run died.",
   "enums": {
     "SagaType": {
       "values": [
@@ -464,7 +464,7 @@
       "kind": "command",
       "version": 1,
       "payload": { "$ref": "#/schemas/StartSagaPayload" },
-      "description": "Starts a saga of a type with its initial state. A second start with the same saga id changes nothing."
+      "description": "Retired: services start their own sagas. Kept until no deployed service sends it."
     }
   ],
   "errors": {}
