@@ -23,16 +23,17 @@ The owner's decisions for this repository, newest first, and the pending work in
 2. `null` over `undefined` (rule below). Done: every library and app follows it, and `guards/no-undefined-absence` also rejects an indexed element returned as is where `null` marks absence. Its baseline keeps four files on purpose: the TypeORM transformers, which TypeORM calls with `undefined` for an omitted column, and the Express body reader, whose empty body is `undefined`.
 3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. `platform` lost `compute_enabled`, the switch of the old local environment: every environment has compute. Each service declares its one-off tasks (`one_off_tasks`, kept equal to its one-off entrypoints by a guard) and the secrets a task fills (`task_secrets`) as data, and `service-base` names no service.
 4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Done too: every service answers `<service>.tenant-directory.describe.v1`, billing answers `billing.usage.summary.v1`, and the sagas service lists the unsettled sagas of a tenant with `sagas.sagas.list-unsettled.v1`. Identity issues the `aud: backoffice` token with `POST /v1/auth/backoffice-token`. The `backoffice-api` BFF answers `GET /v1/companies/{tenantId}` with the panels the operator's platform roles see. The tenant detail of the `backoffice` microfrontend shows that console. `GET /v1/companies` pages the companies of the region from identity's `identity.tenants.list.v1`, which reads `tenants` on every shard. The tenant list of the microfrontend reads that route. `POST /v1/companies/{tenantId}/suspend` and `/reactivate` change the status through identity with the operator as actor and the reason in `audit_log`. Still to do: moving a company, resuming or compensating a saga, and a live mode for the microfrontend.
-5. Sagas as their own service (the decision is under "Sagas service"). Done: the `sagas` service runs every saga with the three definitions, the only saga log and the engine, which no library holds any more; identity starts its sagas with the `sagas.saga.start.v1` command from its outbox and reads them with `sagas.sagas.get.v1`; no other service has saga tables, a saga module or saga jobs; the company console reads the sagas of a company from `sagas.sagas.list-unsettled.v1` alone; its Terraform service and `sagas-start` queue exist. Still to do, in this order:
-   1. Spread the log over the shards of the platform tenant's group by saga id; today it lives on the platform tenant's shard.
-   2. The saga resumer: a sweep job sends orphaned sagas to a `sagas.resume` queue and a worker of the `sagas` service compensates them.
-   3. The RPCs to act on a saga (retry a step, compensate, mark it resolved) for the company console.
+5. Sagas as orchestrators owned by their services (the decision is under "Sagas: the orchestrator and its log"). Done: no library holds the engine; the `sagas` service exists with its database, the status route, `sagas.sagas.get.v1` and `sagas.sagas.list-unsettled.v1`. Still to do, in this order:
+   1. The saga log on its own sharded database set, placed by saga id, with a direct connection from each service that runs sagas.
+   2. `@apps/sagas/engine` as the only importable code of an app; the three definitions back in identity, which runs them in its own process; the `sagas.saga.start.v1` command and its queue gone.
+   3. The log records each step's compensating RPC and payload at dispatch; the sweep job, the `sagas.resume` queue and the resumer.
+   4. The RPCs to act on a saga (retry a step, compensate, mark it resolved) for the company console.
 6. Queries without hand-written SQL. Today about 116 `manager.query`, `runner.query` and `dataSource.query` calls outside the tests and migrations write SQL by hand. Still to do:
    - our own query layer over TypeORM in `@platform/persistence`, a class we own and extend, so code never calls TypeORM's raw `query` directly;
    - its builder adds what TypeORM lacks, such as `exists` and `notExists` subqueries and the other compound conditions the repositories need, so no query is written by hand;
    - every repository and adapter moves to the builder or the TypeORM repository API;
    - only migrations run SQL by hand (`queryRunner.query`); a lint guard rejects `query(` anywhere else, with a baseline that only shrinks.
-7. A name for internal RPCs. "Call" (`defineRpc`, `InternalCall`, `RpcInvoker`) names what a service exposes to the others through the internal API; the owner reads it as the operations a module exposes. Still to do: pick the name with the owner and rename it in code, contracts and docs in one change.
+7. A name for internal RPCs. Done: the owner chose "RPC"; code, contracts, generated Dart and docs say `defineRpc`, `RpcDefinition`, `@InternalHandler` and `rpcs`.
 8. Review of the platform libraries: one-class files that belong with their only user, code repeated across libraries or apps that should be one shared class, and libraries that should be merged, without adding abstractions nobody needs.
 9. A general review of what else needs fixing, with ARCHITECTURE and this file brought up to date as it goes.
 
@@ -78,16 +79,23 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - Every saga has `maxLifetimeMs`, one day by default; a start can only shorten it. Lifetime plus the longest suspension must fit in the time participants keep an RPC's result.
 - Erasing a user is a soft delete: one mark per user per service, not per row, plus a purge job after a grace period. Restoring removes the mark.
 - The tenant move is one saga: `sync`, `finalize` and `point` in every service are undoable (`abort`, `unpoint`), and `reopen` and `FinishTenantMove` are forward-only. It is not split into a prepare saga and a switch saga.
-- The old `identity_sagas` table and migrations are gone; the status route of a saga now lives in the sagas service. Where sagas run is decided under "Sagas service" (2026-12-11).
+- The old `identity_sagas` table and migrations are gone; the status route of a saga now lives in the sagas service. Where sagas run is decided under "Sagas: the orchestrator and its log" (2026-12-12).
 
-### Sagas service (2026-12-11)
+### Sagas: the orchestrator and its log (2026-12-12, replaces "Sagas service" of 2026-12-11)
 
-- Sagas are one service, `sagas`, and nothing else in the repository knows how a saga runs. It owns the engine, the store, the definitions of every saga and the saga log in its own database. No service hosts a saga module, saga tables or saga jobs.
-- A saga definition is one class: it extends `Saga` and lists its steps, each one an RPC of the service that runs it. The definitions live in the `sagas` service (`modules/sagas/application/sagas/<saga>/`), because a step only needs the participant's contract.
-- A service starts a saga by sending the `sagas.saga.start.v1` command through its outbox (id, tenant, requester, deadline, and the saga type with its state), in the same transaction as the business change that needs it, so a crash never leaves one without the other. The `sagas` service records it once by its id and runs it. The requester follows it with `GET /v1/sagas/{sagaId}` and the service that started it with `sagas.sagas.get.v1`. The state of each saga type is a zod schema in `@contracts/sagas`, so the command is validated like any call.
-- The saga log lives in the shard group of the region's platform tenant, spread over its shards by saga id. It is not routed by the saga's tenant: onboarding starts a saga for a tenant that no service has placed yet, and a tenant move would have to fence the log of the saga that moves it. The platform tenant never moves, so no saga is ever copied. Each row keeps the tenant it acts for, and the company console lists a tenant's sagas across those shards.
-- The company console reads the unfinished sagas of a company from `sagas.sagas.list-unsettled.v1` and acts on one with the `sagas` calls to retry a step, compensate or mark it resolved.
-- A saga whose node dies is compensated, not continued. A sweep job of the `sagas` service sends each saga whose lease expired, or whose retry is due, to the `sagas.resume` queue. The saga resumer, a worker of the same service, takes each message: an orphaned saga running forward is compensated from its last finished step, a saga that was compensating keeps compensating, a due retry runs, and a saga in its forward-only steps keeps going forward because those steps cannot be undone. The queue gives the resumer retries and a dead-letter queue.
+- Sagas are orchestrated. A flow that needs no undo stays as event choreography.
+- Each service owns the sagas of its business. A saga definition is a class that extends `Saga`. Identity defines `TenantOnboarding`, `DeleteAccount` and `MoveTenant`, starts them with `SagaManager` and runs them in its own process. No definition lives in the `sagas` app.
+- The orchestrator is the `sagas` module of the `sagas` app: `Saga`, `SagaManager` and the store of the saga log. It is the only code of an app that another app may import, through `@apps/sagas/engine`. Nothing outside that module reaches the saga database. A guard enforces both rules.
+- The saga log is its own database set: the `sagas` catalog and its shards. Each saga is placed on a shard of that set by its id through the consistent hash ring of `@platform/sharding`. The catalog's saga directory records which shard holds the saga, so adding shards never strands a running saga. For each step the log records:
+  - the RPC called, its payload and its response;
+  - at dispatch, the compensating RPC and its payload.
+- A service that runs sagas writes its log directly to that database from the same process as the step, with no RPC hop, so a network gap between services never loses a step. Its connection comes from the `SAGA_LOG_DB_*` settings, which Terraform fills from the `sagas` service's database and IAM roles. Only the `sagas` service runs the schema migrations.
+- A saga starts after the business transaction that needs it commits. The owning service retries its own suspended steps while it runs.
+- The `sagas` service runs no business saga. It owns the schema and makes sure no saga is left unfinished. A sweep job sends each orphan to the `sagas.resume` queue. An orphan is a saga whose lease expired, or whose retry is overdue, past a grace period. The resumer is a worker of the same service. The queue gives the resumer retries and a dead-letter queue. The resumer works from what the log recorded and never needs the saga's code:
+  - a saga running forward is compensated from its last finished step;
+  - a saga that was compensating keeps compensating;
+  - a saga in its forward-only steps has its recorded step sent again until it is done, because those steps cannot be undone.
+- The company console reads a company's unfinished sagas from `sagas.sagas.list-unsettled.v1`. It acts on one with the `sagas` RPCs to retry a step, compensate it, or mark it resolved.
 
 ### Module layout (2026-12-06)
 
@@ -100,7 +108,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
   - HTTP, queues, SQL and providers live only in `handlers/` and `adapters/`.
   - An `if` on the aggregate's state inside a use case belongs in the aggregate.
 - DTOs are interfaces tied to their zod schema with `satisfies`.
-- Reads are use cases. Internal RPCs are `InternalCall` with a `callId`.
+- Reads are use cases. Internal RPCs are `RpcDefinition`s served by `@InternalHandler`; their ids stay `callId` on the wire.
 
 ### Code (2026-12-06)
 
