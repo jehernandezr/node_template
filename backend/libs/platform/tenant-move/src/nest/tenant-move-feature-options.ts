@@ -1,12 +1,12 @@
 import type { ModuleMetadata, Type } from '@nestjs/common';
-import type { TenantMoveCalls } from '@contracts/platform';
+import type { TenantMoveRpcs } from '@contracts/platform';
 import type { TenantMoveListener } from '../application/tenant-move-listener.ts';
 import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
 
 /** What each service passes to `TenantMoveModule.forFeature`. */
 export interface TenantMoveFeatureOptions {
-  /** The move calls of its contract, those from `defineTenantMoveCalls`. */
-  readonly calls: TenantMoveCalls;
+  /** The move RPCs of its contract, those from `defineTenantMoveRpcs`. */
+  readonly rpcs: TenantMoveRpcs;
   /** The manifest of each module of the service, in copy order: a module's parents come before its children. */
   readonly manifests: readonly TenantMoveManifest[];
   /**

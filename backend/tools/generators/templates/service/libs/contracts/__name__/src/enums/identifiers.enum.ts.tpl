@@ -1,5 +1,5 @@
-/** Identifiers of the internal calls of __name__. */
-export enum __Name__Call {
+/** Identifiers of the internal RPCs of __name__. */
+export enum __Name__Rpc {
   TenantMoveSync = '__name__.tenant-move.sync.v1',
   TenantMoveFinalize = '__name__.tenant-move.finalize.v1',
   TenantMoveAbort = '__name__.tenant-move.abort.v1',

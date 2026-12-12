@@ -1,4 +1,4 @@
-import { GetUserAccessCall } from '@contracts/identity';
+import { GetUserAccessRpc } from '@contracts/identity';
 import {
   AccessGrantSource,
   AuthenticationError,
@@ -6,7 +6,7 @@ import {
 } from '@platform/auth';
 import type { InternalClient } from '@platform/internal-api';
 import type { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 
 /** A user's access requested from identity through the internal API, for the services that are not identity. */
 export class InternalAccessGrantSource extends AccessGrantSource {
@@ -20,11 +20,11 @@ export class InternalAccessGrantSource extends AccessGrantSource {
   /** @throws AuthenticationError `stateUnavailable` if identity does not respond with the access. */
   override async fetch(tenantId: string, userId: string): Promise<AccessGrant> {
     const outcome = await this.client.call(
-      GetUserAccessCall,
+      GetUserAccessRpc,
       { tenantId, userId },
       { idempotencyKey: this.ids.next().toString(), tenantId },
     );
-    if (outcome.kind !== CallOutcomeKind.Success) {
+    if (outcome.kind !== RpcOutcomeKind.Success) {
       throw AuthenticationError.stateUnavailable(outcome);
     }
     const access = outcome.value;

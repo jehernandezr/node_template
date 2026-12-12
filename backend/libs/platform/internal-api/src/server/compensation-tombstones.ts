@@ -1,11 +1,11 @@
 import { ClaimState } from '@platform/kernel';
-import { CallOutcome, type Deadline } from '@platform/primitives';
+import { RpcOutcome, type Deadline } from '@platform/primitives';
 import { CompensationKey } from '../contract/compensation-key.ts';
 import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.ts';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
-import type { CallMeta } from '../transport/call-meta.ts';
-import type { ProcessedCallStore } from './processed-call-store.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
+import type { ProcessedRpcStore } from './processed-rpc-store.ts';
 
 /**
  * Before running a saga compensation it lays a tombstone on the key of the step it undoes. If that step never arrived,
@@ -14,7 +14,7 @@ import type { ProcessedCallStore } from './processed-call-store.ts';
  * the step already finished, the compensation runs as usual.
  */
 export class CompensationTombstones {
-  constructor(private readonly store: ProcessedCallStore) {}
+  constructor(private readonly store: ProcessedRpcStore) {}
 
   /**
    * Lays the tombstone on the key of each `forwards` call that the compensation of `meta` undoes. Returns the
@@ -22,13 +22,13 @@ export class CompensationTombstones {
    * @param forwards Forward keys the compensation undoes.
    * @param meta Call metadata.
    * @param deadline Call deadline.
-   * @returns An outcome that ends the call, or `null` to run it.
+   * @returns An outcome that ends the RPC, or `null` to run it.
    */
   async lay(
     forwards: readonly string[],
-    meta: CallMeta,
+    meta: RpcMeta,
     deadline: Deadline,
-  ): Promise<CallOutcome<never> | null> {
+  ): Promise<RpcOutcome<never> | null> {
     const forwardKey = CompensationKey.forwardOf(meta.idempotencyKey);
     if (forwardKey === null) {
       return null;
@@ -48,13 +48,13 @@ export class CompensationTombstones {
         ...(meta.tenantId !== undefined && { tenantId: meta.tenantId }),
       });
       if (claim.state === ClaimState.InProgress) {
-        return CallOutcome.transientFailure(InternalApiReason.InProgress);
+        return RpcOutcome.transientFailure(InternalApiReason.InProgress);
       }
       if (claim.state === ClaimState.Acquired) {
         await this.store.complete(
           key,
           claim.claimToken,
-          CallOutcome.businessError(InternalApiErrorCode.StepCompensated),
+          RpcOutcome.businessError(InternalApiErrorCode.StepCompensated),
         );
       }
     }

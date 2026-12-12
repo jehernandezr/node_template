@@ -6,7 +6,7 @@ import type { LatticeHttpResponse } from './lattice-http-response.ts';
 
 /**
  * Translates between VPC Lattice events and the API Gateway shape the loopback forwarder already serves. Lattice only
- * reaches a function for internal calls, so only paths under `/internal/calls/` are forwarded, read with their dot
+ * reaches a function for internal RPCs, so only paths under `/internal/calls/` are forwarded, read with their dot
  * segments resolved so `..` cannot climb out of them. The caller identity Lattice authenticated travels in
  * `x-amzn-lattice-identity`, as Lattice sends it to an IP target; a header of that name in the request itself is
  * dropped.
@@ -32,7 +32,7 @@ export class LatticeEventTranslator {
   }
 
   /**
-   * Whether the event is an internal call this function may serve.
+   * Whether the event is an internal RPC this function may serve.
    * @param event Lattice event.
    * @returns `true` for a path under `/internal/calls/` once its dot segments are resolved.
    */
@@ -69,7 +69,7 @@ export class LatticeEventTranslator {
   }
 
   /**
-   * The loopback response in the shape Lattice expects. Internal calls set no cookies.
+   * The loopback response in the shape Lattice expects. Internal RPCs set no cookies.
    * @param response Response of the loopback forwarder.
    * @returns The Lattice response.
    */

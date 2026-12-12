@@ -1,4 +1,4 @@
-import { IdentityCall } from '@contracts/identity';
+import { IdentityRpc } from '@contracts/identity';
 import { SagaType } from '@contracts/sagas';
 import { SagaStatus } from '../../domain/saga.enum.ts';
 import { SagasHarness } from '../../__tests__/utils/index.ts';
@@ -17,7 +17,7 @@ describe('StartSagaUseCase', () => {
 
     await harness.starter.execute(deletion);
 
-    expect(harness.participants.callIds()).toContain(IdentityCall.EraseUser);
+    expect(harness.participants.callIds()).toContain(IdentityRpc.EraseUser);
     await expect(harness.kit.store.get(SAGA_ID)).resolves.toMatchObject({
       status: SagaStatus.Completed,
     });
@@ -32,7 +32,7 @@ describe('StartSagaUseCase', () => {
     expect(
       harness.participants
         .callIds()
-        .filter((call) => call === IdentityCall.EraseUser),
+        .filter((call) => call === IdentityRpc.EraseUser),
     ).toHaveLength(1);
   });
 

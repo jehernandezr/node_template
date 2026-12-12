@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  EraseReportsUserDataCall,
-  RestoreReportsUserDataCall,
+  EraseReportsUserDataRpc,
+  RestoreReportsUserDataRpc,
   type EraseReportsUserInput,
   type EraseReportsUserResult,
   type RestoreReportsUserInput,
@@ -9,7 +9,7 @@ import {
 } from '@contracts/reports';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { EraseRequesterUseCase } from '../application/erase-requester.use-case.ts';
 import { RestoreRequesterUseCase } from '../application/restore-requester.use-case.ts';
 
@@ -22,18 +22,18 @@ export class RunsInternalHandler {
   ) {}
 
   /**
-   * Internal call that hides a user as requester of the runs until the purge replaces it.
+   * Internal RPC that hides a user as requester of the runs until the purge replaces it.
    * Repeating it keeps the first instant.
    * @param input User to erase.
    * @returns Since when the user is hidden.
    */
-  @InternalHandler(EraseReportsUserDataCall)
+  @InternalHandler(EraseReportsUserDataRpc)
   async eraseUserData(
     input: EraseReportsUserInput,
   ): Promise<HandlerResult<EraseReportsUserResult>> {
     const erasedAt = await this.eraseRequester.execute(input.user);
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         userId: input.user.userId,
         erasedAt: erasedAt.toISOString(),
       }),
@@ -41,18 +41,18 @@ export class RunsInternalHandler {
   }
 
   /**
-   * Internal call that shows the requester again before the purge: the compensation of `eraseUserData` in the
+   * Internal RPC that shows the requester again before the purge: the compensation of `eraseUserData` in the
    * account deletion saga.
    * @param input User to restore.
    * @returns Whether the user was still hidden.
    */
-  @InternalHandler(RestoreReportsUserDataCall)
+  @InternalHandler(RestoreReportsUserDataRpc)
   async restoreUserData(
     input: RestoreReportsUserInput,
   ): Promise<HandlerResult<RestoreReportsUserResult>> {
     const restored = await this.restoreRequester.execute(input.user.userId);
     return {
-      outcome: CallOutcome.success({ userId: input.user.userId, restored }),
+      outcome: RpcOutcome.success({ userId: input.user.userId, restored }),
     };
   }
 }

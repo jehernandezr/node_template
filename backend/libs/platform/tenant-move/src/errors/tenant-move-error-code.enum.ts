@@ -4,7 +4,7 @@ export enum TenantMoveErrorCode {
   UnknownTarget = 'PLATFORM.TENANT_MOVE.UNKNOWN_TARGET',
   /** The tenant spreads its data across more than one shard, or already lives on the target. */
   NotMovable = 'PLATFORM.TENANT_MOVE.NOT_MOVABLE',
-  /** The round did not finish within the call deadline; the saga repeats it. */
+  /** The round did not finish within the RPC deadline; the saga repeats it. */
   RoundPending = 'PLATFORM.TENANT_MOVE.ROUND_PENDING',
   /** With the tenant frozen, the target did not end up equal to the source. */
   VerificationFailed = 'PLATFORM.TENANT_MOVE.VERIFICATION_FAILED',

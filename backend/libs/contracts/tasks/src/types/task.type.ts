@@ -57,7 +57,7 @@ export interface TaskChange extends Task {
 
 export type TaskChangePage = Page<TaskChange>;
 
-/** Input of the call that paginates the task changes of a tenant. */
+/** Input of the RPC that paginates the task changes of a tenant. */
 export interface ListTaskChangesInput {
   tenantId: string;
   updatedAfter?: string;
@@ -65,7 +65,7 @@ export interface ListTaskChangesInput {
   after?: string;
 }
 
-/** Input of the call that anonymizes the user in the tasks. */
+/** Input of the RPC that anonymizes the user in the tasks. */
 export interface EraseTasksUserInput {
   user: UserRef;
 }
@@ -76,7 +76,7 @@ export interface EraseTasksUserResult {
   erasedAt: string;
 }
 
-/** Input of the call that shows an erased user again before the purge. */
+/** Input of the RPC that shows an erased user again before the purge. */
 export interface RestoreTasksUserInput {
   user: UserRef;
 }

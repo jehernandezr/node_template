@@ -12,12 +12,12 @@ export enum SagaStatus {
 
 /** Status of an attempt saved in the step journal. */
 export enum StepStatus {
-  /** Written before the call; the result is not known yet. */
+  /** Written before the RPC; the result is not known yet. */
   Dispatched = 'dispatched',
   Succeeded = 'succeeded',
-  /** Definitive business error: the call was not applied. */
+  /** Definitive business error: the RPC was not applied. */
   Failed = 'failed',
-  /** Transient failure, unknown result or protocol violation: the call may have applied. */
+  /** Transient failure, unknown result or protocol violation: the RPC may have applied. */
   Uncertain = 'uncertain',
 }
 
@@ -64,7 +64,7 @@ export enum SagaIssueCode {
   TypeMismatch = 'type-mismatch',
   /** The step's call is not in the contract registry. */
   UnregisteredCall = 'unregistered-call',
-  /** The compensation call is not in the contract registry. */
+  /** The compensation RPC is not in the contract registry. */
   UnregisteredCompensation = 'unregistered-compensation',
   /** The step's compensation differs from the contract's `compensatedBy`. */
   CompensationMismatch = 'compensation-mismatch',
@@ -74,8 +74,8 @@ export enum SagaIssueCode {
   NotIdempotentForwardOnly = 'not-idempotent-forward-only',
   /** A compensation is not idempotent, so it cannot be retried with the same key. */
   NotIdempotentCompensation = 'not-idempotent-compensation',
-  /** The default budget of a call (attempts and waits) exceeds `maxStepDurationMs`. */
+  /** The default budget of an RPC (attempts and waits) exceeds `maxStepDurationMs`. */
   StepBudgetExceeded = 'step-budget-exceeded',
-  /** The saga's `maxLifetimeMs` plus the longest suspension does not fit in the time participants keep a call's result. */
+  /** The saga's `maxLifetimeMs` plus the longest suspension does not fit in the time participants keep an RPC's result. */
   LifetimeExceedsRetention = 'lifetime-exceeds-retention',
 }

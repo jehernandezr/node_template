@@ -1,5 +1,5 @@
-export * from './call-outcome.ts';
-export * from './call-outcome-factory.ts';
+export * from './rpc-outcome.ts';
+export * from './rpc-outcome-factory.ts';
 export * from './canonical-json/canonical-json.ts';
 export * from './deadline.ts';
 export * from './errors/deadline-exceeded.error.ts';

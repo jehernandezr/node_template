@@ -473,7 +473,7 @@
         { "name": "StartAccountDeletion", "value": "identity.me.deletion" }
       ]
     },
-    "IdentityCall": {
+    "IdentityRpc": {
       "values": [
         {
           "name": "RevokeUserSessions",
@@ -1466,7 +1466,7 @@
       "additionalProperties": false,
       "description": "Reactivates a suspended user."
     },
-    "UserCallResult": {
+    "UserRpcResult": {
       "type": "object",
       "properties": {
         "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
@@ -2029,7 +2029,7 @@
       "additionalProperties": false,
       "description": "Tenant the open session switches to."
     },
-    "TenantCallResult": {
+    "TenantRpcResult": {
       "type": "object",
       "properties": {
         "tenantId": {
@@ -2038,7 +2038,7 @@
         "status": { "$ref": "#/schemas/TenantLifecycle" }
       },
       "required": ["tenantId", "status"],
-      "description": "Result of a call on the lifecycle of a tenant."
+      "description": "Result of an RPC on the lifecycle of a tenant."
     },
     "CreateTenantInput": {
       "type": "object",
@@ -5172,7 +5172,7 @@
       "id": "identity.users.suspend.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/SuspendUserInput" },
-      "output": { "$ref": "#/schemas/UserCallResult" },
+      "output": { "$ref": "#/schemas/UserRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.users.reactivate.v1",
@@ -5185,7 +5185,7 @@
       "id": "identity.users.reactivate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/ReactivateUserInput" },
-      "output": { "$ref": "#/schemas/UserCallResult" },
+      "output": { "$ref": "#/schemas/UserRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.users.suspend.v1",
@@ -5223,7 +5223,7 @@
       "id": "identity.tenants.discard.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",
@@ -5237,7 +5237,7 @@
       "id": "identity.tenants.suspend.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/SuspendTenantInput" },
-      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.tenants.reactivate.v1",
@@ -5262,7 +5262,7 @@
       "id": "identity.tenants.reactivate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/ReactivateTenantInput" },
-      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.tenants.suspend.v1",
@@ -5293,7 +5293,7 @@
       "id": "identity.tenants.activate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.tenants.deactivate.v1",
@@ -5306,7 +5306,7 @@
       "id": "identity.tenants.deactivate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",

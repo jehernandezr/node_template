@@ -2,19 +2,19 @@ import { TENANT_MOVE_PARTICIPANTS } from '@contracts/sagas';
 import { DurationMs } from '@platform/kernel';
 import type {
   TenantMoveAck,
-  TenantMoveCalls,
+  TenantMoveRpcs,
   TenantMoveRef,
 } from '@contracts/platform';
 import { PlatformErrorCode } from '@contracts/platform';
 import {
-  CallHandler,
-  type CallMeta,
+  RpcHandler,
+  type RpcMeta,
   type HandlerResult,
 } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import type { JobContext } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcome, RpcOutcomeKind } from '@platform/primitives';
 import {
   TenantMoveErrorCode,
   tenantMoveConfigSchema,
@@ -36,18 +36,16 @@ const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
 type CleanupScript = (
   input: TenantMoveRef,
   call: number,
-) => CallOutcome<TenantMoveAck>;
+) => RpcOutcome<TenantMoveAck>;
 
 const done: CleanupScript = (input) =>
-  CallOutcome.success({ moveId: input.moveId });
+  RpcOutcome.success({ moveId: input.moveId });
 
 /**
  * A service's cleanup: responds according to its script and records each move it finished cleaning and each
  * idempotency key it received, which is one job attempt (the client's retries repeat the key).
  */
-class ScriptedCleanup extends CallHandler<
-  TenantMoveCalls['tenantMoveCleanup']
-> {
+class ScriptedCleanup extends RpcHandler<TenantMoveRpcs['tenantMoveCleanup']> {
   readonly cleaned: string[] = [];
   readonly keys = new Set<string>();
   private calls = 0;
@@ -65,13 +63,13 @@ class ScriptedCleanup extends CallHandler<
 
   override async handle(
     input: TenantMoveRef,
-    context: CallMeta,
+    context: RpcMeta,
   ): Promise<HandlerResult<TenantMoveAck>> {
     this.calls += 1;
     this.keys.add(context.idempotencyKey);
     this.onCall();
     const outcome = this.script(input, this.calls);
-    if (outcome.kind === CallOutcomeKind.Success) {
+    if (outcome.kind === RpcOutcomeKind.Success) {
       this.cleaned.push(input.moveId);
     }
     return { outcome };
@@ -184,7 +182,7 @@ describe('TenantMoveCleanupJob', () => {
     const { handlers, job, log } = setup({
       0: (input, call) =>
         call <= 4
-          ? CallOutcome.transientFailure(TenantMoveErrorCode.RoundPending)
+          ? RpcOutcome.transientFailure(TenantMoveErrorCode.RoundPending)
           : done(input, call),
     });
     await switchedMove(log, OLD_MOVE, TENANT_A, 8);
@@ -200,7 +198,7 @@ describe('TenantMoveCleanupJob', () => {
     const maxAttempts = 2;
     const { handlers, job, log } = setup(
       {
-        0: () => CallOutcome.transientFailure(TenantMoveErrorCode.RoundPending),
+        0: () => RpcOutcome.transientFailure(TenantMoveErrorCode.RoundPending),
       },
       undefined,
       maxAttempts,
@@ -221,7 +219,7 @@ describe('TenantMoveCleanupJob', () => {
     const { handlers, job, log } = setup({
       0: () => {
         controller.abort();
-        return CallOutcome.transientFailure(TenantMoveErrorCode.RoundPending);
+        return RpcOutcome.transientFailure(TenantMoveErrorCode.RoundPending);
       },
     });
     await switchedMove(log, OLD_MOVE, TENANT_A, 8);
@@ -236,7 +234,7 @@ describe('TenantMoveCleanupJob', () => {
     const { clock, handlers, job, log, logger } = setup({
       1: (input, call) =>
         call === 1
-          ? CallOutcome.businessError(PlatformErrorCode.InternalUnexpected)
+          ? RpcOutcome.businessError(PlatformErrorCode.InternalUnexpected)
           : done(input, call),
     });
     await switchedMove(log, OLD_MOVE, TENANT_A, 8);
@@ -268,7 +266,7 @@ describe('TenantMoveCleanupJob', () => {
   it('gives every service its turn when one keeps cleaning a large tenant past its slice of the run', async () => {
     const { handlers, job, log } = setup(
       {
-        0: () => CallOutcome.transientFailure(TenantMoveErrorCode.RoundPending),
+        0: () => RpcOutcome.transientFailure(TenantMoveErrorCode.RoundPending),
       },
       (clock) => clock.advance(45_000),
     );
@@ -295,7 +293,7 @@ describe('TenantMoveCleanupJob', () => {
     const { clock, job, log } = setup({
       2: (input, call) =>
         failing.includes(input.moveId)
-          ? CallOutcome.businessError(PlatformErrorCode.InternalUnexpected)
+          ? RpcOutcome.businessError(PlatformErrorCode.InternalUnexpected)
           : done(input, call),
     });
     for (const moveId of failing) {

@@ -1,9 +1,9 @@
-import { CallResolver } from '../../contract/call-resolver.ts';
+import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
 import {
   Compensation,
-  defineCall,
-  type CallDefinition,
+  defineRpc,
+  type RpcDefinition,
 } from '@contracts/platform';
 import { z } from 'zod';
 import { InternalApiError } from '../../errors/internal-api-error.ts';
@@ -12,19 +12,19 @@ import { ContractRegistry } from '../contract-registry.ts';
 import { RegistryIssueCode } from '../registry-issue-code.enum.ts';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new CallResolver(),
+  resolver: new RpcResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
 const schema = z.object({});
 
 /**
- * Descriptor built without `defineCall`, so the registry checks can be
- * exercised on shapes that `defineCall` would already reject.
+ * Descriptor built without `defineRpc`, so the registry checks can be
+ * exercised on shapes that `defineRpc` would already reject.
  */
 function op(
-  fields: Partial<CallDefinition> & Pick<CallDefinition, 'id'>,
-): CallDefinition {
+  fields: Partial<RpcDefinition> & Pick<RpcDefinition, 'id'>,
+): RpcDefinition {
   return {
     version: 1,
     description: 'Test call',
@@ -92,7 +92,7 @@ describe('ContractRegistry', () => {
     ).toBe('a.reserve.v1');
   });
 
-  it('reports a mutating call without compensatedBy', () => {
+  it('reports a mutating RPC without compensatedBy', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(CreateWithoutCompensation);
     expect(registry.validate()).toEqual([
@@ -103,7 +103,7 @@ describe('ContractRegistry', () => {
     ]);
   });
 
-  it('accepts a non-mutating call without compensatedBy', () => {
+  it('accepts a non-mutating RPC without compensatedBy', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(Read);
     expect(registry.validate()).toEqual([]);
@@ -120,7 +120,7 @@ describe('ContractRegistry', () => {
     ]);
   });
 
-  it('reports a call whose attempts exceed the default 25 000 ms budget', () => {
+  it('reports an RPC whose attempts exceed the default 25 000 ms budget', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(SlowIdempotent, SlowOnce);
     expect(registry.validate()).toEqual([
@@ -135,8 +135,8 @@ describe('ContractRegistry', () => {
     ]);
   });
 
-  it('counts the backoffs between attempts in the call budget', () => {
-    const Tight = defineCall({
+  it('counts the backoffs between attempts in the RPC budget', () => {
+    const Tight = defineRpc({
       id: 'a.tight.v1',
       input: z.object({}),
       output: z.object({}),
@@ -213,7 +213,7 @@ describe('ContractRegistry', () => {
   it('rejects something that is not a descriptor with InvalidCall', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     expect(() =>
-      registry.register({ id: 'a.plain.v1' } as unknown as CallDefinition),
+      registry.register({ id: 'a.plain.v1' } as unknown as RpcDefinition),
     ).toThrow(
       expect.objectContaining({
         code: InternalApiErrorCode.InvalidCall,
@@ -221,8 +221,8 @@ describe('ContractRegistry', () => {
     );
   });
 
-  it('keeps the metadata of a defineCall descriptor', () => {
-    const Revert = defineCall({
+  it('keeps the metadata of a defineRpc descriptor', () => {
+    const Revert = defineRpc({
       id: 'a.revert.v1',
       input: schema,
       output: schema,
@@ -248,7 +248,7 @@ describe('ContractRegistry', () => {
   });
 
   it('reports a descriptor whose compensation is not registered', () => {
-    const Orphan = defineCall({
+    const Orphan = defineRpc({
       id: 'a.orphan.v1',
       input: schema,
       output: schema,

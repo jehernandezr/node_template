@@ -7,6 +7,6 @@ export interface TenantTransfer {
   readonly tenantId: string;
   readonly source: ShardLocation;
   readonly target: ShardLocation;
-  /** The call budget when several copies share it; without it, each method opens its own. */
+  /** The RPC budget when several copies share it; without it, each method opens its own. */
   readonly budget?: TransferBudget;
 }

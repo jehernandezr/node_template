@@ -4,7 +4,7 @@ import {
   TenantReactivatedEvent,
   TenantLifecycle,
   TenantSuspendedEvent,
-  type TenantCallResult,
+  type TenantRpcResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
@@ -37,7 +37,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  activate(tenantId: string): Promise<TenantCallResult> {
+  activate(tenantId: string): Promise<TenantRpcResult> {
     return this.change(tenantId, async (tenant) => {
       if (tenant.activate()) {
         await this.tenants.forTenant(tenantId).update(tenant);
@@ -51,7 +51,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  deactivate(tenantId: string): Promise<TenantCallResult> {
+  deactivate(tenantId: string): Promise<TenantRpcResult> {
     return this.change(tenantId, async (tenant) => {
       if (tenant.deactivate()) {
         await this.tenants.forTenant(tenantId).update(tenant);
@@ -69,7 +69,7 @@ export class ChangeTenantStatusUseCase {
   async suspend(
     tenantId: string,
     reason: string | null = null,
-  ): Promise<TenantCallResult> {
+  ): Promise<TenantRpcResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.suspend(reason)) {
@@ -98,7 +98,7 @@ export class ChangeTenantStatusUseCase {
   async reactivate(
     tenantId: string,
     reason: string | null = null,
-  ): Promise<TenantCallResult> {
+  ): Promise<TenantRpcResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.reactivate(reason)) {
@@ -125,7 +125,7 @@ export class ChangeTenantStatusUseCase {
    * @param tenantId Tenant to discard.
    * @returns Its status before the discard, or `Deleting` if it no longer exists.
    */
-  async discard(tenantId: string): Promise<TenantCallResult> {
+  async discard(tenantId: string): Promise<TenantRpcResult> {
     const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
     if (tenant === null) {
       return { tenantId, status: TenantLifecycle.Deleting };
@@ -145,7 +145,7 @@ export class ChangeTenantStatusUseCase {
   private async change(
     tenantId: string,
     apply: (tenant: Tenant) => Promise<void>,
-  ): Promise<TenantCallResult> {
+  ): Promise<TenantRpcResult> {
     return this.transactions.runInTransaction(async () => {
       const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
       if (tenant === null) {

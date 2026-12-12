@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { HandlerResult } from '../../../server/handler-result.ts';
 import { InternalHandler } from '../../internal-handler.decorator.ts';
-import { E2eCalls } from './e2e-calls.ts';
+import { E2eCalls } from './e2e-rpcs.ts';
 
 /** Handler that fails like a query during a database failover: the error carries the SQLSTATE in `code`. */
 @Injectable()

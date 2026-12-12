@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { STEP_A, STEP_B } from './sample-calls.ts';
+import { STEP_A, STEP_B } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /** Two steps; the second copies in rounds and returns `ProgressSaga.ROUND_PENDING` while it has more to do. */

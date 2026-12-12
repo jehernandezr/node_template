@@ -1,4 +1,4 @@
-import { Compensation, type CallDefinition } from '@contracts/platform';
+import { Compensation, type RpcDefinition } from '@contracts/platform';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type {
@@ -6,19 +6,19 @@ import type {
   ContractRegistryOptions,
 } from './contract-registry-options.ts';
 import type { JsonSafetyChecker } from './json-safety-checker.ts';
-import type { CallResolver } from './call-resolver.ts';
+import type { RpcResolver } from './rpc-resolver.ts';
 import type { RegisteredContract } from './registered-contract.ts';
 import type { RegistryIssue } from './registry-issue.ts';
 import { RegistryIssueCode } from './registry-issue-code.enum.ts';
 
-/** Catalog of the calls a service publishes. */
+/** Catalog of the RPCs a service publishes. */
 export class ContractRegistry {
   private static readonly DEFAULT_MAX_CALL_BUDGET_MS = 25_000;
 
   private readonly entries: RegisteredContract[] = [];
   private readonly byId = new Map<string, RegisteredContract>();
   private readonly maxCallBudgetMs: number;
-  private readonly resolver: CallResolver;
+  private readonly resolver: RpcResolver;
   private readonly jsonSafety: JsonSafetyChecker;
 
   /**
@@ -36,13 +36,13 @@ export class ContractRegistry {
   }
 
   /**
-   * Registers calls from their `defineCall` descriptor.
+   * Registers calls from their `defineRpc` descriptor.
    * Duplicates are accepted here and reported by `validate()`.
    * @param definitions Call descriptors.
    * @throws InternalApiError `InvalidCall` for any other value and
    *   `NonJsonSafeSchema` for schemas that do not survive JSON transport.
    */
-  register(...definitions: CallDefinition[]): void {
+  register(...definitions: RpcDefinition[]): void {
     for (const definition of definitions) {
       const descriptor = this.resolver.resolve(definition);
       this.jsonSafety.assertSafe(descriptor, descriptor.id);
@@ -75,7 +75,7 @@ export class ContractRegistry {
         issues.push({
           code: RegistryIssueCode.DuplicateId,
           callId: id,
-          message: `Call id "${id}" is registered more than once`,
+          message: `RPC id "${id}" is registered more than once`,
         });
       }
       seen.add(id);
@@ -133,7 +133,7 @@ export class ContractRegistry {
 
   /**
    * Returns the first contract registered with that `id`.
-   * @param id Call id.
+   * @param id RPC id.
    * @returns The contract, or `null`.
    */
   get(id: string): RegisteredContract | null {
@@ -141,8 +141,8 @@ export class ContractRegistry {
   }
 
   /**
-   * Returns one entry per call id.
-   * @returns The calls.
+   * Returns one entry per RPC id.
+   * @returns The RPCs.
    */
   calls(): RegisteredContract[] {
     return [...this.byId.values()];

@@ -19,7 +19,7 @@ export interface InternalRequestSignerDependencies {
 }
 
 /**
- * Chooses the internal call signer according to `INTERNAL_API_SIGNER`. Lives in
+ * Chooses the internal RPC signer according to `INTERNAL_API_SIGNER`. Lives in
  * the AWS adapter because it is the only one that knows both signers.
  */
 export class InternalRequestSignerSelector {

@@ -11,7 +11,7 @@ const CONTRACT_MAPS = [
   'constants',
   'schemas',
   'routes',
-  'calls',
+  'rpcs',
   'events',
   'commands',
   'topics',

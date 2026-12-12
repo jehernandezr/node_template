@@ -3,7 +3,7 @@
  * between two instances behind the write gate.
  */
 import type { INestApplicationContext } from '@nestjs/common';
-import type { CallDefinition, TenantMoveRef } from '@contracts/platform';
+import type { RpcDefinition, TenantMoveRef } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
@@ -14,16 +14,16 @@ import {
   SystemRandomSource,
 } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { ShardRouter, TenantStatus } from '@platform/sharding';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import { TenantMoves } from '../../application/tenant-moves.ts';
 import {
   LedgerCredited,
   LedgerGroup,
-  LedgerTenantDirectoryCalls,
-  LedgerTenantMoveCalls,
-  OpenLedgerCall,
+  LedgerTenantDirectoryRpcs,
+  LedgerTenantMoveRpcs,
+  OpenLedgerRpc,
   RegionServers,
   ServiceLedgerWriter,
   TwoRegionLedger,
@@ -38,7 +38,7 @@ const WRITE_PACE_MS = 20;
 const pause = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, WRITE_PACE_MS));
 
-/** Repeats the step while its round does not finish within the call's deadline, as the saga does. */
+/** Repeats the step while its round does not finish within the RPC's deadline, as the saga does. */
 async function untilDone<T>(step: () => Promise<T>): Promise<T> {
   for (;;) {
     try {
@@ -54,12 +54,12 @@ async function untilDone<T>(step: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Calls a move call through the process internal API, like the saga, and repeats it with another key while
+ * Calls a move RPC through the process internal API, like the saga, and repeats it with another key while
  * it answers that the round is still in progress.
  */
 async function callUntilDone(
   app: INestApplicationContext,
-  call: CallDefinition,
+  call: RpcDefinition,
   move: TenantMoveRef,
 ): Promise<void> {
   const client = app.get(InternalClient);
@@ -67,10 +67,10 @@ async function callUntilDone(
     const outcome = await client.call(call, move, {
       idempotencyKey: newId(),
     });
-    if (outcome.kind === CallOutcomeKind.Success) {
+    if (outcome.kind === RpcOutcomeKind.Success) {
       return;
     }
-    if (outcome.kind !== CallOutcomeKind.TransientFailure) {
+    if (outcome.kind !== RpcOutcomeKind.TransientFailure) {
       throw new Error(`${call.id} answered ${JSON.stringify(outcome)}`);
     }
   }
@@ -179,22 +179,22 @@ runtime.describeIfAvailable(
             for (const move of [toGroup, toRegion]) {
               await callUntilDone(
                 inA,
-                LedgerTenantMoveCalls.tenantMoveSync,
+                LedgerTenantMoveRpcs.tenantMoveSync,
                 move,
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveCalls.tenantMoveFinalize,
+                LedgerTenantMoveRpcs.tenantMoveFinalize,
                 move,
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveCalls.tenantMovePoint,
+                LedgerTenantMoveRpcs.tenantMovePoint,
                 move,
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveCalls.tenantMoveReopen,
+                LedgerTenantMoveRpcs.tenantMoveReopen,
                 move,
               );
             }
@@ -231,12 +231,12 @@ runtime.describeIfAvailable(
 
           await callUntilDone(
             inA,
-            LedgerTenantMoveCalls.tenantMoveCleanup,
+            LedgerTenantMoveRpcs.tenantMoveCleanup,
             toGroup,
           );
           await callUntilDone(
             inA,
-            LedgerTenantMoveCalls.tenantMoveCleanup,
+            LedgerTenantMoveRpcs.tenantMoveCleanup,
             toRegion,
           );
 
@@ -252,7 +252,7 @@ runtime.describeIfAvailable(
       },
     );
 
-    it('answers a call repeated with the same idempotency key after the move with the stored result, without writing the row again', async () => {
+    it('answers an RPC repeated with the same idempotency key after the move with the stored result, without writing the row again', async () => {
       const ledger = new TwoRegionLedger(regionA, regionB, 'directory');
       deployment = ledger;
       const tenant = newId();
@@ -268,7 +268,7 @@ runtime.describeIfAvailable(
           },
           () =>
             client.call(
-              OpenLedgerCall,
+              OpenLedgerRpc,
               { name: 'retry' },
               { idempotencyKey: 'open-ledger-1', tenantId: tenant },
             ),
@@ -283,7 +283,7 @@ runtime.describeIfAvailable(
       await moves.reopen(move);
       const again = await open();
 
-      expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
+      expect(first).toMatchObject({ kind: RpcOutcomeKind.Success });
       expect(again).toEqual(first);
       await expect(
         ledger.rowsOf(regionA, ledger.shards.a1, tenant),
@@ -379,7 +379,7 @@ runtime.describeIfAvailable(
       const undone = newId();
       const { inA } = await ledger.deploy([]);
       const client = inA.get(InternalClient);
-      const call = (call: CallDefinition, input: unknown) =>
+      const call = (call: RpcDefinition, input: unknown) =>
         client.call(call, input, { idempotencyKey: newId() });
       const entryOf = (tenantId: string, group: string) => ({
         tenantId,
@@ -387,8 +387,8 @@ runtime.describeIfAvailable(
         groups: [group],
         dedicated: false,
       });
-      const place = LedgerTenantDirectoryCalls.tenantDirectoryPlace;
-      const remove = LedgerTenantDirectoryCalls.tenantDirectoryRemove;
+      const place = LedgerTenantDirectoryRpcs.tenantDirectoryPlace;
+      const remove = LedgerTenantDirectoryRpcs.tenantDirectoryRemove;
 
       const placed = await call(place, entryOf(tenant, LedgerGroup.A1));
       const again = await call(place, entryOf(tenant, LedgerGroup.A1));
@@ -414,13 +414,13 @@ runtime.describeIfAvailable(
       await moves.reopen(move);
 
       expect([placed, again, removed, removedAgain]).toEqual([
-        { kind: CallOutcomeKind.Success, value: { tenantId: tenant } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: tenant } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: undone } },
-        { kind: CallOutcomeKind.Success, value: { tenantId: undone } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: tenant } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: tenant } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: undone } },
+        { kind: RpcOutcomeKind.Success, value: { tenantId: undone } },
       ]);
       expect(unknown).toMatchObject({
-        kind: CallOutcomeKind.ProtocolViolation,
+        kind: RpcOutcomeKind.ProtocolViolation,
         code: TenantMoveErrorCode.UnknownTarget,
       });
       expect(refusedWithData).toMatchObject({

@@ -1,7 +1,7 @@
-import { RecordingProcessedCallStore } from './recording-processed-call-store.ts';
+import { RecordingProcessedRpcStore } from './recording-processed-rpc-store.ts';
 
 /** In-memory store that signals every time someone renews a lease, to wait for the renewal without sleeping. */
-export class RenewalSignalingStore extends RecordingProcessedCallStore {
+export class RenewalSignalingStore extends RecordingProcessedRpcStore {
   renewals = 0;
   private waiting: Array<() => void> = [];
 

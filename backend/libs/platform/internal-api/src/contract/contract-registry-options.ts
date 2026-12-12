@@ -1,10 +1,10 @@
 import type { JsonSafetyChecker } from './json-safety-checker.ts';
-import type { CallResolver } from './call-resolver.ts';
+import type { RpcResolver } from './rpc-resolver.ts';
 
 /** Collaborators of `ContractRegistry`. */
 export interface ContractRegistryCollaborators {
-  /** Turns a `defineCall` value into its descriptor. */
-  readonly resolver: CallResolver;
+  /** Turns a `defineRpc` value into its descriptor. */
+  readonly resolver: RpcResolver;
   /** Rejects schemas that do not survive JSON transport. */
   readonly jsonSafety: JsonSafetyChecker;
 }
@@ -12,7 +12,7 @@ export interface ContractRegistryCollaborators {
 /** Options of `ContractRegistry`. */
 export interface ContractRegistryOptions {
   /**
-   * Cap of the default budget of a call (`CallMetadata.callBudgetMs`:
+   * Cap of the default budget of an RPC (`RpcMetadata.callBudgetMs`:
    * all attempts plus the longest waits). Defaults to 25 000 ms, the
    * default budget of a saga step.
    */

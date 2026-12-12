@@ -8,7 +8,7 @@ import type { TransferBudget } from './transfer-budget.ts';
 
 /**
  * Copies a tenant's data from its source shard to the target one, according to the service manifest. Each method
- * works within one call's budget and is idempotent: repeating it continues where it left off.
+ * works within one RPC's budget and is idempotent: repeating it continues where it left off.
  */
 export abstract class TenantDataTransfer {
   /**
@@ -37,7 +37,7 @@ export abstract class TenantDataTransfer {
    * Deletes the tenant data left on the source after the move, within `budget` if given.
    * @param tenantId Moved tenant.
    * @param source Source shard.
-   * @param budget Time budget of the call.
+   * @param budget Time budget of the RPC.
    * @throws TenantMoveError `RoundPending` if it did not finish within the budget; the next call continues where it left off.
    */
   abstract cleanup(

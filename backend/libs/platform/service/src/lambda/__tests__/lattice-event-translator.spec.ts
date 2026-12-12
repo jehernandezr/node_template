@@ -10,7 +10,7 @@ describe('LatticeEventTranslator', () => {
 
   it('tells a Lattice event from an API Gateway one', () => {
     expect(
-      translator.accepts(LatticeEventBuilder.anInternalCall(CALL).build()),
+      translator.accepts(LatticeEventBuilder.anInternalRpc(CALL).build()),
     ).toBe(true);
     expect(translator.accepts(ApiGatewayEventBuilder.aRequest().build())).toBe(
       false,
@@ -25,7 +25,7 @@ describe('LatticeEventTranslator', () => {
     ['/internal/calls/../../v1/tasks', false],
     ['/internal/calls/%2e%2e/%2E%2e/v1/tasks', false],
     ['/internal/calls/./x', true],
-  ])('treats %s as an internal call: %s', (path, internal) => {
+  ])('treats %s as an internal RPC: %s', (path, internal) => {
     expect(
       translator.isInternalCall(
         LatticeEventBuilder.aRequest('POST', path).build(),
@@ -46,7 +46,7 @@ describe('LatticeEventTranslator', () => {
 
   it('keeps the method, path, body and joins repeated header values', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(CALL)
+      LatticeEventBuilder.anInternalRpc(CALL)
         .withHeaders({
           'Content-Type': ['application/json'],
           accept: ['a', 'b'],
@@ -88,7 +88,7 @@ describe('LatticeEventTranslator', () => {
 
   it('passes the authenticated caller as the identity header', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(CALL)
+      LatticeEventBuilder.anInternalRpc(CALL)
         .fromRole('nt-dev-tasks-api-task')
         .build(),
     );
@@ -100,7 +100,7 @@ describe('LatticeEventTranslator', () => {
 
   it('passes an sts caller principal as it arrived', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(CALL)
+      LatticeEventBuilder.anInternalRpc(CALL)
         .fromStsSession('nt-dev-tasks-api-task')
         .build(),
     );
@@ -112,7 +112,7 @@ describe('LatticeEventTranslator', () => {
 
   it('drops an identity header the request carried itself', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(CALL)
+      LatticeEventBuilder.anInternalRpc(CALL)
         .withHeaders({
           [InternalHeader.LatticeIdentity]: [
             'Principal=arn:aws:sts::123456789012:assumed-role/forged/s',

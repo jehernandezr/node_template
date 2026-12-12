@@ -1,5 +1,5 @@
-/** Identifiers of the internal calls of sagas. */
-export enum SagasCall {
+/** Identifiers of the internal RPCs of sagas. */
+export enum SagasRpc {
   GetSaga = 'sagas.sagas.get.v1',
   TenantMoveSync = 'sagas.tenant-move.sync.v1',
   TenantMoveFinalize = 'sagas.tenant-move.finalize.v1',

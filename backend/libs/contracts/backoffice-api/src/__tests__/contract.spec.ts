@@ -1,12 +1,12 @@
 import { backofficeApiContract } from '../contract.ts';
-import { BackofficeApiCall } from '../enums/identifiers.enum.ts';
+import { BackofficeApiRpc } from '../enums/identifiers.enum.ts';
 
 describe('backofficeApiContract', () => {
-  it('declares every BackofficeApiCall value exactly once', () => {
+  it('declares every BackofficeApiRpc value exactly once', () => {
     expect(
-      Object.values(backofficeApiContract.calls)
+      Object.values(backofficeApiContract.rpcs)
         .map((call) => call.id)
         .sort(),
-    ).toEqual(Object.values(BackofficeApiCall).sort());
+    ).toEqual(Object.values(BackofficeApiRpc).sort());
   });
 });

@@ -1,16 +1,16 @@
 import { SmokeStockHandlers } from '../smoke-stock-handlers.ts';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 
 describe('SmokeStockHandlers', () => {
   it('reserves and releases stock for an order', async () => {
     const handlers = new SmokeStockHandlers();
 
     const reserved = await handlers.reserve({ orderId: 'o-1' });
-    expect(reserved.outcome.kind).toBe(CallOutcomeKind.Success);
+    expect(reserved.outcome.kind).toBe(RpcOutcomeKind.Success);
     expect(handlers.isReserved('o-1')).toBe(true);
 
     const released = await handlers.release({ orderId: 'o-1' });
-    expect(released.outcome.kind).toBe(CallOutcomeKind.Success);
+    expect(released.outcome.kind).toBe(RpcOutcomeKind.Success);
     expect(handlers.isReserved('o-1')).toBe(false);
   });
 
@@ -18,9 +18,9 @@ describe('SmokeStockHandlers', () => {
     const handlers = new SmokeStockHandlers();
 
     const declined = await handlers.verify({ orderId: 'o-1', fail: true });
-    expect(declined.outcome.kind).toBe(CallOutcomeKind.BusinessError);
+    expect(declined.outcome.kind).toBe(RpcOutcomeKind.BusinessError);
 
     const verified = await handlers.verify({ orderId: 'o-1', fail: false });
-    expect(verified.outcome.kind).toBe(CallOutcomeKind.Success);
+    expect(verified.outcome.kind).toBe(RpcOutcomeKind.Success);
   });
 });

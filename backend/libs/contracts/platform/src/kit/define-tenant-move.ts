@@ -7,35 +7,35 @@ import {
   TenantMoveReturnSchema,
   TenantMoveVerificationSchema,
 } from '../schemas/tenant-move.schema.ts';
-import { defineCall, type CallDefinition } from './define-call.ts';
+import { defineRpc, type RpcDefinition } from './define-rpc.ts';
 
-/** The move calls of a service, with the keys its contract uses. */
-export interface TenantMoveCalls {
-  readonly tenantMoveSync: CallDefinition<
+/** The move RPCs of a service, with the keys its contract uses. */
+export interface TenantMoveRpcs {
+  readonly tenantMoveSync: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveProgressSchema
   >;
-  readonly tenantMoveFinalize: CallDefinition<
+  readonly tenantMoveFinalize: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveVerificationSchema
   >;
-  readonly tenantMoveAbort: CallDefinition<
+  readonly tenantMoveAbort: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMovePoint: CallDefinition<
+  readonly tenantMovePoint: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveUnpoint: CallDefinition<
+  readonly tenantMoveUnpoint: RpcDefinition<
     typeof TenantMoveReturnSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveReopen: CallDefinition<
+  readonly tenantMoveReopen: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveCleanup: CallDefinition<
+  readonly tenantMoveCleanup: RpcDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
@@ -46,9 +46,9 @@ export interface TenantMoveCalls {
  * that `@platform/tenant-move` registers in each service. The ids are built from the
  * service name and the `<S>Call` enum of each contract must repeat them.
  */
-export function defineTenantMoveCalls(service: string): TenantMoveCalls {
+export function defineTenantMoveRpcs(service: string): TenantMoveRpcs {
   const id = (step: string) => `${service}.tenant-move.${step}.v1`;
-  const tenantMoveAbort = defineCall({
+  const tenantMoveAbort = defineRpc({
     id: id('abort'),
     input: TenantMoveRefSchema,
     output: TenantMoveAckSchema,
@@ -60,7 +60,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
     description: `Cancels the move of a tenant and discards what was copied from ${service} to the target.`,
   });
   return {
-    tenantMoveSync: defineCall({
+    tenantMoveSync: defineRpc({
       id: id('sync'),
       input: TenantMoveRefSchema,
       output: TenantMoveProgressSchema,
@@ -69,7 +69,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       timeoutMs: TenantMoveLimits.syncTimeoutMs,
       description: `Copies a batch of the tenant data in ${service} to the target while writes continue; the saga repeats until the round completes.`,
     }),
-    tenantMoveFinalize: defineCall({
+    tenantMoveFinalize: defineRpc({
       id: id('finalize'),
       input: TenantMoveRefSchema,
       output: TenantMoveVerificationSchema,
@@ -79,7 +79,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       description: `Copies the last round of ${service} with the tenant frozen and verifies counts and sums.`,
     }),
     tenantMoveAbort,
-    tenantMovePoint: defineCall({
+    tenantMovePoint: defineRpc({
       id: id('point'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,
@@ -88,7 +88,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       timeoutMs: TenantMoveLimits.pointTimeoutMs,
       description: `Points ${service} to the target of the moved tenant while its writes stay closed.`,
     }),
-    tenantMoveUnpoint: defineCall({
+    tenantMoveUnpoint: defineRpc({
       id: id('unpoint'),
       input: TenantMoveReturnSchema,
       output: TenantMoveAckSchema,
@@ -99,7 +99,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       timeoutMs: TenantMoveLimits.pointTimeoutMs,
       description: `Points ${service} back to the source of the moved tenant while its writes stay closed.`,
     }),
-    tenantMoveReopen: defineCall({
+    tenantMoveReopen: defineRpc({
       id: id('reopen'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,
@@ -110,7 +110,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       timeoutMs: TenantMoveLimits.reopenTimeoutMs,
       description: `Reopens the writes of the moved tenant in ${service}, on the target.`,
     }),
-    tenantMoveCleanup: defineCall({
+    tenantMoveCleanup: defineRpc({
       id: id('cleanup'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,

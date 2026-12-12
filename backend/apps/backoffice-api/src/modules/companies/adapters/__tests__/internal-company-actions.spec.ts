@@ -1,23 +1,23 @@
 import {
   IdentityErrorCode,
-  ReactivateTenantCall,
-  SuspendTenantCall,
+  ReactivateTenantRpc,
+  SuspendTenantRpc,
   TenantLifecycle,
   type SuspendTenantInput,
-  type TenantCallResult,
+  type TenantRpcResult,
 } from '@contracts/identity';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
-import type { CallMeta } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
+import type { RpcMeta } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalCompanyActions } from '../internal-company-actions.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
 const OPERATOR = '0193f1c2-0000-7000-8000-0000000000a1';
 
 /** Identity that records what it received and answers with [status]. */
-class RecordingStatusChange extends CallHandler<typeof SuspendTenantCall> {
+class RecordingStatusChange extends RpcHandler<typeof SuspendTenantRpc> {
   readonly received: { input: SuspendTenantInput; actorId?: string }[] = [];
 
   constructor(private readonly status: TenantLifecycle) {
@@ -26,11 +26,11 @@ class RecordingStatusChange extends CallHandler<typeof SuspendTenantCall> {
 
   override async handle(
     input: SuspendTenantInput,
-    meta: CallMeta,
-  ): Promise<HandlerResult<TenantCallResult>> {
+    meta: RpcMeta,
+  ): Promise<HandlerResult<TenantRpcResult>> {
     this.received.push({ input, actorId: meta.actorId });
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         tenantId: input.tenantId,
         status: this.status,
       }),
@@ -39,10 +39,10 @@ class RecordingStatusChange extends CallHandler<typeof SuspendTenantCall> {
 }
 
 /** Identity without the tenant. */
-class MissingTenant extends CallHandler<typeof SuspendTenantCall> {
+class MissingTenant extends RpcHandler<typeof SuspendTenantRpc> {
   override async handle(): Promise<HandlerResult<never>> {
     return {
-      outcome: CallOutcome.businessError(IdentityErrorCode.TenantNotFound),
+      outcome: RpcOutcome.businessError(IdentityErrorCode.TenantNotFound),
     };
   }
 }
@@ -52,7 +52,7 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [SuspendTenantCall, ReactivateTenantCall],
+    calls: [SuspendTenantRpc, ReactivateTenantRpc],
   });
   return { api, actions: new InternalCompanyActions(api.client, ids) };
 };
@@ -63,7 +63,7 @@ describe('InternalCompanyActions', () => {
   it('suspends through identity with the reason and the operator as actor', async () => {
     const { api, actions } = setup();
     const identity = new RecordingStatusChange(TenantLifecycle.Suspended);
-    api.router.register(SuspendTenantCall, identity);
+    api.router.register(SuspendTenantRpc, identity);
 
     const status = await actions.suspend(ACTION);
 
@@ -76,7 +76,7 @@ describe('InternalCompanyActions', () => {
   it('reactivates through identity with the reason', async () => {
     const { api, actions } = setup();
     const identity = new RecordingStatusChange(TenantLifecycle.Active);
-    api.router.register(ReactivateTenantCall, identity);
+    api.router.register(ReactivateTenantRpc, identity);
 
     const status = await actions.reactivate(ACTION);
 
@@ -86,7 +86,7 @@ describe('InternalCompanyActions', () => {
 
   it('answers not found for a company identity does not have', async () => {
     const { api, actions } = setup();
-    api.router.register(SuspendTenantCall, new MissingTenant());
+    api.router.register(SuspendTenantRpc, new MissingTenant());
 
     await expect(actions.suspend(ACTION)).rejects.toMatchObject({
       code: 'PLATFORM.RESOURCE.NOT_FOUND',

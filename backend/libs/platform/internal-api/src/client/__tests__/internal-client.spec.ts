@@ -1,27 +1,27 @@
-import { CallResolver } from '../../contract/call-resolver.ts';
+import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
-import { defineCall } from '@contracts/platform';
+import { defineRpc } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CallOutcome, CallOutcomeKind, Deadline } from '@platform/primitives';
+import { RpcOutcome, RpcOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.ts';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
-import { CallMetadata } from '../../contract/call-metadata.ts';
+import { RpcMetadata } from '../../contract/rpc-metadata.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { InternalClientHarness } from './utils/internal-client-harness.ts';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new CallResolver(),
+  resolver: new RpcResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
 const NO_FUNDS = 'BILLING.INVOICES.NO_FUNDS';
-const ok = CallOutcome.success({ id: 'i-1' });
-const transient = CallOutcome.transientFailure('busy');
-const uncertain = CallOutcome.uncertain('http-502');
+const ok = RpcOutcome.success({ id: 'i-1' });
+const transient = RpcOutcome.transientFailure('busy');
+const uncertain = RpcOutcome.uncertain('http-502');
 const options = { idempotencyKey: 'key-1' };
 
-const Create = defineCall({
+const Create = defineRpc({
   id: 'billing.invoices.create.v1',
   input: z.object({
     amount: z.number().positive(),
@@ -36,7 +36,7 @@ const Create = defineCall({
   description: 'Creates an invoice.',
 });
 
-const Charge = defineCall({
+const Charge = defineRpc({
   id: 'billing.charges.create.v1',
   input: z.object({ amount: z.number() }),
   output: z.object({ id: z.string() }),
@@ -50,7 +50,7 @@ const Charge = defineCall({
 const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
 const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
 
-const Assign = defineCall({
+const Assign = defineRpc({
   id: 'billing.seats.assign.v1',
   input: z.object({ tenantId: z.string(), seats: z.number() }),
   output: z.object({ id: z.string() }),
@@ -60,7 +60,7 @@ const Assign = defineCall({
   description: 'Assigns seats to a tenant.',
 });
 
-const Unregistered = defineCall({
+const Unregistered = defineRpc({
   id: 'billing.refunds.create.v1',
   input: z.object({ id: z.string() }),
   output: z.object({ id: z.string() }),
@@ -79,13 +79,11 @@ describe('InternalClient', () => {
   describe('call with contract checks', () => {
     it('returns the parsed output on success', async () => {
       const harness = new InternalClientHarness();
-      harness.transport.thenReturn(
-        CallOutcome.success({ id: 'i-9', extra: 1 }),
-      );
+      harness.transport.thenReturn(RpcOutcome.success({ id: 'i-9', extra: 1 }));
 
       await expect(
         harness.client.call(Create, { amount: 1 }, options),
-      ).resolves.toEqual(CallOutcome.success({ id: 'i-9' }));
+      ).resolves.toEqual(RpcOutcome.success({ id: 'i-9' }));
     });
 
     it('returns invalid input as a business error without calling the transport', async () => {
@@ -94,8 +92,8 @@ describe('InternalClient', () => {
       await expect(
         harness.client.call(Create, { amount: -1 }, options),
       ).resolves.toMatchObject({
-        kind: CallOutcomeKind.BusinessError,
-        code: CallMetadata.INVALID_INPUT_CODE,
+        kind: RpcOutcomeKind.BusinessError,
+        code: RpcMetadata.INVALID_INPUT_CODE,
         details: { fieldErrors: expect.any(Array) },
       });
       expect(harness.transport.calls).toBe(0);
@@ -113,7 +111,7 @@ describe('InternalClient', () => {
       await expect(
         harness.client.call(Create, { amount: 1 }, call),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.InvalidIdempotencyKey,
           InternalApiErrorCode.InvalidIdempotencyKey,
         ),
@@ -131,7 +129,7 @@ describe('InternalClient', () => {
           options,
         ),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.PayloadTooLarge,
           InternalApiErrorCode.PayloadTooLarge,
         ),
@@ -141,12 +139,12 @@ describe('InternalClient', () => {
 
     it('returns a protocol violation when the output does not match the contract', async () => {
       const harness = new InternalClientHarness();
-      harness.transport.thenReturn(CallOutcome.success({ wrong: true }));
+      harness.transport.thenReturn(RpcOutcome.success({ wrong: true }));
 
       await expect(
         harness.client.call(Create, { amount: 1 }, options),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.InvalidOutput,
           InternalApiErrorCode.InvalidOutput,
         ),
@@ -155,12 +153,12 @@ describe('InternalClient', () => {
 
     it('maps an undeclared business error to a protocol violation without retrying', async () => {
       const harness = new InternalClientHarness();
-      harness.transport.thenReturn(CallOutcome.businessError('SURPRISE'));
+      harness.transport.thenReturn(RpcOutcome.businessError('SURPRISE'));
 
       await expect(
         harness.client.call(Create, { amount: 1 }, options),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UndeclaredError,
           'SURPRISE',
         ),
@@ -170,7 +168,7 @@ describe('InternalClient', () => {
 
     it('returns a declared business error without retrying it', async () => {
       const harness = new InternalClientHarness();
-      const businessError = CallOutcome.businessError(NO_FUNDS, {
+      const businessError = RpcOutcome.businessError(NO_FUNDS, {
         message: 'Low balance',
       });
       harness.transport.thenReturn(businessError);
@@ -183,7 +181,7 @@ describe('InternalClient', () => {
   });
 
   describe('call with retries', () => {
-    it('retries a transient failure of an idempotent call and returns the second attempt', async () => {
+    it('retries a transient failure of an idempotent RPC and returns the second attempt', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(transient).thenReturn(ok);
 
@@ -193,7 +191,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(2);
     });
 
-    it('attempts a transient failure of a non-idempotent call once', async () => {
+    it('attempts a transient failure of a non-idempotent RPC once', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(transient);
 
@@ -203,7 +201,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(1);
     });
 
-    it('retries an uncertain outcome of an idempotent call', async () => {
+    it('retries an uncertain outcome of an idempotent RPC', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(uncertain).thenReturn(ok);
 
@@ -213,7 +211,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(2);
     });
 
-    it('does not retry an uncertain outcome of a non-idempotent call', async () => {
+    it('does not retry an uncertain outcome of a non-idempotent RPC', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(uncertain);
 
@@ -239,7 +237,7 @@ describe('InternalClient', () => {
 
       await expect(
         harness.client.call(Create, { amount: 1 }, options),
-      ).resolves.toMatchObject({ kind: CallOutcomeKind.TransientFailure });
+      ).resolves.toMatchObject({ kind: RpcOutcomeKind.TransientFailure });
       expect(harness.transport.calls).toBe(3);
     });
 
@@ -249,7 +247,7 @@ describe('InternalClient', () => {
 
       await expect(
         harness.client.call(Create, { amount: 1 }, options),
-      ).resolves.toMatchObject({ kind: CallOutcomeKind.ProtocolViolation });
+      ).resolves.toMatchObject({ kind: RpcOutcomeKind.ProtocolViolation });
       expect(harness.transport.calls).toBe(1);
     });
   });
@@ -268,7 +266,7 @@ describe('InternalClient', () => {
           },
         ),
       ).resolves.toEqual(
-        CallOutcome.transientFailure(InternalApiReason.Cancelled),
+        RpcOutcome.transientFailure(InternalApiReason.Cancelled),
       );
       expect(harness.transport.calls).toBe(0);
     });
@@ -287,7 +285,7 @@ describe('InternalClient', () => {
             signal: controller.signal,
           },
         ),
-      ).resolves.toEqual(CallOutcome.uncertain(InternalApiReason.Cancelled));
+      ).resolves.toEqual(RpcOutcome.uncertain(InternalApiReason.Cancelled));
       expect(harness.transport.calls).toBe(1);
     });
 
@@ -300,14 +298,14 @@ describe('InternalClient', () => {
       await expect(
         harness.client.call(Create, { amount: 1 }, { ...options, deadline }),
       ).resolves.toEqual(
-        CallOutcome.transientFailure(InternalApiReason.DeadlineExceeded),
+        RpcOutcome.transientFailure(InternalApiReason.DeadlineExceeded),
       );
       expect(harness.transport.calls).toBe(0);
     });
   });
 
   describe('catalogue', () => {
-    it('rejects a call that is not in the catalogue', async () => {
+    it('rejects an RPC that is not in the catalogue', async () => {
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Create);
       const harness = new InternalClientHarness({ registry });
@@ -315,7 +313,7 @@ describe('InternalClient', () => {
       await expect(
         harness.client.call(Unregistered, { id: 'x' }, options),
       ).resolves.toMatchObject({
-        kind: CallOutcomeKind.ProtocolViolation,
+        kind: RpcOutcomeKind.ProtocolViolation,
         code: InternalApiErrorCode.UnknownCall,
       });
       expect(harness.transport.calls).toBe(0);
@@ -339,7 +337,7 @@ describe('InternalClient', () => {
       await expect(
         harness.client.callById(Create.id, { amount: 2 }, options),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UnknownCall,
           InternalApiErrorCode.UnknownCall,
         ),
@@ -355,7 +353,7 @@ describe('InternalClient', () => {
       await expect(
         harness.client.callById('billing.nope.v1', {}, options),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UnknownCall,
           InternalApiErrorCode.UnknownCall,
         ),
@@ -371,8 +369,8 @@ describe('InternalClient', () => {
   });
 });
 
-describe('InternalClient tenant of the call', () => {
-  it('stamps the tenant of the ambient request on a call that names none', async () => {
+describe('InternalClient tenant of the RPC', () => {
+  it('stamps the tenant of the ambient request on an RPC that names none', async () => {
     const harness = new InternalClientHarness();
     harness.transport.thenReturn(ok);
 

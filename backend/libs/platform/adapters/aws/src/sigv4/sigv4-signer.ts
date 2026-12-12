@@ -13,7 +13,7 @@ import { SigV4Service } from './sigv4-service.enum.ts';
 import type { SigV4SignerSettings } from './sigv4-signer-settings.ts';
 
 /**
- * Signs internal calls with AWS Signature V4 and the credentials of the service
+ * Signs internal RPCs with AWS Signature V4 and the credentials of the service
  * role. The destination verifies them with IAM, without a shared secret. Signs
  * the host of `baseUrl`, so the signature is only valid for that destination,
  * and the body as `HttpTransport` sends it (`JSON.stringify`), except for VPC

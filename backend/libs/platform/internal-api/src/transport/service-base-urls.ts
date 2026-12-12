@@ -1,10 +1,10 @@
-import { CallMetadata } from '../contract/call-metadata.ts';
+import { RpcMetadata } from '../contract/rpc-metadata.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 
 /**
  * Base URL of each service this process calls over HTTP. The service
- * that owns a call is the first segment of its id.
+ * that owns an RPC is the first segment of its id.
  */
 export class ServiceBaseUrls {
   private readonly urls = new Map<string, string>();
@@ -21,12 +21,12 @@ export class ServiceBaseUrls {
 
   /**
    * Returns the base URL, without a trailing slash, of the service that owns `callId`.
-   * @param callId Call id.
+   * @param callId RPC id.
    * @returns The base URL.
    * @throws InternalApiError `UnknownService` if there is no URL for that service.
    */
   urlFor(callId: string): string {
-    const service = CallMetadata.serviceOf(callId);
+    const service = RpcMetadata.serviceOf(callId);
     const url = this.urls.get(service);
     if (url === undefined) {
       throw new InternalApiError(

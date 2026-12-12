@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ListInvoiceChangesCall,
-  MarkInvoiceFailedCall,
-  MarkInvoicePaidCall,
+  ListInvoiceChangesRpc,
+  MarkInvoiceFailedRpc,
+  MarkInvoicePaidRpc,
   type InvoiceChangePage,
   type InvoiceStateResult,
   type ListInvoiceChangesInput,
@@ -11,7 +11,7 @@ import {
 } from '@contracts/billing';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { LocalInvoicesFacade } from '../application/local-invoices.facade.ts';
 import { RecordPaymentNoticeUseCase } from '../application/record-payment-notice.use-case.ts';
 import type { InvoiceState } from '../domain/invoice.ts';
@@ -32,12 +32,12 @@ export class InvoicesInternalHandler {
    * @param input Tenant, page size and cursor.
    * @returns The page and the cursor of the next one.
    */
-  @InternalHandler(ListInvoiceChangesCall)
+  @InternalHandler(ListInvoiceChangesRpc)
   async listChanges(
     input: ListInvoiceChangesInput,
   ): Promise<HandlerResult<InvoiceChangePage>> {
     return {
-      outcome: CallOutcome.success(await this.invoices.changes(input)),
+      outcome: RpcOutcome.success(await this.invoices.changes(input)),
     };
   }
 
@@ -48,7 +48,7 @@ export class InvoicesInternalHandler {
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND`, `BILLING.INVOICE.INVALID_STATE` or
    *   `BILLING.INVOICE.AMOUNT_MISMATCH`.
    */
-  @InternalHandler(MarkInvoicePaidCall)
+  @InternalHandler(MarkInvoicePaidRpc)
   async markPaid(
     input: MarkInvoicePaidInput,
   ): Promise<HandlerResult<InvoiceStateResult>> {
@@ -72,7 +72,7 @@ export class InvoicesInternalHandler {
    * @returns The invoice state.
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND` or `BILLING.INVOICE.INVALID_STATE`.
    */
-  @InternalHandler(MarkInvoiceFailedCall)
+  @InternalHandler(MarkInvoiceFailedRpc)
   async markFailed(
     input: MarkInvoiceFailedInput,
   ): Promise<HandlerResult<InvoiceStateResult>> {
@@ -93,7 +93,7 @@ export class InvoicesInternalHandler {
     invoice: InvoiceState,
   ): HandlerResult<InvoiceStateResult> {
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         invoiceId: invoice.id,
         status: invoice.status,
       }),

@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { BoundMethodHandler } from '../bound-method-handler.ts';
 import { DecoratedHandlers } from './utils/decorated-handlers.ts';
@@ -31,7 +31,7 @@ describe('BoundMethodHandler', () => {
           deadline: new FixedClock().now().getTime() + 1000,
         },
       ),
-    ).resolves.toEqual({ outcome: CallOutcome.success({ total: 3 }) });
+    ).resolves.toEqual({ outcome: RpcOutcome.success({ total: 3 }) });
   });
 
   it('constructor, name that is not a method, throws InvalidConfiguration', () => {

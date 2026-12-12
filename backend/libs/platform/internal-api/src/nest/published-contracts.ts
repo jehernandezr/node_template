@@ -1,7 +1,7 @@
 import { ContractRegistry } from '../contract/contract-registry.ts';
 
 /**
- * Catalog of the calls this service publishes, that is, the ones it
+ * Catalog of the RPCs this service publishes, that is, the ones it
  * must handle with a handler. It is a different token from `ContractRegistry`, which
  * also includes the remote calls the service calls.
  */

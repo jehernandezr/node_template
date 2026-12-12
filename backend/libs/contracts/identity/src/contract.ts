@@ -1,7 +1,7 @@
 import {
   defineServiceContract,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
   AccessTokenRules,
@@ -32,7 +32,7 @@ import {
   IdentityCommand,
   IdentityErrorCode,
   IdentityEvent,
-  IdentityCall,
+  IdentityRpc,
   IdentityQueue,
   IdentityRoute,
   IdentityTopic,
@@ -156,33 +156,33 @@ import {
   VerifyStepUpRoute,
 } from './http/index.ts';
 import {
-  ActivateTenantCall,
-  AuthenticateApiKeyCall,
-  CreateTenantCall,
-  DeactivateTenantCall,
-  DiscardTenantCall,
-  EraseUserCall,
-  RestoreUserCall,
-  FinishTenantMoveCall,
-  GetUserAccessCall,
-  GetUserProfileCall,
-  ListMembersByPermissionCall,
-  ListPushTargetsCall,
-  ReactivateTenantCall,
-  ReactivateUserCall,
-  RevokeUserSessionsCall,
-  SuspendTenantCall,
-  ListTenantsCall,
-  SuspendUserCall,
+  ActivateTenantRpc,
+  AuthenticateApiKeyRpc,
+  CreateTenantRpc,
+  DeactivateTenantRpc,
+  DiscardTenantRpc,
+  EraseUserRpc,
+  RestoreUserRpc,
+  FinishTenantMoveRpc,
+  GetUserAccessRpc,
+  GetUserProfileRpc,
+  ListMembersByPermissionRpc,
+  ListPushTargetsRpc,
+  ReactivateTenantRpc,
+  ReactivateUserRpc,
+  RevokeUserSessionsRpc,
+  SuspendTenantRpc,
+  ListTenantsRpc,
+  SuspendUserRpc,
 } from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The tenant move calls of identity, with their exact type to register and call them. */
-export const IdentityTenantMoveCalls = defineTenantMoveCalls('identity');
+/** The tenant move RPCs of identity, with their exact type to register and call them. */
+export const IdentityTenantMoveRpcs = defineTenantMoveRpcs('identity');
 
-/** The identity tenant directory describe call, with its exact type to register and call it. */
-export const IdentityTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('identity');
+/** The identity tenant directory describe RPC, with its exact type to register and call it. */
+export const IdentityTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('identity');
 
 /** Contract of the identity service: access, sessions, accounts, tenants, API keys and events. */
 export const identityContract = defineServiceContract({
@@ -214,7 +214,7 @@ export const identityContract = defineServiceContract({
     ServiceAccountStatus,
     IdentityErrorCode,
     IdentityRoute,
-    IdentityCall,
+    IdentityRpc,
     IdentityEvent,
     IdentityTopic,
     IdentityCommand,
@@ -278,7 +278,7 @@ export const identityContract = defineServiceContract({
     EmailChangeConfirmRequest: schemas.EmailChangeConfirmRequestSchema,
     SuspendUserInput: schemas.SuspendUserInputSchema,
     ReactivateUserInput: schemas.ReactivateUserInputSchema,
-    UserCallResult: schemas.UserCallResultSchema,
+    UserRpcResult: schemas.UserRpcResultSchema,
     GetUserProfileInput: schemas.GetUserProfileInputSchema,
     ChangePasswordRequest: schemas.ChangePasswordRequestSchema,
     PasswordResetRequest: schemas.PasswordResetRequestSchema,
@@ -317,7 +317,7 @@ export const identityContract = defineServiceContract({
     MyTenantSummary: schemas.MyTenantSummarySchema,
     MyTenantPage: schemas.MyTenantPageSchema,
     SwitchTenantRequest: schemas.SwitchTenantRequestSchema,
-    TenantCallResult: schemas.TenantCallResultSchema,
+    TenantRpcResult: schemas.TenantRpcResultSchema,
     CreateTenantInput: schemas.CreateTenantInputSchema,
     TenantRefInput: schemas.TenantRefInputSchema,
     ReactivateTenantInput: schemas.ReactivateTenantInputSchema,
@@ -463,33 +463,33 @@ export const identityContract = defineServiceContract({
     revokeApiKey: RevokeApiKeyRoute,
     startAccountDeletion: StartAccountDeletionRoute,
   },
-  calls: {
-    revokeUserSessions: RevokeUserSessionsCall,
-    getUserAccess: GetUserAccessCall,
-    suspendUser: SuspendUserCall,
-    reactivateUser: ReactivateUserCall,
-    getUserProfile: GetUserProfileCall,
-    createTenant: CreateTenantCall,
-    discardTenant: DiscardTenantCall,
-    suspendTenant: SuspendTenantCall,
-    listTenants: ListTenantsCall,
-    reactivateTenant: ReactivateTenantCall,
-    authenticateApiKey: AuthenticateApiKeyCall,
-    activateTenant: ActivateTenantCall,
-    deactivateTenant: DeactivateTenantCall,
-    eraseUser: EraseUserCall,
-    restoreUser: RestoreUserCall,
-    listPushTargets: ListPushTargetsCall,
-    listMembersByPermission: ListMembersByPermissionCall,
-    tenantMoveSync: IdentityTenantMoveCalls.tenantMoveSync,
-    tenantMoveFinalize: IdentityTenantMoveCalls.tenantMoveFinalize,
-    tenantMoveAbort: IdentityTenantMoveCalls.tenantMoveAbort,
-    tenantMovePoint: IdentityTenantMoveCalls.tenantMovePoint,
-    tenantMoveUnpoint: IdentityTenantMoveCalls.tenantMoveUnpoint,
-    tenantMoveReopen: IdentityTenantMoveCalls.tenantMoveReopen,
-    tenantMoveCleanup: IdentityTenantMoveCalls.tenantMoveCleanup,
-    tenantDirectoryDescribe: IdentityTenantDirectoryDescribeCall,
-    finishTenantMove: FinishTenantMoveCall,
+  rpcs: {
+    revokeUserSessions: RevokeUserSessionsRpc,
+    getUserAccess: GetUserAccessRpc,
+    suspendUser: SuspendUserRpc,
+    reactivateUser: ReactivateUserRpc,
+    getUserProfile: GetUserProfileRpc,
+    createTenant: CreateTenantRpc,
+    discardTenant: DiscardTenantRpc,
+    suspendTenant: SuspendTenantRpc,
+    listTenants: ListTenantsRpc,
+    reactivateTenant: ReactivateTenantRpc,
+    authenticateApiKey: AuthenticateApiKeyRpc,
+    activateTenant: ActivateTenantRpc,
+    deactivateTenant: DeactivateTenantRpc,
+    eraseUser: EraseUserRpc,
+    restoreUser: RestoreUserRpc,
+    listPushTargets: ListPushTargetsRpc,
+    listMembersByPermission: ListMembersByPermissionRpc,
+    tenantMoveSync: IdentityTenantMoveRpcs.tenantMoveSync,
+    tenantMoveFinalize: IdentityTenantMoveRpcs.tenantMoveFinalize,
+    tenantMoveAbort: IdentityTenantMoveRpcs.tenantMoveAbort,
+    tenantMovePoint: IdentityTenantMoveRpcs.tenantMovePoint,
+    tenantMoveUnpoint: IdentityTenantMoveRpcs.tenantMoveUnpoint,
+    tenantMoveReopen: IdentityTenantMoveRpcs.tenantMoveReopen,
+    tenantMoveCleanup: IdentityTenantMoveRpcs.tenantMoveCleanup,
+    tenantDirectoryDescribe: IdentityTenantDirectoryDescribeRpc,
+    finishTenantMove: FinishTenantMoveRpc,
   },
   events: {
     sessionRevoked: SessionRevokedEvent,

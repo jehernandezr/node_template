@@ -1,14 +1,14 @@
-import { CallOutcome } from '@platform/primitives';
-import { CallInvoker } from '../../application/call-invoker.ts';
-import type { InvokeOptions } from '../../application/call-invoker.ts';
-import type { SagaCallContext } from '../../application/saga-instance.ts';
+import { RpcOutcome } from '@platform/primitives';
+import { RpcInvoker } from '../../application/rpc-invoker.ts';
+import type { InvokeOptions } from '../../application/rpc-invoker.ts';
+import type { SagaRpcContext } from '../../application/saga-instance.ts';
 
-/** A call received by the fake participant. */
-export interface RecordedCall {
+/** An RPC received by the fake participant. */
+export interface RecordedRpc {
   readonly callId: string;
   readonly idempotencyKey: string;
   readonly input: unknown;
-  readonly context: SagaCallContext | undefined;
+  readonly context: SagaRpcContext | undefined;
 }
 
 /** What the participant is built with. Everything is optional. */
@@ -23,15 +23,15 @@ export interface FakeParticipantOptions {
  * repeated call returns the stored result without a second effect. Create
  * results carry a date to exercise output normalization.
  */
-export class FakeParticipant extends CallInvoker {
-  readonly calls: RecordedCall[] = [];
+export class FakeParticipant extends RpcInvoker {
+  readonly calls: RecordedRpc[] = [];
   /** How many times the effect of each create call was applied. */
   readonly effects = new Map<string, number>();
   private readonly live = new Set<string>();
-  private readonly results = new Map<string, CallOutcome<unknown>>();
+  private readonly results = new Map<string, RpcOutcome<unknown>>();
   private readonly scripted = new Map<
     string,
-    (CallOutcome<unknown> | Error)[]
+    (RpcOutcome<unknown> | Error)[]
   >();
   private readonly createdAt: Date;
   private sequence = 0;
@@ -42,7 +42,7 @@ export class FakeParticipant extends CallInvoker {
   }
 
   /** Queues results for the next calls of `callId`. An `Error` is thrown. */
-  script(callId: string, ...outcomes: (CallOutcome<unknown> | Error)[]): void {
+  script(callId: string, ...outcomes: (RpcOutcome<unknown> | Error)[]): void {
     this.scripted.set(callId, [
       ...(this.scripted.get(callId) ?? []),
       ...outcomes,
@@ -69,7 +69,7 @@ export class FakeParticipant extends CallInvoker {
   }
 
   /** Calls received with this idempotency key. */
-  callsWithKey(key: string): RecordedCall[] {
+  callsWithKey(key: string): RecordedRpc[] {
     return this.calls.filter((call) => call.idempotencyKey === key);
   }
 
@@ -78,7 +78,7 @@ export class FakeParticipant extends CallInvoker {
     input: unknown,
     idempotencyKey: string,
     options?: InvokeOptions,
-  ): Promise<CallOutcome<unknown>> {
+  ): Promise<RpcOutcome<unknown>> {
     this.calls.push({
       callId,
       idempotencyKey,
@@ -112,7 +112,7 @@ export class FakeParticipant extends CallInvoker {
     return result;
   }
 
-  private static ok(output: unknown = {}): CallOutcome<unknown> {
-    return CallOutcome.success(output);
+  private static ok(output: unknown = {}): RpcOutcome<unknown> {
+    return RpcOutcome.success(output);
   }
 }

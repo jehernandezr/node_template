@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { CallMetadata } from '../../contract/call-metadata.ts';
+import { RpcMetadata } from '../../contract/rpc-metadata.ts';
 import { ExternalApiPolicy } from '../external-api-policy.ts';
 
 describe('ExternalApiPolicy', () => {
@@ -9,16 +9,16 @@ describe('ExternalApiPolicy', () => {
     expect(ExternalApiPolicy.NAME.value).toBe('external-api');
   });
 
-  it('uses the default attempt timeout and retry policy of the calls', () => {
+  it('uses the default attempt timeout and retry policy of the RPCs', () => {
     expect(ExternalApiPolicy.CONFIG.timeoutMs).toBe(
-      CallMetadata.DEFAULT_TIMEOUT_MS,
+      RpcMetadata.DEFAULT_TIMEOUT_MS,
     );
     expect(ExternalApiPolicy.CONFIG.retry?.policy).toBe(
-      CallMetadata.DEFAULT_RETRY_POLICY,
+      RpcMetadata.DEFAULT_RETRY_POLICY,
     );
   });
 
-  it('registers and executes a call in a resilience registry', async () => {
+  it('registers and executes an RPC in a resilience registry', async () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {

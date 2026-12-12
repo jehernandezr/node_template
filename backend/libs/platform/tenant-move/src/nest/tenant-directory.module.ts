@@ -17,22 +17,22 @@ import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.ts
 import { TenantShardGroups } from '../directory/tenant-shard-groups.ts';
 import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
 import type { TenantDirectoryFeatureOptions } from './tenant-directory-feature-options.ts';
-import { TenantDirectoryCallsFactory } from './tenant-directory-calls.factory.ts';
+import { TenantDirectoryRpcsFactory } from './tenant-directory-rpcs.factory.ts';
 
 /**
- * Registers the calls identity uses to place a tenant in a service's shard directory. Requires
+ * Registers the RPCs identity uses to place a tenant in a service's shard directory. Requires
  * the platform sharding (`ShardRouter`, `DirectoryStore` and `DirectoryWriter`) and `ShardDataSources` in the context,
  * which the `@platform/service` runtime mounts as globals.
  */
 @Module({})
 export class TenantDirectoryModule {
   /**
-   * Registers the directory calls of a service.
+   * Registers the directory RPCs of a service.
    * @param options Contracts and shard groups.
    * @returns The module.
    */
   static forFeature(options: TenantDirectoryFeatureOptions): DynamicModule {
-    const calls = TenantDirectoryCallsFactory.create(options.calls);
+    const calls = TenantDirectoryRpcsFactory.create(options.rpcs);
     return {
       module: TenantDirectoryModule,
       imports: [ConfigModule.forFeature(TenantMoveConfig)],

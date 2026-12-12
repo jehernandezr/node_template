@@ -2,12 +2,12 @@ import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import type {
   TenantDirectoryAck,
   TenantDirectoryEntry,
-  TenantDirectoryCalls,
+  TenantDirectoryRpcs,
 } from '@contracts/platform';
-import { CallHandler, type HandlerResult } from '@platform/internal-api';
+import { RpcHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { FollowerDirectoryUnavailableError } from '../../../../shared/errors/follower-directory-unavailable.error.ts';
 import { InternalFollowerDirectories } from '../internal-follower-directories.ts';
@@ -20,8 +20,8 @@ const ENTRY: TenantDirectoryEntry = {
 };
 
 /** A service's directory: records what it receives, or rejects it if the test asks for it. */
-class RecordingDirectory extends CallHandler<
-  TenantDirectoryCalls['tenantDirectoryPlace']
+class RecordingDirectory extends RpcHandler<
+  TenantDirectoryRpcs['tenantDirectoryPlace']
 > {
   readonly received: TenantDirectoryEntry[] = [];
   refuses = false;
@@ -31,11 +31,11 @@ class RecordingDirectory extends CallHandler<
   ): Promise<HandlerResult<TenantDirectoryAck>> {
     if (this.refuses) {
       return {
-        outcome: CallOutcome.businessError(TenantMoveErrorCode.UnknownTarget),
+        outcome: RpcOutcome.businessError(TenantMoveErrorCode.UnknownTarget),
       };
     }
     this.received.push(input);
-    return { outcome: CallOutcome.success({ tenantId: input.tenantId }) };
+    return { outcome: RpcOutcome.success({ tenantId: input.tenantId }) };
   }
 }
 

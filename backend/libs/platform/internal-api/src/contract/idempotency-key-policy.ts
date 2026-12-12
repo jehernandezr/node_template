@@ -8,7 +8,7 @@ export interface IdempotencyKeySegments {
   readonly idempotencyKey: string;
 }
 
-/** Rules for the idempotency key of a call and its shape in the store. */
+/** Rules for the idempotency key of an RPC and its shape in the store. */
 export class IdempotencyKeyPolicy {
   /** Longest key a caller can send. */
   static readonly MAX_CALL_KEY_LENGTH = 256;

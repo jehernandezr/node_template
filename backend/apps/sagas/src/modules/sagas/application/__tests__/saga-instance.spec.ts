@@ -1,4 +1,4 @@
-import { CallResolver } from '@platform/internal-api';
+import { RpcResolver } from '@platform/internal-api';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
 import {
   LookupSaga,
@@ -15,7 +15,7 @@ import { PlatformError } from '@platform/kernel';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
-const resolver = new CallResolver();
+const resolver = new RpcResolver();
 const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
 
 const POLICY: SuspendPolicy = {

@@ -1,5 +1,5 @@
 import { Saga } from '../../../application/saga.ts';
-import { SEND, STEP_A } from './sample-calls.ts';
+import { SEND, STEP_A } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
 
 /** A step that can be undone followed by a forward-only send. */

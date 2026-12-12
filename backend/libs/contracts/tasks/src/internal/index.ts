@@ -1,1 +1,1 @@
-export * from './task.calls.ts';
+export * from './task.rpcs.ts';

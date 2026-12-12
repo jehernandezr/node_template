@@ -3,7 +3,7 @@ import { Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import {
   IdentityStub,
-  InternalCallsClient,
+  InternalRpcsClient,
   ServiceTestApp,
   ServiceTestServers,
   type StubMember,
@@ -91,7 +91,7 @@ export class BillingTestApp {
   }
 
   /** A client of the billing internal API. */
-  internal(): InternalCallsClient {
+  internal(): InternalRpcsClient {
     return this.app.internal();
   }
 

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import {
   IdentityErrorCode,
-  RevokeUserSessionsCall,
+  RevokeUserSessionsRpc,
   type RevokedSessions,
   type RevokeUserSessionsInput,
 } from '@contracts/identity';
@@ -12,7 +12,7 @@ import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import { UsersFacade } from '../../users/index.ts';
 import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.ts';
 
-/** Internal call other services call to revoke every session of a user. */
+/** Internal RPC other services call to revoke every session of a user. */
 @Injectable()
 export class SessionsInternalHandler {
   constructor(
@@ -21,11 +21,11 @@ export class SessionsInternalHandler {
   ) {}
 
   /**
-   * Internal call that revokes every session of a user.
+   * Internal RPC that revokes every session of a user.
    * @param input User and reason.
    * @returns How many were revoked.
    */
-  @InternalHandler(RevokeUserSessionsCall)
+  @InternalHandler(RevokeUserSessionsRpc)
   async revokeUserSessions(
     input: RevokeUserSessionsInput,
   ): Promise<HandlerResult<RevokedSessions>> {
@@ -37,6 +37,6 @@ export class SessionsInternalHandler {
       user: ref,
       reason: input.reason,
     });
-    return { outcome: CallOutcome.success({ revoked }) };
+    return { outcome: RpcOutcome.success({ revoked }) };
   }
 }

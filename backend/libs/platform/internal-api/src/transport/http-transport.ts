@@ -1,6 +1,6 @@
-import type { CallOutcome } from '@platform/primitives';
+import type { RpcOutcome } from '@platform/primitives';
 import type { InternalRequestSigner } from '../signing/internal-request-signer.ts';
-import type { CallMeta } from './call-meta.ts';
+import type { RpcMeta } from './rpc-meta.ts';
 import type { HttpOutcomeReader } from './http-outcome-reader.ts';
 import { InternalApiRoute } from './internal-api-route.ts';
 import { InternalHeader } from './internal-header.enum.ts';
@@ -35,13 +35,13 @@ export class HttpTransport extends Transport {
    * headers. It sends with `fetcher` and `signal: meta.signal`, and hands the response to
    * `outcomeReader.read`. `fetch` errors (network down, abort) propagate: the
    * resilience registry classifies them.
-   * @throws InternalApiError `UnknownService` if there is no URL for the call's service.
+   * @throws InternalApiError `UnknownService` if there is no URL for the RPC's service.
    */
   override async invoke(
     callId: string,
     input: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>> {
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>> {
     const base = this.baseUrls.urlFor(callId);
     const path = InternalApiRoute.pathOf(callId);
     const body: InternalRequest = { input };

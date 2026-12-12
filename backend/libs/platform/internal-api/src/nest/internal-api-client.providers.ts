@@ -4,16 +4,16 @@ import {
   RequestContextStore,
   TraceContextRestorer,
 } from '@platform/observability';
-import { CallOutcomeFactory, RetryAfterParser } from '@platform/primitives';
+import { RpcOutcomeFactory, RetryAfterParser } from '@platform/primitives';
 import { ResilienceRegistry } from '@platform/resilience';
 import { HmacSigner } from '../signing/hmac-signer.ts';
 import { InternalRequestSigner } from '../signing/internal-request-signer.ts';
-import { CallErrorTranslator } from '../client/call-error-translator.ts';
+import { RpcErrorTranslator } from '../client/rpc-error-translator.ts';
 import { ClientOutcomeChecker } from '../client/client-outcome-checker.ts';
 import { InternalClient } from '../client/internal-client.ts';
-import { CallPolicyResolver } from '../client/call-policy-resolver.ts';
+import { RpcPolicyResolver } from '../client/rpc-policy-resolver.ts';
 import { ContractRegistry } from '../contract/contract-registry.ts';
-import { CallResolver } from '../contract/call-resolver.ts';
+import { RpcResolver } from '../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../contract/payload-limit.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
@@ -34,7 +34,7 @@ import { InternalTransportKind } from './internal-transport-kind.enum.ts';
 /** Client-side providers: the `InternalClient` and the transport the service chose. */
 export class InternalApiClientProviders {
   /**
-   * Provides the `InternalClient` over the chosen transport, with the resilience policy of each call.
+   * Provides the `InternalClient` over the chosen transport, with the resilience policy of each RPC.
    * @param transport In-process or HTTP.
    * @returns The providers.
    */
@@ -50,16 +50,16 @@ export class InternalApiClientProviders {
   private static client(): Provider[] {
     return [
       {
-        provide: CallPolicyResolver,
+        provide: RpcPolicyResolver,
         useFactory: (resilience: ResilienceRegistry) =>
-          new CallPolicyResolver(resilience),
+          new RpcPolicyResolver(resilience),
         inject: [ResilienceRegistry],
       },
       {
-        provide: CallErrorTranslator,
-        useFactory: (outcomes: CallOutcomeFactory) =>
-          new CallErrorTranslator(outcomes),
-        inject: [CallOutcomeFactory],
+        provide: RpcErrorTranslator,
+        useFactory: (outcomes: RpcOutcomeFactory) =>
+          new RpcErrorTranslator(outcomes),
+        inject: [RpcOutcomeFactory],
       },
       {
         provide: ClientOutcomeChecker,
@@ -72,9 +72,9 @@ export class InternalApiClientProviders {
         useFactory: (
           transport: Transport,
           resilience: ResilienceRegistry,
-          resolver: CallResolver,
-          policies: CallPolicyResolver,
-          translator: CallErrorTranslator,
+          resolver: RpcResolver,
+          policies: RpcPolicyResolver,
+          translator: RpcErrorTranslator,
           checker: ClientOutcomeChecker,
           restorer: TraceContextRestorer,
           clock: Clock,
@@ -98,9 +98,9 @@ export class InternalApiClientProviders {
         inject: [
           Transport,
           ResilienceRegistry,
-          CallResolver,
-          CallPolicyResolver,
-          CallErrorTranslator,
+          RpcResolver,
+          RpcPolicyResolver,
+          RpcErrorTranslator,
           ClientOutcomeChecker,
           TraceContextRestorer,
           Clock,
@@ -168,7 +168,7 @@ export class InternalApiClientProviders {
           remote: HttpTransport,
         ) =>
           new LocalFirstTransport(
-            new Set(options.calls.map((call) => call.id)),
+            new Set(options.rpcs.map((call) => call.id)),
             local,
             remote,
           ),

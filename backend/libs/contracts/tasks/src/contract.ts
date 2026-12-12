@@ -1,15 +1,15 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { TasksLimits } from './constants/tasks.constants.ts';
 import {
   TasksErrorCode,
   TasksEvent,
-  TasksCall,
+  TasksRpc,
   TasksRoute,
   TasksTopic,
 } from './enums/identifiers.enum.ts';
@@ -25,15 +25,15 @@ import * as http from './http/index.ts';
 import * as internal from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The tenant move calls of tasks, with their exact type to register and call them. */
-export const TasksTenantMoveCalls = defineTenantMoveCalls('tasks');
+/** The tenant move RPCs of tasks, with their exact type to register and call them. */
+export const TasksTenantMoveRpcs = defineTenantMoveRpcs('tasks');
 
-/** The tasks tenant directory describe call, with its exact type to register and call it. */
-export const TasksTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('tasks');
+/** The tasks tenant directory describe RPC, with its exact type to register and call it. */
+export const TasksTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('tasks');
 
-/** The tenant directory calls of tasks, with their exact type to register and call them. */
-export const TasksTenantDirectoryCalls = defineTenantDirectoryCalls('tasks');
+/** The tenant directory RPCs of tasks, with their exact type to register and call them. */
+export const TasksTenantDirectoryRpcs = defineTenantDirectoryRpcs('tasks');
 
 /** Contract of the tasks service: tenant tasks, search and events. */
 export const tasksContract = defineServiceContract({
@@ -45,7 +45,7 @@ export const tasksContract = defineServiceContract({
     TaskField,
     TasksErrorCode,
     TasksRoute,
-    TasksCall,
+    TasksRpc,
     TasksEvent,
     TasksTopic,
   },
@@ -78,20 +78,20 @@ export const tasksContract = defineServiceContract({
     updateTask: http.UpdateTaskRoute,
     deleteTask: http.DeleteTaskRoute,
   },
-  calls: {
-    listChanges: internal.ListTaskChangesCall,
-    eraseUserData: internal.EraseTasksUserDataCall,
-    restoreUserData: internal.RestoreTasksUserDataCall,
-    tenantMoveSync: TasksTenantMoveCalls.tenantMoveSync,
-    tenantMoveFinalize: TasksTenantMoveCalls.tenantMoveFinalize,
-    tenantMoveAbort: TasksTenantMoveCalls.tenantMoveAbort,
-    tenantMovePoint: TasksTenantMoveCalls.tenantMovePoint,
-    tenantMoveUnpoint: TasksTenantMoveCalls.tenantMoveUnpoint,
-    tenantMoveReopen: TasksTenantMoveCalls.tenantMoveReopen,
-    tenantMoveCleanup: TasksTenantMoveCalls.tenantMoveCleanup,
-    tenantDirectoryDescribe: TasksTenantDirectoryDescribeCall,
-    tenantDirectoryPlace: TasksTenantDirectoryCalls.tenantDirectoryPlace,
-    tenantDirectoryRemove: TasksTenantDirectoryCalls.tenantDirectoryRemove,
+  rpcs: {
+    listChanges: internal.ListTaskChangesRpc,
+    eraseUserData: internal.EraseTasksUserDataRpc,
+    restoreUserData: internal.RestoreTasksUserDataRpc,
+    tenantMoveSync: TasksTenantMoveRpcs.tenantMoveSync,
+    tenantMoveFinalize: TasksTenantMoveRpcs.tenantMoveFinalize,
+    tenantMoveAbort: TasksTenantMoveRpcs.tenantMoveAbort,
+    tenantMovePoint: TasksTenantMoveRpcs.tenantMovePoint,
+    tenantMoveUnpoint: TasksTenantMoveRpcs.tenantMoveUnpoint,
+    tenantMoveReopen: TasksTenantMoveRpcs.tenantMoveReopen,
+    tenantMoveCleanup: TasksTenantMoveRpcs.tenantMoveCleanup,
+    tenantDirectoryDescribe: TasksTenantDirectoryDescribeRpc,
+    tenantDirectoryPlace: TasksTenantDirectoryRpcs.tenantDirectoryPlace,
+    tenantDirectoryRemove: TasksTenantDirectoryRpcs.tenantDirectoryRemove,
   },
   events: {
     taskCreated: TaskCreatedEvent,

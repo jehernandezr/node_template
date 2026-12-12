@@ -1,5 +1,5 @@
 import { TimestampTransformer } from '@platform/persistence';
-import type { SagaCallContext } from '../../application/saga-instance.ts';
+import type { SagaRpcContext } from '../../application/saga-instance.ts';
 import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import { SagaSqlValues } from '../saga-sql-values.ts';
 
@@ -112,7 +112,7 @@ export class SagaInstanceEntity {
   lastErrorDetail!: string | null;
 
   @Column({ type: 'jsonb', name: 'context', nullable: true })
-  context!: SagaCallContext | null;
+  context!: SagaRpcContext | null;
 
   @Column({
     type: 'varchar',

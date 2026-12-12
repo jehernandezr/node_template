@@ -1,1 +1,1 @@
-export * from './billing.calls.ts';
+export * from './billing.rpcs.ts';

@@ -2,16 +2,16 @@ import { TENANT_MOVE_PARTICIPANTS } from '@contracts/sagas';
 import { Injectable } from '@nestjs/common';
 import type {
   TenantMoveAck,
-  TenantMoveCalls,
+  TenantMoveRpcs,
   TenantMoveRef,
 } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import {
-  CallOutcomeKind,
+  RpcOutcomeKind,
   TimerScheduler,
-  type CallOutcome,
+  type RpcOutcome,
 } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { TenantMoveOptions } from './tenant-move-options.ts';
@@ -101,7 +101,7 @@ export class CleanUpTenantMovesUseCase {
         this.nowMs() + CleanUpTenantMovesUseCase.SERVICE_SLICE_MS,
       );
       const outcome = await this.untilFinished(call, ref, sliceEndsAt, signal);
-      if (outcome.kind !== CallOutcomeKind.Success) {
+      if (outcome.kind !== RpcOutcomeKind.Success) {
         pending.push(
           `${call.id}: ${CleanUpTenantMovesUseCase.describe(outcome)}`,
         );
@@ -115,11 +115,11 @@ export class CleanUpTenantMovesUseCase {
    * time left in its slice and the attempt cap has not been reached.
    */
   private async untilFinished(
-    call: TenantMoveCalls['tenantMoveCleanup'],
+    call: TenantMoveRpcs['tenantMoveCleanup'],
     ref: TenantMoveRef,
     sliceEndsAt: number,
     signal: AbortSignal,
-  ): Promise<CallOutcome<TenantMoveAck>> {
+  ): Promise<RpcOutcome<TenantMoveAck>> {
     const send = () =>
       this.client.call(call, ref, {
         idempotencyKey: this.ids.next().toString(),
@@ -159,9 +159,9 @@ export class CleanUpTenantMovesUseCase {
     });
   }
 
-  private static roundPending(outcome: CallOutcome<TenantMoveAck>): boolean {
+  private static roundPending(outcome: RpcOutcome<TenantMoveAck>): boolean {
     return (
-      outcome.kind === CallOutcomeKind.TransientFailure &&
+      outcome.kind === RpcOutcomeKind.TransientFailure &&
       outcome.reason === TenantMoveErrorCode.RoundPending
     );
   }
@@ -170,11 +170,11 @@ export class CleanUpTenantMovesUseCase {
     return this.clock.now().getTime();
   }
 
-  private static describe(outcome: CallOutcome<TenantMoveAck>): string {
+  private static describe(outcome: RpcOutcome<TenantMoveAck>): string {
     switch (outcome.kind) {
-      case CallOutcomeKind.BusinessError:
+      case RpcOutcomeKind.BusinessError:
         return outcome.code;
-      case CallOutcomeKind.Success:
+      case RpcOutcomeKind.Success:
         return outcome.kind;
       default:
         return `${outcome.kind} ${outcome.reason}`;

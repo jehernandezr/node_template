@@ -1,8 +1,8 @@
-import type { CallDefinition } from '@contracts/platform';
+import type { RpcDefinition } from '@contracts/platform';
 import { DurationMs } from '@platform/kernel';
 import type {
-  CallMetadata,
-  CallResolver,
+  RpcMetadata,
+  RpcResolver,
   ContractRegistry,
 } from '@platform/internal-api';
 import type { z } from 'zod';
@@ -28,7 +28,7 @@ export interface SagaStepOptions<TState, TIn, TOut> {
   readonly progressOn?: readonly string[];
   /**
    * Retried until it completes and never undone; a failure that retrying does not fix asks for intervention. Only the
-   * last steps of a saga can be forward-only, and their calls must be idempotent.
+   * last steps of a saga can be forward-only, and their RPCs must be idempotent.
    */
   readonly forwardOnly?: boolean;
 }
@@ -40,7 +40,7 @@ export interface SagaStep<TState> {
   /** Compensation call; `null` for forward-only and read-only steps, which are skipped when compensating. */
   readonly compensationCallId: string | null;
   readonly forwardOnly: boolean;
-  readonly definition: CallDefinition;
+  readonly definition: RpcDefinition;
   readonly progressReasons: ReadonlySet<string>;
   input(state: TState): unknown;
   onSuccess(state: TState, output: unknown): void;
@@ -69,15 +69,15 @@ export interface SagaLimits {
 /** Concrete class of a saga, by which a use case starts it. */
 export type SagaClass<TState> = abstract new (...args: never[]) => Saga<TState>;
 
-/** Input that a step builds for a call: what the client accepts. */
-export type StepInputOf<D extends CallDefinition> = z.input<D['input']>;
+/** Input that a step builds for an RPC: what the client accepts. */
+export type StepInputOf<D extends RpcDefinition> = z.input<D['input']>;
 
-/** Output that a step receives from a call: the already parsed output. */
-export type StepOutputOf<D extends CallDefinition> = z.output<D['output']>;
+/** Output that a step receives from an RPC: the already parsed output. */
+export type StepOutputOf<D extends RpcDefinition> = z.output<D['output']>;
 
 /** A step as `define` declares it, before it is compiled. */
 interface StepDraft {
-  readonly call: CallDefinition;
+  readonly call: RpcDefinition;
   readonly options: SagaStepOptions<unknown, unknown, unknown>;
 }
 
@@ -90,8 +90,8 @@ interface StepDraft {
  * class CreateTenantSaga extends Saga<CreateTenantState> {
  *   readonly type = SagaType.TenantOnboarding;
  *   protected define(): void {
- *     this.step(CreateTenantCall, { input: (s) => s.tenant, compensationInput: (s) => ({ tenantId: s.tenant.id }) });
- *     this.step(ActivateTenantCall, { input: (s) => ({ tenantId: s.tenant.id }) });
+ *     this.step(CreateTenantRpc, { input: (s) => s.tenant, compensationInput: (s) => ({ tenantId: s.tenant.id }) });
+ *     this.step(ActivateTenantRpc, { input: (s) => ({ tenantId: s.tenant.id }) });
  *   }
  * }
  * ```
@@ -105,7 +105,7 @@ export abstract class Saga<TState = unknown> {
 
   /**
    * Longest time the saga may run. Once it passes, the saga stops calling forward and undoes every finished step,
-   * even while suspended; it must fit in the time participants keep the result of a call.
+   * even while suspended; it must fit in the time participants keep the result of an RPC.
    */
   readonly maxLifetimeMs: number = Saga.DEFAULT_MAX_LIFETIME_MS;
 
@@ -116,13 +116,13 @@ export abstract class Saga<TState = unknown> {
   protected abstract define(): void;
 
   /**
-   * Adds a step that calls a contract's call; its compensation is the contract's `compensatedBy`, and read-only calls
-   * have none. The input and output types come from the call's schemas.
+   * Adds a step that calls a contract's call; its compensation is the contract's `compensatedBy`, and read-only RPCs
+   * have none. The input and output types come from the RPC's schemas.
    * @param call Call contract.
    * @param options Input, output and compensation builders.
    * @returns The saga, to chain the next step.
    */
-  protected step<D extends CallDefinition>(
+  protected step<D extends RpcDefinition>(
     call: D,
     options: SagaStepOptions<TState, StepInputOf<D>, StepOutputOf<D>> = {},
   ): this {
@@ -162,11 +162,11 @@ export abstract class Saga<TState = unknown> {
   /**
    * Runs `define` once and checks the order of its steps: a step that changes data and is not forward-only has a
    * compensation; a forward-only step is idempotent and no undoable step follows it.
-   * @param resolver Resolver of the calls.
+   * @param resolver Resolver of the RPCs.
    * @returns The saga.
    * @throws SagaError `InvalidDefinition`, `MissingCompensation`.
    */
-  compile(resolver: CallResolver): this {
+  compile(resolver: RpcResolver): this {
     if (this.compiled !== null) return this;
     this.drafts = [];
     this.define();
@@ -190,14 +190,14 @@ export abstract class Saga<TState = unknown> {
   }
 
   /**
-   * Checks the compiled saga against the contracts: every call and compensation is registered, each compensation is
-   * its contract's `compensatedBy`, forward-only steps and compensations are idempotent, each call fits in
+   * Checks the compiled saga against the contracts: every RPC and compensation is registered, each compensation is
+   * its contract's `compensatedBy`, forward-only steps and compensations are idempotent, each RPC fits in
    * `maxStepDurationMs` and `maxLifetimeMs` fits in `lifetimeLimitMs`.
-   * @param resolver Resolver of the calls.
+   * @param resolver Resolver of the RPCs.
    * @param limits Limits to check against.
    * @returns The issues; empty when valid.
    */
-  issues(resolver: CallResolver, limits: SagaLimits): SagaIssue[] {
+  issues(resolver: RpcResolver, limits: SagaLimits): SagaIssue[] {
     const lifetime =
       limits.lifetimeLimitMs !== undefined &&
       this.maxLifetimeMs > limits.lifetimeLimitMs
@@ -205,7 +205,7 @@ export abstract class Saga<TState = unknown> {
             {
               code: SagaIssueCode.LifetimeExceedsRetention,
               sagaType: this.type,
-              message: `Saga "${this.type}": maxLifetimeMs (${this.maxLifetimeMs} ms) exceeds ${limits.lifetimeLimitMs} ms, the time participants keep a call's result minus the longest suspension`,
+              message: `Saga "${this.type}": maxLifetimeMs (${this.maxLifetimeMs} ms) exceeds ${limits.lifetimeLimitMs} ms, the time participants keep an RPC's result minus the longest suspension`,
             },
           ]
         : [];
@@ -218,7 +218,7 @@ export abstract class Saga<TState = unknown> {
   }
 
   private compileStep(
-    resolver: CallResolver,
+    resolver: RpcResolver,
     { call, options }: StepDraft,
     index: number,
     forwardOnlyFrom: number,
@@ -261,7 +261,7 @@ export abstract class Saga<TState = unknown> {
   }
 
   private stepIssues(
-    resolver: CallResolver,
+    resolver: RpcResolver,
     limits: SagaLimits,
     step: SagaStep<unknown>,
   ): SagaIssue[] {
@@ -275,13 +275,13 @@ export abstract class Saga<TState = unknown> {
         message: `Saga "${this.type}", step ${step.index} (${callId}): ${message}`,
       });
     };
-    const checkBudget = (callId: string, metadata: CallMetadata): void => {
+    const checkBudget = (callId: string, metadata: RpcMetadata): void => {
       const budget = metadata.callBudgetMs();
       if (budget > limits.maxStepDurationMs) {
         at(
           SagaIssueCode.StepBudgetExceeded,
           callId,
-          `a call can take ${budget} ms (attempts and backoffs), above maxStepDurationMs (${limits.maxStepDurationMs} ms)`,
+          `an RPC can take ${budget} ms (attempts and backoffs), above maxStepDurationMs (${limits.maxStepDurationMs} ms)`,
         );
       }
     };
@@ -291,7 +291,7 @@ export abstract class Saga<TState = unknown> {
       at(
         SagaIssueCode.UnregisteredCall,
         step.callId,
-        'the call is not registered',
+        'the RPC is not registered',
       );
     }
     const metadata =

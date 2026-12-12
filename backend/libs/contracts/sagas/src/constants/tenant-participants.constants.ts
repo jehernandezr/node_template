@@ -1,47 +1,44 @@
 import {
-  BillingTenantDirectoryCalls,
-  BillingTenantMoveCalls,
+  BillingTenantDirectoryRpcs,
+  BillingTenantMoveRpcs,
 } from '@contracts/billing';
-import { IdentityTenantMoveCalls } from '@contracts/identity';
+import { IdentityTenantMoveRpcs } from '@contracts/identity';
 import {
-  NotificationsTenantDirectoryCalls,
-  NotificationsTenantMoveCalls,
+  NotificationsTenantDirectoryRpcs,
+  NotificationsTenantMoveRpcs,
 } from '@contracts/notifications';
-import type {
-  TenantDirectoryCalls,
-  TenantMoveCalls,
-} from '@contracts/platform';
+import type { TenantDirectoryRpcs, TenantMoveRpcs } from '@contracts/platform';
 import {
-  ReportsTenantDirectoryCalls,
-  ReportsTenantMoveCalls,
+  ReportsTenantDirectoryRpcs,
+  ReportsTenantMoveRpcs,
 } from '@contracts/reports';
 import {
-  TasksTenantDirectoryCalls,
-  TasksTenantMoveCalls,
+  TasksTenantDirectoryRpcs,
+  TasksTenantMoveRpcs,
 } from '@contracts/tasks';
 import {
-  SagasTenantDirectoryCalls,
-  SagasTenantMoveCalls,
-} from '../contract-calls.ts';
+  SagasTenantDirectoryRpcs,
+  SagasTenantMoveRpcs,
+} from '../contract-rpcs.ts';
 
 /**
  * The services that keep a tenant in their own directory besides identity, which places it: onboarding records the
  * tenant in each one and the identity seed records the region's fixed tenants.
  */
-export const TENANT_DIRECTORY_FOLLOWERS: readonly TenantDirectoryCalls[] = [
-  TasksTenantDirectoryCalls,
-  NotificationsTenantDirectoryCalls,
-  ReportsTenantDirectoryCalls,
-  BillingTenantDirectoryCalls,
-  SagasTenantDirectoryCalls,
+export const TENANT_DIRECTORY_FOLLOWERS: readonly TenantDirectoryRpcs[] = [
+  TasksTenantDirectoryRpcs,
+  NotificationsTenantDirectoryRpcs,
+  ReportsTenantDirectoryRpcs,
+  BillingTenantDirectoryRpcs,
+  SagasTenantDirectoryRpcs,
 ];
 
 /** The services that route a tenant, in the order in which a tenant move moves them, identity first. */
-export const TENANT_MOVE_PARTICIPANTS: readonly TenantMoveCalls[] = [
-  IdentityTenantMoveCalls,
-  TasksTenantMoveCalls,
-  NotificationsTenantMoveCalls,
-  ReportsTenantMoveCalls,
-  BillingTenantMoveCalls,
-  SagasTenantMoveCalls,
+export const TENANT_MOVE_PARTICIPANTS: readonly TenantMoveRpcs[] = [
+  IdentityTenantMoveRpcs,
+  TasksTenantMoveRpcs,
+  NotificationsTenantMoveRpcs,
+  ReportsTenantMoveRpcs,
+  BillingTenantMoveRpcs,
+  SagasTenantMoveRpcs,
 ];

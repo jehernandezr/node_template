@@ -6,13 +6,13 @@ import type {
   Tracing,
 } from '@platform/observability';
 import {
-  CallOutcome,
-  CallOutcomeKind,
-  type CallOutcomeFactory,
+  RpcOutcome,
+  RpcOutcomeKind,
+  type RpcOutcomeFactory,
   Deadline,
   DeadlineExceededError,
 } from '@platform/primitives';
-import type { CallInvoker } from './call-invoker.ts';
+import type { RpcInvoker } from './rpc-invoker.ts';
 import type { Saga, SagaStep } from './saga.ts';
 import {
   SagaEventKind,
@@ -25,7 +25,7 @@ import {
 import { SagaError, SagaErrorCode } from './saga-error.ts';
 import {
   SagaInstance,
-  type SagaCallContext,
+  type SagaRpcContext,
   type StepLogEntry,
 } from './saga-instance.ts';
 import type { SagaSettings } from './saga-settings.ts';
@@ -40,14 +40,14 @@ export interface SagaRun {
 /** Collaborators of `SagaStepRunner`. */
 export interface SagaStepRunnerDeps {
   readonly store: SagaStore;
-  readonly invoker: CallInvoker;
+  readonly invoker: RpcInvoker;
   readonly settings: SagaSettings;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly tracing: Tracing;
   readonly restorer: TraceContextRestorer;
   /** Classifies what the invoker throws. */
-  readonly outcomes: CallOutcomeFactory;
+  readonly outcomes: RpcOutcomeFactory;
   /** Announces a protocol violation; the manager forwards it to its listeners. */
   readonly publish: (kind: SagaEventKind, instance: SagaInstance) => void;
   readonly logger?: LoggerPort;
@@ -62,15 +62,15 @@ interface StepTarget {
   readonly buildInput: (state: unknown) => unknown;
 }
 
-/** A dispatched attempt and what the call returned; `instance` is the one written with the dispatch. */
+/** A dispatched attempt and what the RPC returned; `instance` is the one written with the dispatch. */
 interface StepAttempt {
   readonly instance: SagaInstance;
   readonly dispatched: StepLogEntry;
-  readonly outcome: CallOutcome<unknown>;
+  readonly outcome: RpcOutcome<unknown>;
 }
 
 /** A dispatched and called step, or the instance written when its input could not be built. */
-type StepCall =
+type StepRpc =
   { readonly attempt: StepAttempt } | { readonly halted: SagaInstance };
 
 /** A value built for the input, or the reason it could not be built. */
@@ -81,7 +81,7 @@ type Built =
 /**
  * Runs a saga instance under a lease, one step attempt at a time, forward or compensating. Each attempt writes its
  * intent before calling (write-ahead) and its result together with the next state; every write is guarded by the lease
- * token and the version. Forward outcomes (the `CallOutcome` of `@platform/primitives`):
+ * token and the version. Forward outcomes (the `RpcOutcome` of `@platform/primitives`):
  * - `success`: applies the output with `onSuccess` and advances.
  * - `business-error`: compensates from the previous step; in a forward-only step, requires intervention.
  * - `transient-failure` and `uncertain`: suspends and retries with the same key and input, never later than the saga
@@ -93,11 +93,11 @@ type Built =
  * step to undo, `business-error` and `protocol-violation` end in `CompensationFailed`, and the rest suspend and retry.
  */
 export class SagaStepRunner {
-  /** Reason for the `protocolViolation` when the invoker returns something that is not a `CallOutcome`. */
+  /** Reason for the `protocolViolation` when the invoker returns something that is not an `RpcOutcome`. */
   static readonly INVALID_INVOKER_RESULT = 'invalid-invoker-result';
 
   private static readonly OUTCOME_KINDS: ReadonlySet<unknown> = new Set(
-    Object.values(CallOutcomeKind),
+    Object.values(RpcOutcomeKind),
   );
 
   constructor(private readonly deps: SagaStepRunnerDeps) {}
@@ -252,9 +252,9 @@ export class SagaStepRunner {
     const at = dispatched.stepIndex;
     const current = call.attempt.instance;
     switch (outcome.kind) {
-      case CallOutcomeKind.Success:
+      case RpcOutcomeKind.Success:
         return this.succeed(run, saga, call.attempt, now);
-      case CallOutcomeKind.BusinessError: {
+      case RpcOutcomeKind.BusinessError: {
         const failed = this.finish(dispatched, StepStatus.Failed, outcome.code);
         const next =
           at >= saga.forwardOnlyFrom
@@ -269,7 +269,7 @@ export class SagaStepRunner {
                 .startCompensation(saga, at - 1, outcome.code, null, now);
         return this.commit(run, next, failed);
       }
-      case CallOutcomeKind.TransientFailure:
+      case RpcOutcomeKind.TransientFailure:
         return this.retry(
           run,
           saga,
@@ -278,7 +278,7 @@ export class SagaStepRunner {
           outcome.reason,
           now,
         );
-      case CallOutcomeKind.Uncertain:
+      case RpcOutcomeKind.Uncertain:
         return this.retry(
           run,
           saga,
@@ -287,7 +287,7 @@ export class SagaStepRunner {
           outcome.reason,
           now,
         );
-      case CallOutcomeKind.ProtocolViolation:
+      case RpcOutcomeKind.ProtocolViolation:
         return this.violated(run, saga, call.attempt, outcome.reason, now);
       default: {
         const unexpected: never = outcome;
@@ -296,7 +296,7 @@ export class SagaStepRunner {
     }
   }
 
-  /** As going forward, the clock is read after the call. */
+  /** As going forward, the clock is read after the RPC. */
   private async compensate(
     run: SagaRun,
     instance: SagaInstance,
@@ -326,7 +326,7 @@ export class SagaStepRunner {
     const now = this.deps.clock.now();
     const { dispatched, outcome, instance: current } = call.attempt;
     switch (outcome.kind) {
-      case CallOutcomeKind.Success: {
+      case RpcOutcomeKind.Success: {
         const done = this.finish(dispatched, StepStatus.Succeeded, null);
         return this.commit(
           run,
@@ -336,7 +336,7 @@ export class SagaStepRunner {
           done,
         );
       }
-      case CallOutcomeKind.BusinessError:
+      case RpcOutcomeKind.BusinessError:
         return this.commit(
           run,
           current.finish(
@@ -347,10 +347,10 @@ export class SagaStepRunner {
           ),
           this.finish(dispatched, StepStatus.Failed, outcome.code),
         );
-      case CallOutcomeKind.TransientFailure:
-      case CallOutcomeKind.Uncertain: {
+      case RpcOutcomeKind.TransientFailure:
+      case RpcOutcomeKind.Uncertain: {
         const code =
-          outcome.kind === CallOutcomeKind.Uncertain
+          outcome.kind === RpcOutcomeKind.Uncertain
             ? SagaErrorCode.UncertainOutcome
             : SagaErrorCode.TransientFailure;
         return this.commit(
@@ -364,7 +364,7 @@ export class SagaStepRunner {
           this.finish(dispatched, StepStatus.Uncertain, code),
         );
       }
-      case CallOutcomeKind.ProtocolViolation: {
+      case RpcOutcomeKind.ProtocolViolation: {
         const code = SagaErrorCode.ProtocolViolation;
         const saved = await this.commit(
           run,
@@ -395,7 +395,7 @@ export class SagaStepRunner {
   ): Promise<SagaInstance> {
     const { dispatched, instance, outcome } = attempt;
     const index = dispatched.stepIndex;
-    if (outcome.kind !== CallOutcomeKind.Success) {
+    if (outcome.kind !== RpcOutcomeKind.Success) {
       throw new Error('succeed requires a success outcome');
     }
     let output: unknown;
@@ -467,7 +467,7 @@ export class SagaStepRunner {
     const undoable = index < saga.forwardOnlyFrom;
     const policy = this.deps.settings.suspendPolicy();
     const progressed =
-      attempt.outcome.kind === CallOutcomeKind.TransientFailure &&
+      attempt.outcome.kind === RpcOutcomeKind.TransientFailure &&
       this.stepAt(saga, index).progressReasons.has(detail);
     const gaveUp = instance.deadlinePassed(now)
       ? SagaErrorCode.DeadlineExceeded
@@ -517,14 +517,14 @@ export class SagaStepRunner {
   }
 
   /**
-   * Dispatches one attempt and calls the call in a `SagaSpan.Step` span, child of the trace in which the step was first
+   * Dispatches one attempt and calls the RPC in a `SagaSpan.Step` span, child of the trace in which the step was first
    * dispatched (or of the instance trace), so a retry from another node lands in the same trace.
    */
   private call(
     run: SagaRun,
     instance: SagaInstance,
     target: StepTarget,
-  ): Promise<StepCall> {
+  ): Promise<StepRpc> {
     const parent =
       target.entry?.traceparent ?? instance.context?.traceparent ?? undefined;
     return otelContext.with(
@@ -562,7 +562,7 @@ export class SagaStepRunner {
     instance: SagaInstance,
     target: StepTarget,
     traceparent: string | undefined,
-  ): Promise<StepCall> {
+  ): Promise<StepRpc> {
     const pending =
       target.entry?.status === StepStatus.Dispatched
         ? { dispatched: target.entry, current: instance }
@@ -584,7 +584,7 @@ export class SagaStepRunner {
         `Lease on saga ${run.sagaId} was lost`,
       );
     }
-    const context: SagaCallContext = {
+    const context: SagaRpcContext = {
       ...current.context,
       ...(traceparent !== undefined && { traceparent }),
     };
@@ -669,7 +669,7 @@ export class SagaStepRunner {
   }
 
   /**
-   * Calls the call within its deadline. An expired deadline is an uncertain result: the call may have applied even
+   * Calls the RPC within its deadline. An expired deadline is an uncertain result: the RPC may have applied even
    * though its response is no longer awaited. A thrown error is classified with `outcomes.fromError`.
    */
   private async invoke(
@@ -677,8 +677,8 @@ export class SagaStepRunner {
     input: unknown,
     idempotencyKey: string,
     deadline: Deadline,
-    context: SagaCallContext,
-  ): Promise<CallOutcome<unknown>> {
+    context: SagaRpcContext,
+  ): Promise<RpcOutcome<unknown>> {
     try {
       const result = await deadline.race((signal) =>
         this.deps.invoker.invoke(callId, input, idempotencyKey, {
@@ -692,11 +692,11 @@ export class SagaStepRunner {
           ? (result as { kind?: unknown }).kind
           : undefined;
       return SagaStepRunner.OUTCOME_KINDS.has(kind)
-        ? (result as CallOutcome<unknown>)
-        : CallOutcome.protocolViolation(SagaStepRunner.INVALID_INVOKER_RESULT);
+        ? (result as RpcOutcome<unknown>)
+        : RpcOutcome.protocolViolation(SagaStepRunner.INVALID_INVOKER_RESULT);
     } catch (error) {
       if (error instanceof DeadlineExceededError) {
-        return CallOutcome.uncertain(
+        return RpcOutcome.uncertain(
           `timed out after ${this.deps.settings.maxStepDurationMs} ms`,
         );
       }

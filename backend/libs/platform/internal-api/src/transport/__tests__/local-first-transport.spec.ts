@@ -1,20 +1,20 @@
-import { CallOutcome, type CallOutcome as Outcome } from '@platform/primitives';
-import type { CallMeta } from '../call-meta.ts';
+import { RpcOutcome, type RpcOutcome as Outcome } from '@platform/primitives';
+import type { RpcMeta } from '../rpc-meta.ts';
 import { LocalFirstTransport } from '../local-first-transport.ts';
 import { Transport } from '../transport.ts';
 
-/** Transport that responds with its name, to see which way each call went out. */
+/** Transport that responds with its name, to see which way each RPC went out. */
 class NamedTransport extends Transport {
   constructor(private readonly name: string) {
     super();
   }
 
   override async invoke(callId: string): Promise<Outcome<unknown>> {
-    return CallOutcome.success({ via: this.name, callId });
+    return RpcOutcome.success({ via: this.name, callId });
   }
 }
 
-const meta: CallMeta = {
+const meta: RpcMeta = {
   idempotencyKey: 'key-1',
   deadline: Date.now() + 1000,
 };
@@ -26,22 +26,22 @@ describe('LocalFirstTransport', () => {
     new NamedTransport('remote'),
   );
 
-  it('calls a call of the service itself through the local router', async () => {
+  it('calls an RPC of the service itself through the local router', async () => {
     await expect(
       transport.invoke('identity.tenants.create.v1', {}, meta),
     ).resolves.toEqual(
-      CallOutcome.success({
+      RpcOutcome.success({
         via: 'local',
         callId: 'identity.tenants.create.v1',
       }),
     );
   });
 
-  it('calls a call of another service through the network', async () => {
+  it('calls an RPC of another service through the network', async () => {
     await expect(
       transport.invoke('billing.accounts.open.v1', {}, meta),
     ).resolves.toEqual(
-      CallOutcome.success({
+      RpcOutcome.success({
         via: 'remote',
         callId: 'billing.accounts.open.v1',
       }),

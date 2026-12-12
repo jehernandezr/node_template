@@ -4,7 +4,7 @@ import {
   RevocationReason,
   UserReactivatedEvent,
   UserSuspendedEvent,
-  type UserCallResult,
+  type UserRpcResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
@@ -41,7 +41,7 @@ export class ChangeUserStatusUseCase {
    * @returns The user and their status.
    * @throws IdentityError `IDENTITY.USER.NOT_FOUND` if the user does not exist.
    */
-  async suspend(userId: string, reason?: string): Promise<UserCallResult> {
+  async suspend(userId: string, reason?: string): Promise<UserRpcResult> {
     const ref = await this.reader.requireRef(userId);
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {
@@ -74,7 +74,7 @@ export class ChangeUserStatusUseCase {
    * @returns The user and their status.
    * @throws IdentityError `IDENTITY.USER.NOT_FOUND` if the user does not exist.
    */
-  async reactivate(userId: string): Promise<UserCallResult> {
+  async reactivate(userId: string): Promise<UserRpcResult> {
     const ref = await this.reader.requireRef(userId);
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {

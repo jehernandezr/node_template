@@ -1,4 +1,4 @@
-export { InMemoryProcessedCallStore } from './in-memory-processed-call-store.ts';
+export { InMemoryProcessedRpcStore } from './in-memory-processed-rpc-store.ts';
 export { RecordingTransactionManager } from './recording-transaction-manager.ts';
 export {
   InProcessInternalApi,

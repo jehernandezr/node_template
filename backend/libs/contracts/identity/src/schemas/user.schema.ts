@@ -12,7 +12,7 @@ import type {
   SignUpRequest,
   SuspendUserInput,
   UpdateProfileRequest,
-  UserCallResult,
+  UserRpcResult,
   UserProfile,
 } from '../types/user.type.ts';
 
@@ -133,11 +133,11 @@ export const ReactivateUserInputSchema = z
     'Reactivates a suspended user.',
   ) satisfies z.ZodType<ReactivateUserInput>;
 
-export const UserCallResultSchema = z
+export const UserRpcResultSchema = z
   .object({ userId: IdSchema, status: UserStatusSchema })
   .describe(
     'Result of suspending or reactivating a user.',
-  ) satisfies z.ZodType<UserCallResult>;
+  ) satisfies z.ZodType<UserRpcResult>;
 
 export const GetUserProfileInputSchema = z
   .strictObject({ userId: IdSchema })

@@ -1,23 +1,23 @@
 import type { TransactionManager } from '@platform/kernel';
 import {
-  CallOutcome,
+  RpcOutcome,
   isFinalOutcome,
   StaleClaimError,
-  type CallOutcomeFactory,
+  type RpcOutcomeFactory,
 } from '@platform/primitives';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
-import type { CallMeta } from '../transport/call-meta.ts';
-import type { ClaimedCall } from './claimed-call.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
+import type { ClaimedRpc } from './claimed-rpc.ts';
 import { HandlerOutcomeChecker } from './handler-outcome-checker.ts';
 import type { HandlerResult } from './handler-result.ts';
 import type { IdempotencyGate } from './idempotency-gate.ts';
-import type { CallRoute } from './call-route.ts';
+import type { RpcRoute } from './rpc-route.ts';
 import { UnitProgress } from './unit-progress.ts';
 import { UnitRollbackError } from './unit-rollback.error.ts';
 import { UnitStage } from './unit-stage.enum.ts';
 
 /**
- * Runs the handler of a call with the key already claimed and stores its
+ * Runs the handler of an RPC with the key already claimed and stores its
  * final result. With `transactions`, the handler and `gate.complete` share
  * a unit of work: the result is stored if and only if the effects
  * were committed. Without `transactions`, a failure between the handler and `complete`
@@ -27,7 +27,7 @@ export class UnitOfWorkRunner {
   constructor(
     private readonly gate: IdempotencyGate,
     private readonly checker: HandlerOutcomeChecker,
-    private readonly outcomes: CallOutcomeFactory,
+    private readonly outcomes: RpcOutcomeFactory,
     private readonly transactions?: Pick<
       TransactionManager,
       'runInTransaction'
@@ -52,13 +52,13 @@ export class UnitOfWorkRunner {
    * @returns The outcome.
    */
   async run(
-    route: CallRoute,
-    claimed: ClaimedCall,
+    route: RpcRoute,
+    claimed: ClaimedRpc,
     input: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>> {
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>> {
     const progress = new UnitProgress();
-    const work = (): Promise<CallOutcome<unknown>> =>
+    const work = (): Promise<RpcOutcome<unknown>> =>
       this.runAndStore(route, claimed, input, meta, progress);
     try {
       return this.transactions === undefined
@@ -74,12 +74,12 @@ export class UnitOfWorkRunner {
    * Without `TransactionManager` there is nothing to roll back: the result follows the normal path.
    */
   private async runAndStore(
-    route: CallRoute,
-    claimed: ClaimedCall,
+    route: RpcRoute,
+    claimed: ClaimedRpc,
     input: unknown,
-    meta: CallMeta,
+    meta: RpcMeta,
     progress: UnitProgress,
-  ): Promise<CallOutcome<unknown>> {
+  ): Promise<RpcOutcome<unknown>> {
     progress.stage = UnitStage.Handler;
     let result: unknown;
     try {
@@ -118,11 +118,11 @@ export class UnitOfWorkRunner {
    * The commit failed: the effects and the result may or may not be stored.
    */
   private async recover(
-    route: CallRoute,
-    claimed: ClaimedCall,
+    route: RpcRoute,
+    claimed: ClaimedRpc,
     progress: UnitProgress,
     error: unknown,
-  ): Promise<CallOutcome<unknown>> {
+  ): Promise<RpcOutcome<unknown>> {
     if (error instanceof UnitRollbackError) {
       if (progress.thrown !== undefined) {
         return this.storeAlone(
@@ -145,17 +145,17 @@ export class UnitOfWorkRunner {
       case UnitStage.Complete:
         if (error instanceof StaleClaimError) {
           return this.transactions !== undefined
-            ? CallOutcome.transientFailure(InternalApiReason.StaleClaim, {
+            ? RpcOutcome.transientFailure(InternalApiReason.StaleClaim, {
                 cause: error,
               })
-            : CallOutcome.uncertain(InternalApiReason.StaleClaim, error);
+            : RpcOutcome.uncertain(InternalApiReason.StaleClaim, error);
         }
         if (this.transactions !== undefined) {
           await this.gate.release(claimed);
         }
         return this.outcomes.fromError(error);
       case UnitStage.Commit:
-        return CallOutcome.uncertain(InternalApiReason.CommitFailed, error);
+        return RpcOutcome.uncertain(InternalApiReason.CommitFailed, error);
     }
   }
 
@@ -164,10 +164,10 @@ export class UnitOfWorkRunner {
    * this way a retry repeats it without running the handler again.
    */
   private async storeAlone(
-    route: CallRoute,
-    claimed: ClaimedCall,
-    thrown: CallOutcome<unknown>,
-  ): Promise<CallOutcome<unknown>> {
+    route: RpcRoute,
+    claimed: ClaimedRpc,
+    thrown: RpcOutcome<unknown>,
+  ): Promise<RpcOutcome<unknown>> {
     const outcome = this.checker.check(route, thrown);
     if (!isFinalOutcome(outcome)) {
       await this.gate.release(claimed);
@@ -177,7 +177,7 @@ export class UnitOfWorkRunner {
       await this.gate.complete(claimed, outcome);
     } catch (error) {
       return error instanceof StaleClaimError
-        ? CallOutcome.uncertain(InternalApiReason.StaleClaim, error)
+        ? RpcOutcome.uncertain(InternalApiReason.StaleClaim, error)
         : this.outcomes.fromError(error);
     }
     return outcome;

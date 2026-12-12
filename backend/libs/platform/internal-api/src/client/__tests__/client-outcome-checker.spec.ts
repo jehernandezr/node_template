@@ -1,15 +1,15 @@
-import { defineCall } from '@contracts/platform';
-import { CallOutcome } from '@platform/primitives';
+import { defineRpc } from '@contracts/platform';
+import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
-import { CallResolver } from '../../contract/call-resolver.ts';
+import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../../contract/payload-limit.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { ClientOutcomeChecker } from '../client-outcome-checker.ts';
 
 const NO_FUNDS = 'BILLING.INVOICES.NO_FUNDS';
 
-const Create = defineCall({
+const Create = defineRpc({
   id: 'billing.invoices.create.v1',
   input: z.object({ amount: z.number() }),
   output: z.object({ id: z.string() }),
@@ -19,7 +19,7 @@ const Create = defineCall({
   description: 'Creates an invoice.',
 });
 
-const descriptor = new CallResolver().resolve(Create);
+const descriptor = new RpcResolver().resolve(Create);
 
 describe('ClientOutcomeChecker', () => {
   const checker = new ClientOutcomeChecker(new PayloadLimit());
@@ -27,46 +27,46 @@ describe('ClientOutcomeChecker', () => {
   it.each([
     [
       'a success that matches the output schema',
-      CallOutcome.success({ id: 'i-1', extra: true }),
-      CallOutcome.success({ id: 'i-1' }),
+      RpcOutcome.success({ id: 'i-1', extra: true }),
+      RpcOutcome.success({ id: 'i-1' }),
     ],
     [
       'a success whose output does not match',
-      CallOutcome.success({ wrong: true }),
-      CallOutcome.protocolViolation(
+      RpcOutcome.success({ wrong: true }),
+      RpcOutcome.protocolViolation(
         InternalApiReason.InvalidOutput,
         InternalApiErrorCode.InvalidOutput,
       ),
     ],
     [
       'a declared business error',
-      CallOutcome.businessError(NO_FUNDS),
-      CallOutcome.businessError(NO_FUNDS),
+      RpcOutcome.businessError(NO_FUNDS),
+      RpcOutcome.businessError(NO_FUNDS),
     ],
     [
       'an undeclared business error',
-      CallOutcome.businessError('SURPRISE'),
-      CallOutcome.protocolViolation(
+      RpcOutcome.businessError('SURPRISE'),
+      RpcOutcome.protocolViolation(
         InternalApiReason.UndeclaredError,
         'SURPRISE',
       ),
     ],
     [
       'a protocol violation',
-      CallOutcome.protocolViolation('bad-frame'),
-      CallOutcome.protocolViolation('bad-frame'),
+      RpcOutcome.protocolViolation('bad-frame'),
+      RpcOutcome.protocolViolation('bad-frame'),
     ],
     [
       'a transient failure',
-      CallOutcome.transientFailure('busy'),
-      CallOutcome.transientFailure('busy'),
+      RpcOutcome.transientFailure('busy'),
+      RpcOutcome.transientFailure('busy'),
     ],
     [
       'an uncertain outcome',
-      CallOutcome.uncertain('timeout'),
-      CallOutcome.uncertain('timeout'),
+      RpcOutcome.uncertain('timeout'),
+      RpcOutcome.uncertain('timeout'),
     ],
-  ])('settles %s', (_label, outcome: CallOutcome<unknown>, expected) => {
+  ])('settles %s', (_label, outcome: RpcOutcome<unknown>, expected) => {
     expect(checker.settle(descriptor, outcome)).toEqual(expected);
   });
 
@@ -74,9 +74,9 @@ describe('ClientOutcomeChecker', () => {
     const tight = new ClientOutcomeChecker(new PayloadLimit(16));
 
     expect(
-      tight.settle(descriptor, CallOutcome.success({ id: 'i-'.repeat(20) })),
+      tight.settle(descriptor, RpcOutcome.success({ id: 'i-'.repeat(20) })),
     ).toEqual(
-      CallOutcome.protocolViolation(
+      RpcOutcome.protocolViolation(
         InternalApiReason.PayloadTooLarge,
         InternalApiErrorCode.PayloadTooLarge,
       ),
@@ -84,12 +84,12 @@ describe('ClientOutcomeChecker', () => {
   });
 
   it('rejects an unknown outcome kind as an invalid handler result', () => {
-    const unknownKind: CallOutcome<unknown> = JSON.parse(
+    const unknownKind: RpcOutcome<unknown> = JSON.parse(
       '{"kind":"something-else"}',
     );
 
     expect(checker.settle(descriptor, unknownKind)).toEqual(
-      CallOutcome.protocolViolation(
+      RpcOutcome.protocolViolation(
         InternalApiReason.InvalidHandlerResult,
         InternalApiErrorCode.InvalidHandlerResult,
       ),

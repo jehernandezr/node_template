@@ -9,7 +9,7 @@ import { Permission, PlanFeature } from '../enums/access.enum.ts';
 import {
   BillingReference,
   IdentityEvent,
-  IdentityCall,
+  IdentityRpc,
   IdentityQueue,
   IdentityRoute,
   SagasReference,
@@ -82,18 +82,18 @@ describe('identity lifecycle contract', () => {
   });
 
   it('compensates the user erase with the restore, which is not compensated itself', () => {
-    const calls = Object.values(identityContract.calls);
+    const calls = Object.values(identityContract.rpcs);
     expect(
-      calls.find((op) => op.id === IdentityCall.EraseUser)?.compensatedBy,
-    ).toBe(IdentityCall.RestoreUser);
-    const restore = calls.find((op) => op.id === IdentityCall.RestoreUser);
+      calls.find((op) => op.id === IdentityRpc.EraseUser)?.compensatedBy,
+    ).toBe(IdentityRpc.RestoreUser);
+    const restore = calls.find((op) => op.id === IdentityRpc.RestoreUser);
     expect(restore).toMatchObject({ idempotent: true, mutating: true });
     expect(restore?.compensatedBy).toBe(Compensation.None);
   });
 
   it('declares the tenant move finish as an irreversible step after the pivot', () => {
-    const op = Object.values(identityContract.calls).find(
-      (candidate) => candidate.id === IdentityCall.FinishTenantMove,
+    const op = Object.values(identityContract.rpcs).find(
+      (candidate) => candidate.id === IdentityRpc.FinishTenantMove,
     );
     expect(op).toMatchObject({ idempotent: true, mutating: true });
     expect(op?.compensatedBy).toBe(Compensation.None);
@@ -101,10 +101,10 @@ describe('identity lifecycle contract', () => {
   });
 
   it('reads push targets and permission holders without compensation', () => {
-    const calls = Object.values(identityContract.calls);
-    const targets = calls.find((op) => op.id === IdentityCall.ListPushTargets);
+    const calls = Object.values(identityContract.rpcs);
+    const targets = calls.find((op) => op.id === IdentityRpc.ListPushTargets);
     const holders = calls.find(
-      (op) => op.id === IdentityCall.ListMembersByPermission,
+      (op) => op.id === IdentityRpc.ListMembersByPermission,
     );
     expect(targets?.mutating).toBe(false);
     expect(holders?.mutating).toBe(false);
@@ -129,17 +129,17 @@ describe('identity lifecycle contract', () => {
     ).toBe(true);
   });
 
-  it('exposes the tenant move calls of the service', () => {
-    const ids = Object.values(identityContract.calls).map((op) => op.id);
+  it('exposes the tenant move RPCs of the service', () => {
+    const ids = Object.values(identityContract.rpcs).map((op) => op.id);
     expect(ids).toEqual(
       expect.arrayContaining([
-        IdentityCall.TenantMoveSync,
-        IdentityCall.TenantMoveFinalize,
-        IdentityCall.TenantMoveAbort,
-        IdentityCall.TenantMovePoint,
-        IdentityCall.TenantMoveUnpoint,
-        IdentityCall.TenantMoveReopen,
-        IdentityCall.TenantMoveCleanup,
+        IdentityRpc.TenantMoveSync,
+        IdentityRpc.TenantMoveFinalize,
+        IdentityRpc.TenantMoveAbort,
+        IdentityRpc.TenantMovePoint,
+        IdentityRpc.TenantMoveUnpoint,
+        IdentityRpc.TenantMoveReopen,
+        IdentityRpc.TenantMoveCleanup,
       ]),
     );
   });

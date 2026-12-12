@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import {
-  IdentityTenantDirectoryDescribeCall,
-  IdentityTenantMoveCalls,
+  IdentityTenantDirectoryDescribeRpc,
+  IdentityTenantMoveRpcs,
 } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
 import {
@@ -71,10 +71,10 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     ConfigModule.forFeature(TenantMoveConfig),
     SagaRequestsModule,
     TenantDirectoryDescribeModule.forFeature(
-      IdentityTenantDirectoryDescribeCall,
+      IdentityTenantDirectoryDescribeRpc,
     ),
     TenantMoveModule.forFeature({
-      calls: IdentityTenantMoveCalls,
+      rpcs: IdentityTenantMoveRpcs,
       manifests: IDENTITY_TENANT_MOVE_MANIFESTS,
       listener: IdentityTenantMoveListener,
       imports: [

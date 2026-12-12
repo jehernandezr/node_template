@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import {
   IdentityStub,
-  InternalCallsClient,
+  InternalRpcsClient,
   ServiceTestApp,
   ServiceTestServers,
   type StubMember,
@@ -77,7 +77,7 @@ export class NotificationsTestApp {
   }
 
   /** A client of the notifications internal API. */
-  internal(): InternalCallsClient {
+  internal(): InternalRpcsClient {
     return this.app.internal();
   }
 

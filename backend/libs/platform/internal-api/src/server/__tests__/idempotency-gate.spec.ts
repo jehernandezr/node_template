@@ -1,9 +1,9 @@
 import { FailureKind } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
-  CallOutcome,
-  CallOutcomeKind,
-  CallOutcomeFactory,
+  RpcOutcome,
+  RpcOutcomeKind,
+  RpcOutcomeFactory,
   Deadline,
   FailureClassifier,
   StaleClaimError,
@@ -12,18 +12,18 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { GateDecisionKind, type GateDecision } from '../gate-decision.ts';
 import { IdempotencyGate } from '../idempotency-gate.ts';
-import { FailingProcessedCallStore } from './utils/failing-processed-call-store.ts';
-import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.ts';
+import { FailingProcessedRpcStore } from './utils/failing-processed-rpc-store.ts';
+import { RecordingProcessedRpcStore } from './utils/recording-processed-rpc-store.ts';
 
 const START = new Date('2026-01-01T00:00:00.000Z');
 
 function setup(options: { leaseMarginMs?: number; minLeaseMs?: number } = {}) {
   const clock = new FixedClock(START);
-  const store = new RecordingProcessedCallStore(
+  const store = new RecordingProcessedRpcStore(
     clock,
     new SequentialIdGenerator(),
   );
-  const outcomes = new CallOutcomeFactory(new FailureClassifier());
+  const outcomes = new RpcOutcomeFactory(new FailureClassifier());
   const gate = new IdempotencyGate(store, outcomes, options);
   return { clock, store, outcomes, gate };
 }
@@ -36,7 +36,7 @@ function claimedOf(decision: GateDecision) {
   return decision.claimed;
 }
 
-const RESULT = CallOutcome.success({ reservationId: 'r-1' });
+const RESULT = RpcOutcome.success({ reservationId: 'r-1' });
 
 describe('IdempotencyGate', () => {
   it('claim, free key, answers proceed with the claim', async () => {
@@ -55,7 +55,7 @@ describe('IdempotencyGate', () => {
 
     expect(second).toEqual({
       kind: GateDecisionKind.Respond,
-      outcome: CallOutcome.transientFailure(InternalApiReason.InProgress),
+      outcome: RpcOutcome.transientFailure(InternalApiReason.InProgress),
     });
   });
 
@@ -79,7 +79,7 @@ describe('IdempotencyGate', () => {
 
     expect(reused).toEqual({
       kind: GateDecisionKind.Respond,
-      outcome: CallOutcome.protocolViolation(
+      outcome: RpcOutcome.protocolViolation(
         InternalApiReason.IdempotencyKeyReuse,
         InternalApiErrorCode.IdempotencyKeyReuse,
       ),
@@ -131,7 +131,7 @@ describe('IdempotencyGate', () => {
 
   it('claim, store throws, answers the outcome of the error', async () => {
     const clock = new FixedClock(START);
-    const store = new FailingProcessedCallStore(
+    const store = new FailingProcessedRpcStore(
       clock,
       new SequentialIdGenerator(),
     ).failClaim(
@@ -142,14 +142,14 @@ describe('IdempotencyGate', () => {
     );
     const gate = new IdempotencyGate(
       store,
-      new CallOutcomeFactory(new FailureClassifier()),
+      new RpcOutcomeFactory(new FailureClassifier()),
     );
 
     const decision = await gate.claim('k', 'fp', Deadline.after(1000, clock));
 
     expect(decision).toMatchObject({
       kind: GateDecisionKind.Respond,
-      outcome: { kind: CallOutcomeKind.TransientFailure, reason: '57P01' },
+      outcome: { kind: RpcOutcomeKind.TransientFailure, reason: '57P01' },
     });
   });
 

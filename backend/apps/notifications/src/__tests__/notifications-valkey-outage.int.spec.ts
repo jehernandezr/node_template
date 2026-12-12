@@ -1,13 +1,13 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import {
   NotificationType,
-  NotifyUserCall,
+  NotifyUserRpc,
   TemplateParameter,
 } from '@contracts/notifications';
 import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { HealthState } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { NotificationsTestApp } from './utils/index.ts';
 
 const STREAM = '/v1/notifications/stream';
@@ -139,7 +139,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('stores a notification in the inbox and mails it without live frames', async () => {
-      const outcome = await app.internal().invoke(NotifyUserCall, {
+      const outcome = await app.internal().invoke(NotifyUserRpc, {
         notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d71',
         user: { userId: DIEGO.userId, homeTenantId: DIEGO.tenantId },
         tenantId: DIEGO.tenantId,
@@ -147,7 +147,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         parameters: [{ name: TemplateParameter.Reference, value: 'F-0900' }],
       });
 
-      expect(outcome).toMatchObject({ kind: CallOutcomeKind.Success });
+      expect(outcome).toMatchObject({ kind: RpcOutcomeKind.Success });
       await expect(
         app.servers
           .shards()[1]

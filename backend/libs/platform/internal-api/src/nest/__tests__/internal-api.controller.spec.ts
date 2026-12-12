@@ -1,11 +1,11 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CallOutcome } from '@platform/primitives';
-import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.ts';
+import { RpcOutcome } from '@platform/primitives';
+import { HmacInternalRpcAuthenticator } from '../../auth/hmac-internal-rpc-authenticator.ts';
 import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.ts';
 import { LatticeEntries } from '../../server/lattice-entries.ts';
 import { HmacSigner } from '../../signing/hmac-signer.ts';
-import { CallMetaReader } from '../../transport/call-meta-reader.ts';
+import { RpcMetaReader } from '../../transport/rpc-meta-reader.ts';
 import { InternalApiRoute } from '../../transport/internal-api-route.ts';
 import { InternalHeader } from '../../transport/internal-header.enum.ts';
 import { InternalApiController } from '../internal-api.controller.ts';
@@ -31,8 +31,8 @@ describe('InternalApiController', () => {
     const router = new StubInternalRouter();
     const controller = new InternalApiController(
       router,
-      new HmacInternalCallAuthenticator([SECRET], clock),
-      new CallMetaReader(),
+      new HmacInternalRpcAuthenticator([SECRET], clock),
+      new RpcMetaReader(),
       new LatticeEntries(),
     );
     const signer = new HmacSigner(secret, clock);
@@ -51,7 +51,7 @@ describe('InternalApiController', () => {
   it('passes a valid request to the router and answers its outcome', async () => {
     const { router, controller, signedHeaders } = setup();
     const body = { input: { amount: 3 } };
-    router.respondWith(CallOutcome.success({ id: 'i-1' }));
+    router.respondWith(RpcOutcome.success({ id: 'i-1' }));
     const headers = await signedHeaders(body, {
       ...baseHeaders(),
       [InternalHeader.Traceparent]:
@@ -61,7 +61,7 @@ describe('InternalApiController', () => {
 
     await expect(
       controller.handle(CALL_ID, body, headers, {}),
-    ).resolves.toEqual({ outcome: CallOutcome.success({ id: 'i-1' }) });
+    ).resolves.toEqual({ outcome: RpcOutcome.success({ id: 'i-1' }) });
     expect(router.calls).toEqual([
       {
         callId: CALL_ID,
@@ -102,7 +102,7 @@ describe('InternalApiController', () => {
           rolePrefix: 'nt-dev',
           callers: ['tasks'],
         }),
-        new CallMetaReader(),
+        new RpcMetaReader(),
         entries,
       );
       const call = (roleName: string, admitted: boolean): Promise<unknown> => {
@@ -132,7 +132,7 @@ describe('InternalApiController', () => {
       expect(router.calls[0]?.meta.callerService).toBe('tasks');
     });
 
-    it('rejects a call from a role that is not a caller without calling the router', async () => {
+    it('rejects an RPC from a role that is not a caller without calling the router', async () => {
       const { router, call } = latticeSetup();
 
       await expect(
@@ -185,7 +185,7 @@ describe('InternalApiController', () => {
     const { router, controller, signedHeaders } = setup();
     const body = { input: {} };
     router.respondWith(
-      CallOutcome.transientFailure('busy', {
+      RpcOutcome.transientFailure('busy', {
         retryAfterMs: 50,
         cause: new Error('internal detail'),
       }),
@@ -194,7 +194,7 @@ describe('InternalApiController', () => {
     await expect(
       controller.handle(CALL_ID, body, await signedHeaders(body), {}),
     ).resolves.toEqual({
-      outcome: CallOutcome.transientFailure('busy', { retryAfterMs: 50 }),
+      outcome: RpcOutcome.transientFailure('busy', { retryAfterMs: 50 }),
     });
   });
 
@@ -202,11 +202,11 @@ describe('InternalApiController', () => {
     const { router, controller, signedHeaders } = setup();
     const body = { input: {} };
     router.respondWith(
-      CallOutcome.uncertain('timeout', new Error('internal detail')),
+      RpcOutcome.uncertain('timeout', new Error('internal detail')),
     );
 
     await expect(
       controller.handle(CALL_ID, body, await signedHeaders(body), {}),
-    ).resolves.toEqual({ outcome: CallOutcome.uncertain('timeout') });
+    ).resolves.toEqual({ outcome: RpcOutcome.uncertain('timeout') });
   });
 });

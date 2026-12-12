@@ -11,13 +11,13 @@ import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
-  ReportsCall,
+  ReportsRpc,
   ReportsRoute,
 } from '../enums/identifiers.enum.ts';
 import { reportsErrorCatalog } from '../errors/reports-error-catalog.ts';
 
 const routes = Object.values(reportsContract.routes);
-const calls = Object.values(reportsContract.calls);
+const calls = Object.values(reportsContract.rpcs);
 const events = Object.values(reportsContract.events);
 const commands = Object.values(reportsContract.commands);
 
@@ -40,9 +40,9 @@ describe('reportsContract', () => {
     );
   });
 
-  it('declares every ReportsCall value exactly once', () => {
+  it('declares every ReportsRpc value exactly once', () => {
     expect(calls.map((op) => op.id).sort()).toEqual(
-      Object.values(ReportsCall).sort(),
+      Object.values(ReportsRpc).sort(),
     );
   });
 

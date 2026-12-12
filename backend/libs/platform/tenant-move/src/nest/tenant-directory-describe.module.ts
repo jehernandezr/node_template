@@ -1,6 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import type {
-  CallDefinition,
+  RpcDefinition,
   TenantDirectoryDescription,
   TenantDirectoryDescriptionSchema,
   TenantDirectoryRef,
@@ -8,29 +8,29 @@ import type {
 } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { DirectoryStore } from '@platform/sharding';
 import { TenantPlacements } from '../directory/tenant-placements.ts';
 
-/** The describe call of a service's tenant directory, from `defineTenantDirectoryDescribeCall`. */
-export type TenantDirectoryDescribeCall = CallDefinition<
+/** The describe RPC of a service's tenant directory, from `defineTenantDirectoryDescribeRpc`. */
+export type TenantDirectoryDescribeRpc = RpcDefinition<
   typeof TenantDirectoryRefSchema,
   typeof TenantDirectoryDescriptionSchema
 >;
 
 /**
  * Registers the read-only `<service>.tenant-directory.describe.v1` call of a service, answered from the
- * `DirectoryStore` the `@platform/service` runtime mounts as a global. Each service has its own call id, so the
+ * `DirectoryStore` the `@platform/service` runtime mounts as a global. Each service has its own RPC id, so the
  * handler class is built per service.
  */
 @Module({})
 export class TenantDirectoryDescribeModule {
   /**
-   * Registers the describe call of a service.
-   * @param call The call, from `defineTenantDirectoryDescribeCall`.
+   * Registers the describe RPC of a service.
+   * @param call The RPC, from `defineTenantDirectoryDescribeRpc`.
    * @returns The module.
    */
-  static forFeature(call: TenantDirectoryDescribeCall): DynamicModule {
+  static forFeature(call: TenantDirectoryDescribeRpc): DynamicModule {
     class ServiceTenantDirectoryDescribe {
       constructor(private readonly placements: TenantPlacements) {}
 
@@ -38,7 +38,7 @@ export class TenantDirectoryDescribeModule {
         input: TenantDirectoryRef,
       ): Promise<HandlerResult<TenantDirectoryDescription>> {
         return {
-          outcome: CallOutcome.success(await this.placements.describe(input)),
+          outcome: RpcOutcome.success(await this.placements.describe(input)),
         };
       }
     }

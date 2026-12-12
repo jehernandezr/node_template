@@ -1,14 +1,14 @@
 import {
-  CallOutcome,
-  CallOutcomeKind,
-  type CallOutcome as Outcome,
+  RpcOutcome,
+  RpcOutcomeKind,
+  type RpcOutcome as Outcome,
   type RetryAfterParser,
 } from '@platform/primitives';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalHeader } from './internal-header.enum.ts';
 
-/** Converts the HTTP response of an internal call into a `CallOutcome`. */
+/** Converts the HTTP response of an internal RPC into an `RpcOutcome`. */
 export class HttpOutcomeReader {
   private static readonly OK = 200;
   private static readonly TRANSIENT_STATUSES: ReadonlySet<number> = new Set([
@@ -20,13 +20,13 @@ export class HttpOutcomeReader {
   private static readonly UNAUTHENTICATED_STATUSES: ReadonlySet<number> =
     new Set([401, 403]);
   private static readonly KNOWN_KINDS: ReadonlySet<unknown> = new Set(
-    Object.values(CallOutcomeKind),
+    Object.values(RpcOutcomeKind),
   );
 
   constructor(private readonly retryAfter: RetryAfterParser) {}
 
   /**
-   * - 200 with a `{ outcome }` body whose `kind` is a `CallOutcomeKind`: that `outcome`.
+   * - 200 with a `{ outcome }` body whose `kind` is an `RpcOutcomeKind`: that `outcome`.
    * - 200 with another body, or one that is not JSON: `protocol-violation` `invalid-response`.
    * - 401 and 403: `protocol-violation` `unauthenticated` with the code `InternalApiErrorCode.Unauthenticated`.
    * - 408, 425, 429 and 503: `transient-failure` with reason `http-<status>` and, if
@@ -46,7 +46,7 @@ export class HttpOutcomeReader {
     }
     await HttpOutcomeReader.discard(response);
     if (HttpOutcomeReader.UNAUTHENTICATED_STATUSES.has(response.status)) {
-      return CallOutcome.protocolViolation(
+      return RpcOutcome.protocolViolation(
         InternalApiReason.Unauthenticated,
         InternalApiErrorCode.Unauthenticated,
       );
@@ -55,15 +55,15 @@ export class HttpOutcomeReader {
       const retryAfterMs = this.retryAfter.parse(
         response.headers.get(InternalHeader.RetryAfter),
       );
-      return CallOutcome.transientFailure(
+      return RpcOutcome.transientFailure(
         `http-${response.status}`,
         retryAfterMs === null ? {} : { retryAfterMs },
       );
     }
     if (HttpOutcomeReader.UNCERTAIN_STATUSES.has(response.status)) {
-      return CallOutcome.uncertain(`http-${response.status}`);
+      return RpcOutcome.uncertain(`http-${response.status}`);
     }
-    return CallOutcome.protocolViolation(InternalApiReason.UnexpectedStatus);
+    return RpcOutcome.protocolViolation(InternalApiReason.UnexpectedStatus);
   }
 
   /**
@@ -74,7 +74,7 @@ export class HttpOutcomeReader {
     try {
       body = await response.json();
     } catch {
-      return CallOutcome.protocolViolation(InternalApiReason.InvalidResponse);
+      return RpcOutcome.protocolViolation(InternalApiReason.InvalidResponse);
     }
     if (typeof body === 'object' && body !== null && 'outcome' in body) {
       const outcome: unknown = body.outcome;
@@ -87,7 +87,7 @@ export class HttpOutcomeReader {
         return outcome as Outcome<unknown>;
       }
     }
-    return CallOutcome.protocolViolation(InternalApiReason.InvalidResponse);
+    return RpcOutcome.protocolViolation(InternalApiReason.InvalidResponse);
   }
 
   /**

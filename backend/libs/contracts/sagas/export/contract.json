@@ -12,7 +12,7 @@
         { "name": "MoveTenant", "value": "identity.move-tenant" }
       ]
     },
-    "SagasCall": {
+    "SagasRpc": {
       "values": [
         { "name": "GetSaga", "value": "sagas.sagas.get.v1" },
         { "name": "TenantMoveSync", "value": "sagas.tenant-move.sync.v1" },

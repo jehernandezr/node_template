@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
-import type { ClaimedCall } from './claimed-call.ts';
+import type { ClaimedRpc } from './claimed-rpc.ts';
 import type { ClaimKeeperOptions } from './claim-keeper-options.ts';
-import type { ProcessedCallStore } from './processed-call-store.ts';
+import type { ProcessedRpcStore } from './processed-rpc-store.ts';
 
 /**
  * Keeps the idempotency key alive while its handler runs: renews the lease every `renewEveryMs`. This way another
@@ -18,7 +18,7 @@ export class ClaimKeeper {
   private readonly renewedLeaseMs: number;
 
   constructor(
-    private readonly store: ProcessedCallStore,
+    private readonly store: ProcessedRpcStore,
     private readonly clock: Clock,
     options: ClaimKeeperOptions = {},
     private readonly logger?: LoggerPort,
@@ -36,7 +36,7 @@ export class ClaimKeeper {
    * @param work Handler work.
    * @returns What `work` returns.
    */
-  async during<T>(claimed: ClaimedCall, work: () => Promise<T>): Promise<T> {
+  async during<T>(claimed: ClaimedRpc, work: () => Promise<T>): Promise<T> {
     let stopped = false;
     let inFlight: Promise<void> = Promise.resolve();
     let cancel: () => void = () => undefined;
@@ -59,7 +59,7 @@ export class ClaimKeeper {
     }
   }
 
-  private async renew(claimed: ClaimedCall): Promise<void> {
+  private async renew(claimed: ClaimedRpc): Promise<void> {
     try {
       await this.store.renew(
         claimed.key,

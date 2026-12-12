@@ -4,14 +4,14 @@ import { InternalHeader } from '../transport/internal-header.enum.ts';
 import type { SignableRequest } from './signable-request.ts';
 
 /**
- * Computes the HMAC-SHA256 signature of a call. The signer and the authenticator
+ * Computes the HMAC-SHA256 signature of an RPC. The signer and the authenticator
  * share it so they cannot diverge.
  *
  * The signed text joins, separated by newlines: the format version, method, path, instant,
- * body hash and the headers that change the meaning of the call
+ * body hash and the headers that change the meaning of the RPC
  * (tenant, actor, idempotency key and deadline). A missing header counts as
  * empty text. `traceparent` is not signed: the HTTP instrumentation of the
- * caller replaces it with its own span after the call is signed.
+ * caller replaces it with its own span after the RPC is signed.
  */
 export class HmacSignatureCalculator {
   /** Format version of the signed text. A change of the text needs a new version. */

@@ -3,7 +3,7 @@ import type { ApiGatewayHttpResponse } from './api-gateway-http-response.ts';
 import type { LatticeHttpEvent } from './lattice-http-event.ts';
 import type { LatticeHttpResponse } from './lattice-http-response.ts';
 
-/** What `lambda.ts` exports as `handler`: handles an HTTP API event, or a VPC Lattice event for an internal call. */
+/** What `lambda.ts` exports as `handler`: handles an HTTP API event, or a VPC Lattice event for an internal RPC. */
 export interface LambdaHttpHandler {
   (event: ApiGatewayHttpEvent): Promise<ApiGatewayHttpResponse>;
   (event: LatticeHttpEvent): Promise<LatticeHttpResponse>;

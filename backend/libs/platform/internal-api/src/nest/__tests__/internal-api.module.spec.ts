@@ -1,16 +1,16 @@
 import 'reflect-metadata';
 import { type DynamicModule } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { defineCall } from '@contracts/platform';
+import { defineRpc } from '@contracts/platform';
 import { z } from 'zod';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
-import { ProcessedCallRetentionJob } from '../../server/processed-call-retention-job.ts';
+import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
+import { ProcessedRpcRetentionJob } from '../../server/processed-rpc-retention-job.ts';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
 import { PublishedContracts } from '../published-contracts.ts';
 import { DecoratedHandlers } from './utils/decorated-handlers.ts';
-import { ExplorerCalls } from './utils/explorer-calls.ts';
+import { ExplorerRpcs } from './utils/explorer-rpcs.ts';
 import { InternalApiPlatformTestingModule } from './utils/index.ts';
 import { RecordingPurgeableStore } from '../../server/__tests__/utils/recording-purgeable-store.ts';
 
@@ -23,7 +23,7 @@ const PurgeableStoreModule: DynamicModule = {
 };
 
 /** Call that modifies data without a compensation declared in the registry. */
-const Uncompensated = defineCall({
+const Uncompensated = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string() }),
   output: z.object({ reservationId: z.string() }),
@@ -42,9 +42,9 @@ describe('InternalApiModule', () => {
           PurgeableStoreModule,
           InternalApiModule.forRoot({
             transport: InternalTransportKind.InProcess,
-            processedStore: InMemoryProcessedCallStore,
+            processedStore: InMemoryProcessedRpcStore,
             purgeableStore: RecordingPurgeableStore,
-            calls: [],
+            rpcs: [],
             retentionMs: 1000,
           }),
         ],
@@ -52,7 +52,7 @@ describe('InternalApiModule', () => {
       const store = ref.get(RecordingPurgeableStore);
 
       const before = Date.now();
-      await ref.get(ProcessedCallRetentionJob).run();
+      await ref.get(ProcessedRpcRetentionJob).run();
       const after = Date.now();
 
       expect(store.purgedBefore).toHaveLength(1);
@@ -68,13 +68,13 @@ describe('InternalApiModule', () => {
           InternalApiPlatformTestingModule,
           InternalApiModule.forRoot({
             transport: InternalTransportKind.InProcess,
-            processedStore: InMemoryProcessedCallStore,
-            calls: [],
+            processedStore: InMemoryProcessedRpcStore,
+            rpcs: [],
           }),
         ],
       }).compile();
 
-      expect(() => ref.get(ProcessedCallRetentionJob)).toThrow();
+      expect(() => ref.get(ProcessedRpcRetentionJob)).toThrow();
       await ref.close();
     });
   });
@@ -83,8 +83,8 @@ describe('InternalApiModule', () => {
     it('forRoot, isGlobal false, the module is not global', () => {
       const module = InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedCallStore,
-        calls: [],
+        processedStore: InMemoryProcessedRpcStore,
+        rpcs: [],
         isGlobal: false,
       });
 
@@ -94,22 +94,22 @@ describe('InternalApiModule', () => {
     it('forRoot, without isGlobal, the module is global', () => {
       const module = InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedCallStore,
-        calls: [],
+        processedStore: InMemoryProcessedRpcStore,
+        rpcs: [],
       });
 
       expect(module.global).toBe(true);
     });
 
-    it('forRootAsync, factory options, publishes the calls it returns', async () => {
+    it('forRootAsync, factory options, publishes the RPCs it returns', async () => {
       const ref = await Test.createTestingModule({
         imports: [
           InternalApiPlatformTestingModule,
           InternalApiModule.forRootAsync({
             transport: InternalTransportKind.InProcess,
-            processedStore: InMemoryProcessedCallStore,
+            processedStore: InMemoryProcessedRpcStore,
             useFactory: () => ({
-              calls: [ExplorerCalls.Count, ExplorerCalls.Echo],
+              rpcs: [ExplorerRpcs.Count, ExplorerRpcs.Echo],
             }),
           }),
         ],
@@ -118,7 +118,7 @@ describe('InternalApiModule', () => {
       await ref.init();
 
       expect(
-        ref.get(PublishedContracts).get(ExplorerCalls.Count.id),
+        ref.get(PublishedContracts).get(ExplorerRpcs.Count.id),
       ).not.toBeNull();
       await ref.close();
     });
@@ -129,8 +129,8 @@ describe('InternalApiModule', () => {
           InternalApiPlatformTestingModule,
           InternalApiModule.forRoot({
             transport: InternalTransportKind.InProcess,
-            processedStore: InMemoryProcessedCallStore,
-            calls: [Uncompensated],
+            processedStore: InMemoryProcessedRpcStore,
+            rpcs: [Uncompensated],
           }),
         ],
       });

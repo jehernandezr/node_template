@@ -1,6 +1,6 @@
 import {
   IdentityCommand,
-  ListPushTargetsCall,
+  ListPushTargetsRpc,
   IdentityErrorCode,
 } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
@@ -249,12 +249,12 @@ runtime.describeIfAvailable('account security over HTTP', () => {
     const push = await me.put('/v1/me/devices/current/push-token', {
       body: { pushToken: PUSH_DESTINATION },
     });
-    const targets = await app.internal().invoke(ListPushTargetsCall, { user });
+    const targets = await app.internal().invoke(ListPushTargetsRpc, { user });
     const untrusted = await me.post(`/v1/me/devices/${id}/untrust`);
     const after = await me.get('/v1/me/devices');
     const afterTargets = await app
       .internal()
-      .invoke(ListPushTargetsCall, { user });
+      .invoke(ListPushTargetsRpc, { user });
 
     expect(push.status).toBe(204);
     expect(targets).toMatchObject({

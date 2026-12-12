@@ -1,6 +1,6 @@
 import type { SigV4Service } from './sigv4-service.enum.ts';
 
-/** AWS region and service the internal calls are signed for. */
+/** AWS region and service the internal RPCs are signed for. */
 export interface SigV4SignerSettings {
   /** Region of the destination, the one in `AWS_REGION`. */
   readonly region: string;

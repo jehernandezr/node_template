@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import {
-  SuspendUserCall,
-  ReactivateUserCall,
-  GetUserProfileCall,
-  EraseUserCall,
-  RestoreUserCall,
+  SuspendUserRpc,
+  ReactivateUserRpc,
+  GetUserProfileRpc,
+  EraseUserRpc,
+  RestoreUserRpc,
   type EraseUserInput,
   type EraseUserResult,
   type GetUserProfileInput,
@@ -15,7 +15,7 @@ import {
   type RestoreUserInput,
   type RestoreUserResult,
   type SuspendUserInput,
-  type UserCallResult,
+  type UserRpcResult,
   type UserProfile,
 } from '@contracts/identity';
 import { ChangeUserStatusUseCase } from '../application/change-user-status.use-case.ts';
@@ -24,7 +24,7 @@ import { RestoreUserUseCase } from '../application/restore-user.use-case.ts';
 import { UserProfileView } from '../application/user-profile-view.ts';
 import { UserReader } from '../application/user-reader.ts';
 
-/** Internal calls of users: suspension, reactivation, profile and the deletion of the account deletion saga. */
+/** Internal RPCs of users: suspension, reactivation, profile and the deletion of the account deletion saga. */
 @Injectable()
 export class UsersInternalHandler {
   constructor(
@@ -35,32 +35,32 @@ export class UsersInternalHandler {
   ) {}
 
   /**
-   * Internal call that suspends a user and revokes its sessions.
+   * Internal RPC that suspends a user and revokes its sessions.
    * @param input User and reason.
    * @returns The outcome.
    */
-  @InternalHandler(SuspendUserCall)
+  @InternalHandler(SuspendUserRpc)
   async suspendUser(
     input: SuspendUserInput,
-  ): Promise<HandlerResult<UserCallResult>> {
+  ): Promise<HandlerResult<UserRpcResult>> {
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         await this.status.suspend(input.userId, input.reason),
       ),
     };
   }
 
   /**
-   * Internal call that reactivates a suspended user.
+   * Internal RPC that reactivates a suspended user.
    * @param input User to reactivate.
    * @returns The outcome.
    */
-  @InternalHandler(ReactivateUserCall)
+  @InternalHandler(ReactivateUserRpc)
   async reactivateUser(
     input: ReactivateUserInput,
-  ): Promise<HandlerResult<UserCallResult>> {
+  ): Promise<HandlerResult<UserRpcResult>> {
     return {
-      outcome: CallOutcome.success(await this.status.reactivate(input.userId)),
+      outcome: RpcOutcome.success(await this.status.reactivate(input.userId)),
     };
   }
 
@@ -69,44 +69,44 @@ export class UsersInternalHandler {
    * @param input User to read.
    * @returns The profile.
    */
-  @InternalHandler(GetUserProfileCall)
+  @InternalHandler(GetUserProfileRpc)
   async getUserProfile(
     input: GetUserProfileInput,
   ): Promise<HandlerResult<UserProfile>> {
     const ref = await this.reader.requireRef(input.userId);
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         UserProfileView.of(await this.reader.getByRef(ref)),
       ),
     };
   }
 
   /**
-   * Internal call that erases a user until the purge deletes its personal data.
+   * Internal RPC that erases a user until the purge deletes its personal data.
    * @param input User to erase.
    * @returns Since when the user is erased.
    */
-  @InternalHandler(EraseUserCall)
+  @InternalHandler(EraseUserRpc)
   async eraseUser(
     input: EraseUserInput,
   ): Promise<HandlerResult<EraseUserResult>> {
     return {
-      outcome: CallOutcome.success(await this.eraser.execute(input.userId)),
+      outcome: RpcOutcome.success(await this.eraser.execute(input.userId)),
     };
   }
 
   /**
-   * Internal call that undoes the erase before the purge: the compensation of `eraseUser` in `DeleteAccount`.
+   * Internal RPC that undoes the erase before the purge: the compensation of `eraseUser` in `DeleteAccount`.
    * @param input User to restore.
    * @returns Whether the user was still erased.
    */
-  @InternalHandler(RestoreUserCall)
+  @InternalHandler(RestoreUserRpc)
   async restoreUser(
     input: RestoreUserInput,
   ): Promise<HandlerResult<RestoreUserResult>> {
     const restored = await this.restorer.execute(input.userId);
     return {
-      outcome: CallOutcome.success({ userId: input.userId, restored }),
+      outcome: RpcOutcome.success({ userId: input.userId, restored }),
     };
   }
 }

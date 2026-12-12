@@ -82,7 +82,7 @@ class BackendStructureCheck {
       reason: 'parameterized zod schema of the contract DSL',
     },
     {
-      pattern: /^backend\/libs\/platform\/primitives\/src\/call-outcome\.ts$/,
+      pattern: /^backend\/libs\/platform\/primitives\/src\/rpc-outcome\.ts$/,
       reason: 'pure type guards',
     },
     {

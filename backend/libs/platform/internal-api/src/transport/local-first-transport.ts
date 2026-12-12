@@ -1,10 +1,10 @@
-import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from './call-meta.ts';
+import type { RpcOutcome } from '@platform/primitives';
+import type { RpcMeta } from './rpc-meta.ts';
 import { Transport } from './transport.ts';
 
 /**
  * The service's own calls go through the process router and those of the others, over the network. This way a
- * service that orchestrates its own calls in a saga does not need its own URL nor calls itself over HTTP.
+ * service that orchestrates its own RPCs in a saga does not need its own URL nor calls itself over HTTP.
  */
 export class LocalFirstTransport extends Transport {
   constructor(
@@ -18,8 +18,8 @@ export class LocalFirstTransport extends Transport {
   override invoke(
     callId: string,
     input: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>> {
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>> {
     return this.ownCalls.has(callId)
       ? this.local.invoke(callId, input, meta)
       : this.remote.invoke(callId, input, meta);

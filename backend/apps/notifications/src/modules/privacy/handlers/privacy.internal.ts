@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  EraseNotificationsUserDataCall,
-  RestoreNotificationsUserDataCall,
+  EraseNotificationsUserDataRpc,
+  RestoreNotificationsUserDataRpc,
   type EraseNotificationsUserInput,
   type EraseNotificationsUserResult,
   type RestoreNotificationsUserInput,
@@ -9,7 +9,7 @@ import {
 } from '@contracts/notifications';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { EraseUserNotificationsUseCase } from '../application/erase-user-notifications.use-case.ts';
 import { RestoreUserNotificationsUseCase } from '../application/restore-user-notifications.use-case.ts';
 
@@ -22,18 +22,18 @@ export class PrivacyInternalHandler {
   ) {}
 
   /**
-   * Internal call that erases a user: nothing is sent to it until the purge deletes its data.
+   * Internal RPC that erases a user: nothing is sent to it until the purge deletes its data.
    * Repeating it keeps the first instant.
    * @param input User to erase.
    * @returns Since when the user is erased.
    */
-  @InternalHandler(EraseNotificationsUserDataCall)
+  @InternalHandler(EraseNotificationsUserDataRpc)
   async eraseUserData(
     input: EraseNotificationsUserInput,
   ): Promise<HandlerResult<EraseNotificationsUserResult>> {
     const erasedAt = await this.eraseUser.execute(input.user);
     return {
-      outcome: CallOutcome.success({
+      outcome: RpcOutcome.success({
         userId: input.user.userId,
         erasedAt: erasedAt.toISOString(),
       }),
@@ -41,18 +41,18 @@ export class PrivacyInternalHandler {
   }
 
   /**
-   * Internal call that undoes the erase before the purge: the compensation of `eraseUserData` in the account
+   * Internal RPC that undoes the erase before the purge: the compensation of `eraseUserData` in the account
    * deletion saga.
    * @param input User to restore.
    * @returns Whether the user was still erased.
    */
-  @InternalHandler(RestoreNotificationsUserDataCall)
+  @InternalHandler(RestoreNotificationsUserDataRpc)
   async restoreUserData(
     input: RestoreNotificationsUserInput,
   ): Promise<HandlerResult<RestoreNotificationsUserResult>> {
     const restored = await this.restoreUser.execute(input.user.userId);
     return {
-      outcome: CallOutcome.success({ userId: input.user.userId, restored }),
+      outcome: RpcOutcome.success({ userId: input.user.userId, restored }),
     };
   }
 }

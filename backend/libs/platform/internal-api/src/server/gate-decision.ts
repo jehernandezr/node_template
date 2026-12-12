@@ -1,9 +1,9 @@
-import type { CallOutcome } from '@platform/primitives';
-import type { ClaimedCall } from './claimed-call.ts';
+import type { RpcOutcome } from '@platform/primitives';
+import type { ClaimedRpc } from './claimed-rpc.ts';
 
 /** What the router does after requesting the claim. */
 export enum GateDecisionKind {
-  /** The key belongs to this call: the handler runs. */
+  /** The key belongs to this RPC: the handler runs. */
   Proceed = 'proceed',
   /** There is a response without running the handler: a stored result or a rejection. */
   Respond = 'respond',
@@ -12,9 +12,9 @@ export enum GateDecisionKind {
 export type GateDecision =
   | {
       readonly kind: GateDecisionKind.Proceed;
-      readonly claimed: ClaimedCall;
+      readonly claimed: ClaimedRpc;
     }
   | {
       readonly kind: GateDecisionKind.Respond;
-      readonly outcome: CallOutcome<unknown>;
+      readonly outcome: RpcOutcome<unknown>;
     };

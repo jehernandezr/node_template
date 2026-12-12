@@ -1,6 +1,6 @@
-import { CallResolver } from '../../contract/call-resolver.ts';
+import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
-import { defineCall, type CallDefinition } from '@contracts/platform';
+import { defineRpc, type RpcDefinition } from '@contracts/platform';
 import { context as otelContext } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import {
@@ -8,7 +8,7 @@ import {
   SimpleSpanProcessor,
   TracerProvider,
 } from '@opentelemetry/sdk-trace';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { Redactor, TraceContextCodec, Tracing } from '@platform/observability';
 import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.ts';
@@ -20,11 +20,11 @@ import { ScriptedHandler } from './utils/scripted-handler.ts';
 import { ServerHarness } from './utils/server-harness.ts';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new CallResolver(),
+  resolver: new RpcResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
-const Reserve = defineCall({
+const Reserve = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -34,7 +34,7 @@ const Reserve = defineCall({
   description: 'Reserves stock.',
 });
 
-const Release = defineCall({
+const Release = defineRpc({
   id: 'stock.release.v1',
   input: z.object({ reservationId: z.string() }),
   output: z.object({ released: z.boolean() }),
@@ -43,7 +43,7 @@ const Release = defineCall({
   description: 'Releases a reservation.',
 });
 
-const Count = defineCall({
+const Count = defineRpc({
   id: 'stock.count.v1',
   input: z.object({ sku: z.string() }),
   output: z.object({ total: z.number() }),
@@ -54,7 +54,7 @@ const Count = defineCall({
 
 const input = { sku: 'A', qty: 1 };
 const success = (reservationId = 'r-1') =>
-  CallOutcome.success({ reservationId });
+  RpcOutcome.success({ reservationId });
 
 const TRACE_ID = '4bf92f3577b34da6a3ce929d0e0e4736';
 const TRACEPARENT = `00-${TRACE_ID}-00f067aa0ba902b7-01`;
@@ -100,7 +100,7 @@ describe('InternalRouter', () => {
 
     it('register, value that is not a descriptor, throws InvalidCall', () => {
       const harness = new ServerHarness();
-      const plain = { id: 'stock.plain.v1' } as CallDefinition;
+      const plain = { id: 'stock.plain.v1' } as RpcDefinition;
 
       expect(() =>
         harness.router.register(plain, new ScriptedHandler<typeof Reserve>()),
@@ -119,7 +119,7 @@ describe('InternalRouter', () => {
       await expect(
         harness.router.handle('stock.nope.v1', {}, harness.meta('k')),
       ).resolves.toEqual(
-        CallOutcome.protocolViolation(
+        RpcOutcome.protocolViolation(
           InternalApiReason.UnknownCall,
           InternalApiErrorCode.UnknownCall,
         ),
@@ -151,13 +151,13 @@ describe('InternalRouter', () => {
       harness.router.register(
         Reserve,
         new ScriptedHandler<typeof Reserve>().thenReturn({
-          outcome: CallOutcome.businessError(ServerHarness.OUT_OF_STOCK),
+          outcome: RpcOutcome.businessError(ServerHarness.OUT_OF_STOCK),
         }),
       );
 
       await expect(
         harness.router.handle('stock.reserve.v1', input, harness.meta('k')),
-      ).resolves.toEqual(CallOutcome.businessError(ServerHarness.OUT_OF_STOCK));
+      ).resolves.toEqual(RpcOutcome.businessError(ServerHarness.OUT_OF_STOCK));
     });
   });
 

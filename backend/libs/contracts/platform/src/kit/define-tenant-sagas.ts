@@ -1,19 +1,19 @@
 import { TenantSagaLimits } from '../constants/tenant-sagas.constants.ts';
 import { TenantDirectoryRefSchema } from '../schemas/tenant-directory.schema.ts';
 import { TenantSagasSchema } from '../schemas/tenant-sagas.schema.ts';
-import { defineCall, type CallDefinition } from './define-call.ts';
+import { defineRpc, type RpcDefinition } from './define-rpc.ts';
 
 /**
  * Declares the read-only `<service>.sagas.list-unsettled.v1` call: the sagas of a tenant that have not finished. The
  * sagas service answers it. The id is built from the service name and the `<S>Call` enum of the contract must repeat
  * it.
  * @param service Service name.
- * @returns The call.
+ * @returns The RPC.
  */
-export function defineTenantSagasCall(
+export function defineTenantSagasRpc(
   service: string,
-): CallDefinition<typeof TenantDirectoryRefSchema, typeof TenantSagasSchema> {
-  return defineCall({
+): RpcDefinition<typeof TenantDirectoryRefSchema, typeof TenantSagasSchema> {
+  return defineRpc({
     id: `${service}.sagas.list-unsettled.v1`,
     input: TenantDirectoryRefSchema,
     output: TenantSagasSchema,

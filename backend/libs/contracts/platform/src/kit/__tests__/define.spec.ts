@@ -16,7 +16,7 @@ import {
   defineTopic,
   deliveredTypes,
 } from '../define-messaging.ts';
-import { defineCall } from '../define-call.ts';
+import { defineRpc } from '../define-rpc.ts';
 import { defineRoute, usesQuery } from '../define-route.ts';
 import { defineServiceContract } from '../define-service-contract.ts';
 import { defineErrorCatalog } from '../error-catalog.ts';
@@ -215,7 +215,7 @@ describe('defineRoute', () => {
   });
 });
 
-describe('defineCall', () => {
+describe('defineRpc', () => {
   const base = {
     id: 'sample.items.create.v1',
     input: ItemRequest,
@@ -224,8 +224,8 @@ describe('defineCall', () => {
     description: 'Creates an item.',
   };
 
-  it('accepts a compensated mutating call with CallOptions fields', () => {
-    const op = defineCall({
+  it('accepts a compensated mutating RPC with RpcOptions fields', () => {
+    const op = defineRpc({
       ...base,
       compensatedBy: 'sample.items.delete.v1',
       errors: ['SAMPLE.ITEMS.LOCKED'],
@@ -244,42 +244,42 @@ describe('defineCall', () => {
     expect(op).not.toHaveProperty('compensationReason');
   });
 
-  it('accepts Compensation.None with a reason and read-only calls', () => {
+  it('accepts Compensation.None with a reason and read-only RPCs', () => {
     expect(
-      defineCall({
+      defineRpc({
         ...base,
         compensatedBy: Compensation.None,
         compensationReason: 'Irreversible by design.',
       }).compensatedBy,
     ).toBe('none');
-    const read = defineCall({ ...base, mutating: false });
+    const read = defineRpc({ ...base, mutating: false });
     expect(read.mutating).toBe(false);
     expect(read).not.toHaveProperty('compensatedBy');
   });
 
   it('rejects missing compensations and bad metadata', () => {
-    expect(() => defineCall({ ...base } as never)).toThrow(/compensatedBy/);
+    expect(() => defineRpc({ ...base } as never)).toThrow(/compensatedBy/);
     expect(() =>
-      defineCall({
+      defineRpc({
         ...base,
         compensatedBy: Compensation.None,
         compensationReason: ' ',
       }),
     ).toThrow(/compensationReason/);
-    expect(() => defineCall({ ...base, compensatedBy: base.id })).toThrow(
+    expect(() => defineRpc({ ...base, compensatedBy: base.id })).toThrow(
       /compensate itself/,
     );
     expect(() =>
-      defineCall({
+      defineRpc({
         ...base,
         mutating: false,
         compensatedBy: 'x.y',
       } as never),
     ).toThrow(/read-only/);
-    expect(() =>
-      defineCall({ ...base, mutating: false, timeoutMs: 0 }),
-    ).toThrow(/timeoutMs/);
-    expect(() => defineCall({ ...base, mutating: false, id: 'Bad' })).toThrow(
+    expect(() => defineRpc({ ...base, mutating: false, timeoutMs: 0 })).toThrow(
+      /timeoutMs/,
+    );
+    expect(() => defineRpc({ ...base, mutating: false, id: 'Bad' })).toThrow(
       ContractDefinitionError,
     );
   });
@@ -287,15 +287,13 @@ describe('defineCall', () => {
   it.each(['sample.items.create', 'sample.v1', 'sample.items.create.v0'])(
     'requires a versioned id, not %s',
     (id) => {
-      expect(() => defineCall({ ...base, mutating: false, id })).toThrow(
-        /\.vN/,
-      );
+      expect(() => defineRpc({ ...base, mutating: false, id })).toThrow(/\.vN/);
     },
   );
 
   it('takes the version from the id suffix', () => {
     expect(
-      defineCall({ ...base, mutating: false, id: 'sample.items.get.v3' })
+      defineRpc({ ...base, mutating: false, id: 'sample.items.get.v3' })
         .version,
     ).toBe(3);
   });
@@ -486,7 +484,7 @@ describe('defineServiceContract', () => {
 
   describe('compensations', () => {
     const op = (id: string, extra: object) =>
-      defineCall({
+      defineRpc({
         id,
         input: ItemRequest,
         output: EmptySchema,
@@ -501,7 +499,7 @@ describe('defineServiceContract', () => {
       defineServiceContract({
         service: 'sample',
         description: 'x',
-        calls: release
+        rpcs: release
           ? { reserve, release: op('sample.credits.release.v1', release) }
           : { reserve },
       });
@@ -592,8 +590,8 @@ describe('defineServiceContract', () => {
       defineServiceContract({
         service: 'sample',
         description: 'x',
-        calls: {
-          get: defineCall({
+        rpcs: {
+          get: defineRpc({
             id: 'other.items.get.v1',
             input: ItemRequest,
             output: EmptySchema,

@@ -15,7 +15,7 @@ export enum InternalApiReason {
   StaleClaim = 'stale-claim',
   /** The unit of work failed to commit: the effects may or may not be stored. */
   CommitFailed = 'commit-failed',
-  /** The server rejected the call signature. */
+  /** The server rejected the RPC signature. */
   Unauthenticated = 'unauthenticated',
   /** The HTTP response does not have the protocol shape. */
   InvalidResponse = 'invalid-response',

@@ -3,7 +3,7 @@ import {
   Access,
   defineCommand,
   defineEvent,
-  defineCall,
+  defineRpc,
   defineQueue,
   defineRoute,
   defineServiceContract,
@@ -24,7 +24,7 @@ const route = defineRoute({
   description: 'Reads an item.',
 });
 
-const call = defineCall({
+const call = defineRpc({
   id: 'demo.items.get.v1',
   input: Item,
   output: Item,
@@ -61,7 +61,7 @@ const first = defineServiceContract({
   service: 'demo',
   description: 'Demo.',
   routes: { get: route },
-  calls: { get: call },
+  rpcs: { get: call },
   events: { created },
   commands: { generate },
   topics: { events: topic },
@@ -69,19 +69,19 @@ const first = defineServiceContract({
 });
 
 const duplicates: [string, Partial<ServiceContract>][] = [
-  ['route id', { calls: {}, events: {}, commands: {}, topics: {}, queues: {} }],
+  ['route id', { rpcs: {}, events: {}, commands: {}, topics: {}, queues: {} }],
   ['call id', { routes: {}, events: {}, commands: {}, topics: {}, queues: {} }],
   [
     'message type',
-    { routes: {}, calls: {}, commands: {}, topics: {}, queues: {} },
+    { routes: {}, rpcs: {}, commands: {}, topics: {}, queues: {} },
   ],
   [
     'topic name',
-    { routes: {}, calls: {}, events: {}, commands: {}, queues: {} },
+    { routes: {}, rpcs: {}, events: {}, commands: {}, queues: {} },
   ],
   [
     'queue name',
-    { routes: {}, calls: {}, events: {}, commands: {}, topics: {} },
+    { routes: {}, rpcs: {}, events: {}, commands: {}, topics: {} },
   ],
 ];
 

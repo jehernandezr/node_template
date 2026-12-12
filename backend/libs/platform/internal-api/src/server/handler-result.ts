@@ -1,8 +1,8 @@
-import type { CallOutcome } from '@platform/primitives';
+import type { RpcOutcome } from '@platform/primitives';
 
-/** What a handler returns: the result of the call and whether its effects are committed. */
+/** What a handler returns: the result of the RPC and whether its effects are committed. */
 export interface HandlerResult<T> {
-  readonly outcome: CallOutcome<T>;
+  readonly outcome: RpcOutcome<T>;
   /**
    * `false` rolls back the handler transaction. A final result (success or
    * business error) is still stored so a retry repeats it; one that

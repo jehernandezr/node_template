@@ -4,9 +4,9 @@ export enum InternalHeader {
   TenantId = 'x-tenant-id',
   ActorId = 'x-actor-id',
   IdempotencyKey = 'x-idempotency-key',
-  /** `CallMeta.deadline`, in epoch milliseconds. */
+  /** `RpcMeta.deadline`, in epoch milliseconds. */
   Deadline = 'x-call-deadline',
-  /** Instant the call was signed, in epoch milliseconds. */
+  /** Instant the RPC was signed, in epoch milliseconds. */
   Timestamp = 'x-internal-timestamp',
   /** HMAC-SHA256 signature in hexadecimal. */
   Signature = 'x-internal-signature',

@@ -9,7 +9,7 @@ import { PublishedContracts } from './published-contracts.ts';
 /**
  * Registers in the router the methods decorated with `@InternalHandler` from all
  * providers and checks that each published call has its own, so a
- * service with a call without a handler does not start.
+ * service with an RPC without a handler does not start.
  */
 @Injectable()
 export class InternalHandlerExplorer implements OnApplicationBootstrap {

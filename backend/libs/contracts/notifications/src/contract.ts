@@ -1,9 +1,9 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
   NotificationPolicy,
@@ -12,7 +12,7 @@ import {
 import {
   NotificationsErrorCode,
   NotificationsEvent,
-  NotificationsCall,
+  NotificationsRpc,
   NotificationsQueue,
   NotificationsRoute,
   NotificationsTopic,
@@ -35,17 +35,17 @@ import * as http from './http/index.ts';
 import * as internal from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The tenant move calls of notifications, with their exact type to register and call them. */
-export const NotificationsTenantMoveCalls =
-  defineTenantMoveCalls('notifications');
+/** The tenant move RPCs of notifications, with their exact type to register and call them. */
+export const NotificationsTenantMoveRpcs =
+  defineTenantMoveRpcs('notifications');
 
-/** The notifications tenant directory describe call, with its exact type to register and call it. */
-export const NotificationsTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('notifications');
+/** The notifications tenant directory describe RPC, with its exact type to register and call it. */
+export const NotificationsTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('notifications');
 
-/** The tenant directory calls of notifications, with their exact type to register and call them. */
-export const NotificationsTenantDirectoryCalls =
-  defineTenantDirectoryCalls('notifications');
+/** The tenant directory RPCs of notifications, with their exact type to register and call them. */
+export const NotificationsTenantDirectoryRpcs =
+  defineTenantDirectoryRpcs('notifications');
 
 /** Contract of the notifications service: inbox, preferences, per-channel dispatch, transactional email and real time. */
 export const notificationsContract = defineServiceContract({
@@ -60,7 +60,7 @@ export const notificationsContract = defineServiceContract({
     TemplateParameter,
     NotificationsErrorCode,
     NotificationsRoute,
-    NotificationsCall,
+    NotificationsRpc,
     NotificationsEvent,
     NotificationsTopic,
     NotificationsQueue,
@@ -99,24 +99,23 @@ export const notificationsContract = defineServiceContract({
     getPreferences: http.GetPreferencesRoute,
     savePreferences: http.SavePreferencesRoute,
   },
-  calls: {
-    sendEmail: internal.SendEmailCall,
-    notifyUser: internal.NotifyUserCall,
-    withdrawNotification: internal.WithdrawNotificationCall,
-    eraseUserData: internal.EraseNotificationsUserDataCall,
-    restoreUserData: internal.RestoreNotificationsUserDataCall,
-    tenantMoveSync: NotificationsTenantMoveCalls.tenantMoveSync,
-    tenantMoveFinalize: NotificationsTenantMoveCalls.tenantMoveFinalize,
-    tenantMoveAbort: NotificationsTenantMoveCalls.tenantMoveAbort,
-    tenantMovePoint: NotificationsTenantMoveCalls.tenantMovePoint,
-    tenantMoveUnpoint: NotificationsTenantMoveCalls.tenantMoveUnpoint,
-    tenantMoveReopen: NotificationsTenantMoveCalls.tenantMoveReopen,
-    tenantMoveCleanup: NotificationsTenantMoveCalls.tenantMoveCleanup,
-    tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeCall,
-    tenantDirectoryPlace:
-      NotificationsTenantDirectoryCalls.tenantDirectoryPlace,
+  rpcs: {
+    sendEmail: internal.SendEmailRpc,
+    notifyUser: internal.NotifyUserRpc,
+    withdrawNotification: internal.WithdrawNotificationRpc,
+    eraseUserData: internal.EraseNotificationsUserDataRpc,
+    restoreUserData: internal.RestoreNotificationsUserDataRpc,
+    tenantMoveSync: NotificationsTenantMoveRpcs.tenantMoveSync,
+    tenantMoveFinalize: NotificationsTenantMoveRpcs.tenantMoveFinalize,
+    tenantMoveAbort: NotificationsTenantMoveRpcs.tenantMoveAbort,
+    tenantMovePoint: NotificationsTenantMoveRpcs.tenantMovePoint,
+    tenantMoveUnpoint: NotificationsTenantMoveRpcs.tenantMoveUnpoint,
+    tenantMoveReopen: NotificationsTenantMoveRpcs.tenantMoveReopen,
+    tenantMoveCleanup: NotificationsTenantMoveRpcs.tenantMoveCleanup,
+    tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeRpc,
+    tenantDirectoryPlace: NotificationsTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove:
-      NotificationsTenantDirectoryCalls.tenantDirectoryRemove,
+      NotificationsTenantDirectoryRpcs.tenantDirectoryRemove,
   },
   events: { notificationCreated: NotificationCreatedEvent },
   topics: { events: NotificationsEventsTopic },

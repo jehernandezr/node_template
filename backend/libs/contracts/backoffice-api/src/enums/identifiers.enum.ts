@@ -1,5 +1,5 @@
-/** Identifiers of the internal calls of backoffice-api. */
-export enum BackofficeApiCall {
+/** Identifiers of the internal RPCs of backoffice-api. */
+export enum BackofficeApiRpc {
   TenantMoveSync = 'backoffice-api.tenant-move.sync.v1',
   TenantMoveFinalize = 'backoffice-api.tenant-move.finalize.v1',
   TenantMoveAbort = 'backoffice-api.tenant-move.abort.v1',

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
-  CheckQuotaCall,
-  GetEntitlementsCall,
-  SummarizeUsageCall,
+  CheckQuotaRpc,
+  GetEntitlementsRpc,
+  SummarizeUsageRpc,
   type CheckQuotaInput,
   type Entitlements,
   type GetEntitlementsInput,
@@ -11,7 +11,7 @@ import {
 } from '@contracts/billing';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { CheckQuotaUseCase } from '../application/check-quota.use-case.ts';
 import { GetEntitlementsUseCase } from '../application/get-entitlements.use-case.ts';
 import { SummarizeUsageUseCase } from '../application/summarize-usage.use-case.ts';
@@ -26,30 +26,30 @@ export class EntitlementsInternalHandler {
   ) {}
 
   /**
-   * Internal call that returns the entitlements of a tenant.
+   * Internal RPC that returns the entitlements of a tenant.
    * @param input Tenant to read.
    * @returns The entitlements, or the business error.
    */
-  @InternalHandler(GetEntitlementsCall)
+  @InternalHandler(GetEntitlementsRpc)
   async getEntitlements(
     input: GetEntitlementsInput,
   ): Promise<HandlerResult<Entitlements>> {
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         await this.entitlements.execute(input.tenantId),
       ),
     };
   }
 
   /**
-   * Internal call that checks a quota before consuming it.
+   * Internal RPC that checks a quota before consuming it.
    * @param input Tenant, metric and requested units.
    * @returns The quota check, or the business error.
    */
-  @InternalHandler(CheckQuotaCall)
+  @InternalHandler(CheckQuotaRpc)
   async checkQuota(input: CheckQuotaInput): Promise<HandlerResult<QuotaCheck>> {
     return {
-      outcome: CallOutcome.success(
+      outcome: RpcOutcome.success(
         await this.quotas.execute(
           input.tenantId,
           input.metric,
@@ -60,16 +60,16 @@ export class EntitlementsInternalHandler {
   }
 
   /**
-   * Internal call that summarizes the billing of a tenant for the company console.
+   * Internal RPC that summarizes the billing of a tenant for the company console.
    * @param input Tenant to read.
    * @returns Its subscription, the usage of its period and its open invoices, or the business error.
    */
-  @InternalHandler(SummarizeUsageCall)
+  @InternalHandler(SummarizeUsageRpc)
   async summarizeUsage(
     input: GetEntitlementsInput,
   ): Promise<HandlerResult<TenantBillingSummary>> {
     return {
-      outcome: CallOutcome.success(await this.summary.execute(input.tenantId)),
+      outcome: RpcOutcome.success(await this.summary.execute(input.tenantId)),
     };
   }
 }

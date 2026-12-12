@@ -1,16 +1,16 @@
 import type { Type } from '@nestjs/common';
-import type { CallDefinition } from '@contracts/platform';
+import type { RpcDefinition } from '@contracts/platform';
 import type { PurgeableStore } from '@platform/kernel';
 import type { FinalOutcome } from '@platform/primitives';
 import { IdempotencyStore } from '@platform/kernel';
-import type { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
+import type { InternalRpcAuthenticator } from '../auth/internal-rpc-authenticator.ts';
 import type { InternalRequestSigner } from '../signing/internal-request-signer.ts';
 import type { HandlerUnitOfWork } from './handler-unit-of-work.enum.ts';
 import type { InternalTransportKind } from './internal-transport-kind.enum.ts';
 
 /** How other services are reached over HTTP and how calls are signed and verified. */
 export interface InternalApiHttpOptions {
-  /** Base URL per service name: the first segment of its calls' id. */
+  /** Base URL per service name: the first segment of its RPCs' id. */
   readonly baseUrls: Readonly<Record<string, string>>;
   /**
    * HMAC secret shared between services. It comes from the validated configuration, never written in the code.
@@ -25,10 +25,10 @@ export interface InternalApiHttpOptions {
    */
   readonly signer?: InternalRequestSigner;
   /**
-   * Verifier of incoming calls. Without a value, `HmacInternalCallAuthenticator` with `secret` and `previousSecret`.
+   * Verifier of incoming calls. Without a value, `HmacInternalRpcAuthenticator` with `secret` and `previousSecret`.
    * A service that chooses `INTERNAL_API_AUTH=iam` passes a `LatticeIdentityAuthenticator` here.
    */
-  readonly authenticator?: InternalCallAuthenticator;
+  readonly authenticator?: InternalRpcAuthenticator;
   /** Validity window of a signature. Defaults to 60 000 ms. */
   readonly signatureWindowMs?: number;
 }
@@ -39,18 +39,18 @@ export interface InternalApiHttpOptions {
  */
 export interface InternalApiModuleOptions {
   /** Calls this service publishes: each one must have a handler. */
-  readonly calls: readonly CallDefinition[];
+  readonly rpcs: readonly RpcDefinition[];
   /** Calls of other services that this one calls. They are added to the client catalog. */
-  readonly remoteCalls?: readonly CallDefinition[];
+  readonly remoteRpcs?: readonly RpcDefinition[];
   /** Required with `InternalTransportKind.Http`, and for the controller to authenticate incoming calls. */
   readonly http?: InternalApiHttpOptions;
   /** Cap on the serialized input and output. Defaults to 256 KiB. */
   readonly maxPayloadBytes?: number;
-  /** Margin of the idempotency lease over the call deadline. */
+  /** Margin of the idempotency lease over the RPC deadline. */
   readonly leaseMarginMs?: number;
   /** Minimum idempotency lease. */
   readonly minLeaseMs?: number;
-  /** Cap of the default budget of a call. Defaults to 25 000 ms. */
+  /** Cap of the default budget of an RPC. Defaults to 25 000 ms. */
   readonly maxCallBudgetMs?: number;
   /** How long a stored result is kept before the retention job deletes it. */
   readonly retentionMs?: number;

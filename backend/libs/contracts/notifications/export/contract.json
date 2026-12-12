@@ -93,7 +93,7 @@
         { "name": "SavePreferences", "value": "notifications.preferences.save" }
       ]
     },
-    "NotificationsCall": {
+    "NotificationsRpc": {
       "values": [
         { "name": "SendMessage", "value": "notifications.messages.send.v1" },
         { "name": "NotifyUser", "value": "notifications.users.notify.v1" },

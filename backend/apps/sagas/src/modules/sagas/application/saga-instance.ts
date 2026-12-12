@@ -80,8 +80,8 @@ export class SagaInstance {
 
   /** Only the present fields: so the store does not save `undefined` keys and a saga without context ends up as `null`. */
   private static normalizeContext(
-    context: SagaCallContext | null,
-  ): SagaCallContext | null {
+    context: SagaRpcContext | null,
+  ): SagaRpcContext | null {
     const kept: { tenantId?: string; actorId?: string; traceparent?: string } =
       {};
     if (context?.tenantId !== undefined) {
@@ -168,8 +168,8 @@ export class SagaInstance {
   get lastErrorDetail(): string | null {
     return this.data.lastErrorDetail;
   }
-  /** Context of the calls: tenant, actor and trace. */
-  get context(): SagaCallContext | null {
+  /** Context of the RPCs: tenant, actor and trace. */
+  get context(): SagaRpcContext | null {
     return this.data.context;
   }
   /** Fingerprint of the initial state. */
@@ -557,7 +557,7 @@ export class SagaInstance {
   }
 
   /**
-   * Short pause after a call in which the participant made progress: tries again with the first wait of
+   * Short pause after an RPC in which the participant made progress: tries again with the first wait of
    * `policy` and without spending suspensions, which are counted again from zero.
    * @param code Progress reason.
    * @param detail Detail.
@@ -675,13 +675,13 @@ export interface SagaInstanceProps {
   readonly lastErrorCode: string | null;
   /**
    * What failed besides the code, for whoever handles an intervention: the
-   * reason of the call result, or the name and message of the error that
+   * reason of the RPC result, or the name and message of the error that
    * a step builder threw. Never the input or the state. It is cleared
    * when a step succeeds.
    */
   readonly lastErrorDetail: string | null;
-  /** Context of the calls (tenant, actor, traceparent), or `null` if none was given. */
-  readonly context: SagaCallContext | null;
+  /** Context of the RPCs (tenant, actor, traceparent), or `null` if none was given. */
+  readonly context: SagaRpcContext | null;
   /**
    * Fingerprint (`SagaInstance.digest`) of the initial state. An idempotent start
    * with the same key and different input is rejected.
@@ -700,7 +700,7 @@ export interface StartSagaInstance {
   readonly state: unknown;
   readonly inputDigest: string;
   /** Saved without the absent fields, or `null` if it ends up empty. */
-  readonly context: SagaCallContext | null;
+  readonly context: SagaRpcContext | null;
   /** Token of the run that starts the saga: it is born with the lease taken. */
   readonly leaseToken: string;
   readonly leaseUntil: Date;
@@ -739,11 +739,11 @@ export interface SuspendPolicy {
 }
 
 /**
- * Context of the calls of a saga, saved with the instance. Every
+ * Context of the RPCs of a saga, saved with the instance. Every
  * attempt of every step, also after a recovery, sends the same
  * values, so the participant builds its idempotency key the same way.
  */
-export interface SagaCallContext {
+export interface SagaRpcContext {
   readonly tenantId?: string;
   readonly actorId?: string;
   readonly traceparent?: string;

@@ -6,9 +6,9 @@ import {
   ContainerRuntime,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { LambdaBootstrap, ServiceBootstrap } from '@platform/service/nest';
-import { IdentityErrorCode, IdentityCall } from '@contracts/identity';
+import { IdentityErrorCode, IdentityRpc } from '@contracts/identity';
 import { InternalHeader } from '@platform/internal-api';
 import {
   ApiGatewayEventBuilder,
@@ -90,7 +90,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
 
   describe('with VPC Lattice events', () => {
     const internalCall = (roleName: string) =>
-      LatticeEventBuilder.anInternalCall(IdentityCall.GetUserProfile)
+      LatticeEventBuilder.anInternalRpc(IdentityRpc.GetUserProfile)
         .fromRole(roleName)
         .withHeaders({
           'content-type': ['application/json'],
@@ -130,7 +130,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         http: { configurer: new HttpApplicationSetup() },
       });
 
-    it('routes an internal call of a caller role to the internal API controller', async () => {
+    it('routes an internal RPC of a caller role to the internal API controller', async () => {
       const handler = await latticeHandler();
 
       const response = await handler(internalCall('nt-test-tasks-api-task'));
@@ -138,13 +138,13 @@ runtime.describeIfAvailable('identity on Lambda', () => {
       expect(response.statusCode).toBe(200);
       expect(JSON.parse(response.body)).toMatchObject({
         outcome: {
-          kind: CallOutcomeKind.BusinessError,
+          kind: RpcOutcomeKind.BusinessError,
           code: IdentityErrorCode.UserNotFound,
         },
       });
     });
 
-    it('rejects an internal call from a role that is not a caller', async () => {
+    it('rejects an internal RPC from a role that is not a caller', async () => {
       const handler = await latticeHandler();
 
       const response = await handler(internalCall('nt-test-billing-api-task'));
@@ -161,7 +161,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         const handler = await latticeHandler();
 
         const response = await handler(
-          aRequest('POST', `/internal/calls/${IdentityCall.GetUserProfile}`)
+          aRequest('POST', `/internal/calls/${IdentityRpc.GetUserProfile}`)
             .withHeaders(forgedHeaders())
             .withBody(forgedBody())
             .build(),
@@ -196,7 +196,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
       };
       const call = (address: { host: string; port: number } | null) =>
         fetch(
-          `http://${address?.host}:${address?.port}/internal/calls/${IdentityCall.GetUserProfile}`,
+          `http://${address?.host}:${address?.port}/internal/calls/${IdentityRpc.GetUserProfile}`,
           { method: 'POST', headers: forgedHeaders(), body: forgedBody() },
         );
 
@@ -216,7 +216,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toMatchObject({
           outcome: {
-            kind: CallOutcomeKind.BusinessError,
+            kind: RpcOutcomeKind.BusinessError,
             code: IdentityErrorCode.UserNotFound,
           },
         });

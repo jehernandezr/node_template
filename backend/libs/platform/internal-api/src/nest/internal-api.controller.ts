@@ -11,19 +11,19 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import {
-  CallOutcome,
-  CallOutcomeKind,
-  type CallOutcome as Outcome,
+  RpcOutcome,
+  RpcOutcomeKind,
+  type RpcOutcome as Outcome,
 } from '@platform/primitives';
 import type { InternalCaller } from '../auth/internal-caller.ts';
 import type { SignableRequest } from '../auth/signable-request.ts';
-import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
+import { InternalRpcAuthenticator } from '../auth/internal-rpc-authenticator.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import { InternalRouter } from '../server/internal-router.ts';
 import { LatticeEntries } from '../server/lattice-entries.ts';
-import type { CallMeta } from '../transport/call-meta.ts';
-import { CallMetaReader } from '../transport/call-meta-reader.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
+import { RpcMetaReader } from '../transport/rpc-meta-reader.ts';
 import { InternalHeader } from '../transport/internal-header.enum.ts';
 import { InternalApiRoute } from '../transport/internal-api-route.ts';
 import type { InternalRequest } from '../transport/internal-request.ts';
@@ -31,9 +31,9 @@ import type { InternalResponse } from '../transport/internal-response.ts';
 
 /**
  * HTTP edge of service-to-service calls. It does not go through the user
- * authentication guards: the call is authenticated with the service signature, or with the caller identity of a
+ * authentication guards: the RPC is authenticated with the service signature, or with the caller identity of a
  * request that entered through VPC Lattice. That identity comes only from `LatticeEntries`, never from a header of the
- * request, so a call that did not enter through Lattice carries none.
+ * request, so an RPC that did not enter through Lattice carries none.
  */
 @Controller(InternalApiRoute.BASE)
 export class InternalApiController {
@@ -41,13 +41,13 @@ export class InternalApiController {
 
   constructor(
     private readonly router: InternalRouter,
-    private readonly authenticator: InternalCallAuthenticator,
-    private readonly metaReader: CallMetaReader,
+    private readonly authenticator: InternalRpcAuthenticator,
+    private readonly metaReader: RpcMetaReader,
     private readonly latticeEntries: LatticeEntries,
   ) {}
 
   /**
-   * Handles an internal call over HTTP after authenticating its signature.
+   * Handles an internal RPC over HTTP after authenticating its signature.
    * Always responds 200 with `{ outcome }`: the protocol carries the result in the body.
    * 1. Normalizes the headers with `metaReader.normalize` and replaces `x-amzn-lattice-identity` with the identity
    *    `latticeEntries` kept for the request, or removes it when the request did not enter through Lattice.
@@ -60,7 +60,7 @@ export class InternalApiController {
    *    `meta`, and returns `{ outcome }` without the
    *    `cause` field of a `transient-failure` or an `uncertain`: it is an internal server error
    *    and does not leave the process.
-   * @param callId Call id of the path.
+   * @param callId RPC id of the path.
    * @param body Call input.
    * @param headers Call metadata and signature.
    * @param request The incoming request, the key of its Lattice entry.
@@ -115,7 +115,7 @@ export class InternalApiController {
     }
   }
 
-  private readMeta(headers: NodeJS.Dict<string>): CallMeta {
+  private readMeta(headers: NodeJS.Dict<string>): RpcMeta {
     try {
       return this.metaReader.read(headers);
     } catch (error) {
@@ -132,15 +132,15 @@ export class InternalApiController {
   /** `cause` is an internal error and does not leave the process: the client receives only the reason. */
   private static withoutCause(outcome: Outcome<unknown>): Outcome<unknown> {
     switch (outcome.kind) {
-      case CallOutcomeKind.TransientFailure:
-        return CallOutcome.transientFailure(
+      case RpcOutcomeKind.TransientFailure:
+        return RpcOutcome.transientFailure(
           outcome.reason,
           outcome.retryAfterMs === undefined
             ? {}
             : { retryAfterMs: outcome.retryAfterMs },
         );
-      case CallOutcomeKind.Uncertain:
-        return CallOutcome.uncertain(outcome.reason);
+      case RpcOutcomeKind.Uncertain:
+        return RpcOutcome.uncertain(outcome.reason);
       default:
         return outcome;
     }

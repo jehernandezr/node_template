@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
-  SendEmailCall,
+  SendEmailRpc,
   type SendEmailInput,
   type SendEmailResult,
 } from '@contracts/notifications';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
 import { EmailFacade } from '../application/email.facade.ts';
 
@@ -16,11 +16,11 @@ export class EmailInternalHandler {
   constructor(private readonly email: EmailFacade) {}
 
   /**
-   * Internal call that sends a transactional email once per `messageId`.
+   * Internal RPC that sends a transactional email once per `messageId`.
    * @param input Template, recipient and parameters.
    * @returns The provider id, or the business error.
    */
-  @InternalHandler(SendEmailCall)
+  @InternalHandler(SendEmailRpc)
   async send(input: SendEmailInput): Promise<HandlerResult<SendEmailResult>> {
     await this.email.send({
       messageId: input.messageId,
@@ -29,6 +29,6 @@ export class EmailInternalHandler {
       locale: input.locale ?? NotificationsDefaults.defaultLocale,
       parameters: new Map(input.parameters.map((p) => [p.name, p.value])),
     });
-    return { outcome: CallOutcome.success({ messageId: input.messageId }) };
+    return { outcome: RpcOutcome.success({ messageId: input.messageId }) };
   }
 }

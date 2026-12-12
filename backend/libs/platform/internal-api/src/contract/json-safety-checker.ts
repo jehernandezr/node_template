@@ -1,9 +1,9 @@
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
-import type { CallSchemas } from './call-schemas.ts';
+import type { RpcSchemas } from './rpc-schemas.ts';
 
 /**
- * Checks that the schemas of a call survive JSON transport.
+ * Checks that the schemas of an RPC survive JSON transport.
  * A schema with transforms, pipes or `z.date()` would validate differently on
  * each side of the wire.
  */
@@ -21,7 +21,7 @@ export class JsonSafetyChecker {
    * @param label Name used in the error.
    * @throws InternalApiError `NonJsonSafeSchema` if the input or output schema is not safe.
    */
-  assertSafe(contract: CallSchemas, label = 'contract'): void {
+  assertSafe(contract: RpcSchemas, label = 'contract'): void {
     const sides: Array<[string, unknown]> = [
       ['input', contract.input],
       ['output', contract.output],

@@ -8,11 +8,11 @@ import {
 import type { AddressInfo } from 'node:net';
 import {
   BillingErrorCode,
-  CheckQuotaCall,
+  CheckQuotaRpc,
   type UsageMetric,
 } from '@contracts/billing';
 import { InternalApiRoute } from '@platform/internal-api';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 
 /** What the plan of a tenant allows of a metric and what it already used. */
 export interface StubQuota {
@@ -131,10 +131,10 @@ export class PeerServicesStub {
       return this.answerDirectory(path, directory, tenantId);
     }
     switch (path) {
-      case InternalApiRoute.pathOf(CheckQuotaCall.id):
+      case InternalApiRoute.pathOf(CheckQuotaRpc.id):
         return this.quotaOf(tenantId, input);
       default:
-        return CallOutcome.protocolViolation(`unexpected ${path}`);
+        return RpcOutcome.protocolViolation(`unexpected ${path}`);
     }
   }
 
@@ -161,7 +161,7 @@ export class PeerServicesStub {
     } else {
       tenants.delete(tenantId);
     }
-    return CallOutcome.success({ tenantId });
+    return RpcOutcome.success({ tenantId });
   }
 
   private quotaOf(tenantId: string, input: Input): unknown {
@@ -172,10 +172,10 @@ export class PeerServicesStub {
       this.unlimitedChecks.set(key, unlimited - 1);
     }
     if (quota === undefined || unlimited > 0) {
-      return CallOutcome.businessError(BillingErrorCode.SubscriptionNotFound);
+      return RpcOutcome.businessError(BillingErrorCode.SubscriptionNotFound);
     }
     const requested = Number(input['requested'] ?? 1);
-    return CallOutcome.success({
+    return RpcOutcome.success({
       metric: input.metric,
       ...quota,
       allowed: quota.used + requested <= quota.limit,

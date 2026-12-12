@@ -2,10 +2,10 @@ import { Injectable, Module } from '@nestjs/common';
 import {
   Compensation,
   defineEvent,
-  defineCall,
+  defineRpc,
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantMoveRpcs,
   IdSchema,
 } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
@@ -20,7 +20,7 @@ import {
   PersistenceErrorCode,
   ShardTargets,
 } from '@platform/persistence';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import type { ServiceDefinition } from '@platform/service';
 import { ServiceDefinitionBuilder } from '@platform/service/test-utils';
 import { z } from 'zod';
@@ -30,12 +30,12 @@ import { TenantDirectoryModule } from '../../tenant-directory.module.ts';
 import { TenantMoveModule } from '../../tenant-move.module.ts';
 import { LedgerShardMigration1900000000030 } from './ledger-shard-migration.ts';
 
-export const LedgerTenantMoveCalls = defineTenantMoveCalls('ledger');
+export const LedgerTenantMoveRpcs = defineTenantMoveRpcs('ledger');
 
-export const LedgerTenantDirectoryCalls = defineTenantDirectoryCalls('ledger');
+export const LedgerTenantDirectoryRpcs = defineTenantDirectoryRpcs('ledger');
 
 /** Opens a ledger with a new id on each run: repeating it without idempotency would leave two rows. */
-export const OpenLedgerCall = defineCall({
+export const OpenLedgerRpc = defineRpc({
   id: 'ledger.ledgers.open.v1',
   input: z.object({ name: z.string().min(1) }),
   output: z.object({ id: IdSchema }),
@@ -59,14 +59,14 @@ export const LedgerCredited = defineEvent({
 export const ledgerContract = defineServiceContract({
   service: 'ledger',
   description: 'Test service with tenant data that is moved.',
-  calls: {
-    ...LedgerTenantMoveCalls,
-    ...LedgerTenantDirectoryCalls,
-    openLedger: OpenLedgerCall,
+  rpcs: {
+    ...LedgerTenantMoveRpcs,
+    ...LedgerTenantDirectoryRpcs,
+    openLedger: OpenLedgerRpc,
   },
 });
 
-/** Runs the ledger statements of a call or a delivery on the shard of the tenant in its request context. */
+/** Runs the ledger statements of an RPC or a delivery on the shard of the tenant in its request context. */
 @Injectable()
 export class LedgerStatements {
   constructor(
@@ -96,7 +96,7 @@ export class LedgerStatements {
   }
 }
 
-/** The handler of the call that opens ledgers, in the transaction the internal API opens for the call. */
+/** The handler of the RPC that opens ledgers, in the transaction the internal API opens for the RPC. */
 @Injectable()
 export class LedgerOpenings {
   constructor(
@@ -104,7 +104,7 @@ export class LedgerOpenings {
     private readonly ids: IdGenerator,
   ) {}
 
-  @InternalHandler(OpenLedgerCall)
+  @InternalHandler(OpenLedgerRpc)
   async open(input: {
     readonly name: string;
   }): Promise<HandlerResult<{ id: string }>> {
@@ -113,7 +113,7 @@ export class LedgerOpenings {
       "INSERT INTO ledgers (id, tenant_id, name, total) VALUES ($1, current_setting('app.tenant_id')::uuid, $2, 0)",
       [id, input.name],
     );
-    return { outcome: CallOutcome.success({ id }) };
+    return { outcome: RpcOutcome.success({ id }) };
   }
 }
 
@@ -135,18 +135,18 @@ export class LedgerCredits {
 }
 
 /**
- * The business of the test service: its move and directory calls, the one that opens ledgers and the credits
+ * The business of the test service: its move and directory RPCs, the one that opens ledgers and the credits
  * consumer.
  */
 @Module({
   imports: [
     TenantMoveModule.forFeature({
-      calls: LedgerTenantMoveCalls,
+      rpcs: LedgerTenantMoveRpcs,
       manifests: [new LedgerManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: ledgerContract.service,
-      calls: LedgerTenantDirectoryCalls,
+      rpcs: LedgerTenantDirectoryRpcs,
       manifests: [new LedgerManifest()],
     }),
   ],

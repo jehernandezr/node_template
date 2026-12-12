@@ -11,13 +11,13 @@ import { tasksContract } from '../contract.ts';
 import {
   TasksErrorCode,
   TasksEvent,
-  TasksCall,
+  TasksRpc,
   TasksRoute,
 } from '../enums/identifiers.enum.ts';
 import { tasksErrorCatalog } from '../errors/tasks-error-catalog.ts';
 
 const routes = Object.values(tasksContract.routes);
-const calls = Object.values(tasksContract.calls);
+const calls = Object.values(tasksContract.rpcs);
 const events = Object.values(tasksContract.events);
 const commands = Object.values(tasksContract.commands);
 
@@ -41,9 +41,9 @@ describe('tasksContract', () => {
     );
   });
 
-  it('declares every TasksCall value exactly once', () => {
+  it('declares every TasksRpc value exactly once', () => {
     expect(calls.map((op) => op.id).sort()).toEqual(
-      Object.values(TasksCall).sort(),
+      Object.values(TasksRpc).sort(),
     );
   });
 

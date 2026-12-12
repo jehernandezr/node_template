@@ -82,7 +82,7 @@ describe('LatticeIdentityAuthenticator', () => {
     ).rejects.toMatchObject({ code: InternalApiErrorCode.Unauthenticated });
   });
 
-  it('rejects a call without the identity header as unauthenticated', async () => {
+  it('rejects an RPC without the identity header as unauthenticated', async () => {
     await expect(
       authenticator.authenticate(from(undefined)),
     ).rejects.toMatchObject({ code: InternalApiErrorCode.Unauthenticated });

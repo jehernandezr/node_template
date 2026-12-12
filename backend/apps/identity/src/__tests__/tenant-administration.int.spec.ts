@@ -1,19 +1,19 @@
 import { UsageMetric } from '@contracts/billing';
 import {
-  ActivateTenantCall,
+  ActivateTenantRpc,
   BillingReference,
-  AuthenticateApiKeyCall,
-  CreateTenantCall,
-  DiscardTenantCall,
-  GetUserAccessCall,
-  ListMembersByPermissionCall,
-  ListTenantsCall,
+  AuthenticateApiKeyRpc,
+  CreateTenantRpc,
+  DiscardTenantRpc,
+  GetUserAccessRpc,
+  ListMembersByPermissionRpc,
+  ListTenantsRpc,
   Permission,
-  ReactivateTenantCall,
-  ReactivateUserCall,
-  RevokeUserSessionsCall,
-  SuspendTenantCall,
-  SuspendUserCall,
+  ReactivateTenantRpc,
+  ReactivateUserRpc,
+  RevokeUserSessionsRpc,
+  SuspendTenantRpc,
+  SuspendUserRpc,
   TenantKind,
   TenantLifecycle,
   TenantRole,
@@ -22,7 +22,7 @@ import {
 import { PlatformErrorCode } from '@contracts/platform';
 import { AuthModuleRules } from '@platform/auth/nest';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { IdentityTestApp } from './utils/index.ts';
 import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
@@ -70,8 +70,8 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     await app.stop();
   });
 
-  it('creates and activates an organization through the internal calls', async () => {
-    const created = await app.internal().invoke(CreateTenantCall, {
+  it('creates and activates an organization through the internal RPCs', async () => {
+    const created = await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug: 'acme',
       name: 'Acme',
@@ -79,7 +79,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       kind: TenantKind.Organization,
       ownerUserId: ownerId,
     });
-    const taken = await app.internal().invoke(CreateTenantCall, {
+    const taken = await app.internal().invoke(CreateTenantRpc, {
       tenantId: TestIds.next(),
       slug: 'acme',
       name: 'Another Acme',
@@ -89,13 +89,13 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     const activated = await app
       .internal()
-      .invoke(ActivateTenantCall, { tenantId });
+      .invoke(ActivateTenantRpc, { tenantId });
 
     expect(created).toEqual(
-      expect.objectContaining({ kind: CallOutcomeKind.Success }),
+      expect.objectContaining({ kind: RpcOutcomeKind.Success }),
     );
     expect(created).toMatchObject({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: { id: tenantId, status: 'provisioning' },
     });
     expect(taken).toMatchObject({ code: IdentityErrorCode.TenantSlugTaken });
@@ -106,7 +106,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const lena = new IdentityJourney(app, 'lena.labs@example.com');
     await lena.register();
     const lenaSession = await lena.signInWithEmailCode();
-    await app.internal().invoke(CreateTenantCall, {
+    await app.internal().invoke(CreateTenantRpc, {
       tenantId: TestIds.next(),
       slug: 'acme-labs',
       name: 'Acme Labs',
@@ -117,22 +117,22 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
 
     const first = await app
       .internal()
-      .invoke(ListTenantsCall, { search: 'ACME', limit: 1 });
-    const second = await app.internal().invoke(ListTenantsCall, {
+      .invoke(ListTenantsRpc, { search: 'ACME', limit: 1 });
+    const second = await app.internal().invoke(ListTenantsRpc, {
       search: 'acme',
       limit: 1,
       after: 'acme',
     });
-    const active = await app.internal().invoke(ListTenantsCall, {
+    const active = await app.internal().invoke(ListTenantsRpc, {
       search: 'acme',
       status: TenantLifecycle.Active,
     });
     const literal = await app
       .internal()
-      .invoke(ListTenantsCall, { search: 'ac%' });
+      .invoke(ListTenantsRpc, { search: 'ac%' });
 
     expect(first).toMatchObject({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: {
         items: [{ id: tenantId, slug: 'acme', status: 'active' }],
         nextCursor: 'acme',
@@ -533,17 +533,17 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const fromOutside = await withKey('198.51.100.9').get('/v1/tenant/members');
     const withoutIp = await app
       .internal()
-      .invoke(AuthenticateApiKeyCall, { apiKey: secret });
-    const authenticated = await app.internal().invoke(AuthenticateApiKeyCall, {
+      .invoke(AuthenticateApiKeyRpc, { apiKey: secret });
+    const authenticated = await app.internal().invoke(AuthenticateApiKeyRpc, {
       apiKey: secret,
       clientIp: '203.0.113.9',
     });
-    const wrongIp = await app.internal().invoke(AuthenticateApiKeyCall, {
+    const wrongIp = await app.internal().invoke(AuthenticateApiKeyRpc, {
       apiKey: secret,
       clientIp: '198.51.100.9',
     });
     const rotated = await owner.post(`/v1/tenant/api-keys/${apiKey.id}/rotate`);
-    const graced = await app.internal().invoke(AuthenticateApiKeyCall, {
+    const graced = await app.internal().invoke(AuthenticateApiKeyRpc, {
       apiKey: secret,
       clientIp: '203.0.113.9',
     });
@@ -553,14 +553,14 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const revoked = await owner.delete(`/v1/tenant/api-keys/${apiKey.id}`);
     const afterRevoke = await app
       .internal()
-      .invoke(AuthenticateApiKeyCall, { apiKey: secret });
+      .invoke(AuthenticateApiKeyRpc, { apiKey: secret });
     const disabled = await owner.delete(
       `/v1/tenant/service-accounts/${accountId}`,
     );
     const newSecret = (rotated.body as { secret: string }).secret;
     const afterDisable = await app
       .internal()
-      .invoke(AuthenticateApiKeyCall, { apiKey: newSecret });
+      .invoke(AuthenticateApiKeyRpc, { apiKey: newSecret });
     const accounts = await owner.get('/v1/tenant/service-accounts');
 
     expect(ungrantable.body).toMatchObject({
@@ -570,7 +570,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     expect(created.status).toBe(201);
     expect(secret).toMatch(/^sk_live_[A-Z2-7]{12}_[A-Za-z0-9]{48}$/);
     expect(authenticated).toMatchObject({
-      kind: CallOutcomeKind.Success,
+      kind: RpcOutcomeKind.Success,
       value: { tenantId, permissions: [Permission.IdentityMembersRead] },
     });
     expect(wrongIp).toMatchObject({
@@ -582,7 +582,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     expect(fromInside.status).toBe(200);
     expect(fromOutside.status).toBe(401);
     expect(rotated.status).toBe(201);
-    expect(graced).toMatchObject({ kind: CallOutcomeKind.Success });
+    expect(graced).toMatchObject({ kind: RpcOutcomeKind.Success });
     expect((listed.body as { items: unknown[] }).items).toHaveLength(2);
     expect(revoked.status).toBe(204);
     expect(afterRevoke).toMatchObject({
@@ -597,11 +597,11 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
   });
 
-  it('suspends and reactivates the tenant and its users through the internal calls', async () => {
+  it('suspends and reactivates the tenant and its users through the internal RPCs', async () => {
     const access = await app
       .internal()
-      .invoke(GetUserAccessCall, { userId: ownerId, tenantId });
-    const managers = await app.internal().invoke(ListMembersByPermissionCall, {
+      .invoke(GetUserAccessRpc, { userId: ownerId, tenantId });
+    const managers = await app.internal().invoke(ListMembersByPermissionRpc, {
       tenantId,
       permission: Permission.IdentityTenantManage,
       limit: 1,
@@ -609,7 +609,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const suspended = await app
       .internal()
       .invoke(
-        SuspendTenantCall,
+        SuspendTenantRpc,
         { tenantId, reason: 'Unpaid invoices' },
         tenantId,
         ownerId,
@@ -628,21 +628,21 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const blocked = await owner.get('/v1/me/access');
     const reactivated = await app
       .internal()
-      .invoke(ReactivateTenantCall, { tenantId });
-    const user = await app.internal().invoke(SuspendUserCall, {
+      .invoke(ReactivateTenantRpc, { tenantId });
+    const user = await app.internal().invoke(SuspendUserRpc, {
       userId: ownerId,
       reason: 'review',
     });
     const signIn = await olga.signIn();
     const back = await app
       .internal()
-      .invoke(ReactivateUserCall, { userId: ownerId });
-    const revoked = await app.internal().invoke(RevokeUserSessionsCall, {
+      .invoke(ReactivateUserRpc, { userId: ownerId });
+    const revoked = await app.internal().invoke(RevokeUserSessionsRpc, {
       userId: ownerId,
       reason: 'admin_action',
     });
     const spare = TestIds.next();
-    await app.internal().invoke(CreateTenantCall, {
+    await app.internal().invoke(CreateTenantRpc, {
       tenantId: spare,
       slug: 'spare',
       name: 'Spare',
@@ -652,7 +652,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     const discarded = await app
       .internal()
-      .invoke(DiscardTenantCall, { tenantId: spare });
+      .invoke(DiscardTenantRpc, { tenantId: spare });
 
     expect(access).toMatchObject({
       value: {
@@ -676,7 +676,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       code: IdentityErrorCode.UserSuspended,
     });
     expect(back).toMatchObject({ value: { status: 'active' } });
-    expect(revoked).toMatchObject({ kind: CallOutcomeKind.Success });
+    expect(revoked).toMatchObject({ kind: RpcOutcomeKind.Success });
     expect(discarded).toMatchObject({ value: { tenantId: spare } });
   });
 });

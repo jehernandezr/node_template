@@ -3,7 +3,7 @@ import { SystemClock } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
 import type { FactoryProvider } from '@nestjs/common';
 import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
-import { ProcessedCallStore } from '@platform/internal-api';
+import { ProcessedRpcStore } from '@platform/internal-api';
 import { DeliveryContext, TenantVerifier } from '@platform/messaging';
 import {
   Redactor,
@@ -317,8 +317,8 @@ describe('PlatformRuntimeModule', () => {
             provider.inject?.includes(AppConfig) === true,
         ) as FactoryProvider | undefined;
         expect(optionsProvider?.useFactory({} as AppConfig)).toEqual({
-          calls: [],
-          remoteCalls: [],
+          rpcs: [],
+          remoteRpcs: [],
           http: { baseUrls: {}, secret: 'test-secret' },
         });
       });
@@ -337,7 +337,7 @@ describe('PlatformRuntimeModule', () => {
         );
 
         expect(internalApi?.providers).toContainEqual({
-          provide: ProcessedCallStore,
+          provide: ProcessedRpcStore,
           useExisting: CatalogIdempotencyStore,
         });
       });

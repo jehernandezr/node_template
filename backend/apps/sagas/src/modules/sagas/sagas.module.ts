@@ -1,5 +1,5 @@
 import { Module, type OnApplicationBootstrap } from '@nestjs/common';
-import { CallResolver, InternalClient } from '@platform/internal-api';
+import { RpcResolver, InternalClient } from '@platform/internal-api';
 import {
   Clock,
   IdGenerator,
@@ -22,7 +22,7 @@ import {
   TenantMaintenanceSession,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
+import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { SagasSettings } from '../../sagas.settings.ts';
 import { InternalClientInvoker } from './adapters/internal-client-invoker.ts';
 import { SagaInstanceEntity } from './adapters/entities/saga-instance.entity.ts';
@@ -31,7 +31,7 @@ import { SagaInstanceMapper } from './adapters/saga-instance.mapper.ts';
 import { SagaStepLogMapper } from './adapters/saga-step-log.mapper.ts';
 import { TypeOrmSagaDirectory } from './adapters/typeorm-saga-directory.ts';
 import { TypeOrmSagaStore } from './adapters/typeorm-saga-store.ts';
-import { CallInvoker } from './application/call-invoker.ts';
+import { RpcInvoker } from './application/rpc-invoker.ts';
 import { ListUnsettledSagasUseCase } from './application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from './application/read-saga.use-case.ts';
 import { SagaDirectory } from './application/saga-directory.ts';
@@ -52,7 +52,7 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
  * The saga engine and every saga of the platform. `SagaManager` runs the sagas on the log in the shard of the
  * region's platform tenant (`SAGAS_HOME_TENANT_ID`), calls the participants through the internal client and is sealed
  * at bootstrap, so an invalid saga brings down the startup. `SchedulingModule` discovers the recovery and retention
- * jobs. The handlers serve the start command, the status route and the lookup and list-unsettled calls.
+ * jobs. The handlers serve the start command, the status route and the lookup and list-unsettled RPCs.
  */
 @Module({
   imports: [
@@ -111,7 +111,7 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
       inject: [CatalogDataSource],
     },
     {
-      provide: CallInvoker,
+      provide: RpcInvoker,
       useFactory: (client: InternalClient) => new InternalClientInvoker(client),
       inject: [InternalClient],
     },
@@ -125,7 +125,7 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
       provide: SagaManager,
       useFactory: (
         store: SagaStore,
-        invoker: CallInvoker,
+        invoker: RpcInvoker,
         settings: SagaSettings,
         clock: Clock,
         ids: IdGenerator,
@@ -146,8 +146,8 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
           ids,
           tracing,
           restorer,
-          resolver: new CallResolver(),
-          outcomes: new CallOutcomeFactory(failures),
+          resolver: new RpcResolver(),
+          outcomes: new RpcOutcomeFactory(failures),
           ...(invoker.contracts === null
             ? {}
             : { contracts: invoker.contracts }),
@@ -160,7 +160,7 @@ import { SagasInternalHandler } from './handlers/sagas.internal.ts';
         }),
       inject: [
         SagaStore,
-        CallInvoker,
+        RpcInvoker,
         SagaSettings,
         Clock,
         IdGenerator,

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  CloseAccountCall,
-  OpenAccountCall,
+  CloseAccountRpc,
+  OpenAccountRpc,
   type BillingAccountClosed,
   type BillingAccountResult,
   type CloseBillingAccountInput,
@@ -9,7 +9,7 @@ import {
 } from '@contracts/billing';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { CloseBillingAccountUseCase } from '../application/close-billing-account.use-case.ts';
 import { OpenBillingAccountUseCase } from '../application/open-billing-account.use-case.ts';
 
@@ -24,30 +24,30 @@ export class AccountsInternalHandler {
   ) {}
 
   /**
-   * Internal call that opens the billing account of a tenant.
+   * Internal RPC that opens the billing account of a tenant.
    * @param input Tenant whose account opens.
    * @returns The opened account, or the business error.
    */
-  @InternalHandler(OpenAccountCall)
+  @InternalHandler(OpenAccountRpc)
   async openAccount(
     input: OpenBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountResult>> {
     return {
-      outcome: CallOutcome.success(await this.opening.execute(input.tenantId)),
+      outcome: RpcOutcome.success(await this.opening.execute(input.tenantId)),
     };
   }
 
   /**
-   * Internal call that closes the billing account of a tenant, the compensation of opening it.
+   * Internal RPC that closes the billing account of a tenant, the compensation of opening it.
    * @param input Tenant whose account closes.
    * @returns The closed account, or the business error.
    */
-  @InternalHandler(CloseAccountCall)
+  @InternalHandler(CloseAccountRpc)
   async closeAccount(
     input: CloseBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountClosed>> {
     return {
-      outcome: CallOutcome.success(await this.closing.execute(input.tenantId)),
+      outcome: RpcOutcome.success(await this.closing.execute(input.tenantId)),
     };
   }
 }

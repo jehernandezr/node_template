@@ -19,8 +19,8 @@ export enum ReportsRoute {
   DownloadRun = 'reports.run.download',
 }
 
-/** Identifiers of the internal calls of reports. */
-export enum ReportsCall {
+/** Identifiers of the internal RPCs of reports. */
+export enum ReportsRpc {
   EraseUserData = 'reports.user-data.erase.v1',
   RestoreUserData = 'reports.user-data.restore.v1',
   TenantMoveSync = 'reports.tenant-move.sync.v1',

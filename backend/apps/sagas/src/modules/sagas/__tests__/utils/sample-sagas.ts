@@ -16,5 +16,5 @@ export {
   STEP_C,
   LOOKUP,
   LOOSE_A,
-} from './sample-sagas/sample-calls.ts';
+} from './sample-sagas/sample-rpcs.ts';
 export type { SampleState } from './sample-sagas/sample-state.ts';

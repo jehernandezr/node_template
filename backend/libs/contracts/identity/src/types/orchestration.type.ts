@@ -24,7 +24,7 @@ export interface EraseUserResult {
   erasedAt: string;
 }
 
-/** Input of the call that undoes the erase of a user before the purge. */
+/** Input of the RPC that undoes the erase of a user before the purge. */
 export interface RestoreUserInput {
   userId: string;
 }

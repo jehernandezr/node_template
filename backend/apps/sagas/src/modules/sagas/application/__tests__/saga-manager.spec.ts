@@ -13,10 +13,10 @@ import {
   StepDirection,
   StepStatus,
 } from '../../domain/saga.enum.ts';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import { InMemorySagaDirectory } from '../../__tests__/utils/in-memory-saga-directory.ts';
 import { SagaStepRunner } from '../saga-step-runner.ts';
-import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
+import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import {
   CrashingSagaStore,
   ProcessDied,
@@ -140,10 +140,7 @@ describe('SagaManager tracking', () => {
 
     it('counts a suspended saga as unsettled and a finished one as settled', async () => {
       const { participant, tracked } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       await tracked.start(ThreeStepSaga, startOf());
 
@@ -200,7 +197,7 @@ describe('SagaManager runs', () => {
       input: unknown,
       key: string,
       options?: Parameters<FakeParticipant['invoke']>[3],
-    ): Promise<CallOutcome<unknown>> {
+    ): Promise<RpcOutcome<unknown>> {
       if (this.armed && callId === this.callId) {
         this.armed = false;
         await this.takeOver();
@@ -257,10 +254,7 @@ describe('SagaManager runs', () => {
 
       it('compensates the completed steps in reverse order after a business error', async () => {
         const { kit, participant, events } = setup();
-        participant.script(
-          'c.create.v1',
-          CallOutcome.businessError('SOLD_OUT'),
-        );
+        participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
 
         const result = await kit.sagas.start(ThreeStepSaga, {
           state: {},
@@ -276,11 +270,8 @@ describe('SagaManager runs', () => {
 
       it('moves to CompensationFailed when a compensation returns a business error', async () => {
         const { kit, participant } = setup();
-        participant.script(
-          'c.create.v1',
-          CallOutcome.businessError('SOLD_OUT'),
-        );
-        participant.script('b.remove.v1', CallOutcome.businessError('LOCKED'));
+        participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
+        participant.script('b.remove.v1', RpcOutcome.businessError('LOCKED'));
 
         const result = await kit.sagas.start(ThreeStepSaga, {
           state: {},
@@ -295,13 +286,10 @@ describe('SagaManager runs', () => {
 
       it('suspends on a transient compensation failure and finishes on retry', async () => {
         const { kit, participant } = setup();
-        participant.script(
-          'c.create.v1',
-          CallOutcome.businessError('SOLD_OUT'),
-        );
+        participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
         participant.script(
           'b.remove.v1',
-          CallOutcome.transientFailure('timeout'),
+          RpcOutcome.transientFailure('timeout'),
         );
 
         const suspended = await kit.sagas.start(ThreeStepSaga, {
@@ -343,7 +331,7 @@ describe('SagaManager runs', () => {
         expect(participant.effects.get('b.create.v1')).toBe(1);
       });
 
-      it('repeats a call whose effect happened before the crash and returns the stored result', async () => {
+      it('repeats an RPC whose effect happened before the crash and returns the stored result', async () => {
         const store = new CrashingSagaStore();
         const { kit, participant } = setup(store);
         store.crashBeforeOutcome(1);
@@ -452,10 +440,7 @@ describe('SagaManager runs', () => {
           ? new CrashOnCompensation()
           : new CrashingSagaStore();
         const { kit, participant } = setup(store);
-        participant.script(
-          'c.create.v1',
-          CallOutcome.businessError('SOLD_OUT'),
-        );
+        participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
         if (crash) {
           await expect(
             kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' }),
@@ -699,8 +684,8 @@ describe('SagaManager.start', () => {
         const { kit, participant } = setup();
         participant.script(
           'b.create.v1',
-          CallOutcome.transientFailure('timeout'),
-          CallOutcome.transientFailure('timeout'),
+          RpcOutcome.transientFailure('timeout'),
+          RpcOutcome.transientFailure('timeout'),
         );
         const events: SagaEventKind[] = [];
         kit.sagas.onEvent((event) => {
@@ -847,7 +832,7 @@ describe('SagaManager leases', () => {
         ids: new SequentialIdGenerator(),
         tracing,
         restorer: new TraceContextRestorer(tracing),
-        outcomes: new CallOutcomeFactory(new FailureClassifier()),
+        outcomes: new RpcOutcomeFactory(new FailureClassifier()),
         publish: () => undefined,
         ...(logger === undefined ? {} : { logger }),
       }),
@@ -972,8 +957,8 @@ describe('SagaManager events', () => {
     const { kit, participant } = kitWith({ alarms });
 
     await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
-    participant.script('b.remove.v1', CallOutcome.businessError('LOCKED'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
+    participant.script('b.remove.v1', RpcOutcome.businessError('LOCKED'));
     await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's2' });
 
     expect(alarms.counts).toEqual([AlarmMetric.SagasAwaitingIntervention]);

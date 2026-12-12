@@ -26,11 +26,11 @@ enum SagaType {
   }
 }
 
-/// Enum `SagasCall` of the `sagas` contract.
+/// Enum `SagasRpc` of the `sagas` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum SagasCall {
+enum SagasRpc {
   getSaga('sagas.sagas.get.v1'),
   tenantMoveSync('sagas.tenant-move.sync.v1'),
   tenantMoveFinalize('sagas.tenant-move.finalize.v1'),
@@ -44,13 +44,13 @@ enum SagasCall {
   tenantDirectoryDescribe('sagas.tenant-directory.describe.v1'),
   tenantSagasList('sagas.sagas.list-unsettled.v1');
 
-  const SagasCall(this.wireCode);
+  const SagasRpc(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static SagasCall? tryParse(String code) {
+  static SagasRpc? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

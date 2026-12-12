@@ -1,4 +1,4 @@
-/** Values of `INTERNAL_API_AUTH`: how a service authenticates the internal calls it receives. */
+/** Values of `INTERNAL_API_AUTH`: how a service authenticates the internal RPCs it receives. */
 export enum InternalApiAuthKind {
   /** HMAC-SHA256 with the secret shared between services, outside AWS. */
   Hmac = 'hmac',

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { ListInvoiceChangesCall, type InvoiceChange } from '@contracts/billing';
+import { ListInvoiceChangesRpc, type InvoiceChange } from '@contracts/billing';
 import type { Page } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { InvoiceHistory } from '../ports/invoice-history.ts';
 
@@ -24,12 +24,12 @@ export class BillingServiceInvoiceHistory extends InvoiceHistory {
     limit: number,
   ): Promise<Page<InvoiceChange>> {
     const outcome = await this.client.call(
-      ListInvoiceChangesCall,
+      ListInvoiceChangesRpc,
       { tenantId, limit, ...(after === undefined ? {} : { after }) },
       { idempotencyKey: this.ids.next().toString() },
     );
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new PeerUnavailableError(ListInvoiceChangesCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(ListInvoiceChangesRpc.id, outcome.kind);
     }
     return outcome.value;
   }

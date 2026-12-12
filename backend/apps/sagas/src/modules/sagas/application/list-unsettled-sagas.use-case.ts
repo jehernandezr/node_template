@@ -10,7 +10,7 @@ import { SagaStatus, StepDirection } from '../domain/saga.enum.ts';
 import type { SagaInstance } from './saga-instance.ts';
 import { SagaStore } from './saga-store.ts';
 
-/** Lists the sagas of a tenant that have not finished: the answer of the list-unsettled call the company console reads. */
+/** Lists the sagas of a tenant that have not finished: the answer of the list-unsettled RPC the company console reads. */
 @Injectable()
 export class ListUnsettledSagasUseCase {
   private static readonly STATUS: Readonly<

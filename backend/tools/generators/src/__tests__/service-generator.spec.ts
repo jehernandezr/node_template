@@ -35,7 +35,7 @@ describe('ServiceGenerator', () => {
     );
     await expect(
       workspace.file('libs/contracts/stock-items/src/contract.ts'),
-    ).resolves.toContain("defineTenantMoveCalls('stock-items')");
+    ).resolves.toContain("defineTenantMoveRpcs('stock-items')");
     for (const path of paths) {
       await expect(workspace.backend.read(path)).resolves.not.toMatch(
         /__(name|Name|NAME|nameCamel|name_snake|service)__/,
@@ -88,7 +88,7 @@ describe('ServiceGenerator', () => {
     );
     expect(lines.join('\n')).toContain('"stock-items" in services');
     expect(lines.join('\n')).toContain(
-      'StockItemsTenantMoveCalls in TENANT_MOVE_PARTICIPANTS',
+      'StockItemsTenantMoveRpcs in TENANT_MOVE_PARTICIPANTS',
     );
   });
 

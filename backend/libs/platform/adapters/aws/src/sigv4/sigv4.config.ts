@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { SigV4Service } from './sigv4-service.enum.ts';
 
 /**
- * Variables of the SigV4 signature of internal calls. The region is the one in
+ * Variables of the SigV4 signature of internal RPCs. The region is the one in
  * `AWS_REGION` and the credentials come from the SDK default chain, so
  * here only the AWS service to sign for is chosen.
  */

@@ -1,4 +1,4 @@
-import { FinishTenantMoveCall } from '@contracts/identity';
+import { FinishTenantMoveRpc } from '@contracts/identity';
 import type { TenantMoveRef } from '@contracts/platform';
 import {
   SagaType,
@@ -52,7 +52,7 @@ export class MoveTenantSaga extends Saga<MoveTenantState> {
         forwardOnly: true,
       });
     }
-    this.step(FinishTenantMoveCall, {
+    this.step(FinishTenantMoveRpc, {
       input: MoveTenantSaga.ref,
       forwardOnly: true,
     });

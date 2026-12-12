@@ -1,4 +1,4 @@
-import type { CallDefinition } from '@contracts/platform';
+import type { RpcDefinition } from '@contracts/platform';
 import {
   context as otelContext,
   SpanKind,
@@ -10,46 +10,46 @@ import {
   type TraceContextRestorer,
   type Tracing,
 } from '@platform/observability';
-import { CallOutcome } from '@platform/primitives';
+import { RpcOutcome } from '@platform/primitives';
 import type { ContractRegistry } from '../contract/contract-registry.ts';
-import type { CallResolver } from '../contract/call-resolver.ts';
+import type { RpcResolver } from '../contract/rpc-resolver.ts';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
-import type { CallMeta } from '../transport/call-meta.ts';
+import type { RpcMeta } from '../transport/rpc-meta.ts';
 import {
   InternalApiRpcSystem,
   InternalApiSpanAttribute,
 } from './internal-api-span-attribute.enum.ts';
-import type { CallDispatcher } from './call-dispatcher.ts';
-import type { CallHandler } from './call-handler.ts';
-import { CallRoute } from './call-route.ts';
+import type { RpcDispatcher } from './rpc-dispatcher.ts';
+import type { RpcHandler } from './rpc-handler.ts';
+import { RpcRoute } from './rpc-route.ts';
 
 /**
  * Server side of the internal API: table of calls with their handler.
- * It serves each call in a server span that continues the trace from
- * `CallMeta.traceparent` (other platform services call it, so
- * its `traceparent` is trusted) and hands it to `CallDispatcher`.
+ * It serves each RPC in a server span that continues the trace from
+ * `RpcMeta.traceparent` (other platform services call it, so
+ * its `traceparent` is trusted) and hands it to `RpcDispatcher`.
  */
 export class InternalRouter {
-  private readonly routes = new Map<string, CallRoute>();
+  private readonly routes = new Map<string, RpcRoute>();
   private readonly undone = new Map<string, string[]>();
 
   constructor(
-    private readonly resolver: CallResolver,
-    private readonly dispatcher: CallDispatcher,
+    private readonly resolver: RpcResolver,
+    private readonly dispatcher: RpcDispatcher,
     private readonly tracing: Tracing,
     private readonly restorer: TraceContextRestorer,
   ) {}
 
   /**
-   * Binds a handler to a call declared with `defineCall`.
+   * Binds a handler to an RPC declared with `defineRpc`.
    * @param call Call contract.
    * @param handler Handler.
    * @throws InternalApiError `InvalidCall` for any other value and
-   *   `DuplicateCall` if the call already has a handler.
+   *   `DuplicateCall` if the RPC already has a handler.
    */
-  register<S extends CallDefinition>(call: S, handler: CallHandler<S>): void {
+  register<S extends RpcDefinition>(call: S, handler: RpcHandler<S>): void {
     const descriptor = this.resolver.resolve(call);
     if (this.routes.has(descriptor.id)) {
       throw new InternalApiError(
@@ -57,7 +57,7 @@ export class InternalRouter {
         `A handler for "${descriptor.id}" is already registered`,
       );
     }
-    this.routes.set(descriptor.id, CallRoute.bind(descriptor, handler));
+    this.routes.set(descriptor.id, RpcRoute.bind(descriptor, handler));
     const compensation = descriptor.metadata.compensation();
     if (compensation !== null) {
       this.undone.set(compensation, [
@@ -86,10 +86,10 @@ export class InternalRouter {
   }
 
   /**
-   * Handles a call. Unknown call: `protocol-violation` `unknown-call`.
+   * Handles an RPC. Unknown call: `protocol-violation` `unknown-call`.
    * Otherwise, `dispatcher.dispatch` runs it inside a server span with the
    * attributes of `InternalApiSpanAttribute` (the caller service among them when `meta` has it), with the registered calls this one compensates.
-   * @param callId Call id.
+   * @param callId RPC id.
    * @param rawInput Raw input.
    * @param meta Call metadata.
    * @returns The outcome.
@@ -97,8 +97,8 @@ export class InternalRouter {
   handle(
     callId: string,
     rawInput: unknown,
-    meta: CallMeta,
-  ): Promise<CallOutcome<unknown>> {
+    meta: RpcMeta,
+  ): Promise<RpcOutcome<unknown>> {
     return otelContext.with(this.traceContext(meta.traceparent), () =>
       this.tracing.withSpan(
         callId,
@@ -106,7 +106,7 @@ export class InternalRouter {
           const route = this.routes.get(callId);
           const outcome =
             route === undefined
-              ? CallOutcome.protocolViolation(
+              ? RpcOutcome.protocolViolation(
                   InternalApiReason.UnknownCall,
                   InternalApiErrorCode.UnknownCall,
                 )
@@ -136,7 +136,7 @@ export class InternalRouter {
   }
 
   /**
-   * Returns the context a call runs in. If the transport already continued that
+   * Returns the context an RPC runs in. If the transport already continued that
    * trace (there is an active span with the same traceId), the active one is kept.
    */
   private traceContext(traceparent: string | undefined): Context {

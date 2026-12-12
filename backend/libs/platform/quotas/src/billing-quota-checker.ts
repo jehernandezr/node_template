@@ -1,11 +1,11 @@
 import {
   BillingErrorCode,
-  CheckQuotaCall,
+  CheckQuotaRpc,
   type UsageMetric,
 } from '@contracts/billing';
 import type { InternalClient } from '@platform/internal-api';
 import type { Clock, IdGenerator } from '@platform/kernel';
-import { CallOutcomeKind } from '@platform/primitives';
+import { RpcOutcomeKind } from '@platform/primitives';
 import { BillingUnavailableError } from './billing-unavailable.error.ts';
 import type { QuotaCheck } from './quota-check.ts';
 import { QuotaChecker } from './quota-checker.ts';
@@ -72,18 +72,18 @@ export class BillingQuotaChecker extends QuotaChecker {
     }
     this.cache.delete(key);
     const outcome = await this.client.call(
-      CheckQuotaCall,
+      CheckQuotaRpc,
       { tenantId, metric },
       { idempotencyKey: this.ids.next().toString() },
     );
     if (
-      outcome.kind === CallOutcomeKind.BusinessError &&
+      outcome.kind === RpcOutcomeKind.BusinessError &&
       outcome.code === BillingErrorCode.SubscriptionNotFound
     ) {
       return null;
     }
-    if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new BillingUnavailableError(CheckQuotaCall.id, outcome.kind);
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new BillingUnavailableError(CheckQuotaRpc.id, outcome.kind);
     }
     const fresh = {
       limit: outcome.value.limit,

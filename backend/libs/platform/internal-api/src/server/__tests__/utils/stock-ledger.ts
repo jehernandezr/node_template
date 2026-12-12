@@ -1,12 +1,12 @@
-import { Compensation, defineCall } from '@contracts/platform';
-import { CallOutcome } from '@platform/primitives';
+import { Compensation, defineRpc } from '@contracts/platform';
+import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import type { HandlerResult } from '../../handler-result.ts';
-import { CallHandler } from '../../call-handler.ts';
+import { RpcHandler } from '../../rpc-handler.ts';
 
 /** A saga step that reserves stock and its compensation. */
-export class StockCalls {
-  static readonly Reserve = defineCall({
+export class StockRpcs {
+  static readonly Reserve = defineRpc({
     id: 'stock.reserve.v1',
     input: z.object({ sku: z.string() }),
     output: z.object({ reservationId: z.string() }),
@@ -15,7 +15,7 @@ export class StockCalls {
     description: 'Reserves stock.',
   });
 
-  static readonly Release = defineCall({
+  static readonly Release = defineRpc({
     id: 'stock.release.v1',
     input: z.object({ reservationId: z.string() }),
     output: z.object({ released: z.boolean() }),
@@ -32,7 +32,7 @@ export class StockLedger {
 }
 
 /** Reserves stock; with `gate`, waits before applying the effect, like a slow handler. */
-export class ReserveHandler extends CallHandler<typeof StockCalls.Reserve> {
+export class ReserveHandler extends RpcHandler<typeof StockRpcs.Reserve> {
   calls = 0;
 
   constructor(
@@ -49,12 +49,12 @@ export class ReserveHandler extends CallHandler<typeof StockCalls.Reserve> {
     this.calls += 1;
     await this.gate;
     this.ledger.reserved.add(input.sku);
-    return { outcome: CallOutcome.success({ reservationId: input.sku }) };
+    return { outcome: RpcOutcome.success({ reservationId: input.sku }) };
   }
 }
 
 /** Releases the reservation left by the forward step, if any. */
-export class ReleaseHandler extends CallHandler<typeof StockCalls.Release> {
+export class ReleaseHandler extends RpcHandler<typeof StockRpcs.Release> {
   constructor(private readonly ledger: StockLedger) {
     super();
   }
@@ -64,6 +64,6 @@ export class ReleaseHandler extends CallHandler<typeof StockCalls.Release> {
     reservationId: string;
   }): Promise<HandlerResult<{ released: boolean }>> {
     const released = this.ledger.reserved.delete(input.reservationId);
-    return { outcome: CallOutcome.success({ released }) };
+    return { outcome: RpcOutcome.success({ released }) };
   }
 }

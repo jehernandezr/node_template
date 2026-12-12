@@ -41,7 +41,7 @@
         { "name": "DeleteTask", "value": "tasks.task.delete" }
       ]
     },
-    "TasksCall": {
+    "TasksRpc": {
       "values": [
         { "name": "ListChanges", "value": "tasks.tasks.list-changes.v1" },
         { "name": "EraseUserData", "value": "tasks.user-data.erase.v1" },

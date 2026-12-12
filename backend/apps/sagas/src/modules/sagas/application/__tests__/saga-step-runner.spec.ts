@@ -1,4 +1,4 @@
-import { CallOutcome, Deadline } from '@platform/primitives';
+import { RpcOutcome, Deadline } from '@platform/primitives';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
 import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
@@ -30,7 +30,7 @@ import {
   ProcessDied,
 } from '../../__tests__/utils/crashing-saga-store.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
-import { type InvokeOptions, CallInvoker } from '../call-invoker.ts';
+import { type InvokeOptions, RpcInvoker } from '../rpc-invoker.ts';
 
 /** Network error that the classifier treats as transient. */
 class NetworkError extends PlatformError {
@@ -62,10 +62,7 @@ describe('SagaStepRunner forward', () => {
   describe('transient failures and deadlines', () => {
     it('suspends on a transient failure, leaves the step uncertain and completes on retry', async () => {
       const { kit, participant, store } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       const suspended = await kit.sagas.start(ThreeStepSaga, {
         state: {},
@@ -90,10 +87,7 @@ describe('SagaStepRunner forward', () => {
 
     it('uses the backoff formula with equal jitter when retrying', async () => {
       const { kit, participant, store } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
 
@@ -119,10 +113,7 @@ describe('SagaStepRunner forward', () => {
 
     it('compensates an uncertain step, including itself, when the deadline has passed', async () => {
       const { kit, participant } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       await kit.sagas.start(ThreeStepSaga, {
         state: {},
@@ -155,7 +146,7 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant } = setup({ maxSuspendAttempts: 2 });
       participant.script(
         'b.create.v1',
-        ...[1, 2, 3].map(() => CallOutcome.transientFailure('timeout')),
+        ...[1, 2, 3].map(() => RpcOutcome.transientFailure('timeout')),
       );
       await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
 
@@ -173,8 +164,8 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant } = setup({ maxSuspendAgeMs: 500 });
       participant.script(
         'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-        CallOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
       );
       await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
 
@@ -187,10 +178,7 @@ describe('SagaStepRunner forward', () => {
 
     it('never schedules the next attempt of a step that can be undone after the saga deadline', async () => {
       const { kit, participant } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       const suspended = await kit.sagas.start(ThreeStepSaga, {
         state: {},
@@ -239,7 +227,7 @@ describe('SagaStepRunner forward', () => {
       participant.script(
         'b.create.v1',
         ...Array.from({ length: 5 }, () =>
-          CallOutcome.transientFailure(ProgressSaga.ROUND_PENDING),
+          RpcOutcome.transientFailure(ProgressSaga.ROUND_PENDING),
         ),
       );
       let result = await kit.sagas.start(ProgressSaga, {
@@ -262,7 +250,7 @@ describe('SagaStepRunner forward', () => {
       participant.script(
         'b.create.v1',
         ...Array.from({ length: 5 }, () =>
-          CallOutcome.transientFailure(ProgressSaga.ROUND_PENDING),
+          RpcOutcome.transientFailure(ProgressSaga.ROUND_PENDING),
         ),
       );
       await kit.sagas.start(ProgressSaga, {
@@ -283,10 +271,7 @@ describe('SagaStepRunner forward', () => {
 
     it('still counts a transient failure for another reason in that step as a suspension', async () => {
       const { kit, participant } = setup({}, [new ProgressSaga()]);
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
 
       const result = await kit.sagas.start(ProgressSaga, {
         state: {},
@@ -303,8 +288,8 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant } = setup();
       participant.script(
         'post.send.v1',
-        CallOutcome.transientFailure('timeout'),
-        CallOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
       );
       await kit.sagas.start(ForwardOnlySaga, {
         state: {},
@@ -322,7 +307,7 @@ describe('SagaStepRunner forward', () => {
 
     it('requires intervention on a business error of a forward-only step and does not compensate', async () => {
       const { kit, participant } = setup();
-      participant.script('post.send.v1', CallOutcome.businessError('NOPE'));
+      participant.script('post.send.v1', RpcOutcome.businessError('NOPE'));
 
       const result = await kit.sagas.start(ForwardOnlySaga, {
         state: {},
@@ -338,7 +323,7 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant, events } = setup();
       participant.script(
         'b.create.v1',
-        CallOutcome.protocolViolation('bad shape'),
+        RpcOutcome.protocolViolation('bad shape'),
       );
 
       const result = await kit.sagas.start(ThreeStepSaga, {
@@ -357,8 +342,8 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant } = setup({ maxSuspendAgeMs: 500 });
       participant.script(
         'post.send.v1',
-        CallOutcome.transientFailure('timeout'),
-        CallOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
+        RpcOutcome.transientFailure('timeout'),
       );
       await kit.sagas.start(ForwardOnlySaga, { state: {}, sagaId: 's1' });
 
@@ -371,7 +356,7 @@ describe('SagaStepRunner forward', () => {
 
     it('requires intervention on a protocol violation of a forward-only step', async () => {
       const { kit, participant, events } = setup();
-      participant.script('post.send.v1', CallOutcome.protocolViolation('bad'));
+      participant.script('post.send.v1', RpcOutcome.protocolViolation('bad'));
 
       const result = await kit.sagas.start(ForwardOnlySaga, {
         state: {},
@@ -387,7 +372,7 @@ describe('SagaStepRunner forward', () => {
       const { kit, participant } = setup();
       participant.script(
         'a.create.v1',
-        CallOutcome.success({ id: 'x', at: 'now', big: BigInt(1) }),
+        RpcOutcome.success({ id: 'x', at: 'now', big: BigInt(1) }),
       );
 
       const result = await kit.sagas.start(ThreeStepSaga, {
@@ -421,10 +406,7 @@ describe('SagaStepRunner forward', () => {
 
     it('stops showing the error from previous attempts when the step succeeds', async () => {
       const { kit, participant } = setup();
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
       await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
 
       kit.clock.advance(1_000);
@@ -486,10 +468,7 @@ describe('SagaStepRunner forward', () => {
     it('retries with the stored input and does not rebuild the input', async () => {
       const saga = new VolatileSaga();
       const { kit, participant } = setup({}, [saga]);
-      participant.script(
-        'b.create.v1',
-        CallOutcome.transientFailure('timeout'),
-      );
+      participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
       await kit.sagas.start(VolatileSaga, { state: {}, sagaId: 's1' });
 
       kit.clock.advance(1_000);
@@ -529,7 +508,7 @@ function compensationSetup(definitions: Saga[] = [new ThreeStepSaga()]) {
 describe('SagaStepRunner compensation', () => {
   it('skips read-only steps when undoing', async () => {
     const { kit, participant } = compensationSetup([new LookupSaga()]);
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
 
     const result = await kit.sagas.start(LookupSaga, {
       state: {},
@@ -549,7 +528,7 @@ describe('SagaStepRunner compensation', () => {
     const { kit, participant } = compensationSetup([
       new CompensationInputSaga(),
     ]);
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
 
     const result = await kit.sagas.start(CompensationInputSaga, {
       state: {},
@@ -564,8 +543,8 @@ describe('SagaStepRunner compensation', () => {
 
   it('moves to CompensationFailed on a protocol violation and emits the alert', async () => {
     const { kit, participant, events } = compensationSetup();
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
-    participant.script('b.remove.v1', CallOutcome.protocolViolation('broken'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
+    participant.script('b.remove.v1', RpcOutcome.protocolViolation('broken'));
 
     const result = await kit.sagas.start(ThreeStepSaga, {
       state: {},
@@ -582,8 +561,8 @@ describe('SagaStepRunner compensation', () => {
   it('retries the compensation with the stored input without rebuilding it', async () => {
     const saga = new VolatileSaga();
     const { kit, participant } = compensationSetup([saga]);
-    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
-    participant.script('b.remove.v1', CallOutcome.transientFailure('timeout'));
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
+    participant.script('b.remove.v1', RpcOutcome.transientFailure('timeout'));
     await kit.sagas.start(VolatileSaga, { state: {}, sagaId: 's1' });
 
     kit.clock.advance(1_000);
@@ -635,7 +614,7 @@ class RenewalRecordingStore extends InMemorySagaStore {
   }
 }
 
-/** Invoker that records the deadline and context of each call. */
+/** Invoker that records the deadline and context of each RPC. */
 class RecordingInvoker extends FakeParticipant {
   readonly deadlines: (Deadline | undefined)[] = [];
 
@@ -651,7 +630,7 @@ class RecordingInvoker extends FakeParticipant {
 }
 
 /** Invoker that does not respond until its signal is aborted and stores that signal. */
-class HangingInvoker extends CallInvoker {
+class HangingInvoker extends RpcInvoker {
   readonly signals: AbortSignal[] = [];
 
   override invoke(
@@ -659,23 +638,23 @@ class HangingInvoker extends CallInvoker {
     _input: unknown,
     _key: string,
     options?: InvokeOptions,
-  ): Promise<CallOutcome<unknown>> {
+  ): Promise<RpcOutcome<unknown>> {
     if (options?.signal !== undefined) {
       this.signals.push(options.signal);
     }
-    return new Promise<CallOutcome<unknown>>(() => undefined);
+    return new Promise<RpcOutcome<unknown>>(() => undefined);
   }
 }
 
-/** Invoker that returns something that is not a call result. */
-class BrokenInvoker extends CallInvoker {
-  override invoke(): Promise<CallOutcome<unknown>> {
-    return Promise.resolve({} as CallOutcome<unknown>);
+/** Invoker that returns something that is not an RPC result. */
+class BrokenInvoker extends RpcInvoker {
+  override invoke(): Promise<RpcOutcome<unknown>> {
+    return Promise.resolve({} as RpcOutcome<unknown>);
   }
 }
 
 describe('SagaStepRunner calls', () => {
-  it('loses the lease without writing when the renewal fails before the call', async () => {
+  it('loses the lease without writing when the renewal fails before the RPC', async () => {
     const store = new FlakyRenewalStore(2);
     const participant = new FakeParticipant();
     const kit = new SagaEngineKit({
@@ -728,7 +707,7 @@ describe('SagaStepRunner calls', () => {
     ]);
   });
 
-  it('aborts the call when its deadline expires, leaves it uncertain and retries later', async () => {
+  it('aborts the RPC when its deadline expires, leaves it uncertain and retries later', async () => {
     const invoker = new HangingInvoker();
     const kit = new SagaEngineKit({
       invoker,
@@ -749,7 +728,7 @@ describe('SagaStepRunner calls', () => {
     expect(logged?.status).toBe(StepStatus.Uncertain);
   });
 
-  it('renews the lease beyond the step deadline and passes the deadline to the call', async () => {
+  it('renews the lease beyond the step deadline and passes the deadline to the RPC', async () => {
     const store = new RenewalRecordingStore();
     const invoker = new RecordingInvoker();
     const kit = new SagaEngineKit({
@@ -787,7 +766,7 @@ describe('SagaStepRunner calls', () => {
       invoker: participant,
       definitions: [new ThreeStepSaga()],
     });
-    participant.script('b.create.v1', CallOutcome.transientFailure('timeout'));
+    participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
     const context = { tenantId: 't1', actorId: 'u1' };
 
     await kit.sagas.start(ThreeStepSaga, {

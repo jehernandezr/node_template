@@ -14,10 +14,10 @@ It comes with what every backend needs and is almost never done well from the st
 
 - **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker. Everything external comes in through ports.
 - **Platform agnostic.** Moving from AWS to another provider means rewriting adapters, never business logic.
-- **Types before strings.** Internal calls, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
+- **Types before strings.** Internal RPCs, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
 - **Explicit contracts.** Each service publishes what it exposes (calls, events, errors) with runtime validation on both sides.
 - **Everything leaves a trace.** Every request, message, saga step and table change is tied to a `traceId` and an actor.
-- **Secure by default.** Every endpoint requires authentication unless it is declared public, and every internal call that changes data declares how it is reverted.
+- **Secure by default.** Every endpoint requires authentication unless it is declared public, and every internal RPC that changes data declares how it is reverted.
 
 ## Monorepo with Nx
 
@@ -285,7 +285,7 @@ The messaging topology, the jobs and the buckets are declared in code in an abst
 
 **Agnostic entry points**
 
-Endpoints, event handlers, jobs, internal calls and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalCall`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
+Endpoints, event handlers, jobs, internal RPCs and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalHandler`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
 
 | Runtime                      | Entry adapter                                                                             |
 | ---------------------------- | ----------------------------------------------------------------------------------------- |
@@ -369,7 +369,7 @@ Codes are declared as enums, never as loose literals:
 
 | `FailureKind`       | Meaning                                                             |
 | ------------------- | ------------------------------------------------------------------- |
-| `Transient`         | Retrying the same call may work                                     |
+| `Transient`         | Retrying the same RPC may work                                      |
 | `Permanent`         | Repeating it gives the same result: business rule, 4xx, nonexistent |
 | `ProtocolViolation` | Broken contract or implementation failure; never retried            |
 | `Timeout`           | Time ran out; the effect may or may not have been applied           |
@@ -385,7 +385,7 @@ Codes are declared as enums, never as loose literals:
 
 Without a signal, a `TypeError`, `ReferenceError`, `SyntaxError`, `RangeError` or `ZodError` is a protocol violation, and anything else is permanent. The unknown is not retried.
 
-`CallOutcome.fromError` translates that class into the result of a call between processes: a `DomainError` is `business-error`; `Transient`, `transient-failure`; `Timeout` and `Cancelled`, `uncertain`; the rest, `protocol-violation`.
+`RpcOutcome.fromError` translates that class into the result of an RPC between processes: a `DomainError` is `business-error`; `Transient`, `transient-failure`; `Timeout` and `Cancelled`, `uncertain`; the rest, `protocol-violation`.
 
 **HTTP response** in RFC 9457 format (Problem Details). `toProblemDetails` from `@contracts/platform` builds the response from a catalog entry:
 
@@ -406,7 +406,7 @@ Field errors use the `PLATFORM.VALIDATION.*` codes and dotted paths (`items.0.na
 **Rules**
 
 - Use cases only throw domain errors.
-- Each internal call declares the codes it can return. The client treats an undeclared code as a protocol violation.
+- Each internal RPC declares the codes it can return. The client treats an undeclared code as a protocol violation.
 - The global HTTP filter is `ProblemDetailsFilter` from `@platform/http`: it translates errors with the catalog and responds `PLATFORM.INTERNAL.UNEXPECTED` with its `traceId` and no internal details on an unexpected error.
 
 ## Endpoints
@@ -596,7 +596,7 @@ await this.sessions.forUser(ref).revokeAll(ref.userId);
 
 For a user target, the router first locates the group of the user's home tenant and then picks the logical shard with consistent hashing over the user. This way a shared tenant with millions of customers is spread across several shards without creating a hot shard.
 
-**Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal call opens the validated `input.tenantId`, else `meta.tenantId`; the metadata tenant is the caller's, so an operator saga can act on the tenant its input names. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
+**Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal RPC opens the validated `input.tenantId`, else `meta.tenantId`; the metadata tenant is the caller's, so an operator saga can act on the tenant its input names. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
 
 **Global indexes.** Queries that arrive without the key use an index in identity's catalog. Login by email queries `identity_lookup`, which stores the HMAC of the email with the `userId`, the region and the shard: routing data, with no personal data in clear text.
 
@@ -939,7 +939,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 | Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                          |
 | Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `sagas.sagas.list-unsettled.v1` of the sagas service, from its `saga.instances` |
 
-**Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
+**Actions**, each one an existing internal RPC or saga, with the operator as actor and a reason in the audit log:
 
 - Suspend or reactivate the company. Built: `POST /v1/companies/{tenantId}/suspend` and `/reactivate` (`SuperAdmin` and `Support`) call `identity.tenants.suspend.v1` and `identity.tenants.reactivate.v1` with the operator as actor and a required reason; identity keeps the reason in `tenants.status_reason`, so the audit trigger writes it to `audit_log` with the operator's id. Deactivating is not built.
 - Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
@@ -949,7 +949,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 **How it is built**
 
 - The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database. `GET /v1/companies/{tenantId}` returns the placement in every service, the unfinished sagas of the company and the billing summary; a service that does not answer marks its entry unavailable instead of failing the page, and a panel the operator's platform roles do not see is `null`.
-- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeCall` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. The sagas service answers the read-only `sagas.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads its `saga.instances` through `SagaStore.unsettled`; `defineTenantSagasCall` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
+- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeRpc` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. The sagas service answers the read-only `sagas.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads its `saga.instances` through `SagaStore.unsettled`; `defineTenantSagasRpc` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
 - Reads across companies use `AcrossShards` and the catalogs, never a full scan of the shards from the browser. The company list is `GET /v1/companies` over identity's `identity.tenants.list.v1`: each shard of the region returns its first tenants by slug that match the lifecycle and text, the merge keeps the first page, and the cursor is the last slug. It reads beside moves, so a move never blocks it, and a shard that does not answer leaves its companies out and marks the page `partial`. Sorting by usage or shard is not built.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
 
@@ -1009,7 +1009,7 @@ backend/libs/contracts/
       types/             interfaces
       schemas/           zod schemas with `satisfies z.ZodType<Type>`
       http/              public routes the front consumes
-      internal/          internal calls between services
+      internal/          internal RPCs between services
       events/            published events
       errors/            the service's error catalog
       contract.ts        the service's ServiceContract
@@ -1021,17 +1021,17 @@ Contracts exist for `platform`, `identity`, `tasks`, `notifications`, `reports` 
 **`@contracts/platform` kit**
 
 - `defineRoute`: method, path, request and response schema, error codes and access requirement (`Access.public()` or `Access.authenticated(...)`).
-- `defineCall`: internal call with `id`, `input`, `output`, `idempotent`, `mutating`, `compensatedBy` (or `Compensation.None` with `compensationReason`), `errors`, `timeoutMs`, `retry` and `description`.
+- `defineRpc`: internal RPC with `id`, `input`, `output`, `idempotent`, `mutating`, `compensatedBy` (or `Compensation.None` with `compensationReason`), `errors`, `timeoutMs`, `retry` and `description`.
 - `defineEvent`: CloudEvents type with the version at the end and the payload schema.
 - `defineErrorCatalog`: error catalog (see [Errors](#errors)).
 - `defineServiceContract`: brings together everything above and validates unique names and identifiers.
 - `validateContract` and `fieldErrorsFromZod`: translate zod issues into `FieldError` with `PLATFORM.VALIDATION.*` codes.
 
-**A call with its declared compensation**
+**An RPC with its declared compensation**
 
 ```ts
-export const RevokeUserSessionsCall = defineCall({
-  id: IdentityCall.RevokeUserSessions,
+export const RevokeUserSessionsRpc = defineRpc({
+  id: IdentityRpc.RevokeUserSessions,
   input: RevokeUserSessionsInputSchema,
   output: RevokedSessionsSchema,
   idempotent: true,
@@ -1044,7 +1044,7 @@ export const RevokeUserSessionsCall = defineCall({
 });
 ```
 
-`defineCall` rejects a call that changes data without `compensatedBy`, a `Compensation.None` without a reason, a call that compensates itself and error codes with an invalid format or repeated.
+`defineRpc` rejects an RPC that changes data without `compensatedBy`, a `Compensation.None` without a reason, an RPC that compensates itself and error codes with an invalid format or repeated.
 
 **From TypeScript to Dart**
 
@@ -1058,27 +1058,27 @@ A change in `backend/libs/contracts` includes, in the same commit, the exported 
 
 Every client validates the request against the contract before going out on the network. The server always validates again: the server is the authority.
 
-- Backend: `InternalClient.call(call, input, options)` validates the input with the call's schema. If it is invalid, it returns `protocol-violation` with the `FieldError` list and does not call the transport. It also validates the output and the error codes when it receives them.
+- Backend: `InternalClient.call(call, input, options)` validates the input with the RPC's schema. If it is invalid, it returns `protocol-violation` with the `FieldError` list and does not call the transport. It also validates the output and the error codes when it receives them.
 - Front: `ApiClient` from `front/packages/api` validates the request with the generated validator. If it fails, it throws `ContractViolationException` with the same `FieldError` list as the server and does not call the `HttpTransport`. Error responses are read as `ProblemDetails` and thrown as `ApiErrorException`.
 
 **Internal API** (`@platform/internal-api`)
 
-The `defineCall` descriptor is passed directly to the internal API pieces, without classes or decorators:
+The `defineRpc` descriptor is passed directly to the internal API pieces, without classes or decorators:
 
 ```ts
-registry.register(RevokeUserSessionsCall);
-router.register(RevokeUserSessionsCall, handler);
-const outcome = await client.call(RevokeUserSessionsCall, input, {
+registry.register(RevokeUserSessionsRpc);
+router.register(RevokeUserSessionsRpc, handler);
+const outcome = await client.call(RevokeUserSessionsRpc, input, {
   idempotencyKey,
 });
 ```
 
-- `ContractRegistry` registers the calls and validates that each `compensatedBy` exists.
+- `ContractRegistry` registers the RPCs and validates that each `compensatedBy` exists.
 - `InternalRouter` is the server side: it validates the input, applies idempotency per tenant, call and key with a three-state claim, checks deadlines and results against the contract and dispatches to the handler.
 - `InternalClient` is the client side: it applies retries, backoff and a time budget. It only retries `idempotent: true` calls, and only on `transient-failure` or `uncertain`.
-- The result is always a `CallOutcome`: `success`, `business-error` (a code declared in the contract), `transient-failure`, `uncertain` or `protocol-violation`. The caller decides what to do with each case.
-- Server idempotency has two stores: `InMemoryProcessedCallStore` for tests and `TypeOrmIdempotencyStore` from `@platform/adapters-postgres`. `InternalRouter` receives the service's `TransactionManager` and stores the result in the same transaction as the handler's effects.
-- While the handler runs, `ClaimKeeper` renews its key's lease every 2 s: another attempt with the same key responds `in-progress` and only takes it over if the owning process stopped renewing it. The handler receives in `CallMeta.signal` a signal that aborts when the attempt's deadline expires.
+- The result is always an `RpcOutcome`: `success`, `business-error` (a code declared in the contract), `transient-failure`, `uncertain` or `protocol-violation`. The caller decides what to do with each case.
+- Server idempotency has two stores: `InMemoryProcessedRpcStore` for tests and `TypeOrmIdempotencyStore` from `@platform/adapters-postgres`. `InternalRouter` receives the service's `TransactionManager` and stores the result in the same transaction as the handler's effects.
+- While the handler runs, `ClaimKeeper` renews its key's lease every 2 s: another attempt with the same key responds `in-progress` and only takes it over if the owning process stopped renewing it. The handler receives in `RpcMeta.signal` a signal that aborts when the attempt's deadline expires.
 - Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes: a late delivery of the step no longer applies its effect.
 - An error thrown by the handler is classified with the service's `FailureClassifier` (`PlatformFailureClassifier`, with the Postgres, AWS and Valkey rules): a database failover is `transient-failure` and the client retries.
 
@@ -1092,15 +1092,15 @@ Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/cal
 | Local and the emulator | HTTP between the processes                                                                                                                  | HMAC with a shared secret and its previous value, over a signed text that leaves `traceparent` out                                                                                                  |
 
 - `/internal` is never on the public API: the HTTP API gets only the `route_prefixes` of each service, and a `service` stack validation rejects any prefix or pattern that could reach it.
-- The identity header is trusted only when the request came from Lattice. The Lattice translator of `LambdaBootstrap` writes it from the event, drops any copy the request carried and forwards the call to the Lattice target listener on loopback; a Fargate API has that listener on `LATTICE_PORT`. The listener records the identity in `LatticeEntries`, and `InternalApiController` reads it only from there. The API Gateway and Function URL mapper and the HTTP middleware of `HttpApplicationSetup` delete the header on every other entry.
+- The identity header is trusted only when the request came from Lattice. The Lattice translator of `LambdaBootstrap` writes it from the event, drops any copy the request carried and forwards the RPC to the Lattice target listener on loopback; a Fargate API has that listener on `LATTICE_PORT`. The listener records the identity in `LatticeEntries`, and `InternalApiController` reads it only from there. The API Gateway and Function URL mapper and the HTTP middleware of `HttpApplicationSetup` delete the header on every other entry.
 - The HMAC signed text starts with a format version, sent in `x-internal-signature-version`; a verifier that receives another one answers 401 and logs both.
 - Lattice enforces which service may call which service. Which call a caller may make is not checked: that allowlist is a backlog item, built before a service that another team owns joins the network.
 
 **Contract rules**
 
-- Every call that changes data declares its `compensatedBy`, or `Compensation.None` with a reason.
-- Every call is idempotent by key: the server returns the stored result if the call repeats.
-- An incompatible change creates a new version of the call or the event. The previous one coexists while anyone uses it.
+- Every RPC that changes data declares its `compensatedBy`, or `Compensation.None` with a reason.
+- Every RPC is idempotent by key: the server returns the stored result if the RPC repeats.
+- An incompatible change creates a new version of the RPC or the event. The previous one coexists while anyone uses it.
 
 ## Message bus
 
@@ -1110,7 +1110,7 @@ Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/cal
 | ------- | -------------------------------------------- | --------------------------------- | ------------------------------------------- |
 | Event   | Something happened and others care           | Topic with one queue per consumer | `TasksEvent.TaskUpdated` to `notifications` |
 | Command | Ask a specific service for work              | Queue of the owning service       | `ReportsCommand.GenerateReport`             |
-| Query   | An immediate piece of data not worth copying | Internal API                      | `TasksCall.GetTaskSummary`                  |
+| Query   | An immediate piece of data not worth copying | Internal API                      | `TasksRpc.GetTaskSummary`                   |
 
 **Topology**
 
@@ -1193,15 +1193,15 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 ## How a saga works
 
-The saga engine coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
+The saga engine coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each RPC's retries and timeouts belong to the internal API client.
 
 Every saga runs in one service, `backend/apps/sagas`. It holds the saga definitions (`TenantOnboarding`, `DeleteAccount`, `MoveTenant` in `modules/sagas/application/sagas/`), the only saga log and the engine itself: `SagaManager` and its step runner, the `SagaStore` port with `TypeOrmSagaStore`, the recovery and retention jobs, all wired by one `SagasModule` in `modules/sagas/`. No library holds saga code. The other services do not run sagas: they start one with the `sagas.saga.start.v1` command and answer its steps as participants.
 
 In short:
 
-1. **Define.** A class that extends `Saga` lists its steps in `define` with `this.step(Call, { input, onSuccess, compensationInput })`. Each step names the `defineCall` contract of the service that runs it, and the compensation comes from that contract's `compensatedBy`. Only the last steps can be `forwardOnly`. `maxLifetimeMs` bounds the saga (one day by default).
+1. **Define.** A class that extends `Saga` lists its steps in `define` with `this.step(Call, { input, onSuccess, compensationInput })`. Each step names the `defineRpc` contract of the service that runs it, and the compensation comes from that contract's `compensatedBy`. Only the last steps can be `forwardOnly`. `maxLifetimeMs` bounds the saga (one day by default).
 2. **Start.** The service that needs a saga sends `StartSagaCommand` (`sagas.saga.start.v1`, queue `sagas-start`) through its outbox, in the same transaction as the change that needs it, with the saga type, its id, the acting tenant, the requester and the initial state. In identity, `SagaRequests` does it. The sagas service consumes it and calls `SagaManager.start(TheSaga, { state, sagaId, tenantId, requestedBy })`; the saga id is the idempotency key, so a repeated command starts nothing. `SagaManager` is the only engine class the sagas service uses: it starts, runs, persists, recovers and reports every saga.
-3. **Run.** Each step is written as `Dispatched` before the call and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
+3. **Run.** Each step is written as `Dispatched` before the RPC and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
 4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person.
 5. **Recover.** `SagaRecoveryJob` resumes sagas whose lease expired or whose retry is due, from the log.
 6. **Query.** The sagas service answers `GET /v1/sagas/{sagaId}` for the requester, `sagas.sagas.get.v1` for the service that started a saga, and `sagas.sagas.list-unsettled.v1` with the unfinished sagas of a tenant for the company console.
@@ -1214,7 +1214,7 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
 
   protected define(): void {
     const tenant = (s: TenantOnboardingState) => ({ tenantId: s.tenantId! });
-    this.step(CreateTenantCall, {
+    this.step(CreateTenantRpc, {
       input: (s) => ({ name: s.tenantName, ownerId: s.ownerId }),
       onSuccess: (s, out) => {
         s.tenantId = out.tenantId;
@@ -1233,7 +1233,7 @@ export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
         input: (s) => ({ tenantId: s.tenantId!, plan: s.plan }),
         compensationInput: tenant,
       })
-      .step(ActivateTenantCall, { input: tenant, compensationInput: tenant })
+      .step(ActivateTenantRpc, { input: tenant, compensationInput: tenant })
       .step(NotifyOwnerCall, {
         input: (s) => ({ tenantId: s.tenantId!, ownerId: s.ownerId }),
         compensationInput: (s) => ({
@@ -1253,17 +1253,17 @@ await this.sagas.start(TenantOnboardingSaga, {
 });
 ```
 
-The real saga places the tenant in every directory follower before opening the billing account; the example shows one of the placements, and the names are illustrative. Each step receives the `defineCall` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse calls that service already declares. Renaming a call breaks the build.
+The real saga places the tenant in every directory follower before opening the billing account; the example shows one of the placements, and the names are illustrative. Each step receives the `defineRpc` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse RPCs that service already declares. Renaming an RPC breaks the build.
 
 **Startup validations**
 
 - Every step that changes data has a compensation, except the forward-only steps (`forwardOnly: true`), which come only at the end of a saga, are idempotent and are retried until they complete.
-- The saga's `maxLifetimeMs` (one day by default) plus `maxSuspendAgeMs` fits in the time participants keep the result of a call.
+- The saga's `maxLifetimeMs` (one day by default) plus `maxSuspendAgeMs` fits in the time participants keep the result of an RPC.
 - Each referenced contract is registered and its reverse exists.
 
 **Log in the database**
 
-The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `TypeOrmSagaStore` routes every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its calls use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
+The sagas service stores the log in a `saga` schema of its own shard databases. Every saga of a region lives under the region's platform tenant (`SAGAS_HOME_TENANT_ID`, the same value as `IDENTITY_PLATFORM_TENANT_ID`): `TypeOrmSagaStore` routes every query there, while the `tenant_id` column keeps the tenant the saga acts on, which its RPCs use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The starter's outbox keeps the start in the same transaction as its local change.
 
 | Table                                | Content                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1276,10 +1276,10 @@ The sagas service stores the log in a `saga` schema of its own shard databases. 
 **Protocol of each step (write-ahead)**
 
 1. In one transaction: records the step as `Dispatched` with its key `sagaId:step:direction` and advances the instance's `version`.
-2. Calls the call with the internal API client, which applies its own retry and timeout policy.
+2. Calls the RPC with the internal API client, which applies its own retry and timeout policy.
 3. In another transaction: stores the result, updates the `state` and decides the next step.
 
-If the process dies between step 1 and step 3, the record stays in `Dispatched`. On resuming, the saga repeats the call with the same key. The target service returns the stored result if it had already run it, or runs it for the first time. The effect happens only once.
+If the process dies between step 1 and step 3, the record stays in `Dispatched`. On resuming, the saga repeats the RPC with the same key. The target service returns the stored result if it had already run it, or runs it for the first time. The effect happens only once.
 
 **Recovery**
 
@@ -1298,7 +1298,7 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 
 Compensations are idempotent and tolerate the case where the original call was never applied (they respond success without doing anything). That is why a step with an uncertain outcome is compensated safely.
 
-A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga compensates with `PLATFORM.SAGA.RETRIES_EXHAUSTED`; a forward-only step moves to `RequiresIntervention`. The next attempt is never scheduled after `deadline_at`. The details are in.
+A step has an uncertain outcome when the RPC exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga compensates with `PLATFORM.SAGA.RETRIES_EXHAUSTED`; a forward-only step moves to `RequiresIntervention`. The next attempt is never scheduled after `deadline_at`. The details are in.
 
 **Isolation.** While the saga runs, the resources involved stay in an intermediate domain state (for example, tenant `Provisioning`) so nobody uses them half-done.
 
@@ -1417,14 +1417,14 @@ Security alerts go out on every channel at once. Each notification stays in the 
 
 The `billing` service computes what each tenant must pay and tracks the status of each invoice. Collection is a separate process that connects through a port and moves those statuses.
 
-| Component     | What it does                                                                                                                                                                                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plans         | Versioned catalog with price, billing period, included features (`Feature`) and limits (`Quota`)                                                                                                                                                    |
-| Subscriptions | Tenant, plan, current period and status (`Trialing`, `Active`, `PastDue`, `Suspended`, `Canceled`)                                                                                                                                                  |
-| Metering      | Services publish `BillingEvent.UsageRecorded` with metric, quantity and idempotency key; `billing` aggregates per tenant and period                                                                                                                 |
-| Entitlements  | `@Endpoint({ entitlement: Feature.Webhooks })` and quota checks with a cache in Valkey; when the limit is exceeded it responds `BILLING.QUOTA.EXCEEDED`                                                                                             |
-| Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                              |
-| Collection    | `PaymentProvider` port and internal calls `BillingCall.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` |
+| Component     | What it does                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans         | Versioned catalog with price, billing period, included features (`Feature`) and limits (`Quota`)                                                                                                                                                  |
+| Subscriptions | Tenant, plan, current period and status (`Trialing`, `Active`, `PastDue`, `Suspended`, `Canceled`)                                                                                                                                                |
+| Metering      | Services publish `BillingEvent.UsageRecorded` with metric, quantity and idempotency key; `billing` aggregates per tenant and period                                                                                                               |
+| Entitlements  | `@Endpoint({ entitlement: Feature.Webhooks })` and quota checks with a cache in Valkey; when the limit is exceeded it responds `BILLING.QUOTA.EXCEEDED`                                                                                           |
+| Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                            |
+| Collection    | `PaymentProvider` port and internal RPCs `BillingRpc.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` |
 
 - Money as integers of the smallest unit with its currency.
 - Delinquency cycle: `Failed` takes the subscription to `PastDue`; after the grace period, to `Suspended`, which publishes an event and `identity` suspends the tenant.
@@ -1525,7 +1525,7 @@ The emulator stack in `backend/infra/emulator` is the tool that stands between t
 | `full`  | The light services, a PostgreSQL primary with logical WAL and a streaming replica, a three-node Valkey cluster and Lambda containers | The emulator deploy, replicas, tenant moves and Lambda |
 
 - LocalStack serves what the services call at run time (SQS, SNS, S3, Secrets Manager, KMS, Lambda and more); Moto serves SES and the control plane at API level (EC2, RDS, ECS, ELBv2, ElastiCache, API Gateway v2, VPC Lattice). `endpoints.json` maps each AWS service to its emulator, and the `aws` router sends each request to it.
-- The emulator is agnostic of Terraform: the stacks deploy to it unchanged with `deploy-aws.sh`, pointed at it by `AWS_ENDPOINT_URL` alone. Where Moto or LocalStack answers an API differently from AWS, or lacks it, a module of `backend/infra/emulator/moto` or `backend/infra/emulator/localstack` fixes that service inside the emulator, one module per service, installed by its `sitecustomize.py` at startup. Every stack, `global`, `network`, `platform`, `messaging`, `data`, `edge` and a service's `service-base` and `service`, deploys and destroys this way with no override. For `data` the emulator serves the RDS data plane from its PostgreSQL: `moto/rds.py` points every instance, proxy and replica at it, creates the master user there with the privileges of an RDS master and keeps its managed secret in LocalStack; the full profile creates no database itself, the bootstrap does, and marks the extensions trusted, as RDS lets its master create them; the Lambda containers find the emulator CA where they look for the RDS bundle. LocalStack starts a function on the runtime image the engine already holds and pulls only a missing one (`localstack/lambda_runtime_images.py`), so a function is Active in seconds as in AWS instead of downloading its moving public.ecr.aws tag again. Each function container gets the `aws` router as `AWS_ENDPOINT_URL` (`localstack/lambda_aws_endpoint.py`), not LocalStack itself, so a function reaches the services Moto serves as a task container does. SES receives as it does in AWS (`moto/ses_receiving.py`): each message Moto sends goes through the active receipt rule set, and every enabled rule whose recipients cover a recipient publishes the Received notification of SES, with the whole MIME message (text and HTML parts for a simple message), to the SNS topic of each of its SNS actions, as the account of that topic; so `deploy-smoke` reads the test inbox queue of the `platform` stack on the emulator as in AWS. The `serverlessrepo` server serves the Serverless Application Repository from `backend/infra/emulator/serverlessrepo/applications`, with a PostgreSQL single user rotation application that runs on LocalStack, `moto/elasticache.py` serves serverless caches and user groups at the Valkey cluster, `moto/cloudfront.py` the cache, origin request and response headers policies, with the managed ones of AWS, `moto/ecs_services.py` brings each ECS service to its desired count and answers its deployments, as the ECS control plane does, and `moto/ecr.py` puts ECR on the `ecr` registry of the stack, its data plane: the registry address and every repository URI are that registry, and the images of a repository are those it holds. In the full profile `moto/ecs_agent.py` is the ECS data plane: an agent in a thread of Moto, with the socket of the host engine, runs each active service's desired count of containers from its current task definition and replaces them when the service changes, runs each RunTask task once and stops it with the exit code of its container (or `CannotStartContainerError` when its image cannot be pulled), and is the only one that changes the status of a task. Each container is the essential container of its task definition, pulled from the `ecr` registry, with its command, variables and secrets read from the Secrets Manager or Parameter Store of its account, on the `nt-emulator` network with `AWS_ENDPOINT_URL` set to the `aws` router and the credentials of a session of its task role, assumed in the STS of the emulator as ECS assumes it, the emulator CA where `NODE_EXTRA_CA_CERTS` points, the memory of its task definition and the DNS of the emulator; `emulator:down` removes them. The agent registers the address of each service container in the target groups of the load balancers and of the VPC Lattice configurations of its service, as ECS does, and deregisters it when the container goes. VPC Lattice serves each service at its DNS name in the VPC Lattice format (`moto/vpc_lattice.py`) on the port of each listener: where the service or its service network uses `AWS_IAM`, a call must carry a SigV4 signature for `vpc-lattice-svcs` that matches the secret of the STS session that signed it (LocalStack answers the session of an access key at `/_emulator/sts/sessions/<id>`, `localstack/sts_sessions.py`), and the auth policy of each must allow `vpc-lattice-svcs:Invoke` on the service path to the role of that session, or the call gets 403; the listener rules choose the action by method, path and headers, and a forward reaches an IP target in turn or invokes a Lambda target with the V2 event, with the identity of the caller in `x-amzn-lattice-identity` after any such header of the client is dropped. `moto/data_planes.py` starts the data planes Moto serves in the full profile, from `moto/dataplane`: a DNS server that answers each name a data plane serves with the address of Moto and forwards every other query to the resolver of the network, and a frontend that listens on the ports of the data planes, answers a TLS handshake with a certificate for its server name issued by the emulator CA (whose key the full profile mounts) and hands each request to the data plane of its host. The HTTP APIs serve their endpoints, `<api id>.execute-api.<region>.amazonaws.com`: the route of a request is chosen as API Gateway chooses it (a literal path before a path variable, a greedy one last, a method before ANY, then `$default`), a Lambda REQUEST authorizer runs in LocalStack with the 2.0 payload, once per identity values within its TTL (401 without an identity source, 403 when it denies), and the integration sends the request through its VPC link to the listener of the internal load balancer, with the server name of its TLS configuration as Host, or invokes its Lambda function with the 2.0 payload. The application load balancers serve the DNS names of the load balancers on the ports of their listeners: the rules of the listener are evaluated by priority with the conditions of ELB (host header, path pattern, HTTP header, method, query string, source IP), and the request goes to a registered target in turn with the X-Forwarded headers, keeping WebSocket upgrades open, or gets a redirect or a fixed response. CloudFront serves each enabled distribution at its domain name and its alternate names: the cache behavior of a request is the first ordered one whose path pattern matches, or the default one; a custom origin gets the headers and query string its origin request policy forwards, an S3 origin is read from the S3 of the emulator with the default root object for `/`, an error status gets the page of its custom error response, and every response carries the headers of the response headers policy of its behavior. The DNS of the emulator resolves the names of the hosted zones of Route 53 through their A, AAAA and CNAME records, wildcards and aliases included, so the names of the edge stack reach their distributions as in AWS. A client on the host reaches those names through the HTTP proxy of the full profile, which `emulator:env` sets as `HTTPS_PROXY` with `NODE_USE_ENV_PROXY`; the AWS endpoint and the local ports stay out of it. The overrides and `drift.json` entries that remain are the gaps still to close.
+- The emulator is agnostic of Terraform: the stacks deploy to it unchanged with `deploy-aws.sh`, pointed at it by `AWS_ENDPOINT_URL` alone. Where Moto or LocalStack answers an API differently from AWS, or lacks it, a module of `backend/infra/emulator/moto` or `backend/infra/emulator/localstack` fixes that service inside the emulator, one module per service, installed by its `sitecustomize.py` at startup. Every stack, `global`, `network`, `platform`, `messaging`, `data`, `edge` and a service's `service-base` and `service`, deploys and destroys this way with no override. For `data` the emulator serves the RDS data plane from its PostgreSQL: `moto/rds.py` points every instance, proxy and replica at it, creates the master user there with the privileges of an RDS master and keeps its managed secret in LocalStack; the full profile creates no database itself, the bootstrap does, and marks the extensions trusted, as RDS lets its master create them; the Lambda containers find the emulator CA where they look for the RDS bundle. LocalStack starts a function on the runtime image the engine already holds and pulls only a missing one (`localstack/lambda_runtime_images.py`), so a function is Active in seconds as in AWS instead of downloading its moving public.ecr.aws tag again. Each function container gets the `aws` router as `AWS_ENDPOINT_URL` (`localstack/lambda_aws_endpoint.py`), not LocalStack itself, so a function reaches the services Moto serves as a task container does. SES receives as it does in AWS (`moto/ses_receiving.py`): each message Moto sends goes through the active receipt rule set, and every enabled rule whose recipients cover a recipient publishes the Received notification of SES, with the whole MIME message (text and HTML parts for a simple message), to the SNS topic of each of its SNS actions, as the account of that topic; so `deploy-smoke` reads the test inbox queue of the `platform` stack on the emulator as in AWS. The `serverlessrepo` server serves the Serverless Application Repository from `backend/infra/emulator/serverlessrepo/applications`, with a PostgreSQL single user rotation application that runs on LocalStack, `moto/elasticache.py` serves serverless caches and user groups at the Valkey cluster, `moto/cloudfront.py` the cache, origin request and response headers policies, with the managed ones of AWS, `moto/ecs_services.py` brings each ECS service to its desired count and answers its deployments, as the ECS control plane does, and `moto/ecr.py` puts ECR on the `ecr` registry of the stack, its data plane: the registry address and every repository URI are that registry, and the images of a repository are those it holds. In the full profile `moto/ecs_agent.py` is the ECS data plane: an agent in a thread of Moto, with the socket of the host engine, runs each active service's desired count of containers from its current task definition and replaces them when the service changes, runs each RunTask task once and stops it with the exit code of its container (or `CannotStartContainerError` when its image cannot be pulled), and is the only one that changes the status of a task. Each container is the essential container of its task definition, pulled from the `ecr` registry, with its command, variables and secrets read from the Secrets Manager or Parameter Store of its account, on the `nt-emulator` network with `AWS_ENDPOINT_URL` set to the `aws` router and the credentials of a session of its task role, assumed in the STS of the emulator as ECS assumes it, the emulator CA where `NODE_EXTRA_CA_CERTS` points, the memory of its task definition and the DNS of the emulator; `emulator:down` removes them. The agent registers the address of each service container in the target groups of the load balancers and of the VPC Lattice configurations of its service, as ECS does, and deregisters it when the container goes. VPC Lattice serves each service at its DNS name in the VPC Lattice format (`moto/vpc_lattice.py`) on the port of each listener: where the service or its service network uses `AWS_IAM`, an RPC must carry a SigV4 signature for `vpc-lattice-svcs` that matches the secret of the STS session that signed it (LocalStack answers the session of an access key at `/_emulator/sts/sessions/<id>`, `localstack/sts_sessions.py`), and the auth policy of each must allow `vpc-lattice-svcs:Invoke` on the service path to the role of that session, or the RPC gets 403; the listener rules choose the action by method, path and headers, and a forward reaches an IP target in turn or invokes a Lambda target with the V2 event, with the identity of the caller in `x-amzn-lattice-identity` after any such header of the client is dropped. `moto/data_planes.py` starts the data planes Moto serves in the full profile, from `moto/dataplane`: a DNS server that answers each name a data plane serves with the address of Moto and forwards every other query to the resolver of the network, and a frontend that listens on the ports of the data planes, answers a TLS handshake with a certificate for its server name issued by the emulator CA (whose key the full profile mounts) and hands each request to the data plane of its host. The HTTP APIs serve their endpoints, `<api id>.execute-api.<region>.amazonaws.com`: the route of a request is chosen as API Gateway chooses it (a literal path before a path variable, a greedy one last, a method before ANY, then `$default`), a Lambda REQUEST authorizer runs in LocalStack with the 2.0 payload, once per identity values within its TTL (401 without an identity source, 403 when it denies), and the integration sends the request through its VPC link to the listener of the internal load balancer, with the server name of its TLS configuration as Host, or invokes its Lambda function with the 2.0 payload. The application load balancers serve the DNS names of the load balancers on the ports of their listeners: the rules of the listener are evaluated by priority with the conditions of ELB (host header, path pattern, HTTP header, method, query string, source IP), and the request goes to a registered target in turn with the X-Forwarded headers, keeping WebSocket upgrades open, or gets a redirect or a fixed response. CloudFront serves each enabled distribution at its domain name and its alternate names: the cache behavior of a request is the first ordered one whose path pattern matches, or the default one; a custom origin gets the headers and query string its origin request policy forwards, an S3 origin is read from the S3 of the emulator with the default root object for `/`, an error status gets the page of its custom error response, and every response carries the headers of the response headers policy of its behavior. The DNS of the emulator resolves the names of the hosted zones of Route 53 through their A, AAAA and CNAME records, wildcards and aliases included, so the names of the edge stack reach their distributions as in AWS. A client on the host reaches those names through the HTTP proxy of the full profile, which `emulator:env` sets as `HTTPS_PROXY` with `NODE_USE_ENV_PROXY`; the AWS endpoint and the local ports stay out of it. The overrides and `drift.json` entries that remain are the gaps still to close.
 - `pnpm nx run emulator:deploy` deploys the values of one environment (`dev` by default) with the steps of `deploy.yml` and nothing else: the state bucket and the first `global` apply an account bootstrap does, `read-global-outputs.sh`, `publish-service.sh` for every service and the artifact manifest, then `deploy-environment.sh` in preview and deploy mode, which applies every stack, runs the one-off tasks on ECS, waits for the services and their healthy targets and runs `deploy-smoke` against the public API through CloudFront. The scripts reach the emulator through the variables of `emulator:env` and the account of the environment alone; none of them knows the emulator. `--destroy` destroys every stack afterwards.
 - The emulator proves the logic and replaces nothing on the real path. It does not exercise identity-based IAM policies, the WAF of CloudFront, or the GitHub approvals; [first-deploy.md](#first-deploy-of-an-account) lists what only a real account can check.
 
@@ -1649,7 +1649,7 @@ The seed places the fixed tenants in every service through their internal APIs, 
 
 ##### Calls between local services
 
-Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `INTERNAL_API_SHARED_SECRET`. The signer sends the format version of the signed text in `x-internal-signature-version`. A service built with another version answers 401 and logs `internal call signed with another HMAC format version` with both versions: rebuild and restart every service that calls or is called, so all of them sign the same way. The Lattice identity header (`x-amzn-lattice-identity`) is dropped on the public port; a local service only trusts it on the port of `LATTICE_PORT`, which only AWS sets.
+Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `INTERNAL_API_SHARED_SECRET`. The signer sends the format version of the signed text in `x-internal-signature-version`. A service built with another version answers 401 and logs `internal RPC signed with another HMAC format version` with both versions: rebuild and restart every service that calls or is called, so all of them sign the same way. The Lattice identity header (`x-amzn-lattice-identity`) is dropped on the public port; a local service only trusts it on the port of `LATTICE_PORT`, which only AWS sets.
 
 #### Smoke tests of the service images
 
@@ -1815,7 +1815,7 @@ The emulator deploy runs this order on the emulator with the same scripts. It ca
 | The deploy policy and its boundary allow every action of every stack    | The first `global` apply and the first `dev` deploy end without `AccessDenied`. Add a denied action to `reviewed` in `deploy-actions.json` and to the deploy policy; `deploy-policy.spec.ts` fails until both have it |
 | The OIDC trusts                                                         | `deploy.yml` assumes the deploy role only from `main` in the `<env>` environment; a run from another branch is refused                                                                                                |
 | Approvals                                                               | A `staging` deploy waits for its reviewer after the preview                                                                                                                                                           |
-| VPC Lattice with SigV4                                                  | `deploy-smoke` passes, so identity reached notifications through Lattice; a call from a role outside the auth policy gets 403                                                                                         |
+| VPC Lattice with SigV4                                                  | `deploy-smoke` passes, so identity reached notifications through Lattice; an RPC from a role outside the auth policy gets 403                                                                                         |
 | The Lattice identity header on the public path                          | A public request to `/internal/calls/<id>` with `x-amzn-lattice-identity` gets 404 or 401, and the Fargate APIs are healthy in their Lattice target group on `LATTICE_PORT`                                           |
 | IAM authentication and the ACL of the serverless cache, in cluster mode | No service reports Valkey as `degraded` on `HealthRoute.Ready`; a key outside its prefix fails with `NOPERM`; a revocation and a directory change reach every process over pub/sub                                    |
 | The RDS CA chain                                                        | A service connects to RDS Proxy and to a replica with `DB_SSL=true` and the bundle `NODE_EXTRA_CA_CERTS` names; `psql "sslmode=disable"` is refused by both. The emulator proves the same with its own CA only        |
@@ -2014,7 +2014,7 @@ Each secret has one owner stack, listed in. A service's own secrets live in its 
 
 #### Internal API secret
 
-`INTERNAL_API_SHARED_SECRET` signs and verifies internal calls with HMAC when `INTERNAL_API_SIGNER=hmac` or `INTERNAL_API_AUTH=hmac` (local and tests). It is never created in AWS: there `service-base` sets `INTERNAL_API_SIGNER=sigv4` and `INTERNAL_API_AUTH=iam`, each service signs with its own role and VPC Lattice verifies the caller, so there is no secret to rotate.
+`INTERNAL_API_SHARED_SECRET` signs and verifies internal RPCs with HMAC when `INTERNAL_API_SIGNER=hmac` or `INTERNAL_API_AUTH=hmac` (local and tests). It is never created in AWS: there `service-base` sets `INTERNAL_API_SIGNER=sigv4` and `INTERNAL_API_AUTH=iam`, each service signs with its own role and VPC Lattice verifies the caller, so there is no secret to rotate.
 
 With HMAC there is one secret for all services. `INTERNAL_API_SHARED_SECRET_PREVIOUS` holds a second value that incoming calls may still be signed with; nothing is signed with it. A rotation overlaps both values, so the services can be deployed one at a time with no failed call:
 
@@ -2095,7 +2095,7 @@ When a private key is exposed:
 1. Generate a new key as in step 1 of the planned rotation, with `status: 'active'`.
 2. In the same secret change, mark the compromised key as `retired` and deploy identity. The JWKS stops publishing it and new tokens are issued with the new key.
 3. Restart the other services, or wait 5 minutes, so their JWKS cache stops accepting the retired `kid`. Meanwhile, a token signed with that key still verifies on a replica with the old cache.
-4. If there are signs of forged tokens, also revoke by epoch: the internal call `identity.sessions.revoke-for-user.v1` for the affected users, or suspending the tenant; both reject every token issued before the moment of revocation.
+4. If there are signs of forged tokens, also revoke by epoch: the internal RPC `identity.sessions.revoke-for-user.v1` for the affected users, or suspending the tenant; both reject every token issued before the moment of revocation.
 
 Clients do not lose their session: the session token is opaque and does not depend on the signing key, so the next refresh issues an access token with the new key.
 
@@ -2191,7 +2191,7 @@ Note the start time: the RTO counts from here.
 
 When the restore is to repair a shard and not a drill, after step 4 copy the shard from the restored instance into the running one instead of deleting it right away:
 
-1. Stop the writes to the shard: scale the API, the workers and the consumers of the service to zero (ECS desired count 0, Lambda reserved concurrency 0). The other services keep running, and their calls to this one fail and retry.
+1. Stop the writes to the shard: scale the API, the workers and the consumers of the service to zero (ECS desired count 0, Lambda reserved concurrency 0). The other services keep running, and their RPCs to this one fail and retry.
 2. `pg_dump --format=custom` the shard database from the restore endpoint, and `pg_restore --clean --if-exists` it into the same database on the running instance, through RDS Proxy as the owner role of the service.
 3. Run `node migrate.mjs shards` in the migrate task of the service, so the shard has every migration the running code expects.
 4. Scale the service back, check it with `GET /health/ready`, and delete the restored instance as in step 6.
@@ -2227,7 +2227,7 @@ The command launches the `MoveTenant` saga and runs it until it finishes or paus
 - The saga log on the platform tenant's shard (`saga.instances` and `saga.step_log`).
 - During the last round, the tenant's writes wait up to `TENANT_MOVE_MAX_WAIT_MS` and then respond `PLATFORM.SHARDING.TENANT_MIGRATING` with `Retry-After`.
 
-A round that does not catch up with the source responds `PLATFORM.TENANT_MOVE.ROUND_PENDING` and the saga repeats it. If a tenant writes faster than a round copies, raise `TENANT_MOVE_CAUGHT_UP_ROWS` or `TENANT_MOVE_CALL_BUDGET_MS` (each call, with its two copy parts, fits within that budget).
+A round that does not catch up with the source responds `PLATFORM.TENANT_MOVE.ROUND_PENDING` and the saga repeats it. If a tenant writes faster than a round copies, raise `TENANT_MOVE_CAUGHT_UP_ROWS` or `TENANT_MOVE_CALL_BUDGET_MS` (each RPC, with its two copy parts, fits within that budget).
 
 #### If it fails
 
@@ -2302,7 +2302,7 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 - Each backend library has its `jest.config.cjs` with `@swc/jest`. The preset (`backend/jest.preset.js`) only looks for tests in `src/**/__tests__/` (`*.spec.ts` and `*.int.spec.ts`) and sets the minimum coverage. Type checking runs separately, in the `typecheck` target.
 - Each pub workspace member with a `test/` folder has the `test` target (`flutter test`).
-- The saga engine tests simulate the process crashing right after recording a step (`CrashingSagaStore.crashAfterDispatch`, in `__tests__/utils`) and verify that the resumed saga repeats the call with the same key and produces a single effect.
+- The saga engine tests simulate the process crashing right after recording a step (`CrashingSagaStore.crashAfterDispatch`, in `__tests__/utils`) and verify that the resumed saga repeats the RPC with the same key and produces a single effect.
 - Integration tests (`*.int.spec.ts`) run against real Postgres and Valkey with Testcontainers.
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int.spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.

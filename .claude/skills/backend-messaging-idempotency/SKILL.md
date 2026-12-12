@@ -1,6 +1,6 @@
 ---
 name: backend-messaging-idempotency
-description: 'Outbox, SNS/SQS consumers, idempotency, event versioning, DLQ and saga compensations. Use it when publishing, consuming or defining an internal call.'
+description: 'Outbox, SNS/SQS consumers, idempotency, event versioning, DLQ and saga compensations. Use it when publishing, consuming or defining an internal RPC.'
 paths:
   - 'backend/**/messaging/**'
   - 'backend/libs/platform/messaging/**'
@@ -11,7 +11,7 @@ paths:
 
 # Messaging and idempotency
 
-Typed messaging with CloudEvents, sagas and idempotency with shards are described in ARCHITECTURE. At-least-once delivery: every consumer and every call that modifies data tolerates duplicates. Code examples and the jobs table in `references/examples.md`.
+Typed messaging with CloudEvents, sagas and idempotency with shards are described in ARCHITECTURE. At-least-once delivery: every consumer and every RPC that modifies data tolerates duplicates. Code examples and the jobs table in `references/examples.md`.
 
 ## Publishing: outbox
 
@@ -39,19 +39,19 @@ Typed messaging with CloudEvents, sagas and idempotency with shards are describe
 - `Permanent` to the DLQ; `Transient` with the platform `base * 2^attempt + jitter`. Every DLQ has an alert and a reprocessing procedure. <!-- id: backend-messaging-idempotency.16 -->
 - Bounded concurrency per consumer; visibility exceeds the maximum processing time. <!-- id: backend-messaging-idempotency.17 -->
 - No loops on the same queue without a stop condition. <!-- id: backend-messaging-idempotency.18 -->
-- Internal call: a class with `@InternalHandler(Call)` that `InternalApiModule` registers. A service with a call without a handler does not start (`assertComplete`). <!-- id: backend-messaging-idempotency.19 -->
+- Internal RPC: a class with `@InternalHandler(Call)` that `InternalApiModule` registers. A service with an RPC without a handler does not start (`assertComplete`). <!-- id: backend-messaging-idempotency.19 -->
 
 ## Idempotency in the API
 
-- A call that modifies data and may be retried carries a key: `Idempotency-Key` in HTTP, `sagaId:step:direction` in the internal API. <!-- id: backend-messaging-idempotency.20 -->
-- `IdempotencyGate` does `claim`, `complete` and `release` on `ProcessedCallStore`; `UnitOfWorkRunner` commits handler and `complete` together. Same key and input: stored result. Same key and different input: 409 or 422. <!-- id: backend-messaging-idempotency.21 -->
-- The internal API key lives in `CatalogIdempotencyStore` and the handler opens its own transactions (`HandlerUnitOfWork.Handler`). Each call is idempotent by its input and has an integration test that invokes it with two keys and checks effects and outbox. <!-- id: backend-messaging-idempotency.22 -->
-- Naturally idempotent calls (state `PUT`, delete if it exists) carry no key. <!-- id: backend-messaging-idempotency.23 -->
-- Keys expire (24 hours); `ProcessedCallRetentionJob` cleans them up. <!-- id: backend-messaging-idempotency.24 -->
+- An RPC that modifies data and may be retried carries a key: `Idempotency-Key` in HTTP, `sagaId:step:direction` in the internal API. <!-- id: backend-messaging-idempotency.20 -->
+- `IdempotencyGate` does `claim`, `complete` and `release` on `ProcessedRpcStore`; `UnitOfWorkRunner` commits handler and `complete` together. Same key and input: stored result. Same key and different input: 409 or 422. <!-- id: backend-messaging-idempotency.21 -->
+- The internal API key lives in `CatalogIdempotencyStore` and the handler opens its own transactions (`HandlerUnitOfWork.Handler`). Each RPC is idempotent by its input and has an integration test that invokes it with two keys and checks effects and outbox. <!-- id: backend-messaging-idempotency.22 -->
+- Naturally idempotent RPCs (state `PUT`, delete if it exists) carry no key. <!-- id: backend-messaging-idempotency.23 -->
+- Keys expire (24 hours); `ProcessedRpcRetentionJob` cleans them up. <!-- id: backend-messaging-idempotency.24 -->
 
 ## Sagas
 
-- Every internal call that modifies data declares `compensatedBy` in the contract, or `Compensation.None` with a reason when it is itself a compensation or a forward-only step. <!-- id: backend-messaging-idempotency.25 -->
+- Every internal RPC that modifies data declares `compensatedBy` in the contract, or `Compensation.None` with a reason when it is itself a compensation or a forward-only step. <!-- id: backend-messaging-idempotency.25 -->
 - A forward-only step (`forwardOnly: true`) is idempotent and comes only at the end of a saga. <!-- id: backend-messaging-idempotency.26 -->
 - A step is retried with the same key and the recorded input, never rebuilt. <!-- id: backend-messaging-idempotency.27 -->
 - Any failure of a step that can be undone compensates every finished step: `BusinessError`, protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the saga deadline; `TransientFailure` suspends and retries, never later than the deadline. <!-- id: backend-messaging-idempotency.28 -->
@@ -67,7 +67,7 @@ Typed messaging with CloudEvents, sagas and idempotency with shards are describe
 
 - Domain and event mapper: unit tests. <!-- id: backend-messaging-idempotency.33 -->
 - Outbox and consumer: integration with PostgreSQL and LocalStack. Required: duplicate, out of order, invalid to DLQ, database failure midway. <!-- id: backend-messaging-idempotency.34 -->
-- Consumer through `MessageDispatcher` with the real outbox envelope (claim on the tenant shard, `Duplicate` redelivery), and each internal call with two keys. <!-- id: backend-messaging-idempotency.35 -->
+- Consumer through `MessageDispatcher` with the real outbox envelope (claim on the tenant shard, `Duplicate` redelivery), and each internal RPC with two keys. <!-- id: backend-messaging-idempotency.35 -->
 - Contract: the published schema is validated against the consumer's. <!-- id: backend-messaging-idempotency.36 -->
 - Doubles from `@platform/messaging/test-utils` (`InMemoryBus`, `InMemoryOutboxStore`, `InMemoryProcessedMessageStore`), which pass `runOutboxStoreContract` and `runProcessedMessageStoreContract`. <!-- id: backend-messaging-idempotency.37 -->
 

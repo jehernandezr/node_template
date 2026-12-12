@@ -1,8 +1,8 @@
 import {
   defineServiceContract,
-  defineTenantDirectoryCalls,
-  defineTenantDirectoryDescribeCall,
-  defineTenantMoveCalls,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
   BillingLimits,
@@ -21,7 +21,7 @@ import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
-  BillingCall,
+  BillingRpc,
   BillingQueue,
   BillingRoute,
   BillingTopic,
@@ -49,27 +49,26 @@ import {
   ListPlansRoute,
 } from './http/billing.routes.ts';
 import {
-  CheckQuotaCall,
-  SummarizeUsageCall,
-  CloseAccountCall,
-  GetEntitlementsCall,
-  ListInvoiceChangesCall,
-  MarkInvoiceFailedCall,
-  MarkInvoicePaidCall,
-  OpenAccountCall,
-} from './internal/billing.calls.ts';
+  CheckQuotaRpc,
+  SummarizeUsageRpc,
+  CloseAccountRpc,
+  GetEntitlementsRpc,
+  ListInvoiceChangesRpc,
+  MarkInvoiceFailedRpc,
+  MarkInvoicePaidRpc,
+  OpenAccountRpc,
+} from './internal/billing.rpcs.ts';
 import * as schemas from './schemas/index.ts';
 
-/** The billing tenant move calls, with their exact type to register and call them. */
-export const BillingTenantMoveCalls = defineTenantMoveCalls('billing');
+/** The billing tenant move RPCs, with their exact type to register and call them. */
+export const BillingTenantMoveRpcs = defineTenantMoveRpcs('billing');
 
-/** The billing tenant directory describe call, with its exact type to register and call it. */
-export const BillingTenantDirectoryDescribeCall =
-  defineTenantDirectoryDescribeCall('billing');
+/** The billing tenant directory describe RPC, with its exact type to register and call it. */
+export const BillingTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('billing');
 
-/** The billing tenant directory calls, with their exact type to register and call them. */
-export const BillingTenantDirectoryCalls =
-  defineTenantDirectoryCalls('billing');
+/** The billing tenant directory RPCs, with their exact type to register and call them. */
+export const BillingTenantDirectoryRpcs = defineTenantDirectoryRpcs('billing');
 
 /** Contract of the billing service: plans, subscriptions, usage, invoices, quotas and events. */
 export const billingContract = defineServiceContract({
@@ -86,7 +85,7 @@ export const billingContract = defineServiceContract({
     UsageAggregationKind,
     BillingErrorCode,
     BillingRoute,
-    BillingCall,
+    BillingRpc,
     BillingEvent,
     BillingCommand,
     BillingTopic,
@@ -151,25 +150,25 @@ export const billingContract = defineServiceContract({
     listInvoices: ListInvoicesRoute,
     getInvoice: GetInvoiceRoute,
   },
-  calls: {
-    openAccount: OpenAccountCall,
-    closeAccount: CloseAccountCall,
-    getEntitlements: GetEntitlementsCall,
-    checkQuota: CheckQuotaCall,
-    summarizeUsage: SummarizeUsageCall,
-    markInvoicePaid: MarkInvoicePaidCall,
-    markInvoiceFailed: MarkInvoiceFailedCall,
-    listInvoiceChanges: ListInvoiceChangesCall,
-    tenantMoveSync: BillingTenantMoveCalls.tenantMoveSync,
-    tenantMoveFinalize: BillingTenantMoveCalls.tenantMoveFinalize,
-    tenantMoveAbort: BillingTenantMoveCalls.tenantMoveAbort,
-    tenantMovePoint: BillingTenantMoveCalls.tenantMovePoint,
-    tenantMoveUnpoint: BillingTenantMoveCalls.tenantMoveUnpoint,
-    tenantMoveReopen: BillingTenantMoveCalls.tenantMoveReopen,
-    tenantMoveCleanup: BillingTenantMoveCalls.tenantMoveCleanup,
-    tenantDirectoryDescribe: BillingTenantDirectoryDescribeCall,
-    tenantDirectoryPlace: BillingTenantDirectoryCalls.tenantDirectoryPlace,
-    tenantDirectoryRemove: BillingTenantDirectoryCalls.tenantDirectoryRemove,
+  rpcs: {
+    openAccount: OpenAccountRpc,
+    closeAccount: CloseAccountRpc,
+    getEntitlements: GetEntitlementsRpc,
+    checkQuota: CheckQuotaRpc,
+    summarizeUsage: SummarizeUsageRpc,
+    markInvoicePaid: MarkInvoicePaidRpc,
+    markInvoiceFailed: MarkInvoiceFailedRpc,
+    listInvoiceChanges: ListInvoiceChangesRpc,
+    tenantMoveSync: BillingTenantMoveRpcs.tenantMoveSync,
+    tenantMoveFinalize: BillingTenantMoveRpcs.tenantMoveFinalize,
+    tenantMoveAbort: BillingTenantMoveRpcs.tenantMoveAbort,
+    tenantMovePoint: BillingTenantMoveRpcs.tenantMovePoint,
+    tenantMoveUnpoint: BillingTenantMoveRpcs.tenantMoveUnpoint,
+    tenantMoveReopen: BillingTenantMoveRpcs.tenantMoveReopen,
+    tenantMoveCleanup: BillingTenantMoveRpcs.tenantMoveCleanup,
+    tenantDirectoryDescribe: BillingTenantDirectoryDescribeRpc,
+    tenantDirectoryPlace: BillingTenantDirectoryRpcs.tenantDirectoryPlace,
+    tenantDirectoryRemove: BillingTenantDirectoryRpcs.tenantDirectoryRemove,
   },
   events: {
     subscriptionChanged: SubscriptionChangedEvent,

@@ -29,7 +29,7 @@ export class GlobalUniquenessChecker {
       for (const route of Object.values(contract.routes)) {
         claim('route', route.id, service);
       }
-      for (const op of Object.values(contract.calls)) {
+      for (const op of Object.values(contract.rpcs)) {
         claim('call', op.id, service);
       }
       for (const message of [

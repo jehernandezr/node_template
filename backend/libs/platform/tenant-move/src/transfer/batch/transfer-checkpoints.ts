@@ -16,7 +16,7 @@ export interface TableCheckpoint {
 /**
  * The verification progress of a move in `tenant_move_checkpoints` on the target shard. With the source
  * frozen and the target written only by the move, what is verified stays verified, so a table that does not fit
- * in one call's budget finishes over several.
+ * in one RPC's budget finishes over several.
  */
 export class TransferCheckpoints {
   /**

@@ -48,7 +48,7 @@ describe('SagaStepLogMapper', () => {
     expect(back.errorCode).toBe('PLATFORM.SAGA.UNCERTAIN_OUTCOME');
   });
 
-  it('writes the call id only to call_id and reads it from there', () => {
+  it('writes the RPC id only to call_id and reads it from there', () => {
     const entry = SagaInstanceBuilder.aStep(ID, 0);
 
     const row = mapper.toPersistence(entry);
