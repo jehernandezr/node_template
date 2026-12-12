@@ -111,12 +111,12 @@ describe('deploy smoke over the public API, in order, as an account it signs up'
     );
     const saga = await new PollingWait(SAGA_POLL_MS).until<SagaSummary>(
       async () => {
-        const read = await api.call(
+        const read = await api.find(
           GetSagaRoute,
           { sagaId: created.sagaId },
           homeToken,
         );
-        return UNFINISHED_SAGA.has(read.status) ? null : read;
+        return read === null || UNFINISHED_SAGA.has(read.status) ? null : read;
       },
       SAGA_TIMEOUT_MS,
       `The end of saga ${created.sagaId}`,
