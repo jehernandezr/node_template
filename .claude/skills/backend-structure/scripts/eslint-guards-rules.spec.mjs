@@ -467,13 +467,20 @@ describe('guards/no-shard-scope', () => {
     );
   });
 
-  it('accepts the platform libraries, the tests and the repository pins', () => {
+  it('accepts the platform libraries, the saga engine, the tests and the repository pins', () => {
     const code =
       "import { ShardScope } from '@platform/persistence';\nexport const scope: ShardScope | undefined = undefined;\n";
     assert.deepEqual(
       harness.reported(
         'backend/libs/platform/persistence/src/shard-resolver.ts',
         code,
+      ),
+      [],
+    );
+    assert.deepEqual(
+      harness.reported(
+        'backend/apps/sagas/src/modules/sagas/application/saga-manager.ts',
+        "import { TenantContext } from '@platform/observability';\n",
       ),
       [],
     );

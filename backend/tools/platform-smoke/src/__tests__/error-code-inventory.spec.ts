@@ -15,7 +15,6 @@ import { shardingErrorCatalog } from '@platform/sharding';
 import { resilienceErrorCatalog } from '@platform/resilience';
 import { internalApiErrorCatalog } from '@platform/internal-api';
 import { messagingErrorCatalog } from '@platform/messaging';
-import { sagaErrorCatalog } from '@platform/saga';
 import { bloomErrorCatalog } from '@platform/bloom';
 import { cacheErrorCatalog } from '@platform/cache';
 import { configErrorCatalog } from '@platform/config';
@@ -35,7 +34,6 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   resilienceErrorCatalog,
   internalApiErrorCatalog,
   messagingErrorCatalog,
-  sagaErrorCatalog,
   bloomErrorCatalog,
   cacheErrorCatalog,
   configErrorCatalog,

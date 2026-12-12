@@ -1,4 +1,4 @@
-import { CallInvoker } from '@platform/saga';
+import { CallInvoker } from '../../modules/sagas/application/call-invoker.ts';
 import { CallOutcome, isFinalOutcome } from '@platform/primitives';
 
 /**

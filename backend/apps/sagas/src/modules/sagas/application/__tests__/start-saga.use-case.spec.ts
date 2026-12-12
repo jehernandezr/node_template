@@ -1,6 +1,6 @@
 import { IdentityCall } from '@contracts/identity';
 import { SagaType } from '@contracts/sagas';
-import { SagaStatus } from '@platform/saga';
+import { SagaStatus } from '../../domain/saga.enum.ts';
 import { SagasHarness } from '../../__tests__/utils/index.ts';
 
 const { USER, SAGA_ID } = SagasHarness;

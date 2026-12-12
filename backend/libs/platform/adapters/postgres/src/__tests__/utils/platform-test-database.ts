@@ -13,10 +13,6 @@ import {
   platformShardEntities,
   platformShardMigrations,
 } from '../../platform-database-sets.ts';
-import {
-  platformSagaCatalogEntities,
-  platformSagaCatalogMigrations,
-} from '../../saga/platform-saga-shard-entities.ts';
 import { PinnedPlatformEntityManagers } from './pinned-platform-entity-managers.ts';
 
 /**
@@ -39,7 +35,6 @@ export class PlatformTestDatabase {
     'shard_instances',
     'shard_locks',
     'idempotency_keys',
-    'saga_directory',
   ];
 
   readonly db = new ShardedTestDatabase({
@@ -48,11 +43,8 @@ export class PlatformTestDatabase {
       migrations: platformShardMigrations,
     },
     catalog: {
-      entities: [...platformCatalogEntities, ...platformSagaCatalogEntities],
-      migrations: [
-        ...platformCatalogMigrations,
-        ...platformSagaCatalogMigrations,
-      ],
+      entities: [...platformCatalogEntities],
+      migrations: [...platformCatalogMigrations],
     },
   });
   readonly binding = new ShardBinding();

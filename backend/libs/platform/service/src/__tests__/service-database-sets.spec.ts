@@ -1,8 +1,6 @@
 import {
   platformCatalogEntities,
   platformCatalogMigrations,
-  platformSagaShardEntities,
-  platformSagaShardMigrations,
   platformShardEntities,
   platformShardMigrations,
 } from '@platform/adapters-postgres';
@@ -39,17 +37,6 @@ describe('ServiceDatabaseSets', () => {
       platformShardMigrations,
     );
     expect(shard.migrations.at(-1)).toBe(ServiceShardMigration1900000000010);
-  });
-
-  it('leaves the saga log out, which only the sagas service holds', () => {
-    const { shard } = new ServiceDatabaseSets().merge(serviceMigrations());
-
-    expect(shard.entities).not.toEqual(
-      expect.arrayContaining([...platformSagaShardEntities]),
-    );
-    expect(shard.migrations).not.toEqual(
-      expect.arrayContaining([...platformSagaShardMigrations]),
-    );
   });
 
   it('puts the platform catalog entities and migrations before the service ones', () => {

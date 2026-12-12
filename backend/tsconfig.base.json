@@ -164,11 +164,6 @@
       "@platform/resilience/nest": [
         "./libs/platform/resilience/src/nest/index.ts"
       ],
-      "@platform/saga": ["./libs/platform/saga/src/index.ts"],
-      "@platform/saga/nest": ["./libs/platform/saga/src/nest/index.ts"],
-      "@platform/saga/test-utils": [
-        "./libs/platform/saga/src/__tests__/utils/index.ts"
-      ],
       "@platform/scheduling": ["./libs/platform/scheduling/src/index.ts"],
       "@platform/scheduling/nest": [
         "./libs/platform/scheduling/src/nest/index.ts"

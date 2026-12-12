@@ -3,18 +3,17 @@ import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
-import {
-  platformSagaCatalogEntities,
-  platformSagaCatalogMigrations,
-  platformSagaShardEntities,
-  platformSagaShardMigrations,
-} from '@platform/adapters-postgres';
 import { sagasContract } from '@contracts/sagas';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
+import { SagaDirectoryEntity } from './modules/sagas/adapters/entities/saga-directory.entity.ts';
+import { SagaInstanceEntity } from './modules/sagas/adapters/entities/saga-instance.entity.ts';
+import { SagaStepLogEntity } from './modules/sagas/adapters/entities/saga-step-log.entity.ts';
+import { CreateSagaSchema1795000000001 } from './modules/sagas/adapters/migrations/1795000000001-create-saga-schema.migration.ts';
+import { CreateSagaDirectory1795000000101 } from './modules/sagas/adapters/migrations/catalog/1795000000101-create-saga-directory.migration.ts';
 import { SagasServiceModule } from './sagas-service.module.ts';
 import { SAGAS_CALLEES } from './shared/constants/sagas-callees.constants.ts';
 import { sagasConfigSchema, type SagasConfig } from './sagas.config.ts';
@@ -39,13 +38,13 @@ export const sagasService: ServiceDefinition<SagasConfig> = {
   ],
   migrations: {
     catalog: {
-      entities: [...platformSagaCatalogEntities],
-      migrations: [...platformSagaCatalogMigrations],
+      entities: [SagaDirectoryEntity],
+      migrations: [CreateSagaDirectory1795000000101],
     },
     shard: {
-      entities: [...platformSagaShardEntities],
+      entities: [SagaInstanceEntity, SagaStepLogEntity],
       migrations: [
-        ...platformSagaShardMigrations,
+        CreateSagaSchema1795000000001,
         // generated:modules
       ],
     },

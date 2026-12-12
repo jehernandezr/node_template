@@ -1,4 +1,4 @@
-/** Ids of the internal calls the welcome saga calls. */
+/** Ids of the smoke internal calls. */
 export enum SmokeCallId {
   ReserveStock = 'smoke.stock.reserve.v1',
   ReleaseStock = 'smoke.stock.release.v1',

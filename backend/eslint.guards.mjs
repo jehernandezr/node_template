@@ -781,11 +781,12 @@ class NoUndefinedAbsenceRule {
 }
 
 /**
- * Rejects shard scopes outside the platform libraries: the entry sets the tenant once and the repository
- * bases route by themselves, so a use case never opens a shard. Tests are not checked.
+ * Rejects shard scopes outside the platform libraries and the saga engine of the sagas service, which runs each saga
+ * in the tenant it acts on: the entry sets the tenant once and the repository bases route by themselves, so a use
+ * case never opens a shard. Tests are not checked.
  */
 class NoShardScopeRule {
-  static PLATFORM = /\/libs\/platform\//;
+  static PLATFORM = /\/libs\/platform\/|\/apps\/sagas\/src\/modules\/sagas\//;
   static TESTS = [/\/__tests__\//, /\.spec\.ts$/];
   static NAMES = new Set([
     'ShardScopes',

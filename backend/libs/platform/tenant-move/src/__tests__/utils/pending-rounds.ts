@@ -1,8 +1,10 @@
-import { SagaSettings } from '@platform/saga';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 
 /** Repeats a move step the way the move saga does while it reports a pending round. */
 export class PendingRounds {
+  /** The move saga's default limit of suspended attempts. */
+  static readonly MAX_ROUNDS = 20;
+
   /**
    * Calls the step again while it fails with `RoundPending`, up to the saga's limit of suspended attempts, so a step
    * that never converges fails the test instead of hanging it.
@@ -18,7 +20,7 @@ export class PendingRounds {
         if (
           (error as { code?: unknown }).code !==
             TenantMoveErrorCode.RoundPending ||
-          round >= SagaSettings.DEFAULT_MAX_SUSPEND_ATTEMPTS
+          round >= PendingRounds.MAX_ROUNDS
         ) {
           throw error;
         }

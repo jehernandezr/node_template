@@ -5,7 +5,7 @@ import {
   TENANT_MOVE_PARTICIPANTS,
   type MoveTenantState,
 } from '@contracts/sagas';
-import { Saga } from '@platform/saga';
+import { Saga } from '../../saga.ts';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 
 /**

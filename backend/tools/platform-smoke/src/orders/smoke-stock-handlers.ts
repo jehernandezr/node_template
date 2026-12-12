@@ -5,7 +5,7 @@ import { CallOutcome } from '@platform/primitives';
 import { SmokeErrorCode } from './smoke-error-code.enum.ts';
 import { SmokeCalls } from './smoke-calls.ts';
 
-/** Handlers of the saga's internal calls. They keep the reservations record to observe it. */
+/** Handlers of the smoke internal calls. They keep the reservations record to observe it. */
 @Injectable()
 export class SmokeStockHandlers {
   private readonly reserved = new Set<string>();
@@ -41,7 +41,7 @@ export class SmokeStockHandlers {
   }
 
   /**
-   * Verifies an order, failing when asked to, so the saga compensates.
+   * Verifies an order, failing when asked to.
    * @param input Order and whether to fail.
    * @returns The verification.
    */

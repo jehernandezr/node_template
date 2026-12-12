@@ -17,7 +17,6 @@ import {
   ShardDataSources,
   ShardedMigrationRunner,
 } from '@platform/persistence';
-import { SagaManager, SagaStatus } from '@platform/saga';
 import { TenantStatus, type TenantPlacement } from '@platform/sharding';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ChangeSmokeOrderStatus } from '../orders/change-smoke-order-status.ts';
@@ -25,8 +24,6 @@ import { RegisterSmokeOrder } from '../orders/register-smoke-order.ts';
 import { SmokeOrderCache } from '../orders/smoke-order-cache.ts';
 import { SmokeOrderLedger } from '../orders/smoke-order-ledger.ts';
 import { SmokeOrderStatus } from '../orders/smoke-order-status.enum.ts';
-import { SmokeStockHandlers } from '../orders/smoke-stock-handlers.ts';
-import { SmokeWelcomeSaga } from '../orders/smoke-welcome-saga.ts';
 import { SmokeAppModule } from '../smoke-app.module.ts';
 import {
   FakeSnsClient,
@@ -234,32 +231,6 @@ runtime.describeIfAvailable(
       expect(
         sqs.sentOf(DeleteMessageBatchCommand).length,
       ).toBeGreaterThanOrEqual(2);
-    });
-
-    it('completes the welcome saga when every step succeeds', async () => {
-      const sagas = app.get(SagaManager);
-
-      const instance = await tenants.runAs(SmokeInfrastructure.TENANT_A, () =>
-        sagas.start(SmokeWelcomeSaga, {
-          state: { orderId: 'order-ok', failVerify: false },
-        }),
-      );
-
-      expect(instance.status).toBe(SagaStatus.Completed);
-    });
-
-    it('compensates the first step when the second one fails', async () => {
-      const sagas = app.get(SagaManager);
-      const stock = app.get(SmokeStockHandlers);
-
-      const instance = await tenants.runAs(SmokeInfrastructure.TENANT_A, () =>
-        sagas.start(SmokeWelcomeSaga, {
-          state: { orderId: 'order-fail', failVerify: true },
-        }),
-      );
-
-      expect(instance.status).toBe(SagaStatus.Compensated);
-      expect(stock.isReserved('order-fail')).toBe(false);
     });
 
     it('serves the new status after a committed update', async () => {
