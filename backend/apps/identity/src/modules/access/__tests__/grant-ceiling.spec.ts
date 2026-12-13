@@ -4,9 +4,12 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import { MessageBus, type MessageEnvelope } from '@platform/messaging';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { ActorType } from '@platform/observability';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.ts';
 import {
   InMemoryTenantsFacade,

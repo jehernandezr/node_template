@@ -1,11 +1,14 @@
 import { defineRpc } from '@contracts/platform';
 import { DomainError, FailureKind } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RpcOutcome, RpcOutcomeKind } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
-import { RecordingTransactionManager } from '../../__tests__/utils/recording-transaction-manager.ts';
 import { FailingCommitTransactionManager } from './utils/failing-commit-transaction-manager.ts';
 import { FailingProcessedRpcStore } from './utils/failing-processed-rpc-store.ts';
 import { OutOfStockError } from './utils/out-of-stock.error.ts';
@@ -44,7 +47,7 @@ async function callReserve(harness: ServerHarness, key: string) {
 describe('UnitOfWorkRunner', () => {
   describe('stored results', () => {
     it('run, success with a unit of work, commits once and replays without running the handler', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>().thenReturn({
         outcome: success(),
@@ -76,7 +79,7 @@ describe('UnitOfWorkRunner', () => {
     });
 
     it('run, handler throws a declared domain error, rolls back and stores the business error', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>().thenThrow(
         new OutOfStockError('No stock left', { sku: 'A' }),
@@ -99,7 +102,7 @@ describe('UnitOfWorkRunner', () => {
     });
 
     it('run, success with commit false and a unit of work, rolls back and still returns and stores the success', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>().thenReturn({
         outcome: success(),
@@ -133,7 +136,7 @@ describe('UnitOfWorkRunner', () => {
 
   describe('released keys', () => {
     it('run, transient failure with commit false and a unit of work, rolls back and runs the handler again', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>()
         .thenReturn({
@@ -218,7 +221,7 @@ describe('UnitOfWorkRunner', () => {
     });
 
     it('run, output that breaks the schema, answers invalid-output, rolls back and runs again', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ transactions });
       const handler = new ScriptedHandler<typeof Reserve>()
         .thenReturn({ outcome: RpcOutcome.success({ wrong: 1 }) })
@@ -299,7 +302,7 @@ describe('UnitOfWorkRunner', () => {
       const harness = new ServerHarness({
         clock,
         store,
-        transactions: new RecordingTransactionManager(),
+        transactions: new InMemoryTransactionManager(),
       });
       const handler = new ScriptedHandler<typeof Reserve>()
         .thenReturn({ outcome: success() })
@@ -328,7 +331,7 @@ describe('UnitOfWorkRunner', () => {
     });
 
     it('run, a slow attempt whose lease was taken over, is a transient failure with a unit of work', async () => {
-      const transactions = new RecordingTransactionManager();
+      const transactions = new InMemoryTransactionManager();
       const harness = new ServerHarness({ leaseMarginMs: 100, transactions });
       const { slow, fast } = await startTakeover(harness);
 

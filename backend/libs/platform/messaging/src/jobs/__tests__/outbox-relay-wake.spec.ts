@@ -1,4 +1,7 @@
-import { Eventually } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  InMemoryTransactionManager,
+} from '@platform/kernel/test-utils';
 import {
   FixedTraceContextRestorer,
   RecordingLogger,
@@ -15,7 +18,6 @@ import { InProcessJobLock, JobRunner } from '@platform/scheduling';
 import { z } from 'zod';
 import {
   InMemoryOutboxStore,
-  InMemoryTransactionManager,
   RecordingEnvelopePublisher,
 } from '../../__tests__/utils/index.ts';
 import { OutboxMessageBus } from '../../bus/outbox-message-bus.ts';

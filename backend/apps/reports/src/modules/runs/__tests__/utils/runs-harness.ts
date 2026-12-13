@@ -6,11 +6,12 @@ import {
 import { ActingMember } from '@platform/auth';
 import { CursorCodec, IdCursor } from '@platform/criteria';
 import { TestActors } from '@platform/auth/test-utils';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../../reports.settings.ts';

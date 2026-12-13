@@ -1,9 +1,10 @@
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { EnvelopeFactory, OutboxStatus } from '@platform/messaging';
 import {
-  InMemoryOutboxStore,
+  FixedClock,
   InMemoryTransactionManager,
-} from '@platform/messaging/test-utils';
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { EnvelopeFactory, OutboxStatus } from '@platform/messaging';
+import { InMemoryOutboxStore } from '@platform/messaging/test-utils';
 import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
 import { RegisterSmokeOrder } from '../register-smoke-order.ts';
 import { SmokeOrderCreated } from '../smoke-order-events.ts';

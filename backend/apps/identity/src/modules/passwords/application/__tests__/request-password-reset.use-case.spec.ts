@@ -1,5 +1,5 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { IdentityCommand } from '@contracts/identity';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
   RecordingMessageBus,
   StaticAppConfig,

@@ -1,5 +1,5 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { TaskField, TaskStatus } from '@contracts/tasks';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryTaskProjection } from '../../__tests__/utils/index.ts';
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';

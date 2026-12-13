@@ -7,8 +7,10 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
-import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+} from '@platform/kernel/test-utils';
 import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.ts';
 import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.ts';
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';

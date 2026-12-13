@@ -10,11 +10,11 @@ import {
 import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { SystemRandomSource, DurationMs } from '@platform/kernel';
-import { FixedClock } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
 import { IdentitySettings } from '../../../../identity.settings.ts';

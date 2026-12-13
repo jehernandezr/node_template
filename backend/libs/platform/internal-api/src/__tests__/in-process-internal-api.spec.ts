@@ -1,13 +1,14 @@
 import { defineRpc } from '@contracts/platform';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import type { HandlerResult } from '../server/handler-result.ts';
 import { RpcHandler } from '../server/rpc-handler.ts';
-import {
-  InProcessInternalApi,
-  RecordingTransactionManager,
-} from './utils/index.ts';
+import { InProcessInternalApi } from './utils/index.ts';
 
 const OpenAccount = defineRpc({
   id: 'ledger.accounts.open.v1',
@@ -37,7 +38,7 @@ class OpenAccountHandler extends RpcHandler<typeof OpenAccount> {
 }
 
 function setup(options: { commit?: boolean } = {}) {
-  const transactions = new RecordingTransactionManager();
+  const transactions = new InMemoryTransactionManager();
   const api = new InProcessInternalApi({
     clock: new FixedClock(new Date('2026-11-12T10:00:00.000Z')),
     ids: new SequentialIdGenerator(),

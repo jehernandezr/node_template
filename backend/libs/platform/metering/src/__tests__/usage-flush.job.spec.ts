@@ -1,10 +1,10 @@
 import { BillingCommand, UsageMetric } from '@contracts/billing';
 import type { CommandDefinition } from '@contracts/platform';
-import { FixedClock } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import type { MessageInput, SendOptions } from '@platform/messaging';
 import {
   Redactor,

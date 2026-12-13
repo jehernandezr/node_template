@@ -27,9 +27,10 @@ import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts
 import { SagaInstance } from '../saga-instance.ts';
 import { type DispatchWrite } from '../saga-store.ts';
 import {
-  SequentialIdGenerator,
   FixedClock,
   FixedRandomSource,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import {
   Redactor,
@@ -39,7 +40,6 @@ import {
   AlarmMetric,
   LogLevel,
 } from '@platform/observability';
-import { InMemoryTransactionManager } from '../../__tests__/utils/in-memory-transaction-manager.ts';
 import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaSettings } from '../saga-settings.ts';

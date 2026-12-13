@@ -1,11 +1,11 @@
 import { InMemoryUserErasures } from '@platform/persistence/test-utils';
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import { FixedClock } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.ts';
 import type { NotifyInput } from '../../application/notify.input.ts';
 import { EraseUserDeliveriesUseCase } from '../../application/erase-user-deliveries.use-case.ts';

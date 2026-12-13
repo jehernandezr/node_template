@@ -1,3 +1,4 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { Global, Module } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import {
@@ -12,7 +13,6 @@ import { FailureClassifier } from '@platform/primitives';
 import {
   InMemoryOutboxStore,
   InMemoryProcessedMessageStore,
-  InMemoryTransactionManager,
   RecordingEnvelopePublisher,
 } from '../../../__tests__/utils/index.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';

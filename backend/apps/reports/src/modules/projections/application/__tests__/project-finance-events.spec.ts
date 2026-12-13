@@ -1,9 +1,9 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { Currency, InvoiceStatus } from '@contracts/billing';
 import {
   NotificationChannel,
   NotificationType,
 } from '@contracts/notifications';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryFinanceProjection } from '../../__tests__/utils/index.ts';
 import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
