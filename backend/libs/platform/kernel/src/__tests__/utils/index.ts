@@ -1,6 +1,8 @@
 export { ContainerProbe } from './container-probe.ts';
 export { ContainerRuntime } from './container-runtime.ts';
+export { Deferred } from './deferred.ts';
 export { DockerCliProbe } from './docker-cli-probe.ts';
+export { Eventually } from './eventually.ts';
 export { FakeContainerProbe } from './fake-container-probe.ts';
 export { FixedClock } from './fixed-clock.ts';
 export { FixedRandomSource } from './fixed-random-source.ts';

@@ -1,3 +1,4 @@
+import { Eventually } from '@platform/kernel/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import { PublishCommand } from '@aws-sdk/client-sns';
 import { GetQueueUrlCommand } from '@aws-sdk/client-sqs';
@@ -5,7 +6,6 @@ import type { DynamicModule } from '@nestjs/common';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { MessagingErrorCode, topologyFromContracts } from '@platform/messaging';
-import { Eventually } from '@platform/messaging/test-utils';
 import { FakeSesClient } from '../../__tests__/utils/fake-ses-client.ts';
 import { FakeSnsClient } from '../../__tests__/utils/fake-sns-client.ts';
 import { FakeSqsClient } from '../../__tests__/utils/fake-sqs-client.ts';

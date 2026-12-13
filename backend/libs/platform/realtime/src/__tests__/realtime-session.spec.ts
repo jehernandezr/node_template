@@ -1,4 +1,4 @@
-import { Eventually } from '@platform/messaging/test-utils';
+import { Eventually } from '@platform/kernel/test-utils';
 import { RealtimeSession } from '../session/realtime-session.ts';
 import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
 import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.ts';

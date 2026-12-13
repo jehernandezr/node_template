@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { SystemClock } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { Cluster, Valkey } from 'iovalkey';
 import {
   GenericContainer,
@@ -19,7 +19,6 @@ import { DeferredCommandRunner } from './deferred-command-runner.ts';
 import { FreePorts } from './free-ports.ts';
 import { PasswordTokenProvider } from './password-token-provider.ts';
 import { PlainTextConnectionResolver } from './plain-text-connection-resolver.ts';
-import { PollUntil } from './poll-until.ts';
 import { ValkeyClusterUser } from './valkey-cluster-user.enum.ts';
 
 /**
@@ -319,7 +318,7 @@ export class ValkeyClusterTestServer {
   }
 
   private async awaitHealthy(): Promise<void> {
-    await PollUntil.run(async () => {
+    await Eventually.until(async () => {
       const states = await this.onEveryNode((node) =>
         node.call('CLUSTER', 'INFO').catch(() => ''),
       ).catch(() => ['']);

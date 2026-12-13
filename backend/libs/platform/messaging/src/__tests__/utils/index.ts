@@ -1,4 +1,3 @@
-export { Eventually } from './eventually.ts';
 export { AcquiredClaim } from './acquired-claim.ts';
 export { EnvelopeBuilder } from './envelope-builder.ts';
 export { FunctionTenantVerifier } from './function-tenant-verifier.ts';

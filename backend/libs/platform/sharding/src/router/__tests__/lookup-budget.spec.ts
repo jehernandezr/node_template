@@ -1,6 +1,5 @@
-import { FixedClock } from '@platform/kernel/test-utils';
+import { Deferred, FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, DeadlineExceededError } from '@platform/primitives';
-import { Deferred } from '../../__tests__/utils/index.ts';
 import { LookupBudget } from '../lookup-budget.ts';
 
 describe('LookupBudget', () => {

@@ -4,6 +4,7 @@ import { runCachePortContract } from '@platform/cache/test-utils';
 import { HealthState, SystemClock, SystemRandomSource } from '@platform/kernel';
 import {
   ContainerRuntime,
+  Eventually,
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
@@ -58,7 +59,6 @@ import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
 import type { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 import {
   PlainTextConnectionResolver,
-  PollUntil,
   RecordingCircuitListener,
   ServerClock,
   ValkeyClusterTestServer,
@@ -329,7 +329,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       store.setPlacement(placement({ shardGroup: ['shard-2'], version: 2 }));
       await mover.invalidate(T1, { version: 2 });
 
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await other.resolve(READ)).logicalShard === 'shard-2',
       );
       await stop();
@@ -345,7 +345,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         await server.restartNode(index);
       }
 
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         try {
           await Promise.all(keys.map((key) => cache.set(key, 'after')));
           return true;
@@ -355,7 +355,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       }, 30_000);
       await expect(cache.get('key-0')).resolves.toBe('after');
       store.setPlacement(placement({ shardGroup: ['shard-3'], version: 3 }));
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         await mover.invalidate(T1, { version: 3 }).catch(() => undefined);
         return (await other.resolve(READ)).logicalShard === 'shard-3';
       }, 30_000);
@@ -502,7 +502,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       expect((await health.check()).state).not.toBe(HealthState.Up);
 
       await server.startNodes();
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         try {
           await cache.set('back', '1');
           return true;
@@ -523,7 +523,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       ).rejects.toThrow();
       await server.startNodes();
 
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         try {
           await runner.call('SET', [`${PREFIX}:back`, '1']);
           return true;
@@ -588,7 +588,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
           ),
           new ValkeyKeyspace('tokens'),
         );
-        await PollUntil.run(async () => {
+        await Eventually.until(async () => {
           try {
             await cache.set('probe', '1');
             return true;

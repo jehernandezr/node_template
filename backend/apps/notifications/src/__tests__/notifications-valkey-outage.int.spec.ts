@@ -4,9 +4,9 @@ import {
   NotifyUserRpc,
   TemplateParameter,
 } from '@contracts/notifications';
-import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
+import { ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { HealthState } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { NotificationsTestApp } from './utils/index.ts';
 
@@ -119,13 +119,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('closes a stream opened before the outage, and its reconnect gets 503 once the cached revocation state expires', async () => {
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await openStream.read()).done,
         STREAM_CLOSE_MS,
       );
       let reconnect: Response | undefined;
 
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         const attempt = new AbortController();
         reconnect = await fetch(`${app.baseUrl()}${STREAM}`, {
           headers: { Authorization: `Bearer ${erinToken}` },
@@ -160,7 +160,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('serves the inbox again once Valkey is back', async () => {
       outage.end();
-      await PollUntil.run(
+      await Eventually.until(
         async () =>
           (await ready()).summary.checks['valkey']?.state === HealthState.Up,
         30_000,

@@ -1,3 +1,4 @@
+import { Eventually } from '@platform/kernel/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import type { DynamicModule } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -27,7 +28,6 @@ import { ValkeySubscriberSource } from '../../valkey-subscriber-source.ts';
 import {
   FakePubSubBroker,
   FakeValkeyClient,
-  PollUntil,
   StaticTokenProvider,
   ThrowingCircuitListener,
 } from '../../__tests__/utils/index.ts';
@@ -189,7 +189,7 @@ describe('ValkeyModule', () => {
 
     broker.emit('orders:sharding:directory-changed', '{bad');
 
-    await PollUntil.run(() => logger.errors.length === 1);
+    await Eventually.until(() => logger.errors.length === 1);
     expect(logger.errors[0]).toEqual({
       level: LogLevel.Error,
       message: 'shard directory change not delivered',

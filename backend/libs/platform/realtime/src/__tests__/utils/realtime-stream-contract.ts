@@ -1,4 +1,4 @@
-import { Eventually } from '@platform/messaging/test-utils';
+import { Eventually } from '@platform/kernel/test-utils';
 import type { RealtimeStream } from '../../stream/realtime-stream.ts';
 
 /** What changes between adapters in the `RealtimeStream` contract. */

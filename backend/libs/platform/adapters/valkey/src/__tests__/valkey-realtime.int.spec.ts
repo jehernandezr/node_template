@@ -1,5 +1,6 @@
 import {
   ContainerRuntime,
+  Eventually,
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
@@ -30,7 +31,6 @@ import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.ts';
 import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 import {
-  PollUntil,
   ValkeyExecutors,
   ValkeyOutage,
   ValkeyTestServer,
@@ -281,12 +281,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
         outage.begin();
         let ended = false;
-        await PollUntil.run(async () => {
+        await Eventually.until(async () => {
           ended = (await reader.read()).done;
           return ended;
         }, STREAM_CLOSE_MS);
 
-        await PollUntil.run(() => connections.size === 0, STREAM_CLOSE_MS);
+        await Eventually.until(() => connections.size === 0, STREAM_CLOSE_MS);
 
         expect(ended).toBe(true);
       });

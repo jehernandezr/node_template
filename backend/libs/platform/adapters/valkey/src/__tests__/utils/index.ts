@@ -1,6 +1,5 @@
 export { FakePubSubBroker } from './fake-pub-sub-broker.ts';
 export { FakeValkeyClient } from './fake-valkey-client.ts';
-export { PollUntil } from './poll-until.ts';
 export { ReplyErrors } from './reply-errors.ts';
 export { ScriptedValkeyRunner } from './scripted-valkey-runner.ts';
 export type { RecordedCommand } from './scripted-valkey-runner.ts';

@@ -1,5 +1,6 @@
+import { Deferred } from '@platform/kernel/test-utils';
 import { AbortableWait } from '../abortable-wait.ts';
-import { Deferred, Flush } from '../../__tests__/utils/index.ts';
+import { Flush } from '../../__tests__/utils/index.ts';
 
 describe('AbortableWait', () => {
   afterEach(() => {

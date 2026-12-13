@@ -1,3 +1,4 @@
+import { Eventually } from '@platform/kernel/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import {
   Global,
@@ -17,7 +18,6 @@ import {
 } from '../../scheduling-metric.enum.ts';
 import { SchedulingModule } from '../scheduling.module.ts';
 import {
-  Eventually,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,

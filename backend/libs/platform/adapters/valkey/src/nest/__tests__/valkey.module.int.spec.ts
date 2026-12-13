@@ -1,12 +1,12 @@
 import { KernelModule } from '@platform/kernel/nest';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { HealthState } from '@platform/kernel';
 import { HealthRegistry } from '@platform/observability';
 import type { Valkey } from 'iovalkey';
 import { ValkeyCache } from '../../valkey-cache.ts';
 import { ValkeyJobLock } from '../../valkey-job-lock.ts';
-import { PollUntil, ValkeyTestServer } from '../../__tests__/utils/index.ts';
+import { ValkeyTestServer } from '../../__tests__/utils/index.ts';
 import { ValkeyModule } from '../valkey.module.ts';
 import { VALKEY_CLIENT } from '../valkey.tokens.ts';
 import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.ts';
@@ -80,6 +80,6 @@ runtime.describeIfAvailable('ValkeyModule against a real server', () => {
     await app.close();
     apps.splice(apps.indexOf(app), 1);
 
-    await PollUntil.run(() => client.status === 'end');
+    await Eventually.until(() => client.status === 'end');
   });
 });

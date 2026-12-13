@@ -7,9 +7,8 @@ import {
 import { SqsPoller } from '@platform/adapters-aws';
 import { SNS_CLIENT, SQS_CLIENT } from '@platform/adapters-aws/nest';
 import { VALKEY_CLIENT } from '@platform/adapters-valkey/nest';
-import { PollUntil } from '@platform/adapters-valkey/test-utils';
 import { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { OutboxRelayJob } from '@platform/messaging';
 import { RequestContextStore } from '@platform/observability';
 import {
@@ -70,7 +69,7 @@ runtime.describeIfAvailable(
 
     async function publishedFor(orderId: string): Promise<string> {
       await app.get(OutboxRelayJob, { strict: false }).run();
-      await PollUntil.run(() =>
+      await Eventually.until(() =>
         published().some((body) => body.includes(orderId)),
       );
       return published().find((body) => body.includes(orderId)) ?? '';
@@ -274,7 +273,7 @@ runtime.describeIfAvailable(
       expect(sqs.pendingReceivesAtClose).toBe(0);
       expect(shards.activeShards()).toEqual([]);
       expect(catalogSource.isInitialized).toBe(false);
-      await PollUntil.run(() => valkey.status === 'end');
+      await Eventually.until(() => valkey.status === 'end');
     });
   },
 );

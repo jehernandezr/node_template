@@ -19,7 +19,6 @@ export { TestIds } from './test-ids.ts';
 export { TotpCodes } from './totp-codes.ts';
 export { CborWriter, type CborValue } from './cbor-writer.ts';
 export { SoftwareAuthenticator } from './software-authenticator.ts';
-export { Eventually } from './eventually.ts';
 export { PeerServicesStub } from './peer-services-stub.ts';
 export { QueuedCommands } from './queued-commands.ts';
 export {

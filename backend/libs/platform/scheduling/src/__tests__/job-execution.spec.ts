@@ -1,4 +1,8 @@
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+} from '@platform/kernel/test-utils';
 import { DeadlineExceededError } from '@platform/primitives';
 import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
 import { JobExecution, type JobExecutionSignals } from '../job-execution.ts';
@@ -8,7 +12,6 @@ import {
   SchedulingMetricAttribute,
 } from '../scheduling-metric.enum.ts';
 import {
-  Eventually,
   InMemoryTestLock,
   RecordingJob,
   RecordingJobBehavior,
