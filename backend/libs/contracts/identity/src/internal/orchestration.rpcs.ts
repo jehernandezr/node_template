@@ -13,6 +13,9 @@ import {
   ListMembersByPermissionInputSchema,
   ListPushTargetsInputSchema,
   PushTargetsSchema,
+  StartTenantMoveInputSchema,
+  TenantMoveLaunchSchema,
+  TenantMoveTargetListSchema,
   UserRefPageSchema,
 } from '../schemas/orchestration.schema.ts';
 import {
@@ -117,4 +120,37 @@ export const FinishTenantMoveRpc = defineRpc({
     'A forward-only step at the end of the move saga: it is retried until completed and is not reverted.',
   timeoutMs: 3000,
   description: 'Marks a tenant move as switched in all services.',
+});
+
+/**
+ * Starts the move of a tenant to another shard group for an operator, recording who asked and why in the move log. The
+ * move is the `MoveTenant` saga, which undoes its own steps when it fails.
+ */
+export const StartTenantMoveRpc = defineRpc({
+  id: IdentityRpc.StartTenantMove,
+  input: StartTenantMoveInputSchema,
+  output: TenantMoveLaunchSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'It starts the MoveTenant saga, which compensates its own steps; an operator undoes a started move by compensating that saga.',
+  errors: [
+    IdentityErrorCode.TenantNotFound,
+    IdentityErrorCode.TenantMoveNotMovable,
+    IdentityErrorCode.TenantMoveUnknownTarget,
+    IdentityErrorCode.TenantMoveInProgress,
+  ],
+  timeoutMs: 5000,
+  description: 'Starts the move of a tenant to another shard group.',
+});
+
+/** Lists the shard groups a tenant can move to, each one in a region of the deployment, without the one it lives in. */
+export const ListTenantMoveTargetsRpc = defineRpc({
+  id: IdentityRpc.ListTenantMoveTargets,
+  input: TenantRefInputSchema,
+  output: TenantMoveTargetListSchema,
+  idempotent: true,
+  mutating: false,
+  timeoutMs: 3000,
+  description: 'Lists the shard groups a tenant can move to.',
 });

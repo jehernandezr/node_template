@@ -45,6 +45,12 @@ export class TenantMoveEntity {
   })
   startedAt!: Date;
 
+  @Column({ type: 'uuid', name: 'requested_by', nullable: true })
+  requestedBy!: string | null;
+
+  @Column({ type: 'varchar', length: 200, name: 'reason', nullable: true })
+  reason!: string | null;
+
   @Column({
     type: 'timestamptz',
     name: 'switched_at',

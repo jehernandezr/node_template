@@ -536,6 +536,14 @@
         {
           "name": "FinishTenantMove",
           "value": "identity.tenant-moves.finish.v1"
+        },
+        {
+          "name": "StartTenantMove",
+          "value": "identity.tenant-moves.start.v1"
+        },
+        {
+          "name": "ListTenantMoveTargets",
+          "value": "identity.tenant-moves.list-targets.v1"
         }
       ]
     },
@@ -3191,6 +3199,51 @@
       },
       "required": ["userId", "homeTenantId", "erasedAt"],
       "description": "A user was erased."
+    },
+    "StartTenantMoveInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "requestedBy": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "targetGroup", "requestedBy", "reason"],
+      "additionalProperties": false,
+      "description": "Starts the move of a tenant to another shard group for an operator."
+    },
+    "TenantMoveLaunch": {
+      "type": "object",
+      "properties": {
+        "moveId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["moveId", "sagaId"],
+      "description": "A started tenant move and the saga that runs it."
+    },
+    "TenantMoveTargetOption": {
+      "type": "object",
+      "properties": {
+        "group": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": ["group", "region"],
+      "description": "A shard group a tenant can move to, and its region."
+    },
+    "TenantMoveTargetList": {
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/schemas/TenantMoveTargetOption" }
+        }
+      },
+      "required": ["targets"],
+      "description": "The shard groups a tenant can move to."
     }
   },
   "routes": [
@@ -5522,6 +5575,37 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Marks a tenant move as switched in all services."
+    },
+    {
+      "name": "startTenantMove",
+      "id": "identity.tenant-moves.start.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/StartTenantMoveInput" },
+      "output": { "$ref": "#/schemas/TenantMoveLaunch" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "It starts the MoveTenant saga, which compensates its own steps; an operator undoes a started move by compensating that saga.",
+      "errors": [
+        "IDENTITY.TENANT.NOT_FOUND",
+        "IDENTITY.TENANT_MOVE.NOT_MOVABLE",
+        "IDENTITY.TENANT_MOVE.UNKNOWN_TARGET",
+        "IDENTITY.TENANT_MOVE.IN_PROGRESS"
+      ],
+      "timeoutMs": 5000,
+      "description": "Starts the move of a tenant to another shard group."
+    },
+    {
+      "name": "listTenantMoveTargets",
+      "id": "identity.tenant-moves.list-targets.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "output": { "$ref": "#/schemas/TenantMoveTargetList" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the shard groups a tenant can move to."
     }
   ],
   "events": [

@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { IdentityErrorCode } from '@contracts/identity';
+import {
+  IdentityErrorCode,
+  type TenantMoveLaunch,
+  type TenantMoveTargetOption,
+} from '@contracts/identity';
 import { SagaType } from '@contracts/sagas';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
@@ -14,16 +18,12 @@ import { TenantMoveOrigins } from '../ports/tenant-move-origins.ts';
 import { TenantMovePolicy } from '../domain/tenant-move-policy.ts';
 import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
 
-/** What the requester of a move asks for: the tenant and the target shard group. */
+/** What the requester of a move asks for: the tenant, the target shard group and, for an operator, who and why. */
 export interface TenantMoveRequest {
   readonly tenantId: string;
   readonly targetGroup: string;
-}
-
-/** What the launch returns: the move's id and its saga's id. */
-export interface TenantMoveLaunch {
-  readonly moveId: string;
-  readonly sagaId: string;
+  readonly requestedBy?: string;
+  readonly reason?: string;
 }
 
 /**
@@ -82,6 +82,10 @@ export class StartTenantMoveUseCase {
       targetRegion,
       status: TenantMoveStatus.Running,
       startedAt: this.clock.now(),
+      ...(request.requestedBy === undefined
+        ? {}
+        : { requestedBy: request.requestedBy }),
+      ...(request.reason === undefined ? {} : { reason: request.reason }),
     });
     if (!started) {
       throw new IdentityError(IdentityErrorCode.TenantMoveInProgress);
@@ -107,17 +111,34 @@ export class StartTenantMoveUseCase {
     return launch;
   }
 
+  /**
+   * The shard groups a tenant can move to: the configured targets whose region is part of the deployment, without the
+   * group it lives in.
+   * @param tenantId Tenant to move.
+   * @returns Each group and its region.
+   */
+  async targetOptions(tenantId: string): Promise<TenantMoveTargetOption[]> {
+    const origin = await this.origins.originOf(TenantId.from(tenantId).value);
+    return this.targets
+      .all()
+      .filter(
+        (target) =>
+          target.group !== origin?.group && this.isDeployed(target.region),
+      )
+      .map((target) => ({ group: target.group, region: target.region }));
+  }
+
   private regionOf(group: string): string {
     const target = this.targets.find(group);
-    const known = this.regions.all();
-    const regionDeclared =
-      target !== null &&
-      (known.length === 0 ||
-        known.some((region) => region.code === target.region));
-    if (target === null || !regionDeclared) {
+    if (target === null || !this.isDeployed(target.region)) {
       throw new IdentityError(IdentityErrorCode.TenantMoveUnknownTarget);
     }
     return target.region;
+  }
+
+  private isDeployed(code: string): boolean {
+    const known = this.regions.all();
+    return known.length === 0 || known.some((region) => region.code === code);
   }
 
   /**

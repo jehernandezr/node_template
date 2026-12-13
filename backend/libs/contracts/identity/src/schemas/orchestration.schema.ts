@@ -4,6 +4,7 @@ import {
   IdSchema,
   PageLimitSchema,
   pageOf,
+  TenantMoveLimits,
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
@@ -20,7 +21,11 @@ import type {
   ListPushTargetsInput,
   PushTarget,
   PushTargets,
+  StartTenantMoveInput,
   TenantCreation,
+  TenantMoveLaunch,
+  TenantMoveTargetList,
+  TenantMoveTargetOption,
   UserErasedPayload,
   UserRefPage,
 } from '../types/orchestration.type.ts';
@@ -102,3 +107,37 @@ export const UserErasedPayloadSchema = z
     erasedAt: TimestampSchema,
   })
   .describe('A user was erased.') satisfies z.ZodType<UserErasedPayload>;
+
+const MoveTargetFieldSchema = z
+  .string()
+  .min(1)
+  .max(TenantMoveLimits.targetMaxLength);
+
+export const StartTenantMoveInputSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    targetGroup: MoveTargetFieldSchema,
+    requestedBy: IdSchema,
+    reason: z.string().min(1).max(IdentityLimits.reasonMaxLength),
+  })
+  .describe(
+    'Starts the move of a tenant to another shard group for an operator.',
+  ) satisfies z.ZodType<StartTenantMoveInput>;
+
+export const TenantMoveLaunchSchema = z
+  .object({ moveId: IdSchema, sagaId: IdSchema })
+  .describe(
+    'A started tenant move and the saga that runs it.',
+  ) satisfies z.ZodType<TenantMoveLaunch>;
+
+export const TenantMoveTargetOptionSchema = z
+  .object({ group: MoveTargetFieldSchema, region: MoveTargetFieldSchema })
+  .describe(
+    'A shard group a tenant can move to, and its region.',
+  ) satisfies z.ZodType<TenantMoveTargetOption>;
+
+export const TenantMoveTargetListSchema = z
+  .object({ targets: z.array(TenantMoveTargetOptionSchema) })
+  .describe(
+    'The shard groups a tenant can move to.',
+  ) satisfies z.ZodType<TenantMoveTargetList>;

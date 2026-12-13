@@ -28,6 +28,14 @@ export class TenantMoveTargets {
   }
 
   /**
+   * Every configured target, in the order of the configuration.
+   * @returns The targets.
+   */
+  all(): readonly TenantMoveTarget[] {
+    return [...this.byGroup.values()];
+  }
+
+  /**
    * The region group that leads to this service's logical shard, or `null` if none names it.
    * @param region Region of the shard.
    * @param shard Logical shard.

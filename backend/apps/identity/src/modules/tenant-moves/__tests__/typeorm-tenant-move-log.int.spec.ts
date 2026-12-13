@@ -49,6 +49,18 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
     await database.stop();
   });
 
+  it('keeps the operator who asked for a move and the reason', async () => {
+    const move = {
+      ...moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a09'),
+      requestedBy: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+      reason: 'Customer asked for data residency in Brazil',
+    };
+
+    await log.start(move);
+
+    await expect(log.runningFor(move.tenantId)).resolves.toEqual(move);
+  });
+
   it('keeps one running move per tenant and the first instant of its switch', async () => {
     const tenant = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
     const move = moveOf(tenant);

@@ -33,6 +33,8 @@ export class TypeOrmTenantMoveLog
         sagaId: move.sagaId,
         status: move.status,
         startedAt: move.startedAt,
+        requestedBy: move.requestedBy ?? null,
+        reason: move.reason ?? null,
       }),
     );
   }
@@ -116,6 +118,8 @@ export class TypeOrmTenantMoveLog
       sagaId: row.sagaId,
       status: row.status as TenantMoveStatus,
       startedAt: row.startedAt,
+      ...(row.requestedBy === null ? {} : { requestedBy: row.requestedBy }),
+      ...(row.reason === null ? {} : { reason: row.reason }),
       ...(row.switchedAt === null ? {} : { switchedAt: row.switchedAt }),
       ...(row.cleanupAttemptedAt === null
         ? {}
