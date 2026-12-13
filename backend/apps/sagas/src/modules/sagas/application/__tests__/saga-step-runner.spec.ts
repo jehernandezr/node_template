@@ -1,6 +1,6 @@
 import { RpcOutcome, Deadline } from '@platform/primitives';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { FakeParticipant } from '../../__tests__/utils/sample-sagas/fake-participant.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import type { SampleState } from '../../__tests__/utils/sample-sagas/sample-state.ts';
 import {
@@ -16,7 +16,7 @@ import {
   CompensationInputSaga,
   LookupSaga,
   OutputCompensationSaga,
-} from '../../__tests__/utils/sample-sagas.ts';
+} from '../../__tests__/utils/sample-sagas/index.ts';
 import {
   SagaEventKind,
   SagaStatus,
@@ -36,8 +36,8 @@ import { FailureKind, PlatformError } from '@platform/kernel';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.ts';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+} from '../../__tests__/utils/stores/crashing-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { type InvokeOptions, RpcInvoker } from '../rpc-invoker.ts';
 
 /** Network error that the classifier treats as transient. */

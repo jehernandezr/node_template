@@ -12,7 +12,7 @@ import {
   StepDirection,
   StepStatus,
 } from '../../domain/saga.enum.ts';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { RpcOutcome } from '@platform/primitives';
 import {

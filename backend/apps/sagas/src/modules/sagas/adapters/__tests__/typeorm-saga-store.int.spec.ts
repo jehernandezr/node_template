@@ -6,7 +6,7 @@ import {
   StepStatus,
   SagaStatus,
 } from '../../domain/saga.enum.ts';
-import { runSagaStoreContract } from '../../__tests__/utils/saga-store-contract.ts';
+import { runSagaStoreContract } from '../../__tests__/utils/stores/saga-store-contract.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import type { TypeOrmSagaStore } from '../typeorm-saga-store.ts';
 import { SagaTestDatabase } from './utils/saga-test-database.ts';

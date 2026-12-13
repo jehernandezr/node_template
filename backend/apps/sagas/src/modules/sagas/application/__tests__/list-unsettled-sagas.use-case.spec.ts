@@ -6,7 +6,7 @@ import {
 } from '@contracts/platform';
 import { SagaStatus, StepDirection } from '../../domain/saga.enum.ts';
 import { ListUnsettledSagasUseCase } from '../list-unsettled-sagas.use-case.ts';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';

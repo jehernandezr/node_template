@@ -22,7 +22,7 @@ import { SagaSettings } from '../../application/saga-settings.ts';
 import type { SagaSettingsInput } from '../../application/saga-settings.ts';
 import type { RpcInvoker } from '../../application/rpc-invoker.ts';
 import type { SagaStore } from '../../application/saga-store.ts';
-import { InMemorySagaStore } from './in-memory-saga-store.ts';
+import { InMemorySagaStore } from './stores/in-memory-saga-store.ts';
 
 export interface SagaEngineKitOptions {
   readonly invoker: RpcInvoker;

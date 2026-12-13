@@ -1,6 +1,6 @@
-import type { SagaInstance } from '../../application/saga-instance.ts';
-import type { DispatchWrite } from '../../application/saga-store.ts';
-import type { FencedWrite } from '../../application/saga-store.ts';
+import type { SagaInstance } from '../../../application/saga-instance.ts';
+import type { DispatchWrite } from '../../../application/saga-store.ts';
+import type { FencedWrite } from '../../../application/saga-store.ts';
 import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
 /** Error thrown by a store that crashes in place of the process that died. */

@@ -1,12 +1,12 @@
 import { Saga } from '../saga.ts';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { FakeParticipant } from '../../__tests__/utils/sample-sagas/fake-participant.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
   ThreeStepSaga,
   ForwardOnlySaga,
   type SampleState,
-} from '../../__tests__/utils/sample-sagas.ts';
+} from '../../__tests__/utils/sample-sagas/index.ts';
 import {
   SagaStatus,
   SagaEventKind,
@@ -22,8 +22,8 @@ import { SagaStepRunner } from '../saga-step-runner.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.ts';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+} from '../../__tests__/utils/stores/crashing-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstance } from '../saga-instance.ts';
 import { type DispatchWrite } from '../saga-store.ts';
 import {
@@ -40,7 +40,7 @@ import {
   AlarmMetric,
   LogLevel,
 } from '@platform/observability';
-import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.ts';
+import { ContextRecordingSagaStore } from '../../__tests__/utils/stores/context-recording-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaSettings } from '../saga-settings.ts';
 import {

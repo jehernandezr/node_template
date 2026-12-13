@@ -1,7 +1,7 @@
 import { RpcOutcome } from '@platform/primitives';
-import { RpcInvoker } from '../../application/rpc-invoker.ts';
-import type { InvokeOptions } from '../../application/rpc-invoker.ts';
-import type { SagaRpcContext } from '../../application/saga-instance.ts';
+import { RpcInvoker } from '../../../application/rpc-invoker.ts';
+import type { InvokeOptions } from '../../../application/rpc-invoker.ts';
+import type { SagaRpcContext } from '../../../application/saga-instance.ts';
 
 /** An RPC received by the fake participant. */
 export interface RecordedRpc {
