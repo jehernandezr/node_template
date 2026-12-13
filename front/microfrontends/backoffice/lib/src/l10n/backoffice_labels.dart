@@ -33,6 +33,7 @@ String sagaStatusLabel(BackofficeLocalizations l10n, SagaStatus status) =>
       SagaStatus.compensated => l10n.sagaStatusCompensated,
       SagaStatus.compensationFailed => l10n.sagaStatusCompensationFailed,
       SagaStatus.requiresIntervention => l10n.sagaStatusRequiresIntervention,
+      SagaStatus.resolved => l10n.sagaStatusResolved,
     };
 
 /// Label of a step direction in the user's language.

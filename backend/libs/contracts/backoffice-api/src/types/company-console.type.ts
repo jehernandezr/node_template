@@ -1,3 +1,4 @@
+import type { SagaIntervention } from '@contracts/sagas';
 import type { TenantBillingSummary } from '@contracts/billing';
 import type { TenantLifecycle, TenantListItem } from '@contracts/identity';
 import type {
@@ -24,6 +25,14 @@ export interface CompanyPage extends Page<TenantListItem> {
 export interface ChangeCompanyStatusRequest {
   tenantId: string;
   /** Kept on the company and in its audit log, with the operator as actor. */
+  reason: string;
+}
+
+/** What an operator decides for a stopped saga of a company, and why. */
+export interface InterveneCompanySagaRequest {
+  tenantId: string;
+  sagaId: string;
+  intervention: SagaIntervention;
   reason: string;
 }
 

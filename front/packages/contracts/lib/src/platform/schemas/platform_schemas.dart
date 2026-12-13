@@ -2540,6 +2540,7 @@ abstract final class TenantSagaSchema {
             'compensated',
             'compensation_failed',
             'requires_intervention',
+            'resolved',
           }.contains(value68)) {
         addFieldError(
           errors,

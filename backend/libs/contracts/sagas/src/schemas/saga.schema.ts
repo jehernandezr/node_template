@@ -8,8 +8,10 @@ import {
   UserRefSchema,
 } from '@contracts/platform';
 import { CreateTenantRequestSchema } from '@contracts/identity';
-import { SagaType } from '../enums/identifiers.enum.ts';
+import { SagaIntervention, SagaType } from '../enums/identifiers.enum.ts';
 import type {
+  InterveneSagaRequest,
+  SagaInterventionResult,
   DeleteAccountState,
   GetSagaRequest,
   MoveTenantState,
@@ -63,6 +65,29 @@ export const SagaSummarySchema = z
     finishedAt: TimestampSchema.nullable(),
   })
   .describe('Status of a saga.') satisfies z.ZodType<SagaSummary>;
+
+export const SagaInterventionSchema = z
+  .enum(SagaIntervention)
+  .describe(
+    'What an operator does to a stopped saga.',
+  ) satisfies z.ZodType<SagaIntervention>;
+
+export const InterveneSagaRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    sagaId: IdSchema,
+    intervention: SagaInterventionSchema,
+    reason: z.string().trim().min(1).max(300),
+  })
+  .describe(
+    'What an operator decided for a stopped saga of a tenant, and why.',
+  ) satisfies z.ZodType<InterveneSagaRequest>;
+
+export const SagaInterventionResultSchema = z
+  .object({ sagaId: IdSchema, status: SagaStatusSchema })
+  .describe(
+    'The saga after the intervention.',
+  ) satisfies z.ZodType<SagaInterventionResult>;
 
 export const SagaLookupSchema = z
   .object({ saga: SagaSummarySchema.nullable() })

@@ -25,6 +25,8 @@ export enum SagaErrorCode {
   Abandoned = 'PLATFORM.SAGA.ABANDONED',
   /** A forward-only step finished from the log, but the next one was never recorded, so nothing can send it. */
   StepNotRecorded = 'PLATFORM.SAGA.STEP_NOT_RECORDED',
+  /** An operator asked to undo a saga that stopped going forward. */
+  CompensationRequested = 'PLATFORM.SAGA.COMPENSATION_REQUESTED',
 }
 
 /** Codes that indicate another run got in the way: retrying later may work. */
@@ -156,5 +158,10 @@ export const sagaErrorCatalog = defineErrorCatalog(SagaErrorCode, {
     500,
     false,
     'A forward-only step was never recorded, so only the saga owner can send it.',
+  ),
+  [SagaErrorCode.CompensationRequested]: ErrorSpecs.internal(
+    409,
+    false,
+    'An operator asked to undo the saga.',
   ),
 });

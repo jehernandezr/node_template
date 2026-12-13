@@ -7,6 +7,7 @@ import {
   StepStatus,
 } from '../../domain/saga.enum.ts';
 import { PlatformError } from '@platform/kernel';
+import { SagaIntervention } from '@contracts/sagas';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
@@ -380,6 +381,80 @@ describe('SagaInstance', () => {
       const instance = SagaInstanceBuilder.aSaga().with(patch).build();
 
       expect(instance.abandoned(at(0), 10)).toBe(expected);
+    });
+
+    it('intervene retries a stopped compensation by compensating again', () => {
+      const instance = SagaInstanceBuilder.aSaga()
+        .with({
+          status: SagaStatus.CompensationFailed,
+          direction: StepDirection.Compensate,
+          attempts: 4,
+        })
+        .build();
+
+      const next = instance.intervene(SagaIntervention.Retry, 'fixed', at(1));
+
+      expect(next.status).toBe(SagaStatus.Compensating);
+      expect(next.attempts).toBe(0);
+    });
+
+    it('intervene compensates a saga stopped forward from its current step down', () => {
+      const instance = SagaInstanceBuilder.aSaga()
+        .with({ status: SagaStatus.RequiresIntervention, currentStep: 1 })
+        .build()
+        .withSteps([
+          SagaInstanceBuilder.aStep(SAGA_ID, 0, {
+            status: StepStatus.Succeeded,
+          }),
+          SagaInstanceBuilder.aStep(SAGA_ID, 1, {
+            status: StepStatus.Uncertain,
+          }),
+        ]);
+
+      const next = instance.intervene(
+        SagaIntervention.Compensate,
+        'undo it',
+        at(1),
+      );
+
+      expect(next.status).toBe(SagaStatus.Compensating);
+      expect(next.currentStep).toBe(1);
+      expect(next.lastErrorCode).toBe(SagaErrorCode.CompensationRequested);
+      expect(next.lastErrorDetail).toBe('undo it');
+    });
+
+    it('intervene resolves a stopped saga and keeps the reason', () => {
+      const instance = SagaInstanceBuilder.aSaga()
+        .with({ status: SagaStatus.RequiresIntervention })
+        .build();
+
+      const next = instance.intervene(SagaIntervention.Resolve, 'done', at(1));
+
+      expect(next.status).toBe(SagaStatus.Resolved);
+      expect(next.isFinished()).toBe(true);
+      expect(next.lastErrorDetail).toBe('done');
+    });
+
+    it.each([
+      [
+        'a running saga',
+        { status: SagaStatus.Running },
+        SagaIntervention.Retry,
+      ],
+      [
+        'a failed compensation',
+        {
+          status: SagaStatus.CompensationFailed,
+          direction: StepDirection.Compensate,
+        },
+        SagaIntervention.Compensate,
+      ],
+    ] as const)('intervene rejects %s', (_, patch, intervention) => {
+      const instance = SagaInstanceBuilder.aSaga().with(patch).build();
+
+      expect(codeOf(() => instance.intervene(intervention, 'x', at(1)))).toBe(
+        SagaErrorCode.InvalidState,
+      );
     });
 
     it('suspend pauses with the backoff and keeps the suspension start', () => {

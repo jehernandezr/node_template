@@ -47,6 +47,7 @@
   "sagaStatusCompensated": "Compensada",
   "sagaStatusCompensationFailed": "Compensación fallida",
   "sagaStatusRequiresIntervention": "Requiere intervención",
+  "sagaStatusResolved": "Resuelta a mano",
   "sagaDirectionForward": "Avance",
   "sagaDirectionCompensation": "Compensación",
   "stepStatusDispatched": "Despachado",

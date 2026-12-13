@@ -12,9 +12,10 @@ export class SagaSqlValues {
     SagaStatus.Compensating,
     SagaStatus.Suspended,
   ]);
-  /** Statuses finished successfully: the ones retention deletes. */
+  /** Settled statuses: the ones retention deletes. */
   static readonly PURGEABLE_STATUSES = EnumSql.list([
     SagaStatus.Completed,
     SagaStatus.Compensated,
+    SagaStatus.Resolved,
   ]);
 }

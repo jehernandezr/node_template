@@ -11,6 +11,7 @@ import {
 } from './enums/identifiers.enum.ts';
 import {
   GetCompanyConsoleRoute,
+  InterveneCompanySagaRoute,
   ListCompaniesRoute,
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
@@ -40,6 +41,7 @@ export const backofficeApiContract = defineServiceContract({
     ListCompaniesRequest: schemas.ListCompaniesRequestSchema,
     CompanyPage: schemas.CompanyPageSchema,
     ChangeCompanyStatusRequest: schemas.ChangeCompanyStatusRequestSchema,
+    InterveneCompanySagaRequest: schemas.InterveneCompanySagaRequestSchema,
     CompanyStatus: schemas.CompanyStatusSchema,
     GetCompanyConsoleRequest: schemas.GetCompanyConsoleRequestSchema,
     CompanyServicePlacement: schemas.CompanyServicePlacementSchema,
@@ -52,6 +54,7 @@ export const backofficeApiContract = defineServiceContract({
     getCompanyConsole: GetCompanyConsoleRoute,
     suspendCompany: SuspendCompanyRoute,
     reactivateCompany: ReactivateCompanyRoute,
+    interveneCompanySaga: InterveneCompanySagaRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

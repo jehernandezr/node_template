@@ -2,23 +2,45 @@ import { Injectable } from '@nestjs/common';
 import type { TenantDirectoryRef, TenantSagas } from '@contracts/platform';
 import {
   GetSagaRpc,
+  InterveneSagaRpc,
   SagasTenantSagasRpc,
   type GetSagaRequest,
+  type InterveneSagaRequest,
+  type SagaInterventionResult,
   type SagaLookup,
 } from '@contracts/sagas';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { RpcOutcome } from '@platform/primitives';
+import { InterveneSagaUseCase } from '../application/intervene-saga.use-case.ts';
 import { ListUnsettledSagasUseCase } from '../application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from '../application/read-saga.use-case.ts';
 
-/** Internal RPCs of the sagas service: one saga by its id and the unsettled sagas of a tenant. */
+/**
+ * Internal RPCs of the sagas service: one saga by its id, the unsettled sagas of a tenant and an operator's decision on
+ * a stopped one.
+ */
 @Injectable()
 export class SagasInternalHandler {
   constructor(
     private readonly reader: ReadSagaUseCase,
     private readonly unsettled: ListUnsettledSagasUseCase,
+    private readonly intervention: InterveneSagaUseCase,
   ) {}
+
+  /**
+   * Retries, compensates or resolves a stopped saga of a tenant, for the company console.
+   * @param input Tenant, saga, decision and reason.
+   * @returns The saga's status afterwards.
+   */
+  @InternalHandler(InterveneSagaRpc)
+  async interveneSaga(
+    input: InterveneSagaRequest,
+  ): Promise<HandlerResult<SagaInterventionResult>> {
+    return {
+      outcome: RpcOutcome.success(await this.intervention.execute(input)),
+    };
+  }
 
   /**
    * Reads a saga by its id, for the service that started it.

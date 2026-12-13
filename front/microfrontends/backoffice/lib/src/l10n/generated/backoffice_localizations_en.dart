@@ -155,6 +155,9 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String get sagaStatusRequiresIntervention => 'Needs intervention';
 
   @override
+  String get sagaStatusResolved => 'Resolved by hand';
+
+  @override
   String get sagaDirectionForward => 'Forward';
 
   @override

@@ -11,7 +11,42 @@ import type { RpcMeta } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
+import {
+  InterveneSagaRpc,
+  SagaIntervention,
+  SagasErrorCode,
+  type InterveneSagaRequest,
+  type SagaInterventionResult,
+} from '@contracts/sagas';
+import { TenantSagaStatus } from '@contracts/platform';
 import { InternalCompanyActions } from '../internal-company-actions.ts';
+
+/** The sagas service: records each request and answers [code] as a business error, or the saga resolved. */
+class RecordingSagas extends RpcHandler<typeof InterveneSagaRpc> {
+  readonly received: { input: InterveneSagaRequest; actorId?: string }[] = [];
+
+  constructor(private readonly code: SagasErrorCode | null = null) {
+    super();
+  }
+
+  override async handle(
+    input: InterveneSagaRequest,
+    meta: RpcMeta,
+  ): Promise<HandlerResult<SagaInterventionResult>> {
+    this.received.push({ input, actorId: meta.actorId });
+    return {
+      outcome:
+        this.code === null
+          ? RpcOutcome.success({
+              sagaId: input.sagaId,
+              status: TenantSagaStatus.Resolved,
+            })
+          : RpcOutcome.businessError(this.code),
+    };
+  }
+}
+
+const SAGA = '0193f1c2-0000-7000-8000-00000000bbbb';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
 const OPERATOR = '0193f1c2-0000-7000-8000-0000000000a1';
@@ -52,7 +87,7 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [SuspendTenantRpc, ReactivateTenantRpc],
+    calls: [SuspendTenantRpc, ReactivateTenantRpc, InterveneSagaRpc],
   });
   return { api, actions: new InternalCompanyActions(api.client, ids) };
 };
@@ -91,6 +126,47 @@ describe('InternalCompanyActions', () => {
     await expect(actions.suspend(ACTION)).rejects.toMatchObject({
       code: 'PLATFORM.RESOURCE.NOT_FOUND',
     });
+  });
+
+  it('acts on a saga through the sagas service with the operator as actor', async () => {
+    const { api, actions } = setup();
+    const sagas = new RecordingSagas();
+    api.router.register(InterveneSagaRpc, sagas);
+
+    const result = await actions.interveneSaga({
+      ...ACTION,
+      sagaId: SAGA,
+      intervention: SagaIntervention.Retry,
+    });
+
+    expect(result).toEqual({ sagaId: SAGA, status: 'resolved' });
+    expect(sagas.received).toEqual([
+      {
+        input: {
+          tenantId: TENANT,
+          sagaId: SAGA,
+          intervention: SagaIntervention.Retry,
+          reason: 'Unpaid',
+        },
+        actorId: OPERATOR,
+      },
+    ]);
+  });
+
+  it.each([
+    [SagasErrorCode.SagaNotFound, 'PLATFORM.RESOURCE.NOT_FOUND'],
+    [SagasErrorCode.SagaNotStopped, 'PLATFORM.CONFLICT.VERSION_MISMATCH'],
+  ])('answers %s as %s', async (code, expected) => {
+    const { api, actions } = setup();
+    api.router.register(InterveneSagaRpc, new RecordingSagas(code));
+
+    await expect(
+      actions.interveneSaga({
+        ...ACTION,
+        sagaId: SAGA,
+        intervention: SagaIntervention.Resolve,
+      }),
+    ).rejects.toMatchObject({ code: expected });
   });
 
   it('fails as unavailable when identity does not answer', async () => {

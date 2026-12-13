@@ -76,6 +76,7 @@ const RUNNABLE_STATUSES: readonly SagaStatus[] = [
 const SETTLED_STATUSES: readonly SagaStatus[] = [
   SagaStatus.Completed,
   SagaStatus.Compensated,
+  SagaStatus.Resolved,
 ];
 
 /**

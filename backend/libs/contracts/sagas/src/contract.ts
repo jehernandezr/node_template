@@ -1,5 +1,12 @@
 import { defineServiceContract } from '@contracts/platform';
-import { SagaType, SagasRpc, SagasRoute } from './enums/identifiers.enum.ts';
+import {
+  SagaIntervention,
+  SagaType,
+  SagasErrorCode,
+  SagasRpc,
+  SagasRoute,
+} from './enums/identifiers.enum.ts';
+import { sagasErrorCatalog } from './errors/sagas-error-catalog.ts';
 import {
   SagasTenantDirectoryRpcs,
   SagasTenantDirectoryDescribeRpc,
@@ -7,7 +14,7 @@ import {
   SagasTenantSagasRpc,
 } from './contract-rpcs.ts';
 import { GetSagaRoute } from './http/saga.routes.ts';
-import { GetSagaRpc } from './internal/saga.rpcs.ts';
+import { GetSagaRpc, InterveneSagaRpc } from './internal/saga.rpcs.ts';
 import * as schemas from './schemas/index.ts';
 
 export * from './contract-rpcs.ts';
@@ -17,7 +24,13 @@ export const sagasContract = defineServiceContract({
   service: 'sagas',
   description:
     'Sagas: keeps the saga log of the region, reports its sagas and compensates the ones whose run died.',
-  enums: { SagaType, SagasRpc, SagasRoute },
+  enums: {
+    SagaType,
+    SagasRpc,
+    SagasRoute,
+    SagasErrorCode,
+    SagaIntervention,
+  },
   schemas: {
     SagaType: schemas.SagaTypeSchema,
     SagaStatus: schemas.SagaStatusSchema,
@@ -27,13 +40,18 @@ export const sagasContract = defineServiceContract({
     GetSagaRequest: schemas.GetSagaRequestSchema,
     SagaSummary: schemas.SagaSummarySchema,
     SagaLookup: schemas.SagaLookupSchema,
+    SagaIntervention: schemas.SagaInterventionSchema,
+    InterveneSagaRequest: schemas.InterveneSagaRequestSchema,
+    SagaInterventionResult: schemas.SagaInterventionResultSchema,
   },
   routes: { getSaga: GetSagaRoute },
   rpcs: {
     getSaga: GetSagaRpc,
+    interveneSaga: InterveneSagaRpc,
     ...SagasTenantMoveRpcs,
     ...SagasTenantDirectoryRpcs,
     tenantDirectoryDescribe: SagasTenantDirectoryDescribeRpc,
     tenantSagas: SagasTenantSagasRpc,
   },
+  errors: { SagasErrorCode: sagasErrorCatalog },
 });

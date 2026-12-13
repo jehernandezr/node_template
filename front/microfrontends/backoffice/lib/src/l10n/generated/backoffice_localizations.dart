@@ -384,6 +384,12 @@ abstract class BackofficeLocalizations {
   /// **'Requiere intervención'**
   String get sagaStatusRequiresIntervention;
 
+  /// No description provided for @sagaStatusResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuelta a mano'**
+  String get sagaStatusResolved;
+
   /// No description provided for @sagaDirectionForward.
   ///
   /// In es, this message translates to:

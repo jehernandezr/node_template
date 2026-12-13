@@ -5,6 +5,7 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { PlatformRole, SessionGuardErrors } from '@contracts/identity';
+import { SagaInterventionResultSchema } from '@contracts/sagas';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
   ChangeCompanyStatusRequestSchema,
@@ -12,6 +13,7 @@ import {
   CompanyPageSchema,
   CompanyStatusSchema,
   GetCompanyConsoleRequestSchema,
+  InterveneCompanySagaRequestSchema,
   ListCompaniesRequestSchema,
 } from '../schemas/company-console.schema.ts';
 
@@ -88,4 +90,21 @@ export const ReactivateCompanyRoute = defineRoute({
   access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
   description:
     'Reactivates a suspended company with a reason for the audit log.',
+});
+
+/**
+ * `POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene`: retries, compensates or resolves a saga of the company
+ * that waits for a person, through the sagas service. A saga that no longer waits, or that cannot be undone from where
+ * it stopped, answers a conflict: the console shows a stale status.
+ */
+export const InterveneCompanySagaRoute = defineRoute({
+  id: BackofficeApiRoute.InterveneCompanySaga,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/sagas/{sagaId}/intervene',
+  request: InterveneCompanySagaRequestSchema,
+  response: SagaInterventionResultSchema,
+  errors: [...STATUS_CHANGE_ERRORS, PlatformErrorCode.ConflictVersionMismatch],
+  access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
+  description:
+    'Retries, compensates or resolves a stopped saga of a company with a reason.',
 });

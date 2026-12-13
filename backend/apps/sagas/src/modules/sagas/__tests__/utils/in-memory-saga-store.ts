@@ -94,6 +94,7 @@ export class InMemorySagaStore extends SagaStore {
     const settled: readonly SagaStatus[] = [
       SagaStatus.Completed,
       SagaStatus.Compensated,
+      SagaStatus.Resolved,
     ];
     return [...this.instances.values()]
       .filter((instance) => !settled.includes(instance.status))
@@ -199,7 +200,8 @@ export class InMemorySagaStore extends SagaStore {
       .filter(
         (instance) =>
           (instance.status === SagaStatus.Completed ||
-            instance.status === SagaStatus.Compensated) &&
+            instance.status === SagaStatus.Compensated ||
+            instance.status === SagaStatus.Resolved) &&
           instance.updatedAt.getTime() < options.before.getTime(),
       )
       .slice(0, limit);

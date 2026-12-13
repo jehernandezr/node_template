@@ -73,7 +73,8 @@
           "completed",
           "compensated",
           "compensation_failed",
-          "requires_intervention"
+          "requires_intervention",
+          "resolved"
         ],
         "description": "Status of a saga."
       },
@@ -171,6 +172,38 @@
         },
         "required": ["saga"],
         "description": "A saga, or null when it does not exist."
+      },
+      "SagaIntervention": {
+        "type": "string",
+        "enum": ["retry", "compensate", "resolve"],
+        "description": "What an operator does to a stopped saga."
+      },
+      "InterveneSagaRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "intervention": { "$ref": "#/components/schemas/SagaIntervention" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "required": ["tenantId", "sagaId", "intervention", "reason"],
+        "additionalProperties": false,
+        "description": "What an operator decided for a stopped saga of a tenant, and why."
+      },
+      "SagaInterventionResult": {
+        "type": "object",
+        "properties": {
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "status": { "$ref": "#/components/schemas/SagaStatus" }
+        },
+        "required": ["sagaId", "status"],
+        "description": "The saga after the intervention."
       }
     },
     "securitySchemes": {

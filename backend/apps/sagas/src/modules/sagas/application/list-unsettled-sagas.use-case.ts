@@ -13,9 +13,8 @@ import { SagaStore } from './saga-store.ts';
 /** Lists the sagas of a tenant that have not finished: the answer of the list-unsettled RPC the company console reads. */
 @Injectable()
 export class ListUnsettledSagasUseCase {
-  private static readonly STATUS: Readonly<
-    Record<SagaStatus, TenantSagaStatus>
-  > = {
+  /** The status the company console reads for each engine status. */
+  static readonly STATUS: Readonly<Record<SagaStatus, TenantSagaStatus>> = {
     [SagaStatus.Running]: TenantSagaStatus.Running,
     [SagaStatus.Suspended]: TenantSagaStatus.Suspended,
     [SagaStatus.Compensating]: TenantSagaStatus.Compensating,
@@ -23,6 +22,7 @@ export class ListUnsettledSagasUseCase {
     [SagaStatus.Compensated]: TenantSagaStatus.Compensated,
     [SagaStatus.CompensationFailed]: TenantSagaStatus.CompensationFailed,
     [SagaStatus.RequiresIntervention]: TenantSagaStatus.RequiresIntervention,
+    [SagaStatus.Resolved]: TenantSagaStatus.Resolved,
   };
 
   private static readonly DIRECTION: Readonly<

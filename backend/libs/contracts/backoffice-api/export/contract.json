@@ -57,6 +57,10 @@
         {
           "name": "ReactivateCompany",
           "value": "backoffice-api.company.reactivate"
+        },
+        {
+          "name": "InterveneCompanySaga",
+          "value": "backoffice-api.company.saga.intervene"
         }
       ]
     }
@@ -112,6 +116,22 @@
       "required": ["tenantId", "reason"],
       "additionalProperties": false,
       "description": "Company whose status the operator changes and why."
+    },
+    "InterveneCompanySagaRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "intervention": {
+          "$ref": "../../sagas/export/contract.json#/schemas/SagaIntervention"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "sagaId", "intervention", "reason"],
+      "additionalProperties": false,
+      "description": "Stopped saga of a company, what the operator decides for it and why."
     },
     "CompanyStatus": {
       "type": "object",
@@ -341,6 +361,38 @@
         "platformRoles": ["super_admin", "support"]
       },
       "description": "Reactivates a suspended company with a reason for the audit log."
+    },
+    {
+      "name": "interveneCompanySaga",
+      "id": "backoffice-api.company.saga.intervene",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/sagas/{sagaId}/intervene",
+      "version": 1,
+      "pathParams": ["tenantId", "sagaId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/InterveneCompanySagaRequest" },
+      "response": {
+        "$ref": "../../sagas/export/contract.json#/schemas/SagaInterventionResult"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE",
+        "PLATFORM.CONFLICT.VERSION_MISMATCH"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support"]
+      },
+      "description": "Retries, compensates or resolves a stopped saga of a company with a reason."
     }
   ],
   "calls": [

@@ -43,11 +43,25 @@
           "name": "TenantDirectoryDescribe",
           "value": "sagas.tenant-directory.describe.v1"
         },
-        { "name": "TenantSagasList", "value": "sagas.sagas.list-unsettled.v1" }
+        { "name": "TenantSagasList", "value": "sagas.sagas.list-unsettled.v1" },
+        { "name": "InterveneSaga", "value": "sagas.sagas.intervene.v1" }
       ]
     },
     "SagasRoute": {
       "values": [{ "name": "GetSaga", "value": "sagas.sagas.get" }]
+    },
+    "SagasErrorCode": {
+      "values": [
+        { "name": "SagaNotFound", "value": "SAGAS.SAGA.NOT_FOUND" },
+        { "name": "SagaNotStopped", "value": "SAGAS.SAGA.NOT_STOPPED" }
+      ]
+    },
+    "SagaIntervention": {
+      "values": [
+        { "name": "Retry", "value": "retry" },
+        { "name": "Compensate", "value": "compensate" },
+        { "name": "Resolve", "value": "resolve" }
+      ]
     }
   },
   "constants": {},
@@ -70,7 +84,8 @@
         "completed",
         "compensated",
         "compensation_failed",
-        "requires_intervention"
+        "requires_intervention",
+        "resolved"
       ],
       "description": "Status of a saga."
     },
@@ -161,6 +176,34 @@
       },
       "required": ["saga"],
       "description": "A saga, or null when it does not exist."
+    },
+    "SagaIntervention": {
+      "type": "string",
+      "enum": ["retry", "compensate", "resolve"],
+      "description": "What an operator does to a stopped saga."
+    },
+    "InterveneSagaRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "intervention": { "$ref": "#/schemas/SagaIntervention" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+      },
+      "required": ["tenantId", "sagaId", "intervention", "reason"],
+      "additionalProperties": false,
+      "description": "What an operator decided for a stopped saga of a tenant, and why."
+    },
+    "SagaInterventionResult": {
+      "type": "object",
+      "properties": {
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "status": { "$ref": "#/schemas/SagaStatus" }
+      },
+      "required": ["sagaId", "status"],
+      "description": "The saga after the intervention."
     }
   },
   "routes": [
@@ -201,6 +244,20 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Gets the status of a saga, or null when it does not exist."
+    },
+    {
+      "name": "interveneSaga",
+      "id": "sagas.sagas.intervene.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/InterveneSagaRequest" },
+      "output": { "$ref": "#/schemas/SagaInterventionResult" },
+      "idempotent": false,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator decision on a stopped saga is reverted only by another decision.",
+      "errors": ["SAGAS.SAGA.NOT_FOUND", "SAGAS.SAGA.NOT_STOPPED"],
+      "timeoutMs": 5000,
+      "description": "Retries, compensates or resolves a saga of a tenant that waits for a person."
     },
     {
       "name": "tenantMoveSync",
@@ -395,5 +452,26 @@
   ],
   "events": [],
   "commands": [],
-  "errors": {}
+  "errors": {
+    "SagasErrorCode": [
+      {
+        "name": "SagaNotFound",
+        "code": "SAGAS.SAGA.NOT_FOUND",
+        "httpStatus": 404,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_sagas_saga_not_found",
+        "description": "The saga does not exist in that tenant."
+      },
+      {
+        "name": "SagaNotStopped",
+        "code": "SAGAS.SAGA.NOT_STOPPED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_sagas_saga_not_stopped",
+        "description": "The saga is not waiting for a person, or it cannot be undone from where it stopped."
+      }
+    ]
+  }
 }
