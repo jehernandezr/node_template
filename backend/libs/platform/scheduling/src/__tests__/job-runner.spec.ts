@@ -8,6 +8,7 @@ import {
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { AlarmDimension, AlarmMetric, LogLevel } from '@platform/observability';
 import {
+  InMemoryMetrics,
   RecordingAlarmMetrics,
   RecordingLogger,
 } from '@platform/observability/test-utils';
@@ -23,7 +24,6 @@ import {
   Eventually,
   RecordingJob,
   RecordingJobBehavior,
-  RecordingMetrics,
 } from './utils/index.ts';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
@@ -31,7 +31,7 @@ const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
 
 interface RunnerFixture {
   readonly runner: JobRunner;
-  readonly metrics: RecordingMetrics;
+  readonly metrics: InMemoryMetrics;
   readonly logger: RecordingLogger;
   readonly alarms: RecordingAlarmMetrics;
 }
@@ -49,7 +49,7 @@ describe('JobRunner', () => {
   ): RunnerFixture => {
     const clock = options.clock ?? new FixedClock(START);
     const random = new FixedRandomSource([0.5], 1);
-    const metrics = new RecordingMetrics();
+    const metrics = new InMemoryMetrics();
     const logger = new RecordingLogger();
     const lock = options.lock ?? new InProcessJobLock(clock, random);
     const alarms = new RecordingAlarmMetrics();

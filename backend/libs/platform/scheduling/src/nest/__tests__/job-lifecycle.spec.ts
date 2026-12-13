@@ -11,9 +11,11 @@ import {
   Eventually,
   RecordingJob,
   RecordingJobBehavior,
-  RecordingMetrics,
 } from '../../__tests__/utils/index.ts';
-import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 
@@ -28,13 +30,13 @@ class FakeDiscovery {
 describe('JobLifecycle', () => {
   let clock: FixedClock;
   let logger: RecordingLogger;
-  let metrics: RecordingMetrics;
+  let metrics: InMemoryMetrics;
   let runner: JobRunner;
 
   beforeEach(() => {
     clock = new FixedClock(START);
     logger = new RecordingLogger();
-    metrics = new RecordingMetrics();
+    metrics = new InMemoryMetrics();
     const random = new FixedRandomSource([0.5], 1);
     runner = new JobRunner(
       clock,

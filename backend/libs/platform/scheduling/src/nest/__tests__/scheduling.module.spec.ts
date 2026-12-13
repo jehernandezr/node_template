@@ -20,10 +20,12 @@ import {
   Eventually,
   RecordingJob,
   RecordingJobBehavior,
-  RecordingMetrics,
 } from '../../__tests__/utils/index.ts';
 import { TestObservabilityModule } from './utils/test-observability.module.ts';
-import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 
 class TestJobLock extends JobLock {
   override async tryAcquire(name: string): Promise<JobLease | null> {
@@ -106,7 +108,7 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
           }),
           JobsModule,
         ],
@@ -135,7 +137,7 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
           }),
         ],
         providers: [{ provide: RecordingJob, useValue: job }],
@@ -159,7 +161,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
           }),
         ],
         providers: [{ provide: RecordingJob, useValue: job }],
@@ -182,7 +184,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
             shutdownGraceMs: 5,
           }),
         ],
@@ -211,7 +213,7 @@ describe('SchedulingModule', () => {
           ResourceModule.global(resource),
           SchedulingModule.forRoot({
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
             shutdownGraceMs: 5,
           }),
         ],
@@ -242,7 +244,7 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRootAsync({
             useFactory: () => ({ mode: SchedulingMode.External }),
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
             lock: TestJobLock,
           }),
         ],
@@ -268,7 +270,7 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
           }),
         ],
       }).compile();
@@ -284,7 +286,7 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
             lock: TestJobLock,
           }),
         ],
@@ -303,14 +305,14 @@ describe('SchedulingModule', () => {
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
             logger: RecordingLogger,
-            metrics: RecordingMetrics,
+            metrics: InMemoryMetrics,
           }),
         ],
         providers: [{ provide: RecordingJob, useValue: job }],
       }).compile();
       await moduleRef.init();
       await moduleRef.get(JobRunner).runNow(job.name);
-      const metrics = moduleRef.get(RecordingMetrics);
+      const metrics = moduleRef.get(InMemoryMetrics);
       expect(
         metrics.total(SchedulingMetric.Runs, {
           [SchedulingMetricAttribute.Result]: JobRunResult.Succeeded,
