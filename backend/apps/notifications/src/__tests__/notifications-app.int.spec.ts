@@ -13,9 +13,9 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import { IdentityEvent, RevocationScope } from '@contracts/identity';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
-import { EnvelopeBuilder, Eventually } from '@platform/messaging/test-utils';
+import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { UserErasures } from '@platform/persistence';
 import { RpcOutcomeKind } from '@platform/primitives';
 import {

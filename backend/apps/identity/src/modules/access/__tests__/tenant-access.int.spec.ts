@@ -12,10 +12,9 @@ import {
   MessagingErrorCode,
 } from '@platform/messaging';
 import { SessionSetting } from '@platform/persistence';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { DataSource } from 'typeorm';
 import {
-  Eventually,
   IdentityTestApp,
   ShardedUsers,
   TestIds,

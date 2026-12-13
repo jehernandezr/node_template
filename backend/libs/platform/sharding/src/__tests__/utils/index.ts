@@ -1,5 +1,4 @@
 export { CountingDirectoryStore } from './counting-directory-store.ts';
-export { Deferred } from './deferred.ts';
 export { FailingRoutingCache } from './failing-routing-cache.ts';
 export { InMemoryDirectoryStore } from './in-memory-directory-store.ts';
 export { InMemoryRoutingCache } from './in-memory-routing-cache.ts';

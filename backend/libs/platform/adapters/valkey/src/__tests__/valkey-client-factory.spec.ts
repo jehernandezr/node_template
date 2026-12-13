@@ -20,7 +20,7 @@ import {
   SystemRandomSource,
   UuidV7IdGenerator,
 } from '@platform/kernel';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { Eventually, FixedClock } from '@platform/kernel/test-utils';
 import { EventEmitter } from 'node:events';
 import { Cluster, Valkey } from 'iovalkey';
 import * as clusterSubscriberModule from 'iovalkey/built/cluster/ClusterSubscriber.js';
@@ -34,7 +34,6 @@ import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.ts'
 import { ValkeyClientStatus } from '../valkey-client-status.enum.ts';
 import { ValkeyClusterSubscriber } from '../valkey-cluster-subscriber.ts';
 import { ValkeyClusterTokens } from '../valkey-cluster-tokens.ts';
-import { PollUntil } from './utils/index.ts';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
 import { ValkeyConnectionResolver } from '../valkey-connection-resolver.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
@@ -358,7 +357,7 @@ describe('ValkeyClientFactory', () => {
           ).subscribe(() => undefined),
         ).rejects.toThrow();
 
-        await PollUntil.run(
+        await Eventually.until(
           () => client.status === ValkeyClientStatus.Reconnecting,
           5_000,
         );

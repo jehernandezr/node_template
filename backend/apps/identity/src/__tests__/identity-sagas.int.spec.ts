@@ -19,14 +19,13 @@ import {
 } from '@contracts/identity';
 import { TENANT_DIRECTORY_FOLLOWERS } from '@contracts/sagas';
 import { SagaManager } from '@apps/sagas/engine';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-case.ts';
 import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.ts';
 import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.ts';
 import {
-  Eventually,
   IdentityJourney,
   IdentityTestApp,
   ShardedUsers,

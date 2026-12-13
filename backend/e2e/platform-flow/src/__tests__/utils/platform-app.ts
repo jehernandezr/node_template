@@ -4,7 +4,6 @@ import {
   SeedPlansUseCase,
 } from '@apps/billing/test-utils';
 import {
-  Eventually,
   identityService,
   SeedRegionTenantsUseCase,
   type IdentityEntry,
@@ -14,7 +13,7 @@ import { reportsService } from '@apps/reports/test-utils';
 import { sagasService } from '@apps/sagas/test-utils';
 import { tasksService } from '@apps/tasks/test-utils';
 import { HttpApplicationSetup } from '@platform/http/nest';
-import { JobContexts } from '@platform/kernel/test-utils';
+import { Eventually, JobContexts } from '@platform/kernel/test-utils';
 import { MessageDispatcher } from '@platform/messaging';
 import { InMemoryBus } from '@platform/messaging/test-utils';
 import { SchedulingMode } from '@platform/scheduling';

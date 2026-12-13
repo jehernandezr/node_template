@@ -1,8 +1,8 @@
-import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
+import { ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { cacheAsideToken } from '@platform/cache/nest';
 import type { CacheAside } from '@platform/cache';
 import { HealthState } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { RateLimitRule, RateLimiter } from '@platform/rate-limit';
 import { JobRunner } from '@platform/scheduling';
 import {
@@ -167,7 +167,7 @@ runtime.describeIfAvailable('a service while Valkey is down', () => {
 
     const during = await app.get(ShardRouter).resolve(read);
     outage.end();
-    await PollUntil.run(
+    await Eventually.until(
       async () =>
         (await ready()).summary.checks['valkey']?.state === HealthState.Up,
       RECOVERY_MS,

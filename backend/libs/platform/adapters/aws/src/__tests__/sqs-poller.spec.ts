@@ -1,6 +1,5 @@
 import {
   TestDispatcherParts,
-  Eventually,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
@@ -9,7 +8,7 @@ import {
   GetQueueUrlCommand,
   ReceiveMessageCommand,
 } from '@aws-sdk/client-sqs';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { Eventually, FixedClock } from '@platform/kernel/test-utils';
 import { MessageDispatcher, MessagingErrorCode } from '@platform/messaging';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';

@@ -1,4 +1,4 @@
-import { Eventually } from '@platform/messaging/test-utils';
+import { Eventually } from '@platform/kernel/test-utils';
 import type { PresenceTracker } from '../../presence/presence-tracker.ts';
 import type { RealtimePublisher } from '../../realtime-publisher.ts';
 import type { RealtimeClientOpener } from './realtime-client.ts';

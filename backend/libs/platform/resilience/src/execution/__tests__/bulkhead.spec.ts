@@ -1,5 +1,6 @@
+import { Deferred } from '@platform/kernel/test-utils';
 import { Bulkhead } from '../bulkhead.ts';
-import { Deferred, Flush } from '../../__tests__/utils/index.ts';
+import { Flush } from '../../__tests__/utils/index.ts';
 
 function bulkhead(
   limit: number,

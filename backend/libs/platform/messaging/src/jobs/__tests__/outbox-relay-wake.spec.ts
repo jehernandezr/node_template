@@ -1,3 +1,4 @@
+import { Eventually } from '@platform/kernel/test-utils';
 import {
   FixedTraceContextRestorer,
   RecordingLogger,
@@ -13,7 +14,6 @@ import { NoopMetrics } from '@platform/observability';
 import { InProcessJobLock, JobRunner } from '@platform/scheduling';
 import { z } from 'zod';
 import {
-  Eventually,
   InMemoryOutboxStore,
   InMemoryTransactionManager,
   RecordingEnvelopePublisher,

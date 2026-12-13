@@ -16,7 +16,7 @@ import {
 } from '@contracts/identity';
 import { BillingErrorCode, UsageMetric } from '@contracts/billing';
 import { AuthModuleRules } from '@platform/auth/nest';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
@@ -25,7 +25,6 @@ import { TenantAccessSetup } from '../modules/access/application/tenant-access-s
 import {
   AccessTokenClaimsReader,
   DeviceKey,
-  Eventually,
   IdentityJourney,
   IdentityTestApp,
   SoftwareAuthenticator,

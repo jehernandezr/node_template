@@ -11,7 +11,7 @@ import {
   SingleFlight,
   TtlJitter,
 } from '@platform/cache';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
   HealthState,
@@ -49,7 +49,6 @@ import { ValkeyAuthMode } from '../valkey-auth-mode.enum.ts';
 import { valkeyConfigSchema } from '../valkey.config.ts';
 import {
   PlainTextConnectionResolver,
-  PollUntil,
   ServerClock,
   ValkeyExecutors,
   ValkeyTestServer,
@@ -144,7 +143,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         provider.current = rotated;
         await server.rotatePassword(rotated);
 
-        await PollUntil.run(async () => {
+        await Eventually.until(async () => {
           try {
             return (await client.call('GET', `${PREFIX}:auth`)) === '1';
           } catch {
@@ -171,7 +170,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       const store = cache();
       await store.set('a', 'one', 500);
       await expect(store.get('a')).resolves.toBe('one');
-      await PollUntil.run(async () => (await store.get('a')) === null);
+      await Eventually.until(async () => (await store.get('a')) === null);
 
       await expect(store.setIfAbsent('b', 'first')).resolves.toBe(true);
       await expect(store.setIfAbsent('b', 'second')).resolves.toBe(false);
@@ -241,7 +240,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         });
 
       await expect(read()).resolves.toEqual({ total: 3 });
-      await PollUntil.run(async () => {
+      await Eventually.until(async () => {
         const loads = loader.calls;
         await read();
         return loader.calls === loads;
@@ -313,7 +312,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       });
 
       const inFlight = reader.resolve(READ);
-      await PollUntil.run(() => reads > 0);
+      await Eventually.until(() => reads > 0);
       store.setPlacement(placement({ shardGroup: ['shard-2'], version: 2 }));
       await mover.invalidate(T1);
       release(placement({ shardGroup: ['shard-1'], version: 1 }));
@@ -375,7 +374,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       store.setPlacement(placement({ shardGroup: ['shard-2'], version: 2 }));
       await mover.invalidate(T1, { version: 2 });
 
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await other.resolve(READ)).logicalShard === 'shard-2',
       );
       await stop();
@@ -415,7 +414,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
     it('never frees a lock another instance took after the lease expired', async () => {
       const [first, second] = [lock(), lock()];
       const stale = await first.tryAcquire('job', 50);
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await second.tryAcquire('job', 10_000)) !== null,
       );
 
@@ -439,7 +438,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
     it('never renews a lease that expired and another instance took', async () => {
       const [first, second] = [lock(), lock()];
       const stale = await first.tryAcquire('taken', 50);
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await second.tryAcquire('taken', 10_000)) !== null,
       );
       await expect(
@@ -450,7 +449,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
     it('expires by itself so a crashed owner does not block the job forever', async () => {
       const first = lock();
       await first.tryAcquire('job', 100);
-      await PollUntil.run(
+      await Eventually.until(
         async () => (await lock().tryAcquire('job', 10_000)) !== null,
       );
     });

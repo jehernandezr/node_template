@@ -5,7 +5,11 @@ import {
   type JobLock,
   DurationMs,
 } from '@platform/kernel';
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+} from '@platform/kernel/test-utils';
 import { AlarmDimension, AlarmMetric, LogLevel } from '@platform/observability';
 import {
   RecordingAlarmMetrics,
@@ -20,7 +24,6 @@ import {
   SchedulingMetricAttribute,
 } from '../scheduling-metric.enum.ts';
 import {
-  Eventually,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,

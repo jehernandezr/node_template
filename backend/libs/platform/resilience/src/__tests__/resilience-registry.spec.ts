@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '../resilience-registry-factory.ts';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { Deferred, FixedClock } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { BulkheadFullError } from '../errors/bulkhead-full.error.ts';
 import { CircuitOpenError } from '../errors/circuit-open.error.ts';
@@ -14,7 +14,6 @@ import { TimeoutScope } from '../errors/timeout-scope.enum.ts';
 import type { ResilienceEvent } from '../events/resilience-event.ts';
 import { PolicyName } from '../policy/policy-name.ts';
 import {
-  Deferred,
   FlakyOperation,
   Flush,
   TestPolicies,

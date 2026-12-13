@@ -1,10 +1,10 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { IdentityRoute, MfaFactor } from '@contracts/identity';
-import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
+import { ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { FlagEvaluator } from '@platform/flags';
 import { ClientChannel } from '@platform/http';
 import { Clock, HealthState, TransactionManager } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { StrictRateLimiter } from '@platform/rate-limit';
 import { SecurityAlerts } from '../modules/alerts/index.ts';
@@ -208,7 +208,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('signs in again once Valkey is back', async () => {
       outage.end();
-      await PollUntil.run(
+      await Eventually.until(
         async () =>
           (await ready()).summary.checks['valkey']?.state === HealthState.Up,
         30_000,

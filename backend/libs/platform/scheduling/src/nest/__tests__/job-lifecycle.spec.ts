@@ -1,6 +1,10 @@
 import type { DiscoveryService } from '@nestjs/core';
 import { JobScheduleKind } from '@platform/kernel';
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+} from '@platform/kernel/test-utils';
 import { InProcessJobLock } from '../../locks/in-process-job-lock.ts';
 import { JobRunner } from '../../job-runner.ts';
 import { SchedulingMode } from '../../scheduling-mode.enum.ts';
@@ -8,7 +12,6 @@ import { SchedulingMetric } from '../../scheduling-metric.enum.ts';
 import { JobLifecycle } from '../job-lifecycle.ts';
 import type { SchedulingModuleOptions } from '../scheduling-module-options.ts';
 import {
-  Eventually,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,

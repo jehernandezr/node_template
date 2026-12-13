@@ -1,3 +1,4 @@
+import { Eventually } from '@platform/kernel/test-utils';
 import { PlatformErrorCode } from '@contracts/platform';
 import { SystemClock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
@@ -7,7 +8,6 @@ import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.ts'
 import { ValkeyClusterReadiness } from '../valkey-cluster-readiness.ts';
 import { ValkeyClusterSubscriber } from '../valkey-cluster-subscriber.ts';
 import { ValkeyCommand } from '../valkey-command.enum.ts';
-import { PollUntil } from './utils/index.ts';
 
 /** A cluster client that never connects, whose state the test sets, and that answers every command it is sent. */
 class ScriptedCluster extends Cluster {
@@ -130,7 +130,7 @@ describe('ValkeyClusterReadiness', () => {
     );
 
     const sending = runner.call(ValkeyCommand.Set, ['svc:a', '1']);
-    await PollUntil.run(
+    await Eventually.until(
       () => cluster.status === ValkeyClientStatus.Reconnecting,
     );
     cluster.become(ValkeyClientStatus.Ready);

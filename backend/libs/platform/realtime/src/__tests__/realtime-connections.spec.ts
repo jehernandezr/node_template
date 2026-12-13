@@ -1,8 +1,7 @@
 import { request } from 'node:http';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { SystemClock } from '@platform/kernel';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { Eventually } from '@platform/messaging/test-utils';
+import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { io } from 'socket.io-client';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';

@@ -1,7 +1,6 @@
-import { FixedClock } from '@platform/kernel/test-utils';
+import { Deferred, FixedClock } from '@platform/kernel/test-utils';
 import { CircuitState } from '../circuit-state.enum.ts';
 import { ConsecutiveCircuitBreaker } from '../consecutive-circuit-breaker.ts';
-import { Deferred } from '../../__tests__/utils/index.ts';
 
 interface Hooks {
   breaks: unknown[];

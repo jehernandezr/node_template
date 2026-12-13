@@ -8,8 +8,7 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import type { RouteDefinition } from '@contracts/platform';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { Eventually } from '@platform/messaging/test-utils';
+import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
 import { SocketTestClient } from '@platform/realtime/test-utils';
 import { NotificationsStreamEndpoints } from '../modules/realtime/notifications-realtime.module.ts';
 import { NotificationsTestApp } from './utils/index.ts';

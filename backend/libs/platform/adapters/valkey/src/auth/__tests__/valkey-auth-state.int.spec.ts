@@ -10,12 +10,15 @@ import { AsyncBatches } from './utils/async-batches.ts';
 import { runAuthStateContract } from '@platform/auth/test-utils';
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
 import { SystemClock } from '@platform/kernel';
-import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  FixedClock,
+} from '@platform/kernel/test-utils';
 import { AuthValkeyUsers } from './utils/auth-valkey-users.ts';
 import { UserConnectionOpener } from './utils/user-connection-opener.ts';
 import {
   ConnectionCutRunner,
-  PollUntil,
   ValkeyExecutors,
   ValkeyTestServer,
 } from '../../__tests__/utils/index.ts';
@@ -113,7 +116,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
       await writer.revokeSession('short', 1_500, RevocationReason.Logout);
       expect(await reader.isSessionRevoked('short')).toBe(true);
 
-      await PollUntil.run(
+      await Eventually.until(
         async () => !(await reader.isSessionRevoked('short')),
         10_000,
       );
@@ -156,7 +159,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
       });
 
       await writer.revokeSession('via-feed', 60_000, RevocationReason.Logout);
-      await PollUntil.run(() => seen.includes('via-feed'), 5_000);
+      await Eventually.until(() => seen.includes('via-feed'), 5_000);
 
       await stop();
     });
