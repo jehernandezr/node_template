@@ -558,6 +558,87 @@ class NoHandWrittenSqlRule {
 }
 
 /**
+ * Rejects a condition, ordering, grouping, join or selection written as SQL text (a string or template literal as the
+ * first argument of `where`, `orderBy`, `select`...) and `Raw` outside the platform libraries, the migrations and the
+ * tests. A service states its criteria with the find options of the entity (`In`, `LessThan`, `IsNull`...), the
+ * operators of `@platform/persistence` (`TenantWriteFence.unfencedTenant`) and `EntityQueries`, so a renamed property
+ * fails the typecheck instead of the query.
+ */
+class NoStringConditionRule {
+  static METHODS = new Set([
+    'where',
+    'andWhere',
+    'orWhere',
+    'having',
+    'andHaving',
+    'orHaving',
+    'orderBy',
+    'addOrderBy',
+    'groupBy',
+    'addGroupBy',
+    'select',
+    'addSelect',
+    'innerJoin',
+    'leftJoin',
+    'innerJoinAndSelect',
+    'leftJoinAndSelect',
+  ]);
+  static TEXT = new Set(['Literal', 'TemplateLiteral']);
+  static ALLOWED = [
+    /\/libs\/platform\//,
+    /\/migrations\//,
+    /\.migration\.ts$/,
+    /\/__tests__\//,
+    /\.spec\.ts$/,
+  ];
+
+  meta = {
+    type: 'problem',
+    schema: [],
+    messages: {
+      text: '`{{method}}` takes SQL text: state it with the find options of the entity, the operators of `@platform/persistence` or `EntityQueries`.',
+      raw: '`Raw` hides SQL text in a criteria: use a typed operator or one of `@platform/persistence`.',
+    },
+  };
+
+  /**
+   * Reports each query builder call whose first argument is text, and each `Raw` call, outside the allowed folders.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (NoStringConditionRule.ALLOWED.some((pattern) => pattern.test(file))) {
+      return {};
+    }
+    return {
+      CallExpression(node) {
+        const callee = node.callee;
+        if (callee.type === 'Identifier' && callee.name === 'Raw') {
+          context.report({ node, messageId: 'raw' });
+          return;
+        }
+        const first = node.arguments[0];
+        if (
+          callee.type === 'MemberExpression' &&
+          !callee.computed &&
+          NoStringConditionRule.METHODS.has(callee.property.name) &&
+          first !== undefined &&
+          NoStringConditionRule.TEXT.has(first.type) &&
+          (first.type === 'TemplateLiteral' || typeof first.value === 'string')
+        ) {
+          context.report({
+            node,
+            messageId: 'text',
+            data: { method: callee.property.name },
+          });
+        }
+      },
+    };
+  }
+}
+
+/**
  * A length of time in milliseconds is read from `DurationMs` of `@platform/kernel`, never declared again as a
  * `SECOND_MS`, `MINUTE_MS`, `HOUR_MS` or `DAY_MS` constant or class field, nor written as the literal of an hour or a
  * day outside the tests.
@@ -993,6 +1074,7 @@ const guardsPlugin = {
     'no-bare-interval': new NoBareIntervalRule(),
     'no-raw-query': new NoRawQueryRule(),
     'no-hand-written-sql': new NoHandWrittenSqlRule(baseline),
+    'no-string-condition': new NoStringConditionRule(),
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
     'relative-import-ts-extension': new RelativeImportTsExtensionRule(),

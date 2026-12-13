@@ -3,12 +3,15 @@ import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import {
   IsNull,
   Not,
+  Raw,
+  type FindOperator,
   type DataSource,
   type EntityManager,
   type QueryRunner,
 } from 'typeorm';
 import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.ts';
 import { AdvisoryLock, EntityQueries } from './entity-queries.ts';
+import type { TenantParent } from './model/tenant-parent.ts';
 
 /**
  * Write barrier of a tenant inside its shard, which guarantees that no write reaches the source
@@ -36,13 +39,30 @@ export class TenantWriteFence {
   private static readonly RETRY_AFTER_SECONDS = 1;
 
   /**
-   * SQL condition that leaves out the rows of the tenants with a barrier on this shard, for maintenance tasks.
-   * @param tenantExpression SQL expression with the tenant id of the row, qualified with its table or alias (for
-   *   example `"tasks"."tenant_id"`): unqualified, `tenant_id` would be the barrier column.
-   * @returns The SQL condition.
+   * Find operator for the tenant column of a row that leaves out the tenants with a barrier on this shard, for
+   * maintenance tasks: `{ tenantId: TenantWriteFence.unfencedTenant() }` in a `find`, `delete` or `update` criteria.
+   * The column stays outside the subquery, so it binds to the row's table even when TypeORM leaves it unqualified; a
+   * row without a tenant has no fence.
+   * @returns The operator.
    */
-  static unfenced(tenantExpression: string): string {
-    return `NOT EXISTS (SELECT 1 FROM tenant_write_fences twf WHERE twf.tenant_id = (${tenantExpression})::text)`;
+  static unfencedTenant(): FindOperator<string> {
+    return Raw(
+      (column) =>
+        `COALESCE((${column})::text, '') NOT IN (SELECT twf.tenant_id FROM tenant_write_fences twf)`,
+    );
+  }
+
+  /**
+   * Find operator for a column that points at a parent row, which leaves out the rows whose parent tenant has a
+   * barrier on this shard: `{ userId: TenantWriteFence.unfencedVia(USERS) }`. A row whose parent is gone has no fence.
+   * @param parent Parent table, the column the row points at and the column with the tenant.
+   * @returns The operator.
+   */
+  static unfencedVia(parent: TenantParent): FindOperator<string> {
+    return Raw(
+      (column) =>
+        `COALESCE((SELECT p."${parent.tenant}" FROM "${parent.table}" p WHERE p."${parent.key}" = (${column}))::text, '') NOT IN (SELECT twf.tenant_id FROM tenant_write_fences twf)`,
+    );
   }
 
   /**

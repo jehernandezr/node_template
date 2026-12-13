@@ -38,6 +38,7 @@ class GuardRulesHarness {
               'guards/no-bare-interval': 'error',
               'guards/no-raw-query': 'error',
               'guards/no-hand-written-sql': 'error',
+              'guards/no-string-condition': 'error',
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
               'guards/relative-import-ts-extension': 'error',
@@ -290,6 +291,64 @@ describe('guards/no-hand-written-sql', () => {
       ),
       [],
     );
+  });
+});
+
+describe('guards/no-string-condition', () => {
+  const ADAPTER =
+    'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task.repository.ts';
+  const rule = 'guards/no-string-condition';
+
+  it('rejects SQL text in a condition, an ordering or a selection of a service', () => {
+    for (const code of [
+      "query.where('task.tenantId = :tenantId', { tenantId });\n",
+      "query.andWhere(`task.id < ${'$'}{after}`);\n",
+      "query.orderBy('task.id', 'DESC');\n",
+      "query.select(['task.id']).addSelect('SUM(task.points)', 'sum');\n",
+    ]) {
+      assert.ok(harness.reported(ADAPTER, code).includes(rule), code);
+    }
+  });
+
+  it('rejects Raw in a criteria of a service', () => {
+    assert.ok(
+      harness
+        .reported(
+          ADAPTER,
+          "manager.find(TaskEntity, { where: { id: Raw((c) => `${'$'}{c} > 1`) } });\n",
+        )
+        .includes(rule),
+    );
+  });
+
+  it('accepts typed criteria and calls named like the methods that take no text', () => {
+    assert.deepEqual(
+      harness.reported(
+        ADAPTER,
+        [
+          "manager.find(TaskEntity, { where: { tenantId, id: LessThan(after) }, order: { id: 'DESC' } });",
+          'query.where({ id, tenantId }).orderBy(order);',
+          'new PaymentProviderSelector().select(settings.values);',
+          '',
+        ].join('\n'),
+      ),
+      [],
+    );
+  });
+
+  it('accepts SQL text in the platform libraries, the migrations and the tests', () => {
+    for (const file of [
+      'backend/libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts',
+      'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
+      'backend/apps/tasks/src/__tests__/tasks-app.int.spec.ts',
+    ]) {
+      assert.ok(
+        !harness
+          .reported(file, "query.where('o.status = :status');\n")
+          .includes(rule),
+        file,
+      );
+    }
   });
 });
 

@@ -5,7 +5,7 @@ import {
   TenantIsolatedRepository,
   UserErasures,
 } from '@platform/persistence';
-import type { EntityManager } from 'typeorm';
+import { LessThan, type EntityManager } from 'typeorm';
 import {
   ReportRunRepository,
   type ReportRunPageRequest,
@@ -54,21 +54,19 @@ export class TypeOrmReportRunRepository
   async page(request: ReportRunPageRequest): Promise<readonly ReportRun[]> {
     const tenantId = this.tenantId();
     return this.read(async (manager) => {
-      const query = manager
-        .createQueryBuilder(ReportRunEntity, 'run')
-        .where('run.tenantId = :tenantId', { tenantId })
-        .orderBy('run.id', 'DESC')
-        .take(request.limit);
-      if (request.type !== undefined) {
-        query.andWhere('run.type = :type', { type: request.type });
-      }
-      if (request.status !== undefined) {
-        query.andWhere('run.status = :status', { status: request.status });
-      }
-      if (request.afterId !== null) {
-        query.andWhere('run.id < :afterId', { afterId: request.afterId });
-      }
-      return this.runsOf(manager, await query.getMany());
+      const rows = await manager.find(ReportRunEntity, {
+        where: {
+          tenantId,
+          ...(request.type === undefined ? {} : { type: request.type }),
+          ...(request.status === undefined ? {} : { status: request.status }),
+          ...(request.afterId === null
+            ? {}
+            : { id: LessThan(request.afterId) }),
+        },
+        order: { id: 'DESC' },
+        take: request.limit,
+      });
+      return this.runsOf(manager, rows);
     });
   }
 

@@ -26,13 +26,11 @@ export class TypeOrmMemberTombstones extends MemberTombstones {
   override async forget(userId: string): Promise<void> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager
-          .createQueryBuilder()
-          .delete()
-          .from(TenantMemberEntity)
-          .where({ userId, deletedAt: Not(IsNull()) })
-          .andWhere(TenantWriteFence.unfenced('"tenant_members"."tenant_id"'))
-          .execute(),
+        manager.delete(TenantMemberEntity, {
+          userId,
+          deletedAt: Not(IsNull()),
+          tenantId: TenantWriteFence.unfencedTenant(),
+        }),
       ),
     );
     TenantMaintenanceSession.requireEveryShard(outcome);

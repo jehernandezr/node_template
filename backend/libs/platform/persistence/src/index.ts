@@ -77,6 +77,7 @@ export * from './model/shard-handle.ts';
 export * from './model/shard-location.ts';
 export * from './model/shard-request.ts';
 export * from './model/shard-target.ts';
+export * from './model/tenant-parent.ts';
 export * from './model/shard-target-kind.enum.ts';
 export * from './model/transaction-session.ts';
 export * from './ports/data-source-factory.ts';

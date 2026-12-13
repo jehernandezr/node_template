@@ -6,7 +6,17 @@ import {
   TenantIsolatedRepository,
   UserErasures,
 } from '@platform/persistence';
-import { In, IsNull, type EntityManager } from 'typeorm';
+import {
+  And,
+  Equal,
+  In,
+  IsNull,
+  LessThan,
+  MoreThan,
+  type EntityManager,
+  type FindOperator,
+  type FindOptionsWhere,
+} from 'typeorm';
 import type { TaskChangesRequest } from '../domain/task-changes-request.ts';
 import type { TaskPageRequest } from '../domain/task-page-request.ts';
 import { TaskRepository } from '../ports/task.repository.ts';
@@ -95,18 +105,18 @@ export class TypeOrmTaskRepository
   async page(request: TaskPageRequest): Promise<readonly Task[]> {
     const tenantId = this.tenantId();
     const tasks = await this.read(async (manager) => {
-      const query = manager
-        .createQueryBuilder(TaskEntity, 'task')
-        .where('task.tenantId = :tenantId', { tenantId })
-        .orderBy('task.id', 'DESC')
-        .take(request.limit);
-      if (request.status !== undefined) {
-        query.andWhere('task.status = :status', { status: request.status });
-      }
-      if (request.afterId !== null) {
-        query.andWhere('task.id < :afterId', { afterId: request.afterId });
-      }
-      return this.tasksOf(manager, await query.getMany());
+      const rows = await manager.find(TaskEntity, {
+        where: {
+          tenantId,
+          ...(request.status === undefined ? {} : { status: request.status }),
+          ...(request.afterId === null
+            ? {}
+            : { id: LessThan(request.afterId) }),
+        },
+        order: { id: 'DESC' },
+        take: request.limit,
+      });
+      return this.tasksOf(manager, rows);
     });
     return tasks;
   }
@@ -114,28 +124,13 @@ export class TypeOrmTaskRepository
   async changes(request: TaskChangesRequest): Promise<readonly Task[]> {
     const tenantId = this.tenantId();
     const tasks = await this.read(async (manager) => {
-      const query = manager
-        .createQueryBuilder(TaskEntity, 'task')
-        .withDeleted()
-        .where('task.tenantId = :tenantId', { tenantId })
-        .orderBy('task.updatedAt', 'ASC')
-        .addOrderBy('task.id', 'ASC')
-        .take(request.limit);
-      if (request.updatedAfter !== null) {
-        query.andWhere('task.updatedAt > :updatedAfter', {
-          updatedAfter: request.updatedAfter,
-        });
-      }
-      if (request.after !== null) {
-        query.andWhere(
-          '(task.updatedAt, task.id) > (:afterUpdatedAt, :afterId)',
-          {
-            afterUpdatedAt: request.after.updatedAt,
-            afterId: request.after.id,
-          },
-        );
-      }
-      return this.tasksOf(manager, await query.getMany());
+      const rows = await manager.find(TaskEntity, {
+        where: TypeOrmTaskRepository.changedSince(tenantId, request),
+        order: { updatedAt: 'ASC', id: 'ASC' },
+        take: request.limit,
+        withDeleted: true,
+      });
+      return this.tasksOf(manager, rows);
     });
     return tasks;
   }
@@ -152,6 +147,29 @@ export class TypeOrmTaskRepository
     });
     const [task] = await this.tasksOf(manager, [row]);
     return task ?? TaskMapper.toDomain(row);
+  }
+
+  /** The tasks of the tenant after the cursor `(updatedAt, id)` and changed after `updatedAfter`, both optional. */
+  private static changedSince(
+    tenantId: string,
+    request: TaskChangesRequest,
+  ): FindOptionsWhere<TaskEntity> | FindOptionsWhere<TaskEntity>[] {
+    const updatedAfter = request.updatedAfter;
+    const updated = (operator: FindOperator<Date>): FindOperator<Date> =>
+      updatedAfter === null ? operator : And(operator, MoreThan(updatedAfter));
+    if (request.after === null) {
+      return updatedAfter === null
+        ? { tenantId }
+        : { tenantId, updatedAt: MoreThan(updatedAfter) };
+    }
+    return [
+      { tenantId, updatedAt: updated(MoreThan(request.after.updatedAt)) },
+      {
+        tenantId,
+        updatedAt: updated(Equal(request.after.updatedAt)),
+        id: MoreThan(request.after.id),
+      },
+    ];
   }
 
   /** Builds the tasks of `rows`, with the author hidden where it is marked erased in this shard. */

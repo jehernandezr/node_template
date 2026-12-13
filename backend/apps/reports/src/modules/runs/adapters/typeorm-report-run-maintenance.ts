@@ -6,7 +6,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { In, type EntityManager } from 'typeorm';
+import { In, IsNull, LessThan, Not, type EntityManager } from 'typeorm';
 import {
   ReportRunMaintenance,
   type StalledRun,
@@ -30,13 +30,14 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
   override async expireBefore(now: Date): Promise<readonly TenantRun[]> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const expired = await manager
-          .createQueryBuilder(ReportRunEntity, 'run')
-          .select(['run.id', 'run.tenantId'])
-          .where('run.status = :status', { status: ReportRunStatus.Ready })
-          .andWhere('run.expiresAt < :now', { now })
-          .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
-          .getMany();
+        const expired = await manager.find(ReportRunEntity, {
+          select: { id: true, tenantId: true },
+          where: {
+            status: ReportRunStatus.Ready,
+            expiresAt: LessThan(now),
+            tenantId: TenantWriteFence.unfencedTenant(),
+          },
+        });
         if (expired.length > 0) {
           await manager.update(
             ReportRunEntity,
@@ -56,13 +57,14 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
   override async pendingDiscards(): Promise<readonly TenantRun[]> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const held = await manager
-          .createQueryBuilder(ReportRunEntity, 'run')
-          .select(['run.id', 'run.tenantId'])
-          .where('run.status = :status', { status: ReportRunStatus.Expired })
-          .andWhere('run.result IS NOT NULL')
-          .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
-          .getMany();
+        const held = await manager.find(ReportRunEntity, {
+          select: { id: true, tenantId: true },
+          where: {
+            status: ReportRunStatus.Expired,
+            result: Not(IsNull()),
+            tenantId: TenantWriteFence.unfencedTenant(),
+          },
+        });
         return held.map((row) => ({ tenantId: row.tenantId, runId: row.id }));
       }),
     );
@@ -72,15 +74,14 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
   override async stalledBefore(cutoff: Date): Promise<readonly StalledRun[]> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const stalled = await manager
-          .createQueryBuilder(ReportRunEntity, 'run')
-          .select(['run.id', 'run.tenantId', 'run.version'])
-          .where('run.status IN (:...statuses)', {
-            statuses: [ReportRunStatus.Queued, ReportRunStatus.Running],
-          })
-          .andWhere('run.updatedAt < :cutoff', { cutoff })
-          .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
-          .getMany();
+        const stalled = await manager.find(ReportRunEntity, {
+          select: { id: true, tenantId: true, version: true },
+          where: {
+            status: In([ReportRunStatus.Queued, ReportRunStatus.Running]),
+            updatedAt: LessThan(cutoff),
+            tenantId: TenantWriteFence.unfencedTenant(),
+          },
+        });
         return stalled.map((row) => ({
           tenantId: row.tenantId,
           runId: row.id,
@@ -99,16 +100,17 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
       this.maintenance.run(
         connection.dataSource.manager,
         async (manager: EntityManager) => {
-          const result = await manager
-            .createQueryBuilder()
-            .update(ReportRunEntity)
-            .set({
+          const result = await manager.update(
+            ReportRunEntity,
+            {
+              requestedBy: userId,
+              tenantId: TenantWriteFence.unfencedTenant(),
+            },
+            {
               requestedBy: replacement.userId,
               requestedByHomeTenantId: replacement.homeTenantId,
-            })
-            .where('"requested_by" = :userId', { userId })
-            .andWhere(TenantWriteFence.unfenced('"report_runs"."tenant_id"'))
-            .execute();
+            },
+          );
           return result.affected ?? 0;
         },
       ),

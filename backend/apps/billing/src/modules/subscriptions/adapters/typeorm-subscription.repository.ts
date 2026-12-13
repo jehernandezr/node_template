@@ -26,11 +26,10 @@ export class TypeOrmSubscriptionRepository
   async lock(): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager
-        .createQueryBuilder(SubscriptionEntity, 'subscription')
-        .setLock('pessimistic_write')
-        .where('subscription.tenantId = :tenantId', { tenantId })
-        .getOne(),
+      manager.findOne(SubscriptionEntity, {
+        where: { tenantId },
+        lock: { mode: 'pessimistic_write' },
+      }),
     );
   }
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { InvoiceStatus } from '@contracts/billing';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { In, type EntityManager } from 'typeorm';
+import { In, LessThan, type EntityManager } from 'typeorm';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
@@ -64,18 +64,18 @@ export class TypeOrmInvoiceRepository
   async page(request: InvoicePageRequest): Promise<readonly Invoice[]> {
     const tenantId = this.tenantId();
     return this.read(async (manager) => {
-      const query = manager
-        .createQueryBuilder(InvoiceEntity, 'invoice')
-        .where('invoice.tenantId = :tenantId', { tenantId })
-        .orderBy('invoice.id', 'DESC')
-        .take(request.limit);
-      if (request.status !== undefined) {
-        query.andWhere('invoice.status = :status', { status: request.status });
-      }
-      if (request.afterId !== null) {
-        query.andWhere('invoice.id < :afterId', { afterId: request.afterId });
-      }
-      return this.withLines(manager, await query.getMany());
+      const rows = await manager.find(InvoiceEntity, {
+        where: {
+          tenantId,
+          ...(request.status === undefined ? {} : { status: request.status }),
+          ...(request.afterId === null
+            ? {}
+            : { id: LessThan(request.afterId) }),
+        },
+        order: { id: 'DESC' },
+        take: request.limit,
+      });
+      return this.withLines(manager, rows);
     });
   }
 

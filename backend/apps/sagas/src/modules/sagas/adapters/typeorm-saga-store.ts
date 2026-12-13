@@ -6,6 +6,9 @@ import {
 } from '@platform/persistence';
 import {
   In,
+  IsNull,
+  LessThan,
+  LessThanOrEqual,
   Not,
   type DataSource,
   type EntityManager,
@@ -179,12 +182,7 @@ export class TypeOrmSagaStore extends SagaStore {
       .returning('saga_id')
       .execute();
     if (recorded.raw.length === 0) {
-      await shard
-        .createQueryBuilder()
-        .delete()
-        .from(SagaInstanceEntity)
-        .where('"id" = :id', { id: instance.id })
-        .execute();
+      await shard.manager.delete(SagaInstanceEntity, { id: instance.id });
       throw TypeOrmSagaStore.duplicate(instance.id);
     }
     this.remember(instance.id, location.logicalShard);
@@ -252,17 +250,13 @@ export class TypeOrmSagaStore extends SagaStore {
    */
   override async steps(sagaId: string): Promise<StepLogEntry[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read(sagaId, (manager) =>
-      manager
-        .createQueryBuilder(SagaStepLogEntity, 's')
-        .innerJoin(SagaInstanceEntity, 'i', 'i.id = s.sagaId')
-        .where('s.sagaId = :sagaId AND i.tenantId = :tenantId', {
-          sagaId,
-          tenantId,
-        })
-        .orderBy('s.stepIndex', 'ASC')
-        .addOrderBy('s.direction', 'DESC')
-        .getMany(),
+    const rows = await this.read(sagaId, async (manager) =>
+      (await manager.existsBy(SagaInstanceEntity, { id: sagaId, tenantId }))
+        ? manager.find(SagaStepLogEntity, {
+            where: { sagaId },
+            order: { stepIndex: 'ASC', direction: 'DESC' },
+          })
+        : [],
     );
     return rows.map((row) => this.deps.steps.toDomain(row));
   }
@@ -299,26 +293,29 @@ export class TypeOrmSagaStore extends SagaStore {
   ): Promise<SagaInstance[]> {
     const rows = await this.everyShard('saga recovery', (shard) =>
       shard.transaction((manager) => {
-        const query = manager
-          .createQueryBuilder(SagaInstanceEntity, 'i')
-          .setLock('pessimistic_write')
-          .setOnLocked('skip_locked')
-          .where(
-            '((i.status IN (:...running) AND (i.leaseUntil IS NULL OR i.leaseUntil <= :now)) OR (i.status = :suspended AND i.nextAttemptAt IS NOT NULL AND i.nextAttemptAt <= :now))',
+        const ofType = types === null ? {} : { type: In([...types]) };
+        return manager.find(SagaInstanceEntity, {
+          where: [
             {
-              running: RUNNABLE_STATUSES,
-              suspended: SagaStatus.Suspended,
-              now,
+              status: In([...RUNNABLE_STATUSES]),
+              leaseUntil: IsNull(),
+              ...ofType,
             },
-          )
-          .orderBy('i.updatedAt', 'ASC')
-          .addOrderBy('i.id', 'ASC')
-          .limit(limit);
-        return (
-          types === null
-            ? query
-            : query.andWhere('i.type IN (:...types)', { types })
-        ).getMany();
+            {
+              status: In([...RUNNABLE_STATUSES]),
+              leaseUntil: LessThanOrEqual(now),
+              ...ofType,
+            },
+            {
+              status: SagaStatus.Suspended,
+              nextAttemptAt: LessThanOrEqual(now),
+              ...ofType,
+            },
+          ],
+          order: { updatedAt: 'ASC', id: 'ASC' },
+          take: limit,
+          lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
+        });
       }),
     );
     return rows
@@ -343,10 +340,11 @@ export class TypeOrmSagaStore extends SagaStore {
         .createQueryBuilder()
         .update(SagaInstanceEntity)
         .set({ leaseToken: token, leaseUntil: until })
-        .where(
-          '"id" = :id AND "tenant_id" = :tenantId AND ("lease_token" IS NULL OR "lease_until" IS NULL OR "lease_until" <= :now)',
-          { id, tenantId, now },
-        )
+        .where([
+          { id, tenantId, leaseToken: IsNull() },
+          { id, tenantId, leaseUntil: IsNull() },
+          { id, tenantId, leaseUntil: LessThanOrEqual(now) },
+        ])
         .execute();
       return result.affected === 1;
     });
@@ -363,10 +361,7 @@ export class TypeOrmSagaStore extends SagaStore {
         .createQueryBuilder()
         .update(SagaInstanceEntity)
         .set({ leaseUntil: until })
-        .where(
-          '"id" = :id AND "tenant_id" = :tenantId AND "lease_token" = :token',
-          { id, tenantId, token },
-        )
+        .where({ id, tenantId, leaseToken: token })
         .execute();
       return result.affected === 1;
     });
@@ -379,10 +374,7 @@ export class TypeOrmSagaStore extends SagaStore {
         .createQueryBuilder()
         .update(SagaInstanceEntity)
         .set({ leaseToken: null, leaseUntil: null })
-        .where(
-          '"id" = :id AND "tenant_id" = :tenantId AND "lease_token" = :token',
-          { id, tenantId, token },
-        )
+        .where({ id, tenantId, leaseToken: token })
         .execute(),
     );
   }
@@ -416,12 +408,7 @@ export class TypeOrmSagaStore extends SagaStore {
     }
     if (ids.length > 0) {
       const catalog = await this.deps.database.catalog();
-      await catalog
-        .createQueryBuilder()
-        .delete()
-        .from(SagaDirectoryEntity)
-        .where('"saga_id" IN (:...ids)', { ids })
-        .execute();
+      await catalog.manager.delete(SagaDirectoryEntity, { sagaId: In(ids) });
       for (const id of ids) {
         this.remembered.delete(id);
       }
@@ -436,34 +423,22 @@ export class TypeOrmSagaStore extends SagaStore {
     limit: number,
   ): Promise<string[]> {
     return shard.transaction(async (manager) => {
-      const doomed = await manager
-        .createQueryBuilder(SagaInstanceEntity, 'i')
-        .select(['i.id'])
-        .setLock('pessimistic_write')
-        .setOnLocked('skip_locked')
-        .where('i.status IN (:...statuses) AND i.updatedAt < :before', {
-          statuses: SETTLED_STATUSES,
-          before,
-        })
-        .orderBy('i.updatedAt', 'ASC')
-        .limit(limit)
-        .getMany();
+      const doomed = await manager.find(SagaInstanceEntity, {
+        select: { id: true },
+        where: {
+          status: In([...SETTLED_STATUSES]),
+          updatedAt: LessThan(before),
+        },
+        order: { updatedAt: 'ASC' },
+        take: limit,
+        lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
+      });
       const ids = doomed.map((row) => row.id);
       if (ids.length === 0) {
         return [];
       }
-      await manager
-        .createQueryBuilder()
-        .delete()
-        .from(SagaStepLogEntity)
-        .where('"saga_id" IN (:...ids)', { ids })
-        .execute();
-      await manager
-        .createQueryBuilder()
-        .delete()
-        .from(SagaInstanceEntity)
-        .where('"id" IN (:...ids)', { ids })
-        .execute();
+      await manager.delete(SagaStepLogEntity, { sagaId: In(ids) });
+      await manager.delete(SagaInstanceEntity, { id: In(ids) });
       return ids;
     });
   }
@@ -498,15 +473,12 @@ export class TypeOrmSagaStore extends SagaStore {
           updatedAt: props.updatedAt,
           version: () => '"version" + 1',
         })
-        .where(
-          '"id" = :id AND "tenant_id" = :tenantId AND "version" = :expectedVersion AND "lease_token" = :leaseToken',
-          {
-            id: instance.id,
-            tenantId,
-            expectedVersion: write.expectedVersion,
-            leaseToken: write.leaseToken,
-          },
-        )
+        .where({
+          id: instance.id,
+          tenantId,
+          version: write.expectedVersion,
+          leaseToken: write.leaseToken,
+        })
         .execute();
       if (update.affected !== 1) {
         await this.throwFenceFailure(

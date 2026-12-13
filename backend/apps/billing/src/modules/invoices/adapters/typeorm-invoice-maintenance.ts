@@ -5,6 +5,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
+import { In, LessThanOrEqual } from 'typeorm';
 import {
   InvoiceMaintenance,
   type TenantInvoice,
@@ -34,16 +35,15 @@ export class TypeOrmInvoiceMaintenance extends InvoiceMaintenance {
   ): Promise<readonly TenantInvoice[]> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager
-          .createQueryBuilder(InvoiceEntity, 'invoice')
-          .select(['invoice.id', 'invoice.tenantId'])
-          .where('invoice.status IN (:...unpaid)', {
-            unpaid: [InvoiceStatus.Issued, InvoiceStatus.Failed],
-          })
-          .andWhere('invoice.nextCollectionAt <= :now', { now })
-          .andWhere(TenantWriteFence.unfenced('invoice.tenant_id'))
-          .orderBy('invoice.id', 'ASC')
-          .getMany(),
+        manager.find(InvoiceEntity, {
+          select: { id: true, tenantId: true },
+          where: {
+            status: In([InvoiceStatus.Issued, InvoiceStatus.Failed]),
+            nextCollectionAt: LessThanOrEqual(now),
+            tenantId: TenantWriteFence.unfencedTenant(),
+          },
+          order: { id: 'ASC' },
+        }),
       ),
     );
     return outcome.results.flatMap((result) =>

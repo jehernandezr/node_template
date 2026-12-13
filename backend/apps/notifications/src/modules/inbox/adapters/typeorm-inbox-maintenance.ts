@@ -4,6 +4,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
+import { LessThan } from 'typeorm';
 import { InboxMaintenance } from '../ports/inbox-maintenance.ts';
 import { NotificationEntity } from './entities/notification.entity.ts';
 
@@ -23,15 +24,10 @@ export class TypeOrmInboxMaintenance extends InboxMaintenance {
   override async purgeReadBefore(cutoff: Date): Promise<number> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const result = await manager
-          .createQueryBuilder()
-          .delete()
-          .from(NotificationEntity)
-          .where('"read_at" < :cutoff', { cutoff })
-          .andWhere(
-            TenantWriteFence.unfenced('"notifications"."home_tenant_id"'),
-          )
-          .execute();
+        const result = await manager.delete(NotificationEntity, {
+          readAt: LessThan(cutoff),
+          homeTenantId: TenantWriteFence.unfencedTenant(),
+        });
         return result.affected ?? 0;
       }),
     );

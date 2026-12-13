@@ -9,7 +9,13 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import type { EntityManager } from 'typeorm';
+import {
+  And,
+  ILike,
+  MoreThan,
+  type EntityManager,
+  type FindOptionsWhere,
+} from 'typeorm';
 import {
   TenantCatalog,
   type TenantListing,
@@ -56,24 +62,33 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
     manager: EntityManager,
     filter: TenantListingFilter,
   ): Promise<TenantEntity[]> {
-    const query = manager
-      .createQueryBuilder(TenantEntity, 'tenant')
-      .where(TenantWriteFence.unfenced('"tenant"."tenant_id"'));
-    if (filter.status !== null) {
-      query.andWhere('tenant.status = :status', { status: filter.status });
-    }
-    if (filter.search !== null) {
-      query.andWhere(
-        '(tenant.slug ILIKE :search OR tenant.name ILIKE :search)',
-        {
-          search: `%${TypeOrmTenantCatalog.escapeLike(filter.search)}%`,
-        },
-      );
-    }
-    if (filter.afterSlug !== null) {
-      query.andWhere('tenant.slug > :after', { after: filter.afterSlug });
-    }
-    return query.orderBy('tenant.slug', 'ASC').limit(filter.limit).getMany();
+    const after = filter.afterSlug === null ? null : MoreThan(filter.afterSlug);
+    const matching = (
+      extra: FindOptionsWhere<TenantEntity>,
+    ): FindOptionsWhere<TenantEntity> => ({
+      tenantId: TenantWriteFence.unfencedTenant(),
+      ...(filter.status === null ? {} : { status: filter.status }),
+      ...(after === null ? {} : { slug: after }),
+      ...extra,
+    });
+    const pattern =
+      filter.search === null
+        ? null
+        : `%${TypeOrmTenantCatalog.escapeLike(filter.search)}%`;
+    return manager.find(TenantEntity, {
+      where:
+        pattern === null
+          ? matching({})
+          : [
+              matching({
+                slug:
+                  after === null ? ILike(pattern) : And(ILike(pattern), after),
+              }),
+              matching({ name: ILike(pattern) }),
+            ],
+      order: { slug: 'ASC' },
+      take: filter.limit,
+    });
   }
 
   private static escapeLike(text: string): string {

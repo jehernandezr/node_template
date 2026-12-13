@@ -5,7 +5,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import type { EntityManager } from 'typeorm';
+import { In, LessThan, type EntityManager } from 'typeorm';
 import { SubscriptionMaintenance } from '../ports/subscription-maintenance.ts';
 import { SubscriptionEntity } from './entities/subscription.entity.ts';
 
@@ -30,29 +30,27 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
 
   override dueForClosing(today: string): Promise<readonly string[]> {
     return this.tenantsWhere((manager) =>
-      manager
-        .createQueryBuilder(SubscriptionEntity, 'subscription')
-        .select(['subscription.id', 'subscription.tenantId'])
-        .where('subscription.status IN (:...open)', {
-          open: TypeOrmSubscriptionMaintenance.OPEN,
-        })
-        .andWhere('subscription.periodEnd < :today', { today })
-        .andWhere(TenantWriteFence.unfenced('subscription.tenant_id'))
-        .getMany(),
+      manager.find(SubscriptionEntity, {
+        select: { id: true, tenantId: true },
+        where: {
+          status: In(TypeOrmSubscriptionMaintenance.OPEN),
+          periodEnd: LessThan(today),
+          tenantId: TenantWriteFence.unfencedTenant(),
+        },
+      }),
     );
   }
 
   override pastDueBefore(cutoff: Date): Promise<readonly string[]> {
     return this.tenantsWhere((manager) =>
-      manager
-        .createQueryBuilder(SubscriptionEntity, 'subscription')
-        .select(['subscription.id', 'subscription.tenantId'])
-        .where('subscription.status = :status', {
+      manager.find(SubscriptionEntity, {
+        select: { id: true, tenantId: true },
+        where: {
           status: SubscriptionStatus.PastDue,
-        })
-        .andWhere('subscription.pastDueSince < :cutoff', { cutoff })
-        .andWhere(TenantWriteFence.unfenced('subscription.tenant_id'))
-        .getMany(),
+          pastDueSince: LessThan(cutoff),
+          tenantId: TenantWriteFence.unfencedTenant(),
+        },
+      }),
     );
   }
 

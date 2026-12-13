@@ -64,6 +64,7 @@ Example in `references/examples.md`, section "Repositories and mappers".
 - A cross-shard query is explicit, with a concurrency limit and a possibly partial result. <!-- id: backend-persistence-typeorm.34 -->
 - A use case never opens a shard: `TenantContext` belongs to `backend/libs/platform`. The entry sets the tenant (HTTP, message delivery, internal RPC, saga), a job runs its per-tenant items with `TenantFanOut.each`, and another tenant or a user goes through `forTenant` or `forUser` on the port. The `no-shard-scope` guard enforces it with no exceptions. <!-- id: backend-persistence-typeorm.35 -->
 - Code reaches the database through the TypeORM repository API, its query builder or `EntityQueries`, never with SQL written by hand in `query`. Only migrations write SQL; what TypeORM cannot express goes into `EntityQueries`. The tenant move's `TableCopier` and `LogicalReplicationTransfer` are the only other exceptions. <!-- id: backend-persistence-typeorm.36 -->
+- A service states its criteria with the entity's find options (`find`, `delete`, `update` with `In`, `LessThan`, `IsNull`, `And`...), the operators of `@platform/persistence` (`TenantWriteFence.unfencedTenant`, `unfencedVia`) and `EntityQueries`, never with SQL text in `where`, `orderBy`, `select`, a join or `Raw`: a renamed property then fails the typecheck. Only the platform libraries, which hold the query layer, write those. <!-- id: backend-persistence-typeorm.37 -->
 
 ## Before integrating
 
