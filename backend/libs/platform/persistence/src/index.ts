@@ -11,6 +11,7 @@ export * from './errors/persistence-error-code.enum.ts';
 export * from './across-shards.ts';
 export * from './catalog-data-source.ts';
 export * from './catalog-repository.ts';
+export * from './entity-inserts.ts';
 export * from './config-instance-endpoint-resolver.ts';
 export * from './entity-manager-provider.ts';
 export * from './persistence-metric.enum.ts';

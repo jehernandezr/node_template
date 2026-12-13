@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
+import {
+  CatalogDataSource,
+  CatalogRepository,
+  EntityInserts,
+} from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import type { TenantMove } from '../domain/tenant-move.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
@@ -20,22 +24,17 @@ export class TypeOrmTenantMoveLog
    * The unique index of moves in progress decides between two simultaneous launches.
    */
   async start(move: TenantMove): Promise<boolean> {
-    const inserted: unknown[] = await this.write((manager) =>
-      manager.query(
-        'INSERT INTO "tenant_moves" ("move_id", "tenant_id", "target_group", "target_region", "saga_id", "status", "started_at") ' +
-          'VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING RETURNING "move_id"',
-        [
-          move.moveId,
-          move.tenantId,
-          move.targetGroup,
-          move.targetRegion,
-          move.sagaId,
-          move.status,
-          move.startedAt,
-        ],
-      ),
+    return this.write((manager) =>
+      EntityInserts.ifAbsent(manager, TenantMoveEntity, {
+        moveId: move.moveId,
+        tenantId: move.tenantId,
+        targetGroup: move.targetGroup,
+        targetRegion: move.targetRegion,
+        sagaId: move.sagaId,
+        status: move.status,
+        startedAt: move.startedAt,
+      }),
     );
-    return inserted.length > 0;
   }
 
   async runningFor(tenantId: string): Promise<TenantMove | null> {
