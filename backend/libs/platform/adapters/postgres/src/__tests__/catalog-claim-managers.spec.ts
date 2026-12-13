@@ -1,10 +1,12 @@
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import {
   ManagerIntent,
   ReplicaRunners,
   type CatalogDataSource,
 } from '@platform/persistence';
-import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { EntityManager } from 'typeorm';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.ts';
 import { CatalogEntityManagers } from '../database/catalog-entity-managers.ts';

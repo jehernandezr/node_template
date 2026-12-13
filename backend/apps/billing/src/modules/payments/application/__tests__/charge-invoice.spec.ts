@@ -1,4 +1,3 @@
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { Currency } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -9,6 +8,7 @@ import {
   InMemoryPaymentAttempts,
 } from '../../../../__tests__/utils/in-memory-payment-attempts.ts';
 import { ChargeInvoiceUseCase } from '../charge-invoice.use-case.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const REQUEST = {
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
@@ -22,7 +22,7 @@ const REQUEST = {
 class ChargeHarness {
   readonly clock = new FixedClock(new Date('2026-12-01T00:05:00.000Z'));
   readonly provider = new ApprovingPaymentProvider();
-  readonly tenant = new TenantTestContext(new SilentLogger());
+  readonly tenant = new TenantTestContext(new RecordingLogger());
   readonly attempts: InMemoryPaymentAttempts;
   private readonly ids = new SequentialIdGenerator();
 

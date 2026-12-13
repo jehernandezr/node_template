@@ -1,6 +1,5 @@
 import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
@@ -17,6 +16,7 @@ import {
   TestRealtimeHost,
   type MountedTransports,
 } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const SSE_PATH = '/v1/notifications/stream';
 const NAMESPACE = '/notifications';
@@ -39,7 +39,7 @@ describe('realtime transports in one process', () => {
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
       new SystemClock(),
-      new SilentLogger(),
+      new RecordingLogger(),
       HEARTBEAT_MS,
     );
     const authenticator = new BearerStreamAuthenticator(auth.verifier);
@@ -56,7 +56,7 @@ describe('realtime transports in one process', () => {
       auth,
       baseUrl: host.url(),
       resumeUrl: host.url(),
-      publisher: new RealtimePublisher(stream, presence, new SilentLogger()),
+      publisher: new RealtimePublisher(stream, presence, new RecordingLogger()),
       presence,
     };
   });

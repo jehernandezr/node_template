@@ -12,7 +12,6 @@ import {
   FakeSqsClient,
   GenerateReport,
   GetQueueUrlCommand,
-  RecordingLogger,
   reportsContract,
 } from '@platform/adapters-aws/test-utils';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
@@ -22,6 +21,7 @@ import {
   InMemoryProcessedMessageStore,
   TestDispatcherParts,
 } from '@platform/messaging/test-utils';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**
  * A real `SqsLambdaHandler` of the `reports-work` queue of the AWS test contracts, over a fake SQS client: a report

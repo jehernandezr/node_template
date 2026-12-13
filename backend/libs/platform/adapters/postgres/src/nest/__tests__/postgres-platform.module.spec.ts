@@ -3,7 +3,10 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { Clock, IdempotencyStore, IdGenerator } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { LoggerPort, MetricsPort } from '@platform/observability';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import {
   AcrossShards,
   TenantMaintenanceSession,
@@ -13,10 +16,7 @@ import {
   PersistenceContextProvider,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
-import {
-  FixedPersistenceContextProvider,
-  RecordingLogger,
-} from '@platform/persistence/test-utils';
+import { FixedPersistenceContextProvider } from '@platform/persistence/test-utils';
 import { PostgresPlatformModule } from '../postgres-platform.module.ts';
 import { DirectoryShardLister } from '../../directory/directory-shard-lister.ts';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';

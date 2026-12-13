@@ -12,9 +12,9 @@ import {
 import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
 import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.ts';
 import { MfaFacade } from '../../application/mfa.facade.ts';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
 import { UserFailureCap } from '../../application/user-failure-cap.ts';
 import type { StartPendingInput } from '../../domain/start-pending-input.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** Pending authentications in memory. The `mfaToken`s are `mfa-1`, `mfa-2`, ... */
 export class InMemoryMfaFacade extends MfaFacade {

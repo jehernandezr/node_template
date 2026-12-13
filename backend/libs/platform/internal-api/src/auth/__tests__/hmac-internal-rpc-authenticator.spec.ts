@@ -1,11 +1,12 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InternalApiError } from '../../errors/internal-api-error.ts';
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { InternalHeader } from '../../transport/internal-header.enum.ts';
 import { HmacInternalRpcAuthenticator } from '../hmac-internal-rpc-authenticator.ts';
 import { HmacSigner } from '../../signing/hmac-signer.ts';
 import type { SignableRequest } from '../signable-request.ts';
+import { LogLevel } from '@platform/observability';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const SECRET = 'test-secret-of-the-authenticator';
 const PATH = '/internal/calls/billing.invoices.create.v1';
@@ -138,6 +139,7 @@ describe('HmacInternalRpcAuthenticator', () => {
       });
       expect(logger.warnings).toEqual([
         {
+          level: LogLevel.Warn,
           message: 'internal RPC signed with another HMAC format version',
           fields: { receivedVersion: logged, expectedVersion: '2' },
         },

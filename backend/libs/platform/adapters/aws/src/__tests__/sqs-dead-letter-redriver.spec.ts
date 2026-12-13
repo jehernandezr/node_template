@@ -7,8 +7,8 @@ import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
 import type { SqsDelivery } from '../sqs-delivery.ts';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import { TestTopology } from './utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 function setup(queueName: string) {
   const sqs = new FakeSqsClient().on(GetQueueUrlCommand, (input) => ({
@@ -64,7 +64,7 @@ describe('SqsDeadLetterRedriver', () => {
         },
       },
     });
-    expect(logger.lines).toContainEqual(
+    expect(logger.entries).toContainEqual(
       expect.objectContaining({
         level: 'warn',
         message: 'message dead-lettered',
@@ -137,7 +137,7 @@ describe('SqsDeadLetterRedriver', () => {
     });
 
     expect(await redriver.copy(delivery, deadLetter)).toBe(false);
-    expect(logger.lines).toContainEqual(
+    expect(logger.entries).toContainEqual(
       expect.objectContaining({
         level: 'error',
         message: 'could not copy the message to the dead-letter queue',

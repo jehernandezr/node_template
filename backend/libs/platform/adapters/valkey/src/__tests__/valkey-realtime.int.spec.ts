@@ -5,7 +5,6 @@ import {
 } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
 import { Valkey } from 'iovalkey';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import {
   AuthStateStreamRevocations,
   BearerStreamAuthenticator,
@@ -36,6 +35,7 @@ import {
   ValkeyOutage,
   ValkeyTestServer,
 } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const PREFIX = 'notifications';
 const SSE_PATH = '/v1/notifications/stream';
@@ -82,7 +82,7 @@ class RealtimeInstance {
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
       new SystemClock(),
-      new SilentLogger(),
+      new RecordingLogger(),
       HEARTBEAT_MS,
     );
     const authenticator = new BearerStreamAuthenticator(auth.verifier);
@@ -243,7 +243,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           ),
           new SequentialIdGenerator(),
           new SystemClock(),
-          new SilentLogger(),
+          new RecordingLogger(),
           SHORT_HEARTBEAT_MS,
         );
         auth = await RealtimeTestAuth.create();
@@ -308,7 +308,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           publisher: new RealtimePublisher(
             first.stream,
             first.presence,
-            new SilentLogger(),
+            new RecordingLogger(),
           ),
           presence: first.presence,
         };

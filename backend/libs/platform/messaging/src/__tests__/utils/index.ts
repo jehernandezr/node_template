@@ -22,7 +22,6 @@ export { runOutboxStoreContract } from './run-outbox-store-contract.ts';
 export type { OutboxStoreContractEnv } from './run-outbox-store-contract.ts';
 export { runProcessedMessageStoreContract } from './run-processed-message-store-contract.ts';
 export type { ProcessedMessageStoreContractEnv } from './run-processed-message-store-contract.ts';
-export { SilentLogger } from './silent-logger.ts';
 export {
   RecordingMessageBus,
   type RecordedMessage,

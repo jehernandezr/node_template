@@ -1,6 +1,9 @@
 import type { ShardRouter } from '@platform/sharding';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
 import type { PersistenceContextProvider } from '../../context/persistence-context-provider.ts';
 import { EntityManagerProvider } from '../../entity-manager-provider.ts';
@@ -11,7 +14,6 @@ import { ShardResolver } from '../../shard-resolver.ts';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
 import { FakeDataSourceFactory } from './fake-data-source-factory.ts';
 import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
-import { RecordingLogger } from './recording-logger.ts';
 import type { StubDataSource } from './stub-data-source.ts';
 import type { StubQueryRunner } from './stub-query-runner.ts';
 

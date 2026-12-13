@@ -3,20 +3,18 @@ import {
   NotificationChannel,
   NotificationType,
 } from '@contracts/notifications';
-import {
-  InMemoryTransactionManager,
-  SilentLogger,
-} from '@platform/messaging/test-utils';
+import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryFinanceProjection } from '../../__tests__/utils/index.ts';
 import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const TOTAL = { amountMinor: 189_000, currency: Currency.Cop };
 
 class FinanceEventsHarness {
-  private readonly tenant = new TenantTestContext(new SilentLogger());
+  private readonly tenant = new TenantTestContext(new RecordingLogger());
   readonly projection = new InMemoryFinanceProjection(this.tenant);
   readonly events = this.tenant.delivered(
     new ProjectFinanceEventsUseCase(

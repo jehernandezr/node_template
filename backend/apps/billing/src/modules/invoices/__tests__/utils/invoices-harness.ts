@@ -4,9 +4,11 @@ import {
   SubscriptionStatus,
 } from '@contracts/billing';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
-import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
+import {
+  RecordingAlarmMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
 import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
@@ -43,7 +45,7 @@ export class InvoicesHarness {
   readonly payments: ScriptedPayments;
   readonly paymentsModule = new PaymentsHarness(this.clock);
   readonly attempts = this.paymentsModule.attempts;
-  readonly logger = new SilentLogger();
+  readonly logger = new RecordingLogger();
   readonly alarms = new RecordingAlarmMetrics();
   private readonly ids = new SequentialIdGenerator();
 

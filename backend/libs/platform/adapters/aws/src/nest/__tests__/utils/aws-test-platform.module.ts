@@ -1,12 +1,11 @@
-import { TestDispatcherParts } from '@platform/messaging/test-utils';
+import {
+  TestDispatcherParts,
+  InMemoryProcessedMessageStore,
+} from '@platform/messaging/test-utils';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { MessageDispatcher } from '@platform/messaging';
-import {
-  InMemoryProcessedMessageStore,
-  SilentLogger,
-} from '@platform/messaging/test-utils';
 import {
   LoggerPort,
   Redactor,
@@ -15,6 +14,7 @@ import {
 } from '@platform/observability';
 import { AWS_TEST_SETTINGS } from '../../../__tests__/utils/aws-test-settings.ts';
 import { TestTopology } from '../../../__tests__/utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**
  * What a real application provides around the adapter: configuration,
@@ -24,7 +24,7 @@ import { TestTopology } from '../../../__tests__/utils/test-topology.ts';
 @Module({
   imports: [ConfigModule.forRoot({ env: { ...AWS_TEST_SETTINGS } })],
   providers: [
-    { provide: LoggerPort, useValue: new SilentLogger() },
+    { provide: LoggerPort, useValue: new RecordingLogger() },
     {
       provide: TraceContextRestorer,
       useValue: new TraceContextRestorer(new Tracing(new Redactor())),

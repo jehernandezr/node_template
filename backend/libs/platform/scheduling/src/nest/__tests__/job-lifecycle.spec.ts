@@ -9,11 +9,11 @@ import { JobLifecycle } from '../job-lifecycle.ts';
 import type { SchedulingModuleOptions } from '../scheduling-module-options.ts';
 import {
   Eventually,
-  FakeLogger,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
 } from '../../__tests__/utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 
@@ -27,13 +27,13 @@ class FakeDiscovery {
 
 describe('JobLifecycle', () => {
   let clock: FixedClock;
-  let logger: FakeLogger;
+  let logger: RecordingLogger;
   let metrics: RecordingMetrics;
   let runner: JobRunner;
 
   beforeEach(() => {
     clock = new FixedClock(START);
-    logger = new FakeLogger();
+    logger = new RecordingLogger();
     metrics = new RecordingMetrics();
     const random = new FixedRandomSource([0.5], 1);
     runner = new JobRunner(

@@ -1,8 +1,9 @@
-import { Eventually, SilentLogger } from '@platform/messaging/test-utils';
+import { Eventually } from '@platform/messaging/test-utils';
 import { RealtimeSession } from '../session/realtime-session.ts';
 import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
 import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.ts';
 import { RecordingSink } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const principal = {
   userId: 'user-ana',
@@ -33,7 +34,13 @@ const sessionOver = (
   sink: RecordingSink,
   lastEventId?: string,
 ) =>
-  new RealtimeSession(stream, principal, sink, lastEventId, new SilentLogger());
+  new RealtimeSession(
+    stream,
+    principal,
+    sink,
+    lastEventId,
+    new RecordingLogger(),
+  );
 
 describe('RealtimeSession', () => {
   describe('when it opens', () => {

@@ -14,8 +14,8 @@ import {
   InMemoryProcessedMessageStore,
   InMemoryTransactionManager,
   RecordingEnvelopePublisher,
-  SilentLogger,
 } from '../../../__tests__/utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**
  * Adapters and services that, in an application, provide observability and the
@@ -32,8 +32,8 @@ import {
     },
     { provide: FailureClassifier, useFactory: () => new FailureClassifier() },
     { provide: MetricsPort, useFactory: () => new NoopMetrics() },
-    SilentLogger,
-    { provide: LoggerPort, useExisting: SilentLogger },
+    RecordingLogger,
+    { provide: LoggerPort, useExisting: RecordingLogger },
     InMemoryTransactionManager,
     { provide: TransactionManager, useExisting: InMemoryTransactionManager },
     {
@@ -56,7 +56,7 @@ import {
     TraceContextRestorer,
     FailureClassifier,
     MetricsPort,
-    SilentLogger,
+    RecordingLogger,
     LoggerPort,
     TransactionManager,
     InMemoryTransactionManager,

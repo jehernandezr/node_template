@@ -6,8 +6,6 @@ export { ScriptedValkeyRunner } from './scripted-valkey-runner.ts';
 export type { RecordedCommand } from './scripted-valkey-runner.ts';
 export { ServerClock } from './server-clock.ts';
 export { ValkeyTestServer } from './valkey-test-server.ts';
-export { RecordingLogger } from './recording-logger.ts';
-export type { RecordedError } from './recording-logger.ts';
 export { StaticTokenProvider } from './static-token-provider.ts';
 export { ValkeyExecutors } from './valkey-executors.ts';
 export { RecordingChangeHandler } from './recording-change-handler.ts';

@@ -57,7 +57,7 @@ describe('ExpireRunsUseCase', () => {
 
     await harness.expireRuns(new StalledRunsMaintenance(stalled)).execute();
 
-    expect(harness.logger.lines).toEqual([
+    expect(harness.logger.entries).toEqual([
       expect.objectContaining({
         message: 'stalled report run not failed',
         fields: expect.objectContaining({ runId: first.runId }),

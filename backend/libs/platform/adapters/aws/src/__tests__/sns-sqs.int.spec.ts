@@ -1,5 +1,12 @@
-import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
-import { TestDispatcherParts } from '@platform/messaging/test-utils';
+import {
+  FixedTraceContextRestorer,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
+import {
+  TestDispatcherParts,
+  InMemoryOutboxStore,
+  InMemoryProcessedMessageStore,
+} from '@platform/messaging/test-utils';
 import { SNSClient } from '@aws-sdk/client-sns';
 import { ReceiveMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import {
@@ -14,10 +21,6 @@ import {
   OutboxRelay,
   PermanentMessageError,
 } from '@platform/messaging';
-import {
-  InMemoryOutboxStore,
-  InMemoryProcessedMessageStore,
-} from '@platform/messaging/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import {
   GenericContainer,
@@ -36,7 +39,6 @@ import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
 import { SqsPoller } from '../sqs-poller.ts';
 import { LocalStackProvisioner } from './utils/localstack-provisioner.ts';
 import { PollUntil } from './utils/poll-until.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import {
   GenerateReport,
   LedgerPosted,

@@ -4,10 +4,7 @@ import {
   type InvoiceChange,
 } from '@contracts/billing';
 import { TaskStatus, type TaskChange } from '@contracts/tasks';
-import {
-  InMemoryTransactionManager,
-  SilentLogger,
-} from '@platform/messaging/test-utils';
+import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.ts';
 import {
@@ -21,6 +18,7 @@ import {
 import { BackfillProjectionsUseCase } from '../backfill-projections.use-case.ts';
 import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -58,7 +56,7 @@ const invoice = (overrides: Partial<InvoiceChange> = {}): InvoiceChange => ({
 });
 
 class BackfillHarness {
-  private readonly tenant = new TenantTestContext(new SilentLogger());
+  private readonly tenant = new TenantTestContext(new RecordingLogger());
   private readonly transactions = new InMemoryTransactionManager();
   readonly taskHistory = new PagedTaskHistory();
   readonly invoiceHistory = new PagedInvoiceHistory();
@@ -79,7 +77,7 @@ class BackfillHarness {
     new InMemoryBackfillProgress(this.tenant),
     this.tenant.fanOut,
     this.transactions,
-    new SilentLogger(),
+    new RecordingLogger(),
   );
 }
 

@@ -3,7 +3,7 @@ import type { DynamicModule } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { BloomFilterFactory } from '@platform/bloom';
 import { ConfigValidationError } from '@platform/config';
-import { HealthRegistry } from '@platform/observability';
+import { HealthRegistry, LogLevel } from '@platform/observability';
 import { HealthState, JobLock } from '@platform/kernel';
 import type { Valkey } from 'iovalkey';
 import { ValkeyAuthRevocationFeed } from '../../auth/valkey-auth-revocation-feed.ts';
@@ -28,7 +28,6 @@ import {
   FakePubSubBroker,
   FakeValkeyClient,
   PollUntil,
-  RecordingLogger,
   StaticTokenProvider,
   ThrowingCircuitListener,
 } from '../../__tests__/utils/index.ts';
@@ -39,6 +38,7 @@ import { VALKEY_CLIENT } from '../valkey.tokens.ts';
 import { AuthSourcesTestModule } from './utils/auth-sources-test.module.ts';
 import { EmptyJwksKeySource } from './utils/empty-jwks-key-source.ts';
 import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 describe('ValkeyModule', () => {
   let logger: RecordingLogger;
@@ -191,6 +191,7 @@ describe('ValkeyModule', () => {
 
     await PollUntil.run(() => logger.errors.length === 1);
     expect(logger.errors[0]).toEqual({
+      level: LogLevel.Error,
       message: 'shard directory change not delivered',
       fields: {
         error: {
@@ -217,6 +218,7 @@ describe('ValkeyModule', () => {
 
     expect(logger.errors).toEqual([
       {
+        level: LogLevel.Error,
         message: 'valkey circuit listener failed',
         fields: { error: expect.objectContaining({ name: 'Error' }) },
       },

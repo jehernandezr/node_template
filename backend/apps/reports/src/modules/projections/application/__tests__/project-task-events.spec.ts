@@ -1,11 +1,9 @@
 import { TaskField, TaskStatus } from '@contracts/tasks';
-import {
-  InMemoryTransactionManager,
-  SilentLogger,
-} from '@platform/messaging/test-utils';
+import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryTaskProjection } from '../../__tests__/utils/index.ts';
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -17,7 +15,7 @@ const ACTOR = {
 const NOVEMBER = { from: '2026-11-01', to: '2026-11-30' };
 
 class TaskEventsHarness {
-  private readonly tenant = new TenantTestContext(new SilentLogger());
+  private readonly tenant = new TenantTestContext(new RecordingLogger());
   readonly projection = new InMemoryTaskProjection(this.tenant);
   readonly events = this.tenant.delivered(
     new ProjectTaskEventsUseCase(

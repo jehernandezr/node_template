@@ -15,6 +15,5 @@ export type { PostgresTestServers } from './postgres-test-servers.ts';
 export { RecordingDatabaseTokenProvider } from './recording-database-token-provider.ts';
 export { FakeDataSourceFactory } from './fake-data-source-factory.ts';
 export { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
-export { RecordingLogger } from './recording-logger.ts';
 export { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.ts';
 export { InMemoryUserErasures } from './in-memory-user-erasures.ts';

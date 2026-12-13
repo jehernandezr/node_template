@@ -1,5 +1,13 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  ConsistentHashStrategy,
+  ShardRouter,
+  TenantWriteWaiter,
+  type TenantWriteGate,
+} from '@platform/sharding';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
 import { DeployEnvironment, Secret } from '@platform/config';
@@ -10,11 +18,6 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import {
-  ShardRouter,
-  TenantWriteWaiter,
-  type TenantWriteGate,
-} from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
@@ -46,7 +49,6 @@ import type { TenantWriteFence } from '../../tenant-write-fence.ts';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
 import type { EntityManager } from 'typeorm';
 import { StaticShardLister } from './static-shard-lister.ts';
-import { RecordingLogger } from './recording-logger.ts';
 import { TestDatabaseServer } from './test-database-server.ts';
 
 /** Options of {@link ShardedTestDatabase}. */

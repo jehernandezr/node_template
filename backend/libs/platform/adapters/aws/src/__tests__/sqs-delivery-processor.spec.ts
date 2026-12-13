@@ -1,4 +1,7 @@
-import { TestDispatcherParts } from '@platform/messaging/test-utils';
+import {
+  TestDispatcherParts,
+  InMemoryProcessedMessageStore,
+} from '@platform/messaging/test-utils';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   ChangeMessageVisibilityCommand,
@@ -12,7 +15,6 @@ import {
   PermanentMessageError,
   topologyFromContracts,
 } from '@platform/messaging';
-import { InMemoryProcessedMessageStore } from '@platform/messaging/test-utils';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { DeliveryAction } from '../delivery-action.enum.ts';
@@ -23,7 +25,6 @@ import type { SqsDelivery } from '../sqs-delivery.ts';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 import { EnvelopeBody } from './utils/envelope-body.ts';
 import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import {
   GenerateReport,
   ledgerContract,
@@ -33,6 +34,7 @@ import {
   tasksContract,
 } from './utils/test-contracts.ts';
 import { TestTopology } from './utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const transient = () =>
   Object.assign(new Error('database down'), { retryable: true });
@@ -302,7 +304,7 @@ describe('SqsDeliveryProcessor', () => {
     expect(reports).toEqual([
       { messageId: 'boom', action: DeliveryAction.Redeliver },
     ]);
-    expect(logger.lines).toContainEqual(
+    expect(logger.entries).toContainEqual(
       expect.objectContaining({ level: 'error', message: 'dispatcher threw' }),
     );
   });

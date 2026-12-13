@@ -24,6 +24,5 @@ export { LatticeEventBuilder } from './lattice-event.builder.ts';
 export { ClosingApplicationFactory } from '../../nest/bootstrap/__tests__/utils/closing-application-factory.ts';
 export { PlainDataStores } from '../../nest/runtime/__tests__/utils/plain-data-stores.ts';
 export { DeployedServiceHost } from '../../nest/runtime/__tests__/utils/deployed-service-host.ts';
-export { RecordingLogger, type RecordedLog } from './recording-logger.ts';
 export { InMemoryShardRegistry } from './in-memory-shard-registry.ts';
 export { TenantIsolationCoverage } from './tenant-isolation-coverage.ts';

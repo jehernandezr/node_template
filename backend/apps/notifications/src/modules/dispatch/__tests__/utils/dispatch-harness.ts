@@ -26,7 +26,7 @@ import {
   RecordingRealtime,
   StaticRecipients,
 } from './dispatch-fakes.ts';
-import { RecordingLogger } from './recording-logger.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** The pending or failed in-memory deliveries whose next attempt is due, as the job would see them. */
 class InMemoryFailedDeliveries extends FailedDeliveries {

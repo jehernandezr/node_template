@@ -12,7 +12,6 @@ import {
   InMemoryOutboxStore,
   InMemoryProcessedMessageStore,
   RecordingEnvelopePublisher,
-  SilentLogger,
 } from '../../__tests__/utils/index.ts';
 import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
 import { MessageDispatcher } from '../../dispatch/message-dispatcher.ts';
@@ -36,6 +35,7 @@ import {
   TestPlatformModule,
   UserRegisteredV1,
 } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const events = new TopicDef('user-events');
 const topology = new Topology({
@@ -203,7 +203,7 @@ describe('MessagingModule', () => {
           TestPlatformModule,
           ResilienceModule.forRoot(),
           SchedulingModule.forRoot({
-            logger: SilentLogger,
+            logger: RecordingLogger,
             metrics: MetricsPort,
             mode: SchedulingMode.External,
           }),

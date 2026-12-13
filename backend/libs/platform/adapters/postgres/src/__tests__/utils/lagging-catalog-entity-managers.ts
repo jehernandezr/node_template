@@ -1,6 +1,8 @@
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
-import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { TenantPlacement } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.ts';

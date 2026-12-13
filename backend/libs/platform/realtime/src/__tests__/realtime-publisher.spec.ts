@@ -1,5 +1,4 @@
 import { SystemClock } from '@platform/kernel';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
 import { RealtimePublisher } from '../realtime-publisher.ts';
 import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
@@ -7,6 +6,7 @@ import {
   UnavailablePresenceTracker,
   UnavailableRealtimeStream,
 } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 describe('RealtimePublisher', () => {
   it('appends the frame to the user stream', async () => {
@@ -14,7 +14,7 @@ describe('RealtimePublisher', () => {
     const publisher = new RealtimePublisher(
       stream,
       new InMemoryPresenceTracker(new SystemClock()),
-      new SilentLogger(),
+      new RecordingLogger(),
     );
 
     await expect(
@@ -26,7 +26,7 @@ describe('RealtimePublisher', () => {
     const publisher = new RealtimePublisher(
       new UnavailableRealtimeStream(),
       new InMemoryPresenceTracker(new SystemClock()),
-      new SilentLogger(),
+      new RecordingLogger(),
     );
 
     await expect(
@@ -38,7 +38,7 @@ describe('RealtimePublisher', () => {
     const publisher = new RealtimePublisher(
       new InMemoryRealtimeStream(),
       new UnavailablePresenceTracker(),
-      new SilentLogger(),
+      new RecordingLogger(),
     );
 
     await expect(publisher.isOnline('user-1')).resolves.toBe(false);

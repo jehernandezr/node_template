@@ -14,7 +14,6 @@ import {
   Tracing,
 } from '@platform/observability';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import {
   EmailLedger,
   EmailReservationKind,
@@ -29,6 +28,7 @@ import { RecipientFingerprint } from '../../ports/recipient-fingerprint.ts';
 import { EmailTemplates } from '../../domain/templates/email-templates.ts';
 import { NotificationsSettings } from '../../../../notifications.settings.ts';
 import { SendEmailUseCase } from '../send-email.use-case.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 class InMemoryLedger extends EmailLedger {
   readonly records = new Map<string, EmailRecord>();
@@ -164,7 +164,7 @@ const setup = (sender: EmailSender = new RecordingSender()) => {
     new LowercaseFingerprint(),
     new EmailTemplates(),
     new RequestContextStore(new Tracing(new Redactor())),
-    new SilentLogger(),
+    new RecordingLogger(),
     retryWait,
     new NotificationsSettings(config),
   );

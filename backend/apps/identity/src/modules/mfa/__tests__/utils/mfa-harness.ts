@@ -38,9 +38,9 @@ import { VerifyMfaUseCase } from '../../application/verify-mfa.use-case.ts';
 import { EphemeralChallengeStore } from '../../adapters/ephemeral-challenge-store.ts';
 import { EphemeralPendingAuthenticationStore } from '../../adapters/ephemeral-pending-authentication-store.ts';
 import type { MfaFactorRepository } from '../../ports/mfa-factor-repository.ts';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
 import { InMemoryMfaFactors } from './in-memory-mfa-factors.ts';
 import { PlainSecretBox } from './plain-secret-box.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**
  * The second factor use cases of one user over the real pending and challenge stores on an in-memory ephemeral

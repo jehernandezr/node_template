@@ -4,7 +4,6 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   InMemoryTransactionManager,
   RecordingMessageBus,
-  SilentLogger,
 } from '@platform/messaging/test-utils';
 import type { MessageInput, SendOptions } from '@platform/messaging';
 import {
@@ -16,6 +15,7 @@ import { BufferedUsageRecorder } from '../buffered-usage-recorder.ts';
 import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.ts';
 import { UsageFlushJob } from '../usage-flush.job.ts';
 import { UsageWindowClock } from '../usage-window-clock.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -58,7 +58,7 @@ const setup = (failingTenant?: string) => {
     bus,
     transactions,
     context: new RequestContextStore(new Tracing(new Redactor())),
-    logger: new SilentLogger(),
+    logger: new RecordingLogger(),
   });
   return {
     bus,

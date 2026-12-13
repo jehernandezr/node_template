@@ -3,13 +3,13 @@ import { AccessTokenVerifier, AuthStateReader } from '@platform/auth';
 import { ConfigModule } from '@platform/config/nest';
 import { Clock, IdGenerator, SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { Global, Module } from '@nestjs/common';
 import { RealtimePublisher } from '../../realtime-publisher.ts';
 import { RealtimeStream } from '../../stream/realtime-stream.ts';
 import { RealtimeTestAuth } from '../../__tests__/utils/index.ts';
 import { RealtimeModule } from '../realtime.module.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const auth = RealtimeTestAuth.create();
 
@@ -18,7 +18,7 @@ const auth = RealtimeTestAuth.create();
   providers: [
     { provide: Clock, useValue: new SystemClock() },
     { provide: IdGenerator, useValue: new SequentialIdGenerator() },
-    { provide: LoggerPort, useValue: new SilentLogger() },
+    { provide: LoggerPort, useValue: new RecordingLogger() },
     {
       provide: AccessTokenVerifier,
       useFactory: async () => (await auth).verifier,

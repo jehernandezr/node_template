@@ -1,8 +1,8 @@
-import { InMemoryMetrics } from '@platform/observability/test-utils';
 import {
+  InMemoryMetrics,
   RecordingLogger,
-  ShardedTestDatabase,
-} from '@platform/persistence/test-utils';
+} from '@platform/observability/test-utils';
+import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { PersistenceFeature, ReplicaRunners } from '@platform/persistence';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.ts';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';

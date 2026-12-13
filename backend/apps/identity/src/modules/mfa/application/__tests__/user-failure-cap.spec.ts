@@ -2,8 +2,8 @@ import { IdentityErrorCode } from '@contracts/identity';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
 import { UserFailureCap } from '../user-failure-cap.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const USER = '01941f29-7c00-7000-8000-000000000021';
 const ALLOWED_FAILURES = LockoutRules.mfa.maxFailures;
@@ -72,7 +72,7 @@ describe('UserFailureCap.check', () => {
     await expect(cap.check(USER, () => Promise.resolve(true))).resolves.toBe(
       true,
     );
-    expect(logger.lines).toEqual([
+    expect(logger.entries).toEqual([
       expect.objectContaining({
         fields: { error: 'valkey unavailable' },
       }),
