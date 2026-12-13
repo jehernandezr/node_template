@@ -24,10 +24,7 @@ import {
   SchedulingMetric,
   SchedulingMetricAttribute,
 } from '../scheduling-metric.enum.ts';
-import {
-  RecordingJob,
-  RecordingJobBehavior,
-} from './utils/index.ts';
+import { RecordingJob, RecordingJobBehavior } from './utils/index.ts';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
