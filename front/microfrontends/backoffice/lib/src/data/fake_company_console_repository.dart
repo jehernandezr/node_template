@@ -19,6 +19,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
   final int pageSize;
 
   final Map<String, TenantStatus> _changedStatus = {};
+  final Map<String, SagaStatus> _intervened = {};
 
   static final List<CompanySummary> _companies = [
     CompanySummary(
@@ -170,7 +171,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
   @override
   Future<CompanyConsole> console(String tenantId) => _behavior.respond(() {
     final region = _regions[tenantId];
-    final saga = _sagas[tenantId];
+    final saga = _unsettledSaga(tenantId);
     return CompanyConsole(
       tenantId: tenantId,
       placements: [
@@ -199,4 +200,47 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
       ),
     );
   }, operation: BackofficeOperation.companyConsole);
+
+  @override
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  }) => _behavior.respond(() {
+    final saga = _unsettledSaga(tenantId);
+    if (saga == null || saga.id != sagaId || !_waitsForPerson(saga)) {
+      throw ApiErrorException(
+        ProblemDetails(
+          type: 'about:blank',
+          title: 'The saga no longer waits for a person',
+          status: PlatformErrorCode.conflictVersionMismatch.httpStatus,
+          code: PlatformErrorCode.conflictVersionMismatch.code,
+        ),
+      );
+    }
+    final next = switch (action) {
+      SagaManualAction.retryStep =>
+        saga.direction == SagaDirection.compensation
+            ? SagaStatus.compensating
+            : SagaStatus.running,
+      SagaManualAction.forceCompensation => SagaStatus.compensating,
+      SagaManualAction.markResolved => SagaStatus.resolved,
+    };
+    _intervened[sagaId] = next;
+    return next;
+  }, operation: BackofficeOperation.interveneCompanySaga);
+
+  CompanySaga? _unsettledSaga(String tenantId) {
+    final saga = _sagas[tenantId];
+    if (saga == null) return null;
+    final status = _intervened[saga.id];
+    if (status == null) return saga;
+    if (status == SagaStatus.resolved) return null;
+    return saga.withStatus(status);
+  }
+
+  static bool _waitsForPerson(CompanySaga saga) =>
+      saga.status == SagaStatus.requiresIntervention ||
+      saga.status == SagaStatus.compensationFailed;
 }

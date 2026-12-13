@@ -6,6 +6,7 @@ import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/company_console_section.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:mf_backoffice/src/shared/types/backoffice_types.dart';
+import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
 
 import '../utils/fixed_company_console_repository.dart';
@@ -67,17 +68,24 @@ void main() {
     WidgetTester tester,
     FixedCompanyConsoleRepository repository, {
     Size size = const Size(1280, 1600),
+    UserSession? session,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      TestApp(delegates: const [BackofficeLocalizations.delegate]).wrap(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: CompanyConsoleSection(
-              repository: repository,
-              tenantId: 't-001',
+      TestApp(
+        delegates: const [BackofficeLocalizations.delegate],
+        session: session,
+      ).wrap(
+        DeferredLocalizations(
+          delegates: const [BackofficeLocalizations.delegate],
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: CompanyConsoleSection(
+                repository: repository,
+                tenantId: 't-001',
+              ),
             ),
           ),
         ),
@@ -175,6 +183,107 @@ void main() {
       await tester.tap(find.text(_shared.actionRetry));
       await tester.pumpAndSettle();
       expect(find.text(_es.consolePlacementsTitle), findsOneWidget);
+    });
+
+    UserSession operator(PlatformRole role) => SessionBuilder(
+      userId: 'operator',
+      tenantId: null,
+    ).withRoles({role}).build();
+
+    testWidgets('an operator resolves a saga that waits for a person', (
+      tester,
+    ) async {
+      final repository = FixedCompanyConsoleRepository(_full);
+      await pumpSection(
+        tester,
+        repository,
+        session: operator(PlatformRole.support),
+      );
+
+      for (final action in SagaManualAction.values) {
+        expect(
+          find.byKey(Key('console-saga-s-1-${action.name}')),
+          findsOneWidget,
+        );
+      }
+      expect(find.byKey(const Key('console-saga-s-2-retryStep')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('console-saga-s-1-markResolved')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('reason-field')),
+        'Moved by hand',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('reason-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(repository.interventions, [
+        ('t-001', 's-1', SagaManualAction.markResolved, 'Moved by hand'),
+      ]);
+      expect(repository.requested, ['t-001', 't-001']);
+      expect(find.text(_es.sagaActionDone), findsOneWidget);
+    });
+
+    testWidgets('a failed compensation is retried or resolved, not undone', (
+      tester,
+    ) async {
+      await pumpSection(
+        tester,
+        FixedCompanyConsoleRepository(
+          CompanyConsole(
+            tenantId: 't-001',
+            sagas: [
+              ServiceSagas(
+                service: 'identity',
+                available: true,
+                sagas: [
+                  CompanySaga(
+                    id: 's-3',
+                    type: 'tenant-move',
+                    status: SagaStatus.compensationFailed,
+                    direction: SagaDirection.compensation,
+                    currentStep: 1,
+                    attempts: 5,
+                    updatedAt: DateTime.utc(2026, 12),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        session: operator(PlatformRole.superAdmin),
+      );
+
+      expect(
+        find.byKey(const Key('console-saga-s-3-retryStep')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('console-saga-s-3-markResolved')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('console-saga-s-3-forceCompensation')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('read-only and finance sessions see no intervention', (
+      tester,
+    ) async {
+      for (final role in [PlatformRole.readOnly, PlatformRole.finance]) {
+        await pumpSection(
+          tester,
+          FixedCompanyConsoleRepository(_full),
+          session: operator(role),
+        );
+
+        expect(
+          find.byKey(const Key('console-saga-s-1-retryStep')),
+          findsNothing,
+        );
+      }
     });
 
     testWidgets('is accessible and fits on a phone', (tester) async {

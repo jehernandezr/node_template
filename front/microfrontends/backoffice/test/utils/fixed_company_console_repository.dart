@@ -11,6 +11,7 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
   Object? error;
   final List<String> requested = [];
   final List<(String, CompanyStatusChange, String)> statusChanges = [];
+  final List<(String, String, SagaManualAction, String)> interventions = [];
 
   @override
   Future<TenantStatus> changeStatus(
@@ -40,6 +41,23 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
     final failure = error;
     if (failure != null) throw failure;
     return answer;
+  }
+
+  @override
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  }) async {
+    interventions.add((tenantId, sagaId, action, reason));
+    final failure = error;
+    if (failure != null) throw failure;
+    return switch (action) {
+      SagaManualAction.retryStep => SagaStatus.running,
+      SagaManualAction.forceCompensation => SagaStatus.compensating,
+      SagaManualAction.markResolved => SagaStatus.resolved,
+    };
   }
 
   @override

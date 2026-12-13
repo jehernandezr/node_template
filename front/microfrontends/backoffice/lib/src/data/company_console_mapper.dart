@@ -21,6 +21,18 @@ abstract final class CompanyConsoleMapper {
     api.TenantSagaDirection.compensate: SagaDirection.compensation,
   };
 
+  /// The saga intervention the API runs for [action].
+  static api.SagaIntervention intervention(SagaManualAction action) =>
+      switch (action) {
+        SagaManualAction.retryStep => api.SagaIntervention.retry,
+        SagaManualAction.forceCompensation => api.SagaIntervention.compensate,
+        SagaManualAction.markResolved => api.SagaIntervention.resolve,
+      };
+
+  /// The status of a saga after an intervention, or null when unknown.
+  static SagaStatus? interventionStatus(api.SagaStatus status) =>
+      _statuses[api.TenantSagaStatus.tryParse(status.wireCode)];
+
   /// The page of companies of [page].
   static CompanyPage page(api.CompanyPage page) => CompanyPage(
     items: [

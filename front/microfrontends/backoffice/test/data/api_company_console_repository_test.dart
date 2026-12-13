@@ -86,6 +86,29 @@ void main() {
     expect(transport.bodyOf(0), {'reason': 'Unpaid invoices'});
   });
 
+  test('intervenes in a saga of the company with the reason', () async {
+    const sagaId = '0193f1c2-0000-7000-8000-0000000000a1';
+    transport.json(200, {'sagaId': sagaId, 'status': 'compensating'});
+
+    final status = await repository.interveneSaga(
+      consoleTenantId,
+      sagaId,
+      SagaManualAction.forceCompensation,
+      reason: 'Customer cancelled the move',
+    );
+
+    expect(status, SagaStatus.compensating);
+    expect(transport.requests.single.method, 'POST');
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/companies/$consoleTenantId/sagas/$sagaId/intervene',
+    );
+    expect(transport.bodyOf(0), {
+      'intervention': 'compensate',
+      'reason': 'Customer cancelled the move',
+    });
+  });
+
   test('a refused request reaches the caller as an API error', () async {
     transport.problem(ProblemFixtures.withCode('IDENTITY.AUTH.FORBIDDEN'));
 

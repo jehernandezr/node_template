@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 
 import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
+import '../shared/constants/backoffice_access.dart';
+import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'company_console_controller.dart';
+import 'reason_dialog.dart';
 
 /// Company console of one tenant: placement per service, unsettled sagas and
-/// billing. A panel the operator's role cannot see is not shown.
+/// billing. A panel the operator's role cannot see is not shown. An operator
+/// who may act retries, compensates or resolves a saga that waits for a person.
 class CompanyConsoleSection extends StatelessWidget {
   /// Console of [tenantId] read from [repository].
   const CompanyConsoleSection({
@@ -40,7 +45,8 @@ class CompanyConsoleSection extends StatelessWidget {
                   value: controller.console,
                   errorMessage: l10n.loadError,
                   onRetry: controller.start,
-                  data: (console) => _Panels(console: console),
+                  data: (console) =>
+                      _Panels(console: console, controller: controller),
                 ),
               ],
             ),
@@ -50,9 +56,10 @@ class CompanyConsoleSection extends StatelessWidget {
 }
 
 class _Panels extends StatelessWidget {
-  const _Panels({required this.console});
+  const _Panels({required this.console, required this.controller});
 
   final CompanyConsole console;
+  final CompanyConsoleController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +113,8 @@ class _Panels extends StatelessWidget {
         if (!service.available)
           _Line(l10n.consoleServiceUnavailable(service.service))
         else
-          for (final saga in service.sagas) _SagaTile(service.service, saga),
+          for (final saga in service.sagas)
+            _SagaTile(service.service, saga, controller),
     ];
     return lines.isEmpty ? [_Line(l10n.consoleNoSagas)] : lines;
   }
@@ -127,10 +135,11 @@ class _Panels extends StatelessWidget {
 }
 
 class _SagaTile extends StatelessWidget {
-  const _SagaTile(this.service, this.saga);
+  const _SagaTile(this.service, this.saga, this.controller);
 
   final String service;
   final CompanySaga saga;
+  final CompanyConsoleController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -162,8 +171,64 @@ class _SagaTile extends StatelessWidget {
               l10n.consoleSagaError(error),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+          AccessGate(
+            rule: BackofficeAccess.operationsWrite,
+            child: _Interventions(saga: saga, controller: controller),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _Interventions extends StatelessWidget {
+  const _Interventions({required this.saga, required this.controller});
+
+  final CompanySaga saga;
+  final CompanyConsoleController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = switch (saga.status) {
+      SagaStatus.requiresIntervention
+          when saga.direction == SagaDirection.forward =>
+        SagaManualAction.values,
+      SagaStatus.requiresIntervention || SagaStatus.compensationFailed =>
+        const [SagaManualAction.retryStep, SagaManualAction.markResolved],
+      _ => const <SagaManualAction>[],
+    };
+    if (actions.isEmpty) return const SizedBox.shrink();
+    final l10n = BackofficeLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          for (final action in actions)
+            OutlinedButton(
+              key: Key('console-saga-${saga.id}-${action.name}'),
+              onPressed: controller.isBusy ? null : () => _run(context, action),
+              child: Text(manualActionLabel(l10n, action)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _run(BuildContext context, SagaManualAction action) async {
+    final reason = await context.showLocalizedDialog<String>(
+      builder: (_) => ReasonDialog(
+        title: manualActionLabel(BackofficeLocalizations.of(context), action),
+      ),
+    );
+    if (reason == null || !context.mounted) return;
+    final result = await controller.intervene(saga.id, action, reason);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).sagaActionDone,
     );
   }
 }

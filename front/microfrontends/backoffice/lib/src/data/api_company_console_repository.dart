@@ -64,5 +64,24 @@ final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
       );
 
   @override
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  }) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.interveneCompanySaga,
+      api.InterveneCompanySagaRequest(
+        tenantId: tenantId,
+        sagaId: sagaId,
+        intervention: CompanyConsoleMapper.intervention(action),
+        reason: reason,
+      ),
+    );
+    return CompanyConsoleMapper.interventionStatus(result.status);
+  }
+
+  @override
   void dispose() {}
 }

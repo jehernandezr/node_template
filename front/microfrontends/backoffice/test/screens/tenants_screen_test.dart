@@ -206,6 +206,14 @@ final class _PartialCompanies implements CompanyConsoleRepository {
   }) => throw UnimplementedError();
 
   @override
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  }) => throw UnimplementedError();
+
+  @override
   void dispose() {}
 
   @override

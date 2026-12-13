@@ -95,6 +95,61 @@ void main() {
     expect(status, TenantStatus.provisioning);
   });
 
+  test('resolving the stopped saga settles it out of the console', () async {
+    final saga = (await repository.console('t-004')).sagas!
+        .expand((s) => s.sagas)
+        .single;
+
+    final status = await repository.interveneSaga(
+      't-004',
+      saga.id,
+      SagaManualAction.markResolved,
+      reason: 'Moved by hand',
+    );
+
+    expect(status, SagaStatus.resolved);
+    final after = await repository.console('t-004');
+    expect(after.sagas!.expand((s) => s.sagas), isEmpty);
+  });
+
+  test('retrying the stopped saga runs it again', () async {
+    final saga = (await repository.console('t-004')).sagas!
+        .expand((s) => s.sagas)
+        .single;
+
+    final status = await repository.interveneSaga(
+      't-004',
+      saga.id,
+      SagaManualAction.retryStep,
+      reason: 'Dependency is back',
+    );
+
+    expect(status, SagaStatus.running);
+    final after = await repository.console('t-004');
+    expect(
+      after.sagas!.expand((s) => s.sagas).single.status,
+      SagaStatus.running,
+    );
+  });
+
+  test('a saga that no longer waits for a person is a conflict', () async {
+    await expectLater(
+      repository.interveneSaga(
+        't-001',
+        'unknown',
+        SagaManualAction.retryStep,
+        reason: 'Nothing to do',
+      ),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.conflictVersionMismatch,
+        ),
+      ),
+    );
+  });
+
   test('changing an unknown company fails as not found', () async {
     await expectLater(
       repository.changeStatus(
