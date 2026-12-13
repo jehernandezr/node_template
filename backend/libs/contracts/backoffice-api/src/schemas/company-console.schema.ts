@@ -4,6 +4,7 @@ import {
   IdentityLimits,
   TenantLifecycleSchema,
   TenantListItemSchema,
+  TenantSummarySchema,
 } from '@contracts/identity';
 import {
   CursorSchema,
@@ -23,6 +24,7 @@ import type {
   InterveneCompanySagaRequest,
   CompanyConsole,
   CompanyPage,
+  CompanyProfile,
   CompanyStatus,
   CompanyServicePlacement,
   CompanyServiceSagas,
@@ -122,6 +124,15 @@ export const CompanyServiceSagasSchema = z
     'The unfinished sagas of the company in one service.',
   ) satisfies z.ZodType<CompanyServiceSagas>;
 
+export const CompanyProfileSchema = z
+  .strictObject({
+    available: z.boolean(),
+    tenant: TenantSummarySchema.nullable(),
+  })
+  .describe(
+    'The company as identity holds it, or null when identity did not answer.',
+  ) satisfies z.ZodType<CompanyProfile>;
+
 export const CompanyBillingSchema = z
   .strictObject({
     available: z.boolean(),
@@ -134,6 +145,7 @@ export const CompanyBillingSchema = z
 export const CompanyConsoleSchema = z
   .strictObject({
     tenantId: IdSchema,
+    company: CompanyProfileSchema,
     placements: z.array(CompanyServicePlacementSchema).nullable(),
     sagas: z.array(CompanyServiceSagasSchema).nullable(),
     billing: CompanyBillingSchema.nullable(),

@@ -80,3 +80,15 @@ export const ListTenantsRpc = defineRpc({
   timeoutMs: 6000,
   description: 'Pages the tenants of the region ordered by slug.',
 });
+
+/** Reads one tenant of the region for the backoffice: its slug, name, region, kind and lifecycle. */
+export const GetTenantRpc = defineRpc({
+  id: IdentityRpc.GetTenant,
+  input: TenantRefInputSchema,
+  output: TenantSummarySchema,
+  errors: [IdentityErrorCode.TenantNotFound],
+  idempotent: true,
+  mutating: false,
+  timeoutMs: 3000,
+  description: 'Reads one tenant of the region.',
+});

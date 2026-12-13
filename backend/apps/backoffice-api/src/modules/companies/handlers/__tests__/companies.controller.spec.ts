@@ -167,6 +167,7 @@ describe('CompaniesController', () => {
 
     expect(console).toEqual({
       tenantId: TENANT,
+      company: FixedCompanyPanels.COMPANY,
       placements: null,
       sagas: null,
       billing: FixedCompanyPanels.BILLING,

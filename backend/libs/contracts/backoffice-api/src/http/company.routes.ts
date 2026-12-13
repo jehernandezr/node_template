@@ -26,7 +26,8 @@ import {
 
 /**
  * `GET /v1/companies/{tenantId}`: the company console, read from the internal API of each service. A service
- * that does not answer marks its panel entry unavailable instead of failing the page.
+ * that does not answer marks its panel entry unavailable instead of failing the page; a company identity does not
+ * have answers not found.
  */
 export const GetCompanyConsoleRoute = defineRoute({
   id: BackofficeApiRoute.GetCompanyConsole,
@@ -34,7 +35,11 @@ export const GetCompanyConsoleRoute = defineRoute({
   path: '/v1/companies/{tenantId}',
   request: GetCompanyConsoleRequestSchema,
   response: CompanyConsoleSchema,
-  errors: [...SessionGuardErrors, PlatformErrorCode.AuthForbidden],
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    PlatformErrorCode.ResourceNotFound,
+  ],
   access: Access.authenticated({ platformRoles: Object.values(PlatformRole) }),
   description:
     'Reads the placement, unfinished sagas and billing of a company for the backoffice.',

@@ -174,6 +174,7 @@ import {
   RevokeUserSessionsRpc,
   SuspendTenantRpc,
   ListTenantsRpc,
+  GetTenantRpc,
   SuspendUserRpc,
 } from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
@@ -478,6 +479,7 @@ export const identityContract = defineServiceContract({
     discardTenant: DiscardTenantRpc,
     suspendTenant: SuspendTenantRpc,
     listTenants: ListTenantsRpc,
+    getTenant: GetTenantRpc,
     reactivateTenant: ReactivateTenantRpc,
     authenticateApiKey: AuthenticateApiKeyRpc,
     activateTenant: ActivateTenantRpc,

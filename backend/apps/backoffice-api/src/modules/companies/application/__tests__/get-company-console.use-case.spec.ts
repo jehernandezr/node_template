@@ -3,7 +3,7 @@ import { FixedCompanyPanels } from '../../__tests__/utils/fixed-company-panels.t
 import { GetCompanyConsoleUseCase } from '../get-company-console.use-case.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
-const { PLACEMENTS, SAGAS, BILLING } = FixedCompanyPanels;
+const { COMPANY, PLACEMENTS, SAGAS, BILLING } = FixedCompanyPanels;
 
 describe('GetCompanyConsoleUseCase', () => {
   it('reads every panel for a super admin', async () => {
@@ -16,6 +16,7 @@ describe('GetCompanyConsoleUseCase', () => {
 
     expect(console).toEqual({
       tenantId: TENANT,
+      company: COMPANY,
       placements: PLACEMENTS,
       sagas: SAGAS,
       billing: BILLING,
@@ -44,6 +45,7 @@ describe('GetCompanyConsoleUseCase', () => {
 
     expect(console).toEqual({
       tenantId: TENANT,
+      company: COMPANY,
       placements: null,
       sagas: null,
       billing: BILLING,

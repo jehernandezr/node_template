@@ -93,7 +93,7 @@
             }
           },
           "default": {
-            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -110,7 +110,8 @@
           "IDENTITY.USER.SUSPENDED",
           "IDENTITY.TENANT.SUSPENDED",
           "IDENTITY.TOKEN.STALE_PERMISSIONS",
-          "PLATFORM.AUTH.FORBIDDEN"
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
         ],
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
@@ -560,6 +561,23 @@
         "additionalProperties": false,
         "description": "The unfinished sagas of the company in one service."
       },
+      "CompanyProfile": {
+        "type": "object",
+        "properties": {
+          "available": { "type": "boolean" },
+          "tenant": {
+            "anyOf": [
+              {
+                "$ref": "../../identity/export/openapi.json#/components/schemas/TenantSummary"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["available", "tenant"],
+        "additionalProperties": false,
+        "description": "The company as identity holds it, or null when identity did not answer."
+      },
       "CompanyBilling": {
         "type": "object",
         "properties": {
@@ -583,6 +601,7 @@
           "tenantId": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
           },
+          "company": { "$ref": "#/components/schemas/CompanyProfile" },
           "placements": {
             "anyOf": [
               {
@@ -610,7 +629,7 @@
             ]
           }
         },
-        "required": ["tenantId", "placements", "sagas", "billing"],
+        "required": ["tenantId", "company", "placements", "sagas", "billing"],
         "additionalProperties": false,
         "description": "The company console; a panel is null when the platform roles of the operator do not see it."
       }

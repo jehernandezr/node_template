@@ -500,6 +500,7 @@
           "value": "identity.tenants.deactivate.v1"
         },
         { "name": "ListTenants", "value": "identity.tenants.list.v1" },
+        { "name": "GetTenant", "value": "identity.tenants.get.v1" },
         { "name": "EraseUser", "value": "identity.users.erase.v1" },
         { "name": "RestoreUser", "value": "identity.users.restore.v1" },
         {
@@ -5309,6 +5310,18 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Pages the tenants of the region ordered by slug."
+    },
+    {
+      "name": "getTenant",
+      "id": "identity.tenants.get.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "output": { "$ref": "#/schemas/TenantSummary" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": ["IDENTITY.TENANT.NOT_FOUND"],
+      "timeoutMs": 3000,
+      "description": "Reads one tenant of the region."
     },
     {
       "name": "reactivateTenant",

@@ -1,6 +1,8 @@
+import { TenantKind, TenantLifecycle } from '@contracts/identity';
 import type {
   CompanyBilling,
   CompanyPage,
+  CompanyProfile,
   CompanyServicePlacement,
   CompanyServiceSagas,
 } from '@contracts/backoffice-api';
@@ -18,6 +20,17 @@ export class FixedCompanyPanels extends CompanyPanels {
     { service: 'identity', available: true, sagas: [] },
   ];
   static readonly BILLING: CompanyBilling = { available: true, summary: null };
+  static readonly COMPANY: CompanyProfile = {
+    available: true,
+    tenant: {
+      id: '0193f1c2-0000-7000-8000-00000000aaaa',
+      slug: 'acme',
+      name: 'Acme',
+      region: 'eu-west-1',
+      kind: TenantKind.Organization,
+      status: TenantLifecycle.Active,
+    },
+  };
 
   static readonly COMPANIES: CompanyPage = {
     items: [],
@@ -31,6 +44,10 @@ export class FixedCompanyPanels extends CompanyPanels {
   override async companies(filter: CompanyFilter): Promise<CompanyPage> {
     this.filters.push(filter);
     return FixedCompanyPanels.COMPANIES;
+  }
+
+  override async company(): Promise<CompanyProfile> {
+    return FixedCompanyPanels.COMPANY;
   }
 
   override async placements(): Promise<CompanyServicePlacement[]> {

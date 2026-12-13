@@ -1221,10 +1221,10 @@ extension CompanyServiceSagasValidation on CompanyServiceSagas {
   List<FieldError> validate() => CompanyServiceSagasSchema.validate(toJson());
 }
 
-/// Validator for [CompanyBilling] generated from the contract JSON Schema.
+/// Validator for [CompanyProfile] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
-abstract final class CompanyBillingSchema {
+abstract final class CompanyProfileSchema {
   /// Errors in [json], or an empty list if it matches the contract.
   static List<FieldError> validate(Object? json, {String path = ''}) {
     final errors = <FieldError>[];
@@ -1273,11 +1273,98 @@ abstract final class CompanyBillingSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
-    if (json.containsKey('summary')) {
-      final value31 = json['summary'];
+    if (json.containsKey('tenant')) {
+      final value31 = json['tenant'];
       if (value31 != null) {
-        TenantBillingSummarySchema.check(
+        TenantSummarySchema.check(
           value31,
+          joinPath(path, 'tenant'),
+          errors,
+          acceptUnknownEnums: acceptUnknownEnums,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenant'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'available', 'tenant'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [CompanyProfile] against its contract.
+extension CompanyProfileValidation on CompanyProfile {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => CompanyProfileSchema.validate(toJson());
+}
+
+/// Validator for [CompanyBilling] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class CompanyBillingSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('available')) {
+      final value32 = json['available'];
+      if (value32 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'available'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'available'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('summary')) {
+      final value33 = json['summary'];
+      if (value33 != null) {
+        TenantBillingSummarySchema.check(
+          value33,
           joinPath(path, 'summary'),
           errors,
           acceptUnknownEnums: acceptUnknownEnums,
@@ -1345,15 +1432,15 @@ abstract final class CompanyConsoleSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value32 = json['tenantId'];
-      if (value32 is! String) {
+      final value34 = json['tenantId'];
+      if (value34 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value32)) {
+        if (!_pattern1.hasMatch(value34)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -1368,21 +1455,36 @@ abstract final class CompanyConsoleSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
+    if (json.containsKey('company')) {
+      final value35 = json['company'];
+      CompanyProfileSchema.check(
+        value35,
+        joinPath(path, 'company'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'company'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
     if (json.containsKey('placements')) {
-      final value33 = json['placements'];
-      if (value33 != null) {
-        if (value33 is! List) {
+      final value36 = json['placements'];
+      if (value36 != null) {
+        if (value36 is! List) {
           addFieldError(
             errors,
             joinPath(path, 'placements'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          for (var i34 = 0; i34 < value33.length; i34++) {
-            final item35 = value33[i34];
+          for (var i37 = 0; i37 < value36.length; i37++) {
+            final item38 = value36[i37];
             CompanyServicePlacementSchema.check(
-              item35,
-              joinPath(joinPath(path, 'placements'), '$i34'),
+              item38,
+              joinPath(joinPath(path, 'placements'), '$i37'),
               errors,
               acceptUnknownEnums: acceptUnknownEnums,
             );
@@ -1397,20 +1499,20 @@ abstract final class CompanyConsoleSchema {
       );
     }
     if (json.containsKey('sagas')) {
-      final value36 = json['sagas'];
-      if (value36 != null) {
-        if (value36 is! List) {
+      final value39 = json['sagas'];
+      if (value39 != null) {
+        if (value39 is! List) {
           addFieldError(
             errors,
             joinPath(path, 'sagas'),
             PlatformErrorCode.validationInvalidType.code,
           );
         } else {
-          for (var i37 = 0; i37 < value36.length; i37++) {
-            final item38 = value36[i37];
+          for (var i40 = 0; i40 < value39.length; i40++) {
+            final item41 = value39[i40];
             CompanyServiceSagasSchema.check(
-              item38,
-              joinPath(joinPath(path, 'sagas'), '$i37'),
+              item41,
+              joinPath(joinPath(path, 'sagas'), '$i40'),
               errors,
               acceptUnknownEnums: acceptUnknownEnums,
             );
@@ -1425,10 +1527,10 @@ abstract final class CompanyConsoleSchema {
       );
     }
     if (json.containsKey('billing')) {
-      final value39 = json['billing'];
-      if (value39 != null) {
+      final value42 = json['billing'];
+      if (value42 != null) {
         CompanyBillingSchema.check(
-          value39,
+          value42,
           joinPath(path, 'billing'),
           errors,
           acceptUnknownEnums: acceptUnknownEnums,
@@ -1444,6 +1546,7 @@ abstract final class CompanyConsoleSchema {
     for (final key in json.keys) {
       if (!const <String>{
         'tenantId',
+        'company',
         'placements',
         'sagas',
         'billing',

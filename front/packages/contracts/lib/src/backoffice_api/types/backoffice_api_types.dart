@@ -511,6 +511,52 @@ final class CompanyServiceSagas {
   int get hashCode => contractHash([service, available, sagas]);
 }
 
+/// The company as identity holds it, or null when identity did not answer.
+@immutable
+final class CompanyProfile {
+  const CompanyProfile({required this.available, required this.tenant});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CompanyProfile.fromJson(Map<String, dynamic> json) {
+    try {
+      return CompanyProfile(
+        available: json['available'] as bool,
+        tenant: json['tenant'] == null
+            ? null
+            : TenantSummary.fromJson(json['tenant'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CompanyProfile: $error', json);
+    }
+  }
+
+  final bool available;
+
+  final TenantSummary? tenant;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'available': available,
+    'tenant': switch (tenant) {
+      final value? => value.toJson(),
+      null => null,
+    },
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CompanyProfile value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CompanyProfile &&
+          contractEquals(available, other.available) &&
+          contractEquals(tenant, other.tenant);
+
+  @override
+  int get hashCode => contractHash([available, tenant]);
+}
+
 /// Plan, usage and open invoices of the company, or null without a subscription.
 @immutable
 final class CompanyBilling {
@@ -564,6 +610,7 @@ final class CompanyBilling {
 final class CompanyConsole {
   const CompanyConsole({
     required this.tenantId,
+    required this.company,
     required this.placements,
     required this.sagas,
     required this.billing,
@@ -574,6 +621,9 @@ final class CompanyConsole {
     try {
       return CompanyConsole(
         tenantId: json['tenantId'] as String,
+        company: CompanyProfile.fromJson(
+          json['company'] as Map<String, dynamic>,
+        ),
         placements: json['placements'] == null
             ? null
             : [
@@ -597,6 +647,8 @@ final class CompanyConsole {
 
   final String tenantId;
 
+  final CompanyProfile company;
+
   final List<CompanyServicePlacement>? placements;
 
   final List<CompanyServiceSagas>? sagas;
@@ -606,6 +658,7 @@ final class CompanyConsole {
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'tenantId': tenantId,
+    'company': company.toJson(),
     'placements': switch (placements) {
       final value? => [for (final e0 in value) e0.toJson()],
       null => null,
@@ -628,10 +681,12 @@ final class CompanyConsole {
       identical(this, other) ||
       other is CompanyConsole &&
           contractEquals(tenantId, other.tenantId) &&
+          contractEquals(company, other.company) &&
           contractEquals(placements, other.placements) &&
           contractEquals(sagas, other.sagas) &&
           contractEquals(billing, other.billing);
 
   @override
-  int get hashCode => contractHash([tenantId, placements, sagas, billing]);
+  int get hashCode =>
+      contractHash([tenantId, company, placements, sagas, billing]);
 }

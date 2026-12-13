@@ -50,6 +50,7 @@ export const backofficeApiContract = defineServiceContract({
     GetCompanyConsoleRequest: schemas.GetCompanyConsoleRequestSchema,
     CompanyServicePlacement: schemas.CompanyServicePlacementSchema,
     CompanyServiceSagas: schemas.CompanyServiceSagasSchema,
+    CompanyProfile: schemas.CompanyProfileSchema,
     CompanyBilling: schemas.CompanyBillingSchema,
     CompanyConsole: schemas.CompanyConsoleSchema,
   },

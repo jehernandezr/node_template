@@ -1,6 +1,10 @@
 import type { SagaIntervention } from '@contracts/sagas';
 import type { TenantBillingSummary } from '@contracts/billing';
-import type { TenantLifecycle, TenantListItem } from '@contracts/identity';
+import type {
+  TenantLifecycle,
+  TenantListItem,
+  TenantSummary,
+} from '@contracts/identity';
 import type {
   Page,
   TenantDirectoryPlacement,
@@ -77,6 +81,13 @@ export interface CompanyServiceSagas {
   sagas: TenantSaga[];
 }
 
+/** The company itself, as identity holds it. */
+export interface CompanyProfile {
+  /** `false` when identity did not answer; `tenant` is then `null`. */
+  available: boolean;
+  tenant: TenantSummary | null;
+}
+
 /** Plan, usage and open invoices of the company. */
 export interface CompanyBilling {
   /** `false` when billing did not answer; `summary` is then `null`. */
@@ -91,6 +102,8 @@ export interface CompanyBilling {
  */
 export interface CompanyConsole {
   tenantId: string;
+  /** Seen by every platform role. */
+  company: CompanyProfile;
   placements: CompanyServicePlacement[] | null;
   sagas: CompanyServiceSagas[] | null;
   billing: CompanyBilling | null;

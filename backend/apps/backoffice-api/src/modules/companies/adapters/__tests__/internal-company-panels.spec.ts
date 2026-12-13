@@ -4,12 +4,15 @@ import {
   SummarizeUsageRpc,
 } from '@contracts/billing';
 import {
+  GetTenantRpc,
+  IdentityErrorCode,
   IdentityTenantDirectoryDescribeRpc,
   ListTenantsRpc,
   TenantKind,
   TenantLifecycle,
   type ListTenantsInput,
   type TenantListPage,
+  type TenantSummary,
 } from '@contracts/identity';
 import { NotificationsTenantDirectoryDescribeRpc } from '@contracts/notifications';
 import { ReportsTenantDirectoryDescribeRpc } from '@contracts/reports';
@@ -134,12 +137,63 @@ const setup = () => {
       SagasTenantSagasRpc,
       SummarizeUsageRpc,
       ListTenantsRpc,
+      GetTenantRpc,
     ],
   });
   return { api, panels: new InternalCompanyPanels(api.client, ids) };
 };
 
+/** Identity that answers one company for every tenant, or not found when it does not know it. */
+class OneCompany extends RpcHandler<typeof GetTenantRpc> {
+  constructor(private readonly known: boolean) {
+    super();
+  }
+
+  override async handle(): Promise<HandlerResult<TenantSummary>> {
+    return {
+      outcome: this.known
+        ? RpcOutcome.success({
+            id: TENANT,
+            slug: 'acme',
+            name: 'Acme',
+            region: 'eu',
+            kind: TenantKind.Organization,
+            status: TenantLifecycle.Active,
+          })
+        : RpcOutcome.businessError(IdentityErrorCode.TenantNotFound),
+    };
+  }
+}
+
 describe('InternalCompanyPanels', () => {
+  it('reads the company from identity', async () => {
+    const { api, panels } = setup();
+    api.router.register(GetTenantRpc, new OneCompany(true));
+
+    const profile = await panels.company(TENANT);
+
+    expect(profile.available).toBe(true);
+    expect(profile.tenant?.slug).toBe('acme');
+  });
+
+  it('answers not found for a company identity does not have', async () => {
+    const { api, panels } = setup();
+    api.router.register(GetTenantRpc, new OneCompany(false));
+
+    await expect(panels.company(TENANT)).rejects.toMatchObject({
+      code: 'PLATFORM.RESOURCE.NOT_FOUND',
+    });
+  });
+
+  it('marks the company unavailable when identity does not answer', async () => {
+    const { panels } = setup();
+
+    await expect(panels.company(TENANT)).resolves.toEqual({
+      available: false,
+      tenant: null,
+    });
+  });
+
   it('pages the companies with the tenants identity lists', async () => {
     const { api, panels } = setup();
     api.router.register(ListTenantsRpc, new OneTenant());
