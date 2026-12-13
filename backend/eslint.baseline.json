@@ -18,8 +18,6 @@
   ],
   "no-hand-written-sql": [
     "apps/identity/src/modules/access/adapters/typeorm-member-tombstones.ts",
-    "apps/reports/src/modules/projections/adapters/typeorm-finance-projection.ts",
-    "apps/reports/src/modules/projections/adapters/typeorm-task-projection.ts",
     "libs/platform/adapters/postgres/src/stores/claim-table.ts",
     "libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts",
     "libs/platform/adapters/postgres/src/stores/typeorm-directory-store.ts",

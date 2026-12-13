@@ -126,6 +126,46 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([{ id: OTHER }]);
     });
 
+    it('changes a property only when the new row advances past the stored one', async () => {
+      const advance = (priority: number, name: string) =>
+        inTenant((manager) =>
+          EntityQueries.upsert(
+            manager,
+            ProbeEntity,
+            { id: OTHER, tenantId, name, priority },
+            {
+              conflict: ['id'],
+              advanced: { by: 'priority', overwrite: ['name'] },
+              greatest: ['priority'],
+              returning: ['name', 'priority'],
+            },
+          ),
+        );
+
+      await expect(advance(100, 'ahead')).resolves.toEqual([
+        { name: 'ahead', priority: 100 },
+      ]);
+      await expect(advance(50, 'behind')).resolves.toEqual([
+        { name: 'ahead', priority: 100 },
+      ]);
+    });
+
+    it('groups, counts and sums the rows of a table', async () => {
+      await expect(
+        inTenant((manager) =>
+          EntityQueries.aggregate(manager, ProbeEntity, {
+            where: { tenantId },
+            groupBy: ['name'],
+            count: { rows: {}, high: { priority: 100 } },
+            sum: { total: 'priority' },
+          }),
+        ),
+      ).resolves.toEqual([
+        { name: 'ahead', rows: '1', high: '1', total: '100' },
+        { name: 'renamed', rows: '1', high: '0', total: '9' },
+      ]);
+    });
+
     it('updates without touching the version or the update date', async () => {
       const before = await stored();
 
