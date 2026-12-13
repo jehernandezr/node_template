@@ -50,4 +50,16 @@ describe('SequentialIdGenerator', () => {
     const id = new SequentialIdGenerator(at).next();
     expect(id.timestamp().getTime()).toBe(at.getTime());
   });
+
+  it('names the id of a given call without advancing', () => {
+    const gen = new SequentialIdGenerator();
+
+    const third = gen.nth(3);
+
+    expect(gen.next().toString()).not.toBe(third.toString());
+    expect([gen.next(), gen.next()].map(String)).toEqual([
+      gen.nth(2).toString(),
+      third.toString(),
+    ]);
+  });
 });

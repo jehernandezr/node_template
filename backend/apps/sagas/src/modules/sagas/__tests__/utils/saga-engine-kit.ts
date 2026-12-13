@@ -23,6 +23,10 @@ import type { SagaSettingsInput } from '../../application/saga-settings.ts';
 import type { RpcInvoker } from '../../application/rpc-invoker.ts';
 import type { SagaStore } from '../../application/saga-store.ts';
 import { InMemorySagaStore } from './stores/in-memory-saga-store.ts';
+import { SagaInstanceBuilder } from './saga-instance-builder.ts';
+import type { SagaInstance } from '../../application/saga-instance.ts';
+import type { SagaStatus } from '../../domain/saga.enum.ts';
+import type { SagaType } from '@contracts/sagas';
 
 export interface SagaEngineKitOptions {
   readonly invoker: RpcInvoker;
@@ -31,7 +35,7 @@ export interface SagaEngineKitOptions {
   readonly store?: SagaStore;
   /** Defaults to the invoker's catalog. */
   readonly contracts?: ContractRegistry;
-  /** Defaults to a `FixedClock` at 2026-01-01. The tests advance it to expire leases and deadlines. */
+  /** Defaults to a new `FixedClock`. The tests advance it to expire leases and deadlines. */
   readonly clock?: FixedClock;
   /** Identity of the run. Defaults to `node-a`. */
   readonly owner?: string;
@@ -54,14 +58,41 @@ export class SagaEngineKit {
   readonly clock: FixedClock;
   readonly settings: SagaSettings;
   readonly sagas: SagaManager;
-  private readonly ids = new SequentialIdGenerator();
+  /** Source of every id of the kit: the engine's and the test's. */
+  readonly ids = new SequentialIdGenerator();
+  /** Builds instances on the kit's clock and ids. */
+  readonly instances: SagaInstanceBuilder;
 
   constructor(private readonly options: SagaEngineKitOptions) {
     this.store = options.store ?? new InMemorySagaStore();
-    this.clock =
-      options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    this.clock = options.clock ?? new FixedClock();
+    this.instances = SagaInstanceBuilder.using(this.clock, this.ids);
     this.settings = this.settingsFor(options.owner ?? 'node-a');
     this.sagas = this.build(this.settings);
+  }
+
+  /**
+   * Records in the log a saga a user of a tenant requested, as the service that ran it would have left it.
+   * @param type Type of the saga.
+   * @param status Status the saga reached.
+   * @returns The recorded instance, its tenant and its requester.
+   */
+  async recordRequested(
+    type: SagaType,
+    status: SagaStatus,
+  ): Promise<{
+    readonly saga: SagaInstance;
+    readonly tenantId: string;
+    readonly requester: string;
+  }> {
+    const tenantId = this.ids.next().toString();
+    const requester = this.ids.next().toString();
+    const saga = this.instances
+      .aSaga()
+      .with({ type, status, context: { tenantId, actorId: requester } })
+      .build();
+    await this.store.create(saga);
+    return { saga, tenantId, requester };
   }
 
   /**

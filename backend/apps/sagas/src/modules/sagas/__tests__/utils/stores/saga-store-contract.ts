@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SagaErrorCode } from '../../../application/saga-error.ts';
 import { SagaStatus } from '../../../domain/saga.enum.ts';
 import { StepDirection } from '../../../domain/saga.enum.ts';
@@ -5,12 +6,15 @@ import { StepStatus } from '../../../domain/saga.enum.ts';
 import { SagaInstanceBuilder } from '../saga-instance-builder.ts';
 import type { SagaStoreHarness } from './saga-store-harness.ts';
 
-const NOW = SagaInstanceBuilder.NOW;
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const NOW = clock.now();
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
-const id = (n: number): string =>
-  `0193f1c2-0000-7000-8000-${String(n).padStart(12, '0')}`;
+const id = (n: number): string => ids.nth(n).toString();
 const TOKEN = 'worker-a:1';
-const TYPES = [SagaInstanceBuilder.aSaga().build().type];
+const TYPES = [sagas.aSaga().build().type];
 
 /**
  * `SagaStore` contract tests: the same ones run against the in-memory
@@ -25,7 +29,7 @@ export function runSagaStoreContract(
     let harness: SagaStoreHarness;
     const inStore = <T>(body: () => Promise<T>): Promise<T> =>
       harness.within(body);
-    const saga = (n: number) => SagaInstanceBuilder.aSaga().with({ id: id(n) });
+    const saga = (n: number) => sagas.aSaga().with({ id: id(n) });
     const createLeased = async (n: number, until = at(60_000)) => {
       await harness.store.create(saga(n).build());
       await harness.store.tryAcquireLease(id(n), TOKEN, until, NOW);
@@ -118,7 +122,7 @@ export function runSagaStoreContract(
       it('writes instance and step together and bumps the version by one', () =>
         inStore(async () => {
           await createLeased(1);
-          const dispatched = SagaInstanceBuilder.aStep(id(1), 0);
+          const dispatched = sagas.aStep(id(1), 0);
           const saved = await harness.store.dispatchStep({
             instance: saga(1).with({ currentStep: 1 }).build(),
             expectedVersion: 0,
@@ -151,9 +155,9 @@ export function runSagaStoreContract(
             instance: saga(1).build(),
             expectedVersion: 0,
             leaseToken: TOKEN,
-            step: SagaInstanceBuilder.aStep(id(1), 0),
+            step: sagas.aStep(id(1), 0),
           });
-          const done = SagaInstanceBuilder.aStep(id(1), 0, {
+          const done = sagas.aStep(id(1), 0, {
             status: StepStatus.Succeeded,
             output: { accountId: 'a-1' },
             finishedAt: at(5),
@@ -171,11 +175,11 @@ export function runSagaStoreContract(
         inStore(async () => {
           await createLeased(1);
           const entries = [
-            SagaInstanceBuilder.aStep(id(1), 1, {
+            sagas.aStep(id(1), 1, {
               direction: StepDirection.Compensate,
             }),
-            SagaInstanceBuilder.aStep(id(1), 1),
-            SagaInstanceBuilder.aStep(id(1), 0),
+            sagas.aStep(id(1), 1),
+            sagas.aStep(id(1), 0),
           ];
           let version = 0;
           for (const step of entries) {
@@ -203,7 +207,7 @@ export function runSagaStoreContract(
               instance: saga(1).with({ status: SagaStatus.Completed }).build(),
               expectedVersion: 0,
               leaseToken: 'intruder',
-              step: SagaInstanceBuilder.aStep(id(1), 0),
+              step: sagas.aStep(id(1), 0),
             }),
           ).rejects.toMatchObject({ code: SagaErrorCode.LeaseLost });
           expect((await harness.store.get(id(1)))?.status).toBe(
@@ -225,7 +229,7 @@ export function runSagaStoreContract(
               instance: saga(1).with({ status: SagaStatus.Completed }).build(),
               expectedVersion: 0,
               leaseToken: TOKEN,
-              step: SagaInstanceBuilder.aStep(id(1), 0),
+              step: sagas.aStep(id(1), 0),
             }),
           ).rejects.toMatchObject({
             code: SagaErrorCode.ConcurrentModification,
@@ -253,7 +257,7 @@ export function runSagaStoreContract(
               instance: saga(1).build(),
               expectedVersion: 0,
               leaseToken: TOKEN,
-              step: SagaInstanceBuilder.aStep(id(1), 0, {
+              step: sagas.aStep(id(1), 0, {
                 status: StepStatus.Succeeded,
               }),
             }),
@@ -446,7 +450,7 @@ export function runSagaStoreContract(
               .build(),
             expectedVersion: 0,
             leaseToken: TOKEN,
-            step: SagaInstanceBuilder.aStep(id(1), 0),
+            step: sagas.aStep(id(1), 0),
           });
           expect(await harness.store.purge({ before: NOW })).toBe(2);
           expect(await harness.store.get(id(1))).toBeNull();

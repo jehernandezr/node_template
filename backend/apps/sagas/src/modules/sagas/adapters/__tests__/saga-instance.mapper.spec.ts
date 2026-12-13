@@ -1,16 +1,23 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SagaStatus, StepDirection } from '../../domain/saga.enum.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaInstanceEntity } from '../entities/saga-instance.entity.ts';
 import { SagaInstanceMapper } from '../saga-instance.mapper.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
-const LATER = new Date('2026-01-02T03:04:05.000Z');
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const TENANT = ids.nth(100).toString();
+const LATER = new Date(clock.now().getTime() + DurationMs.Day);
 
 describe('SagaInstanceMapper', () => {
   const mapper = new SagaInstanceMapper();
 
   it('round trip: toDomain(toPersistence(x)) keeps every field', () => {
-    const instance = SagaInstanceBuilder.aSaga()
+    const instance = sagas
+      .aSaga()
       .with({
         idempotencyKey: 'key-1',
         status: SagaStatus.Suspended,
@@ -38,7 +45,7 @@ describe('SagaInstanceMapper', () => {
   });
 
   it('stores the received tenant and not the one from the instance context', () => {
-    const instance = SagaInstanceBuilder.aSaga().build();
+    const instance = sagas.aSaga().build();
 
     const row = mapper.toPersistence(instance, TENANT);
 
@@ -48,9 +55,7 @@ describe('SagaInstanceMapper', () => {
   });
 
   it('an undefined state is stored as null and comes back as undefined', () => {
-    const instance = SagaInstanceBuilder.aSaga()
-      .with({ state: undefined })
-      .build();
+    const instance = sagas.aSaga().with({ state: undefined }).build();
 
     const row = mapper.toPersistence(instance, TENANT);
 
@@ -59,9 +64,7 @@ describe('SagaInstanceMapper', () => {
   });
 
   it('a null context comes back as null', () => {
-    const instance = SagaInstanceBuilder.aSaga()
-      .with({ context: null })
-      .build();
+    const instance = sagas.aSaga().with({ context: null }).build();
 
     const back = mapper.toDomain(mapper.toPersistence(instance, TENANT));
 

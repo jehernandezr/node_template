@@ -1,18 +1,43 @@
-import type {
-  AcrossShardsOptions,
-  AcrossShardsResult,
-  ShardConnection,
+import { SystemClock } from '@platform/kernel';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  AcrossShards,
+  ShardDataSources,
+  type AcrossShardsOptions,
+  type AcrossShardsResult,
+  type ShardConnection,
 } from '@platform/persistence';
+import {
+  FakeDataSourceFactory,
+  FakeInstanceEndpointResolver,
+  StaticShardLister,
+} from '@platform/persistence/test-utils';
 
-/** Stands in for `AcrossShards`: it does not visit any shard and records the options of each pass. */
-export class RecordingAcrossShards {
+/** `AcrossShards` over no shard that records the options of each pass. */
+export class RecordingAcrossShards extends AcrossShards {
   readonly calls: (AcrossShardsOptions | undefined)[] = [];
 
-  run<T>(
-    _fn: (connection: ShardConnection) => Promise<T>,
+  constructor() {
+    const clock = new SystemClock();
+    super(
+      new StaticShardLister([]),
+      new ShardDataSources(
+        new FakeDataSourceFactory(),
+        new FakeInstanceEndpointResolver(),
+        clock,
+        { idleTtlMs: 60_000 },
+      ),
+      null,
+      clock,
+      new RecordingLogger(),
+    );
+  }
+
+  override run<T>(
+    fn: (connection: ShardConnection) => Promise<T>,
     options?: AcrossShardsOptions,
   ): Promise<AcrossShardsResult<T>> {
     this.calls.push(options);
-    return Promise.resolve({ results: [], failures: [], partial: false });
+    return super.run(fn, options);
   }
 }

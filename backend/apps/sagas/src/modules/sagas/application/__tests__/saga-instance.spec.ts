@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaInstance, type SuspendPolicy } from '../saga-instance.ts';
@@ -7,11 +8,15 @@ import {
   StepStatus,
 } from '../../domain/saga.enum.ts';
 import { PlatformError } from '@platform/kernel';
-import { SagaIntervention } from '@contracts/sagas';
+import { SagaIntervention, SagaType } from '@contracts/sagas';
 
-const NOW = SagaInstanceBuilder.NOW;
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const NOW = clock.now();
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
-const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
+const SAGA_ID = sagas.sagaId;
 
 const POLICY: SuspendPolicy = {
   maxSuspendAttempts: 2,
@@ -24,7 +29,7 @@ function startInput(
 ) {
   return {
     id: SAGA_ID,
-    type: 'tenant.onboarding',
+    type: SagaType.TenantOnboarding,
     idempotencyKey: 'key-1',
     state: { name: 'acme' },
     inputDigest: 'digest-1',
@@ -54,7 +59,7 @@ describe('SagaInstance', () => {
 
       expect(instance.toProps()).toEqual({
         id: SAGA_ID,
-        type: 'tenant.onboarding',
+        type: SagaType.TenantOnboarding,
         idempotencyKey: 'key-1',
         status: SagaStatus.Running,
         state: { name: 'acme' },
@@ -107,7 +112,8 @@ describe('SagaInstance', () => {
 
   describe('finish', () => {
     it('stops the saga in RequiresIntervention with the code and the detail', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({
           status: SagaStatus.Suspended,
           nextAttemptAt: at(1),
@@ -126,7 +132,8 @@ describe('SagaInstance', () => {
     });
 
     it('can also leave the compensation in CompensationFailed', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({
           direction: StepDirection.Compensate,
           status: SagaStatus.Compensating,
@@ -148,9 +155,7 @@ describe('SagaInstance', () => {
       SagaStatus.CompensationFailed,
       SagaStatus.RequiresIntervention,
     ])('%s es terminal', (status) => {
-      expect(
-        SagaInstanceBuilder.aSaga().with({ status }).build().isFinished(),
-      ).toBe(true);
+      expect(sagas.aSaga().with({ status }).build().isFinished()).toBe(true);
     });
 
     it.each([
@@ -158,35 +163,32 @@ describe('SagaInstance', () => {
       SagaStatus.Suspended,
       SagaStatus.Compensating,
     ])('%s is open', (status) => {
-      expect(
-        SagaInstanceBuilder.aSaga().with({ status }).build().isFinished(),
-      ).toBe(false);
+      expect(sagas.aSaga().with({ status }).build().isFinished()).toBe(false);
     });
 
     it('the deadline is met at its exact instant and never if it does not exist', () => {
-      const withDeadline = SagaInstanceBuilder.aSaga()
+      const withDeadline = sagas
+        .aSaga()
         .with({ deadlineAt: at(1_000) })
         .build();
 
       expect(withDeadline.deadlinePassed(at(999))).toBe(false);
       expect(withDeadline.deadlinePassed(at(1_000))).toBe(true);
-      expect(SagaInstanceBuilder.aSaga().build().deadlinePassed(at(1e9))).toBe(
-        false,
-      );
+      expect(sagas.aSaga().build().deadlinePassed(at(1e9))).toBe(false);
     });
   });
 
   describe('reusableFor', () => {
     it('returns the same instance with the same type and digest', () => {
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ inputDigest: 'd1' })
-        .build();
+      const instance = sagas.aSaga().with({ inputDigest: 'd1' }).build();
 
-      expect(instance.reusableFor('tenant.onboarding', 'd1')).toBe(instance);
+      expect(instance.reusableFor(SagaType.TenantOnboarding, 'd1')).toBe(
+        instance,
+      );
     });
 
     it('rejects another type with IdempotencyKeyConflict', () => {
-      const instance = SagaInstanceBuilder.aSaga().build();
+      const instance = sagas.aSaga().build();
 
       expect(
         thrownBy(() => instance.reusableFor('other', 'digest-1'))?.code,
@@ -194,12 +196,10 @@ describe('SagaInstance', () => {
     });
 
     it('rejects another digest with IdempotencyKeyConflict and the saga id in details', () => {
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ inputDigest: 'd1' })
-        .build();
+      const instance = sagas.aSaga().with({ inputDigest: 'd1' }).build();
 
       const error = thrownBy(() =>
-        instance.reusableFor('tenant.onboarding', 'd2'),
+        instance.reusableFor(SagaType.TenantOnboarding, 'd2'),
       );
 
       expect(error?.code).toBe(SagaErrorCode.IdempotencyKeyConflict);
@@ -209,7 +209,8 @@ describe('SagaInstance', () => {
 
   describe('transitions', () => {
     it('recordDispatch moves to Running going forward and to Compensating when undoing', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({ nextAttemptAt: at(3) })
         .build();
 
@@ -223,7 +224,8 @@ describe('SagaInstance', () => {
     });
 
     it('completeStep advances, applies the state and clears the error from previous attempts', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({
           attempts: 3,
           suspendedSince: at(1),
@@ -247,9 +249,7 @@ describe('SagaInstance', () => {
     });
 
     it('completeStep of the last step the start recorded ends in Completed and leaves the index on that step', () => {
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ currentStep: 2 })
-        .build();
+      const instance = sagas.aSaga().with({ currentStep: 2 }).build();
 
       const done = instance.completeStep(2, {}, at(1));
 
@@ -259,12 +259,10 @@ describe('SagaInstance', () => {
 
     it('startCompensation points to the highest compensable step and keeps the error', () => {
       const steps = [
-        SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
-        SagaInstanceBuilder.aStep(SAGA_ID, 1, { status: StepStatus.Succeeded }),
+        sagas.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
+        sagas.aStep(SAGA_ID, 1, { status: StepStatus.Succeeded }),
       ];
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ currentStep: 2 })
-        .build();
+      const instance = sagas.aSaga().with({ currentStep: 2 }).build();
 
       const compensating = instance
         .withSteps(steps)
@@ -278,9 +276,7 @@ describe('SagaInstance', () => {
     });
 
     it('startCompensation ends in Compensated when nothing needs undoing', () => {
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ currentStep: 0 })
-        .build();
+      const instance = sagas.aSaga().with({ currentStep: 0 }).build();
 
       const done = instance.startCompensation(0, 'SOLD_OUT', null, at(4));
 
@@ -290,15 +286,13 @@ describe('SagaInstance', () => {
 
     it('startCompensation skips steps the log records without a compensation', () => {
       const steps = [
-        SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
-        SagaInstanceBuilder.aStep(SAGA_ID, 1, {
+        sagas.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
+        sagas.aStep(SAGA_ID, 1, {
           status: StepStatus.Succeeded,
           compensationCallId: null,
         }),
       ];
-      const instance = SagaInstanceBuilder.aSaga()
-        .with({ currentStep: 2 })
-        .build();
+      const instance = sagas.aSaga().with({ currentStep: 2 }).build();
 
       const compensating = instance
         .withSteps(steps)
@@ -308,10 +302,9 @@ describe('SagaInstance', () => {
     });
 
     it('completeCompensation keeps the direction and the error that started the compensation', () => {
-      const steps = [
-        SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
-      ];
-      const instance = SagaInstanceBuilder.aSaga()
+      const steps = [sagas.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded })];
+      const instance = sagas
+        .aSaga()
         .with({
           direction: StepDirection.Compensate,
           status: SagaStatus.Compensating,
@@ -333,7 +326,8 @@ describe('SagaInstance', () => {
     });
 
     it('completeCompensation ends in Compensated when nothing is left to undo', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({
           direction: StepDirection.Compensate,
           status: SagaStatus.Compensating,
@@ -378,13 +372,14 @@ describe('SagaInstance', () => {
         false,
       ],
     ] as const)('abandoned: %s is %s', (_, patch, expected) => {
-      const instance = SagaInstanceBuilder.aSaga().with(patch).build();
+      const instance = sagas.aSaga().with(patch).build();
 
       expect(instance.abandoned(at(0), 10)).toBe(expected);
     });
 
     it('intervene retries a stopped compensation by compensating again', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({
           status: SagaStatus.CompensationFailed,
           direction: StepDirection.Compensate,
@@ -399,14 +394,15 @@ describe('SagaInstance', () => {
     });
 
     it('intervene compensates a saga stopped forward from its current step down', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({ status: SagaStatus.RequiresIntervention, currentStep: 1 })
         .build()
         .withSteps([
-          SagaInstanceBuilder.aStep(SAGA_ID, 0, {
+          sagas.aStep(SAGA_ID, 0, {
             status: StepStatus.Succeeded,
           }),
-          SagaInstanceBuilder.aStep(SAGA_ID, 1, {
+          sagas.aStep(SAGA_ID, 1, {
             status: StepStatus.Uncertain,
           }),
         ]);
@@ -424,7 +420,8 @@ describe('SagaInstance', () => {
     });
 
     it('intervene resolves a stopped saga and keeps the reason', () => {
-      const instance = SagaInstanceBuilder.aSaga()
+      const instance = sagas
+        .aSaga()
         .with({ status: SagaStatus.RequiresIntervention })
         .build();
 
@@ -450,7 +447,7 @@ describe('SagaInstance', () => {
         SagaIntervention.Compensate,
       ],
     ] as const)('intervene rejects %s', (_, patch, intervention) => {
-      const instance = SagaInstanceBuilder.aSaga().with(patch).build();
+      const instance = sagas.aSaga().with(patch).build();
 
       expect(codeOf(() => instance.intervene(intervention, 'x', at(1)))).toBe(
         SagaErrorCode.InvalidState,
@@ -458,7 +455,7 @@ describe('SagaInstance', () => {
     });
 
     it('suspend pauses with the backoff and keeps the suspension start', () => {
-      const instance = SagaInstanceBuilder.aSaga().build();
+      const instance = sagas.aSaga().build();
 
       const first = instance.suspend('TRANSIENT', 'timeout', at(100), POLICY);
 
@@ -476,7 +473,8 @@ describe('SagaInstance', () => {
     });
 
     it('suspend requires intervention when attempts are exceeded and keeps the start', () => {
-      const exhausted = SagaInstanceBuilder.aSaga()
+      const exhausted = sagas
+        .aSaga()
         .with({ attempts: 2, suspendedSince: at(100) })
         .build()
         .suspend('TRANSIENT', null, at(200), POLICY);
@@ -487,7 +485,8 @@ describe('SagaInstance', () => {
     });
 
     it('suspend requires intervention when the maximum age is exceeded', () => {
-      const aged = SagaInstanceBuilder.aSaga()
+      const aged = sagas
+        .aSaga()
         .with({ suspendedSince: at(0) })
         .build()
         .suspend('TRANSIENT', null, at(10_000), POLICY);
@@ -497,7 +496,7 @@ describe('SagaInstance', () => {
     });
 
     it('withVersion and withLease change only their field', () => {
-      const instance = SagaInstanceBuilder.aSaga().build();
+      const instance = sagas.aSaga().build();
 
       expect(instance.withVersion(4).version).toBe(4);
       expect(instance.withLease('other', at(9)).leaseToken).toBe('other');
@@ -505,7 +504,7 @@ describe('SagaInstance', () => {
     });
 
     it('rehydrate returns the same fields', () => {
-      const instance = SagaInstanceBuilder.aSaga().build();
+      const instance = sagas.aSaga().build();
 
       expect(SagaInstance.rehydrate(instance.toProps()).toProps()).toEqual(
         instance.toProps(),
@@ -515,18 +514,16 @@ describe('SagaInstance', () => {
 });
 
 describe('SagaInstance step journal', () => {
-  const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
-  const forward0 = SagaInstanceBuilder.aStep(SAGA_ID, 0, {
+  const SAGA_ID = sagas.sagaId;
+  const forward0 = sagas.aStep(SAGA_ID, 0, {
     status: StepStatus.Succeeded,
   });
-  const forward1 = SagaInstanceBuilder.aStep(SAGA_ID, 1, {
+  const forward1 = sagas.aStep(SAGA_ID, 1, {
     status: StepStatus.Dispatched,
   });
 
   it('entry locates the entry by step and direction', () => {
-    const log = SagaInstanceBuilder.aSaga()
-      .build()
-      .withSteps([forward0, forward1]);
+    const log = sagas.aSaga().build().withSteps([forward0, forward1]);
 
     expect(log.entry(1, StepDirection.Forward)).toEqual(forward1);
     expect(log.entry(1, StepDirection.Compensate)).toBeNull();
@@ -534,9 +531,7 @@ describe('SagaInstance step journal', () => {
   });
 
   it('withEntry replaces the existing entry of the same step and direction', () => {
-    const log = SagaInstanceBuilder.aSaga()
-      .build()
-      .withSteps([forward0, forward1]);
+    const log = sagas.aSaga().build().withSteps([forward0, forward1]);
     const done = {
       ...forward1,
       status: StepStatus.Succeeded,
@@ -550,8 +545,8 @@ describe('SagaInstance step journal', () => {
   });
 
   it('withEntry appends a new entry at the end', () => {
-    const log = SagaInstanceBuilder.aSaga().build().withSteps([forward0]);
-    const compensation = SagaInstanceBuilder.aStep(SAGA_ID, 0, {
+    const log = sagas.aSaga().build().withSteps([forward0]);
+    const compensation = sagas.aStep(SAGA_ID, 0, {
       direction: StepDirection.Compensate,
     });
 

@@ -9,6 +9,8 @@ export class StubDataSource extends DataSource {
   readonly runners: StubQueryRunner[] = [];
   initializeCalls = 0;
   destroyCalls = 0;
+  /** When set, the statements of every runner reject with it. */
+  queryFailure: Error | null = null;
 
   constructor(
     readonly label: string,
@@ -33,6 +35,7 @@ export class StubDataSource extends DataSource {
 
   override createQueryRunner(mode: ReplicationMode = 'master'): QueryRunner {
     const runner = new StubQueryRunner(this, mode);
+    runner.queryFailure = this.queryFailure;
     this.runners.push(runner);
     return runner;
   }

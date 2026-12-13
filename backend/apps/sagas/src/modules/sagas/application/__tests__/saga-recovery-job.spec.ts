@@ -1,6 +1,10 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { JobScheduleKind } from '@platform/kernel';
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { SagaError, SagaErrorCode } from '../saga-error.ts';
 import { SagaSettings } from '../saga-settings.ts';
@@ -23,7 +27,11 @@ import {
   ThreeStepSaga,
 } from '../../__tests__/utils/index.ts';
 
-const NOW = SagaInstanceBuilder.NOW;
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const NOW = clock.now();
 
 /** Test engine: responds based on the saga id and counts the resumes. */
 class ScriptedEngine {
@@ -35,7 +43,7 @@ class ScriptedEngine {
   }
 
   types(): readonly string[] {
-    return [SagaInstanceBuilder.aSaga().build().type];
+    return [sagas.aSaga().build().type];
   }
 
   async resume(sagaId: string): Promise<SagaInstance> {
@@ -44,7 +52,7 @@ class ScriptedEngine {
     if (error !== undefined) {
       throw error;
     }
-    return SagaInstanceBuilder.aSaga().with({ id: sagaId }).build();
+    return sagas.aSaga().with({ id: sagaId }).build();
   }
 
   recover(sagaId: string): Promise<SagaInstance> {
@@ -114,7 +122,8 @@ function settings(extra: { recoveryBatchSize?: number } = {}): SagaSettings {
 
 /** An overdue saga that the job must resume, in `Running` with an expired lease. */
 function expiredSaga(id: string): SagaInstance {
-  return SagaInstanceBuilder.aSaga()
+  return sagas
+    .aSaga()
     .with({
       id,
       leaseToken: 'node-a:1',
@@ -269,7 +278,8 @@ describe('SagaRecoveryJob', () => {
     const store = new InMemorySagaStore();
     await store.create(expiredSaga('mine'));
     await store.create(
-      SagaInstanceBuilder.aSaga()
+      sagas
+        .aSaga()
         .with({
           id: 'theirs',
           type: 'another.saga',

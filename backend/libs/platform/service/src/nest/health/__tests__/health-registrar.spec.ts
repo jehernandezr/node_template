@@ -7,9 +7,7 @@ import { HealthRegistrar } from '../health-registrar.ts';
 import { ShardsHealthCheck } from '../shards-health-check.ts';
 import {
   ConnectionFailedError,
-  FakeCatalogDataSource,
-  FakeDataSource,
-  FakeShardDataSources,
+  HealthTestDatabases,
   ProbeErrorName,
 } from './utils/index.ts';
 
@@ -17,17 +15,11 @@ describe('HealthRegistrar', () => {
   describe('on module init', () => {
     it('registers the catalog and shard checks under their names', async () => {
       const registry = new HealthRegistry();
+      const databases = new HealthTestDatabases();
       const registrar = new HealthRegistrar(
         registry,
-        new CatalogHealthCheck(
-          new FakeCatalogDataSource(new FakeDataSource()).asCatalogDataSource(),
-        ),
-        new ShardsHealthCheck(
-          new StaticShardLister([]),
-          new FakeShardDataSources(
-            () => new FakeDataSource(),
-          ).asShardDataSources(),
-        ),
+        new CatalogHealthCheck(databases.catalog),
+        new ShardsHealthCheck(new StaticShardLister([]), databases.shards),
       );
 
       registrar.onModuleInit();
@@ -43,19 +35,15 @@ describe('HealthRegistrar', () => {
 
     it('reports a failing catalog as down with the error name only', async () => {
       const registry = new HealthRegistry();
+      const databases = new HealthTestDatabases();
+      databases.factory.failQueriesOn(
+        HealthTestDatabases.CATALOG,
+        new ConnectionFailedError(),
+      );
       const registrar = new HealthRegistrar(
         registry,
-        new CatalogHealthCheck(
-          new FakeCatalogDataSource(
-            FakeDataSource.failingWith(new ConnectionFailedError()),
-          ).asCatalogDataSource(),
-        ),
-        new ShardsHealthCheck(
-          new StaticShardLister([]),
-          new FakeShardDataSources(
-            () => new FakeDataSource(),
-          ).asShardDataSources(),
-        ),
+        new CatalogHealthCheck(databases.catalog),
+        new ShardsHealthCheck(new StaticShardLister([]), databases.shards),
       );
 
       registrar.onModuleInit();

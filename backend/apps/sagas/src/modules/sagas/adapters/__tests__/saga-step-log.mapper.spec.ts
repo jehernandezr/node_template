@@ -1,15 +1,21 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { StepDirection, StepStatus } from '../../domain/saga.enum.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaStepLogMapper } from '../saga-step-log.mapper.ts';
 
-const ID = SagaInstanceBuilder.DEFAULT_ID;
-const LATER = new Date('2026-01-02T03:04:05.000Z');
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const ID = sagas.sagaId;
+const LATER = new Date(clock.now().getTime() + DurationMs.Day);
 
 describe('SagaStepLogMapper', () => {
   const mapper = new SagaStepLogMapper();
 
   it('round trip of a completed entry', () => {
-    const entry = SagaInstanceBuilder.aStep(ID, 1, {
+    const entry = sagas.aStep(ID, 1, {
       status: StepStatus.Succeeded,
       output: { id: 'a-1' },
       errorCode: null,
@@ -23,7 +29,7 @@ describe('SagaStepLogMapper', () => {
   });
 
   it('undefined input and output are stored as null and come back as undefined', () => {
-    const entry = SagaInstanceBuilder.aStep(ID, 0, { input: undefined });
+    const entry = sagas.aStep(ID, 0, { input: undefined });
 
     const row = mapper.toPersistence(entry);
     const back = mapper.toDomain(row);
@@ -35,13 +41,13 @@ describe('SagaStepLogMapper', () => {
   });
 
   it('keeps the recorded compensation and stores an unbuilt input as null', () => {
-    const built = SagaInstanceBuilder.aStep(ID, 0, {
+    const built = sagas.aStep(ID, 0, {
       forwardOnly: true,
       compensationCallId: 'svc.undo0.v1',
       compensationInput: { id: 'a-1' },
       compensationReady: true,
     });
-    const unbuilt = SagaInstanceBuilder.aStep(ID, 1, {
+    const unbuilt = sagas.aStep(ID, 1, {
       compensationInput: undefined,
       compensationReady: false,
     });
@@ -55,7 +61,7 @@ describe('SagaStepLogMapper', () => {
   });
 
   it('keeps the compensation direction and the failure status', () => {
-    const entry = SagaInstanceBuilder.aStep(ID, 2, {
+    const entry = sagas.aStep(ID, 2, {
       direction: StepDirection.Compensate,
       status: StepStatus.Uncertain,
       errorCode: 'PLATFORM.SAGA.UNCERTAIN_OUTCOME',
@@ -69,7 +75,7 @@ describe('SagaStepLogMapper', () => {
   });
 
   it('writes the RPC id only to call_id and reads it from there', () => {
-    const entry = SagaInstanceBuilder.aStep(ID, 0);
+    const entry = sagas.aStep(ID, 0);
 
     const row = mapper.toPersistence(entry);
 

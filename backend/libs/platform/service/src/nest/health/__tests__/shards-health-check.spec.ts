@@ -4,8 +4,7 @@ import { StaticShardLister } from '@platform/persistence/test-utils';
 import { ShardsHealthCheck } from '../shards-health-check.ts';
 import {
   ConnectionFailedError,
-  FakeDataSource,
-  FakeShardDataSources,
+  HealthTestDatabases,
   ProbeErrorName,
 } from './utils/index.ts';
 
@@ -21,41 +20,40 @@ const SHARD_B: ShardLocation = {
 describe('ShardsHealthCheck', () => {
   describe('when the directory lists no shards', () => {
     it('reports up without touching any shard', async () => {
-      const sources = new FakeShardDataSources(() => new FakeDataSource());
+      const databases = new HealthTestDatabases();
       const check = new ShardsHealthCheck(
         new StaticShardLister([]),
-        sources.asShardDataSources(),
+        databases.shards,
       );
 
       await expect(check.check()).resolves.toEqual({ state: HealthState.Up });
-      expect(sources.requested).toEqual([]);
+      expect(databases.opened()).toEqual([]);
     });
   });
 
   describe('when the directory lists shards', () => {
     it('runs the probe query on every listed shard', async () => {
-      const dataSource = new FakeDataSource();
-      const sources = new FakeShardDataSources(() => dataSource);
+      const databases = new HealthTestDatabases();
       const check = new ShardsHealthCheck(
         new StaticShardLister([SHARD_A, SHARD_B]),
-        sources.asShardDataSources(),
+        databases.shards,
       );
 
       await expect(check.check()).resolves.toEqual({ state: HealthState.Up });
-      expect(sources.requested).toEqual([SHARD_A, SHARD_B]);
-      expect(dataSource.queries).toEqual(['SELECT 1', 'SELECT 1']);
+      expect(databases.opened()).toEqual([
+        SHARD_A.logicalShard,
+        SHARD_B.logicalShard,
+      ]);
+      expect(databases.factory.queries()).toEqual(['SELECT 1', 'SELECT 1']);
     });
 
     it('rejects when a single shard fails', async () => {
       const error = new ConnectionFailedError();
-      const sources = new FakeShardDataSources((location) =>
-        location.logicalShard === SHARD_B.logicalShard
-          ? FakeDataSource.failingWith(error)
-          : new FakeDataSource(),
-      );
+      const databases = new HealthTestDatabases();
+      databases.factory.failQueriesOn(SHARD_B.logicalShard, error);
       const check = new ShardsHealthCheck(
         new StaticShardLister([SHARD_A, SHARD_B]),
-        sources.asShardDataSources(),
+        databases.shards,
       );
 
       await expect(check.check()).rejects.toBe(error);
@@ -65,13 +63,13 @@ describe('ShardsHealthCheck', () => {
   describe('when the signal is already aborted', () => {
     it('rejects without listing the shards', async () => {
       const lister = new StaticShardLister([SHARD_A]);
-      const sources = new FakeShardDataSources(() => new FakeDataSource());
-      const check = new ShardsHealthCheck(lister, sources.asShardDataSources());
+      const databases = new HealthTestDatabases();
+      const check = new ShardsHealthCheck(lister, databases.shards);
 
       await expect(check.check(AbortSignal.abort())).rejects.toMatchObject({
         name: ProbeErrorName.Abort,
       });
-      expect(sources.requested).toEqual([]);
+      expect(databases.opened()).toEqual([]);
     });
   });
 });

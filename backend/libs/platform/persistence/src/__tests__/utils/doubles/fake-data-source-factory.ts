@@ -23,8 +23,8 @@ class HangingStubDataSource extends StubDataSource {
 
 /**
  * Creates a `StubDataSource` per target, with the given entities, and stores what was created. `failNext` makes
- * the next `n` created ones fail on initialization, and
- * `hangFor` makes those of one database never finish it.
+ * the next `n` created ones fail on initialization, `hangFor` makes those of one database never finish it and
+ * `failQueriesOn` makes the statements of one database reject.
  */
 export class FakeDataSourceFactory extends DataSourceFactory {
   readonly created: StubDataSource[] = [];
@@ -32,6 +32,7 @@ export class FakeDataSourceFactory extends DataSourceFactory {
   readonly endpoints: InstanceEndpoints[] = [];
   private failures = 0;
   private readonly hanging = new Set<string>();
+  private readonly queryFailures = new Map<string, Error>();
 
   constructor(private readonly entities: readonly EntityClass[] = []) {
     super();
@@ -49,6 +50,25 @@ export class FakeDataSourceFactory extends DataSourceFactory {
     this.hanging.add(database);
   }
 
+  /**
+   * Makes the statements of every data source created from now on for `database` reject with `error`.
+   * @param database Logical database whose statements fail.
+   * @param error Error of each statement.
+   */
+  failQueriesOn(database: string, error: Error): void {
+    this.queryFailures.set(database, error);
+  }
+
+  /**
+   * The statements the created data sources ran, in the order they were created.
+   * @returns The SQL of each `query` call.
+   */
+  queries(): string[] {
+    return this.created.flatMap((source) =>
+      source.runners.flatMap((runner) => runner.statements),
+    );
+  }
+
   override create(
     target: DatabaseTarget,
     endpoints: InstanceEndpoints,
@@ -62,6 +82,7 @@ export class FakeDataSourceFactory extends DataSourceFactory {
       : failing
         ? new FailingStubDataSource(target.database, this.entities)
         : new StubDataSource(target.database, this.entities);
+    dataSource.queryFailure = this.queryFailures.get(target.database) ?? null;
     this.created.push(dataSource);
     this.targets.push(target);
     this.endpoints.push(endpoints);

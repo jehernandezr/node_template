@@ -15,7 +15,17 @@ export class SequentialIdGenerator implements IdGenerator {
 
   next(): Id {
     this.counter += 1;
-    const seq = this.counter.toString(16).padStart(12, '0');
+    return this.nth(this.counter);
+  }
+
+  /**
+   * The id this generator gives on its `position`-th call, without advancing it: for tests that name several
+   * records by their order (the first saga, the second saga).
+   * @param position Call number, from 1.
+   * @returns That id.
+   */
+  nth(position: number): Id {
+    const seq = position.toString(16).padStart(12, '0');
     const t = this.timestampHex;
     return Id.from(`${t.slice(0, 8)}-${t.slice(8, 12)}-7000-8000-${seq}`);
   }
