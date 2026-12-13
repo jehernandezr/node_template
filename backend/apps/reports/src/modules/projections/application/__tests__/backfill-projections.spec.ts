@@ -1,10 +1,10 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import {
   Currency,
   InvoiceStatus,
   type InvoiceChange,
 } from '@contracts/billing';
 import { TaskStatus, type TaskChange } from '@contracts/tasks';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.ts';
 import {

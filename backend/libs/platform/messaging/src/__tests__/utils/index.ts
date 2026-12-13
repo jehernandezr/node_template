@@ -14,7 +14,6 @@ export type {
   InMemoryOutboxStoreOptions,
 } from './in-memory-outbox-store.ts';
 export { InMemoryProcessedMessageStore } from './in-memory-processed-message-store.ts';
-export { InMemoryTransactionManager } from './in-memory-transaction-manager.ts';
 export { RecordingEnvelopePublisher } from './recording-envelope-publisher.ts';
 export type { PublishedEnvelope } from './recording-envelope-publisher.ts';
 export { runOutboxStoreContract } from './run-outbox-store-contract.ts';

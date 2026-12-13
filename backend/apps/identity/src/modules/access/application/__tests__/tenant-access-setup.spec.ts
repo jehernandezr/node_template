@@ -1,7 +1,10 @@
 import { IdentityErrorCode, TenantRole } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '../../../../__tests__/utils/index.ts';
 import {
   InMemoryTenantAccessRepository,

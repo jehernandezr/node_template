@@ -7,13 +7,16 @@ import {
   defineServiceContract,
   defineTopic,
 } from '@contracts/platform';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
 import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
-  InMemoryTransactionManager,
 } from '../../__tests__/utils/index.ts';
 import type {
   OutboundTarget,

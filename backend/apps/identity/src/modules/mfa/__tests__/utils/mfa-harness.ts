@@ -4,8 +4,11 @@ import {
   type AuthMethodReference,
 } from '@contracts/identity';
 import { SystemRandomSource, type TransactionManager } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import { ClientChannel } from '@platform/http';

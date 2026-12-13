@@ -1,8 +1,8 @@
-import { RecordingTransactionManager } from './utils/index.ts';
+import { InMemoryTransactionManager } from './utils/in-memory-transaction-manager.ts';
 
-describe('RecordingTransactionManager', () => {
+describe('InMemoryTransactionManager', () => {
   it('counts a commit when the work resolves', async () => {
-    const transactions = new RecordingTransactionManager();
+    const transactions = new InMemoryTransactionManager();
 
     await expect(
       transactions.runInTransaction(() => Promise.resolve(7)),
@@ -12,7 +12,7 @@ describe('RecordingTransactionManager', () => {
   });
 
   it('counts a rollback when the work throws and rethrows the error', async () => {
-    const transactions = new RecordingTransactionManager();
+    const transactions = new InMemoryTransactionManager();
 
     await expect(
       transactions.runInTransaction(() => Promise.reject(new Error('boom'))),
@@ -22,7 +22,7 @@ describe('RecordingTransactionManager', () => {
   });
 
   it('reports an open unit of work only while the work runs', async () => {
-    const transactions = new RecordingTransactionManager();
+    const transactions = new InMemoryTransactionManager();
 
     await transactions.runInTransaction(() => {
       expect(transactions.isInTransaction()).toBe(true);

@@ -1,9 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import {
-  TransactionManager,
-  type TransactionHook,
-  type UnitOfWork,
-} from '@platform/kernel';
+import type { TransactionHook } from '../../ports/transaction/transaction-hook.ts';
+import { TransactionManager } from '../../ports/transaction/transaction-manager.ts';
+import type { UnitOfWork } from '../../ports/transaction/unit-of-work.ts';
 
 /** In-memory unit of work: holds the effects until commit or rollback. */
 class InMemoryUnitOfWork implements UnitOfWork {
@@ -31,6 +29,12 @@ export class InMemoryTransactionManager extends TransactionManager {
   rollbacks = 0;
   private readonly storage = new AsyncLocalStorage<InMemoryUnitOfWork>();
 
+  /**
+   * Runs `fn` in a new unit of work, or in the open one when called inside a transaction.
+   *
+   * @param fn Work to run.
+   * @returns What `fn` returns, after the commit hooks ran.
+   */
   override async runInTransaction<T>(
     fn: (uow: UnitOfWork) => Promise<T>,
   ): Promise<T> {
@@ -56,14 +60,21 @@ export class InMemoryTransactionManager extends TransactionManager {
     return result;
   }
 
+  /** The unit of work of the open transaction, or `null` outside one. */
   override current(): UnitOfWork | null {
     return this.storage.getStore() ?? null;
   }
 
+  /** Whether the caller runs inside a transaction. */
   override isInTransaction(): boolean {
     return this.current() !== null;
   }
 
+  /**
+   * Runs `hook` after the open transaction commits, or right away outside one.
+   *
+   * @param hook Effect to run.
+   */
   override afterCommit(hook: TransactionHook): void {
     const uow = this.storage.getStore();
     if (uow !== undefined) {

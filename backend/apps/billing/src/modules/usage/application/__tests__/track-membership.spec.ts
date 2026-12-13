@@ -1,9 +1,9 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { UsageMetric } from '@contracts/billing';
 import {
   MembershipChangeKind,
   type MembershipChangedPayload,
 } from '@contracts/identity';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
   InMemoryMemberRoster,
   InMemoryUsageLedger,

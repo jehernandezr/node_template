@@ -5,8 +5,11 @@ import {
   UserStatus,
 } from '@contracts/identity';
 import { SystemRandomSource } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.ts';

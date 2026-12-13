@@ -7,8 +7,11 @@ import {
 } from '@contracts/identity';
 import { ClientChannel } from '@platform/http';
 import { SystemRandomSource } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
   DeviceKey,

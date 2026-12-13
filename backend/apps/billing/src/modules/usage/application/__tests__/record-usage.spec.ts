@@ -1,6 +1,8 @@
 import { UsageMetric, type RecordUsagePayload } from '@contracts/billing';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   InMemoryMemberRoster,
   InMemoryUsageLedger,

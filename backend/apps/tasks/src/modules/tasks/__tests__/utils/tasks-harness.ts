@@ -1,11 +1,12 @@
 import { CursorCodec, IdCursor } from '@platform/criteria';
 import type { UserRef } from '@contracts/platform';
 import type { ListTaskChangesInput, ListTasksRequest } from '@contracts/tasks';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import {
   Redactor,
   RequestContextStore,

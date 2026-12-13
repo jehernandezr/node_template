@@ -3,11 +3,12 @@ import {
   ConfigRegistry,
   RegistryAppConfig,
 } from '@platform/config';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
+  FixedClock,
   InMemoryTransactionManager,
-  RecordingMessageBus,
-} from '@platform/messaging/test-utils';
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { BillingSettings } from '../../billing.settings.ts';
 import { BillingPeriod } from '../../modules/subscriptions/domain/billing-period.ts';
 import { Subscription } from '../../modules/subscriptions/domain/subscription.ts';

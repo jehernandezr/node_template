@@ -1,4 +1,4 @@
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
 import { RecordingCacheAside } from '../../__tests__/utils/recording-cache-aside.ts';
 import { ChangeSmokeOrderStatus } from '../change-smoke-order-status.ts';

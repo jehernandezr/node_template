@@ -6,6 +6,7 @@ export { Eventually } from './eventually.ts';
 export { FakeContainerProbe } from './fake-container-probe.ts';
 export { FixedClock } from './fixed-clock.ts';
 export { FixedRandomSource } from './fixed-random-source.ts';
+export { InMemoryTransactionManager } from './in-memory-transaction-manager.ts';
 export { IntegrationMode } from './integration-mode.ts';
 export { JestSuiteApi } from './jest-suite-api.ts';
 export { JobContexts } from './job-contexts.ts';

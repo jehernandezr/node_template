@@ -6,8 +6,11 @@ import {
 } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '../../../../__tests__/utils/index.ts';
 import {
   InMemoryTenantsFacade,

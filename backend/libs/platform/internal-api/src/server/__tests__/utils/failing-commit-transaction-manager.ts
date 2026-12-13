@@ -1,8 +1,8 @@
+import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
 import type { UnitOfWork } from '@platform/kernel';
-import { RecordingTransactionManager } from '../../../__tests__/utils/recording-transaction-manager.ts';
 
 /** Unit of work whose `COMMIT` is lost after the work finished. */
-export class FailingCommitTransactionManager extends RecordingTransactionManager {
+export class FailingCommitTransactionManager extends InMemoryTransactionManager {
   override async runInTransaction<T>(
     fn: (uow: UnitOfWork) => Promise<T>,
   ): Promise<T> {
