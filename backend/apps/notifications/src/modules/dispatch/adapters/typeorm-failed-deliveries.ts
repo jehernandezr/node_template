@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -16,29 +15,24 @@ import { DeliveryEntity } from './entities/delivery.entity.ts';
  */
 @Injectable()
 export class TypeOrmFailedDeliveries extends FailedDeliveries {
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   override async due(now: Date, limit: number): Promise<readonly Delivery[]> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager.find(DeliveryEntity, {
-          where: {
-            status: In([DeliveryStatus.Pending, DeliveryStatus.Failed]),
-            nextAttemptAt: LessThanOrEqual(now),
-            homeTenantId: TenantWriteFence.unfencedTenant(),
-          },
-          order: { nextAttemptAt: 'ASC' },
-          take: limit,
-        }),
-      ),
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.find(DeliveryEntity, {
+        where: {
+          status: In([DeliveryStatus.Pending, DeliveryStatus.Failed]),
+          nextAttemptAt: LessThanOrEqual(now),
+          homeTenantId: TenantWriteFence.unfencedTenant(),
+        },
+        order: { nextAttemptAt: 'ASC' },
+        take: limit,
+      }),
     );
-    return outcome.results.flatMap((result) =>
-      result.value.map((row) => DeliveryRowMapper.toDomain(row)),
+    return TenantMaintenanceSession.rows(outcome).map((row) =>
+      DeliveryRowMapper.toDomain(row),
     );
   }
 }

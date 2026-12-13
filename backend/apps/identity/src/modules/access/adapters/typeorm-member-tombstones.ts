@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -15,23 +14,18 @@ import { TenantMemberEntity } from './entities/tenant-member.entity.ts';
  */
 @Injectable()
 export class TypeOrmMemberTombstones extends MemberTombstones {
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   /** {@inheritDoc MemberTombstones.forget} */
   override async forget(userId: string): Promise<void> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager.delete(TenantMemberEntity, {
-          userId,
-          deletedAt: Not(IsNull()),
-          tenantId: TenantWriteFence.unfencedTenant(),
-        }),
-      ),
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.delete(TenantMemberEntity, {
+        userId,
+        deletedAt: Not(IsNull()),
+        tenantId: TenantWriteFence.unfencedTenant(),
+      }),
     );
     TenantMaintenanceSession.requireEveryShard(outcome);
     if (outcome.partial) {

@@ -57,7 +57,7 @@ const runtime = new ContainerRuntime(process.env);
 
 runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   const fence = new TenantWriteFence();
-  const maintenance = new TenantMaintenanceSession(fence);
+  let maintenance: TenantMaintenanceSession;
   const gate = new ClosableWriteGate();
   let db: ShardedTestDatabase;
   let repo: ProbeRepository;
@@ -103,6 +103,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     });
     await db.start();
     await db.migrate();
+    maintenance = new TenantMaintenanceSession(fence, db.acrossShards);
     repo = new ProbeRepository(
       db.kitFor(new PersistenceFeature({})),
       new ProbeMapper(),
@@ -311,6 +312,26 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
       const left = await (await shardA()).manager.findBy(ProbeEntity, {});
       expect(left.length).toBeGreaterThan(0);
       expect(left.every((row) => row.tenantId === TENANT_A)).toBe(true);
+    });
+
+    it('runs a maintenance pass on every shard of the service', async () => {
+      await save(TENANT_A);
+      await save(TENANT_B);
+
+      const outcome = await maintenance.everyShard((manager) =>
+        manager.findBy(ProbeEntity, {
+          tenantId: TenantWriteFence.unfencedTenant(),
+        }),
+      );
+
+      expect(outcome.results.map((result) => result.shard).sort()).toEqual([
+        ShardedTestDatabase.SHARD_A,
+        ShardedTestDatabase.SHARD_B,
+      ]);
+      const tenants = TenantMaintenanceSession.rows(outcome).map(
+        (row) => row.tenantId,
+      );
+      expect(tenants).toEqual(expect.arrayContaining([TENANT_A, TENANT_B]));
     });
 
     it('makes a move wait for the maintenance that already entered', async () => {

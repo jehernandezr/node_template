@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SubscriptionStatus } from '@contracts/billing';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -21,10 +20,7 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
     SubscriptionStatus.PastDue,
   ];
 
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
@@ -57,11 +53,7 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
   private async tenantsWhere(
     query: (manager: EntityManager) => Promise<SubscriptionEntity[]>,
   ): Promise<readonly string[]> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, query),
-    );
-    return outcome.results.flatMap((result) =>
-      result.value.map((row) => row.tenantId),
-    );
+    const outcome = await this.maintenance.everyShard(query);
+    return TenantMaintenanceSession.rows(outcome).map((row) => row.tenantId);
   }
 }

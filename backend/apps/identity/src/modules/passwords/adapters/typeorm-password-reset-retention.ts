@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
   type TenantParent,
@@ -21,25 +20,20 @@ export class TypeOrmPasswordResetRetention extends PasswordResetRetention {
     tenant: 'home_tenant_id',
   };
 
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   override async purgeExpiredBefore(cutoff: Date): Promise<number> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const result = await manager.delete(PasswordResetEntity, {
-          expiresAt: LessThan(cutoff),
-          userId: TenantWriteFence.unfencedVia(
-            TypeOrmPasswordResetRetention.USERS,
-          ),
-        });
-        return result.affected ?? 0;
-      }),
-    );
-    return outcome.results.reduce((total, result) => total + result.value, 0);
+    const outcome = await this.maintenance.everyShard(async (manager) => {
+      const result = await manager.delete(PasswordResetEntity, {
+        expiresAt: LessThan(cutoff),
+        userId: TenantWriteFence.unfencedVia(
+          TypeOrmPasswordResetRetention.USERS,
+        ),
+      });
+      return result.affected ?? 0;
+    });
+    return TenantMaintenanceSession.total(outcome);
   }
 }
