@@ -30,13 +30,14 @@ backend/                       backend: all its external dependencies in backend
   dist/<app>/                  each app's bundle, built with esbuild (not committed)
   libs/
     contracts/platform/        @contracts/platform: contract kit and cross-cutting pieces
-    contracts/<service>/       identity, tasks, notifications, reports and billing contracts
+    contracts/<service>/       identity, tasks, notifications, reports, billing, sagas and
+                               backoffice-api contracts
     platform/                  kernel, primitives, config, observability, persistence, criteria,
                                sharding, cache, bloom, resilience, rate-limit, messaging,
-                               internal-api, saga, scheduling, auth, http, service, flags,
+                               internal-api, scheduling, auth, http, service, flags,
                                search, realtime, quotas, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
-  apps/<service>/              identity, tasks, notifications, reports and billing
+  apps/<service>/              identity, tasks, notifications, reports, billing, sagas and backoffice-api
   e2e/platform-flow/           the six services in one process (platform-flow:e2e)
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
@@ -950,7 +951,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 **How it is built**
 
 - The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database. `GET /v1/companies/{tenantId}` returns the placement in every service, the unfinished sagas of the company and the billing summary; a service that does not answer marks its entry unavailable instead of failing the page, and a panel the operator's platform roles do not see is `null`.
-- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeRpc` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. The sagas service answers the read-only `sagas.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads its `saga.instances` through `SagaStore.unsettled`; `defineTenantSagasRpc` in `@contracts/platform` declares it and `TenantSagasModule` from `@platform/saga/nest` answers it.
+- Each service answers the read-only `<service>.tenant-directory.describe.v1` with the region, status, ownership, version and each logical shard with its instance it routes the tenant to, read from its own catalog, or a `null` placement when it does not hold the tenant. `defineTenantDirectoryDescribeRpc` in `@contracts/platform` declares it and `TenantDirectoryDescribeModule` from `@platform/tenant-move/nest` answers it in every service. Billing answers the read-only `billing.usage.summary.v1` with the subscription, the usage of the current period against each quota and the open (issued or failed) invoices, newest first. The sagas service answers the read-only `sagas.sagas.list-unsettled.v1` with the sagas of the tenant that are neither completed nor compensated, newest first and at most 50, each with its type, status, direction, current step, attempts and last error code. It reads its `saga.instances` through `SagaStore.unsettled`; `defineTenantSagasRpc` in `@contracts/platform` declares it and the sagas service's `SagasInternalHandler` answers it through `ListUnsettledSagasUseCase`.
 - Reads across companies use `AcrossShards` and the catalogs, never a full scan of the shards from the browser. The company list is `GET /v1/companies` over identity's `identity.tenants.list.v1`: each shard of the region returns its first tenants by slug that match the lifecycle and text, the merge keeps the first page, and the cursor is the last slug. It reads beside moves, so a move never blocks it, and a shard that does not answer leaves its companies out and marks the page `partial`. Sorting by usage or shard is not built.
 - Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
 
@@ -1053,7 +1054,7 @@ export const RevokeUserSessionsRpc = defineRpc({
 2. `dart run contracts_gen` (inside `front/`) reads those JSON files and writes `front/packages/contracts/lib/src/<service>/{enums,constants,types,schemas,http}` with the header `// GENERATED, do not edit.`.
 3. `pnpm nx run contracts-export:check` and `dart run contracts_gen --check` fail if what is committed differs from what the TypeScript produces. CI runs them in the `contracts` job.
 
-A change in `backend/libs/contracts` includes, in the same commit, the exported JSON and the regenerated Dart. A new service is registered in `backend/tools/contracts-export/src/registry.ts`.
+A change in `backend/libs/contracts` includes, in the same commit, the exported JSON and the regenerated Dart. A new service needs no registration: `ContractsDiscovery` exports every `backend/libs/contracts/<service>` it finds.
 
 **Validate before calling**
 
@@ -1668,7 +1669,7 @@ The `nt-emulator` stack is the one local environment. It runs one AWS endpoint i
 
 - Docker with Compose v2, or Podman with `podman compose` (Podman 5 runs `podman-compose`). `CONTAINER_ENGINE=docker` or `podman` forces one; otherwise Docker is used when its CLI answers.
 - Node 24 and `pnpm install` at the root. The full profile needs `openssl` to sign its certificates, and the emulator deploy needs the tools of the pipeline scripts it runs (below). The database bootstrap runs in the `public.ecr.aws/lambda/python:3.13` image of its Lambda runtime, so the host Python does not matter.
-- Free ports on `127.0.0.1`: 4566 (the AWS endpoint), 14566 (LocalStack), 5050 (Moto), 15100 (the Serverless Application Repository), 15000 (the ECR registry), 15432 (PostgreSQL), 16379 (Valkey), 15080 (OpenObserve), and for the full profile 15433 (the replica), and 13128 (the HTTP proxy to the data planes). `backend/infra/emulator/emulator.env` changes the first nine, `--gateway-port` the gateway and `registry.port` of `backend/infra/emulator/runtime.json` the registry.
+- Free ports on `127.0.0.1`: 4566 (the AWS endpoint), 14566 (LocalStack), 5050 (Moto), 15100 (the Serverless Application Repository), 15000 (the ECR registry), 15432 (PostgreSQL), 16379 (Valkey), 15080 (OpenObserve), and for the full profile 15433 (the replica), and 13128 (the HTTP proxy to the data planes). `backend/infra/emulator/emulator.env` changes each of them (`EMULATOR_*_PORT`).
 - The state folder is `~/.cache/nt-emulator` (`EMULATOR_STATE_DIR` moves it). Keep it on disk: on a host where `/tmp` is a memory-backed tmpfs, never point it there.
 - The full profile mounts the engine socket into LocalStack so it can start Lambda containers: the socket of `DOCKER_HOST` when it is a `unix://` path, else the one Podman reports, else `/var/run/docker.sock`. Use it only on a host where that is acceptable.
 
@@ -1897,7 +1898,7 @@ An apply stops when its plan destroys or replaces an address that the preview of
 
 ### Run the services
 
-The six services in the template (identity, tasks, notifications, reports, billing and backoffice-api) share the `@platform/service` runtime, so they are operated the same way. This runbook says what to check and what to do in each case.
+The seven services in the template (identity, tasks, notifications, reports, billing, sagas and backoffice-api) share the `@platform/service` runtime, so they are operated the same way. This runbook says what to check and what to do in each case.
 
 #### Processes
 
