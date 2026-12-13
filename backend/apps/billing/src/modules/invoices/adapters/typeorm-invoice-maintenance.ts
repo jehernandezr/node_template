@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InvoiceStatus } from '@contracts/billing';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -40,7 +41,7 @@ export class TypeOrmInvoiceMaintenance extends InvoiceMaintenance {
         order: { id: 'ASC' },
       }),
     );
-    return TenantMaintenanceSession.rows(outcome).map((row) => ({
+    return AcrossShards.rows(outcome).map((row) => ({
       tenantId: row.tenantId,
       invoiceId: row.id,
     }));

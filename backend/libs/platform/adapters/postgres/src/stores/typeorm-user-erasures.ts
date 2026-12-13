@@ -84,7 +84,7 @@ export class TypeOrmUserErasures extends UserErasures {
       }),
     );
     const users = new Map<string, UserRef>();
-    for (const row of TenantMaintenanceSession.rows(outcome)) {
+    for (const row of AcrossShards.rows(outcome)) {
       users.set(row.userId, {
         userId: row.userId,
         homeTenantId: row.homeTenantId,

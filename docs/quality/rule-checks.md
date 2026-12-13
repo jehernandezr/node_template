@@ -321,6 +321,7 @@ Where the checks run:
 | `backend-persistence-typeorm.35` | A use case never opens a shard: `TenantContext` belongs to `backend/libs/platform` …                                                                   | lint `guards/no-shard-scope`                                                                                     |
 | `backend-persistence-typeorm.36` | Code reaches the database through the TypeORM repository API, its query builder or `EntityQueries` …                                                   | lint `guards/no-hand-written-sql`                                                                                |
 | `backend-persistence-typeorm.37` | A service states its criteria with the entity's find options (`find`, `delete`, `update` …                                                             | lint `guards/no-string-condition`                                                                                |
+| `backend-persistence-typeorm.38` | No code outside the platform libraries routes by hand: a service names a tenant, a user …                                                              | lint `guards/no-manual-routing`                                                                                  |
 
 ## backend-security
 

@@ -1,15 +1,23 @@
 import { SystemClock } from '@platform/kernel';
 import { TenantContext } from '@platform/observability';
-import { RequestPersistenceContextProvider } from '@platform/persistence';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  KeyedDatabaseSet,
+  RequestPersistenceContextProvider,
+} from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { platformShardMigrations } from '@platform/adapters-postgres';
+import {
+  platformCatalogMigrations,
+  platformShardMigrations,
+  ShardKeyEntity,
+  TypeOrmKeyRouteStore,
+} from '@platform/adapters-postgres';
 import { SagaDirectoryEntity } from '../../entities/saga-directory.entity.ts';
 import { SagaInstanceEntity } from '../../entities/saga-instance.entity.ts';
 import { SagaStepLogEntity } from '../../entities/saga-step-log.entity.ts';
 import { CreateSagaSchema1795000000001 } from '../../migrations/1795000000001-create-saga-schema.migration.ts';
 import { CreateSagaDirectory1795000000101 } from '../../migrations/catalog/1795000000101-create-saga-directory.migration.ts';
 import { SagaInstanceMapper } from '../../saga-instance.mapper.ts';
-import { SagaLogDatabase } from '../../saga-log-database.ts';
 import { SagaStepLogMapper } from '../../saga-step-log.mapper.ts';
 import { TypeOrmSagaStore } from '../../typeorm-saga-store.ts';
 import { GrantSagaTestRole1795000999999 } from './grant-saga-test-role.migration.ts';
@@ -34,8 +42,11 @@ export class SagaTestDatabase {
         ],
       },
       catalog: {
-        entities: [SagaDirectoryEntity],
-        migrations: [CreateSagaDirectory1795000000101],
+        entities: [SagaDirectoryEntity, ShardKeyEntity],
+        migrations: [
+          ...platformCatalogMigrations,
+          CreateSagaDirectory1795000000101,
+        ],
       },
       ...(rowSecurity
         ? {
@@ -47,17 +58,19 @@ export class SagaTestDatabase {
   }
 
   /** The saga log over the two test shards and the test catalog. */
-  database(): SagaLogDatabase {
-    return new SagaLogDatabase({
+  database(): KeyedDatabaseSet {
+    return new KeyedDatabaseSet({
       shards: this.db.sources,
       catalog: this.db.catalog,
       lister: this.db.lister,
+      routes: new TypeOrmKeyRouteStore(this.db.catalog),
       clock: new SystemClock(),
+      logger: new RecordingLogger(),
     });
   }
 
   /** A `TypeOrmSagaStore` wired as `SagasModule` does it. */
-  createStore(database: SagaLogDatabase = this.database()): TypeOrmSagaStore {
+  createStore(database: KeyedDatabaseSet = this.database()): TypeOrmSagaStore {
     return new TypeOrmSagaStore({
       database,
       context: new RequestPersistenceContextProvider(this.db.requests),
@@ -67,12 +80,12 @@ export class SagaTestDatabase {
     });
   }
 
-  /** Empties the log on both shards and the saga directory. */
+  /** Empties the log on both shards, the saga directory and the saga routes. */
   async reset(): Promise<void> {
     await this.db.acrossShards.run(({ dataSource }) =>
       dataSource.query('TRUNCATE "saga"."step_log", "saga"."instances"'),
     );
     const catalog = await this.db.catalog.get();
-    await catalog.query('TRUNCATE "saga_directory"');
+    await catalog.query('TRUNCATE "saga_directory", "shard_keys"');
   }
 }

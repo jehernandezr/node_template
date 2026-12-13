@@ -21,7 +21,7 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
   }
 
   override async available(): Promise<readonly Plan[]> {
-    return this.run(async (manager) =>
+    return this.catalog.read(async (manager) =>
       this.withQuotas(
         manager,
         await manager.find(PlanEntity, { order: { priceMinor: 'ASC' } }),
@@ -30,14 +30,14 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
   }
 
   override async find(planId: string): Promise<Plan | null> {
-    return this.run(async (manager) => {
+    return this.catalog.read(async (manager) => {
       const rows = await manager.findBy(PlanEntity, { id: planId });
       return (await this.withQuotas(manager, rows))[0] ?? null;
     });
   }
 
   override async findByCode(code: string): Promise<Plan | null> {
-    return this.run(async (manager) => {
+    return this.catalog.read(async (manager) => {
       const rows = await manager.findBy(PlanEntity, { code });
       return (await this.withQuotas(manager, rows))[0] ?? null;
     });
@@ -47,8 +47,7 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
     plan: Omit<PlanState, 'id'>,
     newId: string,
   ): Promise<Plan> {
-    const dataSource = await this.catalog.get();
-    return dataSource.transaction(async (manager) => {
+    return this.catalog.write(async (manager) => {
       const existing = await manager.findOneBy(PlanEntity, { code: plan.code });
       const id = existing?.id ?? newId;
       const row = Object.assign(existing ?? new PlanEntity(), {
@@ -108,15 +107,5 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
           })),
       }),
     );
-  }
-
-  private async run<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    const dataSource = await this.catalog.get();
-    const runner = dataSource.createQueryRunner('master');
-    try {
-      return await fn(runner.manager);
-    } finally {
-      await runner.release();
-    }
   }
 }

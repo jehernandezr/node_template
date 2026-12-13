@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -27,7 +28,7 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
       });
       return result.affected ?? 0;
     });
-    return TenantMaintenanceSession.total(outcome);
+    return AcrossShards.total(outcome);
   }
 
   /** A single statement per shard: each task counts once even if the user both created and edited it. */
@@ -60,6 +61,6 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
       return result.affected ?? 0;
     });
     TenantMaintenanceSession.requireEveryShard(outcome);
-    return TenantMaintenanceSession.total(outcome);
+    return AcrossShards.total(outcome);
   }
 }

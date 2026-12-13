@@ -4,6 +4,7 @@ export { ProbeMapper } from './samples/probe.mapper.ts';
 export { ProbeRepository } from './samples/probe.repository.ts';
 export { Probe } from './samples/probe.ts';
 export { StaticShardLister } from './doubles/static-shard-lister.ts';
+export { InMemoryKeyRouteStore } from './doubles/in-memory-key-route-store.ts';
 export {
   ShardedTestDatabase,
   type ShardedTestDatabaseOptions,

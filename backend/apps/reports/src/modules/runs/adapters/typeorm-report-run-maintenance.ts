@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
 import { ReportRunStatus } from '@contracts/reports';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -45,7 +46,7 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
         runId: row.id,
       }));
     });
-    return TenantMaintenanceSession.rows(outcome);
+    return AcrossShards.rows(outcome);
   }
 
   override async pendingDiscards(): Promise<readonly TenantRun[]> {
@@ -60,7 +61,7 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
       });
       return held.map((row) => ({ tenantId: row.tenantId, runId: row.id }));
     });
-    return TenantMaintenanceSession.rows(outcome);
+    return AcrossShards.rows(outcome);
   }
 
   override async stalledBefore(cutoff: Date): Promise<readonly StalledRun[]> {
@@ -79,7 +80,7 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
         version: row.version ?? 0,
       }));
     });
-    return TenantMaintenanceSession.rows(outcome);
+    return AcrossShards.rows(outcome);
   }
 
   override async replaceRequester(
@@ -103,6 +104,6 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
       },
     );
     TenantMaintenanceSession.requireEveryShard(outcome);
-    return TenantMaintenanceSession.total(outcome);
+    return AcrossShards.total(outcome);
   }
 }

@@ -15,7 +15,12 @@ import {
   PersistenceContextProvider,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
-import { FixedPersistenceContextProvider } from '@platform/persistence/test-utils';
+import {
+  FakeDataSourceFactory,
+  FakeInstanceEndpointResolver,
+  FixedPersistenceContextProvider,
+} from '@platform/persistence/test-utils';
+import { platformCatalogEntities } from '../../platform-database-sets.ts';
 import { PostgresPlatformModule } from '../postgres-platform.module.ts';
 import { DirectoryShardLister } from '../../directory/directory-shard-lister.ts';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';
@@ -25,22 +30,30 @@ import { TypeOrmDirectoryStore } from '../../stores/typeorm-directory-store.ts';
 import { TypeOrmIdempotencyStore } from '../../stores/typeorm-idempotency-store.ts';
 import { TypeOrmOutboxStore } from '../../stores/typeorm-outbox-store.ts';
 import { TypeOrmProcessedMessageStore } from '../../stores/typeorm-processed-message-store.ts';
-import {
-  RecordingAcrossShards,
-  RecordingCatalogDataSource,
-  UnusedCollaborator,
-} from './utils/index.ts';
+import { RecordingAcrossShards, UnusedCollaborator } from './utils/index.ts';
 
 const TENANT = 'tenant-a';
 
 describe('PostgresPlatformModule', () => {
   let acrossShards: RecordingAcrossShards;
-  let catalog: RecordingCatalogDataSource;
+  let factory: FakeDataSourceFactory;
+  let catalog: CatalogDataSource;
 
   beforeEach(() => {
     acrossShards = new RecordingAcrossShards();
-    catalog = new RecordingCatalogDataSource();
+    factory = new FakeDataSourceFactory(platformCatalogEntities);
+    catalog = new CatalogDataSource(
+      factory,
+      new FakeInstanceEndpointResolver(),
+      { DB_CATALOG_NAME: 'platform_catalog', DB_CATALOG_INSTANCE: 'main' },
+    );
   });
+
+  function catalogModes(): string[] {
+    return factory.created.flatMap((source) =>
+      source.runners.map((runner) => runner.getReplicationMode()),
+    );
+  }
 
   function compile(platform: DynamicModule): Promise<TestingModule> {
     @Global()
@@ -130,7 +143,7 @@ describe('PostgresPlatformModule', () => {
 
       await moduleRef.get(TypeOrmDirectoryStore).getPlacement(TENANT);
 
-      expect(catalog.modes).toEqual(['slave', 'master']);
+      expect(catalogModes()).toEqual(['slave', 'master']);
     });
 
     it('runs the relay pass with the default shard timeout', async () => {
@@ -156,7 +169,7 @@ describe('PostgresPlatformModule', () => {
       await moduleRef.get(TypeOrmDirectoryStore).getPlacement(TENANT);
       await moduleRef.get(ShardedRelayScopes).forEach(() => Promise.resolve());
 
-      expect(catalog.modes).toEqual(['master']);
+      expect(catalogModes()).toEqual(['master']);
       expect(acrossShards.calls).toEqual([
         { concurrency: 2, shardTimeoutMs: 1_000 },
       ]);
@@ -177,7 +190,7 @@ describe('PostgresPlatformModule', () => {
       await moduleRef.get(TypeOrmDirectoryStore).getPlacement(TENANT);
       await moduleRef.get(ShardedRelayScopes).forEach(() => Promise.resolve());
 
-      expect(catalog.modes).toEqual(['master']);
+      expect(catalogModes()).toEqual(['master']);
       expect(acrossShards.calls).toEqual([
         {
           concurrency: 3,

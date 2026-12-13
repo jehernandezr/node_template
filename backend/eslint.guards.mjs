@@ -983,6 +983,67 @@ class NoShardScopeRule {
 }
 
 /**
+ * Rejects routing by hand outside the platform libraries: a service names a tenant, a user or a key and the
+ * persistence layer picks the shard, so it never holds a ring, a router, the shard connections or a query runner of
+ * its own. The Nest modules, which wire a database set, and the tests are not checked.
+ */
+class NoManualRoutingRule {
+  static PLATFORM = /\/libs\/platform\//;
+  static EXEMPT = [/\/__tests__\//, /\.spec\.ts$/, /\.module\.ts$/];
+  static NAMES = new Set([
+    'ConsistentHashRing',
+    'ShardRouter',
+    'ShardResolver',
+    'ShardDataSources',
+    'createQueryRunner',
+  ]);
+
+  constructor() {
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        routing:
+          '`{{name}}` routes by hand: name the tenant, user or key and let `@platform/persistence` pick the shard (repository bases, `CatalogDataSource.read`/`write`, `KeyedDatabaseSet`).',
+      },
+    };
+  }
+
+  /**
+   * Reports each identifier that names a routing piece, once per import.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      NoManualRoutingRule.PLATFORM.test(file) ||
+      NoManualRoutingRule.EXEMPT.some((pattern) => pattern.test(file))
+    ) {
+      return {};
+    }
+    return {
+      Identifier(node) {
+        if (!NoManualRoutingRule.NAMES.has(node.name)) return;
+        const parent = node.parent;
+        if (
+          parent?.type === 'ImportSpecifier' &&
+          parent.local === node &&
+          parent.imported !== node
+        ) {
+          return;
+        }
+        context.report({
+          node,
+          messageId: 'routing',
+          data: { name: node.name },
+        });
+      },
+    };
+  }
+}
+
+/**
  * Rejects a relative import that does not name its `.ts` file: Node 24 runs TypeScript by stripping types and resolves
  * only the specifier as written, so `./task.js` and `./task` do not name the file. Covers static imports, re-exports,
  * dynamic `import()`, `require` and `jest.mock`.
@@ -1077,6 +1138,7 @@ const guardsPlugin = {
     'no-string-condition': new NoStringConditionRule(),
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
+    'no-manual-routing': new NoManualRoutingRule(),
     'relative-import-ts-extension': new RelativeImportTsExtensionRule(),
     'no-undefined-absence': new NoUndefinedAbsenceRule(baseline),
   },

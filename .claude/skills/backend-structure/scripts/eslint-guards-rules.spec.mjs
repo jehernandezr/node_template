@@ -41,6 +41,7 @@ class GuardRulesHarness {
               'guards/no-string-condition': 'error',
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
+              'guards/no-manual-routing': 'error',
               'guards/relative-import-ts-extension': 'error',
               'guards/no-undefined-absence': 'error',
             },
@@ -258,7 +259,7 @@ describe('guards/no-hand-written-sql', () => {
   it('rejects SQL written by hand in an adapter and in a platform library', () => {
     for (const file of [
       'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
-      'backend/libs/platform/persistence/src/catalog-repository.ts',
+      'backend/libs/platform/persistence/src/catalog-data-source.ts',
       'backend/libs/platform/persistence/src/tenant-write-fence.ts',
       'backend/libs/platform/tenant-move/src/transfer/batch/transfer-checkpoints.ts',
     ]) {
@@ -738,5 +739,44 @@ describe('guards/no-undefined-absence', () => {
       ),
       [],
     );
+  });
+});
+
+describe('guards/no-manual-routing', () => {
+  const rule = 'guards/no-manual-routing';
+  const ADAPTER =
+    'backend/apps/billing/src/modules/plans/adapters/typeorm-plan-catalog.ts';
+
+  it('rejects a ring, a router, the shard connections and a query runner in a service', () => {
+    assert.deepEqual(
+      harness
+        .reported(
+          ADAPTER,
+          [
+            "import { ConsistentHashRing } from '@platform/sharding';",
+            "import { ShardDataSources, ShardResolver } from '@platform/persistence';",
+            'export class Plans {',
+            '  constructor(private readonly shards: ShardDataSources, private readonly resolver: ShardResolver) {}',
+            '  ring = new ConsistentHashRing();',
+            "  read(source: { createQueryRunner(mode: string): unknown }) { return source.createQueryRunner('master'); }",
+            '}',
+            '',
+          ].join('\n'),
+        )
+        .filter((id) => id === rule).length,
+      8,
+    );
+  });
+
+  it('accepts the platform libraries, the Nest modules and the tests', () => {
+    const code =
+      "import { ShardDataSources } from '@platform/persistence';\nexport const kind: ShardDataSources | null = null;\n";
+    for (const file of [
+      'backend/libs/platform/persistence/src/keyed-database-set.ts',
+      'backend/apps/sagas/src/modules/sagas/saga-engine.module.ts',
+      'backend/apps/sagas/src/modules/sagas/adapters/__tests__/utils/saga-test-database.ts',
+    ]) {
+      assert.ok(!harness.reported(file, code).includes(rule), file);
+    }
   });
 });

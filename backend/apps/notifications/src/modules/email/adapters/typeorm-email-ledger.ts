@@ -6,7 +6,6 @@ import {
   PersistenceError,
   PersistenceErrorCode,
 } from '@platform/persistence';
-import type { EntityManager } from 'typeorm';
 import {
   EmailLedger,
   EmailReservationKind,
@@ -25,7 +24,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
   }
 
   override async find(messageId: string): Promise<EmailRecord | null> {
-    const row = await this.run((manager) =>
+    const row = await this.catalog.read((manager) =>
       manager.findOneBy(EmailMessageEntity, { messageId }),
     );
     return row === null ? null : TypeOrmEmailLedger.toRecord(row);
@@ -44,7 +43,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
     entry: Omit<EmailRecord, 'status' | 'providerId'>,
     abandonedAfterMs: number,
   ): Promise<EmailReservation> {
-    const reserved = await this.run((manager) =>
+    const reserved = await this.catalog.read((manager) =>
       EntityQueries.upsert(
         manager,
         EmailMessageEntity,
@@ -94,7 +93,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
 
   /** An upsert by message id, so two writes of the same message do not collide on the key. */
   override async record(entry: EmailRecord): Promise<void> {
-    await this.run((manager) =>
+    await this.catalog.read((manager) =>
       EntityQueries.upsert(
         manager,
         EmailMessageEntity,
@@ -123,7 +122,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
   }
 
   override async isSuppressed(recipientHash: string): Promise<boolean> {
-    return this.run((manager) =>
+    return this.catalog.read((manager) =>
       manager.existsBy(EmailSuppressionEntity, { recipientHash }),
     );
   }
@@ -132,7 +131,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
     recipientHash: string,
     reason: string,
   ): Promise<void> {
-    await this.run((manager) =>
+    await this.catalog.read((manager) =>
       manager.upsert(EmailSuppressionEntity, { recipientHash, reason }, [
         'recipientHash',
       ]),
@@ -149,15 +148,5 @@ export class TypeOrmEmailLedger extends EmailLedger {
       ...(row.providerId === null ? {} : { providerId: row.providerId }),
       ...(row.traceId === null ? {} : { traceId: row.traceId }),
     };
-  }
-
-  private async run<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    const dataSource = await this.catalog.get();
-    const runner = dataSource.createQueryRunner('master');
-    try {
-      return await fn(runner.manager);
-    } finally {
-      await runner.release();
-    }
   }
 }

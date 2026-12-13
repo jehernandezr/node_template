@@ -345,6 +345,7 @@ export default [
       'guards/no-string-condition': 'error',
       'guards/no-local-duration': 'error',
       'guards/no-shard-scope': 'error',
+      'guards/no-manual-routing': 'error',
       'guards/relative-import-ts-extension': 'error',
       'guards/no-undefined-absence': 'error',
     },

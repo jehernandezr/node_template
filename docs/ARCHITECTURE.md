@@ -504,7 +504,7 @@ export class TypeOrmUserRepository
 const user = await this.users.forUser(ref).findById(ref.userId);
 ```
 
-User data has no tenant column, so its repositories extend `UserShardRepository` and are always reached through `forUser(ref)`; without a user they fail with `PLATFORM.PERSISTENCE.USER_REQUIRED`. Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned, and RLS fails closed without it. Catalog indexes extend `CatalogRepository`.
+User data has no tenant column, so its repositories extend `UserShardRepository` and are always reached through `forUser(ref)`; without a user they fail with `PLATFORM.PERSISTENCE.USER_REQUIRED`. Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned, and RLS fails closed without it. Catalog indexes inject `CatalogDataSource` and go through its `read`, on the primary, and `write`, in a transaction of its own.
 
 **Pieces of `@platform/persistence`**
 
@@ -518,14 +518,15 @@ User data has no tenant column, so its repositories extend `UserShardRepository`
 | `EntityManagerProvider`     | `run({ target, intent }, fn)`: the current transaction's `EntityManager` or, outside one, the replica's. `this.readPrimary(fn)` forces the primary                                         |
 | `TenantIsolatedRepository`  | Base of tenant repositories: the context tenant or the `forTenant` pin, `app.tenant_id` set in every transaction for RLS, replica reads in read-only transactions and audited writes       |
 | `UserShardRepository`       | Base of user repositories: the `forUser` pin routes to the shard of the user's home tenant                                                                                                 |
-| `CatalogRepository`         | Base of the catalog index repositories, read on the primary                                                                                                                                |
+| `CatalogDataSource`         | The service catalog. Indexes go through `read`, on the primary, and `write`, in a transaction of its own; nothing outside the platform opens a query runner                                |
 | `TenantFanOut`              | Runs a job's items each in its own tenant, with an abort check and each failed item logged and reported                                                                                    |
 | `RepositoryKit`             | What a repository needs besides its mapper: the module's declaration, the manager provider, the optimistic writer and the context. `forFeature` builds it                                  |
 | `PersistenceFeature`        | The entities a module registers on the shards. `forFeature` creates it                                                                                                                     |
 | `OptimisticWriter`          | `UPDATE` that only applies if the version is still current. If no row changes it throws `OptimisticLockError`                                                                              |
 | `ShardLister`               | Port that lists the service's logical shards with their instance. The directory implements it and `forRoot` requires it                                                                    |
 | `MigrationGenerator`        | Generates a migration by comparing the entities with a temporary database to which the existing migrations are applied                                                                     |
-| `AcrossShards`              | Walks several shards for reports and maintenance, with a deadline and bounded concurrency                                                                                                  |
+| `AcrossShards`              | Walks several shards for reports and maintenance, with a deadline and bounded concurrency. `rows` and `total` read its result                                                              |
+| `KeyedDatabaseSet`          | A database set routed by a key that is not a tenant (a saga id): `place`, `read`, `write` and `everyShard`, with each key's route in the catalog's `shard_keys`                            |
 | `ShardedMigrationRunner`    | Runs the migrations of each logical shard and of the catalog, each one under `pg_advisory_lock`                                                                                            |
 | `PersistenceModule`         | `forRoot(config)` sets everything up with defaults, and `forFeature({ entities })` registers a module's entities and repository kit                                                        |
 
@@ -581,11 +582,12 @@ The routing chain is **tenant → region → shard group → logical shard → p
 
 The repository base decides the key kind; no decorator or registry declares it.
 
-| Base                       | Target                                                                  | Examples                                  |
-| -------------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
-| `TenantIsolatedRepository` | The context tenant, or `forTenant(tenantId)` for another tenant         | tasks, billing, reports, identity tenants |
-| `UserShardRepository`      | `forUser(ref)` always: the user's home tenant group, hashed by the user | identity, preferences, notification inbox |
-| `CatalogRepository`        | The service catalog                                                     | identity's email and slug indexes         |
+| Base                       | Target                                                                   | Examples                                  |
+| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| `TenantIsolatedRepository` | The context tenant, or `forTenant(tenantId)` for another tenant          | tasks, billing, reports, identity tenants |
+| `UserShardRepository`      | `forUser(ref)` always: the user's home tenant group, hashed by the user  | identity, preferences, notification inbox |
+| `CatalogDataSource`        | The service catalog, through `read` and `write`                          | identity's email and slug indexes         |
+| `KeyedDatabaseSet`         | A key of its own, such as a saga id, placed once and routed from then on | the saga log                              |
 
 ```ts
 // Own tenant: the context the entry opened.
@@ -597,6 +599,8 @@ await this.sessions.forUser(ref).revokeAll(ref.userId);
 ```
 
 For a user target, the router first locates the group of the user's home tenant and then picks the logical shard with consistent hashing over the user. This way a shared tenant with millions of customers is spread across several shards without creating a hot shard.
+
+Data keyed by something that is neither a tenant nor a user, such as the saga log, uses `KeyedDatabaseSet`. Its callers name the key and never a shard. `place(key, fn)` runs the first write of a new key. It puts the key on a shard with the consistent hash ring of `@platform/sharding` over the listed shards and records the route in the catalog's `shard_keys` before it writes, so no record is written where the route does not lead. `read(key, fn)` and `write(key, fn)` reach that shard again from a bounded in-process map, then the route. A key with no route falls back to the same placement. Because of the route, adding shards never moves a key. The shard list is read again at most once a minute, so a new shard takes new keys without a restart. `everyShard` walks the set with `AcrossShards`, and `forget(keys)` drops the routes of deleted keys. No service routes by hand: `guards/no-manual-routing` rejects a hash ring, a router, `ShardResolver`, `ShardDataSources` or a query runner outside the platform libraries and the Nest modules that wire a database set.
 
 **Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal RPC opens the validated `input.tenantId`, else `meta.tenantId`; the metadata tenant is the caller's, so an operator saga can act on the tenant its input names. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
 
@@ -1265,15 +1269,15 @@ The real saga places the tenant in every directory follower before opening the b
 
 **Log in the database**
 
-The saga log is its own database set: the catalog and the shards of the `sagas` service, apart from the database of the service that runs the saga. `SagaLogDatabase` opens its connections. A new saga goes to the shard its id lands on in a consistent hash ring of `@platform/sharding` over the shards the catalog lists, and `saga_directory` records that shard, so adding a shard never strands a running saga. The `tenant_id` column keeps the tenant the saga acts on, which its RPCs use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The saga starts after the business transaction that needs it commits.
+The saga log is its own database set: the catalog and the shards of the `sagas` service, apart from the database of the service that runs the saga. It is a `KeyedDatabaseSet` keyed by saga id. The set routes every saga to its shard, and adding a shard never strands a running saga. The `tenant_id` column keeps the tenant the saga acts on, which its RPCs use. The log is not tenant data, so it has no row security and a tenant move does not copy it. The saga starts after the business transaction that needs it commits.
 
 | Table                                | Content                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `saga.instances`                     | Saga type, status, `state`, current step, step count, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor, `traceparent` and idempotency key                                                                                                                                                                |
 | `saga.step_log`                      | One record per step attempt: RPC, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates. A forward record also keeps its compensating RPC and payload, whether that payload is built, and whether the step is forward-only |
-| `saga_directory` (the sagas catalog) | Where each saga lives: saga id, type, tenant, requester, idempotency key (unique per tenant across shards) and logical shard. No payloads                                                                                                                                                                                       |
+| `saga_directory` (the sagas catalog) | Where each saga lives: saga id, type, tenant, requester, idempotency key (unique per tenant across shards). The shard is the route in `shard_keys`. No payloads                                                                                                                                                                 |
 
-`TypeOrmSagaStore` implements the `SagaStore` port over `SagaLogDatabase`: it finds a saga's shard in the directory, or where its id lands when the directory has no entry, stores the instance and its step in the same transaction on that shard, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. Recovery, retention and the unsettled list walk every shard of the set. A saga's result is read through `GET /v1/sagas/{sagaId}` or `sagas.sagas.get.v1`. A job purges finished sagas, with their directory entries, after the retention period, and a large payload is stored by reference.
+`TypeOrmSagaStore` implements the `SagaStore` port over that set and never names a shard. It stores the instance and its step in the same transaction on the saga's shard, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. Recovery, retention and the unsettled list walk every shard of the set. A saga's result is read through `GET /v1/sagas/{sagaId}` or `sagas.sagas.get.v1`. A job purges finished sagas, with their directory entries and routes, after the retention period, and a large payload is stored by reference.
 
 **Protocol of each step (write-ahead)**
 

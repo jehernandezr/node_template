@@ -14,17 +14,36 @@ import type { ShardDataSources } from './shard-data-sources.ts';
 
 /**
  * Walks several shards for reports and maintenance tasks, with a deadline and bounded concurrency. A shard that fails
- * is reported with the code of its classified error and its cause is logged.
+ * is reported with the code of its classified error and its cause is logged. Without a transaction manager (a set the
+ * service opens no ambient transaction on, such as a `KeyedDatabaseSet`), it does not check for an open transaction.
  */
 export class AcrossShards {
   static readonly DEFAULT_CONCURRENCY = 4;
   static readonly DEFAULT_SHARD_TIMEOUT_MS = 5_000;
   private static readonly SHARD_FAILED = 'Shard walk failed on one shard';
 
+  /**
+   * The rows every shard answered, in shard order.
+   * @param outcome Result of a pass whose work returns rows.
+   * @returns The rows of the shards that answered.
+   */
+  static rows<T>(outcome: AcrossShardsResult<readonly T[]>): T[] {
+    return outcome.results.flatMap((result) => result.value);
+  }
+
+  /**
+   * The sum of the counts every shard answered, such as the rows each one deleted.
+   * @param outcome Result of a pass whose work returns a count.
+   * @returns The total of the shards that answered.
+   */
+  static total(outcome: AcrossShardsResult<number>): number {
+    return outcome.results.reduce((total, result) => total + result.value, 0);
+  }
+
   constructor(
     private readonly lister: ShardLister,
     private readonly sources: ShardDataSources,
-    private readonly transactions: TransactionManager,
+    private readonly transactions: TransactionManager | null,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
   ) {}
@@ -58,7 +77,7 @@ export class AcrossShards {
         'an integer >= 1',
       );
     }
-    if (this.transactions.isInTransaction()) {
+    if (this.transactions?.isInTransaction() === true) {
       throw new ShardingError(
         ShardingErrorCode.CrossShardTransaction,
         'A cross-shard query cannot run inside a transaction',

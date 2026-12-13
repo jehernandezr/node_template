@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -25,6 +26,6 @@ export class TypeOrmInboxMaintenance extends InboxMaintenance {
       });
       return result.affected ?? 0;
     });
-    return TenantMaintenanceSession.total(outcome);
+    return AcrossShards.total(outcome);
   }
 }

@@ -35,9 +35,8 @@ export class CatalogEntityManagers {
    * @param fn Work with the manager.
    * @returns What `fn` returns.
    */
-  async readPrimary<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    const dataSource = await this.catalog.get();
-    return this.withRunner(dataSource.createQueryRunner('master'), fn);
+  readPrimary<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return this.catalog.read(fn);
   }
 
   /**
@@ -45,9 +44,8 @@ export class CatalogEntityManagers {
    * @param fn Work with the manager.
    * @returns What `fn` returns.
    */
-  async write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    const dataSource = await this.catalog.get();
-    return dataSource.transaction((manager) => fn(manager));
+  write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return this.catalog.write(fn);
   }
 
   private async withRunner<T>(

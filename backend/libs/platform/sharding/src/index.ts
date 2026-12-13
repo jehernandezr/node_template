@@ -1,4 +1,5 @@
 export * from './consistent-hash-ring.ts';
+export * from './lru-map.ts';
 export * from './directory-change-subscription.ts';
 export * from './errors/sharding-error.ts';
 export * from './errors/sharding-error-catalog.ts';

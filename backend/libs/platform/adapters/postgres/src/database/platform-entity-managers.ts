@@ -3,7 +3,7 @@ import {
   PersistenceError,
   PersistenceErrorCode,
   ShardTargets,
-  type AcrossShards,
+  AcrossShards,
   type EntityManagerProvider,
   type PersistenceContextProvider,
   type ShardTarget,
@@ -78,7 +78,7 @@ export class PlatformEntityManagers {
         },
       );
     }
-    return outcome.results.reduce((sum, result) => sum + result.value, 0);
+    return AcrossShards.total(outcome);
   }
 
   /** @throws ShardingError `KeyMissing` without the record's tenant or a tenant in the request context. */
