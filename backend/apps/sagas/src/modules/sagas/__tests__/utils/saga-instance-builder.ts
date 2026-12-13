@@ -21,6 +21,7 @@ export class SagaInstanceBuilder {
       status: SagaStatus.Running,
       state: { name: 'acme' },
       currentStep: 0,
+      stepCount: 3,
       direction: StepDirection.Forward,
       version: 0,
       leaseToken: null,

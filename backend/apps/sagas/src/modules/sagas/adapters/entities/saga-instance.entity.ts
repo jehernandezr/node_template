@@ -51,6 +51,9 @@ export class SagaInstanceEntity {
   @Column({ type: 'integer', name: 'current_step', nullable: false })
   currentStep!: number;
 
+  @Column({ type: 'integer', name: 'step_count', nullable: false })
+  stepCount!: number;
+
   @Column({ type: 'varchar', length: 16, name: 'direction', nullable: false })
   direction!: string;
 

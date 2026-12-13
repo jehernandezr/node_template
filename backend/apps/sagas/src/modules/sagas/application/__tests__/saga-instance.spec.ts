@@ -1,6 +1,4 @@
-import { RpcResolver } from '@platform/internal-api';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
-import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaInstance, type SuspendPolicy } from '../saga-instance.ts';
 import {
@@ -12,7 +10,6 @@ import { PlatformError } from '@platform/kernel';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
-const resolver = new RpcResolver();
 const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
 
 const POLICY: SuspendPolicy = {
@@ -34,6 +31,7 @@ function startInput(
     leaseToken: 'worker-a:1',
     leaseUntil: at(30_000),
     deadlineAt: null,
+    stepCount: 3,
     now: NOW,
   };
 }
@@ -60,6 +58,7 @@ describe('SagaInstance', () => {
         status: SagaStatus.Running,
         state: { name: 'acme' },
         currentStep: 0,
+        stepCount: 3,
         direction: StepDirection.Forward,
         version: 0,
         leaseToken: 'worker-a:1',
@@ -223,7 +222,6 @@ describe('SagaInstance', () => {
     });
 
     it('completeStep advances, applies the state and clears the error from previous attempts', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
       const instance = SagaInstanceBuilder.aSaga()
         .with({
           attempts: 3,
@@ -234,7 +232,7 @@ describe('SagaInstance', () => {
         })
         .build();
 
-      const next = instance.completeStep(compiled, 0, { a: 'a-1' }, at(20));
+      const next = instance.completeStep(0, { a: 'a-1' }, at(20));
 
       expect(next.status).toBe(SagaStatus.Running);
       expect(next.currentStep).toBe(1);
@@ -247,13 +245,12 @@ describe('SagaInstance', () => {
       expect(next.updatedAt).toEqual(at(20));
     });
 
-    it('completeStep of the last step ends in Completed and leaves the index on that step', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
+    it('completeStep of the last step the start recorded ends in Completed and leaves the index on that step', () => {
       const instance = SagaInstanceBuilder.aSaga()
         .with({ currentStep: 2 })
         .build();
 
-      const done = instance.completeStep(compiled, 2, {}, at(1));
+      const done = instance.completeStep(2, {}, at(1));
 
       expect(done.status).toBe(SagaStatus.Completed);
       expect(done.currentStep).toBe(2);

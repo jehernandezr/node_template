@@ -53,10 +53,23 @@ export interface SagaStepRunnerDeps {
   readonly logger?: LoggerPort;
 }
 
-/** A compensation input a forward entry records, and whether it could be built. */
-interface Compensation {
-  readonly input: unknown;
-  readonly ready: boolean;
+/** What a forward entry records so the step can be undone, or retried to the end, from the log alone. */
+type CompensationRecord = Pick<
+  StepLogEntry,
+  | 'forwardOnly'
+  | 'compensationCallId'
+  | 'compensationInput'
+  | 'compensationReady'
+>;
+
+/**
+ * How a forward step reacts to its outcome. `step` applies the output and rebuilds the compensation; without it, as
+ * when the step is sent again from the log, the state stays as it is.
+ */
+interface ForwardRules {
+  readonly step: SagaStep<unknown> | null;
+  readonly undoable: boolean;
+  readonly progressReasons: ReadonlySet<string>;
 }
 
 /**
@@ -111,6 +124,14 @@ export class SagaStepRunner {
   private static readonly OUTCOME_KINDS: ReadonlySet<unknown> = new Set(
     Object.values(RpcOutcomeKind),
   );
+
+  /** The record of a compensation entry, or of a step that cannot be undone. */
+  private static readonly NO_COMPENSATION: CompensationRecord = {
+    forwardOnly: false,
+    compensationCallId: null,
+    compensationInput: undefined,
+    compensationReady: false,
+  };
 
   constructor(private readonly deps: SagaStepRunnerDeps) {}
 
@@ -208,6 +229,109 @@ export class SagaStepRunner {
   }
 
   /**
+   * Finishes a saga from its log alone, without its definition, as the sagas service does for one its owner left
+   * unfinished. A saga going forward is undone from its last finished step, including a dispatched or uncertain one,
+   * with `Abandoned`; in its forward-only steps, the recorded step is sent again and, once it is done, the saga
+   * completes if it was the last step and otherwise asks for intervention with `StepNotRecorded`. A compensating saga
+   * keeps compensating. Like `drive`, it stops at the next pause.
+   * @param run Run that holds the lease.
+   * @returns The instance after the last attempt.
+   */
+  async settle(run: SagaRun): Promise<SagaInstance> {
+    let instance = await this.load(run.sagaId);
+    let firstAttempt = true;
+    while (
+      !instance.isFinished() &&
+      (instance.status !== SagaStatus.Suspended || firstAttempt)
+    ) {
+      const current = instance.withSteps(
+        await this.deps.store.steps(instance.id),
+      );
+      instance =
+        current.direction === StepDirection.Forward
+          ? await this.abandon(run, current)
+          : await this.compensate(run, current);
+      firstAttempt = false;
+    }
+    return instance;
+  }
+
+  /** One forward move of `settle`: undo the saga, or send its recorded forward-only step again. */
+  private async abandon(
+    run: SagaRun,
+    instance: SagaInstance,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const entry = instance.entry(index, StepDirection.Forward);
+    const previous =
+      index === 0 ? null : instance.entry(index - 1, StepDirection.Forward);
+    const now = this.deps.clock.now();
+    if (entry?.forwardOnly === true) {
+      return this.resend(run, instance, entry);
+    }
+    if (entry === null && previous?.forwardOnly === true) {
+      return this.commit(
+        run,
+        instance.finish(
+          SagaStatus.RequiresIntervention,
+          SagaErrorCode.StepNotRecorded,
+          `Step ${index} was never recorded`,
+          now,
+        ),
+      );
+    }
+    const unfinished =
+      entry?.status === StepStatus.Dispatched ||
+      entry?.status === StepStatus.Uncertain;
+    return this.commit(
+      run,
+      instance.startCompensation(
+        unfinished ? index : index - 1,
+        SagaErrorCode.Abandoned,
+        null,
+        now,
+      ),
+    );
+  }
+
+  /** Sends a recorded forward-only step again with its recorded input and key, by the rules of a forward-only step. */
+  private async resend(
+    run: SagaRun,
+    instance: SagaInstance,
+    entry: StepLogEntry,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const call = await this.call(run, instance, {
+      index,
+      forward: null,
+      direction: StepDirection.Forward,
+      callId: entry.callId,
+      entry,
+      buildInput: () => entry.input,
+    });
+    if ('halted' in call) {
+      return call.halted;
+    }
+    const next = await this.react(run, call.attempt, this.deps.clock.now(), {
+      step: null,
+      undoable: false,
+      progressReasons: new Set(),
+    });
+    if (next.status !== SagaStatus.Running || next.currentStep === index) {
+      return next;
+    }
+    return this.commit(
+      run,
+      next.finish(
+        SagaStatus.RequiresIntervention,
+        SagaErrorCode.StepNotRecorded,
+        `Step ${next.currentStep} was never recorded`,
+        this.deps.clock.now(),
+      ),
+    );
+  }
+
+  /**
    * Reads an instance with its journal.
    * @param sagaId Saga to read.
    * @returns The instance.
@@ -259,48 +383,63 @@ export class SagaStepRunner {
     if ('halted' in call) {
       return call.halted;
     }
-    const now = this.deps.clock.now();
-    const { dispatched, outcome } = call.attempt;
-    const at = dispatched.stepIndex;
-    const current = call.attempt.instance;
+    return this.react(run, call.attempt, this.deps.clock.now(), {
+      step,
+      undoable: index < saga.forwardOnlyFrom,
+      progressReasons: step.progressReasons,
+    });
+  }
+
+  /** Reacts to the outcome of a forward attempt, by the rules of its step. */
+  private react(
+    run: SagaRun,
+    attempt: StepAttempt,
+    now: Date,
+    rules: ForwardRules,
+  ): Promise<SagaInstance> {
+    const { dispatched, outcome, instance } = attempt;
     switch (outcome.kind) {
       case RpcOutcomeKind.Success:
-        return this.succeed(run, saga, call.attempt, now);
+        return this.succeed(run, attempt, now, rules);
       case RpcOutcomeKind.BusinessError: {
         const failed = this.finish(dispatched, StepStatus.Failed, outcome.code);
-        const next =
-          at >= saga.forwardOnlyFrom
-            ? current.finish(
-                SagaStatus.RequiresIntervention,
+        const next = rules.undoable
+          ? instance
+              .withEntry(failed)
+              .startCompensation(
+                dispatched.stepIndex - 1,
                 outcome.code,
                 null,
                 now,
               )
-            : current
-                .withEntry(failed)
-                .startCompensation(at - 1, outcome.code, null, now);
+          : instance.finish(
+              SagaStatus.RequiresIntervention,
+              outcome.code,
+              null,
+              now,
+            );
         return this.commit(run, next, failed);
       }
       case RpcOutcomeKind.TransientFailure:
         return this.retry(
           run,
-          saga,
-          call.attempt,
+          attempt,
           SagaErrorCode.TransientFailure,
           outcome.reason,
           now,
+          rules,
         );
       case RpcOutcomeKind.Uncertain:
         return this.retry(
           run,
-          saga,
-          call.attempt,
+          attempt,
           SagaErrorCode.UncertainOutcome,
           outcome.reason,
           now,
+          rules,
         );
       case RpcOutcomeKind.ProtocolViolation:
-        return this.violated(run, saga, call.attempt, outcome.reason, now);
+        return this.violated(run, attempt, outcome.reason, now, rules.undoable);
       default: {
         const unexpected: never = outcome;
         throw new Error(`Unknown call outcome: ${JSON.stringify(unexpected)}`);
@@ -411,12 +550,15 @@ export class SagaStepRunner {
     }
   }
 
-  /** Applies the output to the state and advances. An output that is not JSON is a protocol violation. */
+  /**
+   * Applies the output to the state, rebuilds the compensation and advances. An output that is not JSON is a protocol
+   * violation. Without the step definition the state and the recorded compensation stay as they are.
+   */
   private async succeed(
     run: SagaRun,
-    saga: Saga,
     attempt: StepAttempt,
     now: Date,
+    rules: ForwardRules,
   ): Promise<SagaInstance> {
     const { dispatched, instance, outcome } = attempt;
     const index = dispatched.stepIndex;
@@ -429,10 +571,10 @@ export class SagaStepRunner {
     } catch (error) {
       return this.violated(
         run,
-        saga,
         attempt,
         SagaInstance.errorDetail(error),
         now,
+        rules.undoable,
       );
     }
     const finished = this.finish(
@@ -441,10 +583,11 @@ export class SagaStepRunner {
       null,
       output,
     );
-    let state: unknown;
+    const { step } = rules;
+    let state: unknown = instance.state;
     try {
       const draft = SagaInstance.clone(instance.state);
-      this.stepAt(saga, index).onSuccess(draft, output);
+      step?.onSuccess(draft, output);
       SagaInstance.assertJson(draft);
       state = SagaInstance.clone(draft);
     } catch (error) {
@@ -466,9 +609,8 @@ export class SagaStepRunner {
         finished,
       );
     }
-    const step = this.stepAt(saga, index);
     let done = finished;
-    if (step.compensationCallId !== null) {
+    if (step !== null && step.compensationCallId !== null) {
       const built = this.buildJson(() =>
         step.compensationInput(SagaInstance.clone(state), dispatched.input),
       );
@@ -496,11 +638,7 @@ export class SagaStepRunner {
         compensationReady: true,
       };
     }
-    return this.commit(
-      run,
-      instance.completeStep(saga, index, state, now),
-      done,
-    );
+    return this.commit(run, instance.completeStep(index, state, now), done);
   }
 
   /**
@@ -510,20 +648,19 @@ export class SagaStepRunner {
    */
   private async retry(
     run: SagaRun,
-    saga: Saga,
     attempt: StepAttempt,
     code: SagaErrorCode,
     detail: string,
     now: Date,
+    { undoable, progressReasons }: ForwardRules,
   ): Promise<SagaInstance> {
     const { dispatched, instance } = attempt;
     const index = dispatched.stepIndex;
     const uncertain = this.finish(dispatched, StepStatus.Uncertain, code);
-    const undoable = index < saga.forwardOnlyFrom;
     const policy = this.deps.settings.suspendPolicy();
     const progressed =
       attempt.outcome.kind === RpcOutcomeKind.TransientFailure &&
-      this.stepAt(saga, index).progressReasons.has(detail);
+      progressReasons.has(detail);
     const gaveUp = instance.deadlinePassed(now)
       ? SagaErrorCode.DeadlineExceeded
       : !progressed && instance.suspensionExhausted(now, policy)
@@ -551,21 +688,20 @@ export class SagaStepRunner {
    */
   private async violated(
     run: SagaRun,
-    saga: Saga,
     attempt: StepAttempt,
     detail: string,
     now: Date,
+    undoable: boolean,
   ): Promise<SagaInstance> {
     const { dispatched, instance } = attempt;
     const index = dispatched.stepIndex;
     const code = SagaErrorCode.ProtocolViolation;
     const uncertain = this.finish(dispatched, StepStatus.Uncertain, code);
-    const next =
-      index < saga.forwardOnlyFrom
-        ? instance
-            .withEntry(uncertain)
-            .startCompensation(index, code, detail, now)
-        : instance.finish(SagaStatus.RequiresIntervention, code, detail, now);
+    const next = undoable
+      ? instance
+          .withEntry(uncertain)
+          .startCompensation(index, code, detail, now)
+      : instance.finish(SagaStatus.RequiresIntervention, code, detail, now);
     const saved = await this.commit(run, next, uncertain);
     this.deps.publish(SagaEventKind.ProtocolViolation, saved);
     return saved;
@@ -669,7 +805,7 @@ export class SagaStepRunner {
   > {
     const { index, forward, direction, callId, entry } = target;
     let input: unknown;
-    let compensation: Compensation = { input: undefined, ready: false };
+    let record: CompensationRecord = SagaStepRunner.NO_COMPENSATION;
     if (entry === null) {
       const built = this.buildJson(() =>
         target.buildInput(SagaInstance.clone(instance.state)),
@@ -694,12 +830,14 @@ export class SagaStepRunner {
         return { halted };
       }
       input = built.value;
-      compensation = this.dispatchCompensation(instance, forward, input);
+      record = this.dispatchCompensation(instance, forward, input);
     } else {
       input = entry.input;
-      compensation = {
-        input: entry.compensationInput,
-        ready: entry.compensationReady,
+      record = {
+        forwardOnly: entry.forwardOnly,
+        compensationCallId: entry.compensationCallId,
+        compensationInput: entry.compensationInput,
+        compensationReady: entry.compensationReady,
       };
     }
     const now = this.deps.clock.now();
@@ -716,10 +854,7 @@ export class SagaStepRunner {
       traceparent: entry?.traceparent ?? traceparent ?? null,
       startedAt: now,
       finishedAt: null,
-      forwardOnly: forward?.forwardOnly ?? false,
-      compensationCallId: forward?.compensationCallId ?? null,
-      compensationInput: compensation.input,
-      compensationReady: compensation.ready,
+      ...record,
     };
     const stored = await this.deps.store.dispatchStep({
       instance: instance.recordDispatch(direction, now),
@@ -807,16 +942,26 @@ export class SagaStepRunner {
     instance: SagaInstance,
     forward: SagaStep<unknown> | null,
     input: unknown,
-  ): Compensation {
-    if (forward === null || forward.compensationCallId === null) {
-      return { input: undefined, ready: false };
+  ): CompensationRecord {
+    if (forward === null) {
+      return SagaStepRunner.NO_COMPENSATION;
     }
-    const built = this.buildJson(() =>
-      forward.compensationInput(SagaInstance.clone(instance.state), input),
-    );
-    return built.ok
-      ? { input: built.value, ready: true }
-      : { input: undefined, ready: false };
+    const compensationCallId = forward.compensationCallId;
+    const built =
+      compensationCallId === null
+        ? null
+        : this.buildJson(() =>
+            forward.compensationInput(
+              SagaInstance.clone(instance.state),
+              input,
+            ),
+          );
+    return {
+      forwardOnly: forward.forwardOnly,
+      compensationCallId,
+      compensationInput: built?.ok === true ? built.value : undefined,
+      compensationReady: built?.ok === true,
+    };
   }
 
   private buildJson(build: () => unknown): Built {

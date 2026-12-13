@@ -267,7 +267,20 @@ export class SagaManager {
   async resume(sagaId: string): Promise<SagaInstance> {
     const run = this.runner.newRun(sagaId);
     await this.runner.acquire(run);
-    return this.execute(run);
+    return this.execute(run, this.driveWith(run));
+  }
+
+  /**
+   * Finishes a saga its owner left unfinished from what its log recorded, without its definition: it is undone, or
+   * its recorded forward-only step is sent again (`SagaStepRunner.settle`). The sagas service runs it for any type.
+   * @param sagaId Saga to finish.
+   * @returns The instance after the run.
+   * @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
+   */
+  async recover(sagaId: string): Promise<SagaInstance> {
+    const run = this.runner.newRun(sagaId);
+    await this.runner.acquire(run);
+    return this.execute(run, () => this.runner.settle(run));
   }
 
   /**
@@ -350,8 +363,9 @@ export class SagaManager {
     }
     const now = clock.now();
     const run = runner.newRun(sagaId);
+    const saga = this.get(type);
     const lifetimeMs = Math.min(
-      this.get(type).maxLifetimeMs,
+      saga.maxLifetimeMs,
       start.deadlineMs ?? Number.POSITIVE_INFINITY,
     );
     const instance = SagaInstance.start({
@@ -359,6 +373,7 @@ export class SagaManager {
       type,
       idempotencyKey: key,
       state: SagaInstance.clone(start.state),
+      stepCount: saga.steps.length,
       inputDigest: digest,
       context,
       leaseToken: run.token,
@@ -383,22 +398,32 @@ export class SagaManager {
     const transactions = this.deps.transactions;
     if (transactions?.isInTransaction() === true) {
       transactions.afterCommit(async () => {
-        await this.inTenantOf(context, () => this.execute(run));
+        await this.inTenantOf(context, () =>
+          this.execute(run, this.driveWith(run)),
+        );
       });
       return instance;
     }
-    return this.execute(run);
+    return this.execute(run, this.driveWith(run));
+  }
+
+  /** Drives a run with the registered saga of its type. */
+  private driveWith(run: SagaRun): (type: string) => Promise<SagaInstance> {
+    return (type) => this.runner.drive(run, this.get(type));
   }
 
   /**
    * Only a state change made by this run is announced; a resume with no effect is silent. The lease is released
    * quietly: the run is already committed, and a lease that stays expires.
    */
-  private async execute(run: SagaRun): Promise<SagaInstance> {
+  private async execute(
+    run: SagaRun,
+    drive: (type: string) => Promise<SagaInstance>,
+  ): Promise<SagaInstance> {
     const runner = this.runner;
     const before = await runner.load(run.sagaId);
     try {
-      await runner.drive(run, this.get(before.type));
+      await drive(before.type);
     } catch (error) {
       await runner.releaseQuietly(run);
       throw error;
