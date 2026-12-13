@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Permission, TenantRole } from '@contracts/identity';
-import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  TenantIsolatedRepository,
+} from '@platform/persistence';
 import { IsNull, MoreThan, Not } from 'typeorm';
 import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
 import type { Group } from '../domain/group.ts';
@@ -20,11 +24,11 @@ export class TypeOrmTenantAccessRepository
   extends TenantIsolatedRepository
   implements TenantAccessRepository
 {
-  private static readonly TENANT_TABLES = [
-    'tenant_members',
-    'groups',
-    'roles',
-    'tenant_access_versions',
+  private static readonly TENANT_ENTITIES = [
+    TenantMemberEntity,
+    GroupEntity,
+    RoleEntity,
+    TenantAccessVersionEntity,
   ];
 
   constructor(kit: RepositoryKit) {
@@ -75,10 +79,11 @@ export class TypeOrmTenantAccessRepository
   async insertMembership(membership: Membership): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(
-        'DELETE FROM "tenant_members" WHERE "tenant_id" = $1 AND "user_id" = $2 AND "deleted_at" IS NOT NULL',
-        [tenantId, membership.userId],
-      ),
+      manager.delete(TenantMemberEntity, {
+        tenantId,
+        userId: membership.userId,
+        deletedAt: Not(IsNull()),
+      }),
     );
     await this.insertOwned(TenantMemberEntity, this.memberRow(membership));
   }
@@ -92,10 +97,10 @@ export class TypeOrmTenantAccessRepository
   async removeMembership(userId: string, finalVersion: number): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(
-        'UPDATE "tenant_members" SET "permission_version" = $3, "deleted_at" = now(), "updated_at" = now(), ' +
-          '"version" = "version" + 1 WHERE "tenant_id" = $1 AND "user_id" = $2 AND "deleted_at" IS NULL',
-        [tenantId, userId, finalVersion],
+      manager.update(
+        TenantMemberEntity,
+        { tenantId, userId, deletedAt: IsNull() },
+        { permissionVersion: finalVersion, deletedAt: new Date() },
       ),
     );
   }
@@ -116,10 +121,7 @@ export class TypeOrmTenantAccessRepository
   async purgeMembership(userId: string): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(
-        'DELETE FROM "tenant_members" WHERE "tenant_id" = $1 AND "user_id" = $2',
-        [tenantId, userId],
-      ),
+      manager.delete(TenantMemberEntity, { tenantId, userId }),
     );
   }
 
@@ -127,10 +129,8 @@ export class TypeOrmTenantAccessRepository
   async purgeTenant(): Promise<void> {
     const tenantId = this.tenantId();
     await this.write(async (manager) => {
-      for (const table of TypeOrmTenantAccessRepository.TENANT_TABLES) {
-        await manager.query(`DELETE FROM "${table}" WHERE "tenant_id" = $1`, [
-          tenantId,
-        ]);
+      for (const entity of TypeOrmTenantAccessRepository.TENANT_ENTITIES) {
+        await manager.delete(entity, { tenantId });
       }
     });
   }
@@ -213,15 +213,15 @@ export class TypeOrmTenantAccessRepository
   async lockForChanges(): Promise<void> {
     const tenantId = this.tenantId();
     await this.write(async (manager) => {
-      await manager.query(
-        'INSERT INTO "tenant_access_versions" ("id", "tenant_id", "permission_version", "version") VALUES ($1, $1, 0, 1) ' +
-          'ON CONFLICT ("id") DO NOTHING',
-        [tenantId],
-      );
-      await manager.query(
-        'SELECT 1 FROM "tenant_access_versions" WHERE "id" = $1 FOR UPDATE',
-        [tenantId],
-      );
+      await EntityQueries.insertIfAbsent(manager, TenantAccessVersionEntity, {
+        id: tenantId,
+        tenantId,
+        permissionVersion: 0,
+      });
+      await manager.findOne(TenantAccessVersionEntity, {
+        where: { id: tenantId },
+        lock: { mode: 'pessimistic_write' },
+      });
     });
   }
 
@@ -237,16 +237,19 @@ export class TypeOrmTenantAccessRepository
   /** A single atomic upsert: two concurrent changes never end on the same version. */
   async bumpTenantVersion(): Promise<number> {
     const tenantId = this.tenantId();
-    const rows: Array<{ permission_version: number }> = await this.write(
-      (manager) =>
-        manager.query(
-          'INSERT INTO "tenant_access_versions" ("id", "tenant_id", "permission_version", "version") VALUES ($1, $1, 1, 1) ' +
-            'ON CONFLICT ("id") DO UPDATE SET "permission_version" = "tenant_access_versions"."permission_version" + 1, ' +
-            '"version" = "tenant_access_versions"."version" + 1, "updated_at" = now() RETURNING "permission_version"',
-          [tenantId],
-        ),
+    const rows = await this.write((manager) =>
+      EntityQueries.upsert(
+        manager,
+        TenantAccessVersionEntity,
+        { id: tenantId, tenantId, permissionVersion: 1 },
+        {
+          conflict: ['id'],
+          increment: { permissionVersion: 1 },
+          returning: ['permissionVersion'],
+        },
+      ),
     );
-    return Number(rows[0]?.permission_version ?? 0);
+    return Number(rows[0]?.['permissionVersion'] ?? 0);
   }
 
   private membershipOf(row: TenantMemberEntity): Membership {

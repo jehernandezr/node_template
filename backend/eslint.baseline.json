@@ -18,7 +18,6 @@
   ],
   "no-hand-written-sql": [
     "apps/identity/src/modules/access/adapters/typeorm-member-tombstones.ts",
-    "apps/identity/src/modules/access/adapters/typeorm-tenant-access.repository.ts",
     "apps/identity/src/modules/authentication/adapters/typeorm-login-attempt-partitions.ts",
     "apps/notifications/src/modules/email/adapters/typeorm-email-ledger.ts",
     "apps/reports/src/modules/projections/adapters/typeorm-finance-projection.ts",
