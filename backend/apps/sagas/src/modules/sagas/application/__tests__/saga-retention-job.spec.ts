@@ -2,7 +2,7 @@ import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { SagaSettings } from '../saga-settings.ts';
 import { SagaStatus, SagaJob } from '../../domain/saga.enum.ts';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaRetentionJob } from '../saga-retention-job.ts';
 

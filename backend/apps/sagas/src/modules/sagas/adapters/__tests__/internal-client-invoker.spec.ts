@@ -9,7 +9,7 @@ import { InternalClientInvoker } from '../internal-client-invoker.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.ts';
+} from '../../__tests__/utils/stores/crashing-saga-store.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import { SagaStatus } from '../../domain/saga.enum.ts';
 
