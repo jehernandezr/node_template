@@ -5,7 +5,9 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { ShardsUnavailableError } from '../../../shared/errors/shards-unavailable.error.ts';
+import { IsNull, Not } from 'typeorm';
 import { MemberTombstones } from '../ports/member-tombstones.ts';
+import { TenantMemberEntity } from './entities/tenant-member.entity.ts';
 
 /**
  * `MemberTombstones` over the soft-deleted rows of `tenant_members`, one maintenance transaction per shard. Rows
@@ -24,10 +26,13 @@ export class TypeOrmMemberTombstones extends MemberTombstones {
   override async forget(userId: string): Promise<void> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager.query(
-          `DELETE FROM "tenant_members" WHERE "user_id" = $1 AND "deleted_at" IS NOT NULL AND ${TenantWriteFence.unfenced('"tenant_members"."tenant_id"')}`,
-          [userId],
-        ),
+        manager
+          .createQueryBuilder()
+          .delete()
+          .from(TenantMemberEntity)
+          .where({ userId, deletedAt: Not(IsNull()) })
+          .andWhere(TenantWriteFence.unfenced('"tenant_members"."tenant_id"'))
+          .execute(),
       ),
     );
     TenantMaintenanceSession.requireEveryShard(outcome);

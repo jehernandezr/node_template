@@ -17,7 +17,6 @@
     "libs/platform/persistence/src/transformers/timestamp-transformer.ts"
   ],
   "no-hand-written-sql": [
-    "apps/identity/src/modules/access/adapters/typeorm-member-tombstones.ts",
     "libs/platform/adapters/postgres/src/stores/claim-table.ts",
     "libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts",
     "libs/platform/adapters/postgres/src/stores/typeorm-directory-store.ts",
