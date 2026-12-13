@@ -1,20 +1,7 @@
 import { ApiVersionPolicy } from '../api-version.policy.ts';
 import { HttpLimits } from '../http-limits.ts';
-import { VersionTransformer } from '../version-transformer.ts';
 
 const NEXT = '2027-01-01';
-
-class ConstantTransformer extends VersionTransformer {
-  readonly fromVersion = '2025-01-01';
-
-  override transformRequest(_routeId: string, input: unknown): unknown {
-    return input;
-  }
-
-  override transformResponse(_routeId: string, output: unknown): unknown {
-    return output;
-  }
-}
 
 describe('ApiVersionPolicy', () => {
   it('uses the header when it is supported', () => {
@@ -67,11 +54,5 @@ describe('ApiVersionPolicy', () => {
         HttpLimits.CURRENT_API_VERSION,
       ]),
     ).not.toThrow();
-  });
-
-  it('exposes the transformer contract with its version', () => {
-    expect(new ConstantTransformer().fromVersion).toBe('2025-01-01');
-    expect(new ConstantTransformer().transformRequest('r', 1)).toBe(1);
-    expect(new ConstantTransformer().transformResponse('r', 2)).toBe(2);
   });
 });

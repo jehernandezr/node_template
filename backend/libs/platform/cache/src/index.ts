@@ -4,7 +4,6 @@ export * from './errors/cache-error.ts';
 export * from './errors/cache-invalid-argument.error.ts';
 export * from './errors/cache-key-too-long.error.ts';
 export * from './errors/cache-value-too-large.error.ts';
-export * from './errors/cache-timeout.error.ts';
 export * from './errors/cache-corrupt-entry.error.ts';
 export * from './cache-port.ts';
 export * from './in-memory-cache.ts';

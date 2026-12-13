@@ -13,7 +13,6 @@ import { MessageDispatcher } from '../message-dispatcher.ts';
 import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
 import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
-import { DispatchResults } from '../dispatch-results.ts';
 import { ProcessedMessageKey } from '../processed-message-key.ts';
 import {
   FailingProcessedMessageStore,
@@ -95,7 +94,6 @@ describe('MessageDispatcher three-state claims', () => {
       id: 'msg-1',
       delayMs: expect.any(Number),
     });
-    expect(DispatchResults.requiresRedelivery(redelivery)).toBe(true);
     expect(handler.calls).toHaveLength(1);
 
     running.open();
@@ -105,7 +103,6 @@ describe('MessageDispatcher three-state claims', () => {
     });
     const later = await dispatcher.dispatch(raw, { receiveCount: 3 });
     expect(later).toEqual({ outcome: DispatchOutcome.Duplicate, id: 'msg-1' });
-    expect(DispatchResults.requiresRedelivery(later)).toBe(false);
     expect(handler.calls).toHaveLength(1);
   });
 

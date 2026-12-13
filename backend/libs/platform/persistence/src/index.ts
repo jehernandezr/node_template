@@ -81,5 +81,4 @@ export * from './ports/data-source-factory.ts';
 export * from './ports/database-token-provider.ts';
 export * from './ports/instance-endpoint-resolver.ts';
 export * from './ports/shard-lister.ts';
-export * from './transformers/id-transformer.ts';
 export * from './transformers/timestamp-transformer.ts';

@@ -1,7 +1,6 @@
 export * from './aggregate-root.ts';
 export * from './domain-event.ts';
 export * from './entity.ts';
-export * from './specification.ts';
 export * from './use-case.ts';
 export * from './value-object.ts';
 export * from './errors/domain-error.ts';
