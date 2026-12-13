@@ -2404,6 +2404,8 @@ describe('the emulator patches', () => {
         'pg8000/native.py': [
           'def identifier(name):',
           "    return '\"' + name + '\"'",
+          'def literal(value):',
+          '    return "\'" + value.replace("\'", "\'\'") + "\'"',
           'class Connection:',
           '    pass',
         ].join('\n'),
@@ -2457,7 +2459,7 @@ describe('the emulator patches', () => {
     ).split('\n');
 
     assert.deepEqual(printed, [
-      `[('login', 'tasks_app', 'old'), ('ALTER USER "tasks_app" WITH PASSWORD :password', 'new'), ('login', 'tasks_app', 'new'), ('SELECT 1', None)]`,
+      `[('login', 'tasks_app', 'old'), ('ALTER USER "tasks_app" WITH PASSWORD \\'new\\'', None), ('login', 'tasks_app', 'new'), ('SELECT 1', None)]`,
       "{'v1': [], 'v2': ['AWSCURRENT']}",
       'new',
     ]);
