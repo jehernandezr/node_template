@@ -1,0 +1,200 @@
+import type {
+  EntityManager,
+  EntityMetadata,
+  EntityTarget,
+  FindOptionsWhere,
+  ObjectLiteral,
+  QueryDeepPartialEntity,
+} from 'typeorm';
+import { PersistenceError } from './errors/persistence-error.ts';
+
+/** Property names of an entity, as the options of `EntityQueries` take them. */
+type PropertyOf<T> = keyof T & string;
+
+/** What `EntityQueries.upsert` does when the row already exists. */
+export interface UpsertOptions<T> {
+  /** Properties of the unique key that decides the conflict. */
+  readonly conflict: readonly PropertyOf<T>[];
+  /** Properties that take the value of the new row. */
+  readonly overwrite?: readonly PropertyOf<T>[];
+  /** Properties that add the new value to the stored one. */
+  readonly accumulate?: readonly PropertyOf<T>[];
+  /** Properties that keep the larger of the stored and the new value. */
+  readonly greatest?: readonly PropertyOf<T>[];
+  /** Properties that add a number to the stored value. */
+  readonly increment?: Readonly<Partial<Record<PropertyOf<T>, number>>>;
+  /** Properties that are set to `null`. */
+  readonly clear?: readonly PropertyOf<T>[];
+  /** Properties the statement returns, keyed by property name. */
+  readonly returning?: readonly PropertyOf<T>[];
+}
+
+/**
+ * Our query layer over TypeORM: the statements its repository API and query builder cannot express, built from the
+ * entity metadata. It is the only code outside migrations that composes SQL; repositories and adapters call it
+ * instead of `query`.
+ */
+export class EntityQueries {
+  /**
+   * Inserts a row unless it collides with a unique key (`ON CONFLICT DO NOTHING`).
+   * @param manager Manager of the transaction.
+   * @param target Entity of the table.
+   * @param values Row to insert.
+   * @returns `true` when the row was inserted, `false` when one already held its key.
+   */
+  static async insertIfAbsent<T extends ObjectLiteral>(
+    manager: EntityManager,
+    target: EntityTarget<T>,
+    values: QueryDeepPartialEntity<T>,
+  ): Promise<boolean> {
+    const primary = manager
+      .getRepository(target)
+      .metadata.primaryColumns.map((column) => column.propertyPath);
+    const result = await manager
+      .createQueryBuilder()
+      .insert()
+      .into(target)
+      .values(values)
+      .orIgnore()
+      .returning(primary)
+      .execute();
+    return (result.raw as unknown[]).length > 0;
+  }
+
+  /**
+   * Inserts a row or, when its unique key already exists, updates the stored row as the options say. The version
+   * column, when the entity has one, goes up by one and the update date column takes the current time.
+   * @param manager Manager of the transaction.
+   * @param target Entity of the table.
+   * @param values Row to insert.
+   * @param options Conflict key, the changes to the stored row and the returned properties.
+   * @returns The returned properties of the inserted or updated row; empty without `returning`.
+   */
+  static async upsert<T extends ObjectLiteral>(
+    manager: EntityManager,
+    target: EntityTarget<T>,
+    values: QueryDeepPartialEntity<T>,
+    options: UpsertOptions<T>,
+  ): Promise<Record<string, unknown>[]> {
+    const metadata = manager.getRepository(target).metadata;
+    const escape = (name: string): string =>
+      manager.connection.driver.escape(name);
+    const column = (property: string): string =>
+      escape(EntityQueries.columnOf(metadata, property));
+    const table = escape(metadata.tableName);
+    const [insert, parameters] = manager
+      .createQueryBuilder()
+      .insert()
+      .into(target)
+      .values(values)
+      .updateEntity(false)
+      .getQueryAndParameters();
+    const sets = [
+      ...(options.overwrite ?? []).map(
+        (property) => `${column(property)} = EXCLUDED.${column(property)}`,
+      ),
+      ...(options.accumulate ?? []).map(
+        (property) =>
+          `${column(property)} = ${table}.${column(property)} + EXCLUDED.${column(property)}`,
+      ),
+      ...(options.greatest ?? []).map(
+        (property) =>
+          `${column(property)} = GREATEST(${table}.${column(property)}, EXCLUDED.${column(property)})`,
+      ),
+      ...Object.entries(options.increment ?? {}).map(([property, by]) => {
+        parameters.push(by);
+        return `${column(property)} = ${table}.${column(property)} + $${parameters.length}`;
+      }),
+      ...(options.clear ?? []).map((property) => `${column(property)} = NULL`),
+      ...EntityQueries.bookkeeping(metadata, escape, table),
+    ];
+    const returning =
+      options.returning === undefined || options.returning.length === 0
+        ? ''
+        : ` RETURNING ${options.returning
+            .map((property) => `${column(property)} AS ${escape(property)}`)
+            .join(', ')}`;
+    const conflict = options.conflict.map(column).join(', ');
+    const rows: unknown = await manager.query(
+      `${insert} ON CONFLICT (${conflict}) DO UPDATE SET ${sets.join(', ')}${returning}`,
+      parameters,
+    );
+    return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
+  }
+
+  /**
+   * Updates rows without touching their version or update date, for a field that is not part of the entity's state,
+   * such as a last-used instant: an optimistic writer of the same row keeps its version.
+   * @param manager Manager of the transaction.
+   * @param target Entity of the table.
+   * @param where Rows to update; an array matches any of its conditions.
+   * @param values New values.
+   * @returns The number of updated rows.
+   */
+  static async updateQuietly<T extends ObjectLiteral>(
+    manager: EntityManager,
+    target: EntityTarget<T>,
+    where: FindOptionsWhere<T> | FindOptionsWhere<T>[],
+    values: QueryDeepPartialEntity<T>,
+  ): Promise<number> {
+    const metadata = manager.getRepository(target).metadata;
+    const unchanged: Record<string, () => string> = {};
+    for (const column of [metadata.versionColumn, metadata.updateDateColumn]) {
+      if (column !== undefined) {
+        const name = manager.connection.driver.escape(column.databaseName);
+        unchanged[column.propertyName] = () => name;
+      }
+    }
+    const result = await manager
+      .createQueryBuilder()
+      .update(target)
+      .set({ ...values, ...unchanged } as QueryDeepPartialEntity<T>)
+      .where(where)
+      .execute();
+    return result.affected ?? 0;
+  }
+
+  /**
+   * Takes a transaction-level advisory lock on a key inside a space, released when the transaction ends.
+   * @param manager Manager of the transaction.
+   * @param space Number of the lock space, one per kind of resource.
+   * @param key Resource key, hashed by PostgreSQL.
+   */
+  static async lockForTransaction(
+    manager: EntityManager,
+    space: number,
+    key: string,
+  ): Promise<void> {
+    await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
+      space,
+      key,
+    ]);
+  }
+
+  private static columnOf(metadata: EntityMetadata, property: string): string {
+    const column = metadata.findColumnWithPropertyPath(property);
+    if (column === undefined) {
+      throw PersistenceError.invalidConfiguration(
+        property,
+        `a property of ${metadata.name} mapped to a column`,
+      );
+    }
+    return column.databaseName;
+  }
+
+  private static bookkeeping(
+    metadata: EntityMetadata,
+    escape: (name: string) => string,
+    table: string,
+  ): string[] {
+    const sets: string[] = [];
+    if (metadata.versionColumn !== undefined) {
+      const version = escape(metadata.versionColumn.databaseName);
+      sets.push(`${version} = ${table}.${version} + 1`);
+    }
+    if (metadata.updateDateColumn !== undefined) {
+      sets.push(`${escape(metadata.updateDateColumn.databaseName)} = now()`);
+    }
+    return sets;
+  }
+}

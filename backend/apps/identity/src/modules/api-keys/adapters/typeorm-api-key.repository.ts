@@ -5,7 +5,12 @@ import type {
   Permission,
   ServiceAccountStatus,
 } from '@contracts/identity';
-import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  TenantIsolatedRepository,
+} from '@platform/persistence';
+import { IsNull, LessThan } from 'typeorm';
 import { ApiKeyRepository } from '../ports/api-key.repository.ts';
 import { ApiKey } from '../domain/api-key.ts';
 import type { ServiceAccount } from '../domain/service-account.ts';
@@ -87,9 +92,14 @@ export class TypeOrmApiKeyRepository
   async touchLastUsed(apiKeyId: string, at: Date): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(
-        `UPDATE "api_keys" SET "last_used_at" = $1 WHERE "id" = $2 AND "tenant_id" = $3 AND ("last_used_at" IS NULL OR "last_used_at" < $1)`,
-        [at, apiKeyId, tenantId],
+      EntityQueries.updateQuietly(
+        manager,
+        ApiKeyEntity,
+        [
+          { id: apiKeyId, tenantId, lastUsedAt: IsNull() },
+          { id: apiKeyId, tenantId, lastUsedAt: LessThan(at) },
+        ],
+        { lastUsedAt: at },
       ),
     );
   }

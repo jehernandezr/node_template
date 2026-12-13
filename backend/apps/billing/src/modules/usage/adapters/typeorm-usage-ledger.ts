@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
 import { IdGenerator } from '@platform/kernel';
-import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  TenantIsolatedRepository,
+} from '@platform/persistence';
 import { UsageAggregations } from '../domain/usage-aggregations.ts';
 import {
   UsageLedger,
@@ -53,12 +57,20 @@ export class TypeOrmUsageLedger
   ): Promise<void> {
     const tenantId = this.tenantId();
     const merge = UsageAggregations.isSum(metric)
-      ? '"usage_totals"."quantity" + EXCLUDED."quantity"'
-      : 'GREATEST("usage_totals"."quantity", EXCLUDED."quantity")';
+      ? { accumulate: ['quantity' as const] }
+      : { greatest: ['quantity' as const] };
     await this.write((manager) =>
-      manager.query(
-        `INSERT INTO "usage_totals" ("id", "tenant_id", "day", "metric", "quantity", "version") VALUES ($1, $2, $3, $4, $5, 1) ON CONFLICT ("tenant_id", "day", "metric") DO UPDATE SET "quantity" = ${merge}, "version" = "usage_totals"."version" + 1, "updated_at" = now()`,
-        [this.ids.next().toString(), tenantId, day, metric, quantity],
+      EntityQueries.upsert(
+        manager,
+        UsageTotalEntity,
+        {
+          id: this.ids.next().toString(),
+          tenantId,
+          day,
+          metric,
+          quantity: String(quantity),
+        },
+        { conflict: ['tenantId', 'day', 'metric'], ...merge },
       ),
     );
   }

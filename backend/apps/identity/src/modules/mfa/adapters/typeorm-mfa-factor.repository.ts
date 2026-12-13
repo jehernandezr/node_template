@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
-import { RepositoryKit, UserShardRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  UserShardRepository,
+} from '@platform/persistence';
 import { IsNull, MoreThanOrEqual } from 'typeorm';
 import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
 import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.ts';
@@ -101,10 +105,11 @@ export class TypeOrmMfaFactorRepository
   /** {@inheritDoc MfaFactorRepository.lockRecoveries} */
   async lockRecoveries(userId: string): Promise<void> {
     await this.write((manager) =>
-      manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
+      EntityQueries.lockForTransaction(
+        manager,
         TypeOrmMfaFactorRepository.RECOVERY_LOCK_SPACE,
         userId,
-      ]),
+      ),
     );
   }
 

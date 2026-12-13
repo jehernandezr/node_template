@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   CatalogDataSource,
   CatalogRepository,
-  EntityInserts,
+  EntityQueries,
 } from '@platform/persistence';
 import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { TenantLookupEntity } from './entities/tenant-lookup.entity.ts';
@@ -26,7 +26,7 @@ export class TypeOrmTenantDirectory
     region: string,
   ): Promise<boolean> {
     const inserted = await this.write((manager) =>
-      EntityInserts.ifAbsent(manager, TenantLookupEntity, {
+      EntityQueries.insertIfAbsent(manager, TenantLookupEntity, {
         slug,
         tenantId,
         region,

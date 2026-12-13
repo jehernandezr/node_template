@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
-import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  TenantIsolatedRepository,
+} from '@platform/persistence';
 import {
   BackfillProgress,
   type Backfill,
@@ -37,15 +41,20 @@ export class TypeOrmBackfillProgress
   async save(source: BackfillSource, backfill: Backfill): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(
-        `INSERT INTO "proj_backfills" ("id", "tenant_id", "source", "cursor", "completed", "version") VALUES ($1, $2, $3, $4, $5, 1) ON CONFLICT ("tenant_id", "source") DO UPDATE SET "cursor" = EXCLUDED."cursor", "completed" = EXCLUDED."completed", "version" = "proj_backfills"."version" + 1, "updated_at" = now()`,
-        [
-          this.ids.next().toString(),
+      EntityQueries.upsert(
+        manager,
+        ProjectionBackfillEntity,
+        {
+          id: this.ids.next().toString(),
           tenantId,
           source,
-          backfill.cursor ?? null,
-          backfill.completed,
-        ],
+          cursor: backfill.cursor ?? null,
+          completed: backfill.completed,
+        },
+        {
+          conflict: ['tenantId', 'source'],
+          overwrite: ['cursor', 'completed'],
+        },
       ),
     );
   }
