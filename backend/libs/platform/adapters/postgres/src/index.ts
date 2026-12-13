@@ -14,7 +14,6 @@ export * from './entities/shard-instance.entity.ts';
 export * from './entities/shard-lock.entity.ts';
 export * from './entities/tenant-move-checkpoint.entity.ts';
 export * from './entities/user-erasure.entity.ts';
-export * from './entities/tenant-write-fence.entity.ts';
 export * from './migrations/catalog/1794800001101-CreatePlatformCatalogTables.ts';
 export * from './migrations/catalog/1794800001102-CreateCatalogIdempotencyKeys.ts';
 export * from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';

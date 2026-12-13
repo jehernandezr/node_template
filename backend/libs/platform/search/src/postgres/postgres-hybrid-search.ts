@@ -3,10 +3,8 @@ import type { EmbeddingProvider } from '../embedding-provider.ts';
 import type { SearchLanguage } from '../search-language.enum.ts';
 import type { SearchQuery } from '../search-query.ts';
 import { SearchSchema } from '../search-schema.ts';
-import {
-  PostgresSearchIndex,
-  type RankingSql,
-} from './postgres-search-index.ts';
+import type { SearchHit } from '../search-hit.ts';
+import { PostgresSearchIndex, type Ranking } from './postgres-search-index.ts';
 
 /**
  * Full text and semantic neighbors (pgvector cosine distance) combined by reciprocal rank
@@ -39,24 +37,57 @@ export class PostgresHybridSearch extends PostgresSearchIndex {
     );
   }
 
-  protected override async rankingSql(query: SearchQuery): Promise<RankingSql> {
+  protected override async ranking(query: SearchQuery): Promise<Ranking> {
     const candidates = Math.max(
       PostgresHybridSearch.CANDIDATES_PER_LIST,
       query.offset + query.limit,
     );
-    return {
-      sql: `WITH lexical AS (SELECT "document_id", row_number() OVER (ORDER BY ts_rank_cd("search_vector", q) DESC, "document_id") AS position FROM "${SearchSchema.TABLE}", websearch_to_tsquery($3::regconfig, $4) q WHERE "tenant_id" = $1 AND "collection" = $2 AND "search_vector" @@ q ORDER BY position LIMIT $7), semantic AS (SELECT "document_id", row_number() OVER (ORDER BY "embedding" <=> $5::vector, "document_id") AS position FROM "${SearchSchema.TABLE}" WHERE "tenant_id" = $1 AND "collection" = $2 AND "embedding" IS NOT NULL ORDER BY "embedding" <=> $5::vector LIMIT $7) SELECT "document_id" AS id, COALESCE(1.0 / ($6 + lexical.position), 0) + COALESCE(1.0 / ($6 + semantic.position), 0) AS score FROM lexical FULL OUTER JOIN semantic USING ("document_id") ORDER BY score DESC, "document_id" LIMIT $8 OFFSET $9`,
-      parameters: [
-        query.collection,
-        this.language,
-        query.text,
-        await this.embeddingOf(query.text),
-        PostgresHybridSearch.FUSION_K,
-        candidates,
-        query.limit,
+    const embedding = await this.embeddingOf(query.text);
+    return async (documents) => {
+      const lexical = await documents()
+        .select('d.document_id', 'id')
+        .andWhere(`d.search_vector @@ ${PostgresSearchIndex.TEXT_QUERY}`, {
+          language: this.language,
+          text: query.text,
+        })
+        .orderBy(
+          `ts_rank_cd(d.search_vector, ${PostgresSearchIndex.TEXT_QUERY})`,
+          'DESC',
+        )
+        .addOrderBy('d.document_id')
+        .limit(candidates)
+        .getRawMany<{ id: string }>();
+      const semantic = await documents()
+        .select('d.document_id', 'id')
+        .andWhere('d.embedding IS NOT NULL')
+        .orderBy('d.embedding <=> CAST(:embedding AS vector)')
+        .addOrderBy('d.document_id')
+        .setParameter('embedding', embedding)
+        .limit(candidates)
+        .getRawMany<{ id: string }>();
+      return PostgresHybridSearch.fuse([lexical, semantic]).slice(
         query.offset,
-      ],
+        query.offset + query.limit,
+      );
     };
+  }
+
+  /** Reciprocal rank fusion of the lists, best first and by id on a tie. */
+  private static fuse(
+    lists: readonly (readonly { id: string }[])[],
+  ): SearchHit[] {
+    const scores = new Map<string, number>();
+    for (const list of lists) {
+      list.forEach((row, index) => {
+        const contribution = 1 / (PostgresHybridSearch.FUSION_K + index + 1);
+        scores.set(row.id, (scores.get(row.id) ?? 0) + contribution);
+      });
+    }
+    return [...scores.entries()]
+      .map(([id, score]) => ({ id, score }))
+      .sort(
+        (a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
   }
 
   private static vectorLiteral(vector: readonly number[]): string {

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Clock } from '@platform/kernel';
-import { DataSource } from 'typeorm';
+import { DataSource, type QueryRunner } from 'typeorm';
 import { PersistenceError } from './errors/persistence-error.ts';
 import type { MigrationStatement } from './model/migration-statement.ts';
 import type { MigrationGenerateRequest } from './model/migration-generate-request.ts';
@@ -35,7 +35,7 @@ export class MigrationGenerator {
     const tempDb = `migration_tmp_${timestamp}`;
     const className = `${request.name}${timestamp}`;
 
-    await this.adminQuery(request, `CREATE DATABASE "${tempDb}"`);
+    await this.onAdmin(request, (admin) => admin.createDatabase(tempDb));
     const temp = new DataSource({
       type: 'postgres',
       host: request.server.host,
@@ -68,10 +68,7 @@ export class MigrationGenerator {
       if (temp.isInitialized) {
         await temp.destroy();
       }
-      await this.adminQuery(
-        request,
-        `DROP DATABASE IF EXISTS "${tempDb}" WITH (FORCE)`,
-      );
+      await this.onAdmin(request, (admin) => admin.dropDatabase(tempDb, true));
     }
   }
 
@@ -86,16 +83,18 @@ export class MigrationGenerator {
     });
   }
 
-  /** Runs an administration statement outside any transaction, on the `postgres` database. */
-  private async adminQuery(
+  /** Runs an administration step outside any transaction, on the `postgres` database. */
+  private async onAdmin(
     request: MigrationGenerateRequest,
-    sql: string,
+    step: (admin: QueryRunner) => Promise<void>,
   ): Promise<void> {
     const admin = this.adminDataSource(request);
     await admin.initialize();
+    const runner = admin.createQueryRunner();
     try {
-      await admin.query(sql);
+      await step(runner);
     } finally {
+      await runner.release();
       await admin.destroy();
     }
   }

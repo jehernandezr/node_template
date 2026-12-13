@@ -1,4 +1,6 @@
 import type { QueryRunner } from 'typeorm';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
 import { KeyComparison } from './key-comparison.enum.ts';
 import type { KeyRange } from './key-range.ts';
 import type { RowPage } from './row-page.ts';
@@ -17,14 +19,81 @@ interface PageRow {
 /**
  * The statements of a table copy. It reads rows as JSON text, without passing them through JavaScript numbers,
  * and writes with `json_populate_recordset`, so each type returns to its exact value. Everything filters by the tenant in `$1`.
+ * The manifest tables have no entities and the copy keys on their primary key read from the catalog, so this class and
+ * the logical replication transfer are the only places outside `EntityQueries` that compose SQL.
  */
 export class TableCopier {
   private static readonly ALIAS = 't';
+  private static readonly UPDATED_AT = 'updated_at';
 
   constructor(
     private readonly shape: TableShape,
     private readonly filter: TenantRowFilter,
   ) {}
+
+  /**
+   * Reads the columns, primary key and `updated_at` of a table from the catalog.
+   * @param runner Connection of the shard.
+   * @param table Table to read.
+   * @returns The table shape.
+   * @throws TenantMoveError `InvalidManifest` if the table does not exist or has no primary key.
+   */
+  static async shapeOf(
+    runner: QueryRunner,
+    table: string,
+  ): Promise<TableShape> {
+    const columns: { name: string; generated: boolean }[] = await runner.query(
+      `SELECT a.attname AS name, a.attgenerated <> '' AS generated
+         FROM pg_attribute a
+        WHERE a.attrelid = to_regclass($1) AND a.attnum > 0 AND NOT a.attisdropped
+        ORDER BY a.attnum`,
+      [table],
+    );
+    const keys: { name: string; type: string }[] = await runner.query(
+      `SELECT a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type
+         FROM pg_index i
+         JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position) ON true
+         JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+        WHERE i.indrelid = to_regclass($1) AND i.indisprimary
+        ORDER BY k.position`,
+      [table],
+    );
+    if (columns.length === 0 || keys.length === 0) {
+      throw new TenantMoveError(
+        TenantMoveErrorCode.InvalidManifest,
+        'The table does not exist or has no primary key',
+        { table },
+      );
+    }
+    return {
+      table,
+      columns: columns.filter((c) => !c.generated).map((c) => c.name),
+      keyColumns: keys.map((k) => k.name),
+      keyTypes: keys.map((k) => k.type),
+      hasUpdatedAt: columns.some((c) => c.name === TableCopier.UPDATED_AT),
+    };
+  }
+
+  /**
+   * Whether the tenant has at least one row in a manifest table.
+   * @param runner Connection of the shard.
+   * @param filter Tenant condition of the manifest.
+   * @param table Table to look in.
+   * @param tenantId Tenant to look for.
+   * @returns `true` when it has a row.
+   */
+  static async holdsRows(
+    runner: QueryRunner,
+    filter: TenantRowFilter,
+    table: string,
+    tenantId: string,
+  ): Promise<boolean> {
+    const rows: unknown[] = await runner.query(
+      `SELECT 1 FROM ${SqlIdentifier.quoteTable(table)} ${TableCopier.ALIAS} WHERE ${filter.where(table, TableCopier.ALIAS)} LIMIT 1`,
+      [tenantId],
+    );
+    return rows.length > 0;
+  }
 
   /**
    * Whether the table has `updated_at` for the delta rounds.

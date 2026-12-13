@@ -1,6 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { EntityManager } from 'typeorm';
-import { EntityQueries, OlderThan } from '../entity-queries.ts';
+import { AdvisoryLock, EntityQueries, OlderThan } from '../entity-queries.ts';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
 import { ProbeEntity } from './utils/probe.entity.ts';
@@ -192,7 +192,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('takes a transaction advisory lock', async () => {
       await expect(
         inTenant((manager) =>
-          EntityQueries.lockForTransaction(manager, LOCK_SPACE, ID),
+          EntityQueries.lock(manager, AdvisoryLock.inSpace(LOCK_SPACE, ID), {
+            transaction: true,
+          }),
         ),
       ).resolves.toBeUndefined();
     });

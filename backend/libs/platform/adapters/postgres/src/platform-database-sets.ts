@@ -2,6 +2,7 @@ import { UserErasureEntity } from './entities/user-erasure.entity.ts';
 import { CreateUserErasures1794800001007 } from './migrations/shard/1794800001007-CreateUserErasures.ts';
 import {
   PlatformPersistenceMigrations,
+  TenantWriteFenceEntity,
   type EntityClass,
   type MigrationClass,
 } from '@platform/persistence';
@@ -21,7 +22,6 @@ import { ShardDirectoryEntity } from './entities/shard-directory.entity.ts';
 import { ShardInstanceEntity } from './entities/shard-instance.entity.ts';
 import { ShardLockEntity } from './entities/shard-lock.entity.ts';
 import { TenantMoveCheckpointEntity } from './entities/tenant-move-checkpoint.entity.ts';
-import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.ts';
 
 /** Entities of the platform tables that live in each shard database. The app adds them to its own. */
 export const platformShardEntities: readonly EntityClass[] = [

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
 import {
+  AdvisoryLock,
   EntityQueries,
   RepositoryKit,
   UserShardRepository,
@@ -105,10 +106,13 @@ export class TypeOrmMfaFactorRepository
   /** {@inheritDoc MfaFactorRepository.lockRecoveries} */
   async lockRecoveries(userId: string): Promise<void> {
     await this.write((manager) =>
-      EntityQueries.lockForTransaction(
+      EntityQueries.lock(
         manager,
-        TypeOrmMfaFactorRepository.RECOVERY_LOCK_SPACE,
-        userId,
+        AdvisoryLock.inSpace(
+          TypeOrmMfaFactorRepository.RECOVERY_LOCK_SPACE,
+          userId,
+        ),
+        { transaction: true },
       ),
     );
   }

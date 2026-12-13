@@ -20,6 +20,7 @@ import {
   PlacementBuilder,
 } from '@platform/sharding/test-utils';
 import { AcrossShards } from '../../across-shards.ts';
+import { TenantWriteFenceEntity } from '../../entities/tenant-write-fence.entity.ts';
 import { CatalogDataSource } from '../../catalog-data-source.ts';
 import type { DatabaseSettings } from '../../config/database.config.ts';
 import { RequestPersistenceContextProvider } from '../../context/request-persistence-context-provider.ts';
@@ -330,7 +331,12 @@ export class ShardedTestDatabase {
     const registry = new EntityRegistry();
     const factory = new PostgresDataSourceFactory(
       settings,
-      this.options.shard,
+      {
+        ...this.options.shard,
+        entities: [
+          ...new Set([...this.options.shard.entities, TenantWriteFenceEntity]),
+        ],
+      },
       this.options.catalog,
       registry,
       new PasswordDatabaseTokenProvider(password),

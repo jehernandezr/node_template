@@ -1,11 +1,7 @@
 import type { RepositoryKit } from '@platform/persistence';
 import type { SearchLanguage } from '../search-language.enum.ts';
 import type { SearchQuery } from '../search-query.ts';
-import { SearchSchema } from '../search-schema.ts';
-import {
-  PostgresSearchIndex,
-  type RankingSql,
-} from './postgres-search-index.ts';
+import { PostgresSearchIndex, type Ranking } from './postgres-search-index.ts';
 
 /**
  * Full-text search with `websearch_to_tsquery`: accepts quoted phrases, `or` and `-word`.
@@ -20,16 +16,24 @@ export class PostgresTextSearch extends PostgresSearchIndex {
     return null;
   }
 
-  protected override async rankingSql(query: SearchQuery): Promise<RankingSql> {
-    return {
-      sql: `SELECT "document_id" AS id, ts_rank_cd("search_vector", q) AS score FROM "${SearchSchema.TABLE}", websearch_to_tsquery($3::regconfig, $4) q WHERE "tenant_id" = $1 AND "collection" = $2 AND "search_vector" @@ q ORDER BY score DESC, "document_id" LIMIT $5 OFFSET $6`,
-      parameters: [
-        query.collection,
-        this.language,
-        query.text,
-        query.limit,
-        query.offset,
-      ],
+  protected override async ranking(query: SearchQuery): Promise<Ranking> {
+    return async (documents) => {
+      const rows = await documents()
+        .select('d.document_id', 'id')
+        .addSelect(
+          `ts_rank_cd(d.search_vector, ${PostgresSearchIndex.TEXT_QUERY})`,
+          'score',
+        )
+        .andWhere(`d.search_vector @@ ${PostgresSearchIndex.TEXT_QUERY}`, {
+          language: this.language,
+          text: query.text,
+        })
+        .orderBy('score', 'DESC')
+        .addOrderBy('d.document_id')
+        .limit(query.limit)
+        .offset(query.offset)
+        .getRawMany<{ id: string; score: string | number }>();
+      return rows.map((row) => ({ id: row.id, score: Number(row.score) }));
     };
   }
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  AdvisoryLock,
   EntityQueries,
   RepositoryKit,
   UserShardRepository,
@@ -59,10 +60,13 @@ export class TypeOrmDeliveryRepository
   /** A transaction-level advisory lock keyed on the notification id. */
   async lockNotification(notificationId: string): Promise<void> {
     await this.write((manager) =>
-      EntityQueries.lockForTransaction(
+      EntityQueries.lock(
         manager,
-        TypeOrmDeliveryRepository.NOTIFICATION_LOCK_SPACE,
-        notificationId,
+        AdvisoryLock.inSpace(
+          TypeOrmDeliveryRepository.NOTIFICATION_LOCK_SPACE,
+          notificationId,
+        ),
+        { transaction: true },
       ),
     );
   }

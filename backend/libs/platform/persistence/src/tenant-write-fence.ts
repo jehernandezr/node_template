@@ -1,6 +1,14 @@
 import { TenantId } from '@platform/kernel';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
+import {
+  IsNull,
+  Not,
+  type DataSource,
+  type EntityManager,
+  type QueryRunner,
+} from 'typeorm';
+import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.ts';
+import { AdvisoryLock, EntityQueries } from './entity-queries.ts';
 
 /**
  * Write barrier of a tenant inside its shard, which guarantees that no write reaches the source
@@ -21,8 +29,10 @@ import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
 export class TenantWriteFence {
   /** Space of the per-tenant advisory locks, to avoid colliding with other two-integer locks. */
   private static readonly LOCK_SPACE = 0x5446;
-  private static readonly LOCK_KEY = `${TenantWriteFence.LOCK_SPACE}, hashtext($1)`;
-  private static readonly MAINTENANCE_LOCK_KEY = `${TenantWriteFence.LOCK_SPACE + 1}, 0`;
+  private static readonly MAINTENANCE_LOCK = AdvisoryLock.inSpace(
+    TenantWriteFence.LOCK_SPACE + 1,
+    0,
+  );
   private static readonly RETRY_AFTER_SECONDS = 1;
 
   /**
@@ -42,10 +52,9 @@ export class TenantWriteFence {
    * @throws ShardingError `TenantMigrating` if it has one; in that case it has already released the lock.
    */
   async admit(runner: QueryRunner, tenantId: string): Promise<void> {
-    await runner.query(
-      `SELECT pg_advisory_lock_shared(${TenantWriteFence.LOCK_KEY})`,
-      [TenantWriteFence.key(tenantId)],
-    );
+    await EntityQueries.lock(runner, TenantWriteFence.lockOf(tenantId), {
+      shared: true,
+    });
     let fenced: boolean;
     try {
       fenced = await this.isRaised(runner, tenantId);
@@ -65,10 +74,9 @@ export class TenantWriteFence {
    * @param tenantId Tenant written.
    */
   async leave(runner: QueryRunner, tenantId: string): Promise<void> {
-    await runner.query(
-      `SELECT pg_advisory_unlock_shared(${TenantWriteFence.LOCK_KEY})`,
-      [TenantWriteFence.key(tenantId)],
-    );
+    await EntityQueries.unlock(runner, TenantWriteFence.lockOf(tenantId), {
+      shared: true,
+    });
   }
 
   /**
@@ -79,15 +87,16 @@ export class TenantWriteFence {
    *   the next run.
    */
   async enterMaintenance(manager: EntityManager): Promise<void> {
-    await manager.query(
-      `SELECT pg_advisory_xact_lock_shared(${TenantWriteFence.MAINTENANCE_LOCK_KEY})`,
-    );
-    const rows: { tenant_id: string }[] = await manager.query(
-      'SELECT tenant_id FROM tenant_write_fences WHERE switched_at IS NULL LIMIT 1',
-    );
-    const [moving] = rows;
-    if (moving !== undefined) {
-      throw TenantWriteFence.migrating({ tenantId: moving.tenant_id });
+    await EntityQueries.lock(manager, TenantWriteFence.MAINTENANCE_LOCK, {
+      shared: true,
+      transaction: true,
+    });
+    const moving = await manager.findOne(TenantWriteFenceEntity, {
+      where: { switchedAt: IsNull() },
+      select: { tenantId: true },
+    });
+    if (moving !== null) {
+      throw TenantWriteFence.migrating({ tenantId: moving.tenantId });
     }
   }
 
@@ -106,20 +115,21 @@ export class TenantWriteFence {
   ): Promise<void> {
     const runner = dataSource.createQueryRunner('master');
     try {
-      await runner.query(
-        `INSERT INTO tenant_write_fences (tenant_id, move_id, created_at, switched_at) VALUES ($1, $2, now(), NULL)
-           ON CONFLICT (tenant_id) DO UPDATE SET move_id = EXCLUDED.move_id, created_at = EXCLUDED.created_at, switched_at = NULL
-           WHERE tenant_write_fences.move_id <> EXCLUDED.move_id`,
-        [TenantWriteFence.key(tenantId), moveId],
-      );
-      await TenantWriteFence.waitFor(runner, TenantWriteFence.LOCK_KEY, [
-        TenantWriteFence.key(tenantId),
-      ]);
-      await TenantWriteFence.waitFor(
-        runner,
-        TenantWriteFence.MAINTENANCE_LOCK_KEY,
-        [],
-      );
+      await runner.manager.transaction(async (manager) => {
+        const key = TenantWriteFence.key(tenantId);
+        const raised = { moveId, createdAt: () => 'now()', switchedAt: null };
+        await EntityQueries.insertIfAbsent(manager, TenantWriteFenceEntity, {
+          tenantId: key,
+          ...raised,
+        });
+        await manager.update(
+          TenantWriteFenceEntity,
+          { tenantId: key, moveId: Not(moveId) },
+          raised,
+        );
+      });
+      await TenantWriteFence.waitFor(runner, TenantWriteFence.lockOf(tenantId));
+      await TenantWriteFence.waitFor(runner, TenantWriteFence.MAINTENANCE_LOCK);
     } finally {
       await runner.release();
     }
@@ -136,9 +146,14 @@ export class TenantWriteFence {
     tenantId: string,
     moveId: string,
   ): Promise<void> {
-    await dataSource.query(
-      'UPDATE tenant_write_fences SET switched_at = now() WHERE tenant_id = $1 AND move_id = $2 AND switched_at IS NULL',
-      [TenantWriteFence.key(tenantId), moveId],
+    await dataSource.manager.update(
+      TenantWriteFenceEntity,
+      {
+        tenantId: TenantWriteFence.key(tenantId),
+        moveId,
+        switchedAt: IsNull(),
+      },
+      { switchedAt: () => 'now()' },
     );
   }
 
@@ -153,9 +168,10 @@ export class TenantWriteFence {
     tenantId: string,
     moveId: string,
   ): Promise<void> {
-    await dataSource.query(
-      'UPDATE tenant_write_fences SET switched_at = NULL WHERE tenant_id = $1 AND move_id = $2',
-      [TenantWriteFence.key(tenantId), moveId],
+    await dataSource.manager.update(
+      TenantWriteFenceEntity,
+      { tenantId: TenantWriteFence.key(tenantId), moveId },
+      { switchedAt: null },
     );
   }
 
@@ -169,11 +185,7 @@ export class TenantWriteFence {
     dataSource: DataSource,
     tenantId: string,
   ): Promise<string | null> {
-    const rows: { move_id: string }[] = await dataSource.query(
-      'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1',
-      [TenantWriteFence.key(tenantId)],
-    );
-    return rows[0]?.move_id ?? null;
+    return TenantWriteFence.moveOf(dataSource, tenantId, false);
   }
 
   /**
@@ -186,11 +198,7 @@ export class TenantWriteFence {
     dataSource: DataSource,
     tenantId: string,
   ): Promise<string | null> {
-    const rows: { move_id: string }[] = await dataSource.query(
-      'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1 AND switched_at IS NULL',
-      [TenantWriteFence.key(tenantId)],
-    );
-    return rows[0]?.move_id ?? null;
+    return TenantWriteFence.moveOf(dataSource, tenantId, true);
   }
 
   /**
@@ -204,10 +212,10 @@ export class TenantWriteFence {
     tenantId: string,
     moveId: string,
   ): Promise<void> {
-    await dataSource.query(
-      'DELETE FROM tenant_write_fences WHERE tenant_id = $1 AND move_id = $2',
-      [TenantWriteFence.key(tenantId), moveId],
-    );
+    await dataSource.manager.delete(TenantWriteFenceEntity, {
+      tenantId: TenantWriteFence.key(tenantId),
+      moveId,
+    });
   }
 
   /**
@@ -216,21 +224,18 @@ export class TenantWriteFence {
    * @param tenantId Tenant of the barrier.
    */
   async lowerAny(dataSource: DataSource, tenantId: string): Promise<void> {
-    await dataSource.query(
-      'DELETE FROM tenant_write_fences WHERE tenant_id = $1',
-      [TenantWriteFence.key(tenantId)],
-    );
+    await dataSource.manager.delete(TenantWriteFenceEntity, {
+      tenantId: TenantWriteFence.key(tenantId),
+    });
   }
 
   private async isRaised(
     runner: QueryRunner,
     tenantId: string,
   ): Promise<boolean> {
-    const rows: { fenced: boolean }[] = await runner.query(
-      'SELECT EXISTS (SELECT 1 FROM tenant_write_fences WHERE tenant_id = $1) AS fenced',
-      [TenantWriteFence.key(tenantId)],
-    );
-    return rows[0]?.fenced === true;
+    return runner.manager.existsBy(TenantWriteFenceEntity, {
+      tenantId: TenantWriteFence.key(tenantId),
+    });
   }
 
   /** The lowercase tenant id that keys the barrier row and the advisory lock, as the write path keys them. */
@@ -238,14 +243,34 @@ export class TenantWriteFence {
     return TenantId.from(tenantId).value;
   }
 
+  /** The advisory lock of the tenant, keyed like its barrier row. */
+  private static lockOf(tenantId: string): AdvisoryLock {
+    return AdvisoryLock.inSpace(
+      TenantWriteFence.LOCK_SPACE,
+      TenantWriteFence.key(tenantId),
+    );
+  }
+
+  /** The move of the tenant barrier, only while it has not pivoted when `unswitched` says so, or `null`. */
+  private static async moveOf(
+    dataSource: DataSource,
+    tenantId: string,
+    unswitched: boolean,
+  ): Promise<string | null> {
+    const fence = await dataSource.manager.findOneBy(TenantWriteFenceEntity, {
+      tenantId: TenantWriteFence.key(tenantId),
+      ...(unswitched ? { switchedAt: IsNull() } : {}),
+    });
+    return fence?.moveId ?? null;
+  }
+
   /** Takes the exclusive lock and releases it: returns when nobody holds the shared one anymore. */
   private static async waitFor(
     runner: QueryRunner,
-    key: string,
-    params: readonly string[],
+    lock: AdvisoryLock,
   ): Promise<void> {
-    await runner.query(`SELECT pg_advisory_lock(${key})`, [...params]);
-    await runner.query(`SELECT pg_advisory_unlock(${key})`, [...params]);
+    await EntityQueries.lock(runner, lock);
+    await EntityQueries.unlock(runner, lock);
   }
 
   private static migrating(details: { tenantId: string }): ShardingError {

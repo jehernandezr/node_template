@@ -43,6 +43,7 @@ export * from './context/persistence-context.ts';
 export * from './context/persistence-context-provider.ts';
 export * from './context/request-persistence-context-provider.ts';
 export * from './entities/audited-entity.ts';
+export * from './entities/tenant-write-fence.entity.ts';
 export * from './entities/versioned-entity.ts';
 export * from './metadata/entity-metadata.ts';
 export * from './migrations/platform-audit-log.migration.ts';

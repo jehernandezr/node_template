@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampTransformer } from '../transformers/timestamp-transformer.ts';
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
 /**
