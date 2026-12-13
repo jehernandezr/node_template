@@ -23,17 +23,11 @@
     "libs/platform/persistence/src/migration-generator.ts",
     "libs/platform/persistence/src/migration-source-renderer.ts",
     "libs/platform/persistence/src/sharded-migration-runner.ts",
-    "libs/platform/persistence/src/tenant-isolated-repository.ts",
-    "libs/platform/persistence/src/tenant-maintenance-session.ts",
     "libs/platform/persistence/src/tenant-write-fence.ts",
-    "libs/platform/persistence/src/typeorm-transaction-manager.ts",
     "libs/platform/search/src/postgres/postgres-search-index.ts",
-    "libs/platform/service/src/nest/health/catalog-health-check.ts",
-    "libs/platform/service/src/nest/health/shards-health-check.ts",
     "libs/platform/tenant-move/src/directory/manifest-tenant-data-presence.ts",
     "libs/platform/tenant-move/src/transfer/batch/table-copier.ts",
     "libs/platform/tenant-move/src/transfer/batch/table-shape-reader.ts",
-    "libs/platform/tenant-move/src/transfer/batch/tenant-session.ts",
     "libs/platform/tenant-move/src/transfer/batch/transfer-checkpoints.ts",
     "libs/platform/tenant-move/src/transfer/logical/logical-replication-transfer.ts"
   ]

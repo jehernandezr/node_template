@@ -3,9 +3,8 @@ import {
   HealthState,
   type HealthReport,
 } from '@platform/kernel';
-import { CatalogDataSource } from '@platform/persistence';
+import { CatalogDataSource, EntityQueries } from '@platform/persistence';
 import { HealthCheckName } from './health-check-name.enum.ts';
-import { HealthProbeQuery } from './health-probe-query.enum.ts';
 
 /**
  * Checks that the catalog responds. Errors are not caught: `HealthRegistry` turns them into
@@ -21,7 +20,7 @@ export class CatalogHealthCheck extends HealthCheckable {
   override async check(signal?: AbortSignal): Promise<HealthReport> {
     signal?.throwIfAborted();
     const dataSource = await this.catalog.get();
-    await dataSource.query(HealthProbeQuery.SelectOne);
+    await EntityQueries.ping(dataSource);
     return { state: HealthState.Up };
   }
 }

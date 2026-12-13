@@ -1,4 +1,4 @@
-import { SessionSetting } from '@platform/persistence';
+import { EntityQueries, SessionSetting } from '@platform/persistence';
 import type { DataSource, QueryRunner } from 'typeorm';
 
 /**
@@ -23,10 +23,7 @@ export class TenantSession {
       await runner.connect();
       await runner.startTransaction();
       try {
-        await runner.query('SELECT set_config($1, $2, true)', [
-          SessionSetting.TenantId,
-          tenantId,
-        ]);
+        await EntityQueries.setLocal(runner, SessionSetting.TenantId, tenantId);
         const result = await fn(runner);
         await runner.commitTransaction();
         return result;

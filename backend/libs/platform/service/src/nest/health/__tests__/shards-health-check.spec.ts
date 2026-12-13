@@ -2,7 +2,6 @@ import { HealthState } from '@platform/kernel';
 import type { ShardLocation } from '@platform/persistence';
 import { StaticShardLister } from '@platform/persistence/test-utils';
 import { ShardsHealthCheck } from '../shards-health-check.ts';
-import { HealthProbeQuery } from '../health-probe-query.enum.ts';
 import {
   ConnectionFailedError,
   FakeDataSource,
@@ -44,10 +43,7 @@ describe('ShardsHealthCheck', () => {
 
       await expect(check.check()).resolves.toEqual({ state: HealthState.Up });
       expect(sources.requested).toEqual([SHARD_A, SHARD_B]);
-      expect(dataSource.queries).toEqual([
-        HealthProbeQuery.SelectOne,
-        HealthProbeQuery.SelectOne,
-      ]);
+      expect(dataSource.queries).toEqual(['SELECT 1', 'SELECT 1']);
     });
 
     it('rejects when a single shard fails', async () => {

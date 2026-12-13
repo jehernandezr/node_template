@@ -1,6 +1,5 @@
 import { HealthState } from '@platform/kernel';
 import { CatalogHealthCheck } from '../catalog-health-check.ts';
-import { HealthProbeQuery } from '../health-probe-query.enum.ts';
 import {
   ConnectionFailedError,
   FakeCatalogDataSource,
@@ -17,7 +16,7 @@ describe('CatalogHealthCheck', () => {
       );
 
       await expect(check.check()).resolves.toEqual({ state: HealthState.Up });
-      expect(dataSource.queries).toEqual([HealthProbeQuery.SelectOne]);
+      expect(dataSource.queries).toEqual(['SELECT 1']);
     });
   });
 

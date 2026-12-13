@@ -1,5 +1,6 @@
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
+import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
@@ -91,9 +92,6 @@ export class TenantMaintenanceSession {
   }
 
   private static async markMaintenance(manager: EntityManager): Promise<void> {
-    await manager.query('SELECT set_config($1, $2, true)', [
-      SessionSetting.Maintenance,
-      'on',
-    ]);
+    await EntityQueries.setLocal(manager, SessionSetting.Maintenance, 'on');
   }
 }

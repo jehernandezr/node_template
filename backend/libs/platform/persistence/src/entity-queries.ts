@@ -30,6 +30,11 @@ export type StoredRowCondition<T> = Readonly<
   Partial<Record<PropertyOf<T>, unknown>>
 >;
 
+/** Anything that runs a statement: a manager, a query runner or a data source. */
+export interface Queryable {
+  query(sql: string, parameters?: unknown[]): Promise<unknown>;
+}
+
 /** What `EntityQueries.upsert` does when the row already exists. */
 export interface UpsertOptions<T> {
   /** Properties of the unique key that decides the conflict. */
@@ -282,6 +287,36 @@ export class EntityQueries {
       .where(where)
       .execute();
     return result.affected ?? 0;
+  }
+
+  /**
+   * Checks that the database answers.
+   * @param target Data source, manager or runner to ask.
+   */
+  static async ping(target: Queryable): Promise<void> {
+    await target.query('SELECT 1');
+  }
+
+  /**
+   * Sets a setting for the rest of the open transaction (`set_config(name, value, true)`).
+   * @param target Manager or runner of the transaction.
+   * @param name Setting name.
+   * @param value Its value.
+   */
+  static async setLocal(
+    target: Queryable,
+    name: string,
+    value: string,
+  ): Promise<void> {
+    await target.query('SELECT set_config($1, $2, true)', [name, value]);
+  }
+
+  /**
+   * Makes the open transaction read only.
+   * @param target Manager or runner of the transaction.
+   */
+  static async readOnly(target: Queryable): Promise<void> {
+    await target.query('SET TRANSACTION READ ONLY');
   }
 
   /**
