@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   CatalogDataSource,
   CatalogRepository,
-  EntityInserts,
+  EntityQueries,
 } from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import type { TenantMove } from '../domain/tenant-move.ts';
@@ -25,7 +25,7 @@ export class TypeOrmTenantMoveLog
    */
   async start(move: TenantMove): Promise<boolean> {
     return this.write((manager) =>
-      EntityInserts.ifAbsent(manager, TenantMoveEntity, {
+      EntityQueries.insertIfAbsent(manager, TenantMoveEntity, {
         moveId: move.moveId,
         tenantId: move.tenantId,
         targetGroup: move.targetGroup,

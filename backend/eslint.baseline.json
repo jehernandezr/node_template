@@ -17,18 +17,8 @@
     "libs/platform/persistence/src/transformers/timestamp-transformer.ts"
   ],
   "no-hand-written-sql": [
-    "apps/billing/src/modules/invoices/adapters/typeorm-invoice-numbering.ts",
-    "apps/billing/src/modules/usage/adapters/typeorm-usage-ledger.ts",
     "apps/identity/src/modules/access/adapters/typeorm-member-tombstones.ts",
-    "apps/identity/src/modules/access/adapters/typeorm-tenant-access.repository.ts",
-    "apps/identity/src/modules/api-keys/adapters/typeorm-api-key.repository.ts",
-    "apps/identity/src/modules/authentication/adapters/typeorm-login-attempt-partitions.ts",
-    "apps/identity/src/modules/mfa/adapters/typeorm-mfa-factor.repository.ts",
-    "apps/notifications/src/modules/dispatch/adapters/typeorm-delivery.repository.ts",
-    "apps/notifications/src/modules/email/adapters/typeorm-email-ledger.ts",
-    "apps/reports/src/modules/projections/adapters/typeorm-backfill-progress.ts",
     "apps/reports/src/modules/projections/adapters/typeorm-finance-projection.ts",
-    "apps/reports/src/modules/projections/adapters/typeorm-report-tenants.ts",
     "apps/reports/src/modules/projections/adapters/typeorm-task-projection.ts",
     "libs/platform/adapters/postgres/src/stores/claim-table.ts",
     "libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts",

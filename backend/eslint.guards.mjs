@@ -499,8 +499,9 @@ class NoRawQueryRule {
 }
 
 /**
- * Rejects `query` on a manager, runner or data source outside the migrations and the tests: code reaches the database
- * through the TypeORM repository API or its query builder, never through SQL written by hand. The files that still do
+ * Rejects `query` on a manager, runner or data source outside the migrations, the tests and `EntityQueries`: code
+ * reaches the database through the TypeORM repository API, its query builder or `EntityQueries`, never through SQL
+ * written by hand. The files that still do
  * are listed in the baseline, which only shrinks.
  */
 class NoHandWrittenSqlRule {
@@ -509,6 +510,7 @@ class NoHandWrittenSqlRule {
     /\.migration\.ts$/,
     /\/__tests__\//,
     /\.spec\.ts$/,
+    /\/libs\/platform\/persistence\/src\/entity-queries\.ts$/,
   ];
 
   /**

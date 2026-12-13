@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   CatalogDataSource,
   CatalogRepository,
-  EntityInserts,
+  EntityQueries,
 } from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import { LookupStatus } from '../domain/lookup-status.enum.ts';
@@ -22,7 +22,7 @@ export class TypeOrmUserDirectory
 
   async reserve(lookup: UserLookup): Promise<boolean> {
     return this.write((manager) =>
-      EntityInserts.ifAbsent(manager, IdentityLookupEntity, {
+      EntityQueries.insertIfAbsent(manager, IdentityLookupEntity, {
         emailFingerprint: lookup.emailFingerprint,
         userId: lookup.userId,
         homeTenantId: lookup.homeTenantId,

@@ -1,3 +1,4 @@
+import { EntityQueries, PartitionInterval } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
 
 /**
@@ -20,22 +21,24 @@ export class TypeOrmLoginAttemptPartitions {
    * @returns The dropped partitions.
    */
   async maintain(manager: EntityManager, now: Date): Promise<string[]> {
-    await manager.query(`SELECT platform_ensure_partitions($1, 'month', $2)`, [
+    await EntityQueries.ensurePartitions(
+      manager,
       TypeOrmLoginAttemptPartitions.TABLE,
+      PartitionInterval.Month,
       TypeOrmLoginAttemptPartitions.MONTHS_AHEAD,
-    ]);
-    const rows: Array<{ name: string }> = await manager.query(
-      `SELECT c.relname AS name FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid JOIN pg_class p ON p.oid = i.inhparent WHERE p.relname = $1`,
-      [TypeOrmLoginAttemptPartitions.TABLE],
     );
-    const expired = rows
-      .map((row) => row.name)
-      .filter((name) => this.isExpired(name, now));
+    const expired = (
+      await EntityQueries.partitionsOf(
+        manager,
+        TypeOrmLoginAttemptPartitions.TABLE,
+      )
+    ).filter((name) => this.isExpired(name, now));
     for (const name of expired) {
-      await manager.query('SELECT platform_drop_partition($1, $2)', [
+      await EntityQueries.dropPartition(
+        manager,
         TypeOrmLoginAttemptPartitions.TABLE,
         name,
-      ]);
+      );
     }
     return expired;
   }
