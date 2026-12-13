@@ -141,6 +141,7 @@ export enum IdentityRpc {
   ActivateTenant = 'identity.tenants.activate.v1',
   DeactivateTenant = 'identity.tenants.deactivate.v1',
   ListTenants = 'identity.tenants.list.v1',
+  GetTenant = 'identity.tenants.get.v1',
   EraseUser = 'identity.users.erase.v1',
   RestoreUser = 'identity.users.restore.v1',
   ListPushTargets = 'identity.devices.list-push-targets.v1',

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   CompanyBilling,
   CompanyPage,
+  CompanyProfile,
   CompanyServicePlacement,
   CompanyServiceSagas,
 } from '@contracts/backoffice-api';
@@ -12,7 +13,9 @@ import {
   SummarizeUsageRpc,
 } from '@contracts/billing';
 import {
+  GetTenantRpc,
   identityContract,
+  IdentityErrorCode,
   IdentityTenantDirectoryDescribeRpc,
   ListTenantsRpc,
 } from '@contracts/identity';
@@ -36,6 +39,7 @@ import {
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind } from '@platform/primitives';
+import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { CompanyPanels, type CompanyFilter } from '../ports/company-panels.ts';
 
@@ -88,6 +92,25 @@ export class InternalCompanyPanels extends CompanyPanels {
       throw new PeerUnavailableError(ListTenantsRpc.id, outcome.kind);
     }
     return outcome.value;
+  }
+
+  /** {@inheritDoc CompanyPanels.company} */
+  override async company(tenantId: string): Promise<CompanyProfile> {
+    const outcome = await this.client.call(
+      GetTenantRpc,
+      { tenantId },
+      { idempotencyKey: this.ids.next().toString() },
+    );
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return { available: true, tenant: outcome.value };
+    }
+    if (
+      outcome.kind === RpcOutcomeKind.BusinessError &&
+      outcome.code === IdentityErrorCode.TenantNotFound
+    ) {
+      throw new CompanyNotFoundError(tenantId);
+    }
+    return { available: false, tenant: null };
   }
 
   /** {@inheritDoc CompanyPanels.placements} */

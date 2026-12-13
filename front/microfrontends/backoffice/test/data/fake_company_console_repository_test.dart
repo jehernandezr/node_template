@@ -27,12 +27,31 @@ void main() {
     expect(sagas.single.status, SagaStatus.requiresIntervention);
   });
 
-  test('an unknown company has no placement, sagas or plan', () async {
-    final console = await repository.console('missing');
+  test('a demo company shows itself with its current status', () async {
+    await repository.changeStatus(
+      't-001',
+      CompanyStatusChange.suspend,
+      reason: 'Unpaid',
+    );
 
-    expect(console.placements!.every((p) => p.region == null), isTrue);
-    expect(console.sagas!.every((s) => s.sagas.isEmpty), isTrue);
-    expect(console.billing!.planName, isNull);
+    final company = (await repository.console('t-001')).company!;
+
+    expect(company.name, 'Acme Logística');
+    expect(company.slug, 'acme-logistica');
+    expect(company.status, TenantStatus.suspended);
+  });
+
+  test('an unknown company is not found', () async {
+    await expectLater(
+      repository.console('missing'),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.resourceNotFound,
+        ),
+      ),
+    );
   });
 
   test('disposing it marks the behavior disposed', () {

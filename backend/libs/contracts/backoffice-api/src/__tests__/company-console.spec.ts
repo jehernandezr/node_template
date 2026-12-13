@@ -51,6 +51,7 @@ describe('company console contract', () => {
   it('accepts a console with hidden and unavailable panels', () => {
     const console = {
       tenantId: TENANT,
+      company: { available: false, tenant: null },
       placements: [
         {
           service: 'identity',

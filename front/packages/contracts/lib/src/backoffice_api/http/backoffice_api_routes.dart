@@ -70,6 +70,7 @@ abstract final class BackofficeApiRoutes {
           'IDENTITY.TENANT.SUSPENDED',
           'IDENTITY.TOKEN.STALE_PERMISSIONS',
           'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
         ],
         requiresAuth: true,
         permissions: <String>[],

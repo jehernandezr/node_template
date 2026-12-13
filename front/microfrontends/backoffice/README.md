@@ -4,13 +4,13 @@ Platform backoffice microfrontend. Web only and only for platform roles (`Platfo
 
 ## Routes
 
-The manifest declares `screens: [ScreenRoute(...)]` nested under `/backoffice`. Each screen owns its single top bar (`AppPage`); section navigation goes inside the page.
+There is one manifest per shell mode, with the same id and menu; a shell registers only the one of its mode. `backofficeManifest` (demo) declares every screen below, nested under `/backoffice`. `backofficeLiveManifest` (live) declares only what the backoffice API serves: the company list at `/backoffice` and `/backoffice/tenants`, and the company page (`CompanyScreen`, the console without plan, users or audit) at `/backoffice/tenants/:id`, all without the section navigation. Each screen owns its single top bar (`AppPage`); section navigation goes inside the page.
 
 | Route | Screen | Extra access |
 | --- | --- | --- |
 | `/backoffice` | Summary: tenants, sagas that need intervention, messages in DLQ | |
 | `/backoffice/tenants` | List with search, region and status filters | |
-| `/backoffice/tenants/:id` | Detail: plan, shard group, users and audit | |
+| `/backoffice/tenants/:id` | Detail: plan, shard group, users, the company console (company, placement, sagas, billing and their actions) and audit | |
 | `/backoffice/sagas` | List with status filter; those that need intervention are highlighted | operations readers |
 | `/backoffice/sagas/:id` | Timeline of steps, manual actions and audit | (inherits) |
 | `/backoffice/dlq` | Dead-letter queues | operations readers |
@@ -48,7 +48,7 @@ lib/src/
 
 ## Data
 
-`BackofficeRepository` is the contract and implements `ScopedResource`: the scope creates it with `scope.get(...)` and releases it when the identity changes. `FakeBackofficeRepository` keeps the data in memory, one instance per identity, and throws `ApiErrorException` with codes from `PlatformErrorCode`. `package:contracts` does not publish the backoffice operations yet; when it does, the real implementation will use `ApiClient` from `package:api` and the generated enums will replace the ones in `shared/enums`.
+`BackofficeRepository` is the contract and implements `ScopedResource`: the scope creates it with `scope.get(...)` and releases it when the identity changes. `FakeBackofficeRepository` keeps the data in memory, one instance per identity, and throws `ApiErrorException` with codes from `PlatformErrorCode`. `package:contracts` does not publish its operations (overview, sagas, dead-letter queues, plan, users and audit) yet, so it is demo only. `CompanyConsoleRepository` covers what the backoffice API publishes (company list, console, status change, move and saga intervention): `ApiCompanyConsoleRepository` in live and `FakeCompanyConsoleRepository` in demo.
 
 Loading, error and data states are shown with `AsyncValueView`; action errors, with `showActionError` from `package:ui`.
 

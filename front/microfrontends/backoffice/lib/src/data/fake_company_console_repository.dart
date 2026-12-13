@@ -8,8 +8,7 @@ import 'company_console_repository.dart';
 
 /// In-memory company list and console with fixed data for the demo tenants.
 ///
-/// A company it does not know gets the console the API gives for one: no
-/// placement, no sagas and no subscription.
+/// A company it does not know answers not found, as the API does.
 final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
   /// Demo repository with the latency and failures of [_behavior], whose
   /// company list returns [pageSize] companies per page.
@@ -139,6 +138,19 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
     CompanyStatusChange change, {
     required String reason,
   }) => _behavior.respond(() {
+    final current = _current(_company(tenantId)).status;
+    final next = switch ((change, current)) {
+      (CompanyStatusChange.suspend, TenantStatus.active) =>
+        TenantStatus.suspended,
+      (CompanyStatusChange.reactivate, TenantStatus.suspended) =>
+        TenantStatus.active,
+      _ => current,
+    };
+    _changedStatus[tenantId] = next;
+    return next;
+  }, operation: BackofficeOperation.changeCompanyStatus);
+
+  static CompanySummary _company(String tenantId) {
     final company = _companies.where((c) => c.id == tenantId).firstOrNull;
     if (company == null) {
       throw ApiErrorException(
@@ -150,17 +162,8 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
         ),
       );
     }
-    final current = _current(company).status;
-    final next = switch ((change, current)) {
-      (CompanyStatusChange.suspend, TenantStatus.active) =>
-        TenantStatus.suspended,
-      (CompanyStatusChange.reactivate, TenantStatus.suspended) =>
-        TenantStatus.active,
-      _ => current,
-    };
-    _changedStatus[tenantId] = next;
-    return next;
-  }, operation: BackofficeOperation.changeCompanyStatus);
+    return company;
+  }
 
   CompanySummary _current(CompanySummary company) {
     final status = _changedStatus[company.id];
@@ -178,10 +181,18 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
 
   @override
   Future<CompanyConsole> console(String tenantId) => _behavior.respond(() {
+    final company = _current(_company(tenantId));
     final region = _regions[tenantId];
     final saga = _unsettledSaga(tenantId);
     return CompanyConsole(
       tenantId: tenantId,
+      company: CompanyProfilePanel(
+        available: true,
+        name: company.name,
+        slug: company.slug,
+        region: company.region,
+        status: company.status,
+      ),
       placements: [
         for (final service in _services)
           ServicePlacement(

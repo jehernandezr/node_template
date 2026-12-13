@@ -5,6 +5,7 @@ import '../data/backoffice_data.dart';
 import '../data/backoffice_repository.dart';
 import '../data/company_console_data.dart';
 import '../l10n/generated/backoffice_localizations.dart';
+import 'company_screen.dart';
 import 'dlq_screen.dart';
 import 'overview_screen.dart';
 import 'saga_detail_screen.dart';
@@ -25,6 +26,23 @@ abstract final class BackofficeScreens {
   static Widget tenants(MicrofrontendScope scope) => _localized(
     TenantsScreen(repository: scope.repository(CompanyConsoleData.repository)),
   );
+
+  /// Company list of live mode, without the section navigation.
+  static Widget liveTenants(MicrofrontendScope scope) => _localized(
+    TenantsScreen(
+      repository: scope.repository(CompanyConsoleData.repository),
+      showSections: false,
+    ),
+  );
+
+  /// Page of the company [tenantId] in live mode.
+  static Widget company(MicrofrontendScope scope, String tenantId) =>
+      _localized(
+        CompanyScreen(
+          tenantId: tenantId,
+          repository: scope.repository(CompanyConsoleData.repository),
+        ),
+      );
 
   /// Detail of the tenant [tenantId].
   static Widget tenantDetail(MicrofrontendScope scope, String tenantId) =>

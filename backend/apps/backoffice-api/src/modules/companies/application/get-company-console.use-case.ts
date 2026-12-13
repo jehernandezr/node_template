@@ -12,7 +12,10 @@ export interface GetCompanyConsoleInput {
   readonly platformRoles: readonly PlatformRole[];
 }
 
-/** Reads the panels of the company console the operator's roles see, in parallel; the others are `null`. */
+/**
+ * Reads the company and the panels of the company console the operator's roles see, in parallel; the others are
+ * `null`.
+ */
 @Injectable()
 export class GetCompanyConsoleUseCase implements UseCase<
   GetCompanyConsoleInput,
@@ -24,10 +27,12 @@ export class GetCompanyConsoleUseCase implements UseCase<
    * Reads the console of a company.
    * @param input Company and platform roles of the operator.
    * @returns The console with a `null` panel for each one the roles do not see.
+   * @throws CompanyNotFoundError if identity does not have the company.
    */
   async execute(input: GetCompanyConsoleInput): Promise<CompanyConsole> {
     const visible = ConsoleAccess.panelsFor(input.platformRoles);
-    const [placements, sagas, billing] = await Promise.all([
+    const [company, placements, sagas, billing] = await Promise.all([
+      this.panels.company(input.tenantId),
       visible.has(ConsolePanel.Placements)
         ? this.panels.placements(input.tenantId)
         : null,
@@ -38,6 +43,6 @@ export class GetCompanyConsoleUseCase implements UseCase<
         ? this.panels.billing(input.tenantId)
         : null,
     ]);
-    return { tenantId: input.tenantId, placements, sagas, billing };
+    return { tenantId: input.tenantId, company, placements, sagas, billing };
   }
 }

@@ -345,5 +345,17 @@
     }
   },
   "companyMoveNoTargets": "There is no other shard group this company can move to.",
-  "companyMoveStarted": "Move started. Follow it in the company's sagas."
+  "companyMoveStarted": "Move started. Follow it in the company's sagas.",
+  "consoleCompanyLine": "{slug} · {region}",
+  "@consoleCompanyLine": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleCompanyUnavailable": "identity: no answer"
 }

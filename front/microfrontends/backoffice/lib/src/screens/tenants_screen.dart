@@ -19,10 +19,17 @@ import 'tenants_controller.dart';
 /// filter and one more page at a time.
 class TenantsScreen extends StatelessWidget {
   /// Tenants screen backed by [repository].
-  const TenantsScreen({super.key, required this.repository});
+  const TenantsScreen({
+    super.key,
+    required this.repository,
+    this.showSections = true,
+  });
 
   /// Data source of the screen.
   final CompanyConsoleRepository repository;
+
+  /// Whether the section navigation shows.
+  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<TenantsController>(
@@ -31,6 +38,7 @@ class TenantsScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.tenantsTitle,
+        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(
             child: TextField(

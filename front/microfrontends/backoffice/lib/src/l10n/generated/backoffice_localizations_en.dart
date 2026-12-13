@@ -426,4 +426,12 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   @override
   String get companyMoveStarted =>
       'Move started. Follow it in the company\'s sagas.';
+
+  @override
+  String consoleCompanyLine(String slug, String region) {
+    return '$slug · $region';
+  }
+
+  @override
+  String get consoleCompanyUnavailable => 'identity: no answer';
 }

@@ -10,6 +10,7 @@ import {
   ActivateTenantRpc,
   DeactivateTenantRpc,
   ListTenantsRpc,
+  GetTenantRpc,
   type CreateTenantInput,
   type ListTenantsInput,
   type ReactivateTenantInput,
@@ -20,6 +21,7 @@ import {
   type TenantSummary,
 } from '@contracts/identity';
 import { ListTenantsUseCase } from '../application/list-tenants.use-case.ts';
+import { TenantReader } from '../application/tenant-reader.ts';
 import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.ts';
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
 
@@ -33,6 +35,7 @@ export class TenantsInternalHandler {
     private readonly provision: ProvisionTenantUseCase,
     private readonly status: ChangeTenantStatusUseCase,
     private readonly listing: ListTenantsUseCase,
+    private readonly reader: TenantReader,
   ) {}
 
   /**
@@ -134,5 +137,27 @@ export class TenantsInternalHandler {
     input: ListTenantsInput,
   ): Promise<HandlerResult<TenantListPage>> {
     return { outcome: RpcOutcome.success(await this.listing.execute(input)) };
+  }
+
+  /**
+   * Internal RPC that reads one tenant for the backoffice.
+   * @param input Tenant to read.
+   * @returns The tenant.
+   */
+  @InternalHandler(GetTenantRpc)
+  async getTenant(
+    input: TenantRefInput,
+  ): Promise<HandlerResult<TenantSummary>> {
+    const tenant = await this.reader.get(input.tenantId);
+    return {
+      outcome: RpcOutcome.success({
+        id: tenant.id,
+        slug: tenant.slug,
+        name: tenant.name,
+        region: tenant.region,
+        kind: tenant.kind,
+        status: tenant.status,
+      }),
+    };
   }
 }

@@ -345,5 +345,17 @@
     }
   },
   "companyMoveNoTargets": "No hay otro grupo de shards al que mover esta empresa.",
-  "companyMoveStarted": "Traslado iniciado. Síguelo en las sagas de la empresa."
+  "companyMoveStarted": "Traslado iniciado. Síguelo en las sagas de la empresa.",
+  "consoleCompanyLine": "{slug} · {region}",
+  "@consoleCompanyLine": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleCompanyUnavailable": "identity: sin respuesta"
 }

@@ -2,6 +2,7 @@ import type { TenantLifecycle } from '@contracts/identity';
 import type {
   CompanyBilling,
   CompanyPage,
+  CompanyProfile,
   CompanyServicePlacement,
   CompanyServiceSagas,
 } from '@contracts/backoffice-api';
@@ -23,6 +24,14 @@ export abstract class CompanyPanels {
    * @throws PeerUnavailableError if identity does not answer.
    */
   abstract companies(filter: CompanyFilter): Promise<CompanyPage>;
+
+  /**
+   * The company as identity holds it.
+   * @param tenantId Company to read.
+   * @returns The company, marked unavailable when identity did not answer.
+   * @throws CompanyNotFoundError if identity does not have the company.
+   */
+  abstract company(tenantId: string): Promise<CompanyProfile>;
 
   /**
    * Where every service routes the company.

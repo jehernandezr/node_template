@@ -71,6 +71,7 @@ abstract final class CompanyConsoleMapper {
   /// out.
   static CompanyConsole console(api.CompanyConsole console) => CompanyConsole(
     tenantId: console.tenantId,
+    company: profile(console.company),
     placements: console.placements?.map(placement).toList(),
     sagas: console.sagas?.map(sagas).toList(),
     billing: switch (console.billing) {
@@ -78,6 +79,18 @@ abstract final class CompanyConsoleMapper {
       null => null,
     },
   );
+
+  /// The company as identity reported it.
+  static CompanyProfilePanel profile(api.CompanyProfile source) {
+    final tenant = source.tenant;
+    return CompanyProfilePanel(
+      available: source.available,
+      name: tenant?.name,
+      slug: tenant?.slug,
+      region: tenant?.region,
+      status: tenant == null ? null : status(tenant.status),
+    );
+  }
 
   /// The placement one service reported.
   static ServicePlacement placement(api.CompanyServicePlacement source) =>

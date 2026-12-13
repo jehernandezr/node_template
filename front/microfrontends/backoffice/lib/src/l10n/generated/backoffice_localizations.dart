@@ -766,6 +766,18 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'Traslado iniciado. Síguelo en las sagas de la empresa.'**
   String get companyMoveStarted;
+
+  /// No description provided for @consoleCompanyLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{slug} · {region}'**
+  String consoleCompanyLine(String slug, String region);
+
+  /// No description provided for @consoleCompanyUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'identity: sin respuesta'**
+  String get consoleCompanyUnavailable;
 }
 
 class _BackofficeLocalizationsDelegate

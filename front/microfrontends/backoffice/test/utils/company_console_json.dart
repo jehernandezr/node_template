@@ -46,6 +46,17 @@ Map<String, Object?> consoleSummary() => {
 
 Map<String, Object?> consoleJson() => {
   'tenantId': consoleTenantId,
+  'company': {
+    'available': true,
+    'tenant': {
+      'id': consoleTenantId,
+      'slug': 'acme',
+      'name': 'Acme',
+      'region': 'eu-west-1',
+      'kind': 'organization',
+      'status': 'active',
+    },
+  },
   'placements': [
     {
       'service': 'identity',

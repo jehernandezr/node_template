@@ -5,7 +5,8 @@ import '../data/company_console_repository.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 
-/// State of the company console of one tenant.
+/// State of the company console of one tenant and the changes an operator
+/// applies to the company: its status, its shard group and its stopped sagas.
 final class CompanyConsoleController extends ChangeNotifier {
   /// Controller of the console of [tenantId] over [repository].
   CompanyConsoleController(
@@ -27,7 +28,7 @@ final class CompanyConsoleController extends ChangeNotifier {
   /// The console with the panels the operator's role can see.
   AsyncValue<CompanyConsole> get console => _loader.value;
 
-  /// Whether an intervention is running.
+  /// Whether a change is running.
   bool get isBusy => _runner.isRunning;
 
   /// Loads the console; also the retry.
@@ -46,6 +47,39 @@ final class CompanyConsoleController extends ChangeNotifier {
           _repository.interveneSaga(_tenantId, sagaId, action, reason: reason),
     );
     if (result is ActionSucceeded<SagaStatus?>) {
+      await _loader.load();
+    }
+    return result;
+  }
+
+  /// Applies [change] with the operator's [reason] and, when it succeeds,
+  /// reloads the console so the company shows its new status. Returns what the
+  /// change gave.
+  Future<ActionResult<TenantStatus>> changeStatus(
+    CompanyStatusChange change,
+    String reason,
+  ) async {
+    final result = await _runner.run(
+      () => _repository.changeStatus(_tenantId, change, reason: reason),
+    );
+    if (result is ActionSucceeded<TenantStatus>) {
+      await _loader.load();
+    }
+    return result;
+  }
+
+  /// The shard groups the company can move to. Returns what the request gave.
+  Future<ActionResult<List<CompanyMoveTarget>>> moveTargets() =>
+      _runner.run(() => _repository.moveTargets(_tenantId));
+
+  /// Starts the move of the company to [targetGroup] with the operator's
+  /// [reason] and, when it starts, reloads the console so the move shows as a
+  /// saga. Returns the id of that saga, or the failure.
+  Future<ActionResult<String>> move(String targetGroup, String reason) async {
+    final result = await _runner.run(
+      () => _repository.move(_tenantId, targetGroup, reason: reason),
+    );
+    if (result is ActionSucceeded<String>) {
       await _loader.load();
     }
     return result;

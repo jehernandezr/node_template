@@ -63,7 +63,8 @@ final class BackofficeHarness {
   ///
   /// The manifest's own access rule is the shell's job and is not applied
   /// here; the sub-route rules (`ScreenRoute.access`) and the in-screen checks
-  /// are. When [repository] or [consoleRepository] is set, the scope returns
+  /// are. [manifest] is the demo manifest unless a test mounts the live one.
+  /// When [repository] or [consoleRepository] is set, the scope returns
   /// it instead of the demo one. [size] and [textScale] set the surface and the text scale. With
   /// [settle] false it only waits for the deferred library, so a screen that
   /// stays loading can be inspected.
@@ -78,6 +79,7 @@ final class BackofficeHarness {
     Size size = const Size(1280, 1600),
     double? textScale,
     bool settle = true,
+    MicrofrontendManifest? manifest,
   }) async {
     _view(tester, size, textScale);
     final current = session ?? platformUser({PlatformRole.superAdmin});
@@ -92,7 +94,10 @@ final class BackofficeHarness {
       initialLocation: location,
       routes: [
         ...ShellPages.routes(),
-        ...backofficeManifest.buildRoutes(loader.page, () => identity),
+        ...(manifest ?? backofficeManifest).buildRoutes(
+          loader.page,
+          () => identity,
+        ),
       ],
     );
     addTearDown(router.dispose);
