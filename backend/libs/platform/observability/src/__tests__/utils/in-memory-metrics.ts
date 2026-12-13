@@ -45,17 +45,30 @@ export class InMemoryMetrics extends MetricsPort {
     });
   }
 
+  /** Counter increments, in the order they arrived. */
+  get increments(): RecordedMeasurement[] {
+    return this.of(MeasurementType.Counter);
+  }
+
+  /** Histogram measurements, in the order they arrived. */
+  get records(): RecordedMeasurement[] {
+    return this.of(MeasurementType.Histogram);
+  }
+
   /** Sum of a counter, optionally filtered by attributes. */
   total(name: string, where: MetricAttributes = {}): number {
-    return this.measurements
+    return this.increments
       .filter(
-        (measurement) =>
-          measurement.type === MeasurementType.Counter &&
-          measurement.name === name &&
+        (increment) =>
+          increment.name === name &&
           Object.entries(where).every(
-            ([key, value]) => measurement.attributes[key] === value,
+            ([key, value]) => increment.attributes[key] === value,
           ),
       )
-      .reduce((sum, measurement) => sum + measurement.value, 0);
+      .reduce((sum, increment) => sum + increment.value, 0);
+  }
+
+  private of(type: MeasurementType): RecordedMeasurement[] {
+    return this.measurements.filter((measurement) => measurement.type === type);
   }
 }

@@ -1,9 +1,9 @@
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { CountingLoader } from '../../__tests__/utils/counting-loader.ts';
 import { FakeCachePort } from '../../__tests__/utils/fake-cache-port.ts';
-import { RecordingMetricsPort } from '../../__tests__/utils/recording-metrics-port.ts';
 import { CachePort } from '../../cache-port.ts';
 import { CacheAside } from '../../cache-aside.ts';
 import { InMemoryCache } from '../../in-memory-cache.ts';
@@ -104,13 +104,13 @@ describe('CacheModule', () => {
         CacheTestModule,
         CacheModule.forRoot({
           store: FakeCachePort,
-          metrics: RecordingMetricsPort,
+          metrics: InMemoryMetrics,
         }),
         CacheModule.forFeature({ namespace: 'orders' }),
       ],
     }).compile();
     ref.get(FakeCachePort).fail(new Error('cache down'));
-    const metrics = ref.get(RecordingMetricsPort);
+    const metrics = ref.get(InMemoryMetrics);
     const aside = ref.get<CacheAside>(cacheAsideToken('orders'));
 
     await expect(

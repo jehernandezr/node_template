@@ -6,6 +6,5 @@ export { FakeResilience } from './fake-resilience.ts';
 export { FakeTransactionManager } from './fake-transaction-manager.ts';
 export { FakeUnitOfWork } from './fake-unit-of-work.ts';
 export { RecordingCacheErrorReporter } from './recording-cache-error-reporter.ts';
-export { RecordingMetricsPort } from './recording-metrics-port.ts';
 export { runCachePortContract } from './cache-port-contract.ts';
 export { CyclicValue } from './cyclic-value.ts';

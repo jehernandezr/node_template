@@ -1,3 +1,7 @@
+import {
+  InMemoryMetrics,
+  MeasurementType,
+} from '@platform/observability/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { ResilienceEventKind } from '../resilience-event-kind.enum.ts';
 import type { ResilienceEvent } from '../resilience-event.ts';
@@ -5,10 +9,7 @@ import { ResilienceMetricAttribute } from '../resilience-metric-attribute.enum.t
 import { ResilienceMetricName } from '../resilience-metric-name.enum.ts';
 import { ResilienceMetricsListener } from '../resilience-metrics-listener.ts';
 import { ResilienceEventBus } from '../resilience-event-bus.ts';
-import {
-  RecordingMetricsPort,
-  TestPolicies,
-} from '../../__tests__/utils/index.ts';
+import { TestPolicies } from '../../__tests__/utils/index.ts';
 
 function event(overrides: Partial<ResilienceEvent> = {}): ResilienceEvent {
   return {
@@ -22,7 +23,7 @@ function event(overrides: Partial<ResilienceEvent> = {}): ResilienceEvent {
 
 describe('ResilienceMetricsListener', () => {
   it('counts an event with its policy, dependency and kind', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     new ResilienceMetricsListener(metrics).handle(event());
     expect(metrics.increments).toEqual([
       {
@@ -32,14 +33,15 @@ describe('ResilienceMetricsListener', () => {
           [ResilienceMetricAttribute.Dependency]: 'valkey',
           [ResilienceMetricAttribute.Kind]: ResilienceEventKind.Retry,
         },
-        value: undefined,
+        type: MeasurementType.Counter,
+        value: 1,
       },
     ]);
     expect(metrics.records).toEqual([]);
   });
 
   it('adds the error code, or the error name when there is no code', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     const listener = new ResilienceMetricsListener(metrics);
     listener.handle(
       event({ detail: { errorCode: 'PLATFORM.DB.DOWN', errorName: 'Error' } }),
@@ -53,12 +55,13 @@ describe('ResilienceMetricsListener', () => {
   });
 
   it('records the retry delay in the histogram', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     new ResilienceMetricsListener(metrics).handle(
       event({ detail: { delayMs: 75, attempt: 1 } }),
     );
     expect(metrics.records).toEqual([
       {
+        type: MeasurementType.Histogram,
         name: ResilienceMetricName.RetryDelay,
         value: 75,
         attributes: {
@@ -70,7 +73,7 @@ describe('ResilienceMetricsListener', () => {
   });
 
   it('attaches to a registry and counts the events it publishes', async () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     const registry = TestPolicies.registry({
       retry: { policy: TestPolicies.NO_WAIT },
     });
@@ -93,7 +96,7 @@ describe('ResilienceMetricsListener', () => {
   });
 
   it('attaches to any source that subscribes and returns the unsubscribe', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     const bus = new ResilienceEventBus(new FixedClock());
     const unsubscribe = new ResilienceMetricsListener(metrics).attach({
       subscribe: (listener) => bus.subscribe(listener),

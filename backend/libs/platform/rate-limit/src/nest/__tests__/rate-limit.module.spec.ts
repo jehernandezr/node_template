@@ -1,3 +1,4 @@
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
@@ -6,10 +7,7 @@ import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.ts';
 import { RateLimiter } from '../../rate-limiter.ts';
 import { StrictRateLimiter } from '../../strict-rate-limiter.ts';
 import { RateLimitModule } from '../rate-limit.module.ts';
-import {
-  FakeRateLimiter,
-  RecordingMetricsPort,
-} from '../../__tests__/utils/index.ts';
+import { FakeRateLimiter } from '../../__tests__/utils/index.ts';
 import { RateLimitTestModule } from './utils/rate-limit-test.module.ts';
 
 const RULE = { name: 'module', limit: 4, windowMs: 60_000 };
@@ -39,7 +37,7 @@ describe('RateLimitModule', () => {
         RateLimitModule.forRoot({
           limiter: FakeRateLimiter,
           degradeLocally: true,
-          metrics: RecordingMetricsPort,
+          metrics: InMemoryMetrics,
         }),
       ],
     }).compile();
@@ -50,7 +48,7 @@ describe('RateLimitModule', () => {
       allowed: true,
       count: 1,
     });
-    expect(ref.get(RecordingMetricsPort).increments).toContainEqual(
+    expect(ref.get(InMemoryMetrics).increments).toContainEqual(
       expect.objectContaining({ name: RateLimitMetricName.Degraded }),
     );
   });

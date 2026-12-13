@@ -15,9 +15,11 @@ import {
   InMemoryTestLock,
   RecordingJob,
   RecordingJobBehavior,
-  RecordingMetrics,
 } from './utils/index.ts';
-import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { LogLevel } from '@platform/observability';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
@@ -27,7 +29,7 @@ describe('JobExecution', () => {
   let clock: FixedClock;
   let lock: InMemoryTestLock;
   let logger: RecordingLogger;
-  let metrics: RecordingMetrics;
+  let metrics: InMemoryMetrics;
   let shutdown: AbortController;
   let abandon: AbortController;
   let signals: JobExecutionSignals;
@@ -37,7 +39,7 @@ describe('JobExecution', () => {
     clock = new FixedClock(START);
     lock = new InMemoryTestLock();
     logger = new RecordingLogger();
-    metrics = new RecordingMetrics();
+    metrics = new InMemoryMetrics();
     shutdown = new AbortController();
     abandon = new AbortController();
     signals = { shutdown: shutdown.signal, abandon: abandon.signal };

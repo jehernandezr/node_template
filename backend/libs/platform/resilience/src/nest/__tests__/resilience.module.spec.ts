@@ -1,3 +1,4 @@
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Injectable } from '@nestjs/common';
@@ -9,10 +10,7 @@ import type { ResilienceEvent } from '../../events/resilience-event.ts';
 import { PolicyName } from '../../policy/policy-name.ts';
 import { ResilienceRegistry } from '../../resilience-registry.ts';
 import { ResilienceModule } from '../resilience.module.ts';
-import {
-  FlakyOperation,
-  RecordingMetricsPort,
-} from '../../__tests__/utils/index.ts';
+import { FlakyOperation } from '../../__tests__/utils/index.ts';
 import { RecordingMetricsModule } from './utils/recording-metrics.module.ts';
 
 const PAYMENTS = PolicyName.of('payments');
@@ -102,7 +100,7 @@ describe('ResilienceModule', () => {
       imports: [
         KernelModule,
         RecordingMetricsModule,
-        ResilienceModule.forRoot({ metrics: RecordingMetricsPort }),
+        ResilienceModule.forRoot({ metrics: InMemoryMetrics }),
         ResilienceModule.forFeature({
           name: PAYMENTS,
           policy: PAYMENTS_POLICY,
@@ -117,7 +115,7 @@ describe('ResilienceModule', () => {
       'ok',
     );
     await service.charge(() => flaky.run());
-    expect(ref.get(RecordingMetricsPort).increments).toContainEqual(
+    expect(ref.get(InMemoryMetrics).increments).toContainEqual(
       expect.objectContaining({
         name: 'platform.resilience.events',
         attributes: expect.objectContaining({

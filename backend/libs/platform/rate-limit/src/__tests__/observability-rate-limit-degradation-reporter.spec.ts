@@ -3,15 +3,18 @@ import { RateLimitMetricAttribute } from '../rate-limit-metric-attribute.enum.ts
 import { RateLimitMetricName } from '../rate-limit-metric-name.enum.ts';
 import { RateLimitOperation } from '../rate-limit-operation.enum.ts';
 import type { RateLimitRule } from '../rate-limit-rule.ts';
-import { RecordingMetricsPort } from './utils/index.ts';
-import { RecordingLogger } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  MeasurementType,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { LogLevel } from '@platform/observability';
 
 const RULE: RateLimitRule = { name: 'observed', limit: 5, windowMs: 1000 };
 
 describe('ObservabilityRateLimitDegradationReporter', () => {
   it('increments the degraded counter with the error code when it is valid', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     const reporter = new ObservabilityRateLimitDegradationReporter(metrics);
     const error = Object.assign(new Error('down'), {
       code: 'PLATFORM.VALKEY.DOWN',
@@ -26,13 +29,14 @@ describe('ObservabilityRateLimitDegradationReporter', () => {
           [RateLimitMetricAttribute.ErrorName]: 'Error',
           [RateLimitMetricAttribute.ErrorCode]: 'PLATFORM.VALKEY.DOWN',
         },
-        value: undefined,
+        type: MeasurementType.Counter,
+        value: 1,
       },
     ]);
   });
 
   it('omits the error code when the error has none valid', () => {
-    const metrics = new RecordingMetricsPort();
+    const metrics = new InMemoryMetrics();
     const reporter = new ObservabilityRateLimitDegradationReporter(metrics);
     reporter.degraded(RateLimitOperation.Peek, RULE, new Error('down'));
     expect(metrics.increments[0]?.attributes).not.toHaveProperty(
