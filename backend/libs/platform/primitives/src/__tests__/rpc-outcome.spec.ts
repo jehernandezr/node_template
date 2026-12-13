@@ -1,9 +1,5 @@
 import { DomainError } from '@platform/kernel';
-import {
-  RpcOutcome,
-  RpcOutcomeKind,
-  isFinalOutcome,
-} from '../rpc-outcome.ts';
+import { RpcOutcome, RpcOutcomeKind, isFinalOutcome } from '../rpc-outcome.ts';
 import { RpcOutcomeFactory } from '../rpc-outcome-factory.ts';
 import { FailureClassifier } from '../failure/failure-classifier.ts';
 
