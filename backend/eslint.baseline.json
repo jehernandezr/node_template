@@ -21,8 +21,6 @@
     "libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts",
     "libs/platform/adapters/postgres/src/stores/typeorm-directory-store.ts",
     "libs/platform/persistence/src/migration-generator.ts",
-    "libs/platform/persistence/src/migration-source-renderer.ts",
-    "libs/platform/persistence/src/sharded-migration-runner.ts",
     "libs/platform/persistence/src/tenant-write-fence.ts",
     "libs/platform/search/src/postgres/postgres-search-index.ts",
     "libs/platform/tenant-move/src/directory/manifest-tenant-data-presence.ts",

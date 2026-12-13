@@ -320,6 +320,24 @@ export class EntityQueries {
   }
 
   /**
+   * Takes a session-level advisory lock on a key, waiting for it; `unlockSession` releases it.
+   * @param target Runner that holds the session.
+   * @param key Lock key.
+   */
+  static async lockSession(target: Queryable, key: number): Promise<void> {
+    await target.query('SELECT pg_advisory_lock($1)', [key]);
+  }
+
+  /**
+   * Releases a session-level advisory lock that `lockSession` took.
+   * @param target Runner that holds the session.
+   * @param key Lock key.
+   */
+  static async unlockSession(target: Queryable, key: number): Promise<void> {
+    await target.query('SELECT pg_advisory_unlock($1)', [key]);
+  }
+
+  /**
    * Takes a transaction-level advisory lock on a key inside a space, released when the transaction ends.
    * @param manager Manager of the transaction.
    * @param space Number of the lock space, one per kind of resource.

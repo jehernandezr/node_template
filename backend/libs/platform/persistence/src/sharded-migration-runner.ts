@@ -1,3 +1,4 @@
+import { EntityQueries } from './entity-queries.ts';
 import type { DataSource } from 'typeorm';
 import type { CatalogDataSource } from './catalog-data-source.ts';
 import type { MigrationReport } from './model/migration-report.ts';
@@ -57,9 +58,7 @@ export class ShardedMigrationRunner {
     const runner = dataSource.createQueryRunner('master');
     await runner.connect();
     try {
-      await runner.query('SELECT pg_advisory_lock($1)', [
-        ShardedMigrationRunner.LOCK_KEY,
-      ]);
+      await EntityQueries.lockSession(runner, ShardedMigrationRunner.LOCK_KEY);
       try {
         const applied = await dataSource.runMigrations({ transaction: 'each' });
         return {
@@ -67,9 +66,10 @@ export class ShardedMigrationRunner {
           applied: applied.map((migration) => migration.name),
         };
       } finally {
-        await runner.query('SELECT pg_advisory_unlock($1)', [
+        await EntityQueries.unlockSession(
+          runner,
           ShardedMigrationRunner.LOCK_KEY,
-        ]);
+        );
       }
     } finally {
       await runner.release();
