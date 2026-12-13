@@ -36,6 +36,19 @@ export interface InterveneCompanySagaRequest {
   reason: string;
 }
 
+/** Shard group an operator moves a company to, and why. */
+export interface MoveCompanyRequest {
+  tenantId: string;
+  targetGroup: string;
+  /** Kept in identity's move log with the operator. */
+  reason: string;
+}
+
+/** Company whose move targets are listed. */
+export interface ListCompanyMoveTargetsRequest {
+  tenantId: string;
+}
+
 /** Status of a company after the operator changed it. */
 export interface CompanyStatus {
   tenantId: string;

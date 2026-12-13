@@ -232,6 +232,95 @@ final class InterveneCompanySagaRequest {
   int get hashCode => contractHash([tenantId, sagaId, intervention, reason]);
 }
 
+/// Company the operator moves, the shard group it moves to and why.
+@immutable
+final class MoveCompanyRequest {
+  const MoveCompanyRequest({
+    required this.tenantId,
+    required this.targetGroup,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory MoveCompanyRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return MoveCompanyRequest(
+        tenantId: json['tenantId'] as String,
+        targetGroup: json['targetGroup'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid MoveCompanyRequest: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String targetGroup;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'targetGroup': targetGroup,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(MoveCompanyRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MoveCompanyRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(targetGroup, other.targetGroup) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, targetGroup, reason]);
+}
+
+/// Company whose move targets are listed.
+@immutable
+final class ListCompanyMoveTargetsRequest {
+  const ListCompanyMoveTargetsRequest({required this.tenantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ListCompanyMoveTargetsRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ListCompanyMoveTargetsRequest(
+        tenantId: json['tenantId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid ListCompanyMoveTargetsRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'tenantId': tenantId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ListCompanyMoveTargetsRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListCompanyMoveTargetsRequest &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([tenantId]);
+}
+
 /// Status of a company after the operator changed it.
 @immutable
 final class CompanyStatus {

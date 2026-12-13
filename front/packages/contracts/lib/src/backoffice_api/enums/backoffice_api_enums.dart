@@ -42,7 +42,9 @@ enum BackofficeApiRoute {
   listCompanies('backoffice-api.company.list'),
   suspendCompany('backoffice-api.company.suspend'),
   reactivateCompany('backoffice-api.company.reactivate'),
-  interveneCompanySaga('backoffice-api.company.saga.intervene');
+  interveneCompanySaga('backoffice-api.company.saga.intervene'),
+  moveCompany('backoffice-api.company.move'),
+  listCompanyMoveTargets('backoffice-api.company.move-targets.list');
 
   const BackofficeApiRoute(this.wireCode);
 

@@ -1,6 +1,10 @@
 import {
   GetCompanyConsoleRoute,
   InterveneCompanySagaRoute,
+  ListCompanyMoveTargetsRoute,
+  MoveCompanyRoute,
+  type ListCompanyMoveTargetsRequest,
+  type MoveCompanyRequest,
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
   type ChangeCompanyStatusRequest,
@@ -12,6 +16,10 @@ import {
   type GetCompanyConsoleRequest,
   type ListCompaniesRequest,
 } from '@contracts/backoffice-api';
+import type {
+  TenantMoveLaunch,
+  TenantMoveTargetList,
+} from '@contracts/identity';
 import type { SagaInterventionResult } from '@contracts/sagas';
 import { ActingUser, type Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
@@ -20,7 +28,10 @@ import { ChangeCompanyStatusUseCase } from '../application/change-company-status
 import { GetCompanyConsoleUseCase } from '../application/get-company-console.use-case.ts';
 import { ListCompaniesUseCase } from '../application/list-companies.use-case.ts';
 
-/** HTTP routes of the company list, the company console, the status changes of a company and its stopped sagas. */
+/**
+ * HTTP routes of the company list, the company console, the status changes and moves of a company and its stopped
+ * sagas.
+ */
 @Resource(BackofficeApiResource.Companies)
 export class CompaniesController {
   constructor(
@@ -83,6 +94,37 @@ export class CompaniesController {
       operatorId: ActingUser.of(actor).userId,
       reason: input.reason,
     });
+  }
+
+  /**
+   * Moves a company to another shard group on behalf of a super admin.
+   * @param input Company, target group and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns The move and the saga that runs it.
+   */
+  @Endpoint(MoveCompanyRoute)
+  moveCompany(
+    @Input() input: MoveCompanyRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<TenantMoveLaunch> {
+    return this.status.move({
+      tenantId: input.tenantId,
+      targetGroup: input.targetGroup,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
+
+  /**
+   * Lists the shard groups a company can move to.
+   * @param input Company to move.
+   * @returns The groups and their regions.
+   */
+  @Endpoint(ListCompanyMoveTargetsRoute)
+  listCompanyMoveTargets(
+    @Input() input: ListCompanyMoveTargetsRequest,
+  ): Promise<TenantMoveTargetList> {
+    return this.status.moveTargets(input.tenantId);
   }
 
   /**

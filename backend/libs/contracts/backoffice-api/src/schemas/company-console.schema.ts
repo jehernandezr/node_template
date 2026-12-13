@@ -10,6 +10,7 @@ import {
   IdSchema,
   PageLimitSchema,
   pageOf,
+  TenantMoveLimits,
   TenantDirectoryPlacementSchema,
   TenantSagaSchema,
   TenantSagaLimits,
@@ -27,6 +28,8 @@ import type {
   CompanyServiceSagas,
   GetCompanyConsoleRequest,
   ListCompaniesRequest,
+  ListCompanyMoveTargetsRequest,
+  MoveCompanyRequest,
 } from '../types/company-console.type.ts';
 
 const ServiceNameSchema = z
@@ -70,6 +73,22 @@ export const InterveneCompanySagaRequestSchema = z
   .describe(
     'Stopped saga of a company, what the operator decides for it and why.',
   ) satisfies z.ZodType<InterveneCompanySagaRequest>;
+
+export const MoveCompanyRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    targetGroup: z.string().min(1).max(TenantMoveLimits.targetMaxLength),
+    reason: z.string().trim().min(1).max(IdentityLimits.reasonMaxLength),
+  })
+  .describe(
+    'Company the operator moves, the shard group it moves to and why.',
+  ) satisfies z.ZodType<MoveCompanyRequest>;
+
+export const ListCompanyMoveTargetsRequestSchema = z
+  .strictObject({ tenantId: IdSchema })
+  .describe(
+    'Company whose move targets are listed.',
+  ) satisfies z.ZodType<ListCompanyMoveTargetsRequest>;
 
 export const CompanyStatusSchema = z
   .strictObject({ tenantId: IdSchema, status: TenantLifecycleSchema })

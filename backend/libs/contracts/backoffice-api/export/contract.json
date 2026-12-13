@@ -61,6 +61,11 @@
         {
           "name": "InterveneCompanySaga",
           "value": "backoffice-api.company.saga.intervene"
+        },
+        { "name": "MoveCompany", "value": "backoffice-api.company.move" },
+        {
+          "name": "ListCompanyMoveTargets",
+          "value": "backoffice-api.company.move-targets.list"
         }
       ]
     }
@@ -132,6 +137,30 @@
       "required": ["tenantId", "sagaId", "intervention", "reason"],
       "additionalProperties": false,
       "description": "Stopped saga of a company, what the operator decides for it and why."
+    },
+    "MoveCompanyRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "targetGroup", "reason"],
+      "additionalProperties": false,
+      "description": "Company the operator moves, the shard group it moves to and why."
+    },
+    "ListCompanyMoveTargetsRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["tenantId"],
+      "additionalProperties": false,
+      "description": "Company whose move targets are listed."
     },
     "CompanyStatus": {
       "type": "object",
@@ -393,6 +422,63 @@
         "platformRoles": ["super_admin", "support"]
       },
       "description": "Retries, compensates or resolves a stopped saga of a company with a reason."
+    },
+    {
+      "name": "moveCompany",
+      "id": "backoffice-api.company.move",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/move",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/MoveCompanyRequest" },
+      "response": {
+        "$ref": "../../identity/export/contract.json#/schemas/TenantMoveLaunch"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE",
+        "PLATFORM.CONFLICT.VERSION_MISMATCH",
+        "PLATFORM.VALIDATION.INVALID_INPUT"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Moves a company to another shard group with a reason for the move log."
+    },
+    {
+      "name": "listCompanyMoveTargets",
+      "id": "backoffice-api.company.move-targets.list",
+      "method": "GET",
+      "path": "/v1/companies/{tenantId}/move-targets",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ListCompanyMoveTargetsRequest" },
+      "response": {
+        "$ref": "../../identity/export/contract.json#/schemas/TenantMoveTargetList"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Lists the shard groups a company can move to."
     }
   ],
   "calls": [

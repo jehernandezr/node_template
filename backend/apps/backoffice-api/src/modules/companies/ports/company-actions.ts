@@ -1,5 +1,9 @@
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import type {
+  TenantMoveLaunch,
+  TenantMoveTargetList,
+} from '@contracts/identity';
+import type {
   SagaIntervention,
   SagaInterventionResult,
 } from '@contracts/sagas';
@@ -15,6 +19,11 @@ export interface CompanyAction {
 export interface SagaAction extends CompanyAction {
   readonly sagaId: string;
   readonly intervention: SagaIntervention;
+}
+
+/** The shard group an operator moves a company to, who moves it and why. */
+export interface MoveAction extends CompanyAction {
+  readonly targetGroup: string;
 }
 
 /** Changes a company through the service that owns it, with the operator as actor. */
@@ -46,4 +55,22 @@ export abstract class CompanyActions {
    * @throws PeerUnavailableError if the sagas service does not answer.
    */
   abstract interveneSaga(action: SagaAction): Promise<SagaInterventionResult>;
+
+  /**
+   * Starts the move of the company to another shard group in identity, which records the operator and the reason.
+   * @param action Company, target group, operator and reason.
+   * @returns The move and the saga that runs it.
+   * @throws CompanyNotFoundError if the company does not exist.
+   * @throws CompanyMoveRefusedError if the company cannot move, is already moving or the group is not a target.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  abstract move(action: MoveAction): Promise<TenantMoveLaunch>;
+
+  /**
+   * The shard groups the company can move to, from identity.
+   * @param tenantId Company to move.
+   * @returns The groups and their regions.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  abstract moveTargets(tenantId: string): Promise<TenantMoveTargetList>;
 }
