@@ -7,6 +7,8 @@ import '../../backoffice_api/schemas/backoffice_api_schemas.dart';
 import '../../backoffice_api/types/backoffice_api_types.dart';
 import '../../core/core.dart';
 import '../../platform/enums/platform_enums.dart';
+import '../../sagas/schemas/sagas_schemas.dart';
+import '../../sagas/types/sagas_types.dart';
 
 /// Public HTTP routes of the `backoffice-api` contract.
 abstract final class BackofficeApiRoutes {
@@ -143,5 +145,38 @@ abstract final class BackofficeApiRoutes {
         validateRequest: ChangeCompanyStatusRequestSchema.validate,
         validateResponse: CompanyStatusSchema.validateIncoming,
         decodeResponse: CompanyStatus.fromJson,
+      );
+
+  /// Retries, compensates or resolves a stopped saga of a company with a reason.
+  ///
+  /// `POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene`
+  static const interveneCompanySaga =
+      RouteDescriptor<InterveneCompanySagaRequest, SagaInterventionResult>(
+        id: 'backoffice-api.company.saga.intervene',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/sagas/{sagaId}/intervene',
+        version: 1,
+        pathParams: <String>['tenantId', 'sagaId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+          'PLATFORM.CONFLICT.VERSION_MISMATCH',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support'],
+        encodeRequest: InterveneCompanySagaRequest.encode,
+        validateRequest: InterveneCompanySagaRequestSchema.validate,
+        validateResponse: SagaInterventionResultSchema.validateIncoming,
+        decodeResponse: SagaInterventionResult.fromJson,
       );
 }

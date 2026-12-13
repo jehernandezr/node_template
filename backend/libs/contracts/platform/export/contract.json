@@ -195,7 +195,8 @@
         { "name": "Completed", "value": "completed" },
         { "name": "Compensated", "value": "compensated" },
         { "name": "CompensationFailed", "value": "compensation_failed" },
-        { "name": "RequiresIntervention", "value": "requires_intervention" }
+        { "name": "RequiresIntervention", "value": "requires_intervention" },
+        { "name": "Resolved", "value": "resolved" }
       ]
     },
     "TenantSagaDirection": {
@@ -564,7 +565,8 @@
             "completed",
             "compensated",
             "compensation_failed",
-            "requires_intervention"
+            "requires_intervention",
+            "resolved"
           ]
         },
         "direction": { "type": "string", "enum": ["forward", "compensate"] },

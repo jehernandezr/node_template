@@ -14,7 +14,13 @@ import { ListCompaniesUseCase } from '../../application/list-companies.use-case.
 import {
   CompanyActions,
   type CompanyAction,
+  type SagaAction,
 } from '../../ports/company-actions.ts';
+import {
+  SagaIntervention,
+  type SagaInterventionResult,
+} from '@contracts/sagas';
+import { TenantSagaStatus } from '@contracts/platform';
 import { CompaniesController } from '../companies.controller.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
@@ -31,6 +37,13 @@ class RecordingCompanyActions extends CompanyActions {
   override async reactivate(action: CompanyAction): Promise<CompanyStatus> {
     this.actions.push(['reactivate', action]);
     return { tenantId: action.tenantId, status: TenantLifecycle.Active };
+  }
+
+  override async interveneSaga(
+    action: SagaAction,
+  ): Promise<SagaInterventionResult> {
+    this.actions.push(['interveneSaga', action]);
+    return { sagaId: action.sagaId, status: TenantSagaStatus.Resolved };
   }
 }
 
@@ -54,6 +67,41 @@ function operator(platformRoles: PlatformRole[]): UserActor {
 }
 
 describe('CompaniesController', () => {
+  it('acts on a stopped saga with the operator and the reason', async () => {
+    const panels = new FixedCompanyPanels();
+    const actions = new RecordingCompanyActions();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(actions),
+    );
+    const sagaId = '0193f1c2-0000-7000-8000-00000000bbbb';
+
+    const result = await controller.interveneCompanySaga(
+      {
+        tenantId: TENANT,
+        sagaId,
+        intervention: SagaIntervention.Resolve,
+        reason: 'Fixed by hand',
+      },
+      operator([PlatformRole.Support]),
+    );
+
+    expect(result).toEqual({ sagaId, status: TenantSagaStatus.Resolved });
+    expect(actions.actions).toEqual([
+      [
+        'interveneSaga',
+        {
+          tenantId: TENANT,
+          sagaId,
+          intervention: SagaIntervention.Resolve,
+          operatorId: '0193f1c2-0000-7000-8000-0000000000a1',
+          reason: 'Fixed by hand',
+        },
+      ],
+    ]);
+  });
+
   it('reads the console with the platform roles of the operator', async () => {
     const panels = new FixedCompanyPanels();
     const controller = new CompaniesController(

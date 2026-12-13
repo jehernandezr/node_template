@@ -501,7 +501,8 @@ enum TenantSagaStatus {
   completed('completed'),
   compensated('compensated'),
   compensationFailed('compensation_failed'),
-  requiresIntervention('requires_intervention');
+  requiresIntervention('requires_intervention'),
+  resolved('resolved');
 
   const TenantSagaStatus(this.wireCode);
 

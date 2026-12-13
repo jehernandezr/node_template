@@ -8,4 +8,6 @@ export enum TenantSagaStatus {
   CompensationFailed = 'compensation_failed',
   /** Needs a person: the saga cannot complete or compensate on its own. */
   RequiresIntervention = 'requires_intervention',
+  /** A person settled the saga by hand. */
+  Resolved = 'resolved',
 }

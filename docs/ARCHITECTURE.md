@@ -943,7 +943,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 - Suspend or reactivate the company. Built: `POST /v1/companies/{tenantId}/suspend` and `/reactivate` (`SuperAdmin` and `Support`) call `identity.tenants.suspend.v1` and `identity.tenants.reactivate.v1` with the operator as actor and a required reason; identity keeps the reason in `tenants.status_reason`, so the audit trigger writes it to `audit_log` with the operator's id. Deactivating is not built.
 - Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
-- Resume or compensate a saga in `RequiresIntervention`.
+- Retry, compensate or resolve a saga in `RequiresIntervention` or `CompensationFailed`. Built: `POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene` (the suspend roles) calls `sagas.sagas.intervene.v1` with the intervention and a required reason. `retry` resumes the saga in its direction, `compensate` undoes one stopped going forward, and `resolve` closes it as `Resolved` after a person fixed it by hand; another status answers `409`.
 - View as a user of the company, with the rules of the backoffice.
 
 **How it is built**
@@ -1204,7 +1204,7 @@ In short:
 3. **Run.** Each step is written as `Dispatched` before the RPC and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
 4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Each forward step records its compensation in the log when it is dispatched and again when it succeeds, and the compensation is sent from that record alone. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person.
 5. **Recover.** Each owning service runs `SagaRecoveryJob`, which resumes its own saga types whose lease expired or whose retry is due, from the log. `SagaManager.recover` finishes a saga without its definition, from what the log recorded: it undoes a saga going forward (`PLATFORM.SAGA.ABANDONED`), keeps compensating one that was, and sends a recorded forward-only step again. The sagas service's recovery job sweeps every saga type and uses it for each saga whose owner left it unfinished for five minutes (`SagaEngineModule.ABANDONED_AFTER_MS`).
-6. **Query.** The sagas service answers `GET /v1/sagas/{sagaId}` for the requester, `sagas.sagas.get.v1` for the service that started a saga, and `sagas.sagas.list-unsettled.v1` with the unfinished sagas of a tenant for the company console.
+6. **Query.** The sagas service answers `GET /v1/sagas/{sagaId}` for the requester, `sagas.sagas.get.v1` for the service that started a saga, and `sagas.sagas.list-unsettled.v1` with the unfinished sagas of a tenant for the company console, which acts on a stopped one with `sagas.sagas.intervene.v1`.
 
 **Definition with classes and contracts**
 
@@ -1990,7 +1990,7 @@ Every queue in `topology.json` has its DLQ. A message reaches the DLQ when its h
 
 #### Sagas
 
-A saga in `Suspended` resumes on its own. One in `RequiresIntervention` or `CompensationFailed` needs a person, and raises the `sagas-awaiting-intervention` alarm of its service: check the log (`saga.instances` and `saga.step_log` on the tenant's shard) for the failed step and its code, fix the cause, and resume or compensate it from the backoffice.
+A saga in `Suspended` resumes on its own. One in `RequiresIntervention` or `CompensationFailed` needs a person, and raises the `sagas-awaiting-intervention` alarm of its service: check the log (`saga.instances` and `saga.step_log` on the tenant's shard) for the failed step and its code, fix the cause, and retry, compensate or resolve it from the company console (`POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene`).
 
 #### Common errors
 

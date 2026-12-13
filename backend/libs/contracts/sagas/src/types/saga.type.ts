@@ -4,7 +4,7 @@ import type {
   TenantSagaStatus,
   UserRef,
 } from '@contracts/platform';
-import type { SagaType } from '../enums/identifiers.enum.ts';
+import type { SagaIntervention, SagaType } from '../enums/identifiers.enum.ts';
 
 /** What tenant onboarding needs to create, place, bill, activate and welcome a tenant. */
 export interface TenantOnboardingState {
@@ -40,6 +40,20 @@ export interface SagaSummary {
   startedAt: string;
   /** Instant it finished; null while it can still change something. */
   finishedAt: string | null;
+}
+
+/** What an operator decided for a stopped saga of a tenant, and why. */
+export interface InterveneSagaRequest {
+  tenantId: string;
+  sagaId: string;
+  intervention: SagaIntervention;
+  reason: string;
+}
+
+/** The saga after the intervention. */
+export interface SagaInterventionResult {
+  sagaId: string;
+  status: TenantSagaStatus;
 }
 
 /** Answer of `sagas.sagas.get.v1`: the saga, or null when it does not exist. */

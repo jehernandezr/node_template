@@ -26,6 +26,7 @@ import {
   type SagaStepRunnerDeps,
 } from './saga-step-runner.ts';
 import type { TrackedSagaView } from './saga-store.ts';
+import type { SagaIntervention } from '@contracts/sagas';
 
 /** What a saga starts with. */
 export interface SagaStart<TState> {
@@ -80,12 +81,14 @@ export class SagaManager {
     SagaStatus.Completed,
     SagaStatus.Compensated,
     SagaStatus.CompensationFailed,
+    SagaStatus.Resolved,
   ]);
 
-  /** Finished successfully or fully undone: nothing is left half done. */
+  /** Finished successfully, fully undone or settled by a person: nothing is left half done. */
   private static readonly SETTLED: ReadonlySet<SagaStatus> = new Set([
     SagaStatus.Completed,
     SagaStatus.Compensated,
+    SagaStatus.Resolved,
   ]);
 
   /** The event a saga announces when it reaches each status. */
@@ -293,6 +296,44 @@ export class SagaManager {
       return current;
     }
     return this.execute(run, () => runner.settle(run));
+  }
+
+  /**
+   * Applies an operator's decision to a saga that stopped for a person, under its lease (`SagaInstance.intervene`).
+   * A retried or compensating saga is left without a lease, so its owner's recovery job runs it at once.
+   * @param sagaId Saga to act on.
+   * @param intervention What the operator decided.
+   * @param reason Why.
+   * @returns The instance afterwards.
+   * @throws SagaError `NotFound`, `LeaseNotAcquired`, `InvalidState`.
+   */
+  async intervene(
+    sagaId: string,
+    intervention: SagaIntervention,
+    reason: string,
+  ): Promise<SagaInstance> {
+    const runner = this.runner;
+    const run = runner.newRun(sagaId);
+    await runner.acquire(run);
+    try {
+      const current = await runner.load(sagaId);
+      const saved = await this.deps.store.commitStep({
+        instance: current.intervene(
+          intervention,
+          reason,
+          this.deps.clock.now(),
+        ),
+        expectedVersion: current.version,
+        leaseToken: run.token,
+      });
+      const kind = SagaManager.EVENTS.get(saved.status);
+      if (kind !== undefined && saved.status !== current.status) {
+        this.publish(kind, saved);
+      }
+      return saved;
+    } finally {
+      await runner.releaseQuietly(run);
+    }
   }
 
   /**

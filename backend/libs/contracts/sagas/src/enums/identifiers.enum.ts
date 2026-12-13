@@ -12,6 +12,23 @@ export enum SagasRpc {
   TenantDirectoryRemove = 'sagas.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'sagas.tenant-directory.describe.v1',
   TenantSagasList = 'sagas.sagas.list-unsettled.v1',
+  InterveneSaga = 'sagas.sagas.intervene.v1',
+}
+
+/** Error codes of the sagas service. */
+export enum SagasErrorCode {
+  SagaNotFound = 'SAGAS.SAGA.NOT_FOUND',
+  SagaNotStopped = 'SAGAS.SAGA.NOT_STOPPED',
+}
+
+/** What an operator does to a saga that stopped for a person. */
+export enum SagaIntervention {
+  /** Runs the stopped step again, forward or compensating, with its recorded input and key. */
+  Retry = 'retry',
+  /** Undoes the finished steps of a saga that stopped going forward. */
+  Compensate = 'compensate',
+  /** Marks the saga settled by hand. */
+  Resolve = 'resolve',
 }
 
 /** Identifiers of the HTTP routes of sagas. */

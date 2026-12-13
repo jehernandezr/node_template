@@ -259,3 +259,106 @@ final class SagaLookup {
   @override
   int get hashCode => contractHash([saga]);
 }
+
+/// What an operator decided for a stopped saga of a tenant, and why.
+@immutable
+final class InterveneSagaRequest {
+  const InterveneSagaRequest({
+    required this.tenantId,
+    required this.sagaId,
+    required this.intervention,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory InterveneSagaRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return InterveneSagaRequest(
+        tenantId: json['tenantId'] as String,
+        sagaId: json['sagaId'] as String,
+        intervention: decodeEnum(
+          json['intervention'],
+          SagaIntervention.tryParse,
+          'SagaIntervention',
+        ),
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid InterveneSagaRequest: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String sagaId;
+
+  final SagaIntervention intervention;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'sagaId': sagaId,
+    'intervention': intervention.wireCode,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(InterveneSagaRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InterveneSagaRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(intervention, other.intervention) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, sagaId, intervention, reason]);
+}
+
+/// The saga after the intervention.
+@immutable
+final class SagaInterventionResult {
+  const SagaInterventionResult({required this.sagaId, required this.status});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SagaInterventionResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return SagaInterventionResult(
+        sagaId: json['sagaId'] as String,
+        status: decodeEnum(json['status'], SagaStatus.tryParse, 'SagaStatus'),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SagaInterventionResult: $error', json);
+    }
+  }
+
+  final String sagaId;
+
+  final SagaStatus status;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'sagaId': sagaId,
+    'status': status.wireCode,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SagaInterventionResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SagaInterventionResult &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(status, other.status);
+
+  @override
+  int get hashCode => contractHash([sagaId, status]);
+}

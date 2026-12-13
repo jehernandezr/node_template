@@ -18,6 +18,7 @@ export class ReadSagaUseCase {
     [SagaStatus.Compensated]: TenantSagaStatus.Compensated,
     [SagaStatus.CompensationFailed]: TenantSagaStatus.CompensationFailed,
     [SagaStatus.RequiresIntervention]: TenantSagaStatus.RequiresIntervention,
+    [SagaStatus.Resolved]: TenantSagaStatus.Resolved,
   };
   private static readonly TYPES: ReadonlySet<string> = new Set(
     Object.values(SagaType),

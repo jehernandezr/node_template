@@ -72,6 +72,7 @@ const EXPECTED_CODES: Record<SagaErrorCode, string> = {
   [SagaErrorCode.RetriesExhausted]: 'PLATFORM.SAGA.RETRIES_EXHAUSTED',
   [SagaErrorCode.Abandoned]: 'PLATFORM.SAGA.ABANDONED',
   [SagaErrorCode.StepNotRecorded]: 'PLATFORM.SAGA.STEP_NOT_RECORDED',
+  [SagaErrorCode.CompensationRequested]: 'PLATFORM.SAGA.COMPENSATION_REQUESTED',
 };
 
 describe('sagaErrorCatalog', () => {

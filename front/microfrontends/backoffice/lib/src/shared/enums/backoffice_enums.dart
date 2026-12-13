@@ -66,6 +66,9 @@ enum SagaStatus {
 
   /// Needs a person to decide.
   requiresIntervention,
+
+  /// A person settled it by hand.
+  resolved,
 }
 
 /// Whether a step ran forward or as its compensation.

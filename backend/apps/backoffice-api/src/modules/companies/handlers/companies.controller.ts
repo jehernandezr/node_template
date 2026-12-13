@@ -1,8 +1,10 @@
 import {
   GetCompanyConsoleRoute,
+  InterveneCompanySagaRoute,
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
   type ChangeCompanyStatusRequest,
+  type InterveneCompanySagaRequest,
   type CompanyStatus,
   ListCompaniesRoute,
   type CompanyConsole,
@@ -10,6 +12,7 @@ import {
   type GetCompanyConsoleRequest,
   type ListCompaniesRequest,
 } from '@contracts/backoffice-api';
+import type { SagaInterventionResult } from '@contracts/sagas';
 import { ActingUser, type Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { BackofficeApiResource } from '../../../shared/enums/backoffice-api-resource.enum.ts';
@@ -17,7 +20,7 @@ import { ChangeCompanyStatusUseCase } from '../application/change-company-status
 import { GetCompanyConsoleUseCase } from '../application/get-company-console.use-case.ts';
 import { ListCompaniesUseCase } from '../application/list-companies.use-case.ts';
 
-/** HTTP routes of the company list, the company console and the status changes of a company. */
+/** HTTP routes of the company list, the company console, the status changes of a company and its stopped sagas. */
 @Resource(BackofficeApiResource.Companies)
 export class CompaniesController {
   constructor(
@@ -57,6 +60,26 @@ export class CompaniesController {
   ): Promise<CompanyStatus> {
     return this.status.reactivate({
       tenantId: input.tenantId,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
+
+  /**
+   * Retries, compensates or resolves a stopped saga of a company on behalf of the operator.
+   * @param input Company, saga, decision and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns The saga's status afterwards.
+   */
+  @Endpoint(InterveneCompanySagaRoute)
+  interveneCompanySaga(
+    @Input() input: InterveneCompanySagaRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<SagaInterventionResult> {
+    return this.status.interveneSaga({
+      tenantId: input.tenantId,
+      sagaId: input.sagaId,
+      intervention: input.intervention,
       operatorId: ActingUser.of(actor).userId,
       reason: input.reason,
     });

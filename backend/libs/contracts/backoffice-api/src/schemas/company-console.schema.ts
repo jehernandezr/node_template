@@ -14,10 +14,12 @@ import {
   TenantSagaSchema,
   TenantSagaLimits,
 } from '@contracts/platform';
+import { SagaInterventionSchema } from '@contracts/sagas';
 import { BackofficeApiLimits } from '../constants/backoffice-api.constants.ts';
 import type {
   CompanyBilling,
   ChangeCompanyStatusRequest,
+  InterveneCompanySagaRequest,
   CompanyConsole,
   CompanyPage,
   CompanyStatus,
@@ -57,6 +59,17 @@ export const ChangeCompanyStatusRequestSchema = z
   .describe(
     'Company whose status the operator changes and why.',
   ) satisfies z.ZodType<ChangeCompanyStatusRequest>;
+
+export const InterveneCompanySagaRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    sagaId: IdSchema,
+    intervention: SagaInterventionSchema,
+    reason: z.string().trim().min(1).max(IdentityLimits.reasonMaxLength),
+  })
+  .describe(
+    'Stopped saga of a company, what the operator decides for it and why.',
+  ) satisfies z.ZodType<InterveneCompanySagaRequest>;
 
 export const CompanyStatusSchema = z
   .strictObject({ tenantId: IdSchema, status: TenantLifecycleSchema })

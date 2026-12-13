@@ -495,6 +495,7 @@ abstract final class SagaSummarySchema {
             'compensated',
             'compensation_failed',
             'requires_intervention',
+            'resolved',
           }.contains(value11)) {
         addFieldError(
           errors,
@@ -628,4 +629,255 @@ abstract final class SagaLookupSchema {
 extension SagaLookupValidation on SagaLookup {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => SagaLookupSchema.validate(toJson());
+}
+
+/// Validator for [InterveneSagaRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class InterveneSagaRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value15 = json['tenantId'];
+      if (value15 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value15)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('sagaId')) {
+      final value16 = json['sagaId'];
+      if (value16 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagaId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value16)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagaId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagaId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('intervention')) {
+      final value17 = json['intervention'];
+      if (value17 is! String ||
+          !const <String>{'retry', 'compensate', 'resolve'}.contains(value17)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'intervention'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'intervention'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('reason')) {
+      final value18 = json['reason'];
+      if (value18 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'reason'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value18.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value18.length > 300) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'reason'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'tenantId',
+        'sagaId',
+        'intervention',
+        'reason',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [InterveneSagaRequest] against its contract.
+extension InterveneSagaRequestValidation on InterveneSagaRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => InterveneSagaRequestSchema.validate(toJson());
+}
+
+/// Validator for [SagaInterventionResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class SagaInterventionResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('sagaId')) {
+      final value19 = json['sagaId'];
+      if (value19 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagaId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value19)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagaId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagaId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('status')) {
+      final value20 = json['status'];
+      if (value20 is! String ||
+          !const <String>{
+            'running',
+            'suspended',
+            'compensating',
+            'completed',
+            'compensated',
+            'compensation_failed',
+            'requires_intervention',
+            'resolved',
+          }.contains(value20)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'status'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'status'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [SagaInterventionResult] against its contract.
+extension SagaInterventionResultValidation on SagaInterventionResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      SagaInterventionResultSchema.validate(toJson());
 }

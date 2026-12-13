@@ -5,19 +5,26 @@ import {
   ReactivateTenantRpc,
   SuspendTenantRpc,
 } from '@contracts/identity';
+import {
+  InterveneSagaRpc,
+  SagasErrorCode,
+  type SagaInterventionResult,
+} from '@contracts/sagas';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
+import { SagaNotStoppedError } from '../../../shared/errors/saga-not-stopped.error.ts';
 import {
   CompanyActions,
   type CompanyAction,
+  type SagaAction,
 } from '../ports/company-actions.ts';
 
 /**
- * Changes the status of a company through identity's internal RPCs, sending the operator as actor so identity's
- * audit log records who did it.
+ * Changes a company through the internal RPCs of the service that owns each change, sending the operator as actor:
+ * its status through identity, whose audit log records who did it, and its stopped sagas through the sagas service.
  */
 @Injectable()
 export class InternalCompanyActions extends CompanyActions {
@@ -52,6 +59,34 @@ export class InternalCompanyActions extends CompanyActions {
         this.options(action),
       ),
     );
+  }
+
+  /** {@inheritDoc CompanyActions.interveneSaga} */
+  override async interveneSaga(
+    action: SagaAction,
+  ): Promise<SagaInterventionResult> {
+    const outcome = await this.client.call(
+      InterveneSagaRpc,
+      {
+        tenantId: action.tenantId,
+        sagaId: action.sagaId,
+        intervention: action.intervention,
+        reason: action.reason,
+      },
+      this.options(action),
+    );
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return outcome.value;
+    }
+    if (outcome.kind === RpcOutcomeKind.BusinessError) {
+      if (outcome.code === SagasErrorCode.SagaNotFound) {
+        throw new CompanyNotFoundError(action.tenantId);
+      }
+      if (outcome.code === SagasErrorCode.SagaNotStopped) {
+        throw new SagaNotStoppedError(action.sagaId);
+      }
+    }
+    throw new PeerUnavailableError(InterveneSagaRpc.id, outcome.kind);
   }
 
   private options(action: CompanyAction) {

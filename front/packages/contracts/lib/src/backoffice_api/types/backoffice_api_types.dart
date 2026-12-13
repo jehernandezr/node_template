@@ -10,6 +10,7 @@ import '../../core/core.dart';
 import '../../identity/enums/identity_enums.dart';
 import '../../identity/types/identity_types.dart';
 import '../../platform/types/platform_types.dart';
+import '../../sagas/enums/sagas_enums.dart';
 
 /// Filters and cursor of the list of companies of the region.
 @immutable
@@ -165,6 +166,70 @@ final class ChangeCompanyStatusRequest {
 
   @override
   int get hashCode => contractHash([tenantId, reason]);
+}
+
+/// Stopped saga of a company, what the operator decides for it and why.
+@immutable
+final class InterveneCompanySagaRequest {
+  const InterveneCompanySagaRequest({
+    required this.tenantId,
+    required this.sagaId,
+    required this.intervention,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory InterveneCompanySagaRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return InterveneCompanySagaRequest(
+        tenantId: json['tenantId'] as String,
+        sagaId: json['sagaId'] as String,
+        intervention: decodeEnum(
+          json['intervention'],
+          SagaIntervention.tryParse,
+          'SagaIntervention',
+        ),
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid InterveneCompanySagaRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  final String sagaId;
+
+  final SagaIntervention intervention;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'sagaId': sagaId,
+    'intervention': intervention.wireCode,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(InterveneCompanySagaRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InterveneCompanySagaRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(intervention, other.intervention) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, sagaId, intervention, reason]);
 }
 
 /// Status of a company after the operator changed it.

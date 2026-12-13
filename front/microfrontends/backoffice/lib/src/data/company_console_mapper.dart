@@ -13,6 +13,7 @@ abstract final class CompanyConsoleMapper {
     api.TenantSagaStatus.compensated: SagaStatus.compensated,
     api.TenantSagaStatus.compensationFailed: SagaStatus.compensationFailed,
     api.TenantSagaStatus.requiresIntervention: SagaStatus.requiresIntervention,
+    api.TenantSagaStatus.resolved: SagaStatus.resolved,
   };
 
   static const Map<api.TenantSagaDirection, SagaDirection> _directions = {

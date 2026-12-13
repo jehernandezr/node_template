@@ -4,6 +4,7 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { SagaInstanceEntity } from './adapters/entities/saga-instance.entity.ts';
 import { SagaStepLogEntity } from './adapters/entities/saga-step-log.entity.ts';
 import { SagaLogConnection } from './adapters/saga-log-connection.enum.ts';
+import { InterveneSagaUseCase } from './application/intervene-saga.use-case.ts';
 import { ListUnsettledSagasUseCase } from './application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from './application/read-saga.use-case.ts';
 import { SagaRetentionJob } from './application/saga-retention-job.ts';
@@ -35,6 +36,7 @@ import { SagaEngineModule } from './saga-engine.module.ts';
     },
     ReadSagaUseCase,
     ListUnsettledSagasUseCase,
+    InterveneSagaUseCase,
     SagasInternalHandler,
   ],
 })

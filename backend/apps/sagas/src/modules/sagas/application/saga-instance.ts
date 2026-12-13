@@ -1,4 +1,5 @@
 import { SagaError, SagaErrorCode } from './saga-error.ts';
+import { SagaIntervention } from '@contracts/sagas';
 import {
   SagaStatus,
   StepDirection,
@@ -15,6 +16,7 @@ const FINISHED: ReadonlySet<SagaStatus> = new Set([
   SagaStatus.Compensated,
   SagaStatus.CompensationFailed,
   SagaStatus.RequiresIntervention,
+  SagaStatus.Resolved,
 ]);
 
 /**
@@ -614,6 +616,67 @@ export class SagaInstance {
       },
       now,
     );
+  }
+
+  /**
+   * Applies what an operator decided for a saga that stopped for a person. `Retry` puts it back to run the stopped
+   * step, forward or compensating, so its owner picks it up; `Compensate` undoes the finished steps of a saga that
+   * stopped going forward, with `CompensationRequested`; `Resolve` settles it, with the reason as its detail.
+   * @param intervention What the operator decided.
+   * @param reason Why, kept as the detail when resolving.
+   * @param now Current instant.
+   * @returns The instance.
+   * @throws SagaError `InvalidState` if the saga is not waiting for a person, or compensating one that already was.
+   */
+  intervene(
+    intervention: SagaIntervention,
+    reason: string,
+    now: Date,
+  ): SagaInstance {
+    const { status, direction, currentStep } = this.data;
+    const stopped =
+      status === SagaStatus.RequiresIntervention ||
+      status === SagaStatus.CompensationFailed;
+    const forward = direction === StepDirection.Forward;
+    if (
+      !stopped ||
+      (intervention === SagaIntervention.Compensate && !forward)
+    ) {
+      throw new SagaError(
+        SagaErrorCode.InvalidState,
+        `Saga ${this.data.id} in ${status} going ${direction} cannot ${intervention}`,
+      );
+    }
+    switch (intervention) {
+      case SagaIntervention.Retry:
+        return this.next(
+          {
+            status: forward ? SagaStatus.Running : SagaStatus.Compensating,
+            attempts: 0,
+            nextAttemptAt: null,
+            suspendedSince: null,
+          },
+          now,
+        );
+      case SagaIntervention.Compensate:
+        return this.startCompensation(
+          currentStep,
+          SagaErrorCode.CompensationRequested,
+          reason.slice(0, SagaInstance.MAX_ERROR_DETAIL_LENGTH),
+          now,
+        );
+      case SagaIntervention.Resolve:
+        return this.next(
+          {
+            status: SagaStatus.Resolved,
+            lastErrorDetail: reason.slice(
+              0,
+              SagaInstance.MAX_ERROR_DETAIL_LENGTH,
+            ),
+          },
+          now,
+        );
+    }
   }
 
   /** Copy with `patch` applied and the last write date set to `now`. */

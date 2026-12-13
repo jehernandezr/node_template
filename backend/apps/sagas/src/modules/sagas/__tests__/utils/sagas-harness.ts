@@ -2,6 +2,7 @@ import { SagaType } from '@contracts/sagas';
 import { SagaEngineKit } from './saga-engine-kit.ts';
 import { SagaInstanceBuilder } from './saga-instance-builder.ts';
 import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
+import { InterveneSagaUseCase } from '../../application/intervene-saga.use-case.ts';
 import { ListUnsettledSagasUseCase } from '../../application/list-unsettled-sagas.use-case.ts';
 import { ReadSagaUseCase } from '../../application/read-saga.use-case.ts';
 import { SagaStatus } from '../../domain/saga.enum.ts';
@@ -20,6 +21,10 @@ export class SagasHarness {
   });
   readonly reader = new ReadSagaUseCase(this.kit.sagas);
   readonly unsettled = new ListUnsettledSagasUseCase(this.kit.store);
+  readonly intervention = new InterveneSagaUseCase(
+    this.kit.sagas,
+    this.kit.store,
+  );
 
   /**
    * Records in the log the account deletion that `USER` requested, as identity would have run it.

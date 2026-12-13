@@ -42,7 +42,8 @@ enum SagasRpc {
   tenantDirectoryPlace('sagas.tenant-directory.place.v1'),
   tenantDirectoryRemove('sagas.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('sagas.tenant-directory.describe.v1'),
-  tenantSagasList('sagas.sagas.list-unsettled.v1');
+  tenantSagasList('sagas.sagas.list-unsettled.v1'),
+  interveneSaga('sagas.sagas.intervene.v1');
 
   const SagasRpc(this.wireCode);
 
@@ -79,6 +80,29 @@ enum SagasRoute {
   }
 }
 
+/// What an operator does to a stopped saga.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum SagaIntervention {
+  retry('retry'),
+  compensate('compensate'),
+  resolve('resolve');
+
+  const SagaIntervention(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static SagaIntervention? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Status of a saga.
 ///
 /// [tryParse] returns null for values this client does not know,
@@ -90,7 +114,8 @@ enum SagaStatus {
   completed('completed'),
   compensated('compensated'),
   compensationFailed('compensation_failed'),
-  requiresIntervention('requires_intervention');
+  requiresIntervention('requires_intervention'),
+  resolved('resolved');
 
   const SagaStatus(this.wireCode);
 

@@ -18,4 +18,5 @@ export enum BackofficeApiRoute {
   ListCompanies = 'backoffice-api.company.list',
   SuspendCompany = 'backoffice-api.company.suspend',
   ReactivateCompany = 'backoffice-api.company.reactivate',
+  InterveneCompanySaga = 'backoffice-api.company.saga.intervene',
 }
