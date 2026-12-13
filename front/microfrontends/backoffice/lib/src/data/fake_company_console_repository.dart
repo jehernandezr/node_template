@@ -284,7 +284,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
       direction: SagaDirection.forward,
       currentStep: 0,
       attempts: 1,
-      updatedAt: DateTime.now().toUtc(),
+      updatedAt: _behavior.now().toUtc(),
     );
     _moves[tenantId] = saga;
     return saga.id;
