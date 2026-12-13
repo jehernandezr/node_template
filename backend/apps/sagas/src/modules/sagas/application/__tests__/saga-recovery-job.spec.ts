@@ -46,6 +46,10 @@ class ScriptedEngine {
     }
     return SagaInstanceBuilder.aSaga().with({ id: sagaId }).build();
   }
+
+  recover(sagaId: string): Promise<SagaInstance> {
+    return this.resume(sagaId);
+  }
 }
 
 /** Store that remembers which limit it was queried with. */
@@ -55,7 +59,7 @@ class RecordingStore extends InMemorySagaStore {
   override async findRecoverable(
     now: Date,
     limit: number,
-    types: readonly string[],
+    types: readonly string[] | null,
   ): Promise<SagaInstance[]> {
     this.limits.push(limit);
     return super.findRecoverable(now, limit, types);
@@ -323,6 +327,57 @@ function crashingKit(participant: FakeParticipant, store: CrashingSagaStore) {
     owner: 'node-a',
   });
 }
+
+describe('SagaRecoveryJob sweeping in the service that owns the saga log', () => {
+  const ABANDONED_AFTER_MS = 300_000;
+
+  function sweeper(kit: SagaEngineKit): SagaRecoveryJob {
+    return new SagaRecoveryJob({
+      sagas: kit.sagasService(),
+      store: kit.store,
+      settings: kit.settings,
+      clock: kit.clock,
+      abandonedAfterMs: ABANDONED_AFTER_MS,
+    });
+  }
+
+  it('leaves a saga whose lease expired less than the grace period ago to its owner', async () => {
+    const participant = new FakeParticipant();
+    const store = new CrashingSagaStore();
+    const kit = crashingKit(participant, store);
+    store.crashAfterDispatch(1);
+    await expect(
+      kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' }),
+    ).rejects.toBeInstanceOf(ProcessDied);
+
+    kit.clock.advance(LEASE_EXPIRED_MS);
+    const report = await sweeper(kit).runOnce(10);
+
+    expect(report.resumed).toEqual([]);
+    expect((await kit.store.get('s1'))?.status).toBe(SagaStatus.Running);
+    expect(participant.removes()).toEqual([]);
+  });
+
+  it('undoes a saga of any type abandoned past the grace period, from its log', async () => {
+    const participant = new FakeParticipant();
+    const store = new CrashingSagaStore();
+    const kit = crashingKit(participant, store);
+    store.crashAfterDispatch(1);
+    await expect(
+      kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' }),
+    ).rejects.toBeInstanceOf(ProcessDied);
+
+    kit.clock.advance(LEASE_EXPIRED_MS + ABANDONED_AFTER_MS);
+    const report = await sweeper(kit).runOnce(10);
+
+    const saga = await kit.store.get('s1');
+    expect(report.resumed).toEqual(['s1']);
+    expect(saga?.status).toBe(SagaStatus.Compensated);
+    expect(saga?.lastErrorCode).toBe(SagaErrorCode.Abandoned);
+    expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
+    expect(participant.liveResources).toBe(0);
+  });
+});
 
 describe('SagaRecoveryJob after the process crashes', () => {
   it('resumes a saga that died after dispatching the step, with the same key and a single effect', async () => {

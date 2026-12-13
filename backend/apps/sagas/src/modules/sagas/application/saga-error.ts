@@ -21,6 +21,10 @@ export enum SagaErrorCode {
   IdempotencyKeyConflict = 'PLATFORM.SAGA.IDEMPOTENCY_KEY_CONFLICT',
   DeadlineExceeded = 'PLATFORM.SAGA.DEADLINE_EXCEEDED',
   RetriesExhausted = 'PLATFORM.SAGA.RETRIES_EXHAUSTED',
+  /** The service that owns the saga left it unfinished; the sagas service undoes it from the log. */
+  Abandoned = 'PLATFORM.SAGA.ABANDONED',
+  /** A forward-only step finished from the log, but the next one was never recorded, so nothing can send it. */
+  StepNotRecorded = 'PLATFORM.SAGA.STEP_NOT_RECORDED',
 }
 
 /** Codes that indicate another run got in the way: retrying later may work. */
@@ -142,5 +146,15 @@ export const sagaErrorCatalog = defineErrorCatalog(SagaErrorCode, {
     503,
     false,
     'A step kept failing past its retry limits, so the saga was undone.',
+  ),
+  [SagaErrorCode.Abandoned]: ErrorSpecs.internal(
+    503,
+    false,
+    'The service that owns the saga left it unfinished, so the sagas service undid it.',
+  ),
+  [SagaErrorCode.StepNotRecorded]: ErrorSpecs.internal(
+    500,
+    false,
+    'A forward-only step was never recorded, so only the saga owner can send it.',
   ),
 });

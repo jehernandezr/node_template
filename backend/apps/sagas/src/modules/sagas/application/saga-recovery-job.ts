@@ -16,14 +16,22 @@ import { SagaJob } from '../domain/saga.enum.ts';
 
 /** Collaborators of `SagaRecoveryJob`. */
 export interface SagaRecoveryJobDeps {
-  readonly sagas: Pick<SagaManager, 'resume' | 'types'>;
+  readonly sagas: Pick<SagaManager, 'resume' | 'recover' | 'types'>;
   readonly store: SagaStore;
   readonly settings: SagaSettings;
   readonly clock: Clock;
+  /**
+   * Set in the service that owns the saga log: how long an owner has to pick a saga up again before the job finishes
+   * it from the log with `SagaManager.recover`, whatever its type.
+   */
+  readonly abandonedAfterMs?: number;
   readonly logger?: LoggerPort;
 }
 
-/** Resumes the sagas that were left without a run or that are due for a retry. */
+/**
+ * Resumes this service's sagas that were left without a run or that are due for a retry. In the service that owns the
+ * saga log it also sweeps every type and finishes from the log each saga abandoned for `abandonedAfterMs`.
+ */
 export class SagaRecoveryJob extends ScheduledJob {
   /** Contention errors: another run holds the saga, so it is not a failure. */
   private static readonly CONTENTION: ReadonlySet<string> = new Set([
@@ -63,22 +71,34 @@ export class SagaRecoveryJob extends ScheduledJob {
    * @returns The report.
    */
   async runOnce(limit: number): Promise<RecoveryReport> {
-    const types = this.deps.sagas.types();
-    if (types.length === 0) {
-      return { resumed: [], failed: [] };
+    const { sagas, clock, abandonedAfterMs } = this.deps;
+    const report: RecoveryReport = { resumed: [], failed: [] };
+    const types = sagas.types();
+    if (types.length > 0) {
+      await this.pass(report, clock.now(), limit, types, (id) =>
+        sagas.resume(id),
+      );
     }
-    const candidates = await this.deps.store.findRecoverable(
-      this.deps.clock.now(),
-      limit,
-      types,
-    );
-    const resumed: string[] = [];
-    const failed: RecoveryFailure[] = [];
+    if (abandonedAfterMs !== undefined) {
+      const due = new Date(clock.now().getTime() - abandonedAfterMs);
+      await this.pass(report, due, limit, null, (id) =>
+        sagas.recover(id, abandonedAfterMs),
+      );
+    }
+    return report;
+  }
+
+  private async pass(
+    { resumed, failed }: RecoveryReport,
+    due: Date,
+    limit: number,
+    types: readonly string[] | null,
+    finish: (sagaId: string) => Promise<unknown>,
+  ): Promise<void> {
+    const candidates = await this.deps.store.findRecoverable(due, limit, types);
     for (const candidate of candidates) {
       try {
-        await this.deps.store.runIn(candidate, () =>
-          this.deps.sagas.resume(candidate.id),
-        );
+        await this.deps.store.runIn(candidate, () => finish(candidate.id));
         resumed.push(candidate.id);
       } catch (error) {
         const code = error instanceof SagaError ? error.code : undefined;
@@ -101,7 +121,6 @@ export class SagaRecoveryJob extends ScheduledJob {
         });
       }
     }
-    return { resumed, failed };
   }
 }
 

@@ -17,6 +17,7 @@ import { ConfigModule } from '@platform/config/nest';
 import { InternalClient, RpcResolver } from '@platform/internal-api';
 import {
   Clock,
+  DurationMs,
   IdGenerator,
   RandomSource,
   TransactionManager,
@@ -84,6 +85,13 @@ export interface SagaEngineOptions {
 export class SagaEngineModule
   implements OnApplicationBootstrap, OnApplicationShutdown
 {
+  /**
+   * How long the service that owns a saga has to pick it up again before the sagas service, which owns the saga log,
+   * finishes it from the log: well past a lease (30 s) and a suspension backoff, so it only takes sagas their owner
+   * has stopped running.
+   */
+  static readonly ABANDONED_AFTER_MS = DurationMs.Minute * 5;
+
   /** Idle time after which a connection of a saga log shard opened by this module is closed. */
   private static readonly IDLE_TTL_MS = 300_000;
 
@@ -126,7 +134,9 @@ export class SagaEngineModule
           : SagaEngineModule.ownDatabase(),
         SagaInstanceMapper,
         SagaStepLogMapper,
-        ...SagaEngineModule.engine(),
+        ...SagaEngineModule.engine(
+          configured ? null : SagaEngineModule.ABANDONED_AFTER_MS,
+        ),
       ],
       exports: [SagaManager, SagaStore, SagaSettings, SagaLogDatabase],
     };
@@ -243,7 +253,7 @@ export class SagaEngineModule
     return own;
   }
 
-  private static engine(): Provider[] {
+  private static engine(abandonedAfterMs: number | null): Provider[] {
     return [
       {
         provide: SagaStore,
@@ -348,6 +358,7 @@ export class SagaEngineModule
             store,
             settings,
             clock,
+            ...(abandonedAfterMs === null ? {} : { abandonedAfterMs }),
             ...(logger === undefined ? {} : { logger }),
           }),
         inject: [

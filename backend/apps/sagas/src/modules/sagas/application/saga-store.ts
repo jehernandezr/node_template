@@ -89,13 +89,13 @@ export abstract class SagaStore {
    * first (`updatedAt`, then `id`), of the given types only. With several shards it walks all of them.
    * @param now Current instant.
    * @param limit Maximum instances.
-   * @param types Saga types to look for.
+   * @param types Saga types to look for; `null` for every type.
    * @returns The instances.
    */
   abstract findRecoverable(
     now: Date,
     limit: number,
-    types: readonly string[],
+    types: readonly string[] | null,
   ): Promise<SagaInstance[]>;
 
   /**

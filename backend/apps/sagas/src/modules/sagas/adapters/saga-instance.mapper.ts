@@ -21,6 +21,7 @@ export class SagaInstanceMapper {
     entity.status = props.status;
     entity.state = props.state === undefined ? null : props.state;
     entity.currentStep = props.currentStep;
+    entity.stepCount = props.stepCount;
     entity.direction = props.direction;
     entity.version = props.version;
     entity.leaseToken = props.leaseToken;
@@ -51,6 +52,7 @@ export class SagaInstanceMapper {
       status: entity.status as SagaStatus,
       state: entity.state ?? undefined,
       currentStep: entity.currentStep,
+      stepCount: entity.stepCount,
       direction: entity.direction as StepDirection,
       version: entity.version,
       leaseToken: entity.leaseToken,

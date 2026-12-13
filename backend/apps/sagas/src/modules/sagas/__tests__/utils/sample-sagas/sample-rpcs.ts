@@ -37,6 +37,17 @@ export const SEND = defineRpc({
   ...FAST,
 });
 
+export const SEND_AGAIN = defineRpc({
+  id: 'post.resend.v1',
+  input: NameInput,
+  output: CreatedOutput,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason: 'A sent post cannot be recalled.',
+  description: 'Sends a follow-up post.',
+  ...FAST,
+});
+
 export const LOOKUP = defineRpc({
   id: 'a.lookup.v1',
   input: z.object({}),

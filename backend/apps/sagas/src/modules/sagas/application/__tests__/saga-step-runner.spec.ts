@@ -25,6 +25,12 @@ import {
 } from '../../domain/saga.enum.ts';
 import { type SagaSettingsInput, SagaSettings } from '../saga-settings.ts';
 import { Saga } from '../saga.ts';
+import type { SagaInstance } from '../saga-instance.ts';
+import {
+  SEND,
+  SEND_AGAIN,
+  STEP_A,
+} from '../../__tests__/utils/sample-sagas/sample-rpcs.ts';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureKind, PlatformError } from '@platform/kernel';
 import {
@@ -635,6 +641,110 @@ describe('SagaStepRunner compensation', () => {
     expect(removes).toHaveLength(2);
     expect(removes[1]?.input).toEqual(removes[0]?.input);
     expect(saga.counts.compensations).toBe(2);
+  });
+});
+
+/** Two forward-only sends after a step that can be undone. */
+class DoubleSendSaga extends Saga<SampleState> {
+  readonly type = 'double-send';
+
+  protected override define(): void {
+    this.step(STEP_A, {
+      input: () => ({ name: 'a' }),
+      onSuccess: (s, out) => {
+        s.a = out.id;
+      },
+      compensationInput: (s) => ({ id: s.a }),
+    });
+    this.step(SEND, { input: () => ({ name: 'first' }), forwardOnly: true });
+    this.step(SEND_AGAIN, {
+      input: () => ({ name: 'second' }),
+      forwardOnly: true,
+    });
+  }
+}
+
+/** Recovers `s1` from the sagas service once its retry is overdue, with no grace period. */
+function recoverLater(kit: SagaEngineKit): Promise<SagaInstance> {
+  kit.clock.advance(60_000);
+  return kit.sagasService().recover('s1', 0);
+}
+
+describe('SagaManager.recover, from the log alone', () => {
+  it('leaves a saga alone while it is not abandoned', async () => {
+    const { kit, participant } = compensationSetup();
+    participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
+    await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
+
+    const result = await kit.sagasService().recover('s1', 0);
+
+    expect(result.status).toBe(SagaStatus.Suspended);
+    expect(participant.removes()).toEqual([]);
+  });
+
+  it('undoes a suspended saga from its uncertain step down, with no definition registered', async () => {
+    const { kit, participant } = compensationSetup();
+    participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
+    const started = await kit.sagas.start(ThreeStepSaga, {
+      state: {},
+      sagaId: 's1',
+    });
+    const a = (started.state as SampleState).a;
+
+    const result = await recoverLater(kit);
+
+    expect(result.status).toBe(SagaStatus.Compensated);
+    expect(result.lastErrorCode).toBe(SagaErrorCode.Abandoned);
+    expect(
+      participant.calls
+        .filter((c) => c.callId.includes('.remove.'))
+        .map((c) => [c.callId, c.input]),
+    ).toEqual([
+      ['b.remove.v1', {}],
+      ['a.remove.v1', { id: a }],
+    ]);
+  });
+
+  it('keeps compensating a saga that was already compensating', async () => {
+    const { kit, participant } = compensationSetup();
+    participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
+    participant.script('b.remove.v1', RpcOutcome.transientFailure('timeout'));
+    await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
+
+    const result = await recoverLater(kit);
+
+    expect(result.status).toBe(SagaStatus.Compensated);
+    expect(participant.removes()).toEqual([
+      'b.remove.v1',
+      'b.remove.v1',
+      'a.remove.v1',
+    ]);
+  });
+
+  it('sends a recorded forward-only last step again with its key and completes', async () => {
+    const { kit, participant } = compensationSetup([new ForwardOnlySaga()]);
+    participant.script('post.send.v1', RpcOutcome.transientFailure('timeout'));
+    await kit.sagas.start(ForwardOnlySaga, { state: {}, sagaId: 's1' });
+
+    const result = await recoverLater(kit);
+
+    expect(result.status).toBe(SagaStatus.Completed);
+    expect(participant.removes()).toEqual([]);
+    const keys = participant.keysOf('post.send.v1');
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it('asks for intervention when a forward-only step finishes but the next one was never recorded', async () => {
+    const { kit, participant } = compensationSetup([new DoubleSendSaga()]);
+    participant.script('post.send.v1', RpcOutcome.transientFailure('timeout'));
+    await kit.sagas.start(DoubleSendSaga, { state: {}, sagaId: 's1' });
+
+    const result = await recoverLater(kit);
+
+    expect(result.status).toBe(SagaStatus.RequiresIntervention);
+    expect(result.lastErrorCode).toBe(SagaErrorCode.StepNotRecorded);
+    expect(participant.callIds()).not.toContain(SEND_AGAIN.id);
   });
 });
 

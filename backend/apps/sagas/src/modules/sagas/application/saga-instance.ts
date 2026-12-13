@@ -1,4 +1,3 @@
-import type { Saga } from './saga.ts';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
 import {
   SagaStatus,
@@ -61,6 +60,7 @@ export class SagaInstance {
       status: SagaStatus.Running,
       state: input.state,
       currentStep: 0,
+      stepCount: input.stepCount,
       direction: StepDirection.Forward,
       version: 0,
       leaseToken: input.leaseToken,
@@ -127,6 +127,10 @@ export class SagaInstance {
   /** Index of the current step. */
   get currentStep(): number {
     return this.data.currentStep;
+  }
+  /** Number of steps of the saga's definition when it started. */
+  get stepCount(): number {
+    return this.data.stepCount;
   }
   /** Direction of the run: forward or compensating. */
   get direction(): StepDirection {
@@ -328,6 +332,26 @@ export class SagaInstance {
   }
 
   /**
+   * Whether the service that owns the saga left it unfinished: running or compensating with a lease expired, or
+   * suspended with its retry overdue, for at least `graceMs` at `now`.
+   * @param now Current instant.
+   * @param graceMs How long the owner had to pick it up again.
+   * @returns `true` when abandoned.
+   */
+  abandoned(now: Date, graceMs: number): boolean {
+    const due = now.getTime() - graceMs;
+    const { status, leaseUntil, nextAttemptAt } = this.data;
+    if (status === SagaStatus.Running || status === SagaStatus.Compensating) {
+      return leaseUntil === null || leaseUntil.getTime() <= due;
+    }
+    return (
+      status === SagaStatus.Suspended &&
+      nextAttemptAt !== null &&
+      nextAttemptAt.getTime() <= due
+    );
+  }
+
+  /**
    * Whether the saga deadline already passed at `now`.
    * @param now Current instant.
    * @returns `true` when passed.
@@ -404,20 +428,14 @@ export class SagaInstance {
 
   /**
    * Step `index` completed: applies `state`, advances or ends in `Completed` and clears the error from previous attempts.
-   * @param saga The saga it runs.
    * @param index Completed step.
    * @param state New state.
    * @param now Current instant.
    * @returns The instance.
    */
-  completeStep(
-    saga: Saga,
-    index: number,
-    state: unknown,
-    now: Date,
-  ): SagaInstance {
+  completeStep(index: number, state: unknown, now: Date): SagaInstance {
     const next = index + 1;
-    const done = next >= saga.steps.length;
+    const done = next >= this.data.stepCount;
     return this.next(
       {
         state,
@@ -643,6 +661,8 @@ export interface SagaInstanceProps {
   readonly state: unknown;
   /** Index of the step being executed (forward) or compensated. */
   readonly currentStep: number;
+  /** Number of steps of the definition, recorded at the start so the saga can finish from the log alone. */
+  readonly stepCount: number;
   readonly direction: StepDirection;
   /** Optimistic concurrency version; the store bumps it on every guarded write. */
   readonly version: number;
@@ -681,6 +701,7 @@ export interface StartSagaInstance {
   readonly idempotencyKey: string | null;
   /** Initial state already copied with `SagaInstance.clone`. */
   readonly state: unknown;
+  readonly stepCount: number;
   readonly inputDigest: string;
   /** Saved without the absent fields, or `null` if it ends up empty. */
   readonly context: SagaRpcContext | null;

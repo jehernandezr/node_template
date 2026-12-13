@@ -73,6 +73,14 @@ export class SagaEngineKit {
     return this.build(this.settingsFor(owner));
   }
 
+  /**
+   * A manager over the same store and clock that registers no saga, as the sagas service runs: it can only `recover`.
+   * @returns The manager.
+   */
+  sagasService(): SagaManager {
+    return this.build(this.settingsFor('sagas'), []);
+  }
+
   private settingsFor(owner: string): SagaSettings {
     return new SagaSettings(
       { owner, ...this.options.settings },
@@ -80,7 +88,10 @@ export class SagaEngineKit {
     );
   }
 
-  private build(settings: SagaSettings): SagaManager {
+  private build(
+    settings: SagaSettings,
+    definitions: readonly Saga[] = this.options.definitions,
+  ): SagaManager {
     const tracing = new Tracing(new Redactor());
     const { logger, requestContext, transactions, alarms } = this.options;
     const contracts = this.options.contracts ?? this.options.invoker.contracts;
@@ -102,7 +113,7 @@ export class SagaEngineKit {
       ...(transactions === undefined ? {} : { transactions }),
       ...(alarms === undefined ? {} : { alarms }),
     });
-    manager.register(...this.options.definitions);
+    manager.register(...definitions);
     return manager;
   }
 }
