@@ -1,5 +1,6 @@
 import type { EntityManager, EntityTarget } from 'typeorm';
 import type { AuditedEntity } from './entities/audited-entity.ts';
+import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
@@ -111,7 +112,7 @@ export abstract class TenantIsolatedRepository {
         return fn(manager);
       }
       return manager.transaction(async (transaction) => {
-        await transaction.query('SET TRANSACTION READ ONLY');
+        await EntityQueries.readOnly(transaction);
         await TenantIsolatedRepository.bindTenant(transaction, tenantId);
         return fn(transaction);
       });
@@ -129,9 +130,6 @@ export abstract class TenantIsolatedRepository {
     manager: EntityManager,
     tenantId: string,
   ): Promise<void> {
-    await manager.query('SELECT set_config($1, $2, true)', [
-      SessionSetting.TenantId,
-      tenantId,
-    ]);
+    await EntityQueries.setLocal(manager, SessionSetting.TenantId, tenantId);
   }
 }

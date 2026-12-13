@@ -11,6 +11,7 @@ import type { PersistenceContextProvider } from './context/persistence-context-p
 import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { PersistenceErrorTranslator } from './errors/persistence-error-translator.ts';
+import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { ManagerIntent } from './model/manager-intent.enum.ts';
 import type { ShardTarget } from './model/shard-target.ts';
@@ -26,6 +27,7 @@ import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.ts';
  * checked by the `TransactionShardGuard` from `@platform/sharding` that wraps each transaction.
  */
 export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfWork> {
+  private static readonly STATEMENT_TIMEOUT = 'statement_timeout';
   private static readonly COMMIT_HOOK_FAILED =
     'Transaction afterCommit hook failed';
   private static readonly ROLLBACK_HOOK_FAILED =
@@ -293,15 +295,17 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
       [SessionSetting.TraceId, ctx.traceId ?? ''],
     ];
     for (const [name, value] of settings) {
-      await qr.query('SELECT set_config($1, $2, true)', [name, value]);
+      await EntityQueries.setLocal(qr, name, value);
     }
     if (options.readOnly === true) {
-      await qr.query('SET TRANSACTION READ ONLY');
+      await EntityQueries.readOnly(qr);
     }
     if (options.statementTimeoutMs !== undefined) {
-      await qr.query("SELECT set_config('statement_timeout', $1, true)", [
+      await EntityQueries.setLocal(
+        qr,
+        TypeOrmTransactionManager.STATEMENT_TIMEOUT,
         String(options.statementTimeoutMs),
-      ]);
+      );
     }
   }
 

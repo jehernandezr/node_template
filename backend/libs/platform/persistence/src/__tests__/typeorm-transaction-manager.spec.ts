@@ -452,7 +452,7 @@ describe('TypeOrmTransactionManager', () => {
       });
 
       expect(runnerCallsOf(layer, SHARD_A)).toContain(
-        `query SELECT set_config('statement_timeout', $1, true) ${JSON.stringify(['5000'])}`,
+        `query SELECT set_config($1, $2, true) ${JSON.stringify(['statement_timeout', '5000'])}`,
       );
     });
   });

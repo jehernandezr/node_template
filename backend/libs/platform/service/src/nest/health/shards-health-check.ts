@@ -3,9 +3,12 @@ import {
   HealthState,
   type HealthReport,
 } from '@platform/kernel';
-import { ShardDataSources, ShardLister } from '@platform/persistence';
+import {
+  EntityQueries,
+  ShardDataSources,
+  ShardLister,
+} from '@platform/persistence';
 import { HealthCheckName } from './health-check-name.enum.ts';
-import { HealthProbeQuery } from './health-probe-query.enum.ts';
 
 /**
  * Checks that each logical shard in the directory responds. With no shards it is also `Up`: there is
@@ -26,7 +29,7 @@ export class ShardsHealthCheck extends HealthCheckable {
     const locations = await this.lister.list();
     await Promise.all(
       locations.map(async (location) =>
-        (await this.sources.get(location)).query(HealthProbeQuery.SelectOne),
+        EntityQueries.ping(await this.sources.get(location)),
       ),
     );
     return { state: HealthState.Up };

@@ -17,10 +17,23 @@ export class OlderThan {
   constructor(readonly ms: number) {}
 }
 
-/** A condition on the stored row: each property equals its value, or is `OlderThan` a span. */
+/** An array column that holds this value. */
+export class ArrayHas {
+  constructor(readonly value: unknown) {}
+}
+
+/**
+ * A condition on a stored row: each property equals its value, is `null`, holds the value of an `ArrayHas`, or is
+ * `OlderThan` a span; all of them must hold.
+ */
 export type StoredRowCondition<T> = Readonly<
   Partial<Record<PropertyOf<T>, unknown>>
 >;
+
+/** Anything that runs a statement: a manager, a query runner or a data source. */
+export interface Queryable {
+  query(sql: string, parameters?: unknown[]): Promise<unknown>;
+}
 
 /** What `EntityQueries.upsert` does when the row already exists. */
 export interface UpsertOptions<T> {
@@ -34,12 +47,46 @@ export interface UpsertOptions<T> {
   readonly greatest?: readonly PropertyOf<T>[];
   /** Properties that add a number to the stored value. */
   readonly increment?: Readonly<Partial<Record<PropertyOf<T>, number>>>;
+  /** Properties that keep the stored value once it is set, and take the new one while it is `null`. */
+  readonly keepFirst?: readonly PropertyOf<T>[];
+  /**
+   * Properties that change only when the new row advances `by` (a version or a progress) past the stored one:
+   * `overwrite` takes the new value, `fill` takes it unless it is `null`.
+   */
+  readonly advanced?: {
+    readonly by: PropertyOf<T>;
+    readonly overwrite?: readonly PropertyOf<T>[];
+    readonly fill?: readonly PropertyOf<T>[];
+  };
   /** Properties that are set to `null`. */
   readonly clear?: readonly PropertyOf<T>[];
   /** Updates the stored row only when it matches one of these conditions; otherwise the statement changes nothing. */
   readonly when?: readonly StoredRowCondition<T>[];
   /** Properties the statement returns, keyed by property name. */
   readonly returning?: readonly PropertyOf<T>[];
+}
+
+/** What `EntityQueries.aggregate` groups and computes. */
+export interface AggregateSpec<T> {
+  /** Rows to aggregate. */
+  readonly where?: StoredRowCondition<T>;
+  /** An instant property inside a range of whole UTC days, both included (`YYYY-MM-DD`). */
+  readonly during?: {
+    readonly property: PropertyOf<T>;
+    readonly from: string;
+    readonly to: string;
+  };
+  /** Groups by the start of the period (`day`, `week`, `month`...) of an instant property, as `period` (`YYYY-MM-DD`). */
+  readonly period?: {
+    readonly property: PropertyOf<T>;
+    readonly granularity: string;
+  };
+  /** Properties to group by, returned under their names. */
+  readonly groupBy?: readonly PropertyOf<T>[];
+  /** Counts under each alias the rows that match its condition; an empty condition counts every row. */
+  readonly count?: Readonly<Record<string, StoredRowCondition<T>>>;
+  /** Sums under each alias a numeric property. */
+  readonly sum?: Readonly<Record<string, PropertyOf<T>>>;
 }
 
 /**
@@ -118,6 +165,11 @@ export class EntityQueries {
         parameters.push(by);
         return `${column(property)} = ${table}.${column(property)} + $${parameters.length}`;
       }),
+      ...(options.keepFirst ?? []).map(
+        (property) =>
+          `${column(property)} = COALESCE(${table}.${column(property)}, EXCLUDED.${column(property)})`,
+      ),
+      ...EntityQueries.advancedSets(options.advanced, column, table),
       ...(options.clear ?? []).map((property) => `${column(property)} = NULL`),
       ...EntityQueries.bookkeeping(metadata, escape, table),
     ];
@@ -128,17 +180,11 @@ export class EntityQueries {
             .map((property) => `${column(property)} AS ${escape(property)}`)
             .join(', ')}`;
     const conditions = (options.when ?? []).map((condition) =>
-      Object.entries(condition)
-        .map(([property, value]) => {
-          const stored = `${table}.${column(property)}`;
-          if (value instanceof OlderThan) {
-            parameters.push(value.ms);
-            return `${stored} < now() - make_interval(secs => $${parameters.length}::double precision / 1000)`;
-          }
-          parameters.push(value);
-          return `${stored} = $${parameters.length}`;
-        })
-        .join(' AND '),
+      EntityQueries.conditionOf(
+        condition,
+        (property) => `${table}.${column(property)}`,
+        parameters,
+      ),
     );
     const when =
       conditions.length === 0
@@ -150,6 +196,65 @@ export class EntityQueries {
       parameters,
     );
     return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
+  }
+
+  /**
+   * Groups the rows of a table and counts or sums each group, ordered by its keys.
+   * @param manager Manager of the shard.
+   * @param target Entity of the table.
+   * @param spec Rows, groups and the values to compute.
+   * @returns One row per group, with `period`, the grouped properties and the aliases; counts and sums come as text.
+   */
+  static async aggregate<T extends ObjectLiteral>(
+    manager: EntityManager,
+    target: EntityTarget<T>,
+    spec: AggregateSpec<T>,
+  ): Promise<Record<string, unknown>[]> {
+    const metadata = manager.getRepository(target).metadata;
+    const escape = (name: string): string =>
+      manager.connection.driver.escape(name);
+    const column = (property: string): string =>
+      escape(EntityQueries.columnOf(metadata, property));
+    const parameters: unknown[] = [];
+    const keys: string[] = [];
+    if (spec.period !== undefined) {
+      parameters.push(spec.period.granularity);
+      keys.push(
+        `to_char(date_trunc($${parameters.length}, ${column(spec.period.property)} AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS ${escape('period')}`,
+      );
+    }
+    keys.push(
+      ...(spec.groupBy ?? []).map(
+        (property) => `${column(property)} AS ${escape(property)}`,
+      ),
+    );
+    const values = [
+      ...Object.entries(spec.count ?? {}).map(([alias, condition]) => {
+        const filter = EntityQueries.conditionOf(condition, column, parameters);
+        return `count(*)${filter === '' ? '' : ` FILTER (WHERE ${filter})`} AS ${escape(alias)}`;
+      }),
+      ...Object.entries(spec.sum ?? {}).map(
+        ([alias, property]) => `sum(${column(property)}) AS ${escape(alias)}`,
+      ),
+    ];
+    const filters = [
+      EntityQueries.conditionOf(spec.where ?? {}, column, parameters),
+    ];
+    if (spec.during !== undefined) {
+      const at = column(spec.during.property);
+      parameters.push(spec.during.from, spec.during.to);
+      filters.push(
+        `${at} >= $${parameters.length - 1}::date AND ${at} < $${parameters.length}::date + 1`,
+      );
+    }
+    const where = filters.filter((filter) => filter !== '').join(' AND ');
+    const positions = keys.map((_, index) => index + 1).join(', ');
+    const grouping =
+      keys.length === 0 ? '' : ` GROUP BY ${positions} ORDER BY ${positions}`;
+    return manager.query(
+      `SELECT ${[...keys, ...values].join(', ')} FROM ${escape(metadata.tableName)}${where === '' ? '' : ` WHERE ${where}`}${grouping}`,
+      parameters,
+    );
   }
 
   /**
@@ -182,6 +287,54 @@ export class EntityQueries {
       .where(where)
       .execute();
     return result.affected ?? 0;
+  }
+
+  /**
+   * Checks that the database answers.
+   * @param target Data source, manager or runner to ask.
+   */
+  static async ping(target: Queryable): Promise<void> {
+    await target.query('SELECT 1');
+  }
+
+  /**
+   * Sets a setting for the rest of the open transaction (`set_config(name, value, true)`).
+   * @param target Manager or runner of the transaction.
+   * @param name Setting name.
+   * @param value Its value.
+   */
+  static async setLocal(
+    target: Queryable,
+    name: string,
+    value: string,
+  ): Promise<void> {
+    await target.query('SELECT set_config($1, $2, true)', [name, value]);
+  }
+
+  /**
+   * Makes the open transaction read only.
+   * @param target Manager or runner of the transaction.
+   */
+  static async readOnly(target: Queryable): Promise<void> {
+    await target.query('SET TRANSACTION READ ONLY');
+  }
+
+  /**
+   * Takes a session-level advisory lock on a key, waiting for it; `unlockSession` releases it.
+   * @param target Runner that holds the session.
+   * @param key Lock key.
+   */
+  static async lockSession(target: Queryable, key: number): Promise<void> {
+    await target.query('SELECT pg_advisory_lock($1)', [key]);
+  }
+
+  /**
+   * Releases a session-level advisory lock that `lockSession` took.
+   * @param target Runner that holds the session.
+   * @param key Lock key.
+   */
+  static async unlockSession(target: Queryable, key: number): Promise<void> {
+    await target.query('SELECT pg_advisory_unlock($1)', [key]);
   }
 
   /**
@@ -265,6 +418,53 @@ export class EntityQueries {
       );
     }
     return column.databaseName;
+  }
+
+  private static conditionOf(
+    condition: Readonly<Record<string, unknown>>,
+    column: (property: string) => string,
+    parameters: unknown[],
+  ): string {
+    return Object.entries(condition)
+      .map(([property, value]) => {
+        const stored = column(property);
+        if (value === null) {
+          return `${stored} IS NULL`;
+        }
+        if (value instanceof OlderThan) {
+          parameters.push(value.ms);
+          return `${stored} < now() - make_interval(secs => $${parameters.length}::double precision / 1000)`;
+        }
+        if (value instanceof ArrayHas) {
+          parameters.push(value.value);
+          return `$${parameters.length} = ANY(${stored})`;
+        }
+        parameters.push(value);
+        return `${stored} = $${parameters.length}`;
+      })
+      .join(' AND ');
+  }
+
+  private static advancedSets<T>(
+    advanced: UpsertOptions<T>['advanced'],
+    column: (property: string) => string,
+    table: string,
+  ): string[] {
+    if (advanced === undefined) {
+      return [];
+    }
+    const by = column(advanced.by);
+    const when = `EXCLUDED.${by} > ${table}.${by}`;
+    return [
+      ...(advanced.overwrite ?? []).map(
+        (property) =>
+          `${column(property)} = CASE WHEN ${when} THEN EXCLUDED.${column(property)} ELSE ${table}.${column(property)} END`,
+      ),
+      ...(advanced.fill ?? []).map(
+        (property) =>
+          `${column(property)} = CASE WHEN ${when} THEN COALESCE(EXCLUDED.${column(property)}, ${table}.${column(property)}) ELSE ${table}.${column(property)} END`,
+      ),
+    ];
   }
 
   private static bookkeeping(

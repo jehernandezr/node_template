@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { TaskStatus } from '@contracts/tasks';
 import { IdGenerator } from '@platform/kernel';
-import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
+import {
+  EntityQueries,
+  RepositoryKit,
+  TenantIsolatedRepository,
+} from '@platform/persistence';
 import type {
   ActivityPoint,
   StatusCount,
@@ -11,6 +15,7 @@ import {
   TaskProjection,
   type TaskProjectionChange,
 } from '../ports/task-projection.ts';
+import { ProjectedTaskEntity } from './entities/projected-task.entity.ts';
 
 /**
  * `TaskProjection` over `proj_tasks`. Each column is decided by the version: the status and the completion date
@@ -21,17 +26,6 @@ export class TypeOrmTaskProjection
   extends TenantIsolatedRepository
   implements TaskProjection
 {
-  private static readonly UPSERT = `INSERT INTO "proj_tasks" AS p ("id", "tenant_id", "task_id", "status", "task_created_at", "done_at", "removed_at", "source_version", "version")
-    VALUES ($1, $2, $3, $4, $5, CASE WHEN $9 THEN $6::timestamptz END, $7, $8, 1)
-    ON CONFLICT ("tenant_id", "task_id") DO UPDATE SET
-      "status" = CASE WHEN p."source_version" < EXCLUDED."source_version" THEN EXCLUDED."status" ELSE p."status" END,
-      "done_at" = CASE WHEN p."source_version" < EXCLUDED."source_version" THEN (CASE WHEN $9 THEN COALESCE(EXCLUDED."done_at", p."done_at") END) ELSE p."done_at" END,
-      "task_created_at" = COALESCE(p."task_created_at", EXCLUDED."task_created_at"),
-      "removed_at" = COALESCE(p."removed_at", EXCLUDED."removed_at"),
-      "source_version" = GREATEST(p."source_version", EXCLUDED."source_version"),
-      "version" = p."version" + 1,
-      "updated_at" = now()`;
-
   constructor(
     kit: RepositoryKit,
     private readonly ids: IdGenerator,
@@ -42,54 +36,77 @@ export class TypeOrmTaskProjection
   async apply(change: TaskProjectionChange): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
-      manager.query(TypeOrmTaskProjection.UPSERT, [
-        this.ids.next().toString(),
-        tenantId,
-        change.taskId,
-        change.status,
-        change.createdAt ?? null,
-        change.doneAt ?? null,
-        change.removedAt ?? null,
-        change.version,
-        change.done,
-      ]),
+      EntityQueries.upsert(
+        manager,
+        ProjectedTaskEntity,
+        {
+          id: this.ids.next().toString(),
+          tenantId,
+          taskId: change.taskId,
+          status: change.status,
+          taskCreatedAt: change.createdAt ?? null,
+          doneAt: change.done ? (change.doneAt ?? null) : null,
+          removedAt: change.removedAt ?? null,
+          sourceVersion: change.version,
+        },
+        {
+          conflict: ['tenantId', 'taskId'],
+          advanced: change.done
+            ? { by: 'sourceVersion', overwrite: ['status'], fill: ['doneAt'] }
+            : { by: 'sourceVersion', overwrite: ['status', 'doneAt'] },
+          keepFirst: ['taskCreatedAt', 'removedAt'],
+          greatest: ['sourceVersion'],
+        },
+      ),
     );
   }
 
   async statusCounts(range: ReportRange): Promise<readonly StatusCount[]> {
     const tenantId = this.tenantId();
-    const rows: { status: TaskStatus; count: string }[] = await this.read(
-      (manager) =>
-        manager.query(
-          `SELECT "status", count(*) AS "count" FROM "proj_tasks" WHERE "tenant_id" = $1 AND "removed_at" IS NULL AND "task_created_at" >= $2::date AND "task_created_at" < $3::date + 1 GROUP BY "status" ORDER BY "status"`,
-          [tenantId, range.from, range.to],
-        ),
+    const rows = await this.read((manager) =>
+      EntityQueries.aggregate(manager, ProjectedTaskEntity, {
+        where: { tenantId, removedAt: null },
+        during: { property: 'taskCreatedAt', from: range.from, to: range.to },
+        groupBy: ['status'],
+        count: { count: {} },
+      }),
     );
     return rows.map((row) => ({
-      status: row.status,
-      count: Number(row.count),
+      status: row['status'] as TaskStatus,
+      count: Number(row['count']),
     }));
   }
 
   async activity(range: BucketedRange): Promise<readonly ActivityPoint[]> {
     const tenantId = this.tenantId();
-    const rows: { period: string; created: string; completed: string }[] =
-      await this.read((manager) =>
-        manager.query(
-          `WITH events AS (
-             SELECT "task_created_at" AS "at", 1 AS "created", 0 AS "completed" FROM "proj_tasks" WHERE "tenant_id" = $1 AND "task_created_at" IS NOT NULL
-             UNION ALL
-             SELECT "done_at", 0, 1 FROM "proj_tasks" WHERE "tenant_id" = $1 AND "done_at" IS NOT NULL
-           )
-           SELECT to_char(date_trunc($4, "at" AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS "period", sum("created") AS "created", sum("completed") AS "completed"
-           FROM events WHERE "at" >= $2::date AND "at" < $3::date + 1 GROUP BY 1 ORDER BY 1`,
-          [tenantId, range.from, range.to, range.granularity],
-        ),
+    const countBy = (property: 'taskCreatedAt' | 'doneAt') =>
+      this.read((manager) =>
+        EntityQueries.aggregate(manager, ProjectedTaskEntity, {
+          where: { tenantId },
+          during: { property, from: range.from, to: range.to },
+          period: { property, granularity: range.granularity },
+          count: { count: {} },
+        }),
       );
-    return rows.map((row) => ({
-      period: row.period,
-      created: Number(row.created),
-      completed: Number(row.completed),
-    }));
+    const points = new Map<string, ActivityPoint>();
+    const add = (
+      rows: readonly Record<string, unknown>[],
+      field: 'created' | 'completed',
+    ): void => {
+      for (const row of rows) {
+        const period = String(row['period']);
+        const point = points.get(period) ?? {
+          period,
+          created: 0,
+          completed: 0,
+        };
+        points.set(period, { ...point, [field]: Number(row['count']) });
+      }
+    };
+    add(await countBy('taskCreatedAt'), 'created');
+    add(await countBy('doneAt'), 'completed');
+    return [...points.values()].sort((a, b) =>
+      a.period.localeCompare(b.period),
+    );
   }
 }
