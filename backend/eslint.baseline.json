@@ -20,7 +20,6 @@
     "apps/identity/src/modules/access/adapters/typeorm-member-tombstones.ts",
     "apps/notifications/src/modules/email/adapters/typeorm-email-ledger.ts",
     "apps/reports/src/modules/projections/adapters/typeorm-finance-projection.ts",
-    "apps/reports/src/modules/projections/adapters/typeorm-report-tenants.ts",
     "apps/reports/src/modules/projections/adapters/typeorm-task-projection.ts",
     "libs/platform/adapters/postgres/src/stores/claim-table.ts",
     "libs/platform/adapters/postgres/src/stores/outbox-claim-query.ts",
