@@ -2,6 +2,7 @@ import {
   TenantIsolatedRepository,
   type RepositoryKit,
 } from '@platform/persistence';
+import type { EntityManager, SelectQueryBuilder } from 'typeorm';
 import { SearchIndex } from '../search-index.ts';
 import type { SearchDocument } from '../search-document.ts';
 import type { SearchHit } from '../search-hit.ts';
@@ -9,13 +10,20 @@ import type { SearchLanguage } from '../search-language.enum.ts';
 import type { SearchQuery } from '../search-query.ts';
 import { SearchSchema } from '../search-schema.ts';
 
-interface HitRow {
-  readonly id: string;
-  readonly score: string | number;
-}
+/**
+ * Ranks the documents of a search: `documents` starts a query over `search_documents` under the alias `d`, already
+ * limited to the tenant and the collection.
+ */
+export type Ranking = (
+  documents: () => SelectQueryBuilder<object>,
+) => Promise<SearchHit[]>;
 
 /** What both modes share over `search_documents`: insert, replace and delete in the tenant's shard. */
 export abstract class PostgresSearchIndex extends SearchIndex {
+  /** The text query of a search, over the `:language` and `:text` parameters. */
+  protected static readonly TEXT_QUERY =
+    'websearch_to_tsquery(CAST(:language AS regconfig), :text)';
+
   private readonly repository: SearchRowRepository;
 
   protected constructor(
@@ -36,23 +44,14 @@ export abstract class PostgresSearchIndex extends SearchIndex {
   }
 
   override async search(query: SearchQuery): Promise<readonly SearchHit[]> {
-    const rows = await this.repository.select<HitRow>(
-      await this.rankingSql(query),
-    );
-    return rows.map((row) => ({ id: row.id, score: Number(row.score) }));
+    return this.repository.rank(query.collection, await this.ranking(query));
   }
 
   /** Vector of the text in pgvector format, or `null` if the mode does not use it. */
   protected abstract embeddingOf(text: string): Promise<string | null>;
 
-  /** Query that returns `id` and `score` of the requested page, with `$1` the tenant and `$2` the collection. */
-  protected abstract rankingSql(query: SearchQuery): Promise<RankingSql>;
-}
-
-/** SQL of a search and its parameters, in order. */
-export interface RankingSql {
-  readonly sql: string;
-  readonly parameters: readonly unknown[];
+  /** How the mode ranks the requested page, prepared before the read opens. */
+  protected abstract ranking(query: SearchQuery): Promise<Ranking>;
 }
 
 /** Access to the `search_documents` rows with the scope's tenant set in the session. */
@@ -66,35 +65,61 @@ class SearchRowRepository extends TenantIsolatedRepository {
     embedding: string | null,
   ): Promise<void> {
     await this.write((manager) =>
-      manager.query(
-        `INSERT INTO "${SearchSchema.TABLE}" ("tenant_id", "collection", "document_id", "content", "embedding") VALUES ($1, $2, $3, $4, $5::vector) ON CONFLICT ("tenant_id", "collection", "document_id") DO UPDATE SET "content" = EXCLUDED."content", "embedding" = EXCLUDED."embedding", "updated_at" = now()`,
-        [
-          this.tenantId(),
-          document.collection,
-          document.id,
-          document.text,
+      manager
+        .createQueryBuilder()
+        .insert()
+        .into(SearchSchema.TABLE, [
+          'tenant_id',
+          'collection',
+          'document_id',
+          'content',
+          'embedding',
+          'updated_at',
+        ])
+        .values({
+          tenant_id: this.tenantId(),
+          collection: document.collection,
+          document_id: document.id,
+          content: document.text,
           embedding,
-        ],
-      ),
+          updated_at: () => 'now()',
+        })
+        .orUpdate(
+          ['content', 'embedding', 'updated_at'],
+          ['tenant_id', 'collection', 'document_id'],
+        )
+        .execute(),
     );
   }
 
   async delete(collection: string, id: string): Promise<void> {
     await this.write((manager) =>
-      manager.query(
-        `DELETE FROM "${SearchSchema.TABLE}" WHERE "tenant_id" = $1 AND "collection" = $2 AND "document_id" = $3`,
-        [this.tenantId(), collection, id],
-      ),
+      manager
+        .createQueryBuilder()
+        .delete()
+        .from(SearchSchema.TABLE)
+        .where(
+          'tenant_id = :tenantId AND collection = :collection AND document_id = :id',
+          { tenantId: this.tenantId(), collection, id },
+        )
+        .execute(),
     );
   }
 
-  select<T>(ranking: RankingSql): Promise<T[]> {
-    return this.read(
-      (manager) =>
-        manager.query(ranking.sql, [
-          this.tenantId(),
-          ...ranking.parameters,
-        ]) as Promise<T[]>,
+  rank(collection: string, ranking: Ranking): Promise<SearchHit[]> {
+    return this.read((manager) =>
+      ranking(() => this.documents(manager, collection)),
     );
+  }
+
+  private documents(
+    manager: EntityManager,
+    collection: string,
+  ): SelectQueryBuilder<object> {
+    return manager
+      .createQueryBuilder()
+      .from(SearchSchema.TABLE, 'd')
+      .where('d.tenant_id = :tenantId', { tenantId: this.tenantId() })
+      .andWhere('d.collection = :collection', { collection });
   }
 }
