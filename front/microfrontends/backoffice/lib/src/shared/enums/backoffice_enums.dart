@@ -145,6 +145,9 @@ enum BackofficeOperation {
 
   /// Loading the console of a company.
   companyConsole,
+
+  /// Retrying, compensating or resolving a stopped saga of a company.
+  interveneCompanySaga,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.

@@ -42,5 +42,13 @@ final class GatedCompanyConsoleRepository implements CompanyConsoleRepository {
   Future<CompanyConsole> console(String tenantId) => _inner.console(tenantId);
 
   @override
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  }) => _inner.interveneSaga(tenantId, sagaId, action, reason: reason);
+
+  @override
   void dispose() => _inner.dispose();
 }

@@ -29,4 +29,17 @@ abstract interface class CompanyConsoleRepository implements ScopedResource {
   /// Placements, unsettled sagas and billing of the company [tenantId], with
   /// the panels the operator's role cannot see left null.
   Future<CompanyConsole> console(String tenantId);
+
+  /// Applies [action] to the stopped saga [sagaId] of the company [tenantId]
+  /// with the operator's [reason]. Returns the saga status afterwards, or null
+  /// when this client does not know it.
+  ///
+  /// Throws an `ApiErrorException` with `PLATFORM.CONFLICT.VERSION_MISMATCH`
+  /// when the saga no longer waits for a person.
+  Future<SagaStatus?> interveneSaga(
+    String tenantId,
+    String sagaId,
+    SagaManualAction action, {
+    required String reason,
+  });
 }

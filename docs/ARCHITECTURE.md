@@ -944,7 +944,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 - Suspend or reactivate the company. Built: `POST /v1/companies/{tenantId}/suspend` and `/reactivate` (`SuperAdmin` and `Support`) call `identity.tenants.suspend.v1` and `identity.tenants.reactivate.v1` with the operator as actor and a required reason; identity keeps the reason in `tenants.status_reason`, so the audit trigger writes it to `audit_log` with the operator's id. Deactivating is not built.
 - Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
-- Retry, compensate or resolve a saga in `RequiresIntervention` or `CompensationFailed`. Built: `POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene` (the suspend roles) calls `sagas.sagas.intervene.v1` with the intervention and a required reason. `retry` resumes the saga in its direction, `compensate` undoes one stopped going forward, and `resolve` closes it as `Resolved` after a person fixed it by hand; another status answers `409`.
+- Retry, compensate or resolve a saga in `RequiresIntervention` or `CompensationFailed`. Built: `POST /v1/companies/{tenantId}/sagas/{sagaId}/intervene` (the suspend roles) calls `sagas.sagas.intervene.v1` with the intervention and a required reason. `retry` resumes the saga in its direction, `compensate` undoes one stopped going forward, and `resolve` closes it as `Resolved` after a person fixed it by hand; another status answers `409`. The console shows the buttons on each saga that waits for a person, asks for the reason and reloads the console after the change; `compensate` only on a saga stopped going forward.
 - View as a user of the company, with the rules of the backoffice.
 
 **How it is built**

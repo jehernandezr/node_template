@@ -308,6 +308,18 @@ final class CompanySaga {
 
   /// Last change.
   final DateTime updatedAt;
+
+  /// The same saga in [status].
+  CompanySaga withStatus(SagaStatus status) => CompanySaga(
+    id: id,
+    type: type,
+    status: status,
+    direction: direction,
+    currentStep: currentStep,
+    attempts: attempts,
+    lastErrorCode: lastErrorCode,
+    updatedAt: updatedAt,
+  );
 }
 
 /// Unsettled sagas of a company in one service.
