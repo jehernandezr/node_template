@@ -18,12 +18,12 @@ import {
 import { SchedulingModule } from '../scheduling.module.ts';
 import {
   Eventually,
-  FakeLogger,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
 } from '../../__tests__/utils/index.ts';
 import { TestObservabilityModule } from './utils/test-observability.module.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 class TestJobLock extends JobLock {
   override async tryAcquire(name: string): Promise<JobLease | null> {
@@ -105,7 +105,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
           }),
           JobsModule,
@@ -134,7 +134,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
           }),
         ],
@@ -158,7 +158,7 @@ describe('SchedulingModule', () => {
           KernelModule,
           TestObservabilityModule,
           SchedulingModule.forRoot({
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
           }),
         ],
@@ -181,7 +181,7 @@ describe('SchedulingModule', () => {
           KernelModule,
           TestObservabilityModule,
           SchedulingModule.forRoot({
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
             shutdownGraceMs: 5,
           }),
@@ -210,7 +210,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           ResourceModule.global(resource),
           SchedulingModule.forRoot({
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
             shutdownGraceMs: 5,
           }),
@@ -241,7 +241,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRootAsync({
             useFactory: () => ({ mode: SchedulingMode.External }),
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
             lock: TestJobLock,
           }),
@@ -267,7 +267,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
           }),
         ],
@@ -283,7 +283,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
             lock: TestJobLock,
           }),
@@ -302,7 +302,7 @@ describe('SchedulingModule', () => {
           TestObservabilityModule,
           SchedulingModule.forRoot({
             mode: SchedulingMode.External,
-            logger: FakeLogger,
+            logger: RecordingLogger,
             metrics: RecordingMetrics,
           }),
         ],

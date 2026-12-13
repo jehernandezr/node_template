@@ -23,9 +23,9 @@ import { ReportEntitlements } from '../../ports/report-entitlements.ts';
 import { FixedDefinitions } from './fixed-definitions.ts';
 import { InMemoryResults } from './in-memory-results.ts';
 import { InMemoryRuns } from './in-memory-runs.ts';
-import { RecordingLogger } from './recording-logger.ts';
 import { ExpireRunsUseCase } from '../../application/expire-runs.use-case.ts';
 import type { ReportRunMaintenance } from '../../ports/report-run-maintenance.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** Entitlements whose answer the test sets. */
 export class SwitchableEntitlements extends ReportEntitlements {

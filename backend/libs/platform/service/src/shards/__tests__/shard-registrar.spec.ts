@@ -1,9 +1,8 @@
 import { ShardRegistrationOutcome } from '@platform/sharding';
-import {
-  InMemoryShardRegistry,
-  RecordingLogger,
-} from '../../__tests__/utils/index.ts';
+import { InMemoryShardRegistry } from '../../__tests__/utils/index.ts';
 import { ShardRegistrar } from '../shard-registrar.ts';
+import { LogLevel } from '@platform/observability';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 describe('ShardRegistrar', () => {
   const declared = { svc_shard_1: 'main', svc_shard_0: 'main' };
@@ -53,6 +52,7 @@ describe('ShardRegistrar', () => {
     expect(registry.instances.get('svc_shard_0')).toBe('other');
     expect(logger.warnings).toEqual([
       {
+        level: LogLevel.Warn,
         message: 'shard already registered on another instance; kept',
         fields: {
           logical_shard: 'svc_shard_0',

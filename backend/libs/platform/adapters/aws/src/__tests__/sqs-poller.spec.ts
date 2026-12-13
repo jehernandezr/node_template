@@ -1,4 +1,8 @@
-import { TestDispatcherParts } from '@platform/messaging/test-utils';
+import {
+  TestDispatcherParts,
+  Eventually,
+  InMemoryProcessedMessageStore,
+} from '@platform/messaging/test-utils';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   DeleteMessageBatchCommand,
@@ -7,10 +11,6 @@ import {
 } from '@aws-sdk/client-sqs';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { MessageDispatcher, MessagingErrorCode } from '@platform/messaging';
-import {
-  Eventually,
-  InMemoryProcessedMessageStore,
-} from '@platform/messaging/test-utils';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { SqsConsumerConfig } from '../sqs-consumer-config.ts';
@@ -22,10 +22,10 @@ import type { LoggerPort } from '@platform/observability';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 import { EnvelopeBody } from './utils/envelope-body.ts';
 import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import { ThrowingLogger } from './utils/throwing-logger.ts';
 import { GenerateReport } from './utils/test-contracts.ts';
 import { TestTopology } from './utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const bodies = new EnvelopeBody();
 
@@ -176,7 +176,7 @@ describe('SqsPoller.pollOnce', () => {
     sqs.once(DeleteMessageBatchCommand, serverFault);
 
     expect(await poller.pollOnce()).toMatchObject({ acknowledged: 1 });
-    expect(logger.lines).toContainEqual(
+    expect(logger.entries).toContainEqual(
       expect.objectContaining({
         level: 'warn',
         message: 'could not delete processed messages',
@@ -199,7 +199,7 @@ describe('SqsPoller.start and stop', () => {
     await poller.stop();
 
     expect(sqs.sentOf(ReceiveMessageCommand)).toHaveLength(2);
-    expect(logger.lines[0]).toMatchObject({
+    expect(logger.entries[0]).toMatchObject({
       level: 'error',
       message: 'sqs polling failed',
       fields: {

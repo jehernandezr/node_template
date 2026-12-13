@@ -21,10 +21,12 @@ import { TopicDef } from '../../topology/topic-def.ts';
 import { Topology } from '../../topology/topology.ts';
 import { SingleRelayScope } from '../../relay/single-relay-scope.ts';
 import { MessagingJob } from '../messaging-job.enum.ts';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { OutboxMetric } from '../../outbox/outbox-metric.enum.ts';
 import { OutboxRelayJob } from '../outbox-relay-job.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import { TwiceRelayScopes } from './utils/twice-relay-scopes.ts';
 
 const t0 = new Date('2026-01-01T00:00:00.000Z');

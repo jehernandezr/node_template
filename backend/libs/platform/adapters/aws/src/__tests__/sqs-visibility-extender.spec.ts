@@ -10,8 +10,8 @@ import type { SqsDelivery } from '../sqs-delivery.ts';
 import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import { TestTopology } from './utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const QUEUE = TestTopology.queue('reports-work');
 const BEAT_MS = (QUEUE.visibilityTimeoutSeconds * 1_000) / 2;
@@ -120,7 +120,7 @@ describe('SqsVisibilityExtender', () => {
 
     expect(extended()).toHaveLength(2);
     expect(
-      logger.lines
+      logger.entries
         .filter((line) => line.level === LogLevel.Warn)
         .map((line) => line.message),
     ).toEqual(['could not extend message visibility']);
@@ -136,7 +136,7 @@ describe('SqsVisibilityExtender', () => {
       await jest.advanceTimersByTimeAsync(BEAT_MS);
     });
 
-    expect(logger.lines).toEqual([
+    expect(logger.entries).toEqual([
       expect.objectContaining({
         level: LogLevel.Warn,
         fields: expect.objectContaining({

@@ -1,4 +1,7 @@
-import { TestDispatcherParts } from '@platform/messaging/test-utils';
+import {
+  TestDispatcherParts,
+  InMemoryProcessedMessageStore,
+} from '@platform/messaging/test-utils';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   ChangeMessageVisibilityCommand,
@@ -10,7 +13,6 @@ import {
   MessagingErrorCode,
   PermanentMessageError,
 } from '@platform/messaging';
-import { InMemoryProcessedMessageStore } from '@platform/messaging/test-utils';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { DeadLetterAttribute } from '../dead-letter-attribute.enum.ts';
@@ -22,13 +24,13 @@ import type { SqsLambdaRecord } from '../sqs-lambda-event.ts';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 import { EnvelopeBody } from './utils/envelope-body.ts';
 import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import {
   GenerateReport,
   LedgerPosted,
   TaskClosed,
 } from './utils/test-contracts.ts';
 import { TestTopology } from './utils/test-topology.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const transient = () =>
   Object.assign(new Error('database down'), { retryable: true });

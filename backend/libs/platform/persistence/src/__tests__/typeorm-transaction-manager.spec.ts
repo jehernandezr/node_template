@@ -1,6 +1,7 @@
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import type { DataSource, QueryRunner, ReplicationMode } from 'typeorm';
 import { IsolationLevel } from '@platform/kernel';
+import { LogLevel } from '@platform/observability';
 import { ShardingErrorCode } from '@platform/sharding';
 import { DataSourceFactory } from '../ports/data-source-factory.ts';
 import type { DatabaseTarget } from '../model/database-target.ts';
@@ -317,6 +318,7 @@ describe('TypeOrmTransactionManager', () => {
       expect(result).toBe('kept');
       expect(layer.logger.errors).toEqual([
         {
+          level: LogLevel.Error,
           message: 'Transaction afterCommit hook failed',
           fields: { error: 'hook boom' },
         },
@@ -342,6 +344,7 @@ describe('TypeOrmTransactionManager', () => {
 
       expect(layer.logger.errors).toEqual([
         {
+          level: LogLevel.Error,
           message: 'Transaction afterCommit hook failed',
           fields: { error: 'late boom' },
         },
@@ -356,6 +359,7 @@ describe('TypeOrmTransactionManager', () => {
 
       expect(layer.logger.errors).toEqual([
         {
+          level: LogLevel.Error,
           message: 'Transaction afterCommit hook failed',
           fields: { error: 'async boom' },
         },

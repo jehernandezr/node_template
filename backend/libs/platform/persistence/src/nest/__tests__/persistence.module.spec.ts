@@ -1,11 +1,14 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
+import { ConsistentHashStrategy, ShardRouter } from '@platform/sharding';
 import { KernelModule } from '@platform/kernel/nest';
 import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
 import { Global, Injectable, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { Clock, TransactionManager, SystemClock } from '@platform/kernel';
 import {
   ActorType,
@@ -15,7 +18,6 @@ import {
   Redactor,
   Tracing,
 } from '@platform/observability';
-import { ShardRouter } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { Column, Entity } from 'typeorm';
 import { AcrossShards } from '../../across-shards.ts';
@@ -38,7 +40,6 @@ import { FakeInstanceEndpointResolver } from '../../__tests__/utils/fake-instanc
 import { ProbeDatabaseSets } from '../../__tests__/utils/probe-database-sets.ts';
 import { ProbeEntity } from '../../__tests__/utils/probe.entity.ts';
 import { RecordingDatabaseTokenProvider } from '../../__tests__/utils/recording-database-token-provider.ts';
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
 import { StaticShardLister } from '../../__tests__/utils/static-shard-lister.ts';
 import { PersistenceModule } from '../persistence.module.ts';
 

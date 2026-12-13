@@ -1,6 +1,5 @@
 import type { Clock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { ChargeInvoiceUseCase } from '../../modules/payments/application/charge-invoice.use-case.ts';
 import { LocalPaymentsFacade } from '../../modules/payments/application/local-payments.facade.ts';
@@ -9,11 +8,12 @@ import type { PaymentProvider } from '../../modules/payments/ports/payment-provi
 import { NonePaymentProvider } from '../../modules/payments/adapters/none-payment-provider.ts';
 import { ApprovingPaymentProvider } from './approving-payment-provider.ts';
 import { InMemoryPaymentAttempts } from './in-memory-payment-attempts.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** The payments module over an approving provider and attempts kept in memory, as the other modules see it. */
 export class PaymentsHarness {
   readonly provider = new ApprovingPaymentProvider();
-  private readonly tenant = new TenantTestContext(new SilentLogger());
+  private readonly tenant = new TenantTestContext(new RecordingLogger());
   readonly attempts = new InMemoryPaymentAttempts(this.tenant);
   private readonly ids = new SequentialIdGenerator();
 

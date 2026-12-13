@@ -1,13 +1,11 @@
 import { Global, Module } from '@nestjs/common';
-import {
-  FakeLogger,
-  RecordingMetrics,
-} from '../../../__tests__/utils/index.ts';
+import { RecordingMetrics } from '../../../__tests__/utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** Provides the logger and metrics doubles that `SchedulingModule` injects. */
 @Global()
 @Module({
-  providers: [FakeLogger, RecordingMetrics],
-  exports: [FakeLogger, RecordingMetrics],
+  providers: [RecordingLogger, RecordingMetrics],
+  exports: [RecordingLogger, RecordingMetrics],
 })
 export class TestObservabilityModule {}

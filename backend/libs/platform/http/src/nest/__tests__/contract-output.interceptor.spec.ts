@@ -4,16 +4,17 @@ import {
   ConfigRegistry,
   RegistryAppConfig,
 } from '@platform/config';
+import { LogLevel } from '@platform/observability';
 import {
   InMemoryMetrics,
   MeasurementType,
+  RecordingLogger,
 } from '@platform/observability/test-utils';
 import { lastValueFrom, of } from 'rxjs';
 import { HttpMetric } from '../../http-metric.enum.ts';
 import { ContractOutputInterceptor } from '../contract-output.interceptor.ts';
 import { HttpRequestKey } from '../http-metadata-key.enum.ts';
 import { BadOutputRoute, demoContract } from './utils/demo-contract.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 
 const BROKEN = { ok: 'yes' };
 
@@ -77,6 +78,7 @@ describe('ContractOutputInterceptor', () => {
     ).resolves.toEqual(BROKEN);
     expect(logger.errors).toEqual([
       {
+        level: LogLevel.Error,
         message: 'response does not match its contract',
         fields: { route: 'demo.bad-output.get', problems: expect.any(String) },
       },

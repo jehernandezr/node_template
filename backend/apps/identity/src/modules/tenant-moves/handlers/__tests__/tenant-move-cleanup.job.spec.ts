@@ -19,12 +19,12 @@ import {
   TenantMoveErrorCode,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
 import { CleanUpTenantMovesUseCase } from '../../application/clean-up-tenant-moves.use-case.ts';
 import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.ts';
 import { TenantMoveOptions } from '../../application/tenant-move-options.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
@@ -248,7 +248,7 @@ describe('TenantMoveCleanupJob', () => {
     expect(handlers.at(-1)?.cleaned).toEqual([OLD_MOVE, OLD_MOVE]);
     expect(handlers[1]?.cleaned).toEqual([OLD_MOVE]);
     expect(log.find(OLD_MOVE)?.status).toBe(TenantMoveStatus.CleanedUp);
-    expect(logger.lines).toEqual([
+    expect(logger.entries).toEqual([
       expect.objectContaining({
         message: 'tenant move cleanup postponed',
         fields: expect.objectContaining({

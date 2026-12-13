@@ -13,9 +13,12 @@ import {
   StepDirection,
   StepStatus,
 } from '../../domain/saga.enum.ts';
-import { RpcOutcome } from '@platform/primitives';
+import {
+  RpcOutcome,
+  RpcOutcomeFactory,
+  FailureClassifier,
+} from '@platform/primitives';
 import { SagaStepRunner } from '../saga-step-runner.ts';
-import { RpcOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import {
   CrashingSagaStore,
   ProcessDied,
@@ -34,13 +37,16 @@ import {
   Tracing,
   TraceContextRestorer,
   AlarmMetric,
+  LogLevel,
 } from '@platform/observability';
 import { InMemoryTransactionManager } from '../../__tests__/utils/in-memory-transaction-manager.ts';
 import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.ts';
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaSettings } from '../saga-settings.ts';
-import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
+import {
+  RecordingAlarmMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 
 describe('SagaManager.typeOf', () => {
   class NotRegisteredSaga extends Saga<object> {
@@ -888,7 +894,7 @@ describe('SagaManager leases', () => {
       await expect(
         keeper.releaseQuietly(keeper.newRun('s1')),
       ).resolves.toBeUndefined();
-      expect(logger.at('warn')).toHaveLength(1);
+      expect(logger.at(LogLevel.Warn)).toHaveLength(1);
     });
   });
 });
@@ -946,7 +952,7 @@ describe('SagaManager events', () => {
     await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
     await new Promise((resolve) => setImmediate(resolve));
 
-    expect(logger.at('warn')).toHaveLength(2);
+    expect(logger.at(LogLevel.Warn)).toHaveLength(2);
   });
 
   it('counts the alarm for a saga that stops for a person and not for one that completes', async () => {

@@ -8,4 +8,3 @@ export { runSagaStoreContract } from './saga-store-contract.ts';
 export { InMemoryTransactionManager } from './in-memory-transaction-manager.ts';
 export * from './sample-sagas.ts';
 export * from './fake-participant.ts';
-export * from './recording-logger.ts';

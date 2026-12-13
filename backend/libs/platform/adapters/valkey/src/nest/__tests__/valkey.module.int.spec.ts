@@ -6,14 +6,11 @@ import { HealthRegistry } from '@platform/observability';
 import type { Valkey } from 'iovalkey';
 import { ValkeyCache } from '../../valkey-cache.ts';
 import { ValkeyJobLock } from '../../valkey-job-lock.ts';
-import {
-  PollUntil,
-  RecordingLogger,
-  ValkeyTestServer,
-} from '../../__tests__/utils/index.ts';
+import { PollUntil, ValkeyTestServer } from '../../__tests__/utils/index.ts';
 import { ValkeyModule } from '../valkey.module.ts';
 import { VALKEY_CLIENT } from '../valkey.tokens.ts';
 import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 jest.setTimeout(60_000);
 

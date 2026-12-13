@@ -4,11 +4,11 @@ import {
   SubscriptionStatus,
   SubscriptionSuspendedEvent,
 } from '@contracts/billing';
-import { SilentLogger } from '@platform/messaging/test-utils';
 import { SubscriptionMaintenance } from '../../ports/subscription-maintenance.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 import { AdvanceDunningUseCase } from '../../application/advance-dunning.use-case.ts';
 import { AdvanceDunningJob } from '../advance-dunning.job.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const TENANT = SubscriptionsHarness.TENANT;
 
@@ -44,7 +44,7 @@ describe('AdvanceDunningJob', () => {
       new AdvanceDunningUseCase(
         maintenance,
         harness.standing(),
-        new TenantTestContext(new SilentLogger()).fanOut,
+        new TenantTestContext(new RecordingLogger()).fanOut,
       ),
     ).run();
 
@@ -71,7 +71,7 @@ describe('AdvanceDunningJob', () => {
       new AdvanceDunningUseCase(
         new PastDueTenants([TENANT]),
         harness.standing(),
-        new TenantTestContext(new SilentLogger()).fanOut,
+        new TenantTestContext(new RecordingLogger()).fanOut,
       ),
     );
 

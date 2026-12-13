@@ -6,8 +6,11 @@ import {
   DurationMs,
 } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
-import { AlarmDimension, AlarmMetric } from '@platform/observability';
-import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
+import { AlarmDimension, AlarmMetric, LogLevel } from '@platform/observability';
+import {
+  RecordingAlarmMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
 import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
 import { JobRunner } from '../job-runner.ts';
@@ -18,8 +21,6 @@ import {
 } from '../scheduling-metric.enum.ts';
 import {
   Eventually,
-  FakeLogLevel,
-  FakeLogger,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
@@ -31,7 +32,7 @@ const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
 interface RunnerFixture {
   readonly runner: JobRunner;
   readonly metrics: RecordingMetrics;
-  readonly logger: FakeLogger;
+  readonly logger: RecordingLogger;
   readonly alarms: RecordingAlarmMetrics;
 }
 
@@ -49,7 +50,7 @@ describe('JobRunner', () => {
     const clock = options.clock ?? new FixedClock(START);
     const random = new FixedRandomSource([0.5], 1);
     const metrics = new RecordingMetrics();
-    const logger = new FakeLogger();
+    const logger = new RecordingLogger();
     const lock = options.lock ?? new InProcessJobLock(clock, random);
     const alarms = new RecordingAlarmMetrics();
     const runner = new JobRunner(clock, random, lock, logger, metrics, alarms);
@@ -352,7 +353,7 @@ describe('JobRunner', () => {
       expect(job.contexts[0]?.signal.aborted).toBe(true);
       expect(logger.entries).toContainEqual(
         expect.objectContaining({
-          level: FakeLogLevel.Warn,
+          level: LogLevel.Warn,
           fields: expect.objectContaining({ job: 'stubborn' }),
         }),
       );

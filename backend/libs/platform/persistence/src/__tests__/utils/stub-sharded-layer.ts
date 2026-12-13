@@ -1,15 +1,20 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
+import {
+  ConsistentHashStrategy,
+  ShardRouter,
+  TenantStatus,
+} from '@platform/sharding';
 import { SystemClock } from '@platform/kernel';
 import { ActorType } from '@platform/observability';
-import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  InMemoryMetrics,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ShardRouter } from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
   TestTenants,
 } from '@platform/sharding/test-utils';
-import { TenantStatus } from '@platform/sharding';
 import { ShardDataSources } from '../../shard-data-sources.ts';
 import { ShardResolver } from '../../shard-resolver.ts';
 import { EntityManagerProvider } from '../../entity-manager-provider.ts';
@@ -18,7 +23,6 @@ import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts'
 import { FakeDataSourceFactory } from './fake-data-source-factory.ts';
 import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
 import { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.ts';
-import { RecordingLogger } from './recording-logger.ts';
 import type { StubDataSource } from './stub-data-source.ts';
 import { ProbeEntity } from './probe.entity.ts';
 

@@ -3,11 +3,9 @@ import { RateLimitMetricAttribute } from '../rate-limit-metric-attribute.enum.ts
 import { RateLimitMetricName } from '../rate-limit-metric-name.enum.ts';
 import { RateLimitOperation } from '../rate-limit-operation.enum.ts';
 import type { RateLimitRule } from '../rate-limit-rule.ts';
-import {
-  RecordedLogLevel,
-  RecordingLogger,
-  RecordingMetricsPort,
-} from './utils/index.ts';
+import { RecordingMetricsPort } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import { LogLevel } from '@platform/observability';
 
 const RULE: RateLimitRule = { name: 'observed', limit: 5, windowMs: 1000 };
 
@@ -51,7 +49,7 @@ describe('ObservabilityRateLimitDegradationReporter', () => {
     reporter.degraded(RateLimitOperation.Reset, RULE, new TypeError('bad'));
     expect(logger.entries).toEqual([
       {
-        level: RecordedLogLevel.Warn,
+        level: LogLevel.Warn,
         message: 'Rate limiter degraded to local mode',
         fields: {
           operation: RateLimitOperation.Reset,

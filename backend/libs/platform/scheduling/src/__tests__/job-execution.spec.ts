@@ -9,13 +9,13 @@ import {
 } from '../scheduling-metric.enum.ts';
 import {
   Eventually,
-  FakeLogLevel,
-  FakeLogger,
   InMemoryTestLock,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
 } from './utils/index.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import { LogLevel } from '@platform/observability';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 const HEX = /^[0-9a-f]+$/;
@@ -23,7 +23,7 @@ const HEX = /^[0-9a-f]+$/;
 describe('JobExecution', () => {
   let clock: FixedClock;
   let lock: InMemoryTestLock;
-  let logger: FakeLogger;
+  let logger: RecordingLogger;
   let metrics: RecordingMetrics;
   let shutdown: AbortController;
   let abandon: AbortController;
@@ -33,7 +33,7 @@ describe('JobExecution', () => {
   beforeEach(() => {
     clock = new FixedClock(START);
     lock = new InMemoryTestLock();
-    logger = new FakeLogger();
+    logger = new RecordingLogger();
     metrics = new RecordingMetrics();
     shutdown = new AbortController();
     abandon = new AbortController();
@@ -87,7 +87,9 @@ describe('JobExecution', () => {
           [SchedulingMetricAttribute.Result]: JobRunResult.Failed,
         }),
       ).toBe(1);
-      expect(logger.levels()).toContain(FakeLogLevel.Error);
+      expect(logger.entries.map((entry) => entry.level)).toContain(
+        LogLevel.Error,
+      );
     });
   });
 
@@ -111,7 +113,9 @@ describe('JobExecution', () => {
       );
       expect(job.runs).toBe(0);
       expect(lock.releases).toBe(0);
-      expect(logger.levels()).toContain(FakeLogLevel.Warn);
+      expect(logger.entries.map((entry) => entry.level)).toContain(
+        LogLevel.Warn,
+      );
       expect(
         metrics.total(SchedulingMetric.Runs, {
           [SchedulingMetricAttribute.Job]: 'job-a',
@@ -146,7 +150,9 @@ describe('JobExecution', () => {
       await expect(execution.execute(job, signals)).resolves.toBe(
         JobRunResult.Succeeded,
       );
-      expect(logger.levels()).toContain(FakeLogLevel.Warn);
+      expect(logger.entries.map((entry) => entry.level)).toContain(
+        LogLevel.Warn,
+      );
     });
   });
 
@@ -223,7 +229,7 @@ describe('JobExecution', () => {
       expect(job.abortedRuns).toBe(1);
       expect(logger.entries).toContainEqual(
         expect.objectContaining({
-          level: FakeLogLevel.Error,
+          level: LogLevel.Error,
           fields: expect.objectContaining({ job: 'job-a' }),
         }),
       );
@@ -264,7 +270,7 @@ describe('JobExecution', () => {
       expect(lock.held).toBe(true);
       expect(logger.entries).toContainEqual(
         expect.objectContaining({
-          level: FakeLogLevel.Warn,
+          level: LogLevel.Warn,
           fields: expect.objectContaining({ job: 'job-a' }),
         }),
       );

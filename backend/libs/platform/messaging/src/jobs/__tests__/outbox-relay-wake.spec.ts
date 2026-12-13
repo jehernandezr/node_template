@@ -1,4 +1,7 @@
-import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
+import {
+  FixedTraceContextRestorer,
+  RecordingLogger,
+} from '@platform/observability/test-utils';
 import { defineEvent } from '@contracts/platform';
 import {
   SystemClock,
@@ -14,7 +17,6 @@ import {
   InMemoryOutboxStore,
   InMemoryTransactionManager,
   RecordingEnvelopePublisher,
-  SilentLogger,
 } from '../../__tests__/utils/index.ts';
 import { OutboxMessageBus } from '../../bus/outbox-message-bus.ts';
 import { OutboxRelay } from '../../outbox/outbox-relay.ts';
@@ -70,7 +72,7 @@ describe('OutboxRelayJob woken by a commit', () => {
       clock,
       random,
       new InProcessJobLock(clock, random),
-      new SilentLogger(),
+      new RecordingLogger(),
       new NoopMetrics(),
     );
     runner = instance;

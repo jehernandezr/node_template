@@ -12,8 +12,9 @@ import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
 import { NotificationsUnavailableError } from '../../../../shared/errors/notifications-unavailable.error.ts';
-import { RecordingLogger } from '../../__tests__/utils/index.ts';
 import { NotificationsIdentityMailer } from '../notifications-identity-mailer.ts';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import { LogLevel } from '@platform/observability';
 
 /**
  * Fake notifications: stores each requested email, discards those addressed to a suppressed address and
@@ -157,8 +158,9 @@ describe('NotificationsIdentityMailer', () => {
         variables: { token: 'r3s3t' },
       }),
     ).resolves.toBeUndefined();
-    expect(logger.lines).toEqual([
+    expect(logger.entries).toEqual([
       {
+        level: LogLevel.Info,
         message: 'identity email dropped: recipient suppressed',
         fields: {
           messageId: expect.any(String),

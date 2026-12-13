@@ -8,8 +8,9 @@ import { ShardDataSources } from '../shard-data-sources.ts';
 import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
 import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
 import { FakeTransactionManager } from './utils/fake-transaction-manager.ts';
-import { RecordingLogger } from './utils/recording-logger.ts';
 import { StaticShardLister } from './utils/static-shard-lister.ts';
+import { LogLevel } from '@platform/observability';
+import { RecordingLogger } from '@platform/observability/test-utils';
 
 const SHARDS: readonly ShardLocation[] = [
   { logicalShard: 'svc_shard_1', instance: 'instance-1' },
@@ -129,6 +130,7 @@ describe('AcrossShards', () => {
       ]);
       expect(logger.warnings).toEqual([
         {
+          level: LogLevel.Warn,
           message: 'Shard walk failed on one shard',
           fields: {
             shard: 'svc_shard_1',

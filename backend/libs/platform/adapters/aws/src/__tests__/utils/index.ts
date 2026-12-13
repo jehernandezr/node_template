@@ -15,8 +15,6 @@ export {
   reportsContract,
   tasksContract,
 } from './test-contracts.ts';
-export { RecordingLogger } from './recording-logger.ts';
-export type { RecordedLine } from './recording-logger.ts';
 export { SdkResponderTable } from './sdk-responder-table.ts';
 export { SesInboxMessages, type TestEmail } from './ses-inbox-messages.ts';
 export { StaticCredentialsProvider } from './static-credentials-provider.ts';
