@@ -133,6 +133,7 @@ The layout is fixed by. An adapter implements a port; a handler does not, it cal
 
 - Where a rule goes: "is this valid?" or "how does the state change?" belongs in the domain; "in what order, in which transaction, with what data from outside?" belongs in the use case. An `if` on the aggregate's state inside a use case is a rule that belongs in a method of the aggregate.
 - HTTP, queues, SQL and providers live in `handlers/` or `adapters/`, never in `domain/` or `application/`. The domain lint and `check-structure.mjs` reject infrastructure imports in both.
+- Code reaches the database through the TypeORM repository API or its query builder; only migrations write SQL by hand. `guards/no-hand-written-sql` rejects `query(` elsewhere, and its baseline lists the files still to move.
 
 **Dependency rules**
 

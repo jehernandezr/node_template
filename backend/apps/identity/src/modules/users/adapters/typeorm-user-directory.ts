@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
+import {
+  CatalogDataSource,
+  CatalogRepository,
+  EntityInserts,
+} from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import { LookupStatus } from '../domain/lookup-status.enum.ts';
 import { UserDirectory } from '../ports/user-directory.ts';
@@ -17,21 +21,16 @@ export class TypeOrmUserDirectory
   }
 
   async reserve(lookup: UserLookup): Promise<boolean> {
-    const inserted: unknown[] = await this.write((manager) =>
-      manager.query(
-        'INSERT INTO "identity_lookup" ("email_fingerprint", "user_id", "home_tenant_id", "region", "status", "created_at") ' +
-          'VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING RETURNING "user_id"',
-        [
-          lookup.emailFingerprint,
-          lookup.userId,
-          lookup.homeTenantId,
-          lookup.region,
-          lookup.status,
-          lookup.createdAt,
-        ],
-      ),
+    return this.write((manager) =>
+      EntityInserts.ifAbsent(manager, IdentityLookupEntity, {
+        emailFingerprint: lookup.emailFingerprint,
+        userId: lookup.userId,
+        homeTenantId: lookup.homeTenantId,
+        region: lookup.region,
+        status: lookup.status,
+        createdAt: lookup.createdAt,
+      }),
     );
-    return inserted.length > 0;
   }
 
   async activate(fingerprint: Buffer): Promise<void> {

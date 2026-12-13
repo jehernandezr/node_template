@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
+import {
+  CatalogDataSource,
+  CatalogRepository,
+  EntityInserts,
+} from '@platform/persistence';
 import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { TenantLookupEntity } from './entities/tenant-lookup.entity.ts';
 
@@ -21,14 +25,14 @@ export class TypeOrmTenantDirectory
     tenantId: string,
     region: string,
   ): Promise<boolean> {
-    const inserted: unknown[] = await this.write((manager) =>
-      manager.query(
-        'INSERT INTO "tenant_lookup" ("slug", "tenant_id", "region") VALUES ($1, $2, $3) ' +
-          'ON CONFLICT DO NOTHING RETURNING "tenant_id"',
-        [slug, tenantId, region],
-      ),
+    const inserted = await this.write((manager) =>
+      EntityInserts.ifAbsent(manager, TenantLookupEntity, {
+        slug,
+        tenantId,
+        region,
+      }),
     );
-    if (inserted.length > 0) {
+    if (inserted) {
       return true;
     }
     return (await this.slugOf(tenantId)) === slug;

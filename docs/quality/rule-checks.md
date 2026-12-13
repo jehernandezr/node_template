@@ -319,6 +319,7 @@ Where the checks run:
 | `backend-persistence-typeorm.33` | Reads go to the replica except inside a transaction or when you need to …                                                                              | review only                                                                                                      |
 | `backend-persistence-typeorm.34` | A cross-shard query is explicit, with a concurrency limit and a possibly partial result.                                                               | review only                                                                                                      |
 | `backend-persistence-typeorm.35` | A use case never opens a shard: `TenantContext` belongs to `backend/libs/platform` …                                                                   | lint `guards/no-shard-scope`                                                                                     |
+| `backend-persistence-typeorm.36` | Code reaches the database through the TypeORM repository API or its query builder, never with SQL written by hand …                                    | lint `guards/no-hand-written-sql` with its baseline                                                              |
 
 ## backend-security
 
