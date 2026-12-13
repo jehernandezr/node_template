@@ -11,7 +11,7 @@ import {
   type ShardRegistration,
   type TenantPlacement,
 } from '@platform/sharding';
-import type { EntityManager } from 'typeorm';
+import { ArrayOverlap, Not, type EntityManager } from 'typeorm';
 import type { CatalogEntityManagers } from '../database/catalog-entity-managers.ts';
 import { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
 import { ShardInstanceEntity } from '../entities/shard-instance.entity.ts';
@@ -281,17 +281,19 @@ export class TypeOrmDirectoryStore
 
   /**
    * Whether another tenant occupies a shard of the group: if this placement is dedicated, any other tenant; otherwise, only a
-   * dedicated tenant. The QueryBuilder does not have the array overlap operator.
+   * dedicated tenant.
    */
-  private async isShardTaken(
+  private isShardTaken(
     manager: EntityManager,
     placement: TenantPlacement,
   ): Promise<boolean> {
-    const taken: unknown[] = await manager.query(
-      'SELECT 1 AS taken FROM shard_directory WHERE tenant_id <> $1 AND shard_group && $2::text[] AND (dedicated OR $3::boolean) LIMIT 1',
-      [placement.tenantId, [...placement.shardGroup], placement.dedicated],
-    );
-    return taken.length > 0;
+    return manager.exists(ShardDirectoryEntity, {
+      where: {
+        tenantId: Not(placement.tenantId),
+        shardGroup: ArrayOverlap([...placement.shardGroup]),
+        ...(placement.dedicated ? {} : { dedicated: true }),
+      },
+    });
   }
 
   /** Inserts if there is no expected version, or updates only if the stored version is still the expected one. */

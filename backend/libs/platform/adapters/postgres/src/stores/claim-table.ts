@@ -11,6 +11,8 @@ import {
   StaleClaimError,
 } from '@platform/primitives';
 import {
+  AtMost,
+  EntityQueries,
   ManagerIntent,
   PersistenceError,
   PersistenceErrorCode,
@@ -23,13 +25,6 @@ import type {
 import type { ClaimRecordEntity } from '../entities/claim-record.entity.ts';
 import type { ClaimRecordManagers } from '../model/claim-record-managers.ts';
 import type { ClaimTableOptions } from '../model/claim-table-options.ts';
-
-/** Row returned by the `INSERT ... ON CONFLICT` of `claim`. Raw SQL returns the column names as they are. */
-interface ClaimedRow {
-  readonly claim_token: string | null;
-  readonly fingerprint: string;
-  readonly attempt: number | string;
-}
 
 /**
  * Logic of a three-phase claim table with the same fencing as `InMemoryIdempotencyStore`. It is parameterized
@@ -188,7 +183,7 @@ export class ClaimTable<R> {
    * Runs entirely inside the manager it receives: the `SELECT` of the live row and the `INSERT` must see the same state
    * and, with the `Write`, end up in the same transaction.
    * With no time to run the operation, only an already stored result is useful.
-   * TypeORM's `orUpdate` does not accept the conflict WHERE, and Postgres returns no row if that WHERE does not hold. Our own token tells whether the key was taken.
+   * Postgres returns no row when the conflict condition does not hold; our own token tells whether the key was taken.
    * The row was released or expired between the two statements: the caller retries.
    */
   private async claimIn(
@@ -206,34 +201,38 @@ export class ClaimTable<R> {
     }
     const claimToken = this.ids.next().toString();
     const leaseUntil = ClaimRules.computeLeaseUntil(request, now.getTime());
-    const table = this.tableName(manager);
     const tenant = this.tenantColumn
-      ? { column: ', tenant_id', value: ', $7' }
-      : { column: '', value: '' };
-    const claimed: ClaimedRow[] = await manager.query(
-      `INSERT INTO ${table} (key, state, fingerprint, claim_token, lease_until, attempt, created_at, updated_at${tenant.column}) ` +
-        `VALUES ($1, $2, $3, $4, $5, 1, $6, $6${tenant.value}) ` +
-        `ON CONFLICT (key) DO UPDATE SET claim_token = EXCLUDED.claim_token, lease_until = EXCLUDED.lease_until, ` +
-        `attempt = ${table}.attempt + 1, updated_at = EXCLUDED.updated_at ` +
-        `WHERE ${table}.state = $2 AND ${table}.lease_until <= EXCLUDED.updated_at ` +
-        'RETURNING claim_token, fingerprint, attempt',
-      [
+      ? { tenantId: request.tenantId ?? null }
+      : {};
+    const claimed = await EntityQueries.upsert(
+      manager,
+      this.entity,
+      {
         key,
-        ClaimState.InProgress,
-        request.fingerprint,
+        state: ClaimState.InProgress,
+        fingerprint: request.fingerprint,
         claimToken,
-        new Date(leaseUntil),
-        now,
-        ...(this.tenantColumn ? [request.tenantId ?? null] : []),
-      ],
+        leaseUntil: new Date(leaseUntil),
+        attempt: 1,
+        createdAt: now,
+        updatedAt: now,
+        ...tenant,
+      } as QueryDeepPartialEntity<ClaimRecordEntity>,
+      {
+        conflict: ['key'],
+        overwrite: ['claimToken', 'leaseUntil', 'updatedAt'],
+        increment: { attempt: 1 },
+        when: [{ state: ClaimState.InProgress, leaseUntil: new AtMost(now) }],
+        returning: ['claimToken', 'fingerprint', 'attempt'],
+      },
     );
     const row = claimed[0];
-    if (row !== undefined && row.claim_token === claimToken) {
+    if (row !== undefined && row.claimToken === claimToken) {
       return {
         state: ClaimState.Acquired,
         claimToken,
         leaseUntil,
-        fingerprint: row.fingerprint,
+        fingerprint: String(row.fingerprint),
         takeover: Number(row.attempt) > 1,
       };
     }
@@ -284,10 +283,5 @@ export class ClaimTable<R> {
           fingerprint: row.fingerprint,
         }
       : null;
-  }
-
-  /** Returns the quoted table name, to interpolate it into the raw SQL of `claim`. */
-  private tableName(manager: EntityManager): string {
-    return `"${manager.connection.getMetadata(this.entity).tableName}"`;
   }
 }

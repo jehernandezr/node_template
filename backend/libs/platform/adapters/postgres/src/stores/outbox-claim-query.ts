@@ -4,9 +4,8 @@ import {
   OutboxStatus,
   type OutboxRecord,
 } from '@platform/messaging';
-import { In, type EntityManager } from 'typeorm';
+import { In, type EntityManager, type SelectQueryBuilder } from 'typeorm';
 import { OutboxEntity } from '../entities/outbox.entity.ts';
-import { EnumSql } from '../entities/enum-sql.ts';
 import { OutboxRecordMapper } from './outbox-record.mapper.ts';
 
 interface OutboxCandidateRow {
@@ -26,27 +25,9 @@ interface OutboxCandidate {
 /**
  * Claims the due outbox records inside the transaction of the manager it receives: a single query with
  * `FOR UPDATE ... SKIP LOCKED` that respects per-group FIFO, and the lease with its fencing token.
- * The QueryBuilder cannot express the blocker's DISTINCT ON nor FOR UPDATE OF with SKIP LOCKED over a join.
  */
 export class OutboxClaimQuery {
-  private static readonly OPEN = EnumSql.list([
-    OutboxStatus.Pending,
-    OutboxStatus.Failed,
-  ]);
-
-  private static readonly PICK_SQL =
-    'SELECT o.id, o.group_id, o.created_at, o.seq FROM outbox o ' +
-    'LEFT JOIN (' +
-    'SELECT DISTINCT ON (group_id) group_id, created_at, seq FROM outbox ' +
-    `WHERE status IN (${OutboxClaimQuery.OPEN}) AND group_id IS NOT NULL ` +
-    'AND (next_attempt_at > $1 OR lease_expires_at > $1) ' +
-    'ORDER BY group_id, created_at, seq' +
-    ') blocker ON blocker.group_id = o.group_id ' +
-    `WHERE o.status IN (${OutboxClaimQuery.OPEN}) AND o.next_attempt_at <= $1 ` +
-    'AND (o.lease_expires_at IS NULL OR o.lease_expires_at <= $1) ' +
-    'AND (blocker.group_id IS NULL OR o.created_at < blocker.created_at ' +
-    'OR (o.created_at = blocker.created_at AND o.seq < blocker.seq)) ' +
-    'ORDER BY o.created_at, o.seq LIMIT $2 FOR UPDATE OF o SKIP LOCKED';
+  private static readonly OPEN = [OutboxStatus.Pending, OutboxStatus.Failed];
 
   constructor(private readonly clock: Clock) {}
 
@@ -63,10 +44,10 @@ export class OutboxClaimQuery {
     if (request.limit <= 0) {
       return [];
     }
-    const rows: OutboxCandidateRow[] = await manager.query(
-      OutboxClaimQuery.PICK_SQL,
-      [request.now, request.limit],
-    );
+    const rows = await OutboxClaimQuery.due(
+      manager,
+      request,
+    ).getRawMany<OutboxCandidateRow>();
     const picked = rows.map((row): OutboxCandidate => ({
       id: row.id,
       groupId: row.group_id,
@@ -100,6 +81,55 @@ export class OutboxClaimQuery {
   }
 
   /**
+   * The open records whose lease is free and whose turn in their group has come, oldest first, locked and skipping
+   * those another relay holds. A record waits while an earlier open record of its group is still pending a retry or
+   * leased.
+   */
+  private static due(
+    manager: EntityManager,
+    request: ClaimOutboxRequest,
+  ): SelectQueryBuilder<OutboxEntity> {
+    return manager
+      .createQueryBuilder(OutboxEntity, 'o')
+      .select([
+        'o.id AS id',
+        'o.group_id AS group_id',
+        'o.created_at AS created_at',
+        'o.seq AS seq',
+      ])
+      .leftJoin(
+        (blockers) =>
+          blockers
+            .select([
+              'b.group_id AS group_id',
+              'b.created_at AS created_at',
+              'b.seq AS seq',
+            ])
+            .from(OutboxEntity, 'b')
+            .distinctOn(['b.group_id'])
+            .where('b.status IN (:...open)')
+            .andWhere('b.groupId IS NOT NULL')
+            .andWhere('(b.nextAttemptAt > :now OR b.leaseExpiresAt > :now)')
+            .orderBy('b.group_id')
+            .addOrderBy('b.created_at')
+            .addOrderBy('b.seq'),
+        'blocker',
+        'blocker.group_id = o.group_id',
+      )
+      .where('o.status IN (:...open)', { open: OutboxClaimQuery.OPEN })
+      .andWhere('o.nextAttemptAt <= :now', { now: request.now })
+      .andWhere('(o.leaseExpiresAt IS NULL OR o.leaseExpiresAt <= :now)')
+      .andWhere(
+        '(blocker.group_id IS NULL OR o.createdAt < blocker.created_at OR (o.createdAt = blocker.created_at AND o.seq < blocker.seq))',
+      )
+      .orderBy('o.createdAt')
+      .addOrderBy('o.seq')
+      .limit(request.limit)
+      .setLock('pessimistic_write', undefined, ['o'])
+      .setOnLocked('skip_locked');
+  }
+
+  /**
    * Another relay may have locked (in its uncommitted claim) an earlier record of the group: `SKIP LOCKED`
    * skips it and its successor would look free. Discards the candidates of a group that has an earlier open record
    * outside the set this transaction just locked.
@@ -124,7 +154,7 @@ export class OutboxClaimQuery {
       .select(['o.id', 'o.groupId', 'o.createdAt', 'o.seq'])
       .where('o.groupId IN (:...groups)', { groups })
       .andWhere('o.status IN (:...open)', {
-        open: [OutboxStatus.Pending, OutboxStatus.Failed],
+        open: OutboxClaimQuery.OPEN,
       })
       .getMany();
     const mine = new Set(candidates.map((candidate) => candidate.id));
