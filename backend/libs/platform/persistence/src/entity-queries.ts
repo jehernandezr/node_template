@@ -17,14 +17,58 @@ export class OlderThan {
   constructor(readonly ms: number) {}
 }
 
+/** A stored value that is not greater than this one. */
+export class AtMost {
+  constructor(readonly value: unknown) {}
+}
+
+/**
+ * A PostgreSQL advisory lock: one numeric key, or a key inside a numeric space, one space per kind of resource. A text
+ * key is hashed by PostgreSQL.
+ */
+export class AdvisoryLock {
+  private constructor(readonly keys: readonly (number | string)[]) {}
+
+  /**
+   * A lock on one numeric key.
+   * @param key Lock key.
+   * @returns The lock.
+   */
+  static of(key: number): AdvisoryLock {
+    return new AdvisoryLock([key]);
+  }
+
+  /**
+   * A lock on a key inside a space.
+   * @param space Number of the space.
+   * @param key Resource key: a number, or a text hashed by PostgreSQL.
+   * @returns The lock.
+   */
+  static inSpace(space: number, key: number | string): AdvisoryLock {
+    return new AdvisoryLock([space, key]);
+  }
+
+  /**
+   * The arguments of the advisory lock functions, as placeholders over `keys`.
+   * @returns The SQL argument list.
+   */
+  arguments(): string {
+    return this.keys
+      .map((key, index) =>
+        typeof key === 'string' ? `hashtext($${index + 1})` : `$${index + 1}`,
+      )
+      .join(', ');
+  }
+}
+
 /** An array column that holds this value. */
 export class ArrayHas {
   constructor(readonly value: unknown) {}
 }
 
 /**
- * A condition on a stored row: each property equals its value, is `null`, holds the value of an `ArrayHas`, or is
- * `OlderThan` a span; all of them must hold.
+ * A condition on a stored row: each property equals its value, is `null`, holds the value of an `ArrayHas`, is
+ * `AtMost` a value or is `OlderThan` a span; all of them must hold.
  */
 export type StoredRowCondition<T> = Readonly<
   Partial<Record<PropertyOf<T>, unknown>>
@@ -320,38 +364,41 @@ export class EntityQueries {
   }
 
   /**
-   * Takes a session-level advisory lock on a key, waiting for it; `unlockSession` releases it.
-   * @param target Runner that holds the session.
-   * @param key Lock key.
+   * Takes an advisory lock, waiting for it. A session lock lasts until `unlock` releases it in the same session; a
+   * transaction lock, until the transaction ends.
+   * @param target Runner that holds the session, or manager of the transaction.
+   * @param lock Lock to take.
+   * @param mode Whether it is shared and whether it lasts for the transaction; exclusive and per session by default.
    */
-  static async lockSession(target: Queryable, key: number): Promise<void> {
-    await target.query('SELECT pg_advisory_lock($1)', [key]);
-  }
-
-  /**
-   * Releases a session-level advisory lock that `lockSession` took.
-   * @param target Runner that holds the session.
-   * @param key Lock key.
-   */
-  static async unlockSession(target: Queryable, key: number): Promise<void> {
-    await target.query('SELECT pg_advisory_unlock($1)', [key]);
-  }
-
-  /**
-   * Takes a transaction-level advisory lock on a key inside a space, released when the transaction ends.
-   * @param manager Manager of the transaction.
-   * @param space Number of the lock space, one per kind of resource.
-   * @param key Resource key, hashed by PostgreSQL.
-   */
-  static async lockForTransaction(
-    manager: EntityManager,
-    space: number,
-    key: string,
+  static async lock(
+    target: Queryable,
+    lock: AdvisoryLock,
+    mode: { readonly shared?: boolean; readonly transaction?: boolean } = {},
   ): Promise<void> {
-    await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
-      space,
-      key,
-    ]);
+    const scope = mode.transaction === true ? '_xact' : '';
+    const kind = mode.shared === true ? '_shared' : '';
+    await target.query(
+      `SELECT pg_advisory${scope}_lock${kind}(${lock.arguments()})`,
+      [...lock.keys],
+    );
+  }
+
+  /**
+   * Releases a session lock that `lock` took in the same session.
+   * @param target Runner that holds the session.
+   * @param lock Lock to release.
+   * @param mode Whether it was taken shared.
+   */
+  static async unlock(
+    target: Queryable,
+    lock: AdvisoryLock,
+    mode: { readonly shared?: boolean } = {},
+  ): Promise<void> {
+    const kind = mode.shared === true ? '_shared' : '';
+    await target.query(
+      `SELECT pg_advisory_unlock${kind}(${lock.arguments()})`,
+      [...lock.keys],
+    );
   }
 
   /**
@@ -434,6 +481,10 @@ export class EntityQueries {
         if (value instanceof OlderThan) {
           parameters.push(value.ms);
           return `${stored} < now() - make_interval(secs => $${parameters.length}::double precision / 1000)`;
+        }
+        if (value instanceof AtMost) {
+          parameters.push(value.value);
+          return `${stored} <= $${parameters.length}`;
         }
         if (value instanceof ArrayHas) {
           parameters.push(value.value);

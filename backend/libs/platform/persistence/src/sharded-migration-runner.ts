@@ -1,4 +1,4 @@
-import { EntityQueries } from './entity-queries.ts';
+import { AdvisoryLock, EntityQueries } from './entity-queries.ts';
 import type { DataSource } from 'typeorm';
 import type { CatalogDataSource } from './catalog-data-source.ts';
 import type { MigrationReport } from './model/migration-report.ts';
@@ -11,8 +11,8 @@ import type { ShardDataSources } from './shard-data-sources.ts';
  * `pg_advisory_lock` so two processes do not apply them at the same time. Used by the `migrate` binary of each app.
  */
 export class ShardedMigrationRunner {
-  /** `pg_advisory_lock` key of the platform migrations. */
-  static readonly LOCK_KEY = 7_948_310_215_002;
+  /** Advisory lock of the platform migrations. */
+  private static readonly LOCK = AdvisoryLock.of(7_948_310_215_002);
 
   constructor(
     private readonly lister: ShardLister,
@@ -58,7 +58,7 @@ export class ShardedMigrationRunner {
     const runner = dataSource.createQueryRunner('master');
     await runner.connect();
     try {
-      await EntityQueries.lockSession(runner, ShardedMigrationRunner.LOCK_KEY);
+      await EntityQueries.lock(runner, ShardedMigrationRunner.LOCK);
       try {
         const applied = await dataSource.runMigrations({ transaction: 'each' });
         return {
@@ -66,10 +66,7 @@ export class ShardedMigrationRunner {
           applied: applied.map((migration) => migration.name),
         };
       } finally {
-        await EntityQueries.unlockSession(
-          runner,
-          ShardedMigrationRunner.LOCK_KEY,
-        );
+        await EntityQueries.unlock(runner, ShardedMigrationRunner.LOCK);
       }
     } finally {
       await runner.release();
