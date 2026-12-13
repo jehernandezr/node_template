@@ -301,6 +301,60 @@ describe('deploy-environment.sh dry run', () => {
     }
   });
 
+  it('with PARALLEL_SERVICES deploys each service in its own order, then the after_services tasks and the suite', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy', {
+      PARALLEL_SERVICES: '1',
+    });
+
+    assert.equal(status, 0, stderr);
+    for (const service of SERVICES) {
+      assertInOrder(log, [
+        new RegExp(
+          `^\\+ terraform \\S+ apply .*services-${service}-base\\.tfplan`,
+        ),
+        new RegExp(`register-task-definition .*fixture-dev-${service}-migrate`),
+        new RegExp(`^\\+ terraform \\S+ apply .*services-${service}\\.tfplan`),
+      ]);
+      assert.match(stderr, new RegExp(`== ${service}\n`));
+    }
+    const lastStable = log.findLastIndex((line) =>
+      /^> aws ecs wait services-stable/.test(line),
+    );
+    const seeds = log
+      .map((line, index) => ({ line, index }))
+      .filter(({ line }) => /register-task-definition.*-seed\.json/.test(line));
+    assert.deepEqual(
+      seeds.map(({ line }) => /fixture-dev-(\S+)-seed\.json/.exec(line)![1]),
+      ['fixture-fargate', 'fixture-mixed'],
+    );
+    assert.ok(seeds.every(({ index }) => index > lastStable));
+    indexOf(log, /deploy-smoke:run/);
+  });
+
+  it('with PARALLEL_SERVICES fails after every service ends when one fails, and runs no seed or suite', () => {
+    deploy.stubs.on(
+      'terraform',
+      'stacks/service plan .*@-backend-config=\\S+services/fixture-lambda/backend\\.tfvars',
+      'plan failed\n',
+      1,
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy', {
+      PARALLEL_SERVICES: '1',
+    });
+
+    assert.notEqual(status, 0);
+    assert.match(stderr, /The deploy of fixture-lambda failed/);
+    indexOf(log, /^\+ terraform \S+ apply .*services-fixture-mixed\.tfplan/);
+    assert.equal(
+      log.filter((line) => /-seed\.json|deploy-smoke:run/.test(line)).length,
+      0,
+    );
+  });
+
   it('runs the suite with the test inbox of the platform stack as its mailbox, and writes no secret', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 

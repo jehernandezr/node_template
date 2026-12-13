@@ -65,6 +65,8 @@ services:
         '-c',
         'shared_buffers=64MB',
         '-c',
+        'max_connections=400',
+        '-c',
         'ssl=on',
         '-c',
         'ssl_cert_file=/var/lib/postgresql/tls/server.pem',

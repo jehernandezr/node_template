@@ -187,6 +187,7 @@ describe('EmulatorDeploy', () => {
     assert.equal(env.ECR_PREFIX, 'node-template-dev');
     assert.equal(env.MANIFEST, join(workDir, 'artifact-manifest.json'));
     assert.equal(env.ENV, 'dev');
+    assert.equal(env.PARALLEL_SERVICES, '1');
     assert.equal(
       env.TF_PLUGIN_CACHE_DIR,
       join(workDir, '..', 'terraform-plugin-cache'),
@@ -292,6 +293,11 @@ describe('EmulatorDeploy', () => {
     assert.equal(env.TF_LOG_CORE, 'INFO');
     assert.equal(env.TF_LOG_PROVIDER, 'DEBUG');
     assert.equal(env.TF_LOG_PATH, join(workDir, 'terraform.log'));
+    assert.equal(
+      env.PARALLEL_SERVICES,
+      '0',
+      'a recording reads one Terraform log in order',
+    );
     const recorded = JSON.parse(
       readFileSync(join(workDir, 'recorded.json'), 'utf8'),
     );

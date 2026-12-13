@@ -54,6 +54,12 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 
 ## Decisions
 
+### Emulator deploy in CI (2026-12-12)
+
+- A pull request deploys `dev` on the emulator and runs `deploy-smoke`, with the services deployed at the same time. The destroy, the recording of the AWS calls and the deploy policy check run on `main` only, after the merge.
+- The job runs only when a deployed input changes: services, libraries, contracts, infrastructure, the deploy smoke suite or the pipeline. A change to docs, the front or the repository tooling skips it.
+- A failed run uploads the container logs, so the error of a service that answered a failed smoke check can be read.
+
 ### Local environment (2026-12-06)
 
 - A stack bug the emulator finds is fixed in the stack: the edge stack no longer puts a `depends_on` on the CloudFront module, which deferred its data sources and left the managed policy ids unknown in the plan, an error AWS would raise too.

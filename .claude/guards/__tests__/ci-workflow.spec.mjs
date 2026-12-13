@@ -210,21 +210,60 @@ describe('CI workflow', () => {
     }
   });
 
-  it('deploys and destroys dev on the emulator with the real pipeline natively on ARM64 when the artifacts change, checks the deploy policy against the recorded calls, and ci-ok waits for it', () => {
+  it('deploys dev on the emulator with the real pipeline natively on ARM64 when a deployed input changes, and ci-ok waits for it', () => {
     const deploy = ci.job('emulator-deploy');
     assert.match(deploy, /runs-on: ubuntu-24\.04-arm/);
-    assert.match(deploy, /if: needs\.changes\.outputs\.artifact == 'true'/);
+    assert.match(deploy, /if: needs\.changes\.outputs\.deploy == 'true'/);
     assert.match(deploy, /uses: hashicorp\/setup-terraform@[0-9a-f]{40} /);
     assert.match(deploy, /uses: imjasonh\/setup-crane@[0-9a-f]{40} /);
     assert.match(
       deploy,
-      /run: node backend\/infra\/rehearsal\/emulator-deploy-cli\.ts --destroy --record\n/,
+      /if: github\.event_name != 'push'\n\s+run: node backend\/infra\/rehearsal\/emulator-deploy-cli\.ts\n/,
+    );
+    assert.ok(ci.needs('ci-ok').includes('emulator-deploy'));
+  });
+
+  it('on main also destroys the emulator deploy, records its AWS calls and checks the deploy policy against them', () => {
+    const deploy = ci.job('emulator-deploy');
+    assert.match(
+      deploy,
+      /if: github\.event_name == 'push'\n\s+run: node backend\/infra\/rehearsal\/emulator-deploy-cli\.ts --destroy --record\n/,
     );
     assert.match(
       deploy,
-      /DEPLOY_ACTIONS_RECORDED="\$HOME\/\.cache\/nt-emulator\/deploy\/dev\/recorded\.json"[^\n]*\n\s+node [^\n]*deploy-policy\.spec\.ts/,
+      /if: github\.event_name == 'push'\n\s+working-directory: backend\/infra\/terraform\n\s+run: \|\n\s+DEPLOY_ACTIONS_RECORDED="\$HOME\/\.cache\/nt-emulator\/deploy\/dev\/recorded\.json"[^\n]*\n\s+node [^\n]*deploy-policy\.spec\.ts/,
     );
-    assert.ok(ci.needs('ci-ok').includes('emulator-deploy'));
+  });
+
+  it('uploads the container logs of the emulator when its deploy fails', () => {
+    const deploy = ci.job('emulator-deploy');
+    assert.match(deploy, /if: failure\(\)\n\s+run: \|\n[^]*docker logs/);
+    assert.match(deploy, /name: emulator-container-logs/);
+  });
+
+  it('runs the emulator deploy for the services, contracts and infrastructure, and not for docs, the front or the tooling', () => {
+    const globs = filterGlobs(ci.job('changes'), 'deploy');
+    const matched = (path) => globs.some((glob) => glob.matches(path));
+    for (const path of [
+      'backend/apps/tasks/src/main.ts',
+      'backend/libs/contracts/sagas/src/contract.ts',
+      'backend/libs/platform/http/src/index.ts',
+      'backend/infra/terraform/stacks/service/main.tf',
+      'backend/e2e/deploy-smoke/src/__tests__/deploy-smoke.e2e.spec.ts',
+      'pnpm-lock.yaml',
+      '.github/workflows/ci.yml',
+    ]) {
+      assert.ok(matched(path), `${path} must run the emulator deploy`);
+    }
+    for (const path of [
+      'docs/decisions.md',
+      'front/apps/web_shell/lib/main.dart',
+      '.claude/guards/check-language.mjs',
+      'backend/tools/generators/src/main.ts',
+      'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e.spec.ts',
+    ]) {
+      assert.ok(!matched(path), `${path} must not run the emulator deploy`);
+    }
   });
 
   it('rejects a destructive migration outside MigrationPhase.Contract in the guards job, which ci-ok waits for', () => {
