@@ -1,6 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { EntityManager } from 'typeorm';
-import { EntityQueries } from '../entity-queries.ts';
+import { EntityQueries, OlderThan } from '../entity-queries.ts';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
 import { ProbeEntity } from './utils/probe.entity.ts';
@@ -99,6 +99,30 @@ new ContainerRuntime(process.env).describeIfAvailable(
             { conflict: ['id'], increment: { priority: 1 }, returning: ['id'] },
           ),
         ),
+      ).resolves.toEqual([{ id: OTHER }]);
+    });
+
+    it('updates a conflicting row only when it matches a condition', async () => {
+      const guarded = (
+        when: Parameters<typeof EntityQueries.upsert<ProbeEntity>>[3]['when'],
+      ) =>
+        inTenant((manager) =>
+          EntityQueries.upsert(
+            manager,
+            ProbeEntity,
+            { id: OTHER, tenantId, name: 'guarded', priority: 0 },
+            { conflict: ['id'], overwrite: ['name'], when, returning: ['id'] },
+          ),
+        );
+
+      await expect(
+        guarded([{ name: 'absent' }, { updatedAt: new OlderThan(3_600_000) }]),
+      ).resolves.toEqual([]);
+      await expect(
+        guarded([
+          { name: 'absent' },
+          { name: 'new', updatedAt: new OlderThan(0) },
+        ]),
       ).resolves.toEqual([{ id: OTHER }]);
     });
 

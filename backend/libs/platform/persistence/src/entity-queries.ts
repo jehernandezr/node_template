@@ -12,6 +12,16 @@ import { PersistenceError } from './errors/persistence-error.ts';
 /** Property names of an entity, as the options of `EntityQueries` take them. */
 type PropertyOf<T> = keyof T & string;
 
+/** A stored instant older than this many milliseconds, measured with the database clock. */
+export class OlderThan {
+  constructor(readonly ms: number) {}
+}
+
+/** A condition on the stored row: each property equals its value, or is `OlderThan` a span. */
+export type StoredRowCondition<T> = Readonly<
+  Partial<Record<PropertyOf<T>, unknown>>
+>;
+
 /** What `EntityQueries.upsert` does when the row already exists. */
 export interface UpsertOptions<T> {
   /** Properties of the unique key that decides the conflict. */
@@ -26,6 +36,8 @@ export interface UpsertOptions<T> {
   readonly increment?: Readonly<Partial<Record<PropertyOf<T>, number>>>;
   /** Properties that are set to `null`. */
   readonly clear?: readonly PropertyOf<T>[];
+  /** Updates the stored row only when it matches one of these conditions; otherwise the statement changes nothing. */
+  readonly when?: readonly StoredRowCondition<T>[];
   /** Properties the statement returns, keyed by property name. */
   readonly returning?: readonly PropertyOf<T>[];
 }
@@ -115,9 +127,26 @@ export class EntityQueries {
         : ` RETURNING ${options.returning
             .map((property) => `${column(property)} AS ${escape(property)}`)
             .join(', ')}`;
+    const conditions = (options.when ?? []).map((condition) =>
+      Object.entries(condition)
+        .map(([property, value]) => {
+          const stored = `${table}.${column(property)}`;
+          if (value instanceof OlderThan) {
+            parameters.push(value.ms);
+            return `${stored} < now() - make_interval(secs => $${parameters.length}::double precision / 1000)`;
+          }
+          parameters.push(value);
+          return `${stored} = $${parameters.length}`;
+        })
+        .join(' AND '),
+    );
+    const when =
+      conditions.length === 0
+        ? ''
+        : ` WHERE ${conditions.map((condition) => `(${condition})`).join(' OR ')}`;
     const conflict = options.conflict.map(column).join(', ');
     const rows: unknown = await manager.query(
-      `${insert} ON CONFLICT (${conflict}) DO UPDATE SET ${sets.join(', ')}${returning}`,
+      `${insert} ON CONFLICT (${conflict}) DO UPDATE SET ${sets.join(', ')}${when}${returning}`,
       parameters,
     );
     return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
