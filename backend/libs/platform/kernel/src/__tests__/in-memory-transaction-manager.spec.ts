@@ -1,4 +1,4 @@
-import { InMemoryTransactionManager } from './utils/in-memory-transaction-manager.ts';
+import { InMemoryTransactionManager } from './utils/doubles/in-memory-transaction-manager.ts';
 
 describe('InMemoryTransactionManager', () => {
   it('counts a commit when the work resolves', async () => {

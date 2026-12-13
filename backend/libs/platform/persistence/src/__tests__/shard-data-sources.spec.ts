@@ -1,8 +1,8 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { ShardDataSources } from '../shard-data-sources.ts';
-import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
-import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
+import { FakeDataSourceFactory } from './utils/doubles/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './utils/doubles/fake-instance-endpoint-resolver.ts';
 
 const SHARD_A = { logicalShard: 'svc_shard_a', instance: 'instance-1' };
 const SHARD_B = { logicalShard: 'svc_shard_b', instance: 'instance-1' };

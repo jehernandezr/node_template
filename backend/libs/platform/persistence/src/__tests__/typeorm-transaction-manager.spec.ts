@@ -11,9 +11,9 @@ import { ShardDataSources } from '../shard-data-sources.ts';
 import { ShardResolver } from '../shard-resolver.ts';
 import { ShardTargets } from '../shard-targets.ts';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.ts';
-import { StubDataSource } from './utils/stub-data-source.ts';
-import { StubQueryRunner } from './utils/stub-query-runner.ts';
-import { StubShardedLayer } from './utils/stub-sharded-layer.ts';
+import { StubDataSource } from './utils/doubles/stub-data-source.ts';
+import { StubQueryRunner } from './utils/doubles/stub-query-runner.ts';
+import { StubShardedLayer } from './utils/doubles/stub-sharded-layer.ts';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
 const TENANT_B = StubShardedLayer.TENANT_B;

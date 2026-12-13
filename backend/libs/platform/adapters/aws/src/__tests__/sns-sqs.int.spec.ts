@@ -37,7 +37,7 @@ import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
 import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
 import { SqsPoller } from '../sqs-poller.ts';
-import { LocalStackProvisioner } from './utils/localstack-provisioner.ts';
+import { LocalStackProvisioner } from './utils/servers/localstack-provisioner.ts';
 import { PollUntil } from './utils/poll-until.ts';
 import {
   GenerateReport,
@@ -45,8 +45,8 @@ import {
   RenderReport,
   TaskClosed,
   TaskReopened,
-} from './utils/test-contracts.ts';
-import { TestTopology } from './utils/test-topology.ts';
+} from './utils/samples/test-contracts.ts';
+import { TestTopology } from './utils/samples/test-topology.ts';
 
 jest.setTimeout(180_000);
 

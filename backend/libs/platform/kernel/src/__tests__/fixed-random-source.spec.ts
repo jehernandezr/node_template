@@ -1,4 +1,4 @@
-import { FixedRandomSource } from './utils/fixed-random-source.ts';
+import { FixedRandomSource } from './utils/doubles/fixed-random-source.ts';
 
 describe('FixedRandomSource', () => {
   it('cycles through the given values', () => {

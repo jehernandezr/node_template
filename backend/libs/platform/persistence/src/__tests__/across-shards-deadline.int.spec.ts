@@ -11,11 +11,11 @@ import type { DatabaseEndpoint } from '../model/database-endpoint.ts';
 import { PasswordDatabaseTokenProvider } from '../password-database-token-provider.ts';
 import { PostgresDataSourceFactory } from '../postgres-data-source-factory.ts';
 import { ShardDataSources } from '../shard-data-sources.ts';
-import { FakeTransactionManager } from './utils/fake-transaction-manager.ts';
-import { FixedInstanceEndpointResolver } from './utils/fixed-instance-endpoint-resolver.ts';
-import { SilentTcpServer } from './utils/silent-tcp-server.ts';
-import { StaticShardLister } from './utils/static-shard-lister.ts';
-import { TestDatabaseServer } from './utils/test-database-server.ts';
+import { FakeTransactionManager } from './utils/doubles/fake-transaction-manager.ts';
+import { FixedInstanceEndpointResolver } from './utils/doubles/fixed-instance-endpoint-resolver.ts';
+import { SilentTcpServer } from './utils/servers/silent-tcp-server.ts';
+import { StaticShardLister } from './utils/doubles/static-shard-lister.ts';
+import { TestDatabaseServer } from './utils/servers/test-database-server.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 const runtime = new ContainerRuntime(process.env);

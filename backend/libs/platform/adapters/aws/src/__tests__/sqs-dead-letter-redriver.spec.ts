@@ -5,9 +5,9 @@ import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { DeadLetterAttribute } from '../dead-letter-attribute.enum.ts';
 import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
 import type { SqsDelivery } from '../sqs-delivery.ts';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
-import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { TestTopology } from './utils/test-topology.ts';
+import { AWS_TEST_SETTINGS } from './utils/servers/aws-test-settings.ts';
+import { FakeSqsClient } from './utils/doubles/fake-sqs-client.ts';
+import { TestTopology } from './utils/samples/test-topology.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 function setup(queueName: string) {

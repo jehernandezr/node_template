@@ -1,6 +1,6 @@
 import { DatabaseKind } from '../model/database-kind.enum.ts';
 import { EntityRegistry } from '../entity-registry.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
 
 class ReportEntity {}
 

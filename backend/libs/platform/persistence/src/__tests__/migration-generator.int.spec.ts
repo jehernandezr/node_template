@@ -12,8 +12,8 @@ import type { MigrationGenerateRequest } from '../model/migration-generate-reque
 import type { DatabaseSetDefinition } from '../model/database-set-definition.ts';
 import { MigrationSourceRenderer } from '../migration-source-renderer.ts';
 import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
+import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
 
 jest.setTimeout(180_000);
 

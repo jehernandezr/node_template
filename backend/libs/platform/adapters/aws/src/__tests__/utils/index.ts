@@ -1,9 +1,9 @@
-export { AWS_TEST_SETTINGS } from './aws-test-settings.ts';
-export { CountingCredentialsProvider } from './counting-credentials-provider.ts';
-export { LocalStackSecretsServer } from './localstack-secrets-server.ts';
-export { FakeSesClient } from './fake-ses-client.ts';
-export { FakeSnsClient } from './fake-sns-client.ts';
-export { FakeSqsClient } from './fake-sqs-client.ts';
+export { AWS_TEST_SETTINGS } from './servers/aws-test-settings.ts';
+export { CountingCredentialsProvider } from './doubles/counting-credentials-provider.ts';
+export { LocalStackSecretsServer } from './servers/localstack-secrets-server.ts';
+export { FakeSesClient } from './doubles/fake-ses-client.ts';
+export { FakeSnsClient } from './doubles/fake-sns-client.ts';
+export { FakeSqsClient } from './doubles/fake-sqs-client.ts';
 export {
   GenerateReport,
   LedgerEvents,
@@ -14,12 +14,18 @@ export {
   ledgerContract,
   reportsContract,
   tasksContract,
-} from './test-contracts.ts';
-export { SdkResponderTable } from './sdk-responder-table.ts';
-export { SesInboxMessages, type TestEmail } from './ses-inbox-messages.ts';
-export { StaticCredentialsProvider } from './static-credentials-provider.ts';
-export type { SdkCommand, SdkCommandClass } from './sdk-responder-table.ts';
-export { ThrowingLogger } from './throwing-logger.ts';
+} from './samples/test-contracts.ts';
+export { SdkResponderTable } from './doubles/sdk-responder-table.ts';
+export {
+  SesInboxMessages,
+  type TestEmail,
+} from './samples/ses-inbox-messages.ts';
+export { StaticCredentialsProvider } from './doubles/static-credentials-provider.ts';
+export type {
+  SdkCommand,
+  SdkCommandClass,
+} from './doubles/sdk-responder-table.ts';
+export { ThrowingLogger } from './doubles/throwing-logger.ts';
 export { PublishCommand } from '@aws-sdk/client-sns';
 export {
   DeleteMessageBatchCommand,

@@ -1,4 +1,4 @@
-import type { ProbeDatabase } from './probe-database.ts';
+import type { ProbeDatabase } from './servers/probe-database.ts';
 
 /**
  * Walks the tables of a migrated shard and lists those with a `tenant_id` column that have neither forced row

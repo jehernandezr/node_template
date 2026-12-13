@@ -4,9 +4,9 @@ import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { PersistenceFeature } from '../persistence-feature.ts';
 import type { RepositoryKit } from '../repository-kit.ts';
 import { TenantIsolatedRepository } from '../tenant-isolated-repository.ts';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
-import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
+import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
+import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

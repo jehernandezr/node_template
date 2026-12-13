@@ -1,7 +1,7 @@
 import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { HealthRegistry, LoggerPort } from '@platform/observability';
-import { StaticTokenProvider } from '../../../__tests__/utils/static-token-provider.ts';
+import { StaticTokenProvider } from '../../../__tests__/utils/doubles/static-token-provider.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**

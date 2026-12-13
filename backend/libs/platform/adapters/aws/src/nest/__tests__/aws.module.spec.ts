@@ -6,15 +6,15 @@ import type { DynamicModule } from '@nestjs/common';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { MessagingErrorCode, topologyFromContracts } from '@platform/messaging';
-import { FakeSesClient } from '../../__tests__/utils/fake-ses-client.ts';
-import { FakeSnsClient } from '../../__tests__/utils/fake-sns-client.ts';
-import { FakeSqsClient } from '../../__tests__/utils/fake-sqs-client.ts';
+import { FakeSesClient } from '../../__tests__/utils/doubles/fake-ses-client.ts';
+import { FakeSnsClient } from '../../__tests__/utils/doubles/fake-sns-client.ts';
+import { FakeSqsClient } from '../../__tests__/utils/doubles/fake-sqs-client.ts';
 import {
   ledgerContract,
   reportsContract,
   TaskClosed,
   tasksContract,
-} from '../../__tests__/utils/test-contracts.ts';
+} from '../../__tests__/utils/samples/test-contracts.ts';
 import { ElastiCacheIamAuthTokenProvider } from '../../elasticache-iam-auth-token-provider.ts';
 import { RdsIamDatabaseTokenProvider } from '../../rds/rds-iam-database-token-provider.ts';
 import { SnsSqsMessageBus } from '../../sns-sqs-message-bus.ts';

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Valkey } from 'iovalkey';
-import type { ValkeyTestServer } from '../../../__tests__/utils/valkey-test-server.ts';
+import type { ValkeyTestServer } from '../../../__tests__/utils/servers/valkey-test-server.ts';
 
 /**
  * The two auth Valkey users with the Terraform rules: the identity

@@ -3,9 +3,9 @@ import type { SchedulingMode } from '@platform/scheduling';
 import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.ts';
 import type { TerminationTarget } from '../../nest/bootstrap/termination-target.ts';
 import type { ServiceDefinition } from '../../service-definition.ts';
-import type { IdentityStub } from './identity-stub.ts';
-import type { ServiceTestServers } from './service-test-servers.ts';
-import type { TestServer } from './test-server.ts';
+import type { IdentityStub } from './doubles/identity-stub.ts';
+import type { ServiceTestServers } from './servers/service-test-servers.ts';
+import type { TestServer } from './servers/test-server.ts';
 
 /** What a service's test app is made of. */
 export interface ServiceTestAppOptions {

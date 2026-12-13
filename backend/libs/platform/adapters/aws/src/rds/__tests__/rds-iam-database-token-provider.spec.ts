@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import type { AwsCredentials } from '../../aws-credentials.ts';
-import { PresignedTokenVerifier } from '../../__tests__/utils/presigned-token-verifier.ts';
-import { StaticCredentialsProvider } from '../../__tests__/utils/static-credentials-provider.ts';
+import { PresignedTokenVerifier } from '../../__tests__/utils/doubles/presigned-token-verifier.ts';
+import { StaticCredentialsProvider } from '../../__tests__/utils/doubles/static-credentials-provider.ts';
 import { RdsIamDatabaseTokenProvider } from '../rds-iam-database-token-provider.ts';
 
 const REGION = 'us-east-1';

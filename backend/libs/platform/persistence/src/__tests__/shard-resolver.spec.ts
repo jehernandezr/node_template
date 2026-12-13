@@ -1,6 +1,6 @@
 import { ShardAccess } from '@platform/sharding';
 import { ShardTargets } from '../shard-targets.ts';
-import { StubShardedLayer } from './utils/stub-sharded-layer.ts';
+import { StubShardedLayer } from './utils/doubles/stub-sharded-layer.ts';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
 const TENANT_B = StubShardedLayer.TENANT_B;

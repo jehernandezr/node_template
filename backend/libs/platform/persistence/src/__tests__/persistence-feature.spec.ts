@@ -1,5 +1,5 @@
 import { PersistenceFeature } from '../persistence-feature.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
 
 describe('PersistenceFeature', () => {
   it('registers no entities by default', () => {

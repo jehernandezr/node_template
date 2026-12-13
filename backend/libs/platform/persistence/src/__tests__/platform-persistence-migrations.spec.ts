@@ -4,7 +4,7 @@ import { PlatformOwnerMaintenance1794600000003 } from '../migrations/platform-ow
 import { PlatformPartitionGuard1794600000004 } from '../migrations/platform-partition-guard.migration.ts';
 import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
 import { PlatformSchemaSql } from '../migrations/platform-schema-sql.ts';
-import { StubDataSource } from './utils/stub-data-source.ts';
+import { StubDataSource } from './utils/doubles/stub-data-source.ts';
 
 /** Statements as recorded by `StubQueryRunner.calls`, without parameters. */
 function recorded(statements: readonly string[]): string[] {

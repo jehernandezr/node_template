@@ -6,9 +6,9 @@ import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.ts';
 import type { RunningService } from '../../nest/bootstrap/running-service.ts';
 import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.ts';
 import { InternalRpcsClient } from './internal-rpcs-client.ts';
-import type { ProbeDatabase } from './probe-database.ts';
+import type { ProbeDatabase } from './servers/probe-database.ts';
 import type { ServiceTestAppOptions } from './service-test-app-options.ts';
-import type { TestServer } from './test-server.ts';
+import type { TestServer } from './servers/test-server.ts';
 
 /**
  * A whole service over real PostgreSQL and Valkey for integration and end-to-end tests: it starts the databases and the

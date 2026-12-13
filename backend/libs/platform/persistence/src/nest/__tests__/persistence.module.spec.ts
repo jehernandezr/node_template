@@ -35,12 +35,12 @@ import { ShardDataSources } from '../../shard-data-sources.ts';
 import { ShardResolver } from '../../shard-resolver.ts';
 import { ShardedMigrationRunner } from '../../sharded-migration-runner.ts';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
-import { FakeDataSourceFactory } from '../../__tests__/utils/fake-data-source-factory.ts';
-import { FakeInstanceEndpointResolver } from '../../__tests__/utils/fake-instance-endpoint-resolver.ts';
-import { ProbeDatabaseSets } from '../../__tests__/utils/probe-database-sets.ts';
-import { ProbeEntity } from '../../__tests__/utils/probe.entity.ts';
-import { RecordingDatabaseTokenProvider } from '../../__tests__/utils/recording-database-token-provider.ts';
-import { StaticShardLister } from '../../__tests__/utils/static-shard-lister.ts';
+import { FakeDataSourceFactory } from '../../__tests__/utils/doubles/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from '../../__tests__/utils/doubles/fake-instance-endpoint-resolver.ts';
+import { ProbeDatabaseSets } from '../../__tests__/utils/samples/probe-database-sets.ts';
+import { ProbeEntity } from '../../__tests__/utils/samples/probe.entity.ts';
+import { RecordingDatabaseTokenProvider } from '../../__tests__/utils/doubles/recording-database-token-provider.ts';
+import { StaticShardLister } from '../../__tests__/utils/doubles/static-shard-lister.ts';
 import { PersistenceModule } from '../persistence.module.ts';
 
 /** Entity of a module that works per user, to check that its declaration does not mix with the tenant one. */

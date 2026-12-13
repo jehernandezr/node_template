@@ -6,8 +6,8 @@ import type {
 } from '@platform/http/test-utils';
 import { IdentityEmailTemplate } from '../../shared/enums/identity-email-template.enum.ts';
 import type { IdentityEntry } from './identity-entry.ts';
-import { AccessTokenClaimsReader } from './access-token-claims.ts';
-import { DeviceKey } from './device-key.ts';
+import { AccessTokenClaimsReader } from './authenticators/access-token-claims.ts';
+import { DeviceKey } from './authenticators/device-key.ts';
 
 /** A test user who goes through identity over HTTP as the app would. */
 export class IdentityJourney {

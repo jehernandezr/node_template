@@ -2,9 +2,9 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { EntityManager } from 'typeorm';
 import { AdvisoryLock, EntityQueries, OlderThan } from '../entity-queries.ts';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
-import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
+import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
+import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

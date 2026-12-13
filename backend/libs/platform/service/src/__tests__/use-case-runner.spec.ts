@@ -10,10 +10,10 @@ import { ServiceMetric } from '../service-metric.enum.ts';
 import { ServiceMetricAttribute } from '../service-metric-attribute.enum.ts';
 import { UseCaseOutcome } from '../use-case-outcome.enum.ts';
 import { UseCaseRunner } from '../use-case-runner.ts';
-import { AdvancingUseCase } from './utils/advancing-use-case.ts';
-import { CountingTransactionManager } from './utils/counting-transaction-manager.ts';
-import { EchoUseCase } from './utils/echo-use-case.ts';
-import { FailingUseCase } from './utils/failing-use-case.ts';
+import { AdvancingUseCase } from './utils/samples/advancing-use-case.ts';
+import { CountingTransactionManager } from './utils/doubles/counting-transaction-manager.ts';
+import { EchoUseCase } from './utils/samples/echo-use-case.ts';
+import { FailingUseCase } from './utils/samples/failing-use-case.ts';
 
 describe('UseCaseRunner', () => {
   let metrics: InMemoryMetrics;

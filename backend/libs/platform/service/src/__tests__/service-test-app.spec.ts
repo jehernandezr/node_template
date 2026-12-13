@@ -1,8 +1,8 @@
 import { HttpApplicationConfigurer } from '../nest/bootstrap/http-application-configurer.ts';
 import { ServiceDefinitionBuilder } from './utils/service-definition.builder.ts';
 import { ServiceTestApp } from './utils/service-test-app.ts';
-import { ServiceTestServers } from './utils/service-test-servers.ts';
-import type { TestServer } from './utils/test-server.ts';
+import { ServiceTestServers } from './utils/servers/service-test-servers.ts';
+import type { TestServer } from './utils/servers/test-server.ts';
 
 class NoHttpSetup extends HttpApplicationConfigurer {
   override configure(): Promise<void> {

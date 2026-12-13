@@ -142,7 +142,7 @@ describe('backend/isolated-server-suites.json', () => {
 
   it('creates roles on the shared server only through TestDatabaseServer.ensureRole', () => {
     const ensureRole =
-      'libs/platform/persistence/src/__tests__/utils/test-database-server.ts';
+      'libs/platform/persistence/src/__tests__/utils/servers/test-database-server.ts';
     const outsideListed = [
       ...suites.files.filter((suite) => !listed.includes(suite)),
       ...suites.utilitiesChangingServerState(),
@@ -165,7 +165,7 @@ describe('backend/isolated-server-suites.json', () => {
       join(ROOT, 'backend/jest.servers.cjs'),
     );
     const isolated = suites.text(
-      'libs/platform/persistence/src/__tests__/utils/isolated-postgres-server.ts',
+      'libs/platform/persistence/src/__tests__/utils/servers/isolated-postgres-server.ts',
     );
     const image = /IMAGE = '([^']+)'/.exec(isolated)?.[1];
     const settings = [
