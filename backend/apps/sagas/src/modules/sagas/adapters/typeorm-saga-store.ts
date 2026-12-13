@@ -53,6 +53,10 @@ const STEP_OVERWRITE_COLUMNS: readonly string[] = [
   'traceparent',
   'started_at',
   'finished_at',
+  'forward_only',
+  'compensation_call_id',
+  'compensation_input',
+  'compensation_ready',
 ];
 
 /** Log key columns, for the upsert. */

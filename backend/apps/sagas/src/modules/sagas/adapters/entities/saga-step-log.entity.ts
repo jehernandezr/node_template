@@ -68,4 +68,21 @@ export class SagaStepLogEntity {
     transformer: new TimestampTransformer(),
   })
   finishedAt!: Date | null;
+
+  @Column({ type: 'boolean', name: 'forward_only', nullable: false })
+  forwardOnly!: boolean;
+
+  @Column({
+    type: 'varchar',
+    length: 200,
+    name: 'compensation_call_id',
+    nullable: true,
+  })
+  compensationCallId!: string | null;
+
+  @Column({ type: 'jsonb', name: 'compensation_input', nullable: true })
+  compensationInput!: unknown;
+
+  @Column({ type: 'boolean', name: 'compensation_ready', nullable: false })
+  compensationReady!: boolean;
 }

@@ -38,7 +38,10 @@ export class SagaInstanceBuilder {
     });
   }
 
-  /** Log entry of a step, forward and in `Dispatched` by default. */
+  /**
+   * Log entry of a step, forward and in `Dispatched` by default. A forward entry records a ready compensation
+   * `svc.undo<index>.v1`; a compensation entry records none.
+   */
   static aStep(
     sagaId: string,
     stepIndex: number,
@@ -58,6 +61,12 @@ export class SagaInstanceBuilder {
       traceparent: null,
       startedAt: SagaInstanceBuilder.NOW,
       finishedAt: null,
+      forwardOnly: false,
+      compensationCallId:
+        direction === StepDirection.Forward ? `svc.undo${stepIndex}.v1` : null,
+      compensationInput:
+        direction === StepDirection.Forward ? { undo: stepIndex } : undefined,
+      compensationReady: direction === StepDirection.Forward,
       ...overrides,
     };
   }

@@ -275,6 +275,7 @@ export class InMemorySagaStore extends SagaStore {
       ...entry,
       input: SagaInstance.clone(entry.input),
       output: SagaInstance.clone(entry.output),
+      compensationInput: SagaInstance.clone(entry.compensationInput),
       startedAt: new Date(entry.startedAt.getTime()),
       finishedAt:
         entry.finishedAt === null ? null : new Date(entry.finishedAt.getTime()),

@@ -16,7 +16,7 @@ import {
   type StepInputOf,
   type StepOutputOf,
 } from '../saga.ts';
-import { SagaIssueCode, StepStatus } from '../../domain/saga.enum.ts';
+import { SagaIssueCode } from '../../domain/saga.enum.ts';
 import type { SagaManager } from '../saga-manager.ts';
 import { FakeParticipant, SagaEngineKit } from '../../__tests__/utils/index.ts';
 
@@ -169,23 +169,15 @@ describe('Saga.compile', () => {
     ]);
   });
 
-  it('uses the recorded forward input as the default compensation input', () => {
+  it('uses the step input as the default compensation input', () => {
     const saga = new InlineSaga<Order>('default-compensation', (step) => {
       step(CREATE_A, { input: () => ({ name: 'x' }) });
     });
     const [step] = saga.compile(resolver).steps;
 
-    expect(
-      step?.compensationInput(
-        { sku: 'k' },
-        {
-          input: { name: 'x' },
-          output: undefined,
-          idempotencyKey: 'k',
-          status: StepStatus.Dispatched,
-        },
-      ),
-    ).toEqual({ name: 'x' });
+    expect(step?.compensationInput({ sku: 'k' }, { name: 'x' })).toEqual({
+      name: 'x',
+    });
   });
 
   it('the default input of a step is undefined', () => {

@@ -8,7 +8,6 @@ import type {
 import type { z } from 'zod';
 import { SagaIssueCode } from '../domain/saga.enum.ts';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
-import type { ForwardEntry } from './saga-instance.ts';
 
 /** How one step builds its input, applies its output and builds its compensation input. */
 export interface SagaStepOptions<TState, TIn, TOut> {
@@ -16,11 +15,12 @@ export interface SagaStepOptions<TState, TIn, TOut> {
   readonly input?: (state: TState) => TIn;
   /** Applies the output to a copy of the state, which the saga then saves. */
   readonly onSuccess?: (state: TState, output: TOut) => void;
-  /** Builds the compensation input. Defaults to the input recorded going forward. */
-  readonly compensationInput?: (
-    state: TState,
-    forward: ForwardEntry,
-  ) => unknown;
+  /**
+   * Builds the compensation input from the state. It runs when the step is dispatched and again after it succeeds,
+   * with the state `onSuccess` left, and the log records each result, so the step can be undone from the log alone.
+   * Defaults to the step input.
+   */
+  readonly compensationInput?: (state: TState) => unknown;
   /**
    * `transient-failure` reasons that say the participant made progress and asks for another call; the step repeats
    * without spending suspensions.
@@ -44,7 +44,8 @@ export interface SagaStep<TState> {
   readonly progressReasons: ReadonlySet<string>;
   input(state: TState): unknown;
   onSuccess(state: TState, output: unknown): void;
-  compensationInput(state: TState, forward: ForwardEntry): unknown;
+  /** The compensation input for the state, given the step input it undoes. */
+  compensationInput(state: TState, input: unknown): unknown;
 }
 
 /** Issue found when validating a saga against the contracts. */
@@ -254,9 +255,10 @@ export abstract class Saga<TState = unknown> {
       progressReasons: new Set(options.progressOn ?? []),
       input: options.input ?? (() => undefined),
       onSuccess: options.onSuccess ?? (() => undefined),
-      compensationInput:
-        options.compensationInput ??
-        ((_state: unknown, forward: ForwardEntry) => forward.input),
+      compensationInput: (state: unknown, input: unknown) =>
+        options.compensationInput === undefined
+          ? input
+          : options.compensationInput(state),
     };
   }
 

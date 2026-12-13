@@ -320,20 +320,6 @@ export class SagaInstance {
   }
 
   /**
-   * The view of a forward entry that the compensation input builders receive.
-   * @param entry Forward entry.
-   * @returns The view.
-   */
-  static forwardEntryOf(entry: StepLogEntry): ForwardEntry {
-    return {
-      input: entry.input,
-      output: entry.output,
-      idempotencyKey: entry.idempotencyKey,
-      status: entry.status,
-    };
-  }
-
-  /**
    * Tells whether the saga reached a terminal status.
    * @returns `true` when finished.
    */
@@ -450,7 +436,6 @@ export class SagaInstance {
   /**
    * Starts compensating from `from` (inclusive) downward. Ends in
    * `Compensated` at once if nothing needs to be undone.
-   * @param saga The saga it runs.
    * @param from Step to start from.
    * @param code Error code.
    * @param detail Error detail.
@@ -458,13 +443,12 @@ export class SagaInstance {
    * @returns The instance.
    */
   startCompensation(
-    saga: Saga,
     from: number,
     code: string,
     detail: string | null,
     now: Date,
   ): SagaInstance {
-    const next = this.compensableFrom(saga, from);
+    const next = this.compensableFrom(from);
     return this.next(
       {
         direction: StepDirection.Compensate,
@@ -483,13 +467,12 @@ export class SagaInstance {
 
   /**
    * Moves to the next step to undo below `from`, keeping the error that started the compensation.
-   * @param saga The saga it runs.
    * @param from Step compensated.
    * @param now Current instant.
    * @returns The instance.
    */
-  completeCompensation(saga: Saga, from: number, now: Date): SagaInstance {
-    const next = this.compensableFrom(saga, from);
+  completeCompensation(from: number, now: Date): SagaInstance {
+    const next = this.compensableFrom(from);
     return this.next(
       {
         status:
@@ -624,19 +607,19 @@ export class SagaInstance {
   }
 
   /**
-   * First step to undo at `from` or below, or `null` if nothing needs
-   * to be undone. Read-only steps have no compensation and are skipped.
+   * First step to undo at `from` or below, or `null` if nothing needs to be undone. It reads the compensation each
+   * forward entry recorded, so it needs no saga definition; read-only and forward-only steps have none and are skipped.
    */
-  private compensableFrom(saga: Saga, from: number): number | null {
+  private compensableFrom(from: number): number | null {
     for (let index = from; index >= 0; index--) {
-      if (saga.steps[index]?.compensationCallId === null) {
+      const entry = this.entry(index, StepDirection.Forward);
+      if (entry === null || entry.compensationCallId === null) {
         continue;
       }
-      const entry = this.entry(index, StepDirection.Forward);
       if (
-        entry?.status === StepStatus.Succeeded ||
-        entry?.status === StepStatus.Dispatched ||
-        entry?.status === StepStatus.Uncertain
+        entry.status === StepStatus.Succeeded ||
+        entry.status === StepStatus.Dispatched ||
+        entry.status === StepStatus.Uncertain
       ) {
         return index;
       }
@@ -728,6 +711,20 @@ export interface StepLogEntry {
   readonly traceparent: string | null;
   readonly startedAt: Date;
   readonly finishedAt: Date | null;
+  /** Whether the step is retried until done and never undone. Always `false` on a compensation entry. */
+  readonly forwardOnly: boolean;
+  /**
+   * RPC that undoes a forward entry, recorded with its dispatch; `null` for a forward-only or read-only step and on a
+   * compensation entry. With `compensationInput` it lets anyone undo the step from the log alone.
+   */
+  readonly compensationCallId: string | null;
+  /**
+   * Input of `compensationCallId`, built from the state when the step is dispatched and again with the state after it
+   * succeeds. Meaningful only when `compensationReady`.
+   */
+  readonly compensationInput: unknown;
+  /** Whether `compensationInput` was built; a step whose input needs what it returns has none until it succeeds. */
+  readonly compensationReady: boolean;
 }
 
 /** Limits of the suspension cycle of a step. */
@@ -759,11 +756,3 @@ export interface SagaEvent {
 
 /** Listener of engine events. Errors it throws or rejects with are ignored. */
 export type SagaEventListener = (event: SagaEvent) => void | Promise<void>;
-
-/** Input of a forward step, as the compensation input builders see it. */
-export interface ForwardEntry {
-  readonly input: unknown;
-  readonly output: unknown;
-  readonly idempotencyKey: string;
-  readonly status: StepStatus;
-}

@@ -18,3 +18,4 @@ export {
   LOOSE_A,
 } from './sample-sagas/sample-rpcs.ts';
 export type { SampleState } from './sample-sagas/sample-state.ts';
+export { OutputCompensationSaga } from './sample-sagas/output-compensation-saga.ts';

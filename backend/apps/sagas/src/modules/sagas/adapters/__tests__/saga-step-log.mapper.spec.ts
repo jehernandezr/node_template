@@ -34,6 +34,26 @@ describe('SagaStepLogMapper', () => {
     expect(back.output).toBeUndefined();
   });
 
+  it('keeps the recorded compensation and stores an unbuilt input as null', () => {
+    const built = SagaInstanceBuilder.aStep(ID, 0, {
+      forwardOnly: true,
+      compensationCallId: 'svc.undo0.v1',
+      compensationInput: { id: 'a-1' },
+      compensationReady: true,
+    });
+    const unbuilt = SagaInstanceBuilder.aStep(ID, 1, {
+      compensationInput: undefined,
+      compensationReady: false,
+    });
+
+    const row = mapper.toPersistence(unbuilt);
+
+    expect(mapper.toDomain(mapper.toPersistence(built))).toEqual(built);
+    expect(row.compensationInput).toBeNull();
+    expect(row.compensationReady).toBe(false);
+    expect(mapper.toDomain(row)).toEqual(unbuilt);
+  });
+
   it('keeps the compensation direction and the failure status', () => {
     const entry = SagaInstanceBuilder.aStep(ID, 2, {
       direction: StepDirection.Compensate,
