@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ListInvoiceChangesRpc, type InvoiceChange } from '@contracts/billing';
 import type { Page } from '@contracts/platform';
-import { InternalClient } from '@platform/internal-api';
+import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind } from '@platform/primitives';
-import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { InvoiceHistory } from '../ports/invoice-history.ts';
 
 /** Invoices through the `billing.invoices.list-changes.v1` call. */

@@ -1,6 +1,7 @@
 export * from './errors/internal-api-error.ts';
 export * from './errors/internal-api-error-catalog.ts';
 export * from './errors/internal-api-error-code.enum.ts';
+export * from './errors/peer-unavailable.error.ts';
 export * from './contract/contract-registry.ts';
 export * from './contract/contract-registry-options.ts';
 export * from './contract/compensation-key.ts';
