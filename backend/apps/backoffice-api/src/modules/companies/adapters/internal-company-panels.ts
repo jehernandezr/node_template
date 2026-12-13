@@ -36,11 +36,10 @@ import {
   SagasTenantDirectoryDescribeRpc,
   SagasTenantSagasRpc,
 } from '@contracts/sagas';
-import { InternalClient } from '@platform/internal-api';
+import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
-import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { CompanyPanels, type CompanyFilter } from '../ports/company-panels.ts';
 
 /**

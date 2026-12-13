@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Page } from '@contracts/platform';
 import { ListTaskChangesRpc, type TaskChange } from '@contracts/tasks';
-import { InternalClient } from '@platform/internal-api';
+import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind } from '@platform/primitives';
-import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { TaskHistory } from '../ports/task-history.ts';
 
 /** Task history through the `tasks.tasks.list-changes.v1` call. */

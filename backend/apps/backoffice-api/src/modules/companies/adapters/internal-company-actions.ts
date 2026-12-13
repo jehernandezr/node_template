@@ -14,12 +14,11 @@ import {
   SagasErrorCode,
   type SagaInterventionResult,
 } from '@contracts/sagas';
-import { InternalClient } from '@platform/internal-api';
+import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
 import { CompanyMoveRefusedError } from '../../../shared/errors/company-move-refused.error.ts';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
-import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { SagaNotStoppedError } from '../../../shared/errors/saga-not-stopped.error.ts';
 import {
   CompanyActions,
