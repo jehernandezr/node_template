@@ -6,6 +6,7 @@ import type {
   ObjectLiteral,
   QueryDeepPartialEntity,
 } from 'typeorm';
+import { PartitionInterval } from './enums.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 
 /** Property names of an entity, as the options of `EntityQueries` take them. */
@@ -168,6 +169,61 @@ export class EntityQueries {
     await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
       space,
       key,
+    ]);
+  }
+
+  /**
+   * Creates the partitions of a partitioned table up to some intervals ahead, through `platform_ensure_partitions`,
+   * which runs as the table owner.
+   * @param manager Manager of the shard.
+   * @param table Partitioned table.
+   * @param interval Interval of each partition.
+   * @param ahead Intervals ahead that must exist.
+   */
+  static async ensurePartitions(
+    manager: EntityManager,
+    table: string,
+    interval: PartitionInterval,
+    ahead: number,
+  ): Promise<void> {
+    await manager.query('SELECT platform_ensure_partitions($1, $2, $3)', [
+      table,
+      interval,
+      ahead,
+    ]);
+  }
+
+  /**
+   * The partitions of a partitioned table.
+   * @param manager Manager of the shard.
+   * @param table Partitioned table.
+   * @returns Their names.
+   */
+  static async partitionsOf(
+    manager: EntityManager,
+    table: string,
+  ): Promise<string[]> {
+    const rows: { name: string }[] = await manager.query(
+      'SELECT c.relname AS name FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid JOIN pg_class p ON p.oid = i.inhparent WHERE p.relname = $1',
+      [table],
+    );
+    return rows.map((row) => row.name);
+  }
+
+  /**
+   * Drops a partition through `platform_drop_partition`, which runs as the table owner.
+   * @param manager Manager of the shard.
+   * @param table Partitioned table.
+   * @param partition Partition to drop.
+   */
+  static async dropPartition(
+    manager: EntityManager,
+    table: string,
+    partition: string,
+  ): Promise<void> {
+    await manager.query('SELECT platform_drop_partition($1, $2)', [
+      table,
+      partition,
     ]);
   }
 
