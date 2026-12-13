@@ -258,6 +258,8 @@ describe('guards/no-hand-written-sql', () => {
     for (const file of [
       'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
       'backend/libs/platform/persistence/src/catalog-repository.ts',
+      'backend/libs/platform/persistence/src/tenant-write-fence.ts',
+      'backend/libs/platform/tenant-move/src/transfer/batch/transfer-checkpoints.ts',
     ]) {
       assert.ok(
         harness.reported(file, SQL).includes('guards/no-hand-written-sql'),
@@ -265,12 +267,14 @@ describe('guards/no-hand-written-sql', () => {
     }
   });
 
-  it('accepts SQL in migrations, tests and the files of its baseline', () => {
+  it('accepts SQL in migrations, tests, entity queries and the tenant-move copy engine', () => {
     for (const file of [
       'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
       'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
       'backend/apps/tasks/src/__tests__/tasks-app.int.spec.ts',
-      'backend/libs/platform/persistence/src/tenant-write-fence.ts',
+      'backend/libs/platform/persistence/src/entity-queries.ts',
+      'backend/libs/platform/tenant-move/src/transfer/batch/table-copier.ts',
+      'backend/libs/platform/tenant-move/src/transfer/logical/logical-replication-transfer.ts',
     ]) {
       assert.ok(
         !harness.reported(file, SQL).includes('guards/no-hand-written-sql'),
@@ -318,7 +322,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-new-collaborator'].length <= 1);
     assert.ok(baseline['no-shard-scope'].length <= 100);
     assert.ok(baseline['no-undefined-absence'].length <= 4);
-    assert.ok(baseline['no-hand-written-sql'].length <= 11);
+    assert.equal(baseline['no-hand-written-sql'].length, 0);
   });
 });
 

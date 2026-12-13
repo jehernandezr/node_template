@@ -1,4 +1,6 @@
-import type { DataSource, QueryRunner } from 'typeorm';
+import { TenantMoveCheckpointEntity } from '@platform/adapters-postgres';
+import { EntityQueries } from '@platform/persistence';
+import { In, type DataSource, type QueryRunner } from 'typeorm';
 import type { TableChecksum } from './table-checksum.ts';
 
 /** What a previous call left done of a table's verification. */
@@ -31,29 +33,22 @@ export class TransferCheckpoints {
     moveId: string,
     table: string,
   ): Promise<TableCheckpoint> {
-    const rows: {
-      reconciled_key: string[] | null;
-      pruned_key: string[] | null;
-      pruned: boolean;
-      verified_rows: number | null;
-      verified_checksum: string | null;
-    }[] = await runner.query(
-      'SELECT reconciled_key, pruned_key, pruned, verified_rows, verified_checksum FROM tenant_move_checkpoints WHERE move_id = $1 AND table_name = $2',
-      [moveId, table],
-    );
-    const [row] = rows;
-    if (row === undefined) {
+    const row = await runner.manager.findOneBy(TenantMoveCheckpointEntity, {
+      moveId,
+      tableName: table,
+    });
+    if (row === null) {
       return {};
     }
     return {
-      ...(row.reconciled_key !== null && { reconciledKey: row.reconciled_key }),
-      ...(row.pruned_key !== null && { prunedKey: row.pruned_key }),
+      ...(row.reconciledKey !== null && { reconciledKey: row.reconciledKey }),
+      ...(row.prunedKey !== null && { prunedKey: row.prunedKey }),
       ...(row.pruned && { pruned: true }),
-      ...(row.verified_rows !== null &&
-        row.verified_checksum !== null && {
+      ...(row.verifiedRows !== null &&
+        row.verifiedChecksum !== null && {
           verified: {
-            rows: row.verified_rows,
-            checksum: row.verified_checksum,
+            rows: row.verifiedRows,
+            checksum: row.verifiedChecksum,
           },
         }),
     };
@@ -72,10 +67,14 @@ export class TransferCheckpoints {
     table: string,
     key: readonly string[] | undefined,
   ): Promise<void> {
-    await runner.query(
-      `INSERT INTO tenant_move_checkpoints (move_id, table_name, reconciled_key, updated_at) VALUES ($1, $2, $3::jsonb, now())
-         ON CONFLICT (move_id, table_name) DO UPDATE SET reconciled_key = EXCLUDED.reconciled_key, updated_at = now()`,
-      [moveId, table, key === undefined ? null : JSON.stringify(key)],
+    await TransferCheckpoints.record(
+      runner,
+      {
+        moveId,
+        tableName: table,
+        reconciledKey: key === undefined ? null : [...key],
+      },
+      ['reconciledKey'],
     );
   }
 
@@ -92,10 +91,15 @@ export class TransferCheckpoints {
     table: string,
     key: readonly string[] | null,
   ): Promise<void> {
-    await runner.query(
-      `INSERT INTO tenant_move_checkpoints (move_id, table_name, pruned_key, pruned, updated_at) VALUES ($1, $2, $3::jsonb, $4, now())
-         ON CONFLICT (move_id, table_name) DO UPDATE SET pruned_key = EXCLUDED.pruned_key, pruned = EXCLUDED.pruned, updated_at = now()`,
-      [moveId, table, key === null ? null : JSON.stringify(key), key === null],
+    await TransferCheckpoints.record(
+      runner,
+      {
+        moveId,
+        tableName: table,
+        prunedKey: key === null ? null : [...key],
+        pruned: key === null,
+      },
+      ['prunedKey', 'pruned'],
     );
   }
 
@@ -110,10 +114,15 @@ export class TransferCheckpoints {
     moveId: string,
     table: string,
   ): Promise<void> {
-    await runner.query(
-      `UPDATE tenant_move_checkpoints SET reconciled_key = NULL, pruned_key = NULL, pruned = false, updated_at = now()
-         WHERE move_id = $1 AND table_name = $2`,
-      [moveId, table],
+    await runner.manager.update(
+      TenantMoveCheckpointEntity,
+      { moveId, tableName: table },
+      {
+        reconciledKey: null,
+        prunedKey: null,
+        pruned: false,
+        updatedAt: () => 'now()',
+      },
     );
   }
 
@@ -130,11 +139,15 @@ export class TransferCheckpoints {
     table: string,
     checksum: TableChecksum,
   ): Promise<void> {
-    await runner.query(
-      `INSERT INTO tenant_move_checkpoints (move_id, table_name, verified_rows, verified_checksum, updated_at) VALUES ($1, $2, $3, $4, now())
-         ON CONFLICT (move_id, table_name) DO UPDATE SET verified_rows = EXCLUDED.verified_rows,
-           verified_checksum = EXCLUDED.verified_checksum, updated_at = now()`,
-      [moveId, table, checksum.rows, checksum.checksum],
+    await TransferCheckpoints.record(
+      runner,
+      {
+        moveId,
+        tableName: table,
+        verifiedRows: checksum.rows,
+        verifiedChecksum: checksum.checksum,
+      },
+      ['verifiedRows', 'verifiedChecksum'],
     );
   }
 
@@ -150,9 +163,27 @@ export class TransferCheckpoints {
     moveId: string,
     tables: readonly string[],
   ): Promise<void> {
-    await dataSource.query(
-      'DELETE FROM tenant_move_checkpoints WHERE move_id = $1 AND table_name = ANY($2::text[])',
-      [moveId, [...tables]],
+    await dataSource.manager.delete(TenantMoveCheckpointEntity, {
+      moveId,
+      tableName: In([...tables]),
+    });
+  }
+
+  /** Inserts the checkpoint of a table or overwrites those fields of the stored one, stamping the database time. */
+  private static async record(
+    runner: QueryRunner,
+    values: Pick<TenantMoveCheckpointEntity, 'moveId' | 'tableName'> &
+      Partial<TenantMoveCheckpointEntity>,
+    fields: readonly (keyof TenantMoveCheckpointEntity & string)[],
+  ): Promise<void> {
+    await EntityQueries.upsert(
+      runner.manager,
+      TenantMoveCheckpointEntity,
+      { ...values, updatedAt: () => 'now()' },
+      {
+        conflict: ['moveId', 'tableName'],
+        overwrite: [...fields, 'updatedAt'],
+      },
     );
   }
 }

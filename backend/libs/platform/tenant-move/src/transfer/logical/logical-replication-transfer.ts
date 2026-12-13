@@ -11,9 +11,11 @@ import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind
 import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
 import { SqlIdentifier } from '../batch/sql-identifier.ts';
 import { TenantDataTransfer } from '../tenant-data-transfer.ts';
-import type {
-  DatabaseTokenProvider,
-  ShardLocation,
+import {
+  AdvisoryLock,
+  EntityQueries,
+  type DatabaseTokenProvider,
+  type ShardLocation,
 } from '@platform/persistence';
 import type { ShardConnections } from '../typeorm/shard-connections.ts';
 import type { TenantTransfer } from '../tenant-transfer.ts';
@@ -49,12 +51,18 @@ interface ReplicatedTable {
  * on the table, waited for only up to `lockTimeoutMs`, and while the publication lasts every change to the table
  * writes the full old row to the WAL. The final verification and reconciliation are
  * those of the batch copy.
+ *
+ * Publications, slots and subscriptions have no TypeORM API, so this class and `TableCopier` are the only places
+ * outside `EntityQueries` that compose SQL.
  */
 export class LogicalReplicationTransfer extends TenantDataTransfer {
   private static readonly POLL_MS = 100;
   /** Own advisory lock space for publications, to avoid clashing with other two-integer locks. */
   private static readonly PUBLICATIONS_LOCK_SPACE = 0x544d;
-  private static readonly PUBLICATIONS_LOCK = `SELECT pg_advisory_xact_lock(${LogicalReplicationTransfer.PUBLICATIONS_LOCK_SPACE}, 0)`;
+  private static readonly PUBLICATIONS_LOCK = AdvisoryLock.inSpace(
+    LogicalReplicationTransfer.PUBLICATIONS_LOCK_SPACE,
+    0,
+  );
   /** SQLSTATE of an expired `lock_timeout`. */
   private static readonly LOCK_NOT_AVAILABLE = '55P03';
   private readonly tables: readonly ReplicatedTable[];
@@ -287,7 +295,11 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
   ): Promise<void> {
     try {
       await source.transaction(async (manager) => {
-        await manager.query(LogicalReplicationTransfer.PUBLICATIONS_LOCK);
+        await EntityQueries.lock(
+          manager,
+          LogicalReplicationTransfer.PUBLICATIONS_LOCK,
+          { transaction: true },
+        );
         await work(manager);
       });
     } catch (error) {
@@ -306,9 +318,11 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
    * queue all the writes that arrive after it.
    */
   private async limitLockWait(manager: EntityManager): Promise<void> {
-    await manager.query("SELECT set_config('lock_timeout', $1, true)", [
+    await EntityQueries.setLocal(
+      manager,
+      'lock_timeout',
       `${this.options.lockTimeoutMs}ms`,
-    ]);
+    );
   }
 
   private static isLockTimeout(error: unknown): boolean {

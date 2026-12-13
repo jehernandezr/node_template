@@ -1,3 +1,4 @@
+import { TenantMoveCheckpointEntity } from '@platform/adapters-postgres';
 import type {
   TenantMoveRef,
   TenantMoveVerification,
@@ -31,7 +32,6 @@ import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-o
 import type { TableChecksum } from '../../transfer/batch/table-checksum.ts';
 import { TableCopier } from '../../transfer/batch/table-copier.ts';
 import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';
-import { TableShapeReader } from '../../transfer/batch/table-shape-reader.ts';
 import { TenantRowFilter } from '../../transfer/batch/tenant-row-filter.ts';
 import { TenantSession } from '../../transfer/batch/tenant-session.ts';
 import { ManifestRowSeeder, type FixedColumns } from './manifest-row-seeder.ts';
@@ -141,7 +141,7 @@ export class TenantMoveRehearsal {
   constructor(options: TenantMoveRehearsalOptions) {
     this.db = new ShardedTestDatabase({
       shard: {
-        entities: [],
+        entities: [TenantMoveCheckpointEntity],
         migrations: [...options.shardMigrations],
       },
       catalog: { entities: [], migrations: [] },
@@ -356,7 +356,6 @@ export class TenantMoveRehearsal {
     tenantId: string,
   ): Promise<ManifestChecksums> {
     const dataSource = await this.shard(shard);
-    const shapes = new TableShapeReader();
     const result: Record<string, TableChecksum> = {};
     for (const entry of this.manifest.tables()) {
       result[entry.table] = await this.session.run(
@@ -364,7 +363,7 @@ export class TenantMoveRehearsal {
         tenantId,
         async (runner) =>
           new TableCopier(
-            await shapes.read(runner, entry.table),
+            await TableCopier.shapeOf(runner, entry.table),
             this.filter,
           ).checksum(runner, tenantId),
       );

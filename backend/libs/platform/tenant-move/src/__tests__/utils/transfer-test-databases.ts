@@ -1,3 +1,4 @@
+import { TenantMoveCheckpointEntity } from '@platform/adapters-postgres';
 import { randomBytes } from 'node:crypto';
 import { DeployEnvironment, Secret } from '@platform/config';
 import {
@@ -6,6 +7,7 @@ import {
   DatabaseTokenProvider,
   EntityRegistry,
   PostgresDataSourceFactory,
+  TenantWriteFenceEntity,
   type DatabaseSettings,
 } from '@platform/persistence';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';
@@ -136,6 +138,7 @@ export class TransferTestDatabases {
       password: this.databases.rolePassword(),
       database,
       poolSize: 12,
+      entities: [TenantMoveCheckpointEntity, TenantWriteFenceEntity],
     });
   }
 
@@ -157,7 +160,10 @@ export class TransferTestDatabases {
     const empty = { entities: [], migrations: [] };
     return new PostgresDataSourceFactory(
       settings,
-      empty,
+      {
+        entities: [TenantMoveCheckpointEntity, TenantWriteFenceEntity],
+        migrations: [],
+      },
       empty,
       new EntityRegistry(),
       this.tokens(),

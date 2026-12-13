@@ -18,7 +18,6 @@ import type { RowPage } from './row-page.ts';
 import { ForeignKeyRound } from './foreign-key-round.ts';
 import { TableCopier } from './table-copier.ts';
 import type { TableChecksum } from './table-checksum.ts';
-import { TableShapeReader } from './table-shape-reader.ts';
 import { TenantRowFilter } from './tenant-row-filter.ts';
 import { TenantSession } from './tenant-session.ts';
 import { TransferCheckpoints } from './transfer-checkpoints.ts';
@@ -39,7 +38,6 @@ import { TransferCheckpoints } from './transfer-checkpoints.ts';
  */
 export class BatchTenantDataTransfer extends TenantDataTransfer {
   private readonly filter: TenantRowFilter;
-  private readonly shapes = new TableShapeReader();
   private readonly session = new TenantSession();
   private readonly checkpoints = new TransferCheckpoints();
 
@@ -524,7 +522,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
     try {
       const result = [];
       for (const entry of this.manifest.tables()) {
-        const shape = await this.shapes.read(runner, entry.table);
+        const shape = await TableCopier.shapeOf(runner, entry.table);
         result.push({
           table: entry.table,
           copier: new TableCopier(shape, this.filter),

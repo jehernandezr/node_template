@@ -2,7 +2,7 @@ import type { ShardDataSources } from '@platform/persistence';
 import type { DirectoryStore, TenantPlacement } from '@platform/sharding';
 import type { DataSource } from 'typeorm';
 import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
-import { SqlIdentifier } from '../transfer/batch/sql-identifier.ts';
+import { TableCopier } from '../transfer/batch/table-copier.ts';
 import { TenantRowFilter } from '../transfer/batch/tenant-row-filter.ts';
 import { TenantSession } from '../transfer/batch/tenant-session.ts';
 import { TenantDataPresence } from './tenant-data-presence.ts';
@@ -49,11 +49,14 @@ export class ManifestTenantDataPresence extends TenantDataPresence {
   ): Promise<boolean> {
     return this.session.run(dataSource, tenantId, async (runner) => {
       for (const entry of this.manifest.tables()) {
-        const rows: unknown[] = await runner.query(
-          `SELECT 1 FROM ${SqlIdentifier.quoteTable(entry.table)} t WHERE ${this.filter.where(entry.table, 't')} LIMIT 1`,
-          [tenantId],
-        );
-        if (rows.length > 0) {
+        if (
+          await TableCopier.holdsRows(
+            runner,
+            this.filter,
+            entry.table,
+            tenantId,
+          )
+        ) {
           return true;
         }
       }
