@@ -2,6 +2,7 @@ import { RpcOutcome, Deadline } from '@platform/primitives';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
 import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
+import type { SampleState } from '../../__tests__/utils/sample-sagas/sample-state.ts';
 import {
   BigIntInputSaga,
   CyclicInputSaga,
@@ -14,6 +15,7 @@ import {
   VolatileSaga,
   CompensationInputSaga,
   LookupSaga,
+  OutputCompensationSaga,
 } from '../../__tests__/utils/sample-sagas.ts';
 import {
   SagaEventKind,
@@ -524,6 +526,66 @@ describe('SagaStepRunner compensation', () => {
     ]);
   });
 
+  it('records each forward step with its compensation and the input built after it succeeded', async () => {
+    const { kit } = compensationSetup();
+
+    const result = await kit.sagas.start(ThreeStepSaga, {
+      state: {},
+      sagaId: 's1',
+    });
+    const state = result.state as SampleState;
+    const forward = (await kit.store.steps('s1')).filter(
+      (entry) => entry.direction === StepDirection.Forward,
+    );
+
+    expect(
+      forward.map((entry) => ({
+        callId: entry.compensationCallId,
+        input: entry.compensationInput,
+        ready: entry.compensationReady,
+        forwardOnly: entry.forwardOnly,
+      })),
+    ).toEqual([
+      {
+        callId: 'a.remove.v1',
+        input: { id: state.a },
+        ready: true,
+        forwardOnly: false,
+      },
+      {
+        callId: 'b.remove.v1',
+        input: { id: state.b },
+        ready: true,
+        forwardOnly: false,
+      },
+      {
+        callId: 'c.remove.v1',
+        input: { id: state.c },
+        ready: true,
+        forwardOnly: false,
+      },
+    ]);
+  });
+
+  it('requires intervention when an uncertain step must be undone and its compensation was never built', async () => {
+    const { kit, participant } = compensationSetup([
+      new OutputCompensationSaga(),
+    ]);
+    participant.script('a.create.v1', RpcOutcome.transientFailure('timeout'));
+
+    await kit.sagas.start(OutputCompensationSaga, {
+      state: {},
+      sagaId: 's1',
+      deadlineMs: 500,
+    });
+    kit.clock.advance(1_000);
+    const result = await kit.managerFor('node-b').resume('s1');
+
+    expect(result.status).toBe(SagaStatus.RequiresIntervention);
+    expect(result.lastErrorCode).toBe(SagaErrorCode.InputBuildFailed);
+    expect(participant.removes()).toEqual([]);
+  });
+
   it('requires intervention if the compensation input cannot be built', async () => {
     const { kit, participant } = compensationSetup([
       new CompensationInputSaga(),
@@ -558,7 +620,7 @@ describe('SagaStepRunner compensation', () => {
     expect(participant.removes()).toEqual(['b.remove.v1']);
   });
 
-  it('retries the compensation with the stored input without rebuilding it', async () => {
+  it('retries the compensation with the input the log recorded, built only at dispatch and after success', async () => {
     const saga = new VolatileSaga();
     const { kit, participant } = compensationSetup([saga]);
     participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
@@ -572,7 +634,7 @@ describe('SagaStepRunner compensation', () => {
     const removes = participant.calls.filter((c) => c.callId === 'b.remove.v1');
     expect(removes).toHaveLength(2);
     expect(removes[1]?.input).toEqual(removes[0]?.input);
-    expect(saga.counts.compensations).toBe(1);
+    expect(saga.counts.compensations).toBe(2);
   });
 });
 

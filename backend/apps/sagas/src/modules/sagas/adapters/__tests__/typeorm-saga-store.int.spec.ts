@@ -369,6 +369,48 @@ new ContainerRuntime(process.env).describeIfAvailable(
           StepDirection.Compensate,
         ]);
       });
+
+      it('the upsert replaces the compensation a forward entry recorded at dispatch', async () => {
+        await inA(async () => {
+          await store.create(
+            SagaInstanceBuilder.aSaga().with({ id: ID_A }).build(),
+          );
+          await store.tryAcquireLease(ID_A, TOKEN, at(60_000), NOW);
+        });
+        const dispatched = SagaInstanceBuilder.aStep(ID_A, 0, {
+          compensationInput: undefined,
+          compensationReady: false,
+        });
+        const succeeded = {
+          ...dispatched,
+          status: StepStatus.Succeeded,
+          output: { id: 'a-1' },
+          compensationInput: { id: 'a-1' },
+          compensationReady: true,
+        };
+        const instance = SagaInstanceBuilder.aSaga().with({ id: ID_A }).build();
+
+        await inA(() =>
+          store.dispatchStep({
+            instance,
+            expectedVersion: 0,
+            leaseToken: TOKEN,
+            step: dispatched,
+          }),
+        );
+        const before = await inA(() => store.steps(ID_A));
+        await inA(() =>
+          store.commitStep({
+            instance,
+            expectedVersion: 1,
+            leaseToken: TOKEN,
+            step: succeeded,
+          }),
+        );
+
+        expect(before).toEqual([dispatched]);
+        expect(await inA(() => store.steps(ID_A))).toEqual([succeeded]);
+      });
     });
   },
 );

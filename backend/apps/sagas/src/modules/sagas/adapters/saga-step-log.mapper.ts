@@ -2,7 +2,7 @@ import type { StepDirection, StepStatus } from '../domain/saga.enum.ts';
 import type { StepLogEntry } from '../application/saga-instance.ts';
 import { SagaStepLogEntity } from './entities/saga-step-log.entity.ts';
 
-/** Converts between the log entry and its row. Undefined `input` and `output` are stored as `null`. */
+/** Converts between the log entry and its row. Undefined `input`, `output` and `compensationInput` are stored as `null`. */
 export class SagaStepLogMapper {
   /**
    * Turns a step log entry into its row.
@@ -23,6 +23,11 @@ export class SagaStepLogMapper {
     row.traceparent = entry.traceparent;
     row.startedAt = entry.startedAt;
     row.finishedAt = entry.finishedAt;
+    row.forwardOnly = entry.forwardOnly;
+    row.compensationCallId = entry.compensationCallId;
+    row.compensationInput =
+      entry.compensationInput === undefined ? null : entry.compensationInput;
+    row.compensationReady = entry.compensationReady;
     return row;
   }
 
@@ -45,6 +50,10 @@ export class SagaStepLogMapper {
       traceparent: entity.traceparent,
       startedAt: entity.startedAt,
       finishedAt: entity.finishedAt,
+      forwardOnly: entity.forwardOnly,
+      compensationCallId: entity.compensationCallId,
+      compensationInput: entity.compensationInput ?? undefined,
+      compensationReady: entity.compensationReady,
     };
   }
 }

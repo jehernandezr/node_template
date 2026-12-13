@@ -1,9 +1,6 @@
 import { RpcResolver } from '@platform/internal-api';
 import { SagaErrorCode, SagaError } from '../saga-error.ts';
-import {
-  LookupSaga,
-  ThreeStepSaga,
-} from '../../__tests__/utils/sample-sagas.ts';
+import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaInstance, type SuspendPolicy } from '../saga-instance.ts';
 import {
@@ -263,7 +260,6 @@ describe('SagaInstance', () => {
     });
 
     it('startCompensation points to the highest compensable step and keeps the error', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
       const steps = [
         SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
         SagaInstanceBuilder.aStep(SAGA_ID, 1, { status: StepStatus.Succeeded }),
@@ -274,7 +270,7 @@ describe('SagaInstance', () => {
 
       const compensating = instance
         .withSteps(steps)
-        .startCompensation(compiled, 1, 'SOLD_OUT', 'detail', at(4));
+        .startCompensation(1, 'SOLD_OUT', 'detail', at(4));
 
       expect(compensating.direction).toBe(StepDirection.Compensate);
       expect(compensating.status).toBe(SagaStatus.Compensating);
@@ -284,28 +280,23 @@ describe('SagaInstance', () => {
     });
 
     it('startCompensation ends in Compensated when nothing needs undoing', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
       const instance = SagaInstanceBuilder.aSaga()
         .with({ currentStep: 0 })
         .build();
 
-      const done = instance.startCompensation(
-        compiled,
-        0,
-        'SOLD_OUT',
-        null,
-        at(4),
-      );
+      const done = instance.startCompensation(0, 'SOLD_OUT', null, at(4));
 
       expect(done.status).toBe(SagaStatus.Compensated);
       expect(done.currentStep).toBe(0);
     });
 
-    it('startCompensation skips read-only steps', () => {
-      const compiled = new LookupSaga().compile(resolver);
+    it('startCompensation skips steps the log records without a compensation', () => {
       const steps = [
         SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
-        SagaInstanceBuilder.aStep(SAGA_ID, 1, { status: StepStatus.Succeeded }),
+        SagaInstanceBuilder.aStep(SAGA_ID, 1, {
+          status: StepStatus.Succeeded,
+          compensationCallId: null,
+        }),
       ];
       const instance = SagaInstanceBuilder.aSaga()
         .with({ currentStep: 2 })
@@ -313,13 +304,12 @@ describe('SagaInstance', () => {
 
       const compensating = instance
         .withSteps(steps)
-        .startCompensation(compiled, 1, 'X', null, at(1));
+        .startCompensation(1, 'X', null, at(1));
 
       expect(compensating.currentStep).toBe(0);
     });
 
     it('completeCompensation keeps the direction and the error that started the compensation', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
       const steps = [
         SagaInstanceBuilder.aStep(SAGA_ID, 0, { status: StepStatus.Succeeded }),
       ];
@@ -334,9 +324,7 @@ describe('SagaInstance', () => {
         })
         .build();
 
-      const next = instance
-        .withSteps(steps)
-        .completeCompensation(compiled, 0, at(9));
+      const next = instance.withSteps(steps).completeCompensation(0, at(9));
 
       expect(next.direction).toBe(StepDirection.Compensate);
       expect(next.status).toBe(SagaStatus.Compensating);
@@ -347,7 +335,6 @@ describe('SagaInstance', () => {
     });
 
     it('completeCompensation ends in Compensated when nothing is left to undo', () => {
-      const compiled = new ThreeStepSaga().compile(resolver);
       const instance = SagaInstanceBuilder.aSaga()
         .with({
           direction: StepDirection.Compensate,
@@ -356,7 +343,7 @@ describe('SagaInstance', () => {
         })
         .build();
 
-      const next = instance.completeCompensation(compiled, -1, at(9));
+      const next = instance.completeCompensation(-1, at(9));
 
       expect(next.status).toBe(SagaStatus.Compensated);
     });
@@ -460,15 +447,6 @@ describe('SagaInstance step journal', () => {
     });
 
     expect(log.withEntry(compensation).steps).toEqual([forward0, compensation]);
-  });
-
-  it('forwardEntryOf exposes only the view that compensations receive', () => {
-    expect(SagaInstance.forwardEntryOf(forward0)).toEqual({
-      input: forward0.input,
-      output: forward0.output,
-      idempotencyKey: forward0.idempotencyKey,
-      status: StepStatus.Succeeded,
-    });
   });
 });
 
