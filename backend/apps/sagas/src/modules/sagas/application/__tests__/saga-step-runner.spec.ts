@@ -25,6 +25,7 @@ import {
 } from '../../domain/saga.enum.ts';
 import { type SagaSettingsInput, SagaSettings } from '../saga-settings.ts';
 import { Saga } from '../saga.ts';
+import type { SagaInstance } from '../saga-instance.ts';
 import {
   SEND,
   SEND_AGAIN,
@@ -663,7 +664,24 @@ class DoubleSendSaga extends Saga<SampleState> {
   }
 }
 
+/** Recovers `s1` from the sagas service once its retry is overdue, with no grace period. */
+function recoverLater(kit: SagaEngineKit): Promise<SagaInstance> {
+  kit.clock.advance(60_000);
+  return kit.sagasService().recover('s1', 0);
+}
+
 describe('SagaManager.recover, from the log alone', () => {
+  it('leaves a saga alone while it is not abandoned', async () => {
+    const { kit, participant } = compensationSetup();
+    participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
+    await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
+
+    const result = await kit.sagasService().recover('s1', 0);
+
+    expect(result.status).toBe(SagaStatus.Suspended);
+    expect(participant.removes()).toEqual([]);
+  });
+
   it('undoes a suspended saga from its uncertain step down, with no definition registered', async () => {
     const { kit, participant } = compensationSetup();
     participant.script('b.create.v1', RpcOutcome.transientFailure('timeout'));
@@ -673,7 +691,7 @@ describe('SagaManager.recover, from the log alone', () => {
     });
     const a = (started.state as SampleState).a;
 
-    const result = await kit.sagasService().recover('s1');
+    const result = await recoverLater(kit);
 
     expect(result.status).toBe(SagaStatus.Compensated);
     expect(result.lastErrorCode).toBe(SagaErrorCode.Abandoned);
@@ -693,7 +711,7 @@ describe('SagaManager.recover, from the log alone', () => {
     participant.script('b.remove.v1', RpcOutcome.transientFailure('timeout'));
     await kit.sagas.start(ThreeStepSaga, { state: {}, sagaId: 's1' });
 
-    const result = await kit.sagasService().recover('s1');
+    const result = await recoverLater(kit);
 
     expect(result.status).toBe(SagaStatus.Compensated);
     expect(participant.removes()).toEqual([
@@ -708,7 +726,7 @@ describe('SagaManager.recover, from the log alone', () => {
     participant.script('post.send.v1', RpcOutcome.transientFailure('timeout'));
     await kit.sagas.start(ForwardOnlySaga, { state: {}, sagaId: 's1' });
 
-    const result = await kit.sagasService().recover('s1');
+    const result = await recoverLater(kit);
 
     expect(result.status).toBe(SagaStatus.Completed);
     expect(participant.removes()).toEqual([]);
@@ -722,7 +740,7 @@ describe('SagaManager.recover, from the log alone', () => {
     participant.script('post.send.v1', RpcOutcome.transientFailure('timeout'));
     await kit.sagas.start(DoubleSendSaga, { state: {}, sagaId: 's1' });
 
-    const result = await kit.sagasService().recover('s1');
+    const result = await recoverLater(kit);
 
     expect(result.status).toBe(SagaStatus.RequiresIntervention);
     expect(result.lastErrorCode).toBe(SagaErrorCode.StepNotRecorded);

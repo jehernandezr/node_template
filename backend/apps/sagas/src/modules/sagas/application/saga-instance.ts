@@ -332,6 +332,26 @@ export class SagaInstance {
   }
 
   /**
+   * Whether the service that owns the saga left it unfinished: running or compensating with a lease expired, or
+   * suspended with its retry overdue, for at least `graceMs` at `now`.
+   * @param now Current instant.
+   * @param graceMs How long the owner had to pick it up again.
+   * @returns `true` when abandoned.
+   */
+  abandoned(now: Date, graceMs: number): boolean {
+    const due = now.getTime() - graceMs;
+    const { status, leaseUntil, nextAttemptAt } = this.data;
+    if (status === SagaStatus.Running || status === SagaStatus.Compensating) {
+      return leaseUntil === null || leaseUntil.getTime() <= due;
+    }
+    return (
+      status === SagaStatus.Suspended &&
+      nextAttemptAt !== null &&
+      nextAttemptAt.getTime() <= due
+    );
+  }
+
+  /**
    * Whether the saga deadline already passed at `now`.
    * @param now Current instant.
    * @returns `true` when passed.

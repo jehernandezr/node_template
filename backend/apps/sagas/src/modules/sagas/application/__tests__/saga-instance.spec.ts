@@ -345,6 +345,43 @@ describe('SagaInstance', () => {
       expect(next.status).toBe(SagaStatus.Compensated);
     });
 
+    it.each([
+      [
+        'running with its lease expired past the grace',
+        { status: SagaStatus.Running, leaseUntil: at(-10) },
+        true,
+      ],
+      [
+        'running with its lease expired within the grace',
+        { status: SagaStatus.Running, leaseUntil: at(-5) },
+        false,
+      ],
+      [
+        'compensating without a lease',
+        { status: SagaStatus.Compensating, leaseUntil: null },
+        true,
+      ],
+      [
+        'suspended with its retry overdue past the grace',
+        { status: SagaStatus.Suspended, nextAttemptAt: at(-10) },
+        true,
+      ],
+      [
+        'suspended with its retry due within the grace',
+        { status: SagaStatus.Suspended, nextAttemptAt: at(-5) },
+        false,
+      ],
+      [
+        'waiting for a person',
+        { status: SagaStatus.RequiresIntervention, leaseUntil: null },
+        false,
+      ],
+    ] as const)('abandoned: %s is %s', (_, patch, expected) => {
+      const instance = SagaInstanceBuilder.aSaga().with(patch).build();
+
+      expect(instance.abandoned(at(0), 10)).toBe(expected);
+    });
+
     it('suspend pauses with the backoff and keeps the suspension start', () => {
       const instance = SagaInstanceBuilder.aSaga().build();
 

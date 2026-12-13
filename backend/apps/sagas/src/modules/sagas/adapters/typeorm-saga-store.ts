@@ -294,11 +294,11 @@ export class TypeOrmSagaStore extends SagaStore {
   override async findRecoverable(
     now: Date,
     limit: number,
-    types: readonly string[],
+    types: readonly string[] | null,
   ): Promise<SagaInstance[]> {
     const rows = await this.everyShard('saga recovery', (shard) =>
-      shard.transaction((manager) =>
-        manager
+      shard.transaction((manager) => {
+        const query = manager
           .createQueryBuilder(SagaInstanceEntity, 'i')
           .setLock('pessimistic_write')
           .setOnLocked('skip_locked')
@@ -310,12 +310,15 @@ export class TypeOrmSagaStore extends SagaStore {
               now,
             },
           )
-          .andWhere('i.type IN (:...types)', { types })
           .orderBy('i.updatedAt', 'ASC')
           .addOrderBy('i.id', 'ASC')
-          .limit(limit)
-          .getMany(),
-      ),
+          .limit(limit);
+        return (
+          types === null
+            ? query
+            : query.andWhere('i.type IN (:...types)', { types })
+        ).getMany();
+      }),
     );
     return rows
       .sort(

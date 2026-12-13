@@ -273,14 +273,26 @@ export class SagaManager {
   /**
    * Finishes a saga its owner left unfinished from what its log recorded, without its definition: it is undone, or
    * its recorded forward-only step is sent again (`SagaStepRunner.settle`). The sagas service runs it for any type.
+   * A saga that is not abandoned for `graceMs`, or that someone else moved before the lease was taken, is left alone.
    * @param sagaId Saga to finish.
-   * @returns The instance after the run.
+   * @param graceMs How long the owner had to pick the saga up again.
+   * @returns The instance after the run, or as it was when it is left alone.
    * @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
    */
-  async recover(sagaId: string): Promise<SagaInstance> {
-    const run = this.runner.newRun(sagaId);
-    await this.runner.acquire(run);
-    return this.execute(run, () => this.runner.settle(run));
+  async recover(sagaId: string, graceMs: number): Promise<SagaInstance> {
+    const runner = this.runner;
+    const seen = await runner.load(sagaId);
+    if (!seen.abandoned(this.deps.clock.now(), graceMs)) {
+      return seen;
+    }
+    const run = runner.newRun(sagaId);
+    await runner.acquire(run);
+    const current = await runner.load(sagaId);
+    if (current.version !== seen.version) {
+      await runner.releaseQuietly(run);
+      return current;
+    }
+    return this.execute(run, () => runner.settle(run));
   }
 
   /**
