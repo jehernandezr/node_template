@@ -13,27 +13,27 @@ import 'src/screens/screens.dart' deferred as screens;
 import 'src/shared/constants/backoffice_access.dart';
 import 'src/shared/constants/backoffice_paths.dart';
 
-/// Manifest registered by the shells. Routes live under `/backoffice`.
+const List<MenuEntry> _menu = [
+  MenuEntry(
+    label: backofficeMenuLabel,
+    path: BackofficePaths.root,
+    order: 90,
+    icon: Icons.admin_panel_settings_outlined,
+    selectedIcon: Icons.admin_panel_settings,
+  ),
+];
+
+/// Manifest of the demo shell. Routes live under `/backoffice`.
 ///
 /// Any platform role enters with a recent second factor; without one the shell
 /// sends the user to its step-up page. Sagas and dead-letter queues are not
 /// for `finance`; their actions are only for `superAdmin` and `support`.
-/// Demo only: the company console has a live repository over the backoffice
-/// API, but the other screens have no contract yet.
 final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
   access: BackofficeAccess.microfrontend,
   modes: const {ShellMode.demo},
-  menu: const [
-    MenuEntry(
-      label: backofficeMenuLabel,
-      path: BackofficePaths.root,
-      order: 90,
-      icon: Icons.admin_panel_settings_outlined,
-      selectedIcon: Icons.admin_panel_settings,
-    ),
-  ],
+  menu: _menu,
   screens: [
     ScreenRoute.deferred(
       BackofficePaths.root,
@@ -83,6 +83,43 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
               build: (scope, params) => screens.BackofficeScreens.dlq(
                 scope,
                 queue: params[BackofficePaths.queueParam],
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+/// Manifest of the live shell: the screens the backoffice API serves, the
+/// company list at `/backoffice` and `/backoffice/tenants`, and each company's
+/// console at `/backoffice/tenants/:id`. The overview, sagas and dead-letter
+/// queues stay in the demo shell until the API publishes them.
+final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
+  id: backofficeId,
+  platforms: {AppPlatform.web},
+  access: BackofficeAccess.microfrontend,
+  modes: const {ShellMode.live},
+  menu: _menu,
+  screens: [
+    ScreenRoute.deferred(
+      BackofficePaths.root,
+      library: screens.loadLibrary,
+      build: (scope, params) => screens.BackofficeScreens.liveTenants(scope),
+      routes: [
+        ScreenRoute.deferred(
+          BackofficePaths.tenantsSegment,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.liveTenants(scope),
+          routes: [
+            ScreenRoute.deferred(
+              ':${BackofficePaths.idParam}',
+              library: screens.loadLibrary,
+              build: (scope, params) => screens.BackofficeScreens.company(
+                scope,
+                params.require(BackofficePaths.idParam),
               ),
             ),
           ],

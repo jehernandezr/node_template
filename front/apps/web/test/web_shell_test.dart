@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mf_backoffice/mf_backoffice.dart' show backofficeLiveManifest;
 import 'package:mf_notifications/mf_notifications.dart' show UnreadCountChanged;
 import 'package:mf_tasks/src/data/fake_tasks_repository.dart';
 import 'package:mf_tasks/src/data/tasks_repository.dart';
@@ -202,12 +203,20 @@ void main() {
       );
       addTearDown(host.dispose);
 
-      for (final path in ['/tasks', '/notifications', '/billing', '/reports']) {
+      for (final path in [
+        '/tasks',
+        '/notifications',
+        '/billing',
+        '/reports',
+        '/backoffice',
+      ]) {
         expect(host.registry.manifestForPath(path), isNotNull, reason: path);
       }
-      for (final path in ['/assistant', '/backoffice']) {
-        expect(host.registry.manifestForPath(path), isNull, reason: path);
-      }
+      expect(host.registry.manifestForPath('/assistant'), isNull);
+      expect(
+        host.registry.manifestForPath('/backoffice'),
+        same(backofficeLiveManifest),
+      );
     });
   });
 }

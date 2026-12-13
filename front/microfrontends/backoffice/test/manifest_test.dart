@@ -45,6 +45,26 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
+  test('the live manifest serves the company list and pages only', () {
+    expect(backofficeLiveManifest.id, backofficeManifest.id);
+    expect(backofficeLiveManifest.modes, {ShellMode.live});
+    expect(backofficeLiveManifest.menu.single.path, '/backoffice');
+    expect(backofficeLiveManifest.access, BackofficeAccess.microfrontend);
+    expect(_screens(backofficeLiveManifest.screens).keys, [
+      '/backoffice',
+      '/backoffice/tenants',
+      '/backoffice/tenants/:id',
+    ]);
+    final routes = backofficeLiveManifest.buildRoutes(
+      harness.loader.page,
+      harness.newScope,
+    );
+    expect(
+      _goPaths(routes).toList(),
+      _screens(backofficeLiveManifest.screens).keys.toList(),
+    );
+  });
+
   test('screens are nested under /backoffice', () {
     expect(_screens(backofficeManifest.screens).keys, [
       '/backoffice',

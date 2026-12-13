@@ -1,3 +1,4 @@
+import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
@@ -11,9 +12,11 @@ import '../shared/types/backoffice_types.dart';
 import 'company_console_controller.dart';
 import 'reason_dialog.dart';
 
-/// Company console of one tenant: placement per service, unsettled sagas and
-/// billing. A panel the operator's role cannot see is not shown. An operator
-/// who may act retries, compensates or resolves a saga that waits for a person.
+/// Company console of one tenant: the company with its status, placement per
+/// service, unsettled sagas and billing. A panel the operator's role cannot see
+/// is not shown. An operator who may act suspends or reactivates the company
+/// and retries, compensates or resolves a saga that waits for a person; a
+/// super admin also moves it to another shard group.
 class CompanyConsoleSection extends StatelessWidget {
   /// Console of [tenantId] read from [repository].
   const CompanyConsoleSection({
@@ -64,12 +67,15 @@ class _Panels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackofficeLocalizations.of(context);
+    final company = console.company;
     final placements = console.placements;
     final sagas = console.sagas;
     final billing = console.billing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (company != null)
+          _CompanyPanel(company: company, controller: controller),
         if (placements != null) ...[
           _Heading(l10n.consolePlacementsTitle),
           for (final placement in placements)
@@ -130,6 +136,220 @@ class _Panels extends StatelessWidget {
       plan,
       billing.subscriptionStatus ?? l10n.consoleUnknownStatus,
       billing.openInvoices,
+    );
+  }
+}
+
+class _CompanyPanel extends StatelessWidget {
+  const _CompanyPanel({required this.company, required this.controller});
+
+  final CompanyProfilePanel company;
+  final CompanyConsoleController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = BackofficeLocalizations.of(context);
+    final name = company.name;
+    final status = company.status;
+    if (!company.available || name == null) {
+      return _Line(l10n.consoleCompanyUnavailable);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Heading(name),
+        _Line(
+          l10n.consoleCompanyLine(company.slug ?? '', company.region ?? ''),
+        ),
+        Chip(
+          label: Text(
+            status == null
+                ? l10n.consoleUnknownStatus
+                : tenantStatusLabel(l10n, status),
+          ),
+        ),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            AccessGate(
+              rule: BackofficeAccess.operationsWrite,
+              child: _StatusAction(status: status, controller: controller),
+            ),
+            AccessGate(
+              rule: BackofficeAccess.companyMove,
+              child: _MoveAction(controller: controller),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusAction extends StatelessWidget {
+  const _StatusAction({required this.status, required this.controller});
+
+  final TenantStatus? status;
+  final CompanyConsoleController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = switch (status) {
+      TenantStatus.active => CompanyStatusChange.suspend,
+      TenantStatus.suspended => CompanyStatusChange.reactivate,
+      TenantStatus.provisioning || TenantStatus.deleting || null => null,
+    };
+    if (change == null) return const SizedBox.shrink();
+    final label = companyStatusChangeLabel(
+      BackofficeLocalizations.of(context),
+      change,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton(
+          key: Key('company-${change.name}'),
+          onPressed: controller.isBusy
+              ? null
+              : () => _run(context, change, label),
+          child: Text(label),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    CompanyStatusChange change,
+    String label,
+  ) async {
+    final reason = await context.showLocalizedDialog<String>(
+      builder: (_) => ReasonDialog(title: label),
+    );
+    if (reason == null || !context.mounted) return;
+    final result = await controller.changeStatus(change, reason);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).companyStatusChanged,
+    );
+  }
+}
+
+class _MoveAction extends StatelessWidget {
+  const _MoveAction({required this.controller});
+
+  final CompanyConsoleController controller;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: OutlinedButton(
+      key: const Key('company-move'),
+      onPressed: controller.isBusy ? null : () => _run(context),
+      child: Text(BackofficeLocalizations.of(context).companyMove),
+    ),
+  );
+
+  Future<void> _run(BuildContext context) async {
+    final targets = await controller.moveTargets();
+    if (!context.mounted) return;
+    if (targets is! ActionSucceeded<List<CompanyMoveTarget>>) {
+      showActionResult(context, targets);
+      return;
+    }
+    final choice = await context.showLocalizedDialog<(String, String)>(
+      builder: (_) => _MoveDialog(targets: targets.value),
+    );
+    if (choice == null || !context.mounted) return;
+    final result = await controller.move(choice.$1, choice.$2);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).companyMoveStarted,
+    );
+  }
+}
+
+class _MoveDialog extends StatefulWidget {
+  const _MoveDialog({required this.targets});
+
+  final List<CompanyMoveTarget> targets;
+
+  @override
+  State<_MoveDialog> createState() => _MoveDialogState();
+}
+
+class _MoveDialogState extends State<_MoveDialog> {
+  final TextEditingController _reason = TextEditingController();
+  String? _group;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = BackofficeLocalizations.of(context);
+    final shared = AppLocalizations.of(context);
+    final reason = _reason.text.trim();
+    final group = _group;
+    return AlertDialog(
+      title: Text(l10n.companyMove),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.targets.isEmpty)
+            Text(l10n.companyMoveNoTargets)
+          else ...[
+            DropdownButtonFormField<String>(
+              key: const Key('move-target'),
+              initialValue: group,
+              decoration: InputDecoration(labelText: l10n.companyMoveTarget),
+              items: [
+                for (final target in widget.targets)
+                  DropdownMenuItem(
+                    value: target.group,
+                    child: Text(
+                      l10n.companyMoveTargetOption(target.group, target.region),
+                    ),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _group = value),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.reasonHelp),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              key: const Key('reason-field'),
+              controller: _reason,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: l10n.reasonLabel),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(shared.actionCancel),
+        ),
+        FilledButton(
+          key: const Key('move-confirm'),
+          onPressed: group == null || reason.isEmpty
+              ? null
+              : () => Navigator.of(context).pop((group, reason)),
+          child: Text(shared.confirm),
+        ),
+      ],
     );
   }
 }

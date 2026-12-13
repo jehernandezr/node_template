@@ -376,11 +376,39 @@ final class CompanyBillingPanel {
   final int openInvoices;
 }
 
+/// The company itself as identity holds it, seen by every platform role.
+final class CompanyProfilePanel {
+  /// Profile panel; the fields are null when identity did not answer.
+  const CompanyProfilePanel({
+    required this.available,
+    this.name,
+    this.slug,
+    this.region,
+    this.status,
+  });
+
+  /// False when identity did not answer in time.
+  final bool available;
+
+  /// Name of the company.
+  final String? name;
+
+  /// Unique slug of the company.
+  final String? slug;
+
+  /// Region code where the company lives.
+  final String? region;
+
+  /// Lifecycle, or null when this client does not know the code.
+  final TenantStatus? status;
+}
+
 /// Company console: each panel is null when the operator's role cannot see it.
 final class CompanyConsole {
   /// Console of the company [tenantId].
   const CompanyConsole({
     required this.tenantId,
+    this.company,
     this.placements,
     this.sagas,
     this.billing,
@@ -388,6 +416,9 @@ final class CompanyConsole {
 
   /// Id of the company.
   final String tenantId;
+
+  /// The company itself.
+  final CompanyProfilePanel? company;
 
   /// Placement per service.
   final List<ServicePlacement>? placements;

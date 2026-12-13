@@ -1,7 +1,8 @@
 import 'package:auth/auth.dart';
 import 'package:mf_account/mf_account.dart' show accountManifest;
 import 'package:mf_assistant/mf_assistant.dart' show assistantManifest;
-import 'package:mf_backoffice/mf_backoffice.dart' show backofficeManifest;
+import 'package:mf_backoffice/mf_backoffice.dart'
+    show backofficeLiveManifest, backofficeManifest;
 import 'package:mf_billing/mf_billing.dart' show billingManifest;
 import 'package:mf_notifications/mf_notifications.dart'
     show notificationsManifest;
@@ -13,7 +14,9 @@ import 'package:utils/utils.dart';
 
 import 'pages/web_shell_scaffold.dart';
 
-/// Microfrontends the web shell composes, in registration order.
+/// Microfrontends the web shell composes, in registration order. A shell
+/// registers only the manifests of its mode, so the backoffice has one per
+/// mode.
 final List<MicrofrontendManifest> webManifests = [
   accountManifest,
   tasksManifest,
@@ -22,6 +25,7 @@ final List<MicrofrontendManifest> webManifests = [
   assistantManifest,
   billingManifest,
   backofficeManifest,
+  backofficeLiveManifest,
 ];
 
 /// The web shell: [webManifests] in the [WebShellScaffold] frame.

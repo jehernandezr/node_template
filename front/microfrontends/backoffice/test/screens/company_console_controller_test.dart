@@ -76,6 +76,76 @@ void main() {
       },
     );
 
+    test(
+      'a status change reaches the repository and reloads the console',
+      () async {
+        final repository = FixedCompanyConsoleRepository(
+          const CompanyConsole(tenantId: 't-001'),
+        );
+        final controller = CompanyConsoleController(
+          repository,
+          tenantId: 't-001',
+        );
+        addTearDown(controller.dispose);
+        await controller.start();
+
+        final result = await controller.changeStatus(
+          CompanyStatusChange.suspend,
+          'Unpaid invoices',
+        );
+
+        expect(result, isA<ActionSucceeded<TenantStatus>>());
+        expect(repository.statusChanges, [
+          ('t-001', CompanyStatusChange.suspend, 'Unpaid invoices'),
+        ]);
+        expect(repository.requested, ['t-001', 't-001']);
+        expect(controller.isBusy, isFalse);
+      },
+    );
+
+    test('lists the move targets and starts a move', () async {
+      final repository = FixedCompanyConsoleRepository(
+        const CompanyConsole(tenantId: 't-001'),
+      );
+      final controller = CompanyConsoleController(
+        repository,
+        tenantId: 't-001',
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final targets = await controller.moveTargets();
+      final started = await controller.move('sa-group-1', 'Data residency');
+
+      expect(
+        (targets as ActionSucceeded<List<CompanyMoveTarget>>).value.map(
+          (t) => t.group,
+        ),
+        ['sa-group-1'],
+      );
+      expect(started, isA<ActionSucceeded<String>>());
+      expect(repository.moves, [('t-001', 'sa-group-1', 'Data residency')]);
+      expect(repository.requested, ['t-001', 't-001']);
+    });
+
+    test('a refused move keeps the console as it was', () async {
+      final repository = FixedCompanyConsoleRepository(
+        const CompanyConsole(tenantId: 't-001'),
+      );
+      final controller = CompanyConsoleController(
+        repository,
+        tenantId: 't-001',
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+      repository.error = ApiErrorException(ProblemFixtures.unavailable());
+
+      final result = await controller.move('sa-group-1', 'Again');
+
+      expect(result, isA<ActionFailed<String>>());
+      expect(repository.requested, ['t-001']);
+    });
+
     test('a refused intervention keeps the console as it was', () async {
       final repository = FixedCompanyConsoleRepository(
         const CompanyConsole(tenantId: 't-001'),

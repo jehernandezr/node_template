@@ -24,6 +24,8 @@ void main() {
         api.CompanyConsole.fromJson(consoleJson()),
       );
 
+      expect(console.company!.name, 'Acme');
+      expect(console.company!.status, TenantStatus.active);
       final identity = console.placements!.first;
       expect(identity.region, 'sa-east-1');
       expect(identity.status, 'active');
@@ -43,6 +45,7 @@ void main() {
       final console = CompanyConsoleMapper.console(
         api.CompanyConsole.fromJson({
           'tenantId': consoleTenantId,
+          'company': {'available': false, 'tenant': null},
           'placements': null,
           'sagas': null,
           'billing': null,
