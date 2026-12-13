@@ -154,6 +154,8 @@ export enum IdentityRpc {
   TenantMoveCleanup = 'identity.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'identity.tenant-directory.describe.v1',
   FinishTenantMove = 'identity.tenant-moves.finish.v1',
+  StartTenantMove = 'identity.tenant-moves.start.v1',
+  ListTenantMoveTargets = 'identity.tenant-moves.list-targets.v1',
 }
 
 /** CloudEvents types of the events identity publishes. */

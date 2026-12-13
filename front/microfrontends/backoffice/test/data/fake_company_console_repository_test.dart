@@ -150,6 +150,48 @@ void main() {
     );
   });
 
+  test('offers the groups of the other regions as move targets', () async {
+    final targets = await repository.moveTargets('t-001');
+
+    expect(targets.map((t) => t.region), ['sa-east-1', 'us-east-1']);
+  });
+
+  test('a started move shows as a running saga and blocks another', () async {
+    final sagaId = await repository.move(
+      't-001',
+      'sa-group-1',
+      reason: 'Data residency',
+    );
+
+    final after = await repository.console('t-001');
+    final saga = after.sagas!.expand((s) => s.sagas).single;
+    expect(saga.id, sagaId);
+    expect(saga.status, SagaStatus.running);
+    await expectLater(
+      repository.move('t-001', 'us-group-1', reason: 'Again'),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.conflictVersionMismatch,
+        ),
+      ),
+    );
+  });
+
+  test('a group of the region the company lives in is not a target', () async {
+    await expectLater(
+      repository.move('t-001', 'eu-group-1', reason: 'Nowhere'),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.validationInvalidInput,
+        ),
+      ),
+    );
+  });
+
   test('changing an unknown company fails as not found', () async {
     await expectLater(
       repository.changeStatus(

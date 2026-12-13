@@ -330,5 +330,20 @@
   },
   "tenantsPartial": "Una parte de las empresas no respondió: la lista puede estar incompleta.",
   "tenantsLoadMore": "Cargar más",
-  "tenantsLoadMoreError": "No se pudo cargar la siguiente página. Intenta de nuevo."
+  "tenantsLoadMoreError": "No se pudo cargar la siguiente página. Intenta de nuevo.",
+  "companyMove": "Mover a otro grupo de shards",
+  "companyMoveTarget": "Grupo de shards de destino",
+  "companyMoveTargetOption": "{group} ({region})",
+  "@companyMoveTargetOption": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "companyMoveNoTargets": "No hay otro grupo de shards al que mover esta empresa.",
+  "companyMoveStarted": "Traslado iniciado. Síguelo en las sagas de la empresa."
 }

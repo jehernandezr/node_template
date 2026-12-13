@@ -148,6 +148,12 @@ enum BackofficeOperation {
 
   /// Retrying, compensating or resolving a stopped saga of a company.
   interveneCompanySaga,
+
+  /// Listing the shard groups a company can move to.
+  companyMoveTargets,
+
+  /// Moving a company to another shard group.
+  moveCompany,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.

@@ -18451,3 +18451,444 @@ extension UserErasedPayloadValidation on UserErasedPayload {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => UserErasedPayloadSchema.validate(toJson());
 }
+
+/// Validator for [StartTenantMoveInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class StartTenantMoveInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value498 = json['tenantId'];
+      if (value498 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value498)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('targetGroup')) {
+      final value499 = json['targetGroup'];
+      if (value499 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'targetGroup'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value499.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'targetGroup'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value499.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'targetGroup'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'targetGroup'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('requestedBy')) {
+      final value500 = json['requestedBy'];
+      if (value500 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'requestedBy'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value500)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'requestedBy'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'requestedBy'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('reason')) {
+      final value501 = json['reason'];
+      if (value501 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'reason'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value501.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value501.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'reason'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'tenantId',
+        'targetGroup',
+        'requestedBy',
+        'reason',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [StartTenantMoveInput] against its contract.
+extension StartTenantMoveInputValidation on StartTenantMoveInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => StartTenantMoveInputSchema.validate(toJson());
+}
+
+/// Validator for [TenantMoveLaunch] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantMoveLaunchSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('moveId')) {
+      final value502 = json['moveId'];
+      if (value502 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'moveId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value502)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'moveId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'moveId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('sagaId')) {
+      final value503 = json['sagaId'];
+      if (value503 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagaId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value503)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagaId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagaId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [TenantMoveLaunch] against its contract.
+extension TenantMoveLaunchValidation on TenantMoveLaunch {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => TenantMoveLaunchSchema.validate(toJson());
+}
+
+/// Validator for [TenantMoveTargetOption] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantMoveTargetOptionSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('group')) {
+      final value504 = json['group'];
+      if (value504 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'group'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value504.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'group'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value504.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'group'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'group'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('region')) {
+      final value505 = json['region'];
+      if (value505 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'region'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value505.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'region'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value505.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'region'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'region'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [TenantMoveTargetOption] against its contract.
+extension TenantMoveTargetOptionValidation on TenantMoveTargetOption {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      TenantMoveTargetOptionSchema.validate(toJson());
+}
+
+/// Validator for [TenantMoveTargetList] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class TenantMoveTargetListSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('targets')) {
+      final value506 = json['targets'];
+      if (value506 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'targets'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        for (var i507 = 0; i507 < value506.length; i507++) {
+          final item508 = value506[i507];
+          TenantMoveTargetOptionSchema.check(
+            item508,
+            joinPath(joinPath(path, 'targets'), '$i507'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'targets'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [TenantMoveTargetList] against its contract.
+extension TenantMoveTargetListValidation on TenantMoveTargetList {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => TenantMoveTargetListSchema.validate(toJson());
+}

@@ -1,84 +1,13 @@
-import {
-  IdentityErrorCode,
-  TenantKind,
-  TenantLifecycle,
-} from '@contracts/identity';
+import { IdentityErrorCode } from '@contracts/identity';
 import { SagaType } from '@contracts/sagas';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { regionsConfigSchema, ServiceRegions } from '@platform/service';
-import {
-  TenantMoveTargets,
-  tenantMoveConfigSchema,
-} from '@platform/tenant-move';
-import { IdentitySettings } from '../../../../identity.settings.ts';
-import { TenantMoveOptions } from '../tenant-move-options.ts';
-import {
-  RecordingSagaRequests,
-  StaticAppConfig,
-} from '../../../../__tests__/utils/index.ts';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
-import {
-  InMemoryTenantMoveLog,
-  StaticTenantMoveOrigins,
-} from '../../__tests__/utils/index.ts';
-import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.ts';
+import { TenantMoveFixture } from '../../__tests__/utils/index.ts';
 
-const PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
-const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
-const SHARED = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';
-const LOOSE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07';
-
-const tenantOf = (id: string, kind: TenantKind) => ({
-  id,
-  slug: id,
-  name: id,
-  region: 'us-east-1',
-  kind,
-  status: TenantLifecycle.Active,
-});
+const { PLATFORM, ACME, SHARED, LOOSE } = TenantMoveFixture;
 
 describe('StartTenantMove', () => {
-  const setup = () => {
-    const sagas = new RecordingSagaRequests();
-    const log = new InMemoryTenantMoveLog();
-    const start = new StartTenantMoveUseCase(
-      new InMemoryTenantsFacade()
-        .add(tenantOf(ACME, TenantKind.Organization))
-        .add(tenantOf(SHARED, TenantKind.SharedCustomers))
-        .add(tenantOf(LOOSE, TenantKind.Organization)),
-      new TenantMoveTargets({
-        'sa-group-1': { region: 'sa-east-1', shard: 'identity_shard_b0' },
-        'eu-group-1': { region: 'eu-west-1', shard: 'identity_shard_e0' },
-      }),
-      new ServiceRegions(
-        regionsConfigSchema.parse({
-          REGIONS: JSON.stringify(
-            ['us-east-1', 'sa-east-1'].map((code) => ({
-              code,
-              apiBaseUrl: `https://${code}.api.test`,
-              issuer: `https://${code}.id.test`,
-            })),
-          ),
-          SERVICE_REGION: 'us-east-1',
-        }),
-      ),
-      log,
-      sagas,
-      new SequentialIdGenerator(),
-      new FixedClock(),
-      new IdentitySettings(
-        new StaticAppConfig({ IDENTITY_PLATFORM_TENANT_ID: PLATFORM }),
-      ),
-      new TenantMoveOptions(
-        tenantMoveConfigSchema.parse({ TENANT_MOVE_DEADLINE_MS: '3600000' }),
-      ),
-      new StaticTenantMoveOrigins()
-        .place(ACME, { group: 'us-group-1', region: 'us-east-1' })
-        .place(SHARED, { group: 'us-group-1', region: 'us-east-1' }),
-    );
-    return { log, sagas, start };
-  };
+  const setup = () => new TenantMoveFixture();
 
   it('records the move and asks for its saga with the move deadline, requested by the platform tenant', async () => {
     const { log, sagas, start } = setup();
@@ -112,6 +41,31 @@ describe('StartTenantMove', () => {
           },
         },
       },
+    ]);
+  });
+
+  it('records the operator who asked for the move and the reason', async () => {
+    const { log, start } = setup();
+    const operator = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
+
+    const launch = await start.execute({
+      tenantId: ACME,
+      targetGroup: 'sa-group-1',
+      requestedBy: operator,
+      reason: 'Data residency',
+    });
+
+    expect(log.find(launch.moveId)).toMatchObject({
+      requestedBy: operator,
+      reason: 'Data residency',
+    });
+  });
+
+  it('offers only the targets whose region is part of the deployment, without the group of the tenant', async () => {
+    const { start } = setup();
+
+    await expect(start.targetOptions(ACME)).resolves.toEqual([
+      { group: 'sa-group-1', region: 'sa-east-1' },
     ]);
   });
 

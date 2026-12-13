@@ -12,6 +12,8 @@ import {
 import {
   GetCompanyConsoleRoute,
   InterveneCompanySagaRoute,
+  ListCompanyMoveTargetsRoute,
+  MoveCompanyRoute,
   ListCompaniesRoute,
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
@@ -42,6 +44,8 @@ export const backofficeApiContract = defineServiceContract({
     CompanyPage: schemas.CompanyPageSchema,
     ChangeCompanyStatusRequest: schemas.ChangeCompanyStatusRequestSchema,
     InterveneCompanySagaRequest: schemas.InterveneCompanySagaRequestSchema,
+    MoveCompanyRequest: schemas.MoveCompanyRequestSchema,
+    ListCompanyMoveTargetsRequest: schemas.ListCompanyMoveTargetsRequestSchema,
     CompanyStatus: schemas.CompanyStatusSchema,
     GetCompanyConsoleRequest: schemas.GetCompanyConsoleRequestSchema,
     CompanyServicePlacement: schemas.CompanyServicePlacementSchema,
@@ -55,6 +59,8 @@ export const backofficeApiContract = defineServiceContract({
     suspendCompany: SuspendCompanyRoute,
     reactivateCompany: ReactivateCompanyRoute,
     interveneCompanySaga: InterveneCompanySagaRoute,
+    moveCompany: MoveCompanyRoute,
+    listCompanyMoveTargets: ListCompanyMoveTargetsRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

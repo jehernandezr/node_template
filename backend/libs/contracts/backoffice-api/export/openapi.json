@@ -295,6 +295,113 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/companies/{tenantId}/move": {
+      "post": {
+        "callId": "backoffice-api.company.move",
+        "description": "Moves a company to another shard group with a reason for the move log.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../identity/export/openapi.json#/components/schemas/TenantMoveLaunch"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE, PLATFORM.CONFLICT.VERSION_MISMATCH, PLATFORM.VALIDATION.INVALID_INPUT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE",
+          "PLATFORM.CONFLICT.VERSION_MISMATCH",
+          "PLATFORM.VALIDATION.INVALID_INPUT"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MoveCompanyRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/companies/{tenantId}/move-targets": {
+      "get": {
+        "callId": "backoffice-api.company.move-targets.list",
+        "description": "Lists the shard groups a company can move to.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../identity/export/openapi.json#/components/schemas/TenantMoveTargetList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -368,6 +475,30 @@
         "required": ["tenantId", "sagaId", "intervention", "reason"],
         "additionalProperties": false,
         "description": "Stopped saga of a company, what the operator decides for it and why."
+      },
+      "MoveCompanyRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId", "targetGroup", "reason"],
+        "additionalProperties": false,
+        "description": "Company the operator moves, the shard group it moves to and why."
+      },
+      "ListCompanyMoveTargetsRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Company whose move targets are listed."
       },
       "CompanyStatus": {
         "type": "object",

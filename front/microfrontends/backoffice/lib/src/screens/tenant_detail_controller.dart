@@ -63,6 +63,17 @@ final class TenantDetailController extends ChangeNotifier {
     return result;
   }
 
+  /// The shard groups the tenant can move to. Returns what the request gave.
+  Future<ActionResult<List<CompanyMoveTarget>>> moveTargets() =>
+      _runner.run(() => _consoleRepository.moveTargets(_tenantId));
+
+  /// Starts the move of the tenant to [targetGroup] with the operator's
+  /// [reason]. Returns the id of the saga that runs it, or the failure.
+  Future<ActionResult<String>> move(String targetGroup, String reason) =>
+      _runner.run(
+        () => _consoleRepository.move(_tenantId, targetGroup, reason: reason),
+      );
+
   Future<TenantWithAudit> _fetch() async {
     final tenant = _repository.tenant(_tenantId);
     final audit = _repository.tenantAudit(_tenantId);

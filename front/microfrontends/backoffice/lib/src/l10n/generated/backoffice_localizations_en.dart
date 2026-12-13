@@ -407,4 +407,23 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
 
   @override
   String get tenantsLoadMoreError => 'Could not load the next page. Try again.';
+
+  @override
+  String get companyMove => 'Move to another shard group';
+
+  @override
+  String get companyMoveTarget => 'Target shard group';
+
+  @override
+  String companyMoveTargetOption(String group, String region) {
+    return '$group ($region)';
+  }
+
+  @override
+  String get companyMoveNoTargets =>
+      'There is no other shard group this company can move to.';
+
+  @override
+  String get companyMoveStarted =>
+      'Move started. Follow it in the company\'s sagas.';
 }

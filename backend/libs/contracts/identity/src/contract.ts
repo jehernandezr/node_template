@@ -163,6 +163,8 @@ import {
   EraseUserRpc,
   RestoreUserRpc,
   FinishTenantMoveRpc,
+  ListTenantMoveTargetsRpc,
+  StartTenantMoveRpc,
   GetUserAccessRpc,
   GetUserProfileRpc,
   ListMembersByPermissionRpc,
@@ -383,6 +385,10 @@ export const identityContract = defineServiceContract({
     ListMembersByPermissionInput: schemas.ListMembersByPermissionInputSchema,
     UserRefPage: schemas.UserRefPageSchema,
     UserErasedPayload: schemas.UserErasedPayloadSchema,
+    StartTenantMoveInput: schemas.StartTenantMoveInputSchema,
+    TenantMoveLaunch: schemas.TenantMoveLaunchSchema,
+    TenantMoveTargetOption: schemas.TenantMoveTargetOptionSchema,
+    TenantMoveTargetList: schemas.TenantMoveTargetListSchema,
   },
   routes: {
     signIn: SignInRoute,
@@ -489,6 +495,8 @@ export const identityContract = defineServiceContract({
     tenantMoveCleanup: IdentityTenantMoveRpcs.tenantMoveCleanup,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeRpc,
     finishTenantMove: FinishTenantMoveRpc,
+    startTenantMove: StartTenantMoveRpc,
+    listTenantMoveTargets: ListTenantMoveTargetsRpc,
   },
   events: {
     sessionRevoked: SessionRevokedEvent,

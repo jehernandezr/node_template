@@ -83,5 +83,34 @@ final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
   }
 
   @override
+  Future<List<CompanyMoveTarget>> moveTargets(String tenantId) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.listCompanyMoveTargets,
+      api.ListCompanyMoveTargetsRequest(tenantId: tenantId),
+    );
+    return [
+      for (final target in result.targets)
+        CompanyMoveTarget(group: target.group, region: target.region),
+    ];
+  }
+
+  @override
+  Future<String> move(
+    String tenantId,
+    String targetGroup, {
+    required String reason,
+  }) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.moveCompany,
+      api.MoveCompanyRequest(
+        tenantId: tenantId,
+        targetGroup: targetGroup,
+        reason: reason,
+      ),
+    );
+    return result.sagaId;
+  }
+
+  @override
   void dispose() {}
 }

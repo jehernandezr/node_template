@@ -109,6 +109,47 @@ void main() {
     });
   });
 
+  test('lists the move targets of the company', () async {
+    transport.json(200, {
+      'targets': [
+        {'group': 'sa-group-1', 'region': 'sa-east-1'},
+      ],
+    });
+
+    final targets = await repository.moveTargets(consoleTenantId);
+
+    expect(targets.single.group, 'sa-group-1');
+    expect(targets.single.region, 'sa-east-1');
+    expect(transport.requests.single.method, 'GET');
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/companies/$consoleTenantId/move-targets',
+    );
+  });
+
+  test('moves the company with the group and the reason', () async {
+    const moveId = '0193f1c2-0000-7000-8000-0000000000c1';
+    const sagaId = '0193f1c2-0000-7000-8000-0000000000c2';
+    transport.json(200, {'moveId': moveId, 'sagaId': sagaId});
+
+    final started = await repository.move(
+      consoleTenantId,
+      'sa-group-1',
+      reason: 'Data residency',
+    );
+
+    expect(started, sagaId);
+    expect(transport.requests.single.method, 'POST');
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/companies/$consoleTenantId/move',
+    );
+    expect(transport.bodyOf(0), {
+      'targetGroup': 'sa-group-1',
+      'reason': 'Data residency',
+    });
+  });
+
   test('a refused request reaches the caller as an API error', () async {
     transport.problem(ProblemFixtures.withCode('IDENTITY.AUTH.FORBIDDEN'));
 

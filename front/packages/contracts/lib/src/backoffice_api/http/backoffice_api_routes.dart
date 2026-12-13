@@ -6,6 +6,8 @@
 import '../../backoffice_api/schemas/backoffice_api_schemas.dart';
 import '../../backoffice_api/types/backoffice_api_types.dart';
 import '../../core/core.dart';
+import '../../identity/schemas/identity_schemas.dart';
+import '../../identity/types/identity_types.dart';
 import '../../platform/enums/platform_enums.dart';
 import '../../sagas/schemas/sagas_schemas.dart';
 import '../../sagas/types/sagas_types.dart';
@@ -178,5 +180,70 @@ abstract final class BackofficeApiRoutes {
         validateRequest: InterveneCompanySagaRequestSchema.validate,
         validateResponse: SagaInterventionResultSchema.validateIncoming,
         decodeResponse: SagaInterventionResult.fromJson,
+      );
+
+  /// Moves a company to another shard group with a reason for the move log.
+  ///
+  /// `POST /v1/companies/{tenantId}/move`
+  static const moveCompany =
+      RouteDescriptor<MoveCompanyRequest, TenantMoveLaunch>(
+        id: 'backoffice-api.company.move',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/move',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+          'PLATFORM.CONFLICT.VERSION_MISMATCH',
+          'PLATFORM.VALIDATION.INVALID_INPUT',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: MoveCompanyRequest.encode,
+        validateRequest: MoveCompanyRequestSchema.validate,
+        validateResponse: TenantMoveLaunchSchema.validateIncoming,
+        decodeResponse: TenantMoveLaunch.fromJson,
+      );
+
+  /// Lists the shard groups a company can move to.
+  ///
+  /// `GET /v1/companies/{tenantId}/move-targets`
+  static const listCompanyMoveTargets =
+      RouteDescriptor<ListCompanyMoveTargetsRequest, TenantMoveTargetList>(
+        id: 'backoffice-api.company.move-targets.list',
+        method: HttpMethod.get,
+        path: '/v1/companies/{tenantId}/move-targets',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: ListCompanyMoveTargetsRequest.encode,
+        validateRequest: ListCompanyMoveTargetsRequestSchema.validate,
+        validateResponse: TenantMoveTargetListSchema.validateIncoming,
+        decodeResponse: TenantMoveTargetList.fromJson,
       );
 }

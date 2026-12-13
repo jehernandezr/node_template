@@ -50,6 +50,18 @@ class Tenant {
   );
 }
 
+/// A shard group a company can move to, and its region.
+final class CompanyMoveTarget {
+  /// Target [group] in [region].
+  const CompanyMoveTarget({required this.group, required this.region});
+
+  /// Shard group name.
+  final String group;
+
+  /// Region code of the group.
+  final String region;
+}
+
 /// One audited action. Used for tenants and for manual saga actions.
 class AuditEntry {
   /// Entry of an audit log.

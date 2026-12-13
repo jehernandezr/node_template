@@ -2,8 +2,12 @@ import { Injectable } from '@nestjs/common';
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import {
   IdentityErrorCode,
+  ListTenantMoveTargetsRpc,
   ReactivateTenantRpc,
+  StartTenantMoveRpc,
   SuspendTenantRpc,
+  type TenantMoveLaunch,
+  type TenantMoveTargetList,
 } from '@contracts/identity';
 import {
   InterveneSagaRpc,
@@ -13,12 +17,14 @@ import {
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
+import { CompanyMoveRefusedError } from '../../../shared/errors/company-move-refused.error.ts';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
 import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
 import { SagaNotStoppedError } from '../../../shared/errors/saga-not-stopped.error.ts';
 import {
   CompanyActions,
   type CompanyAction,
+  type MoveAction,
   type SagaAction,
 } from '../ports/company-actions.ts';
 
@@ -87,6 +93,43 @@ export class InternalCompanyActions extends CompanyActions {
       }
     }
     throw new PeerUnavailableError(InterveneSagaRpc.id, outcome.kind);
+  }
+
+  /** {@inheritDoc CompanyActions.move} */
+  override async move(action: MoveAction): Promise<TenantMoveLaunch> {
+    const outcome = await this.client.call(
+      StartTenantMoveRpc,
+      {
+        tenantId: action.tenantId,
+        targetGroup: action.targetGroup,
+        requestedBy: action.operatorId,
+        reason: action.reason,
+      },
+      this.options(action),
+    );
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return outcome.value;
+    }
+    if (outcome.kind === RpcOutcomeKind.BusinessError) {
+      if (outcome.code === IdentityErrorCode.TenantNotFound) {
+        throw new CompanyNotFoundError(action.tenantId);
+      }
+      throw new CompanyMoveRefusedError(action.tenantId, outcome.code);
+    }
+    throw new PeerUnavailableError(StartTenantMoveRpc.id, outcome.kind);
+  }
+
+  /** {@inheritDoc CompanyActions.moveTargets} */
+  override async moveTargets(tenantId: string): Promise<TenantMoveTargetList> {
+    const outcome = await this.client.call(
+      ListTenantMoveTargetsRpc,
+      { tenantId },
+      { idempotencyKey: this.ids.next().toString(), tenantId },
+    );
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return outcome.value;
+    }
+    throw new PeerUnavailableError(ListTenantMoveTargetsRpc.id, outcome.kind);
   }
 
   private options(action: CompanyAction) {

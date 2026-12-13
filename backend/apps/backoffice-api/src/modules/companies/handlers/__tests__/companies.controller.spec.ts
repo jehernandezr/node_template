@@ -3,6 +3,8 @@ import {
   PlatformRole,
   TenantLifecycle,
   TokenAudience,
+  type TenantMoveLaunch,
+  type TenantMoveTargetList,
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { ActorType } from '@platform/observability';
@@ -14,6 +16,7 @@ import { ListCompaniesUseCase } from '../../application/list-companies.use-case.
 import {
   CompanyActions,
   type CompanyAction,
+  type MoveAction,
   type SagaAction,
 } from '../../ports/company-actions.ts';
 import {
@@ -45,7 +48,19 @@ class RecordingCompanyActions extends CompanyActions {
     this.actions.push(['interveneSaga', action]);
     return { sagaId: action.sagaId, status: TenantSagaStatus.Resolved };
   }
+
+  override async move(action: MoveAction): Promise<TenantMoveLaunch> {
+    this.actions.push(['move', action]);
+    return { moveId: MOVE, sagaId: MOVE_SAGA };
+  }
+
+  override async moveTargets(): Promise<TenantMoveTargetList> {
+    return { targets: [{ group: 'sa-group-1', region: 'sa-east-1' }] };
+  }
 }
+
+const MOVE = '0193f1c2-0000-7000-8000-00000000cccc';
+const MOVE_SAGA = '0193f1c2-0000-7000-8000-00000000dddd';
 
 function operator(platformRoles: PlatformRole[]): UserActor {
   return {
@@ -97,6 +112,41 @@ describe('CompaniesController', () => {
           intervention: SagaIntervention.Resolve,
           operatorId: '0193f1c2-0000-7000-8000-0000000000a1',
           reason: 'Fixed by hand',
+        },
+      ],
+    ]);
+  });
+
+  it('moves a company with the operator and the reason, and lists its targets', async () => {
+    const actions = new RecordingCompanyActions();
+    const panels = new FixedCompanyPanels();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(actions),
+    );
+    const admin = operator([PlatformRole.SuperAdmin]);
+
+    const launch = await controller.moveCompany(
+      { tenantId: TENANT, targetGroup: 'sa-group-1', reason: 'Residency' },
+      admin,
+    );
+    const targets = await controller.listCompanyMoveTargets({
+      tenantId: TENANT,
+    });
+
+    expect(launch).toEqual({ moveId: MOVE, sagaId: MOVE_SAGA });
+    expect(targets.targets.map((target) => target.group)).toEqual([
+      'sa-group-1',
+    ]);
+    expect(actions.actions).toEqual([
+      [
+        'move',
+        {
+          tenantId: TENANT,
+          targetGroup: 'sa-group-1',
+          operatorId: admin.userId,
+          reason: 'Residency',
         },
       ],
     ]);

@@ -67,3 +67,31 @@ export interface UserErasedPayload {
   homeTenantId: string;
   erasedAt: string;
 }
+
+/** Input of the internal RPC that starts a tenant move for an operator. */
+export interface StartTenantMoveInput {
+  tenantId: string;
+  /** Shard group the tenant moves to. */
+  targetGroup: string;
+  /** Operator who asked for the move. */
+  requestedBy: string;
+  /** Why the tenant moves, kept in the move log. */
+  reason: string;
+}
+
+/** A started tenant move and the saga that runs it. */
+export interface TenantMoveLaunch {
+  moveId: string;
+  sagaId: string;
+}
+
+/** A shard group a tenant can move to, and its region. */
+export interface TenantMoveTargetOption {
+  group: string;
+  region: string;
+}
+
+/** The shard groups a tenant can move to. */
+export interface TenantMoveTargetList {
+  targets: TenantMoveTargetOption[];
+}

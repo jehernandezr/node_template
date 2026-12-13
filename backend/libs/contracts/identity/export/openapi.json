@@ -6047,6 +6047,55 @@
         },
         "required": ["userId", "homeTenantId", "erasedAt"],
         "description": "A user was erased."
+      },
+      "StartTenantMoveInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "requestedBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId", "targetGroup", "requestedBy", "reason"],
+        "additionalProperties": false,
+        "description": "Starts the move of a tenant to another shard group for an operator."
+      },
+      "TenantMoveLaunch": {
+        "type": "object",
+        "properties": {
+          "moveId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["moveId", "sagaId"],
+        "description": "A started tenant move and the saga that runs it."
+      },
+      "TenantMoveTargetOption": {
+        "type": "object",
+        "properties": {
+          "group": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "region": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": ["group", "region"],
+        "description": "A shard group a tenant can move to, and its region."
+      },
+      "TenantMoveTargetList": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TenantMoveTargetOption" }
+          }
+        },
+        "required": ["targets"],
+        "description": "The shard groups a tenant can move to."
       }
     },
     "securitySchemes": {

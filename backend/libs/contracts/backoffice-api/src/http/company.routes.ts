@@ -4,7 +4,12 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { PlatformRole, SessionGuardErrors } from '@contracts/identity';
+import {
+  PlatformRole,
+  SessionGuardErrors,
+  TenantMoveLaunchSchema,
+  TenantMoveTargetListSchema,
+} from '@contracts/identity';
 import { SagaInterventionResultSchema } from '@contracts/sagas';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
@@ -15,6 +20,8 @@ import {
   GetCompanyConsoleRequestSchema,
   InterveneCompanySagaRequestSchema,
   ListCompaniesRequestSchema,
+  ListCompanyMoveTargetsRequestSchema,
+  MoveCompanyRequestSchema,
 } from '../schemas/company-console.schema.ts';
 
 /**
@@ -107,4 +114,46 @@ export const InterveneCompanySagaRoute = defineRoute({
   access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
   description:
     'Retries, compensates or resolves a stopped saga of a company with a reason.',
+});
+
+const MOVE_ROLES = [PlatformRole.SuperAdmin];
+
+/**
+ * `POST /v1/companies/{tenantId}/move`: moves a company to another shard group through identity, which records the
+ * operator and the reason in its move log and starts the `MoveTenant` saga. A company that cannot move, or that is
+ * already moving, answers a conflict; a group that is not a target answers invalid input. Only a super admin moves.
+ */
+export const MoveCompanyRoute = defineRoute({
+  id: BackofficeApiRoute.MoveCompany,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/move',
+  request: MoveCompanyRequestSchema,
+  response: TenantMoveLaunchSchema,
+  errors: [
+    ...STATUS_CHANGE_ERRORS,
+    PlatformErrorCode.ConflictVersionMismatch,
+    PlatformErrorCode.ValidationInvalidInput,
+  ],
+  access: Access.authenticated({ platformRoles: MOVE_ROLES }),
+  description:
+    'Moves a company to another shard group with a reason for the move log.',
+});
+
+/**
+ * `GET /v1/companies/{tenantId}/move-targets`: the shard groups a company can move to, read from identity, without the
+ * group it lives in.
+ */
+export const ListCompanyMoveTargetsRoute = defineRoute({
+  id: BackofficeApiRoute.ListCompanyMoveTargets,
+  method: HttpMethod.Get,
+  path: '/v1/companies/{tenantId}/move-targets',
+  request: ListCompanyMoveTargetsRequestSchema,
+  response: TenantMoveTargetListSchema,
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    PlatformErrorCode.DependencyUnavailable,
+  ],
+  access: Access.authenticated({ platformRoles: MOVE_ROLES }),
+  description: 'Lists the shard groups a company can move to.',
 });

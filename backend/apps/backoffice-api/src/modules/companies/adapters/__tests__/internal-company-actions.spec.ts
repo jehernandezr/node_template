@@ -1,9 +1,14 @@
 import {
   IdentityErrorCode,
+  ListTenantMoveTargetsRpc,
   ReactivateTenantRpc,
+  StartTenantMoveRpc,
   SuspendTenantRpc,
   TenantLifecycle,
+  type StartTenantMoveInput,
   type SuspendTenantInput,
+  type TenantMoveLaunch,
+  type TenantMoveTargetList,
   type TenantRpcResult,
 } from '@contracts/identity';
 import { RpcHandler, type HandlerResult } from '@platform/internal-api';
@@ -47,6 +52,40 @@ class RecordingSagas extends RpcHandler<typeof InterveneSagaRpc> {
 }
 
 const SAGA = '0193f1c2-0000-7000-8000-00000000bbbb';
+const MOVE = '0193f1c2-0000-7000-8000-00000000cccc';
+
+/** Identity's move launcher: records each request and answers [code] as a business error, or the started move. */
+class RecordingMoves extends RpcHandler<typeof StartTenantMoveRpc> {
+  readonly received: { input: StartTenantMoveInput; actorId?: string }[] = [];
+
+  constructor(private readonly code: IdentityErrorCode | null = null) {
+    super();
+  }
+
+  override async handle(
+    input: StartTenantMoveInput,
+    meta: RpcMeta,
+  ): Promise<HandlerResult<TenantMoveLaunch>> {
+    this.received.push({ input, actorId: meta.actorId });
+    return {
+      outcome:
+        this.code === null
+          ? RpcOutcome.success({ moveId: MOVE, sagaId: SAGA })
+          : RpcOutcome.businessError(this.code),
+    };
+  }
+}
+
+/** Identity's move targets: one group in another region. */
+class FixedMoveTargets extends RpcHandler<typeof ListTenantMoveTargetsRpc> {
+  override async handle(): Promise<HandlerResult<TenantMoveTargetList>> {
+    return {
+      outcome: RpcOutcome.success({
+        targets: [{ group: 'sa-group-1', region: 'sa-east-1' }],
+      }),
+    };
+  }
+}
 
 const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
 const OPERATOR = '0193f1c2-0000-7000-8000-0000000000a1';
@@ -87,7 +126,13 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: [SuspendTenantRpc, ReactivateTenantRpc, InterveneSagaRpc],
+    calls: [
+      SuspendTenantRpc,
+      ReactivateTenantRpc,
+      InterveneSagaRpc,
+      StartTenantMoveRpc,
+      ListTenantMoveTargetsRpc,
+    ],
   });
   return { api, actions: new InternalCompanyActions(api.client, ids) };
 };
@@ -167,6 +212,59 @@ describe('InternalCompanyActions', () => {
         intervention: SagaIntervention.Resolve,
       }),
     ).rejects.toMatchObject({ code: expected });
+  });
+
+  it('moves a company through identity with the operator as who asked and as actor', async () => {
+    const { api, actions } = setup();
+    const identity = new RecordingMoves();
+    api.router.register(StartTenantMoveRpc, identity);
+
+    const launch = await actions.move({ ...ACTION, targetGroup: 'sa-group-1' });
+
+    expect(launch).toEqual({ moveId: MOVE, sagaId: SAGA });
+    expect(identity.received).toEqual([
+      {
+        input: {
+          tenantId: TENANT,
+          targetGroup: 'sa-group-1',
+          requestedBy: OPERATOR,
+          reason: 'Unpaid',
+        },
+        actorId: OPERATOR,
+      },
+    ]);
+  });
+
+  it.each([
+    [IdentityErrorCode.TenantNotFound, 'PLATFORM.RESOURCE.NOT_FOUND'],
+    [
+      IdentityErrorCode.TenantMoveUnknownTarget,
+      'PLATFORM.VALIDATION.INVALID_INPUT',
+    ],
+    [
+      IdentityErrorCode.TenantMoveNotMovable,
+      'PLATFORM.CONFLICT.VERSION_MISMATCH',
+    ],
+    [
+      IdentityErrorCode.TenantMoveInProgress,
+      'PLATFORM.CONFLICT.VERSION_MISMATCH',
+    ],
+  ])('answers a move refused with %s as %s', async (code, expected) => {
+    const { api, actions } = setup();
+    api.router.register(StartTenantMoveRpc, new RecordingMoves(code));
+
+    await expect(
+      actions.move({ ...ACTION, targetGroup: 'sa-group-1' }),
+    ).rejects.toMatchObject({ code: expected });
+  });
+
+  it('lists the move targets of a company from identity', async () => {
+    const { api, actions } = setup();
+    api.router.register(ListTenantMoveTargetsRpc, new FixedMoveTargets());
+
+    await expect(actions.moveTargets(TENANT)).resolves.toEqual({
+      targets: [{ group: 'sa-group-1', region: 'sa-east-1' }],
+    });
   });
 
   it('fails as unavailable when identity does not answer', async () => {

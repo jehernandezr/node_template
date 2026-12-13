@@ -6994,3 +6994,183 @@ final class UserErasedPayload {
   @override
   int get hashCode => contractHash([userId, homeTenantId, erasedAt]);
 }
+
+/// Starts the move of a tenant to another shard group for an operator.
+@immutable
+final class StartTenantMoveInput {
+  const StartTenantMoveInput({
+    required this.tenantId,
+    required this.targetGroup,
+    required this.requestedBy,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory StartTenantMoveInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return StartTenantMoveInput(
+        tenantId: json['tenantId'] as String,
+        targetGroup: json['targetGroup'] as String,
+        requestedBy: json['requestedBy'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid StartTenantMoveInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String targetGroup;
+
+  final String requestedBy;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'targetGroup': targetGroup,
+    'requestedBy': requestedBy,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(StartTenantMoveInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StartTenantMoveInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(targetGroup, other.targetGroup) &&
+          contractEquals(requestedBy, other.requestedBy) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode =>
+      contractHash([tenantId, targetGroup, requestedBy, reason]);
+}
+
+/// A started tenant move and the saga that runs it.
+@immutable
+final class TenantMoveLaunch {
+  const TenantMoveLaunch({required this.moveId, required this.sagaId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantMoveLaunch.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantMoveLaunch(
+        moveId: json['moveId'] as String,
+        sagaId: json['sagaId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantMoveLaunch: $error', json);
+    }
+  }
+
+  final String moveId;
+
+  final String sagaId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'moveId': moveId,
+    'sagaId': sagaId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantMoveLaunch value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantMoveLaunch &&
+          contractEquals(moveId, other.moveId) &&
+          contractEquals(sagaId, other.sagaId);
+
+  @override
+  int get hashCode => contractHash([moveId, sagaId]);
+}
+
+/// A shard group a tenant can move to, and its region.
+@immutable
+final class TenantMoveTargetOption {
+  const TenantMoveTargetOption({required this.group, required this.region});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantMoveTargetOption.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantMoveTargetOption(
+        group: json['group'] as String,
+        region: json['region'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantMoveTargetOption: $error', json);
+    }
+  }
+
+  final String group;
+
+  final String region;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'group': group,
+    'region': region,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantMoveTargetOption value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantMoveTargetOption &&
+          contractEquals(group, other.group) &&
+          contractEquals(region, other.region);
+
+  @override
+  int get hashCode => contractHash([group, region]);
+}
+
+/// The shard groups a tenant can move to.
+@immutable
+final class TenantMoveTargetList {
+  const TenantMoveTargetList({required this.targets});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantMoveTargetList.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantMoveTargetList(
+        targets: [
+          for (final e0 in json['targets'] as List<dynamic>)
+            TenantMoveTargetOption.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantMoveTargetList: $error', json);
+    }
+  }
+
+  final List<TenantMoveTargetOption> targets;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'targets': [for (final e0 in targets) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantMoveTargetList value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantMoveTargetList && contractEquals(targets, other.targets);
+
+  @override
+  int get hashCode => contractHash([targets]);
+}

@@ -122,6 +122,30 @@ void main() {
       expect(controller.isBusy, isFalse);
     });
 
+    test('lists the move targets and starts a move', () async {
+      final controller = TenantDetailController(
+        fake,
+        console,
+        tenantId: 't-001',
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final targets = await controller.moveTargets();
+      final started = await controller.move('sa-group-1', 'Data residency');
+
+      expect(
+        (targets as ActionSucceeded<List<CompanyMoveTarget>>).value.map(
+          (t) => t.group,
+        ),
+        ['sa-group-1', 'us-group-1'],
+      );
+      expect(started, isA<ActionSucceeded<String>>());
+      expect(controller.isBusy, isFalse);
+      final again = await controller.move('sa-group-1', 'Twice');
+      expect(again, isA<ActionFailed<String>>());
+    });
+
     test('a failed status change keeps the status on screen', () async {
       final controller = TenantDetailController(
         fake,
