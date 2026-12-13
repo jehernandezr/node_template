@@ -58,8 +58,8 @@ class SingleUserRotation:
         connection = self.connect(current)
         try:
             connection.run(
-                f"ALTER USER {pg8000.native.identifier(pending['username'])} WITH PASSWORD :password",
-                password=pending["password"],
+                f"ALTER USER {pg8000.native.identifier(pending['username'])} "
+                f"WITH PASSWORD {pg8000.native.literal(pending['password'])}"
             )
         finally:
             connection.close()
