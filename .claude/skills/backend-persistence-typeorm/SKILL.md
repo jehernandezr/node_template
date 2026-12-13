@@ -63,6 +63,7 @@ Example in `references/examples.md`, section "Repositories and mappers".
 - Reads go to the replica except inside a transaction or when you need to read what was just committed (`readPrimary`). <!-- id: backend-persistence-typeorm.33 -->
 - A cross-shard query is explicit, with a concurrency limit and a possibly partial result. <!-- id: backend-persistence-typeorm.34 -->
 - A use case never opens a shard: `TenantContext` belongs to `backend/libs/platform`. The entry sets the tenant (HTTP, message delivery, internal RPC, saga), a job runs its per-tenant items with `TenantFanOut.each`, and another tenant or a user goes through `forTenant` or `forUser` on the port. The `no-shard-scope` guard enforces it with no exceptions. <!-- id: backend-persistence-typeorm.35 -->
+- Code reaches the database through the TypeORM repository API or its query builder, never with SQL written by hand in `query`. Only migrations write SQL. The files that still do are in the `no-hand-written-sql` baseline, which only shrinks. <!-- id: backend-persistence-typeorm.36 -->
 
 ## Before integrating
 

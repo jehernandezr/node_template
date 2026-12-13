@@ -499,6 +499,61 @@ class NoRawQueryRule {
 }
 
 /**
+ * Rejects `query` on a manager, runner or data source outside the migrations and the tests: code reaches the database
+ * through the TypeORM repository API or its query builder, never through SQL written by hand. The files that still do
+ * are listed in the baseline, which only shrinks.
+ */
+class NoHandWrittenSqlRule {
+  static ALLOWED = [
+    /\/migrations\//,
+    /\.migration\.ts$/,
+    /\/__tests__\//,
+    /\.spec\.ts$/,
+  ];
+
+  /**
+   * @param {GuardBaseline} baseline Files still allowed to break the rule.
+   */
+  constructor(baseline) {
+    this.baseline = baseline;
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        sql: '`query` runs SQL written by hand: use the TypeORM repository API or its query builder. Only migrations write SQL.',
+      },
+    };
+  }
+
+  /**
+   * Reports each `query` call as a member outside the migrations, the tests and the baseline.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      NoHandWrittenSqlRule.ALLOWED.some((pattern) => pattern.test(file)) ||
+      this.baseline.allows('no-hand-written-sql', file)
+    ) {
+      return {};
+    }
+    return {
+      CallExpression(node) {
+        const callee = node.callee;
+        if (
+          callee.type === 'MemberExpression' &&
+          !callee.computed &&
+          callee.property.name === 'query'
+        ) {
+          context.report({ node, messageId: 'sql' });
+        }
+      },
+    };
+  }
+}
+
+/**
  * A length of time in milliseconds is read from `DurationMs` of `@platform/kernel`, never declared again as a
  * `SECOND_MS`, `MINUTE_MS`, `HOUR_MS` or `DAY_MS` constant or class field, nor written as the literal of an hour or a
  * day outside the tests.
@@ -933,6 +988,7 @@ const guardsPlugin = {
     'no-node-env-read': new NoNodeEnvReadRule(),
     'no-bare-interval': new NoBareIntervalRule(),
     'no-raw-query': new NoRawQueryRule(),
+    'no-hand-written-sql': new NoHandWrittenSqlRule(baseline),
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
     'relative-import-ts-extension': new RelativeImportTsExtensionRule(),

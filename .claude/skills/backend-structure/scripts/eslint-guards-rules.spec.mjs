@@ -37,6 +37,7 @@ class GuardRulesHarness {
               'guards/no-node-env-read': 'error',
               'guards/no-bare-interval': 'error',
               'guards/no-raw-query': 'error',
+              'guards/no-hand-written-sql': 'error',
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
               'guards/relative-import-ts-extension': 'error',
@@ -223,10 +224,12 @@ describe('guards/no-raw-query', () => {
       CORE,
       'backend/apps/reports/src/modules/projections/application/report-tenants.ts',
     ]) {
-      assert.deepEqual(harness.reported(file, SQL), [
-        'guards/no-raw-query',
-        'guards/no-raw-query',
-      ]);
+      assert.deepEqual(
+        harness
+          .reported(file, SQL)
+          .filter((rule) => rule === 'guards/no-raw-query'),
+        ['guards/no-raw-query', 'guards/no-raw-query'],
+      );
     }
   });
 
@@ -238,8 +241,51 @@ describe('guards/no-raw-query', () => {
       'backend/apps/tasks/src/__tests__/tasks-app.int.spec.ts',
       'backend/libs/platform/persistence/src/tenant-write-fence.ts',
     ]) {
-      assert.deepEqual(harness.reported(file, SQL), []);
+      assert.deepEqual(
+        harness
+          .reported(file, SQL)
+          .filter((rule) => rule === 'guards/no-raw-query'),
+        [],
+      );
     }
+  });
+});
+
+describe('guards/no-hand-written-sql', () => {
+  const SQL = "await manager.query('SELECT 1');\n";
+
+  it('rejects SQL written by hand in an adapter and in a platform library', () => {
+    for (const file of [
+      'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
+      'backend/libs/platform/persistence/src/catalog-repository.ts',
+    ]) {
+      assert.ok(
+        harness.reported(file, SQL).includes('guards/no-hand-written-sql'),
+      );
+    }
+  });
+
+  it('accepts SQL in migrations, tests and the files of its baseline', () => {
+    for (const file of [
+      'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
+      'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
+      'backend/apps/tasks/src/__tests__/tasks-app.int.spec.ts',
+      'backend/libs/platform/persistence/src/tenant-write-fence.ts',
+    ]) {
+      assert.ok(
+        !harness.reported(file, SQL).includes('guards/no-hand-written-sql'),
+      );
+    }
+  });
+
+  it('accepts a query builder', () => {
+    assert.deepEqual(
+      harness.reported(
+        'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
+        'manager.createQueryBuilder().select();\n',
+      ),
+      [],
+    );
   });
 });
 
@@ -255,6 +301,7 @@ describe('eslint.baseline.json', () => {
       /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)\(/,
     'no-undefined-absence':
       /\|\s*undefined\b|\bundefined\s*\||return undefined\b/,
+    'no-hand-written-sql': /\.query\(/,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {
@@ -271,6 +318,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-new-collaborator'].length <= 1);
     assert.ok(baseline['no-shard-scope'].length <= 100);
     assert.ok(baseline['no-undefined-absence'].length <= 4);
+    assert.ok(baseline['no-hand-written-sql'].length <= 35);
   });
 });
 
