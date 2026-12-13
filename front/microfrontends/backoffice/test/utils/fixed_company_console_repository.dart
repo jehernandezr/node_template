@@ -12,6 +12,10 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
   final List<String> requested = [];
   final List<(String, CompanyStatusChange, String)> statusChanges = [];
   final List<(String, String, SagaManualAction, String)> interventions = [];
+  final List<(String, String, String)> moves = [];
+  List<CompanyMoveTarget> targets = const [
+    CompanyMoveTarget(group: 'sa-group-1', region: 'sa-east-1'),
+  ];
 
   @override
   Future<TenantStatus> changeStatus(
@@ -58,6 +62,25 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
       SagaManualAction.forceCompensation => SagaStatus.compensating,
       SagaManualAction.markResolved => SagaStatus.resolved,
     };
+  }
+
+  @override
+  Future<List<CompanyMoveTarget>> moveTargets(String tenantId) async {
+    final failure = error;
+    if (failure != null) throw failure;
+    return targets;
+  }
+
+  @override
+  Future<String> move(
+    String tenantId,
+    String targetGroup, {
+    required String reason,
+  }) async {
+    moves.add((tenantId, targetGroup, reason));
+    final failure = error;
+    if (failure != null) throw failure;
+    return 'move-saga';
   }
 
   @override

@@ -330,5 +330,20 @@
   },
   "tenantsPartial": "Some companies did not answer: the list may be incomplete.",
   "tenantsLoadMore": "Load more",
-  "tenantsLoadMoreError": "Could not load the next page. Try again."
+  "tenantsLoadMoreError": "Could not load the next page. Try again.",
+  "companyMove": "Move to another shard group",
+  "companyMoveTarget": "Target shard group",
+  "companyMoveTargetOption": "{group} ({region})",
+  "@companyMoveTargetOption": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "companyMoveNoTargets": "There is no other shard group this company can move to.",
+  "companyMoveStarted": "Move started. Follow it in the company's sagas."
 }

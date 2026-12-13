@@ -46,4 +46,9 @@ abstract final class BackofficeAccess {
   static final AccessRule operationsWrite = AccessRule.platformRoles(
     backofficeOperatorRoles,
   );
+
+  /// Moving a company to another shard group: only a super admin.
+  static final AccessRule companyMove = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+  ]);
 }

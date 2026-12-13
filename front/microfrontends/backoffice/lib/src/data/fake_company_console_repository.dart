@@ -20,6 +20,14 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
 
   final Map<String, TenantStatus> _changedStatus = {};
   final Map<String, SagaStatus> _intervened = {};
+  final Map<String, CompanySaga> _moves = {};
+  int _moveCount = 0;
+
+  static const List<CompanyMoveTarget> _targets = [
+    CompanyMoveTarget(group: 'eu-group-1', region: 'eu-west-1'),
+    CompanyMoveTarget(group: 'sa-group-1', region: 'sa-east-1'),
+    CompanyMoveTarget(group: 'us-group-1', region: 'us-east-1'),
+  ];
 
   static final List<CompanySummary> _companies = [
     CompanySummary(
@@ -231,7 +239,60 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
     return next;
   }, operation: BackofficeOperation.interveneCompanySaga);
 
+  @override
+  Future<List<CompanyMoveTarget>> moveTargets(String tenantId) =>
+      _behavior.respond(
+        () => [
+          for (final target in _targets)
+            if (target.region != _regions[tenantId]) target,
+        ],
+        operation: BackofficeOperation.companyMoveTargets,
+      );
+
+  @override
+  Future<String> move(
+    String tenantId,
+    String targetGroup, {
+    required String reason,
+  }) => _behavior.respond(() {
+    final target = _targets.where((t) => t.group == targetGroup).firstOrNull;
+    if (target == null || target.region == _regions[tenantId]) {
+      throw ApiErrorException(
+        ProblemDetails(
+          type: 'about:blank',
+          title: 'The shard group is not a target',
+          status: PlatformErrorCode.validationInvalidInput.httpStatus,
+          code: PlatformErrorCode.validationInvalidInput.code,
+        ),
+      );
+    }
+    if (!_regions.containsKey(tenantId) || _unsettledSaga(tenantId) != null) {
+      throw ApiErrorException(
+        ProblemDetails(
+          type: 'about:blank',
+          title: 'The company cannot move now',
+          status: PlatformErrorCode.conflictVersionMismatch.httpStatus,
+          code: PlatformErrorCode.conflictVersionMismatch.code,
+        ),
+      );
+    }
+    _moveCount++;
+    final saga = CompanySaga(
+      id: 'demo-move-$_moveCount',
+      type: 'tenant-move',
+      status: SagaStatus.running,
+      direction: SagaDirection.forward,
+      currentStep: 0,
+      attempts: 1,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    _moves[tenantId] = saga;
+    return saga.id;
+  }, operation: BackofficeOperation.moveCompany);
+
   CompanySaga? _unsettledSaga(String tenantId) {
+    final moving = _moves[tenantId];
+    if (moving != null) return moving;
     final saga = _sagas[tenantId];
     if (saga == null) return null;
     final status = _intervened[saga.id];

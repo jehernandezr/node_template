@@ -1,3 +1,4 @@
+import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
@@ -18,7 +19,8 @@ import 'sliver_gap.dart';
 import 'tenant_detail_controller.dart';
 
 /// Tenant detail: plan, region, shard group, users count, the company console
-/// and the audit timeline.
+/// and the audit timeline. An operator suspends or reactivates the tenant, and
+/// a super admin moves it to another shard group.
 class TenantDetailScreen extends StatelessWidget {
   /// Detail of one tenant with its audit.
   const TenantDetailScreen({
@@ -124,9 +126,18 @@ class _TenantSummary extends StatelessWidget {
           _Fact(l10n.tenantRegionLine(regionLabel(l10n, tenant.region))),
           _Fact(l10n.tenantShardGroupLine(tenant.shardGroup)),
           _Fact(l10n.tenantUsersLine(tenant.usersCount)),
-          AccessGate(
-            rule: BackofficeAccess.operationsWrite,
-            child: _StatusAction(tenant: tenant, controller: controller),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              AccessGate(
+                rule: BackofficeAccess.operationsWrite,
+                child: _StatusAction(tenant: tenant, controller: controller),
+              ),
+              AccessGate(
+                rule: BackofficeAccess.companyMove,
+                child: _MoveAction(controller: controller),
+              ),
+            ],
           ),
         ],
       ),
@@ -182,6 +193,122 @@ class _StatusAction extends StatelessWidget {
       context,
       result,
       success: BackofficeLocalizations.of(context).companyStatusChanged,
+    );
+  }
+}
+
+class _MoveAction extends StatelessWidget {
+  const _MoveAction({required this.controller});
+
+  final TenantDetailController controller;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: OutlinedButton(
+      key: const Key('company-move'),
+      onPressed: controller.isBusy ? null : () => _run(context),
+      child: Text(BackofficeLocalizations.of(context).companyMove),
+    ),
+  );
+
+  Future<void> _run(BuildContext context) async {
+    final targets = await controller.moveTargets();
+    if (!context.mounted) return;
+    if (targets is! ActionSucceeded<List<CompanyMoveTarget>>) {
+      showActionResult(context, targets);
+      return;
+    }
+    final choice = await context.showLocalizedDialog<(String, String)>(
+      builder: (_) => _MoveDialog(targets: targets.value),
+    );
+    if (choice == null || !context.mounted) return;
+    final result = await controller.move(choice.$1, choice.$2);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).companyMoveStarted,
+    );
+  }
+}
+
+class _MoveDialog extends StatefulWidget {
+  const _MoveDialog({required this.targets});
+
+  final List<CompanyMoveTarget> targets;
+
+  @override
+  State<_MoveDialog> createState() => _MoveDialogState();
+}
+
+class _MoveDialogState extends State<_MoveDialog> {
+  final TextEditingController _reason = TextEditingController();
+  String? _group;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = BackofficeLocalizations.of(context);
+    final shared = AppLocalizations.of(context);
+    final reason = _reason.text.trim();
+    final group = _group;
+    return AlertDialog(
+      title: Text(l10n.companyMove),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.targets.isEmpty)
+            Text(l10n.companyMoveNoTargets)
+          else ...[
+            DropdownButtonFormField<String>(
+              key: const Key('move-target'),
+              initialValue: group,
+              decoration: InputDecoration(labelText: l10n.companyMoveTarget),
+              items: [
+                for (final target in widget.targets)
+                  DropdownMenuItem(
+                    value: target.group,
+                    child: Text(
+                      l10n.companyMoveTargetOption(target.group, target.region),
+                    ),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _group = value),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.reasonHelp),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              key: const Key('reason-field'),
+              controller: _reason,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: l10n.reasonLabel),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(shared.actionCancel),
+        ),
+        FilledButton(
+          key: const Key('move-confirm'),
+          onPressed: group == null || reason.isEmpty
+              ? null
+              : () => Navigator.of(context).pop((group, reason)),
+          child: Text(shared.confirm),
+        ),
+      ],
     );
   }
 }

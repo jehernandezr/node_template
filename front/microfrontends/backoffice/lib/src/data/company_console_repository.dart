@@ -42,4 +42,22 @@ abstract interface class CompanyConsoleRepository implements ScopedResource {
     SagaManualAction action, {
     required String reason,
   });
+
+  /// The shard groups the company [tenantId] can move to, without the one it
+  /// lives in.
+  Future<List<CompanyMoveTarget>> moveTargets(String tenantId);
+
+  /// Starts the move of the company [tenantId] to [targetGroup] with the
+  /// operator's [reason], which the API keeps in the move log. Returns the id
+  /// of the saga that runs the move.
+  ///
+  /// Throws an `ApiErrorException` with `PLATFORM.VALIDATION.INVALID_INPUT`
+  /// when the group is not a target, and with
+  /// `PLATFORM.CONFLICT.VERSION_MISMATCH` when the company cannot move or is
+  /// already moving.
+  Future<String> move(
+    String tenantId,
+    String targetGroup, {
+    required String reason,
+  });
 }

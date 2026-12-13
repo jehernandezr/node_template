@@ -91,6 +91,53 @@ void main() {
       expect(find.byKey(const Key('company-reactivate')), findsOneWidget);
     });
 
+    testWidgets('a super admin moves the company to another shard group', (
+      tester,
+    ) async {
+      final console = FakeCompanyConsoleRepository(behavior: behavior);
+      await harness.pump(
+        tester,
+        location: '/backoffice/tenants/t-001',
+        repository: repo,
+        consoleRepository: console,
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('company-move')));
+      await tester.tap(find.byKey(const Key('company-move')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('move-target')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(_es.companyMoveTargetOption('sa-group-1', 'sa-east-1')).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('reason-field')),
+        'Data residency',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('move-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_es.companyMoveStarted), findsOneWidget);
+      final after = await console.console('t-001');
+      expect(after.sagas!.expand((s) => s.sagas).single.type, 'tenant-move');
+    });
+
+    testWidgets('support sees the status change and not the move', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        session: harness.platformUser({PlatformRole.support}),
+        location: '/backoffice/tenants/t-001',
+        repository: repo,
+      );
+
+      expect(find.byKey(const Key('company-suspend')), findsOneWidget);
+      expect(find.byKey(const Key('company-move')), findsNothing);
+    });
+
     testWidgets('read-only sessions see no status change', (tester) async {
       await harness.pump(
         tester,
@@ -101,6 +148,7 @@ void main() {
 
       expect(find.text(_es.tenantPlanLine('Enterprise')), findsOneWidget);
       expect(find.byKey(const Key('company-suspend')), findsNothing);
+      expect(find.byKey(const Key('company-move')), findsNothing);
     });
 
     testWidgets('going from one tenant to another shows the new one', (

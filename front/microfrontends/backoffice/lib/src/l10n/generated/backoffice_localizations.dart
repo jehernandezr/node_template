@@ -736,6 +736,36 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cargar la siguiente página. Intenta de nuevo.'**
   String get tenantsLoadMoreError;
+
+  /// No description provided for @companyMove.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a otro grupo de shards'**
+  String get companyMove;
+
+  /// No description provided for @companyMoveTarget.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de shards de destino'**
+  String get companyMoveTarget;
+
+  /// No description provided for @companyMoveTargetOption.
+  ///
+  /// In es, this message translates to:
+  /// **'{group} ({region})'**
+  String companyMoveTargetOption(String group, String region);
+
+  /// No description provided for @companyMoveNoTargets.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay otro grupo de shards al que mover esta empresa.'**
+  String get companyMoveNoTargets;
+
+  /// No description provided for @companyMoveStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Traslado iniciado. Síguelo en las sagas de la empresa.'**
+  String get companyMoveStarted;
 }
 
 class _BackofficeLocalizationsDelegate

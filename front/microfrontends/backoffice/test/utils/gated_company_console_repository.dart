@@ -50,5 +50,16 @@ final class GatedCompanyConsoleRepository implements CompanyConsoleRepository {
   }) => _inner.interveneSaga(tenantId, sagaId, action, reason: reason);
 
   @override
+  Future<List<CompanyMoveTarget>> moveTargets(String tenantId) =>
+      _inner.moveTargets(tenantId);
+
+  @override
+  Future<String> move(
+    String tenantId,
+    String targetGroup, {
+    required String reason,
+  }) => _inner.move(tenantId, targetGroup, reason: reason);
+
+  @override
   void dispose() => _inner.dispose();
 }
