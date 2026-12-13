@@ -10,7 +10,6 @@ export * from './dispatch/delivery-classifier.ts';
 export * from './dispatch/dispatch-options.ts';
 export * from './dispatch/dispatch-outcome.enum.ts';
 export * from './dispatch/dispatch-result.ts';
-export * from './dispatch/dispatch-results.ts';
 export * from './dispatch/error-disposition.enum.ts';
 export * from './dispatch/handler-registry.ts';
 export * from './dispatch/message-dispatcher.ts';

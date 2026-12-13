@@ -202,19 +202,3 @@ export function createRangePartitionsSql(
     `SELECT platform_ensure_partitions(${literal(name)}, ${literal(interval)}, ${ahead})`,
   ];
 }
-
-/**
- * Smallest UUIDv7 of an instant: the 48 millisecond bits and the rest set to zero.
- * It is the bound of a range partition on `id`.
- */
-export function uuidV7LowerBound(at: Date): string {
-  const ms = at.getTime();
-  if (!Number.isSafeInteger(ms) || ms < 0 || ms >= 2 ** 48) {
-    throw PersistenceError.invalidConfiguration(
-      'at',
-      'a date inside the UUIDv7 range',
-    );
-  }
-  const hex = ms.toString(16).padStart(12, '0');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-0000-0000-000000000000`;
-}

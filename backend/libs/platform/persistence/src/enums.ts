@@ -12,13 +12,6 @@ export enum SessionSetting {
   Maintenance = 'app.maintenance',
 }
 
-/** Operation recorded in `audit_log`. Matches Postgres `TG_OP`. */
-export enum AuditOperation {
-  Insert = 'INSERT',
-  Update = 'UPDATE',
-  Delete = 'DELETE',
-}
-
 /** Way to partition a table. */
 export enum PartitionBy {
   Range = 'range',

@@ -1,4 +1,3 @@
-import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
 import { PartitionBy, PartitionInterval } from '../../enums.ts';
 import { Audited, auditedOptionsOf } from '../../metadata/entity-metadata.ts';
 import {
@@ -9,7 +8,6 @@ import {
   dropAuditTriggerSql,
   partitionClause,
   registerPartitionedTableSql,
-  uuidV7LowerBound,
 } from '../schema-helpers.ts';
 
 @Audited({ exclude: ['password_hash'] })
@@ -109,16 +107,5 @@ describe('schema helpers', () => {
     expect(() =>
       registerPartitionedTableSql('attempts', PartitionInterval.Month, 0),
     ).toThrow('retention must be a positive integer');
-  });
-
-  it('computes the lowest UUIDv7 of an instant', () => {
-    expect(uuidV7LowerBound(new Date(0x0190f3a2b4c5))).toBe(
-      '0190f3a2-b4c5-0000-0000-000000000000',
-    );
-    expect(() => uuidV7LowerBound(new Date(-1))).toThrow(
-      expect.objectContaining({
-        code: PersistenceErrorCode.InvalidConfig,
-      }),
-    );
   });
 });

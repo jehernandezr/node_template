@@ -104,13 +104,6 @@ export const RpcOutcome = {
   uncertain,
 } as const;
 
-/** Whether the RPC returned a value. */
-export function isSuccess<T>(
-  outcome: RpcOutcome<T>,
-): outcome is SuccessOutcome<T> {
-  return outcome.kind === RpcOutcomeKind.Success;
-}
-
 /** Whether the result is final (success or business error) and can be stored. */
 export function isFinalOutcome<T>(
   outcome: RpcOutcome<T>,

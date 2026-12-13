@@ -5,7 +5,6 @@ import { CacheError } from '../cache-error.ts';
 import { CacheErrorCode } from '../cache-error-code.enum.ts';
 import { CacheInvalidArgumentError } from '../cache-invalid-argument.error.ts';
 import { CacheKeyTooLongError } from '../cache-key-too-long.error.ts';
-import { CacheTimeoutError } from '../cache-timeout.error.ts';
 import { CacheValueTooLargeError } from '../cache-value-too-large.error.ts';
 
 describe('cache errors', () => {
@@ -30,13 +29,6 @@ describe('cache errors', () => {
       FailureKind.Permanent,
       false,
       { bytes: 2, maxBytes: 1 },
-    ],
-    [
-      new CacheTimeoutError(50),
-      CacheErrorCode.Timeout,
-      FailureKind.Timeout,
-      true,
-      { timeoutMs: 50 },
     ],
     [
       new CacheCorruptEntryError('not an envelope'),

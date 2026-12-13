@@ -18,7 +18,6 @@ export * from './error-catalog-registry.ts';
 export * from './problem-response.ts';
 export * from './problem-details-mapper.ts';
 export * from './api-version.policy.ts';
-export * from './version-transformer.ts';
 export * from './rate-limit-tier-rules.ts';
 export * from './registered-endpoint.ts';
 export * from './http-route-registry.ts';
