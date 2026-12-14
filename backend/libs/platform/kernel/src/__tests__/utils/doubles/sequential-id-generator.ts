@@ -1,21 +1,19 @@
-import { Id } from '../../../ids/id.ts';
-import type { IdGenerator } from '../../../ids/id-generator.ts';
+import type { Id } from '../../../ids/id.ts';
+import { UuidV7IdGenerator } from '../../../ids/uuid-v7-id-generator.ts';
+import { FixedClock } from './fixed-clock.ts';
+import { SequentialRandomSource } from './sequential-random-source.ts';
 
 /**
- * Deterministic generator for tests. It produces valid, distinct UUIDv7s:
- * the time prefix is fixed and a counter fills the last 48 bits.
+ * Deterministic UUIDv7 generator for tests: the production `UuidV7IdGenerator` on a fixed clock and on a random
+ * source whose bytes change on every call. Every run gives the same valid, ordered ids, all stamped with the clock's
+ * instant.
  */
-export class SequentialIdGenerator implements IdGenerator {
-  private counter = 0;
-  private readonly timestampHex: string;
-
-  constructor(at: Date = new Date('2025-01-01T00:00:00.000Z')) {
-    this.timestampHex = at.getTime().toString(16).padStart(12, '0');
-  }
-
-  next(): Id {
-    this.counter += 1;
-    return this.nth(this.counter);
+export class SequentialIdGenerator extends UuidV7IdGenerator {
+  /**
+   * @param at Instant stamped in the ids; by default the start of `FixedClock`.
+   */
+  constructor(private readonly at: Date = new FixedClock().now()) {
+    super(new FixedClock(at), new SequentialRandomSource());
   }
 
   /**
@@ -25,8 +23,11 @@ export class SequentialIdGenerator implements IdGenerator {
    * @returns That id.
    */
   nth(position: number): Id {
-    const seq = position.toString(16).padStart(12, '0');
-    const t = this.timestampHex;
-    return Id.from(`${t.slice(0, 8)}-${t.slice(8, 12)}-7000-8000-${seq}`);
+    const replay = new SequentialIdGenerator(this.at);
+    let id = replay.next();
+    for (let call = 1; call < position; call += 1) {
+      id = replay.next();
+    }
+    return id;
   }
 }

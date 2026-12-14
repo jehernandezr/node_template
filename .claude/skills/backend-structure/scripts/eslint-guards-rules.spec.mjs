@@ -368,7 +368,7 @@ describe('eslint.baseline.json', () => {
       /\|\s*undefined\b|\bundefined\s*\||return undefined\b/,
     'no-hand-written-sql': /\.query\(/,
     'no-fixed-test-data':
-      /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|new Date\(\s*['"`0-9)]|Date\.now\(|Math\.random\(|new (SystemClock|UuidV7IdGenerator|SystemRandomSource)\(|as unknown as/i,
+      /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|new Date\(\s*['"`0-9)]|Date\.now\(|Math\.random\(|new (SystemClock|SystemRandomSource)\(|as unknown as/i,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {
@@ -395,7 +395,7 @@ describe('guards/no-fixed-test-data', () => {
   const UTIL =
     'backend/apps/tasks/src/modules/tasks/__tests__/utils/tasks-harness.ts';
 
-  it('rejects UUIDv7 literals, literal dates, real time, ids and randomness, and forced casts in a test', () => {
+  it('rejects UUIDv7 literals, literal dates, real time and randomness, and forced casts in a test', () => {
     assert.deepEqual(
       harness
         .reported(
@@ -414,11 +414,11 @@ describe('guards/no-fixed-test-data', () => {
           ].join('\n'),
         )
         .filter((id) => id === rule).length,
-      10,
+      9,
     );
   });
 
-  it('accepts other id shapes, derived dates and the test doubles', () => {
+  it('accepts other id shapes, derived dates, the test doubles and the UUIDv7 generator on them', () => {
     assert.deepEqual(
       harness.reported(
         UTIL,
@@ -428,6 +428,7 @@ describe('guards/no-fixed-test-data', () => {
           'const clock = new FixedClock();',
           'const later = new Date(clock.now().getTime() + 1_000);',
           'const id = new SequentialIdGenerator().next();',
+          'const ids = new UuidV7IdGenerator(clock, new SequentialRandomSource());',
           '',
         ].join('\n'),
       ),

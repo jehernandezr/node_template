@@ -1044,26 +1044,23 @@ class NoManualRoutingRule {
 }
 
 /**
- * Rejects fixed and real test data in the tests: a UUIDv7 literal, a `Date` built from a literal, the real clock, id
- * generator or random source, and a double forced into a type with `as unknown as`. Ids come from
- * `SequentialIdGenerator`, time from `FixedClock`, randomness from a seeded double and records from builders; a double
- * extends the port it stands in for. Other UUID shapes stay, since tests feed them to validation on purpose. A server
- * harness under `utils/servers/` may run on real time, as the server it drives does. The kernel doubles that produce
- * ids and time, their own spec and the contracts, which cannot import the kernel, are not checked.
+ * Rejects fixed and real test data in the tests: a UUIDv7 literal, a `Date` built from a literal, the real clock or
+ * random source, and a double forced into a type with `as unknown as`. Ids come from `SequentialIdGenerator`, which is
+ * the production `UuidV7IdGenerator` on a fixed clock, time from `FixedClock`, randomness from a seeded double and
+ * records from builders; a double extends the port it stands in for. Other UUID shapes stay, since tests feed them to
+ * validation on purpose. A server harness under `utils/servers/` may run on real time, as the server it drives does.
+ * `FixedClock`, which holds the default instant, the kernel's own test-utils spec and the contracts, which cannot
+ * import the kernel, are not checked.
  */
 class NoFixedTestDataRule {
   static TESTS = /\/__tests__\//;
   static EXEMPT = [
-    /\/libs\/platform\/kernel\/src\/__tests__\/utils\/doubles\/(fixed-clock|sequential-id-generator)\.ts$/,
+    /\/libs\/platform\/kernel\/src\/__tests__\/utils\/doubles\/fixed-clock\.ts$/,
     /\/libs\/platform\/kernel\/src\/__tests__\/test-utils\.spec\.ts$/,
     /\/libs\/contracts\//,
   ];
   static SERVERS = /\/utils\/servers\//;
-  static REAL_SOURCES = new Set([
-    'SystemClock',
-    'UuidV7IdGenerator',
-    'SystemRandomSource',
-  ]);
+  static REAL_SOURCES = new Set(['SystemClock', 'SystemRandomSource']);
   static UUID =
     /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
 

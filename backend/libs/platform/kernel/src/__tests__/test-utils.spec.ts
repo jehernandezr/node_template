@@ -1,4 +1,5 @@
 import { Id } from '../ids/id.ts';
+import { UuidV7IdGenerator } from '../ids/uuid-v7-id-generator.ts';
 import * as kernel from '../index.ts';
 import { FixedClock } from './utils/doubles/fixed-clock.ts';
 import * as testing from './utils/index.ts';
@@ -43,7 +44,20 @@ describe('SequentialIdGenerator', () => {
       expect(Id.from(id.toString()).equals(id)).toBe(true);
     }
     expect(ids[0]?.toString()).toBe('01941f29-7c00-7000-8000-000000000001');
-    expect(ids[2]?.toString()).toBe('01941f29-7c00-7000-8000-000000000003');
+    expect(ids[2]?.toString()).toBe('01941f29-7c00-7002-8000-000000000003');
+    expect(ids.map(String).sort()).toEqual(ids.map(String));
+  });
+
+  it('gives the ids of the production generator on a fixed clock and a sequential random source', () => {
+    const production = new UuidV7IdGenerator(
+      new FixedClock(),
+      new SequentialRandomSource(),
+    );
+    const gen = new SequentialIdGenerator();
+
+    expect([gen.next(), gen.next()].map(String)).toEqual(
+      [production.next(), production.next()].map(String),
+    );
   });
 
   it('encodes the given time in the id timestamp', () => {
