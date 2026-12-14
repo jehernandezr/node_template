@@ -131,6 +131,8 @@ export interface AggregateSpec<T> {
   readonly count?: Readonly<Record<string, StoredRowCondition<T>>>;
   /** Sums under each alias a numeric property. */
   readonly sum?: Readonly<Record<string, PropertyOf<T>>>;
+  /** Takes under each alias the largest value of a property. */
+  readonly max?: Readonly<Record<string, PropertyOf<T>>>;
 }
 
 /**
@@ -243,11 +245,12 @@ export class EntityQueries {
   }
 
   /**
-   * Groups the rows of a table and counts or sums each group, ordered by its keys.
+   * Groups the rows of a table and counts, sums or takes the largest value of each group, ordered by its keys.
    * @param manager Manager of the shard.
    * @param target Entity of the table.
    * @param spec Rows, groups and the values to compute.
-   * @returns One row per group, with `period`, the grouped properties and the aliases; counts and sums come as text.
+   * @returns One row per group, with `period`, the grouped properties and the aliases; counts, sums and maxima of
+   *   numeric columns come as text.
    */
   static async aggregate<T extends ObjectLiteral>(
     manager: EntityManager,
@@ -279,6 +282,9 @@ export class EntityQueries {
       }),
       ...Object.entries(spec.sum ?? {}).map(
         ([alias, property]) => `sum(${column(property)}) AS ${escape(alias)}`,
+      ),
+      ...Object.entries(spec.max ?? {}).map(
+        ([alias, property]) => `max(${column(property)}) AS ${escape(alias)}`,
       ),
     ];
     const filters = [

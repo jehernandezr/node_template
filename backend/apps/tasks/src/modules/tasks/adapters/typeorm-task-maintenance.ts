@@ -6,7 +6,7 @@ import {
   TenantWriteFence,
   type AcrossShardsResult,
 } from '@platform/persistence';
-import type { EntityManager } from 'typeorm';
+import { LessThan, type EntityManager } from 'typeorm';
 import { TaskMaintenance } from '../ports/task-maintenance.ts';
 import { TaskEntity } from './entities/task.entity.ts';
 
@@ -26,13 +26,10 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
 
   override async purgeDeletedBefore(cutoff: Date): Promise<number> {
     const outcome = await this.inEveryShard(async (manager) => {
-      const result = await manager
-        .createQueryBuilder()
-        .delete()
-        .from(TaskEntity)
-        .where('"deleted_at" < :cutoff', { cutoff })
-        .andWhere(TenantWriteFence.unfenced('"tasks"."tenant_id"'))
-        .execute();
+      const result = await manager.delete(TaskEntity, {
+        deletedAt: LessThan(cutoff),
+        tenantId: TenantWriteFence.unfencedTenant(),
+      });
       return result.affected ?? 0;
     });
     return TypeOrmTaskMaintenance.total(outcome);
@@ -55,8 +52,10 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
           updatedBy: () =>
             `CASE WHEN "updated_by" = :userId THEN :replacement ELSE "updated_by" END`,
         })
-        .where('("created_by" = :userId OR "updated_by" = :userId)')
-        .andWhere(TenantWriteFence.unfenced('"tasks"."tenant_id"'))
+        .where([
+          { createdBy: userId, tenantId: TenantWriteFence.unfencedTenant() },
+          { updatedBy: userId, tenantId: TenantWriteFence.unfencedTenant() },
+        ])
         .setParameters({
           userId,
           replacement: replacement.userId,

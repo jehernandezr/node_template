@@ -4,6 +4,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
+import { In, LessThanOrEqual } from 'typeorm';
 import { DeliveryStatus, type Delivery } from '../domain/delivery.ts';
 import { FailedDeliveries } from '../ports/failed-deliveries.ts';
 import { DeliveryRowMapper } from './delivery-row.mapper.ts';
@@ -25,16 +26,15 @@ export class TypeOrmFailedDeliveries extends FailedDeliveries {
   override async due(now: Date, limit: number): Promise<readonly Delivery[]> {
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, (manager) =>
-        manager
-          .createQueryBuilder(DeliveryEntity, 'delivery')
-          .where('delivery.status IN (:...statuses)', {
-            statuses: [DeliveryStatus.Pending, DeliveryStatus.Failed],
-          })
-          .andWhere('delivery.nextAttemptAt <= :now', { now })
-          .andWhere(TenantWriteFence.unfenced('delivery.home_tenant_id'))
-          .orderBy('delivery.nextAttemptAt', 'ASC')
-          .take(limit)
-          .getMany(),
+        manager.find(DeliveryEntity, {
+          where: {
+            status: In([DeliveryStatus.Pending, DeliveryStatus.Failed]),
+            nextAttemptAt: LessThanOrEqual(now),
+            homeTenantId: TenantWriteFence.unfencedTenant(),
+          },
+          order: { nextAttemptAt: 'ASC' },
+          take: limit,
+        }),
       ),
     );
     return outcome.results.flatMap((result) =>

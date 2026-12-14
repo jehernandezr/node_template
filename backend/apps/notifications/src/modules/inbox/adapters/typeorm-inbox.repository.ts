@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { NotificationType } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import { IsNull } from 'typeorm';
+import { IsNull, LessThan } from 'typeorm';
 import { InboxRepository } from '../ports/inbox.repository.ts';
 import type { NotificationState } from '../domain/notification.ts';
 import { NotificationEntity } from './entities/notification.entity.ts';
@@ -51,17 +51,16 @@ export class TypeOrmInboxRepository
     beforeId: string | null,
     limit: number,
   ): Promise<readonly NotificationState[]> {
-    const rows = await this.read((manager) => {
-      const query = manager
-        .createQueryBuilder(NotificationEntity, 'n')
-        .where('n.userId = :userId', { userId })
-        .orderBy('n.id', 'DESC')
-        .take(limit);
-      if (beforeId !== null) {
-        query.andWhere('n.id < :beforeId', { beforeId });
-      }
-      return query.getMany();
-    });
+    const rows = await this.read((manager) =>
+      manager.find(NotificationEntity, {
+        where: {
+          userId,
+          ...(beforeId === null ? {} : { id: LessThan(beforeId) }),
+        },
+        order: { id: 'DESC' },
+        take: limit,
+      }),
+    );
     return rows.map((row) => TypeOrmInboxRepository.stateOf(row));
   }
 

@@ -7,6 +7,7 @@ import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 import { TenantWriteFence } from '../tenant-write-fence.ts';
 import { ClosableWriteGate } from './utils/doubles/closable-write-gate.ts';
 import { CreateTenantWriteFences1794700000002 } from './utils/samples/create-tenant-write-fences.migration.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
 import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
 import { Probe } from './utils/samples/probe.ts';
 import { ProbeMapper } from './utils/samples/probe.mapper.ts';
@@ -253,12 +254,11 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
 
   describe('maintenance', () => {
     const maintain = async (): Promise<number> =>
-      maintenance.run((await shardA()).manager, async (manager) => {
-        const rows: unknown[] = await manager.query(
-          `SELECT 1 FROM probes WHERE ${TenantWriteFence.unfenced('probes.tenant_id')}`,
-        );
-        return rows.length;
-      });
+      maintenance.run((await shardA()).manager, (manager) =>
+        manager.countBy(ProbeEntity, {
+          tenantId: TenantWriteFence.unfencedTenant(),
+        }),
+      );
 
     it('refuses to run in a shard where a move has not switched yet', async () => {
       await fence.raise(await shardA(), TENANT_A, MOVE_ID);
@@ -288,6 +288,29 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
 
       expect(remaining).toBeGreaterThan(0);
       expect(remaining).toBe(everyRow - tenantRows.length);
+    });
+
+    it('keeps the rows of a tenant that already moved away out of a maintenance delete', async () => {
+      db.directory.setPlacement(
+        PlacementBuilder.aPlacement()
+          .withTenantId(NEIGHBOUR_OF_A)
+          .withShardGroup(ShardedTestDatabase.SHARD_A)
+          .build(),
+      );
+      await save(TENANT_A);
+      await save(NEIGHBOUR_OF_A);
+      await fence.raise(await shardA(), TENANT_A, MOVE_ID);
+      await fence.markSwitched(await shardA(), TENANT_A, MOVE_ID);
+
+      await maintenance.run((await shardA()).manager, (manager) =>
+        manager.delete(ProbeEntity, {
+          tenantId: TenantWriteFence.unfencedTenant(),
+        }),
+      );
+
+      const left = await (await shardA()).manager.findBy(ProbeEntity, {});
+      expect(left.length).toBeGreaterThan(0);
+      expect(left.every((row) => row.tenantId === TENANT_A)).toBe(true);
     });
 
     it('makes a move wait for the maintenance that already entered', async () => {

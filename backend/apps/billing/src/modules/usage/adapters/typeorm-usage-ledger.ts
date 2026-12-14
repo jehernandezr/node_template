@@ -78,19 +78,20 @@ export class TypeOrmUsageLedger
   async levels(from: string, to: string): Promise<readonly UsageLevel[]> {
     const tenantId = this.tenantId();
     const rows = await this.read((manager) =>
-      manager
-        .createQueryBuilder(UsageTotalEntity, 'total')
-        .select('total.metric', 'metric')
-        .addSelect('SUM(total.quantity)', 'sum')
-        .addSelect('MAX(total.quantity)', 'max')
-        .where('total.tenantId = :tenantId', { tenantId })
-        .andWhere('total.day BETWEEN :from AND :to', { from, to })
-        .groupBy('total.metric')
-        .getRawMany<{ metric: UsageMetric; sum: string; max: string }>(),
+      EntityQueries.aggregate(manager, UsageTotalEntity, {
+        where: { tenantId },
+        during: { property: 'day', from, to },
+        groupBy: ['metric'],
+        sum: { sum: 'quantity' },
+        max: { max: 'quantity' },
+      }),
     );
-    return rows.map((row) => ({
-      metric: row.metric,
-      used: Number(UsageAggregations.isSum(row.metric) ? row.sum : row.max),
-    }));
+    return rows.map((row) => {
+      const metric = row['metric'] as UsageMetric;
+      return {
+        metric,
+        used: Number(UsageAggregations.isSum(metric) ? row['sum'] : row['max']),
+      };
+    });
   }
 }
