@@ -1,6 +1,7 @@
 export { AWS_TEST_SETTINGS } from './servers/aws-test-settings.ts';
 export { CountingCredentialsProvider } from './doubles/counting-credentials-provider.ts';
 export { LocalStackSecretsServer } from './servers/localstack-secrets-server.ts';
+export { FakeLambdaClient } from './doubles/fake-lambda-client.ts';
 export { FakeSesClient } from './doubles/fake-ses-client.ts';
 export { FakeSnsClient } from './doubles/fake-sns-client.ts';
 export { FakeSqsClient } from './doubles/fake-sqs-client.ts';
