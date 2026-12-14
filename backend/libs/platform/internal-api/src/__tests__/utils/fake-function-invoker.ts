@@ -1,5 +1,5 @@
-import { FunctionInvoker } from '../../function-invoker.ts';
-import type { FunctionReply } from '../../function-reply.ts';
+import { FunctionInvoker } from '../../transport/function-invoker.ts';
+import type { FunctionReply } from '../../transport/function-reply.ts';
 
 /** Invocation received by a `FakeFunctionInvoker`, with its payload parsed. */
 export interface RecordedInvocation {

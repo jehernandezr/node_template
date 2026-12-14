@@ -10,7 +10,7 @@ import { InternalInvocationProtocol } from '../internal-invocation-protocol.enum
 import { LambdaTransport } from '../lambda-transport.ts';
 import { RpcMetaReader } from '../rpc-meta-reader.ts';
 import { ServiceFunctionNames } from '../service-function-names.ts';
-import { FakeFunctionInvoker } from './utils/fake-function-invoker.ts';
+import { FakeFunctionInvoker } from '../../__tests__/utils/index.ts';
 
 const CALL_ID = 'tasks.tasks.create.v1';
 const FUNCTION_NAME = 'acme-dev-tasks-api';
@@ -139,7 +139,7 @@ describe('LambdaTransport', () => {
     const handler = new DirectInvocationHandler(router, new RpcMetaReader());
     const invoker = new FakeFunctionInvoker();
     invoker.serveWith(async (event) => {
-      if (!handler.accepts(event)) {
+      if (!DirectInvocationHandler.accepts(event)) {
         throw new Error('The function did not accept the event');
       }
       return {

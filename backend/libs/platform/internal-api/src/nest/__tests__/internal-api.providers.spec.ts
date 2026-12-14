@@ -15,7 +15,7 @@ import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authen
 import { InternalRouter } from '../../server/internal-router.ts';
 import { DirectInvocationHandler } from '../../server/direct-invocation-handler.ts';
 import { FunctionReplyKind } from '../../transport/function-reply-kind.enum.ts';
-import { FakeFunctionInvoker } from '../../transport/__tests__/utils/fake-function-invoker.ts';
+import { FakeFunctionInvoker } from '../../__tests__/utils/index.ts';
 import { RpcOutcome } from '@platform/primitives';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';

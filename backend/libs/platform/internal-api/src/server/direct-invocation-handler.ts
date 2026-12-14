@@ -27,7 +27,7 @@ export class DirectInvocationHandler {
    * @param event Event the function received.
    * @returns `true` for an internal invocation.
    */
-  accepts(event: unknown): event is InternalInvocation {
+  static accepts(event: unknown): event is InternalInvocation {
     return (
       typeof event === 'object' &&
       event !== null &&

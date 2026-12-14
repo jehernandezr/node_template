@@ -36,12 +36,12 @@ describe('DirectInvocationHandler', () => {
   }
 
   it('accepts only events of the internal invocation protocol', () => {
-    const { handler } = setup();
-
-    expect(handler.accepts(anInvocation())).toBe(true);
-    expect(handler.accepts({ requestContext: { elb: {} } })).toBe(false);
-    expect(handler.accepts({ protocol: 'other' })).toBe(false);
-    expect(handler.accepts(null)).toBe(false);
+    expect(DirectInvocationHandler.accepts(anInvocation())).toBe(true);
+    expect(
+      DirectInvocationHandler.accepts({ requestContext: { elb: {} } }),
+    ).toBe(false);
+    expect(DirectInvocationHandler.accepts({ protocol: 'other' })).toBe(false);
+    expect(DirectInvocationHandler.accepts(null)).toBe(false);
   });
 
   it('hands the RPC and its metadata to the router and returns its outcome', async () => {

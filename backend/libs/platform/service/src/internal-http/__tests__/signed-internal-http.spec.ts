@@ -11,6 +11,7 @@ import {
   InternalApiSignerKind,
   LatticeIdentityAuthenticator,
 } from '@platform/internal-api';
+import { FakeFunctionInvoker } from '@platform/internal-api/test-utils';
 import { internalHttpConfigSchema } from '../internal-http.config.ts';
 import { SignedInternalHttp } from '../signed-internal-http.ts';
 
@@ -40,6 +41,7 @@ const aws = {
     secretAccessKey: 'test-secret-access-key',
   }),
   region: 'us-east-1',
+  invoker: new FakeFunctionInvoker(),
 };
 
 describe('SignedInternalHttp', () => {
@@ -84,7 +86,54 @@ describe('SignedInternalHttp', () => {
         }),
         { clock: new FixedClock() },
       ),
-    ).toThrow('INTERNAL_API_BASE_URLS does not have the URL of billing');
+    ).toThrow(
+      'Neither INTERNAL_API_BASE_URLS nor INTERNAL_API_FUNCTIONS has billing',
+    );
+  });
+
+  it('invokes the functions of the callees that run on Lambda with the AWS invoker', () => {
+    const settings = new SignedInternalHttp(['identity', 'tasks']).settings(
+      configOf({
+        INTERNAL_API_BASE_URLS: JSON.stringify({
+          identity: 'http://identity.internal',
+        }),
+        INTERNAL_API_FUNCTIONS: JSON.stringify({ tasks: 'nt-dev-tasks-api' }),
+      }),
+      { clock: new FixedClock(), aws },
+    );
+
+    expect(settings.baseUrls).toEqual({ identity: 'http://identity.internal' });
+    expect(settings.functions).toEqual({
+      names: { tasks: 'nt-dev-tasks-api' },
+      invoker: aws.invoker,
+    });
+  });
+
+  it('refuses a callee with both a base URL and a function', () => {
+    expect(() =>
+      new SignedInternalHttp(['tasks']).settings(
+        configOf({
+          INTERNAL_API_BASE_URLS: JSON.stringify({
+            tasks: 'http://tasks.internal',
+          }),
+          INTERNAL_API_FUNCTIONS: JSON.stringify({ tasks: 'nt-dev-tasks-api' }),
+        }),
+        { clock: new FixedClock(), aws },
+      ),
+    ).toThrow(
+      'INTERNAL_API_BASE_URLS and INTERNAL_API_FUNCTIONS both have tasks',
+    );
+  });
+
+  it('refuses functions without the AWS adapter that invokes them', () => {
+    expect(() =>
+      new SignedInternalHttp(['tasks']).settings(
+        configOf({
+          INTERNAL_API_FUNCTIONS: JSON.stringify({ tasks: 'nt-dev-tasks-api' }),
+        }),
+        { clock: new FixedClock() },
+      ),
+    ).toThrow(/AWS adapter/);
   });
 
   it('refuses SigV4 signing without AWS credentials', () => {
