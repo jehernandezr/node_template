@@ -4,6 +4,8 @@ import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
+import type { AcrossShards } from './across-shards.ts';
+import type { AcrossShardsOptions } from './model/across-shards-options.ts';
 import type { AcrossShardsResult } from './model/across-shards-result.ts';
 import type { TenantWriteFence } from './tenant-write-fence.ts';
 
@@ -14,10 +16,66 @@ import type { TenantWriteFence } from './tenant-write-fence.ts';
  *
  * It also enters through the relocation barrier (`TenantWriteFence.enterMaintenance`): fails with `TENANT_MIGRATING` if a
  * relocation is halfway through on the shard, and the relocation waits for the one that already entered to finish. The
- * maintenance queries leave out the rows of tenants that already left with `TenantWriteFence.unfenced`.
+ * maintenance queries leave out the rows of tenants that already left with `TenantWriteFence.unfencedTenant`.
+ *
+ * `everyShard` runs the same work on every shard of the service, each in its own maintenance transaction.
  */
 export class TenantMaintenanceSession {
-  constructor(private readonly fence: TenantWriteFence) {}
+  constructor(
+    private readonly fence: TenantWriteFence,
+    private readonly shards: AcrossShards,
+  ) {}
+
+  /**
+   * Runs maintenance work on every shard of the service, each in a maintenance transaction (`run`). A down shard is
+   * reported in `failures`, never thrown.
+   * @param fn Work on one shard.
+   * @param options Deadline and concurrency of the pass.
+   * @returns The result of each shard and the failed shards.
+   */
+  everyShard<T>(
+    fn: (manager: EntityManager) => Promise<T>,
+    options?: AcrossShardsOptions,
+  ): Promise<AcrossShardsResult<T>> {
+    return this.shards.run(
+      (connection) => this.run(connection.dataSource.manager, fn),
+      options,
+    );
+  }
+
+  /**
+   * Runs work on every shard of the service beside the moves (`runBesideMoves`).
+   * @param fn Work on one shard.
+   * @param options Deadline and concurrency of the pass.
+   * @returns The result of each shard and the failed shards.
+   */
+  everyShardBesideMoves<T>(
+    fn: (manager: EntityManager) => Promise<T>,
+    options?: AcrossShardsOptions,
+  ): Promise<AcrossShardsResult<T>> {
+    return this.shards.run(
+      (connection) => this.runBesideMoves(connection.dataSource.manager, fn),
+      options,
+    );
+  }
+
+  /**
+   * The rows every shard answered, in shard order.
+   * @param outcome Result of a pass whose work returns rows.
+   * @returns The rows of the shards that answered.
+   */
+  static rows<T>(outcome: AcrossShardsResult<readonly T[]>): T[] {
+    return outcome.results.flatMap((result) => result.value);
+  }
+
+  /**
+   * The sum of the counts every shard answered, such as the rows each one deleted.
+   * @param outcome Result of a pass whose work returns a count.
+   * @returns The total of the shards that answered.
+   */
+  static total(outcome: AcrossShardsResult<number>): number {
+    return outcome.results.reduce((total, result) => total + result.value, 0);
+  }
 
   /**
    * Runs maintenance work across tenants with the row security bypass of the maintenance session.
@@ -39,7 +97,8 @@ export class TenantMaintenanceSession {
   /**
    * Runs work across tenants that must keep running while a move is halfway through on the shard, such as finding the
    * sagas to recover, among them the saga of the move itself. It does not enter through the relocation barrier, so it
-   * neither waits for a move nor makes one wait: `fn` leaves out the rows of fenced tenants with `TenantWriteFence.unfenced`.
+   * neither waits for a move nor makes one wait: `fn` leaves out the rows of fenced tenants with
+   * `TenantWriteFence.unfencedTenant`.
    * @param manager Manager of the transaction.
    * @param fn Work to run.
    * @returns What `fn` returns.

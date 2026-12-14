@@ -275,9 +275,9 @@ export class PersistenceModule extends PersistenceModuleClass {
       },
       {
         provide: TenantMaintenanceSession,
-        useFactory: (fence: TenantWriteFence) =>
-          new TenantMaintenanceSession(fence),
-        inject: [TenantWriteFence],
+        useFactory: (fence: TenantWriteFence, shards: AcrossShards) =>
+          new TenantMaintenanceSession(fence, shards),
+        inject: [TenantWriteFence, AcrossShards],
       },
       {
         provide: ShardResolver,

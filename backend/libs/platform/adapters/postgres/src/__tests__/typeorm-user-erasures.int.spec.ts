@@ -39,7 +39,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await platform.start();
       erasures = new TypeOrmUserErasures(
         platform.db.acrossShards,
-        new TenantMaintenanceSession(new TenantWriteFence()),
+        new TenantMaintenanceSession(
+          new TenantWriteFence(),
+          platform.db.acrossShards,
+        ),
         platform.db.provider,
       );
     });

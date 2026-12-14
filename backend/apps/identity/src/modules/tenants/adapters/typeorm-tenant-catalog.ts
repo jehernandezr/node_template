@@ -5,7 +5,6 @@ import type {
   TenantListItem,
 } from '@contracts/identity';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -33,21 +32,14 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
   /** Short enough for two waves of shards to fit in the timeout of `identity.tenants.list.v1`. */
   private static readonly SHARD_TIMEOUT_MS = 2_000;
 
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   /** {@inheritDoc TenantCatalog.list} */
   override async list(filter: TenantListingFilter): Promise<TenantListing> {
-    const outcome = await this.shards.run(
-      (connection) =>
-        this.maintenance.runBesideMoves(
-          connection.dataSource.manager,
-          (manager) => TypeOrmTenantCatalog.page(manager, filter),
-        ),
+    const outcome = await this.maintenance.everyShardBesideMoves(
+      (manager) => TypeOrmTenantCatalog.page(manager, filter),
       { shardTimeoutMs: TypeOrmTenantCatalog.SHARD_TIMEOUT_MS },
     );
     const tenants = outcome.results

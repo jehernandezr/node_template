@@ -84,7 +84,7 @@ export class TypeOrmUserErasures extends UserErasures {
       }),
     );
     const users = new Map<string, UserRef>();
-    for (const row of outcome.results.flatMap((result) => result.value)) {
+    for (const row of TenantMaintenanceSession.rows(outcome)) {
       users.set(row.userId, {
         userId: row.userId,
         homeTenantId: row.homeTenantId,
@@ -96,9 +96,7 @@ export class TypeOrmUserErasures extends UserErasures {
   private async everyShard<T>(
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T[]> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, fn),
-    );
+    const outcome = await this.maintenance.everyShard(fn);
     TenantMaintenanceSession.requireAllShards(outcome);
     return outcome.results.map((result) => result.value);
   }

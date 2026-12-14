@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
-  type AcrossShardsResult,
 } from '@platform/persistence';
-import { LessThan, type EntityManager } from 'typeorm';
+import { LessThan } from 'typeorm';
 import { TaskMaintenance } from '../ports/task-maintenance.ts';
 import { TaskEntity } from './entities/task.entity.ts';
 
@@ -17,22 +15,19 @@ import { TaskEntity } from './entities/task.entity.ts';
  */
 @Injectable()
 export class TypeOrmTaskMaintenance extends TaskMaintenance {
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   override async purgeDeletedBefore(cutoff: Date): Promise<number> {
-    const outcome = await this.inEveryShard(async (manager) => {
+    const outcome = await this.maintenance.everyShard(async (manager) => {
       const result = await manager.delete(TaskEntity, {
         deletedAt: LessThan(cutoff),
         tenantId: TenantWriteFence.unfencedTenant(),
       });
       return result.affected ?? 0;
     });
-    return TypeOrmTaskMaintenance.total(outcome);
+    return TenantMaintenanceSession.total(outcome);
   }
 
   /** A single statement per shard: each task counts once even if the user both created and edited it. */
@@ -40,7 +35,7 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
     userId: string,
     replacement: UserRef,
   ): Promise<number> {
-    const outcome = await this.inEveryShard(async (manager) => {
+    const outcome = await this.maintenance.everyShard(async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .update(TaskEntity)
@@ -65,18 +60,6 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
       return result.affected ?? 0;
     });
     TenantMaintenanceSession.requireEveryShard(outcome);
-    return TypeOrmTaskMaintenance.total(outcome);
-  }
-
-  private inEveryShard(
-    fn: (manager: EntityManager) => Promise<number>,
-  ): Promise<AcrossShardsResult<number>> {
-    return this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, fn),
-    );
-  }
-
-  private static total(outcome: AcrossShardsResult<number>): number {
-    return outcome.results.reduce((total, result) => total + result.value, 0);
+    return TenantMaintenanceSession.total(outcome);
   }
 }

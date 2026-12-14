@@ -10,7 +10,6 @@ import {
 import {
   AcrossShards,
   TenantMaintenanceSession,
-  TenantWriteFence,
   CatalogDataSource,
   EntityManagerProvider,
   PersistenceContextProvider,
@@ -58,7 +57,7 @@ describe('PostgresPlatformModule', () => {
         { provide: AcrossShards, useValue: acrossShards },
         {
           provide: TenantMaintenanceSession,
-          useValue: new TenantMaintenanceSession(new TenantWriteFence()),
+          useValue: new UnusedCollaborator('TenantMaintenanceSession'),
         },
         {
           provide: PersistenceContextProvider,

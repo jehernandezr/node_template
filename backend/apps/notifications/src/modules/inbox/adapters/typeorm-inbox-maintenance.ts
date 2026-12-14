@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -14,23 +13,18 @@ import { NotificationEntity } from './entities/notification.entity.ts';
  */
 @Injectable()
 export class TypeOrmInboxMaintenance extends InboxMaintenance {
-  constructor(
-    private readonly shards: AcrossShards,
-    private readonly maintenance: TenantMaintenanceSession,
-  ) {
+  constructor(private readonly maintenance: TenantMaintenanceSession) {
     super();
   }
 
   override async purgeReadBefore(cutoff: Date): Promise<number> {
-    const outcome = await this.shards.run((connection) =>
-      this.maintenance.run(connection.dataSource.manager, async (manager) => {
-        const result = await manager.delete(NotificationEntity, {
-          readAt: LessThan(cutoff),
-          homeTenantId: TenantWriteFence.unfencedTenant(),
-        });
-        return result.affected ?? 0;
-      }),
-    );
-    return outcome.results.reduce((total, result) => total + result.value, 0);
+    const outcome = await this.maintenance.everyShard(async (manager) => {
+      const result = await manager.delete(NotificationEntity, {
+        readAt: LessThan(cutoff),
+        homeTenantId: TenantWriteFence.unfencedTenant(),
+      });
+      return result.affected ?? 0;
+    });
+    return TenantMaintenanceSession.total(outcome);
   }
 }

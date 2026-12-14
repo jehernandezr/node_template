@@ -40,3 +40,37 @@ describe('TenantMaintenanceSession.requireEveryShard', () => {
     ).not.toThrow();
   });
 });
+
+describe('TenantMaintenanceSession.rows and total', () => {
+  const failure = {
+    shard: 'shard_2',
+    timedOut: true,
+    code: PersistenceErrorCode.QueryFailed,
+  };
+
+  it('joins the rows of the shards that answered, in shard order', () => {
+    expect(
+      TenantMaintenanceSession.rows({
+        results: [
+          { shard: 'shard_0', value: ['a', 'b'] },
+          { shard: 'shard_1', value: ['c'] },
+        ],
+        failures: [failure],
+        partial: true,
+      }),
+    ).toEqual(['a', 'b', 'c']);
+  });
+
+  it('adds up the counts of the shards that answered', () => {
+    expect(
+      TenantMaintenanceSession.total({
+        results: [
+          { shard: 'shard_0', value: 2 },
+          { shard: 'shard_1', value: 3 },
+        ],
+        failures: [failure],
+        partial: true,
+      }),
+    ).toBe(5);
+  });
+});
