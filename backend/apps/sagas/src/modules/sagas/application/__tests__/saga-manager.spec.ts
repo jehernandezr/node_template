@@ -615,7 +615,7 @@ describe('SagaManager.start', () => {
         expect(
           await codeOf(
             kit.sagas.start(ThreeStepSaga, {
-              state: { when: new Date() } as never,
+              state: { when: new FixedClock().now() } as never,
             }),
           ),
         ).toBe(SagaErrorCode.InvalidState);

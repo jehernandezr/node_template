@@ -1,12 +1,15 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { FlagEvaluator } from '../flag-evaluator.ts';
 import type { FlagContext } from '../flag-context.ts';
 import type { FlagRule } from '../flag-rule.ts';
 import { InMemoryFlagStore } from '../in-memory-flag-store.ts';
 import { RolloutBucket } from '../rollout-bucket.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
-const OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f03';
-const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const OTHER_TENANT = ids.next().toString();
+const USER = ids.next().toString();
 
 const context = (overrides: Partial<FlagContext> = {}): FlagContext => ({
   tenantId: OTHER_TENANT,

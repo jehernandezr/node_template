@@ -3,6 +3,7 @@ import type { CommandDefinition } from '@contracts/platform';
 import {
   FixedClock,
   InMemoryTransactionManager,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import type { MessageInput, SendOptions } from '@platform/messaging';
@@ -17,8 +18,10 @@ import { UsageFlushJob } from '../usage-flush.job.ts';
 import { UsageWindowClock } from '../usage-window-clock.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const ids = new SequentialIdGenerator();
+
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 const MINUTE = 60_000;
 
 /** Bus that goes down for one tenant, like a shard that does not respond. */
@@ -42,8 +45,11 @@ class FailingFor extends RecordingMessageBus {
   }
 }
 
+const WINDOW_START = new FixedClock().now().toISOString();
+
 const setup = (failingTenant?: string) => {
-  const clock = new FixedClock(new Date('2026-11-20T10:00:30.000Z'));
+  const clock = new FixedClock();
+  clock.advance(30_000);
   const transactions = new InMemoryTransactionManager();
   const bus =
     failingTenant === undefined
@@ -89,8 +95,8 @@ describe('UsageFlushJob', () => {
             {
               metric: UsageMetric.ApiCalls,
               quantity: 2,
-              windowStart: '2026-11-20T10:00:00.000Z',
-              key: `tasks:${TENANT_A}:api_calls:2026-11-20T10:00:00.000Z`,
+              windowStart: WINDOW_START,
+              key: `tasks:${TENANT_A}:api_calls:${WINDOW_START}`,
             },
           ],
         },

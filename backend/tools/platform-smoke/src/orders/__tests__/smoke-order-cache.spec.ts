@@ -1,10 +1,13 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
 import { RecordingCacheAside } from '../../__tests__/utils/recording-cache-aside.ts';
 import { SmokeOrder } from '../smoke-order.ts';
 import { SmokeOrderCache } from '../smoke-order-cache.ts';
 import { SmokeOrderStatus } from '../smoke-order-status.enum.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 describe('SmokeOrderCache', () => {
   it('loads the order through the cache aside and returns plain data', async () => {

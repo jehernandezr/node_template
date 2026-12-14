@@ -2,7 +2,7 @@ import { UsageMetric } from '@contracts/billing';
 import type { ServiceAccountActor, UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
 import { HttpRequestKey } from '@platform/http/nest';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { lastValueFrom, of } from 'rxjs';
 import { BufferedUsageRecorder } from '../../buffered-usage-recorder.ts';
 import { InMemoryUsageCounterStore } from '../../in-memory-usage-counter-store.ts';
@@ -11,7 +11,9 @@ import { UsageWindowClock } from '../../usage-window-clock.ts';
 import { ApiCallMeteringInterceptor } from '../api-call-metering.interceptor.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 const serviceAccount = TestActors.serviceAccount(TENANT);
 const user = TestActors.user(TENANT);
 
@@ -30,7 +32,8 @@ const contextOf = (actor: ServiceAccountActor | UserActor) => ({
 const setup = (
   counters: UsageCounterStore = new InMemoryUsageCounterStore(),
 ) => {
-  const clock = new FixedClock(new Date('2026-11-20T10:00:30.000Z'));
+  const clock = new FixedClock();
+  clock.advance(30_000);
   return {
     counters,
     clock,
@@ -55,7 +58,7 @@ describe('ApiCallMeteringInterceptor', () => {
       counters.pending(new Date(clock.now().getTime() + 60_000)),
     ).resolves.toEqual([
       {
-        start: new Date('2026-11-20T10:00:00.000Z'),
+        start: new FixedClock().now(),
         counts: [
           { tenantId: TENANT, metric: UsageMetric.ApiCalls, quantity: 1 },
         ],

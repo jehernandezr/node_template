@@ -1,6 +1,9 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RolloutBucket } from '../rollout-bucket.ts';
 
-const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
+const ids = new SequentialIdGenerator();
+
+const USER = ids.next().toString();
 
 describe('RolloutBucket', () => {
   it('places the same user and flag in the same bucket every time', () => {

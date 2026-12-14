@@ -26,6 +26,8 @@ import {
 import { TenantSagaStatus } from '@contracts/platform';
 import { InternalCompanyActions } from '../internal-company-actions.ts';
 
+const testIds = new SequentialIdGenerator();
+
 /** The sagas service: records each request and answers [code] as a business error, or the saga resolved. */
 class RecordingSagas extends RpcHandler<typeof InterveneSagaRpc> {
   readonly received: { input: InterveneSagaRequest; actorId?: string }[] = [];
@@ -51,8 +53,8 @@ class RecordingSagas extends RpcHandler<typeof InterveneSagaRpc> {
   }
 }
 
-const SAGA = '0193f1c2-0000-7000-8000-00000000bbbb';
-const MOVE = '0193f1c2-0000-7000-8000-00000000cccc';
+const SAGA = testIds.next().toString();
+const MOVE = testIds.next().toString();
 
 /** Identity's move launcher: records each request and answers [code] as a business error, or the started move. */
 class RecordingMoves extends RpcHandler<typeof StartTenantMoveRpc> {
@@ -87,8 +89,8 @@ class FixedMoveTargets extends RpcHandler<typeof ListTenantMoveTargetsRpc> {
   }
 }
 
-const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
-const OPERATOR = '0193f1c2-0000-7000-8000-0000000000a1';
+const TENANT = testIds.next().toString();
+const OPERATOR = testIds.next().toString();
 
 /** Identity that records what it received and answers with [status]. */
 class RecordingStatusChange extends RpcHandler<typeof SuspendTenantRpc> {

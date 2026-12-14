@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   CreateTaskRoute,
   DeleteTaskRoute,
@@ -8,8 +9,10 @@ import {
 import { ContractClient } from '../contract-client.ts';
 import { LocalApi } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 describe('ContractClient', () => {
-  const TASK_ID = '018f0000-0000-7000-8000-000000000001';
+  const TASK_ID = ids.next().toString();
   const task = {
     id: TASK_ID,
     title: 'Smoke',
@@ -19,8 +22,8 @@ describe('ContractClient', () => {
     createdAt: '2026-11-26T00:00:00.000Z',
     updatedAt: '2026-11-26T00:00:00.000Z',
     createdBy: {
-      userId: '018f0000-0000-7000-8000-000000000002',
-      homeTenantId: '018f0000-0000-7000-8000-000000000003',
+      userId: ids.next().toString(),
+      homeTenantId: ids.next().toString(),
     },
   };
   const api = new LocalApi((_, response) => {

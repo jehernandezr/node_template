@@ -35,7 +35,9 @@ import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { InternalCompanyPanels } from '../internal-company-panels.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+const testIds = new SequentialIdGenerator();
+
+const TENANT = testIds.next().toString();
 const DESCRIBES = [
   IdentityTenantDirectoryDescribeRpc,
   BillingTenantDirectoryDescribeRpc,
@@ -77,7 +79,7 @@ class StuckSagas extends RpcHandler<typeof SagasTenantSagasRpc> {
         tenantId: input.tenantId,
         sagas: [
           {
-            sagaId: '0193f1c2-0000-7000-8000-000000000001',
+            sagaId: testIds.next().toString(),
             type: 'tenant.onboarding',
             status: TenantSagaStatus.RequiresIntervention,
             direction: TenantSagaDirection.Forward,

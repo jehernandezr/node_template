@@ -1,4 +1,7 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.ts';
 import { PostgresTextSearch } from '../postgres/postgres-text-search.ts';
 import { SearchLanguage } from '../search-language.enum.ts';
@@ -7,6 +10,8 @@ import {
   runSearchIndexContract,
   SearchTestDatabase,
 } from './utils/index.ts';
+
+const ids = new SequentialIdGenerator();
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'SearchIndex adapters on PostgreSQL with pgvector',
@@ -49,7 +54,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await database.inTransaction(SearchTestDatabase.TENANT_A, () =>
           search.index({
             collection,
-            id: '0193f1c2-0000-7000-8000-000000000201',
+            id: ids.next().toString(),
             text: 'Revisar el contrato',
           }),
         );
@@ -73,7 +78,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       it('still returns semantic neighbours when no document holds the exact words', async () => {
         const search = index();
-        const id = '0193f1c2-0000-7000-8000-000000000301';
+        const id = ids.next().toString();
         await database.inTransaction(SearchTestDatabase.TENANT_A, () =>
           search.index({ collection, id, text: 'Revisar el contrato anual' }),
         );
