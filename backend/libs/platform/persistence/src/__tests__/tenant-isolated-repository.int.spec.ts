@@ -1,4 +1,7 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import type { EntityManager } from 'typeorm';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { PersistenceFeature } from '../persistence-feature.ts';
@@ -7,6 +10,8 @@ import { TenantIsolatedRepository } from '../tenant-isolated-repository.ts';
 import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
 import { ProbeEntity } from './utils/samples/probe.entity.ts';
 import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
+
+const ids = new SequentialIdGenerator();
 
 jest.setTimeout(180_000);
 
@@ -95,9 +100,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('refuses a write smuggled into a read', async () => {
       await expect(
-        inTenantA(() =>
-          repository.insertOnRead('0193f1c2-0000-7000-8000-0000000000e1'),
-        ),
+        inTenantA(() => repository.insertOnRead(ids.next().toString())),
       ).rejects.toThrow(/read-only transaction/);
     });
 
@@ -108,7 +111,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('reads inside an open transaction with its session and sees its uncommitted rows', async () => {
-      const id = '0193f1c2-0000-7000-8000-0000000000e2';
+      const id = ids.next().toString();
 
       const seen = await inTenantA(() =>
         db.transactions.runInTransaction(async () => {
@@ -128,7 +131,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('fails without a tenant in the context, a scope or a pin', async () => {
       await expect(
-        repository.countOnRead('0193f1c2-0000-7000-8000-0000000000e3'),
+        repository.countOnRead(ids.next().toString()),
       ).rejects.toMatchObject({ code: PersistenceErrorCode.TenantRequired });
     });
   },

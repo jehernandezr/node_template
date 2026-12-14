@@ -2,13 +2,16 @@ import {
   TestDispatcherParts,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   DeleteMessageBatchCommand,
   GetQueueUrlCommand,
   ReceiveMessageCommand,
 } from '@aws-sdk/client-sqs';
-import { Eventually, FixedClock } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+} from '@platform/kernel/test-utils';
 import { MessageDispatcher, MessagingErrorCode } from '@platform/messaging';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
@@ -41,12 +44,12 @@ function setup(
   const queue = TestTopology.queue(queueName);
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: queueName,
       processed: new InMemoryProcessedMessageStore(),
       topology: TestTopology.topology,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   const processor = new SqsDeliveryProcessor(
     sqs,
@@ -58,7 +61,7 @@ function setup(
       sqs,
       names,
       queue,
-      new SystemClock(),
+      new FixedClock(),
       logger,
       errors,
     ),

@@ -1,7 +1,10 @@
 /**
  * @isolated-server The bootstrap Lambda creates the owner, app and reader roles and rds_iam on its server.
  */
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { DataSource, type EntityManager } from 'typeorm';
 import { SessionSetting } from '../enums.ts';
 import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
@@ -11,6 +14,8 @@ import { DatabaseBootstrapLambda } from './utils/servers/database-bootstrap-lamb
 import { IsolatedPostgresServer } from './utils/servers/isolated-postgres-server.ts';
 import { IsolateProbes1794700000002 } from './utils/samples/isolate-probes.migration.ts';
 import { TestDatabaseServer } from './utils/servers/test-database-server.ts';
+
+const ids = new SequentialIdGenerator();
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -22,8 +27,8 @@ runtime.describeIfAvailable('database roles of the bootstrap Lambda', () => {
   const owner = 'roles_probe_owner';
   const app = 'roles_probe_app';
   const reader = 'roles_probe_reader';
-  const tenantA = '0193f1c2-0000-7000-8000-00000000000a';
-  const tenantB = '0193f1c2-0000-7000-8000-00000000000b';
+  const tenantA = ids.next().toString();
+  const tenantB = ids.next().toString();
   const insufficientPrivilege = { driverError: { code: '42501' } };
   const sources: DataSource[] = [];
 
@@ -189,7 +194,10 @@ runtime.describeIfAvailable('database roles of the bootstrap Lambda', () => {
     );
 
   it('keeps the app role from dropping or detaching a partition that retention still keeps', async () => {
-    const current = `expiring_probes_${new Date().toISOString().slice(0, 7).replace('-', '')}`;
+    const [{ month }]: { month: string }[] = await ownerSource.query(
+      "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYYMM') AS month",
+    );
+    const current = `expiring_probes_${month}`;
     const before = await attachedPartitions('expiring_probes');
 
     for (const child of [

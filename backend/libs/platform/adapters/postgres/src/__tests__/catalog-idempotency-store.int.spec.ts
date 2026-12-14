@@ -21,7 +21,7 @@ const runtime = new ContainerRuntime(process.env);
 
 const KEY = 'identity:identity.users.suspend.v1:-:key-1';
 const FINGERPRINT = 'fp-1';
-const START = new Date('2026-11-16T10:00:00.000Z');
+const START = new FixedClock().now();
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
 runtime.describeIfAvailable('CatalogIdempotencyStore over PostgreSQL', () => {

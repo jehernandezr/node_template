@@ -1,4 +1,9 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { DurationMs } from '@platform/kernel';
+import {
+  ContainerRuntime,
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   TenantMaintenanceSession,
   TenantWriteFence,
@@ -7,14 +12,16 @@ import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
 import { PlatformTestDatabase } from './utils/platform-test-database.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
 const ANA = {
-  userId: '0193f1c2-7c3a-7d2e-9a41-5b6c7d8e9e01',
+  userId: ids.next().toString(),
   homeTenantId: PlatformTestDatabase.TENANT_A,
 };
 const BETO = {
-  userId: '0193f1c2-7c3a-7d2e-9a41-5b6c7d8e9e02',
+  userId: ids.next().toString(),
   homeTenantId: PlatformTestDatabase.TENANT_B,
 };
 
@@ -52,11 +59,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('marks a user in every shard once, keeping the first instant', async () => {
-      const first = new Date('2026-12-01T10:00:00.000Z');
+      const first = new FixedClock().now();
 
       await expect(erasures.mark(ANA, first)).resolves.toEqual(first);
       await expect(
-        erasures.mark(ANA, new Date('2026-12-02T10:00:00.000Z')),
+        erasures.mark(ANA, new Date(first.getTime() + DurationMs.Day)),
       ).resolves.toEqual(first);
 
       await expect(marksIn(PlatformTestDatabase.SHARD_A)).resolves.toEqual([
@@ -84,10 +91,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('lists each user marked before a cutoff once, with its home tenant', async () => {
-      await erasures.mark(BETO, new Date('2026-12-05T10:00:00.000Z'));
+      const start = new FixedClock().now().getTime();
+      await erasures.mark(BETO, new Date(start + 4 * DurationMs.Day));
 
       await expect(
-        erasures.dueBefore(new Date('2026-12-03T00:00:00.000Z')),
+        erasures.dueBefore(new Date(start + 2 * DurationMs.Day)),
       ).resolves.toEqual([ANA]);
     });
 

@@ -1,5 +1,6 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { PlatformErrorCode } from '@contracts/platform';
-import { FailureKind, SystemClock } from '@platform/kernel';
+import { FailureKind } from '@platform/kernel';
 import { LuaScript } from '../lua-script.ts';
 import { ValkeyCommand } from '../valkey-command.enum.ts';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
@@ -12,7 +13,7 @@ function executorOver(runner: ScriptedValkeyRunner): ValkeyCommandExecutor {
   return new ValkeyCommandExecutor(
     runner,
     new ValkeyErrorTranslator(),
-    new ValkeyCircuit(new SystemClock()),
+    new ValkeyCircuit(new FixedClock()),
   );
 }
 

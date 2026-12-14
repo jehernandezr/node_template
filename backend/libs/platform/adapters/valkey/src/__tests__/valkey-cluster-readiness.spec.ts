@@ -1,6 +1,5 @@
-import { Eventually } from '@platform/kernel/test-utils';
+import { Eventually, FixedClock } from '@platform/kernel/test-utils';
 import { PlatformErrorCode } from '@contracts/platform';
-import { SystemClock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import { Cluster, type Command } from 'iovalkey';
 import { ValkeyClientStatus } from '../valkey-client-status.enum.ts';
@@ -55,7 +54,7 @@ class ScriptedCluster extends Cluster {
 }
 
 const BOUND_MS = 50;
-const CLOCK = new SystemClock();
+const CLOCK = new FixedClock();
 const unavailable = { code: PlatformErrorCode.DependencyUnavailable };
 
 describe('ValkeyClusterReadiness', () => {
@@ -173,15 +172,18 @@ describe('ValkeyClusterReadiness', () => {
 
   it('refuses unsent a command dropped on its way once one bound from the call has passed, even when the client is ready again later', async () => {
     const cluster = new ScriptedCluster();
+    const clock = new FixedClock();
     cluster.become(ValkeyClientStatus.Reconnecting);
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, 200, CLOCK),
+      new ValkeyClusterReadiness(cluster, 200, clock),
     );
-    const after = (ms: number): Promise<void> =>
-      new Promise((resolve) => {
+    const after = (ms: number): Promise<void> => {
+      clock.advance(ms);
+      return new Promise((resolve) => {
         TimerScheduler.armDetached(ms, resolve);
       });
+    };
 
     const calling = runner.call(ValkeyCommand.Set, ['svc:a', '1']);
     const refused = expect(calling).rejects.toMatchObject(unavailable);

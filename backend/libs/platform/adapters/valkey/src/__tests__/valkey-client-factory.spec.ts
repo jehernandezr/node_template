@@ -14,13 +14,13 @@ import {
   SingleFlight,
   TtlJitter,
 } from '@platform/cache';
+import { FailureKind } from '@platform/kernel';
 import {
-  FailureKind,
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
-import { Eventually, FixedClock } from '@platform/kernel/test-utils';
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { EventEmitter } from 'node:events';
 import { Cluster, Valkey } from 'iovalkey';
 import * as clusterSubscriberModule from 'iovalkey/built/cluster/ClusterSubscriber.js';
@@ -69,7 +69,7 @@ function factoryFor(
     valkeyConfigSchema.parse(env),
     { connectTimeoutMs: 200, connectionName: 'orders' },
     provider,
-    new SystemClock(),
+    new FixedClock(),
   );
 }
 
@@ -140,7 +140,7 @@ describe('ValkeyClientFactory', () => {
         new ValkeyCommandExecutor(
           client,
           new ValkeyErrorTranslator(),
-          new ValkeyCircuit(new SystemClock()),
+          new ValkeyCircuit(new FixedClock()),
         ),
         new ValkeyKeyspace('svc'),
       );
@@ -152,8 +152,8 @@ describe('ValkeyClientFactory', () => {
       const registry = new ResilienceRegistryFactory().create(
         {},
         {
-          clock: new SystemClock(),
-          random: new SystemRandomSource(),
+          clock: new FixedClock(),
+          random: new FixedRandomSource(),
           classifier: new FailureClassifier(),
         },
       );
@@ -164,10 +164,7 @@ describe('ValkeyClientFactory', () => {
       const aside = new CacheAside(
         cache,
         new VersionedKeyspace(cache, {
-          ids: new UuidV7IdGenerator(
-            new SystemClock(),
-            new SystemRandomSource(),
-          ),
+          ids: new SequentialIdGenerator(),
         }),
         {
           resilience: registry,
@@ -175,9 +172,9 @@ describe('ValkeyClientFactory', () => {
         {
           transactions: new NoTransactionScope(),
           reporter: new NoopCacheErrorReporter(),
-          wait: new CallerWait(new SystemClock()),
-          singleFlight: new SingleFlight(new CallerWait(new SystemClock())),
-          jitter: new TtlJitter(new SystemRandomSource()),
+          wait: new CallerWait(new FixedClock()),
+          singleFlight: new SingleFlight(new CallerWait(new FixedClock())),
+          jitter: new TtlJitter(new FixedRandomSource()),
         },
       );
       for (let i = 0; i < 6; i += 1) {
@@ -333,7 +330,7 @@ describe('ValkeyClientFactory', () => {
       const executor = new ValkeyCommandExecutor(
         factory.commandRunner(client),
         new ValkeyErrorTranslator(),
-        new ValkeyCircuit(new SystemClock()),
+        new ValkeyCircuit(new FixedClock()),
       );
       try {
         expect(client.status).not.toBe(ValkeyClientStatus.Connecting);
@@ -408,19 +405,13 @@ describe('ValkeyClientFactory', () => {
   });
 });
 
-/** The part of iovalkey's cluster subscriber selector the token test drives. */
-interface SubscriberSelector {
-  start(): void;
-  stop(): void;
-  getInstance(): Valkey | null;
-}
-
-/** iovalkey's own cluster subscriber selector, which no public entry exports. */
-const ClusterSubscriber = (
-  clusterSubscriberModule as unknown as {
-    default: new (pool: never, emitter: EventEmitter) => SubscriberSelector;
-  }
-).default;
+/**
+ * iovalkey's own cluster subscriber selector, which no public entry exports. Node ESM hands the CommonJS exports as
+ * `default` while the Jest transform hands the class itself, so both shapes resolve to the class.
+ */
+const loadedSubscriber = clusterSubscriberModule.default;
+const ClusterSubscriber =
+  'default' in loadedSubscriber ? loadedSubscriber.default : loadedSubscriber;
 
 describe('ValkeyClusterTokens', () => {
   const request = { userId: 'svc', cacheName: 'cache', serverless: true };
@@ -440,7 +431,7 @@ describe('ValkeyClusterTokens', () => {
     const provider = new CountingTokenProvider();
     const tokens = new ValkeyClusterTokens(
       { provider, request },
-      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+      new FixedClock(),
     );
     await tokens.next();
     const first = node();
@@ -467,7 +458,7 @@ describe('ValkeyClusterTokens', () => {
     const provider = new CountingTokenProvider();
     const tokens = new ValkeyClusterTokens(
       { provider, request },
-      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+      new FixedClock(),
     );
     await tokens.next();
     const sampled = node();
@@ -481,10 +472,10 @@ describe('ValkeyClusterTokens', () => {
     );
     try {
       subscribers.start();
-      const first = subscribers.getInstance();
+      const first: Valkey | null = subscribers.getInstance();
       await tokens.next();
       first?.emit('end');
-      const second = subscribers.getInstance();
+      const second: Valkey | null = subscribers.getInstance();
 
       expect(first?.options.password).toBe('token-1');
       expect(first?.options.retryStrategy).toBeNull();
@@ -499,7 +490,7 @@ describe('ValkeyClusterTokens', () => {
   it('serves a connect that passes a callback', async () => {
     const tokens = new ValkeyClusterTokens(
       { provider: new CountingTokenProvider(), request },
-      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+      new FixedClock(),
     );
     const connection = node();
     tokens.attach(connection);
@@ -517,7 +508,7 @@ describe('ValkeyClusterTokens', () => {
 
   it('renews the newest token in the background once it gets old, and only once at a time', async () => {
     const provider = new CountingTokenProvider();
-    const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+    const clock = new FixedClock();
     const tokens = new ValkeyClusterTokens({ provider, request }, clock);
     await tokens.next();
 
@@ -536,7 +527,7 @@ describe('ValkeyClusterTokens', () => {
 
   it('authenticates with a token at most one slot refresh past its renewal age when the slot refresher reads it', async () => {
     const provider = new CountingTokenProvider();
-    const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+    const clock = new FixedClock();
     const tokens = new ValkeyClusterTokens({ provider, request }, clock);
     const issuedAt = new Map<string, number>();
     const refreshMs = 60_000;
@@ -564,7 +555,7 @@ describe('ValkeyClusterTokens', () => {
   });
 
   it('keeps the newest token when a background renewal fails', async () => {
-    const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+    const clock = new FixedClock();
     let calls = 0;
     const flaky = new (class extends ValkeyAuthTokenProvider {
       async token(): Promise<string> {

@@ -9,7 +9,7 @@ import {
   InMemoryMetrics,
   RecordingLogger,
 } from '@platform/observability/test-utils';
-import { Clock, TransactionManager, SystemClock } from '@platform/kernel';
+import { Clock, TransactionManager } from '@platform/kernel';
 import {
   ActorType,
   LoggerPort,
@@ -93,7 +93,7 @@ class UserFeatureConsumer {
       provide: ShardRouter,
       useValue: new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: new InMemoryDirectoryStore(),
       }),
     },

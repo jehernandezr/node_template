@@ -1,21 +1,27 @@
-import type { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
+import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
 import { ConfigErrorCode } from '@platform/config';
 import { SecretsManagerSecretSource } from '../secrets-manager-secret-source.ts';
 
 const SECRET_ID = 'arn:aws:secretsmanager:us-east-1:000000000000:secret:app';
 
 /** Secrets Manager client that answers every batch with no values. */
-class EmptySecretsManagerClient {
-  /** @returns An empty batch answer. */
-  async send(): Promise<{ SecretValues: [] }> {
-    return { SecretValues: [] };
+class EmptySecretsManagerClient extends SecretsManagerClient {
+  constructor() {
+    super({
+      region: 'us-east-1',
+      credentials: { accessKeyId: 'AKIDFAKE', secretAccessKey: 'fake-secret' },
+    });
   }
+
+  override send = (async () => ({
+    SecretValues: [],
+  })) as SecretsManagerClient['send'];
 }
 
 describe('SecretsManagerSecretSource', () => {
   it('refuses a missing secret with a coded configuration error that names the variable', async () => {
     const source = new SecretsManagerSecretSource(
-      new EmptySecretsManagerClient() as unknown as SecretsManagerClient,
+      new EmptySecretsManagerClient(),
     );
 
     await expect(

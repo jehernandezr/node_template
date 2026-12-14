@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   ShardDirectoryChangeKind,
   ShardingEvent,
@@ -16,12 +16,14 @@ import {
   RecordingErrorListener,
 } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const CHANNEL = 'orders:sharding:directory-changed';
 
 const change: ShardDirectoryChanged = {
   type: ShardingEvent.ShardDirectoryChanged,
   kind: ShardDirectoryChangeKind.TenantPlacement,
-  tenantId: '01941f29-7c00-7000-8000-000000000001',
+  tenantId: ids.next().toString(),
   version: 2,
 };
 
@@ -36,7 +38,7 @@ function channelOver(
     new ValkeyCommandExecutor(
       broker.publisher,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
     new ValkeySubscriberSource(broker.opener),
     new ValkeyKeyspace('orders'),

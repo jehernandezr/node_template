@@ -1,5 +1,8 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { PersistenceFeature } from '../persistence-feature.ts';
 import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
 import { Probe } from './utils/samples/probe.ts';
@@ -8,10 +11,12 @@ import { ProbeMapper } from './utils/samples/probe.mapper.ts';
 import { ProbeRepository } from './utils/samples/probe.repository.ts';
 import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
-const ALPHA_ID = '0193f1c2-0000-7000-8000-0000000000d1';
-const BETA_ID = '0193f1c2-0000-7000-8000-0000000000d2';
+const ALPHA_ID = ids.next().toString();
+const BETA_ID = ids.next().toString();
 
 /** Repository that reads against the primary: what was just committed. */
 class PrimaryProbeRepository extends ProbeRepository {
@@ -78,9 +83,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('rejects a write with a stale version with VERSION_MISMATCH', async () => {
       const first = await db.inTenant(ShardedTestDatabase.TENANT_A, () =>
-        repository.save(
-          new Probe('0193f1c2-0000-7000-8000-0000000000d3', 'gamma', 1, 0),
-        ),
+        repository.save(new Probe(ids.next().toString(), 'gamma', 1, 0)),
       );
       await db.inTenant(ShardedTestDatabase.TENANT_A, () =>
         repository.save(first.rename('gamma-2')),
@@ -96,7 +99,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('hides a soft deleted row from findById and findByName', async () => {
-      const id = '0193f1c2-0000-7000-8000-0000000000d4';
+      const id = ids.next().toString();
       await db.inTenant(ShardedTestDatabase.TENANT_A, async () => {
         await repository.save(new Probe(id, 'delta', 1, 0));
         await repository.remove(id);
@@ -140,9 +143,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('reads without a transaction from the primary when no replica is configured', async () => {
       await db.inTenant(ShardedTestDatabase.TENANT_A, () =>
-        repository.save(
-          new Probe('0193f1c2-0000-7000-8000-0000000000d5', 'epsilon', 1, 0),
-        ),
+        repository.save(new Probe(ids.next().toString(), 'epsilon', 1, 0)),
       );
 
       const found = await db.inTenant(ShardedTestDatabase.TENANT_A, () =>

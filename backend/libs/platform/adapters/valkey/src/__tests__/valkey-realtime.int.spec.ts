@@ -4,7 +4,6 @@ import {
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { SystemClock } from '@platform/kernel';
 import { Valkey } from 'iovalkey';
 import {
   AuthStateStreamRevocations,
@@ -74,7 +73,7 @@ class RealtimeInstance {
     this.presence = new ValkeyPresenceTracker(
       executor,
       this.keyspace,
-      new SystemClock(),
+      new FixedClock(),
     );
     const connections = new RealtimeConnections(
       this.stream,
@@ -235,11 +234,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
             retained: 100,
             ttlMs: 60_000,
           }),
-          new ValkeyPresenceTracker(executor, keyspace, new SystemClock()),
+          new ValkeyPresenceTracker(executor, keyspace, new FixedClock()),
           new AuthStateStreamRevocations(
             new ValkeyAuthStateReader(
               ValkeyExecutors.over(revocationClient),
-              new SystemClock(),
+              new FixedClock(),
             ),
           ),
           new SequentialIdGenerator(),

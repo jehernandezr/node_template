@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   ActorType,
   RequestContextStore,
@@ -6,9 +7,11 @@ import {
 } from '@platform/observability';
 import { RequestPersistenceContextProvider } from '../request-persistence-context-provider.ts';
 
-const TENANT_ID = '01941f29-7c00-7000-8000-000000000001';
+const ids = new SequentialIdGenerator();
+
+const TENANT_ID = ids.next().toString();
 const USER_ID = 'user-1';
-const TRACE_ID = '0193f1c2-0000-7000-8000-00000000c0de';
+const TRACE_ID = ids.next().toString();
 
 describe('RequestPersistenceContextProvider', () => {
   describe('inside a request context', () => {

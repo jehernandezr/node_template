@@ -1,4 +1,8 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { ShardingErrorCode } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
@@ -15,13 +19,15 @@ import { ProbeMapper } from './utils/samples/probe.mapper.ts';
 import { ProbeRepository } from './utils/samples/probe.repository.ts';
 import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
-const MOVE_ID = '0193f1c2-0000-7000-8000-0000000000e1';
-const NEXT_MOVE_ID = '0193f1c2-0000-7000-8000-0000000000e2';
+const MOVE_ID = ids.next().toString();
+const NEXT_MOVE_ID = ids.next().toString();
 const TENANT_A = ShardedTestDatabase.TENANT_A;
 const TENANT_B = ShardedTestDatabase.TENANT_B;
-const NEIGHBOUR_OF_A = '0193f1c2-0000-7000-8000-0000000000c3';
+const NEIGHBOUR_OF_A = ids.next().toString();
 const WAIT_LIMIT_MS = 10_000;
 
 /** A promise that the test resolves whenever it wants. */
@@ -41,17 +47,12 @@ class UnreleasableFence extends TenantWriteFence {
 
 /** Waits until someone is waiting on a shard advisory lock. */
 async function untilSomeoneWaitsForALock(shard: DataSource): Promise<void> {
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  while (Date.now() < deadline) {
+  await Eventually.until(async () => {
     const waiting: unknown[] = await shard.query(
       "SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted",
     );
-    if (waiting.length > 0) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  throw new Error('Nobody waited for an advisory lock');
+    return waiting.length > 0;
+  }, WAIT_LIMIT_MS);
 }
 
 const runtime = new ContainerRuntime(process.env);

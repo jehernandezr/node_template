@@ -18,7 +18,9 @@ const request = {
   port: 5432,
   user: 'identity_app',
 };
-const now = new Date('2026-11-13T10:20:30.123Z');
+const now = new FixedClock().now();
+const amzDateOf = (date: Date): string =>
+  date.toISOString().replace(/[-:]|\.\d{3}/g, '');
 
 function providerWith(
   signing: AwsCredentials,
@@ -45,9 +47,9 @@ describe('RdsIamDatabaseTokenProvider', () => {
     expect(params.get('DBUser')).toBe('identity_app');
     expect(params.get('X-Amz-Algorithm')).toBe('AWS4-HMAC-SHA256');
     expect(params.get('X-Amz-Credential')).toBe(
-      'test-access-key/20261113/us-east-1/rds-db/aws4_request',
+      `test-access-key/${amzDateOf(now).slice(0, 8)}/us-east-1/rds-db/aws4_request`,
     );
-    expect(params.get('X-Amz-Date')).toBe('20261113T102030Z');
+    expect(params.get('X-Amz-Date')).toBe(amzDateOf(now));
     expect(params.get('X-Amz-Expires')).toBe('900');
     expect(params.get('X-Amz-SignedHeaders')).toBe('host');
   });
@@ -85,7 +87,7 @@ describe('RdsIamDatabaseTokenProvider', () => {
     clock.advance(60_000);
     const second = await provider.token(request);
 
-    expect(paramsOf(second).get('X-Amz-Date')).toBe('20261113T102130Z');
+    expect(paramsOf(second).get('X-Amz-Date')).toBe(amzDateOf(clock.now()));
     expect(second).not.toBe(first);
   });
 

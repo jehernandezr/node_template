@@ -11,14 +11,15 @@ import {
   SingleFlight,
   TtlJitter,
 } from '@platform/cache';
-import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
-  HealthState,
-  SystemRandomSource,
-  SystemClock,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
+  Eventually,
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+  SequentialRandomSource,
+} from '@platform/kernel/test-utils';
+import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { HealthState } from '@platform/kernel';
 import {
   ShardAccess,
   ShardKey,
@@ -54,6 +55,8 @@ import {
   ValkeyTestServer,
 } from './utils/index.ts';
 
+const testIds = new SequentialIdGenerator();
+
 jest.setTimeout(60_000);
 
 const PREFIX = 'orders';
@@ -70,7 +73,7 @@ const CACHE_ASIDE_ENTRY_TTL_MS = 10 * 60_000;
  */
 const CACHE_ASIDE_LOADED_SERVER_BUDGET_MS = 10_000;
 const keyspace = new ValkeyKeyspace(PREFIX);
-const T1 = '01941f29-7c00-7000-8000-000000000001';
+const T1 = testIds.next().toString();
 const READ = {
   tenantId: T1,
   keyKind: ShardKey.Tenant,
@@ -131,7 +134,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         }),
         { commandTimeoutMs: 5_000 },
         provider,
-        new SystemClock(),
+        new FixedClock(),
       ).create();
       client.on('error', () => undefined);
       try {
@@ -184,10 +187,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         { length: 10 },
         () =>
           new VersionedKeyspace(cache(), {
-            ids: new UuidV7IdGenerator(
-              new SystemClock(),
-              new SystemRandomSource(),
-            ),
+            ids: new SequentialIdGenerator(),
           }),
       );
       const tokens = await Promise.all(
@@ -202,10 +202,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       const aside = new CacheAside(
         store,
         new VersionedKeyspace(store, {
-          ids: new UuidV7IdGenerator(
-            new SystemClock(),
-            new SystemRandomSource(),
-          ),
+          ids: new SequentialIdGenerator(),
         }),
         {
           resilience: new ResilienceRegistryFactory().create(
@@ -216,8 +213,8 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
               },
             },
             {
-              clock: new SystemClock(),
-              random: new SystemRandomSource(),
+              clock: new FixedClock(),
+              random: new FixedRandomSource(),
               classifier: new FailureClassifier(),
             },
           ),
@@ -225,9 +222,9 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         {
           transactions: new NoTransactionScope(),
           reporter: absorbed,
-          wait: new CallerWait(new SystemClock()),
-          singleFlight: new SingleFlight(new CallerWait(new SystemClock())),
-          jitter: new TtlJitter(new SystemRandomSource()),
+          wait: new CallerWait(new FixedClock()),
+          singleFlight: new SingleFlight(new CallerWait(new FixedClock())),
+          jitter: new TtlJitter(new FixedRandomSource()),
         },
       );
       const loader = new CountingLoader({ total: 3 });
@@ -300,13 +297,13 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       };
       const reader = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: slowDirectory,
         sharedCache: routingCache(),
       });
       const mover = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
       });
@@ -322,7 +319,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
 
       const fresh = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
       });
@@ -355,14 +352,14 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
 
       const mover = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
         changes: channel(),
       });
       const other = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
       });
@@ -382,8 +379,8 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
   });
 
   describe('ValkeyJobLock', () => {
-    const lock = () =>
-      new ValkeyJobLock(executor(), keyspace, new SystemRandomSource());
+    const tokens = new SequentialRandomSource();
+    const lock = () => new ValkeyJobLock(executor(), keyspace, tokens);
 
     it('keeps two instances from taking the same job', async () => {
       const [first, second] = [lock(), lock()];

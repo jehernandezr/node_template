@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ValkeyCircuit } from '../valkey-circuit.ts';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
@@ -6,16 +6,18 @@ import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 import { ValkeyWriteGate } from '../valkey-write-gate.ts';
 import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-const OTHER_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a03';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const MOVE = ids.next().toString();
+const OTHER_MOVE = ids.next().toString();
 
 function gateOver(runner: ScriptedValkeyRunner): ValkeyWriteGate {
   return new ValkeyWriteGate(
     new ValkeyCommandExecutor(
       runner,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
     new ValkeyKeyspace('svc'),
   );

@@ -15,6 +15,8 @@ import type { AwsCredentialsProvider } from '../../aws-credentials-provider.ts';
 const ACCESS_KEY_ID = 'test-access-key-id';
 const SECRET_ACCESS_KEY = 'test-secret-access-key';
 const BASE_URL = 'https://svc.internal.example.test';
+const amzDateOf = (date: Date): string =>
+  date.toISOString().replace(/[-:]|\.\d{3}/g, '');
 const PATH = '/internal/calls/billing.invoices.create.v1';
 
 function request(overrides: Partial<SignableRequest> = {}): SignableRequest {
@@ -29,7 +31,7 @@ function request(overrides: Partial<SignableRequest> = {}): SignableRequest {
 }
 
 describe('SigV4Signer', () => {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
 
   function signerWith(
     credentials: AwsCredentialsProvider = new StaticCredentialsProvider({
@@ -50,7 +52,7 @@ describe('SigV4Signer', () => {
 
     expect(headers['authorization']).toMatch(
       new RegExp(
-        `^AWS4-HMAC-SHA256 Credential=${ACCESS_KEY_ID}/20260101/us-east-1/execute-api/aws4_request`,
+        `^AWS4-HMAC-SHA256 Credential=${ACCESS_KEY_ID}/${amzDateOf(clock.now()).slice(0, 8)}/us-east-1/execute-api/aws4_request`,
       ),
     );
   });
@@ -91,7 +93,7 @@ describe('SigV4Signer', () => {
   it('sends x-amz-date in the basic ISO 8601 form of the clock', async () => {
     const headers = await signerWith().sign(request());
 
-    expect(headers['x-amz-date']).toBe('20260101T000000Z');
+    expect(headers['x-amz-date']).toBe(amzDateOf(clock.now()));
   });
 
   it('omits x-amz-security-token when the credentials have no session token', async () => {
@@ -211,9 +213,8 @@ describe('SigV4Signer', () => {
     const headers = await signerWith().sign(request());
 
     expect(headers).toEqual({
-      authorization:
-        'AWS4-HMAC-SHA256 Credential=test-access-key-id/20260101/us-east-1/execute-api/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-tenant-id, Signature=ae81c8aef69bdc804a503f534dcf262a96e4dd4610f64e88b4fdffaf958308cd',
-      'x-amz-date': '20260101T000000Z',
+      authorization: `AWS4-HMAC-SHA256 Credential=test-access-key-id/${amzDateOf(clock.now()).slice(0, 8)}/us-east-1/execute-api/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-tenant-id, Signature=e26d0165e0ea2080d037c9bbc41fd07285226bd569544da3ee100ee318685cb0`,
+      'x-amz-date': amzDateOf(clock.now()),
       'x-amz-content-sha256':
         'ab7f9035150e4b6a5b4d13f6e76e6f53f31090ad15ecd82798a659af2ebcb4b9',
     });

@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import {
   DegradingRateLimiter,
@@ -26,7 +25,7 @@ jest.setTimeout(60_000);
 const PREFIX = 'identity';
 const keyspace = new ValkeyKeyspace(PREFIX);
 const RULE: RateLimitRule = { name: 'sign-in.ip', limit: 20, windowMs: 60_000 };
-const START = new Date('2026-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -215,11 +214,11 @@ runtime.describeIfAvailable('ValkeyRateLimiter against a real server', () => {
       valkeyConfigSchema.parse({ VALKEY_HOST: server.host, VALKEY_PORT: '1' }),
       { connectTimeoutMs: 200, commandTimeoutMs: 500 },
       undefined,
-      new SystemClock(),
+      new FixedClock(),
     ).create();
     const errors: unknown[] = [];
     const degrading = new DegradingRateLimiter({
-      fallback: new InMemoryRateLimiter({ clock: new SystemClock() }),
+      fallback: new InMemoryRateLimiter({ clock: new FixedClock() }),
       reporter: new NoopRateLimitDegradationReporter(),
       primary: new ValkeyRateLimiter(
         ValkeyExecutors.over(unreachable),

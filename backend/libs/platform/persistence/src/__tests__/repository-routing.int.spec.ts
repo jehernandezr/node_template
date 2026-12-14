@@ -1,4 +1,7 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { ShardingErrorCode } from '@platform/sharding';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { PersistenceFeature } from '../persistence-feature.ts';
@@ -9,13 +12,15 @@ import { ProbeRepository } from './utils/samples/probe.repository.ts';
 import { SessionProbeUsers } from './utils/samples/session-probe-users.ts';
 import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
 const TENANT_A = ShardedTestDatabase.TENANT_A;
 const TENANT_B = ShardedTestDatabase.TENANT_B;
-const PROBE_A = '0193f1c2-0000-7000-8000-0000000001a1';
-const PROBE_B = '0193f1c2-0000-7000-8000-0000000001b1';
-const USER_ID = '0193f1c2-0000-7000-8000-0000000001c1';
+const PROBE_A = ids.next().toString();
+const PROBE_B = ids.next().toString();
+const USER_ID = ids.next().toString();
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'repository routing by the context tenant and the forTenant and forUser pins over two shards',

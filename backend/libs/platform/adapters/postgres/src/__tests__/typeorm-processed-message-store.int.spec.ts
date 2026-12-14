@@ -23,7 +23,7 @@ jest.setTimeout(180_000);
 
 const runtime = new ContainerRuntime(process.env);
 
-const T0 = new Date('2026-11-12T10:00:00.000Z');
+const T0 = new FixedClock().now();
 
 runtime.describeIfAvailable(
   'TypeOrmProcessedMessageStore over PostgreSQL',

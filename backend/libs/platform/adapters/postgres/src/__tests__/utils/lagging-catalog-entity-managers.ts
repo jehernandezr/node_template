@@ -4,15 +4,29 @@ import {
 } from '@platform/observability/test-utils';
 import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
 import type { TenantPlacement } from '@platform/sharding';
-import type { EntityManager } from 'typeorm';
+import { FixedClock } from '@platform/kernel/test-utils';
+import {
+  DataSource,
+  EntityManager,
+  type EntityTarget,
+  type FindOptionsWhere,
+  type ObjectLiteral,
+} from 'typeorm';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.ts';
 import { ShardDirectoryEntity } from '../../entities/shard-directory.entity.ts';
 import { ShardInstanceEntity } from '../../entities/shard-instance.entity.ts';
 
-/** Directory rows of one catalog node, answering `findOneBy` by primary key. */
-class CatalogNodeRows {
+/**
+ * Directory rows of one catalog node: an `EntityManager` that never connects and answers `findOneBy` by primary key
+ * from memory.
+ */
+class CatalogNodeRows extends EntityManager {
   private readonly placements = new Map<string, ShardDirectoryEntity>();
   private readonly instances = new Map<string, ShardInstanceEntity>();
+
+  constructor() {
+    super(new DataSource({ type: 'postgres' }));
+  }
 
   /**
    * Stores a placement row.
@@ -24,7 +38,7 @@ class CatalogNodeRows {
       Object.assign(new ShardDirectoryEntity(), {
         ...placement,
         shardGroup: [...placement.shardGroup],
-        updatedAt: new Date(0),
+        updatedAt: new FixedClock().now(),
       }),
     );
   }
@@ -40,7 +54,7 @@ class CatalogNodeRows {
       Object.assign(new ShardInstanceEntity(), {
         logicalShard,
         instance,
-        updatedAt: new Date(0),
+        updatedAt: new FixedClock().now(),
       }),
     );
   }
@@ -60,22 +74,18 @@ class CatalogNodeRows {
    * @param where Primary key.
    * @returns The row, or `null`.
    */
-  async findOneBy(
-    target: unknown,
-    where: { tenantId?: string; logicalShard?: string },
-  ): Promise<ShardDirectoryEntity | ShardInstanceEntity | null> {
-    if (target === ShardDirectoryEntity && where.tenantId !== undefined) {
-      return this.placements.get(where.tenantId) ?? null;
+  override async findOneBy<Entity extends ObjectLiteral>(
+    target: EntityTarget<Entity>,
+    where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
+  ): Promise<Entity | null> {
+    const key = where as { tenantId?: string; logicalShard?: string };
+    if (target === ShardDirectoryEntity && key.tenantId !== undefined) {
+      return (this.placements.get(key.tenantId) ?? null) as Entity | null;
     }
-    if (target === ShardInstanceEntity && where.logicalShard !== undefined) {
-      return this.instances.get(where.logicalShard) ?? null;
+    if (target === ShardInstanceEntity && key.logicalShard !== undefined) {
+      return (this.instances.get(key.logicalShard) ?? null) as Entity | null;
     }
     return null;
-  }
-
-  /** This node as the `EntityManager` the directory store reads with. */
-  manager(): EntityManager {
-    return this as unknown as EntityManager;
   }
 }
 
@@ -119,17 +129,17 @@ export class LaggingCatalogEntityManagers extends CatalogEntityManagers {
 
   override read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
     this.reads.push('replica');
-    return fn(this.replica.manager());
+    return fn(this.replica);
   }
 
   override readPrimary<T>(
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
     this.reads.push('primary');
-    return fn(this.primary.manager());
+    return fn(this.primary);
   }
 
   override write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return fn(this.primary.manager());
+    return fn(this.primary);
   }
 }

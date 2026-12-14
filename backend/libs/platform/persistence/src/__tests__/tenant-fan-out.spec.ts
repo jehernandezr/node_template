@@ -1,5 +1,8 @@
 import type { JobContext } from '@platform/kernel';
-import { JobContexts } from '@platform/kernel/test-utils';
+import {
+  JobContexts,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   Redactor,
   RequestContextStore,
@@ -9,8 +12,10 @@ import {
 import { TenantFanOut } from '../tenant-fan-out.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+const ids = new SequentialIdGenerator();
+
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 
 /** An item of a job: an id in one tenant. */
 interface TenantItem {

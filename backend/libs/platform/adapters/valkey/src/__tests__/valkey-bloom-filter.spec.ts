@@ -1,6 +1,5 @@
-import { SystemClock } from '@platform/kernel';
 import { InvalidParametersError } from '@platform/bloom';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ValkeyBloomFilter } from '../valkey-bloom-filter.ts';
 import { ValkeyBloomFilterFactory } from '../valkey-bloom-filter-factory.ts';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
@@ -18,7 +17,7 @@ function executorOver(runner: ScriptedValkeyRunner): ValkeyCommandExecutor {
   return new ValkeyCommandExecutor(
     runner,
     new ValkeyErrorTranslator(),
-    new ValkeyCircuit(new SystemClock()),
+    new ValkeyCircuit(new FixedClock()),
   );
 }
 

@@ -9,7 +9,6 @@ import {
 import { AsyncBatches } from './utils/async-batches.ts';
 import { runAuthStateContract } from '@platform/auth/test-utils';
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
-import { SystemClock } from '@platform/kernel';
 import {
   ContainerRuntime,
   Eventually,
@@ -47,7 +46,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
 
   afterEach(() => users.close());
 
-  function stores(clock = new SystemClock()): {
+  function stores(clock = new FixedClock()): {
     reader: ValkeyAuthStateReader;
     writer: ValkeyAuthStateWriter;
     feed: ValkeyAuthRevocationFeed;
@@ -111,7 +110,8 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
 
   describe('revocation lifecycle', () => {
     it('stops reporting a session once its revocation expires and drops it from the index', async () => {
-      const { reader, writer } = stores();
+      const clock = new FixedClock();
+      const { reader, writer } = stores(clock);
 
       await writer.revokeSession('short', 1_500, RevocationReason.Logout);
       expect(await reader.isSessionRevoked('short')).toBe(true);
@@ -120,6 +120,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
         async () => !(await reader.isSessionRevoked('short')),
         10_000,
       );
+      clock.advance(1_500);
       const sessions = (
         await AsyncBatches.collect(reader.revokedSessionIds())
       ).flat();
@@ -137,7 +138,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
 
     it('returns every session of a large index', async () => {
       const { reader } = stores();
-      const expiresAt = Date.now() + 60_000;
+      const expiresAt = new FixedClock().now().getTime() + 60_000;
       const args = Array.from({ length: 2500 }, (_, index) => [
         String(expiresAt),
         `session-${index}`,
@@ -169,7 +170,7 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
     it('stores an API key entry with its lifetime even when the connection drops right after the first command', async () => {
       const writer = new ValkeyAuthStateWriter(
         ValkeyExecutors.over(new ConnectionCutRunner(users.writerClient())),
-        new SystemClock(),
+        new FixedClock(),
       );
 
       await writer
@@ -195,11 +196,11 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
       const { writer } = stores();
       await writer.setUserEpoch('u1', EPOCH);
       const client = users.readerClient();
-      const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+      const clock = new FixedClock();
       const cached = new CachedAuthStateReader(
         new ValkeyAuthStateReader(
           ValkeyExecutors.over(client),
-          new SystemClock(),
+          new FixedClock(),
         ),
         new RevokedSessionRegistry(
           new InMemoryAsyncBloomFilter(

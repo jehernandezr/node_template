@@ -9,7 +9,7 @@ import {
 } from '../../__tests__/utils/index.ts';
 import { ValkeyAuthStateReader } from '../valkey-auth-state-reader.ts';
 
-const NOW = new Date('2026-01-15T12:00:00.000Z');
+const NOW = new FixedClock().now();
 const NOW_MS = NOW.getTime();
 const HASH = 'f'.repeat(64);
 const EPOCH_JSON = JSON.stringify({ revokedBefore: 10, suspended: false });
