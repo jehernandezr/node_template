@@ -9,7 +9,7 @@ import {
 import { ShardRegistrar } from '../../../shards/shard-registrar.ts';
 import { ServiceMigrator } from '../service-migrator.ts';
 import { FixedContextFactory } from './utils/fixed-context-factory.ts';
-import { FakeMigrationApp } from './utils/fake-migration-app.ts';
+import { RecordingMigrationContext } from './utils/recording-migration-context.ts';
 import { FakeMigrationRunner } from './utils/fake-migration-runner.ts';
 import { MigrationRunnerCall } from './utils/migration-runner-call.enum.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
@@ -29,13 +29,13 @@ describe('ServiceMigrator', () => {
     ServiceDefinitionBuilder.aDefinition('migrator-probe').build();
   let runner: FakeMigrationRunner;
   let registry: InMemoryShardRegistry;
-  let app: FakeMigrationApp;
+  let app: RecordingMigrationContext;
   let contexts: FixedContextFactory;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     runner = new FakeMigrationRunner(CATALOG_REPORT, SHARD_REPORTS);
     registry = new InMemoryShardRegistry();
-    app = new FakeMigrationApp(
+    app = new RecordingMigrationContext(
       runner,
       new StaticShardLister(SHARD_LOCATIONS),
       new ShardRegistrar(
@@ -44,7 +44,7 @@ describe('ServiceMigrator', () => {
         new RecordingLogger(),
       ),
     );
-    contexts = new FixedContextFactory(app.asApplicationContext());
+    contexts = new FixedContextFactory(await app.create());
   });
 
   const REGISTRATIONS = [

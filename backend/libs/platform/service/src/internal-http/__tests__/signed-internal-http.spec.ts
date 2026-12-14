@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   RegistryAppConfig,
   ConfigLoader,
@@ -50,7 +50,7 @@ describe('SignedInternalHttp', () => {
           identity: 'http://identity.internal',
         }),
       }),
-      { clock: new SystemClock() },
+      { clock: new FixedClock() },
     );
 
     expect(settings).toEqual({
@@ -64,7 +64,7 @@ describe('SignedInternalHttp', () => {
 
     const settings = new SignedInternalHttp().settings(
       configOf({ INTERNAL_API_SHARED_SECRET_PREVIOUS: previous }),
-      { clock: new SystemClock() },
+      { clock: new FixedClock() },
     );
 
     expect(settings).toEqual({
@@ -82,7 +82,7 @@ describe('SignedInternalHttp', () => {
             identity: 'http://identity.internal',
           }),
         }),
-        { clock: new SystemClock() },
+        { clock: new FixedClock() },
       ),
     ).toThrow('INTERNAL_API_BASE_URLS does not have the URL of billing');
   });
@@ -92,7 +92,7 @@ describe('SignedInternalHttp', () => {
     expect(() =>
       new SignedInternalHttp().settings(
         configOf({ INTERNAL_API_SIGNER: sigV4 }),
-        { clock: new SystemClock() },
+        { clock: new FixedClock() },
       ),
     ).toThrow(/SigV4|sigv4/);
   });
@@ -108,7 +108,7 @@ describe('SignedInternalHttp', () => {
 
   it('authenticates by the Lattice caller identity and signs with SigV4 without the shared secret', async () => {
     const settings = new SignedInternalHttp().settings(configWithout(LATTICE), {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       aws,
     });
 
@@ -135,7 +135,7 @@ describe('SignedInternalHttp', () => {
           ...LATTICE,
           INTERNAL_API_AUTH: InternalApiAuthKind.Hmac,
         }),
-        { clock: new SystemClock(), aws },
+        { clock: new FixedClock(), aws },
       ),
     ).toThrow('INTERNAL_API_SHARED_SECRET is required');
   });
@@ -149,7 +149,7 @@ describe('SignedInternalHttp', () => {
 
     expect(() =>
       new SignedInternalHttp().settings(configWithout(withoutPrefix), {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         aws,
       }),
     ).toThrow('INTERNAL_API_ROLE_PREFIX');

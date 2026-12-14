@@ -1,5 +1,5 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '@platform/sharding';
-import { SystemClock } from '@platform/kernel';
 import {
   ShardRouter,
   ShardingError,
@@ -42,7 +42,7 @@ class VerifierHarness {
     return new PlacedTenantVerifier(
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
         currentRegion,
       }),
@@ -77,7 +77,7 @@ describe('PlacedTenantVerifier', () => {
       const verifier = new PlacedTenantVerifier(
         new ShardRouter({
           strategy: new ConsistentHashStrategy(),
-          clock: new SystemClock(),
+          clock: new FixedClock(),
           directory: new UnavailableDirectoryStore(),
         }),
       );

@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { HttpAdapterHost } from '@nestjs/core';
+import { HttpAdapterHost } from '@nestjs/core';
+import { ExpressAdapter } from '@nestjs/platform-express';
 import { InternalHeader, LatticeEntries } from '@platform/internal-api';
 import { LatticeTargetServer } from '../lattice-target-server.ts';
 
@@ -19,9 +20,10 @@ describe('LatticeTargetServer', () => {
       }),
     );
   };
-  const host = {
-    httpAdapter: { getInstance: () => application },
-  } as unknown as HttpAdapterHost;
+  const host = new HttpAdapterHost();
+  const adapter = new ExpressAdapter();
+  adapter.use(application);
+  host.httpAdapter = adapter;
   let server: LatticeTargetServer;
 
   beforeEach(() => {

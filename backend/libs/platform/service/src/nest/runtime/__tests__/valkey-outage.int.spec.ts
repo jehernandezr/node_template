@@ -2,7 +2,11 @@ import { ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { cacheAsideToken } from '@platform/cache/nest';
 import type { CacheAside } from '@platform/cache';
 import { HealthState } from '@platform/kernel';
-import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RateLimitRule, RateLimiter } from '@platform/rate-limit';
 import { JobRunner } from '@platform/scheduling';
 import {
@@ -27,6 +31,8 @@ import {
   runtimeProbeContract,
 } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(240_000);
 
 const runtime = new ContainerRuntime(process.env);
@@ -43,7 +49,7 @@ interface ReadySummary {
   readonly checks: Readonly<Record<string, { readonly state: HealthState }>>;
 }
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000c3';
+const TENANT = ids.next().toString();
 const RULE = RateLimitRule.define({
   name: 'outage-probe',
   limit: 3,

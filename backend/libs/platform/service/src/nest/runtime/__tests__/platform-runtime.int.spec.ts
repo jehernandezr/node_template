@@ -2,7 +2,10 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
 import { HealthState, TransactionManager } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { MessageBus, MessagingJob } from '@platform/messaging';
 import { RecordingEnvelopePublisher } from '@platform/messaging/test-utils';
 import { RequestContextStore } from '@platform/observability';
@@ -24,14 +27,16 @@ import {
   runtimeProbeContract,
 } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
 const runtime = new ContainerRuntime(process.env);
 
 runtime.describeIfAvailable('platform runtime over PostgreSQL', () => {
   const server = new ServicePostgresServer();
-  const tenantA = '0193f1c2-0000-7000-8000-0000000000a1';
-  const tenantB = '0193f1c2-0000-7000-8000-0000000000b2';
+  const tenantA = ids.next().toString();
+  const tenantB = ids.next().toString();
   let app: INestApplicationContext | undefined;
 
   beforeAll(async () => {

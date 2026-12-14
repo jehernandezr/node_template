@@ -124,18 +124,6 @@
     "apps/tasks/src/__tests__/tasks-app.int.spec.ts",
     "apps/tasks/src/__tests__/tasks-routes.int.spec.ts",
     "apps/tasks/src/modules/tasks/adapters/__tests__/platform-task-search.spec.ts",
-    "apps/tasks/src/modules/tasks/domain/__tests__/task.spec.ts",
-    "libs/platform/service/src/auth/__tests__/internal-access-grant-source.spec.ts",
-    "libs/platform/service/src/internal-http/__tests__/signed-internal-http.spec.ts",
-    "libs/platform/service/src/messaging/__tests__/placed-tenant-verifier.spec.ts",
-    "libs/platform/service/src/nest/bootstrap/__tests__/service-test-app.int.spec.ts",
-    "libs/platform/service/src/nest/bootstrap/__tests__/utils/fake-migration-app.ts",
-    "libs/platform/service/src/nest/bootstrap/__tests__/utils/fake-nest-application.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/lattice-target-server.spec.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/local-only-adapters.spec.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/platform-runtime.int.spec.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/platform-runtime.module.spec.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/routing-cache-circuit-bridge.spec.ts",
-    "libs/platform/service/src/nest/runtime/__tests__/valkey-outage.int.spec.ts"
+    "apps/tasks/src/modules/tasks/domain/__tests__/task.spec.ts"
   ]
 }

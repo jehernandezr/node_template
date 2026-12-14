@@ -16,7 +16,7 @@ const OPTIONS = {
 };
 
 describe('RoutingCacheCircuitBridge', () => {
-  const clock = new FixedClock(new Date('2026-11-27T10:00:00.000Z'));
+  const clock = new FixedClock();
 
   it('suspends routing caches when the circuit opens and flushes them when it closes', async () => {
     const circuit = new ValkeyCircuit(clock, OPTIONS);

@@ -1,4 +1,7 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   ServiceDefinitionBuilder,
   ServiceTestApp,
@@ -11,6 +14,8 @@ import {
 } from '../../runtime/__tests__/utils/index.ts';
 import { HttpApplicationConfigurer } from '../http-application-configurer.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(240_000);
 
 const runtime = new ContainerRuntime(process.env);
@@ -21,8 +26,8 @@ class PlainHttpSetup extends HttpApplicationConfigurer {
     return Promise.resolve();
   }
 }
-const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 
 runtime.describeIfAvailable('ServiceTestApp over PostgreSQL and Valkey', () => {
   const servers = new ServiceTestServers(runtimeProbeContract.service);
