@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TaskField, TaskStatus, TasksErrorCode } from '@contracts/tasks';
 import { Task } from '../task.ts';
@@ -6,7 +7,7 @@ const ids = new SequentialIdGenerator();
 const ID = ids.next().toString();
 
 const NOW = new FixedClock().now();
-const LATER = new FixedClock().now();
+const LATER = new Date(NOW.getTime() + DurationMs.Hour);
 const ANA = {
   userId: ids.next().toString(),
   homeTenantId: ids.next().toString(),
