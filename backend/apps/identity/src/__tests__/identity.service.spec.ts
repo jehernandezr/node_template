@@ -7,6 +7,7 @@ import {
 } from '@platform/adapters-aws';
 import { Secret } from '@platform/config';
 import { InternalApiSignerKind } from '@platform/internal-api';
+import { FakeFunctionInvoker } from '@platform/internal-api/test-utils';
 import { ServiceDefinitionValidator } from '@platform/service';
 import { identityConfigSchema } from '../identity.config.ts';
 import { identityService } from '../identity.service.ts';
@@ -47,7 +48,7 @@ describe('identityService', () => {
     expect(settings?.signer).toBeUndefined();
   });
 
-  it('refuses to start without the URL of a service it calls', () => {
+  it('refuses to start without the URL or the function of a service it calls', () => {
     const withoutBilling = Object.fromEntries(
       Object.entries(IdentityTestEnvironment.PEERS).filter(
         ([service]) => service !== 'billing',
@@ -62,7 +63,9 @@ describe('identityService', () => {
       identityService.internalApi?.http?.(new StaticAppConfig(config), {
         clock: new FixedClock(),
       }),
-    ).toThrow('INTERNAL_API_BASE_URLS does not have the URL of billing');
+    ).toThrow(
+      'Neither INTERNAL_API_BASE_URLS nor INTERNAL_API_FUNCTIONS has billing',
+    );
   });
 
   it('signs with SigV4 and the role of the service when INTERNAL_API_SIGNER asks for it', () => {
@@ -74,7 +77,14 @@ describe('identityService', () => {
 
     const settings = identityService.internalApi?.http?.(
       new StaticAppConfig(config),
-      { clock: new FixedClock(), aws: { credentials, region: 'us-east-1' } },
+      {
+        clock: new FixedClock(),
+        aws: {
+          credentials,
+          region: 'us-east-1',
+          invoker: new FakeFunctionInvoker(),
+        },
+      },
     );
 
     expect(settings?.signer).toBeInstanceOf(SigV4Signer);
