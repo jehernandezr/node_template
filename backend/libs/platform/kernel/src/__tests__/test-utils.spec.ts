@@ -5,6 +5,7 @@ import { FixedClock } from './utils/doubles/fixed-clock.ts';
 import * as testing from './utils/index.ts';
 import { SequentialIdGenerator } from './utils/doubles/sequential-id-generator.ts';
 import { SequentialRandomSource } from './utils/doubles/sequential-random-source.ts';
+import { SteppingClock } from './utils/doubles/stepping-clock.ts';
 
 describe('testing entry point', () => {
   it('exports the helpers only from @platform/kernel/test-utils', () => {
@@ -75,6 +76,19 @@ describe('SequentialIdGenerator', () => {
     expect([gen.next(), gen.next()].map(String)).toEqual([
       gen.nth(2).toString(),
       third.toString(),
+    ]);
+  });
+});
+
+describe('SteppingClock', () => {
+  it('moves forward by its step on every read', () => {
+    const clock = new SteppingClock(5);
+    const start = new FixedClock().now().getTime();
+
+    expect([clock.now(), clock.now(), clock.now()].map(Number)).toEqual([
+      start,
+      start + 5,
+      start + 10,
     ]);
   });
 });
