@@ -2,6 +2,7 @@ import { ConsistentHashStrategy } from '@platform/sharding';
 import { FailureClassifier } from '@platform/primitives';
 import { PolicyName, ResilienceRegistryFactory } from '@platform/resilience';
 import { randomUUID } from 'node:crypto';
+import type { Valkey } from 'iovalkey';
 import { PartitionedBloomFilter } from '@platform/bloom';
 import {
   CacheAside,
@@ -97,18 +98,20 @@ const runtime = new ContainerRuntime(process.env);
 runtime.describeIfAvailable('Valkey adapters against a real server', () => {
   const server = new ValkeyTestServer(PREFIX);
 
-  const executor = () => ValkeyExecutors.over(server.connect());
+  let client: Valkey;
+  const executor = () => ValkeyExecutors.over(client);
   const cache = () => new ValkeyCache(executor(), keyspace);
   const routingCache = () => new ValkeyRoutingCache(executor(), keyspace);
 
-  beforeAll(() => server.start(), 300_000);
+  beforeAll(async () => {
+    await server.start();
+    client = await server.connect();
+  }, 300_000);
   afterAll(() => server.stop());
   beforeEach(() => server.flush());
 
   it('refuses keys outside the keyspace, as the ACL in AWS does', async () => {
-    await expect(server.connect().call('SET', 'bloom:x', '1')).rejects.toThrow(
-      /NOPERM/,
-    );
+    await expect(client.call('SET', 'bloom:x', '1')).rejects.toThrow(/NOPERM/);
   });
 
   describe('connections created by the factory', () => {
@@ -337,11 +340,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       store.setPlacement(placement({ shardGroup: ['shard-1'], version: 1 }));
       const channel = () => {
         const opener = {
-          create: async () => {
-            const client = server.connect();
-            await client.connect();
-            return client;
-          },
+          create: () => server.connect(),
         };
         return new ValkeyShardDirectoryChannel(
           executor(),

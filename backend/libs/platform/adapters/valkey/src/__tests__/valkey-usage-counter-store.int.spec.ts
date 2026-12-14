@@ -22,9 +22,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     runUsageCounterStoreContract(
       'ValkeyUsageCounterStore',
-      () =>
+      async () =>
         new ValkeyUsageCounterStore(
-          ValkeyExecutors.over(server.connect()),
+          ValkeyExecutors.over(await server.connect()),
           new ValkeyKeyspace(PREFIX),
         ),
     );

@@ -29,7 +29,7 @@ runtime.describeIfAvailable(
       const run = randomUUID();
       return {
         store: new ValkeyEphemeralStore(
-          ValkeyExecutors.over(server.connect()),
+          ValkeyExecutors.over(await server.connect()),
           new ValkeyKeyspace('identity'),
         ),
         key: (name) => `${run}:${name}`,

@@ -12,7 +12,7 @@ const TENANT_B = tenants.next().toString();
  */
 export function runUsageCounterStoreContract(
   name: string,
-  factory: () => UsageCounterStore,
+  factory: () => UsageCounterStore | Promise<UsageCounterStore>,
 ): void {
   describe(`${name} (UsageCounterStore contract)`, () => {
     let windowCount = 0;
@@ -23,7 +23,7 @@ export function runUsageCounterStoreContract(
     };
 
     it('adds up what each tenant consumed of each metric in a window', async () => {
-      const store = factory();
+      const store = await factory();
       const start = window();
       await store.add(start, TENANT_A, UsageMetric.ApiCalls, 2);
       await store.add(start, TENANT_A, UsageMetric.ApiCalls, 3);
@@ -43,7 +43,7 @@ export function runUsageCounterStoreContract(
     });
 
     it('lists only the windows that started before the limit, oldest first', async () => {
-      const store = factory();
+      const store = await factory();
       const older = window();
       const newer = new Date(older.getTime() + 60_000);
       await store.add(newer, TENANT_A, UsageMetric.ApiCalls, 1);
@@ -63,7 +63,7 @@ export function runUsageCounterStoreContract(
     });
 
     it('forgets a cleared window', async () => {
-      const store = factory();
+      const store = await factory();
       const start = window();
       await store.add(start, TENANT_A, UsageMetric.ApiCalls, 4);
 

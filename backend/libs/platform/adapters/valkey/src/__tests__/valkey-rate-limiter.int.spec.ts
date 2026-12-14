@@ -1,3 +1,4 @@
+import type { Valkey } from 'iovalkey';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import {
   DegradingRateLimiter,
@@ -32,15 +33,16 @@ const runtime = new ContainerRuntime(process.env);
 runtime.describeIfAvailable('ValkeyRateLimiter against a real server', () => {
   const server = new ValkeyTestServer(PREFIX);
 
+  let client: Valkey;
+
   function limiter(clock = new FixedClock(START)): ValkeyRateLimiter {
-    return new ValkeyRateLimiter(
-      ValkeyExecutors.over(server.connect()),
-      keyspace,
-      clock,
-    );
+    return new ValkeyRateLimiter(ValkeyExecutors.over(client), keyspace, clock);
   }
 
-  beforeAll(() => server.start(), 300_000);
+  beforeAll(async () => {
+    await server.start();
+    client = await server.connect();
+  }, 300_000);
   afterAll(() => server.stop());
   beforeEach(() => server.flush());
 
