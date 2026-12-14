@@ -1,6 +1,10 @@
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
 import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { context, trace } from '@opentelemetry/api';
 import {
@@ -23,6 +27,8 @@ import { MAX_SEND_DELAY_MS } from '../message-bus.ts';
 import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
 import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-processed-message-store.ts';
+
+const ids = new SequentialIdGenerator();
 
 /**
  * Copy of `SessionRevokedEvent` from `@contracts/identity`, declared with the
@@ -104,8 +110,8 @@ const gateway = defineServiceContract({
   },
 });
 
-const SESSION = '01941f29-7c00-7000-8000-000000000001';
-const USER = '01941f29-7c00-7000-8000-000000000002';
+const SESSION = ids.next().toString();
+const USER = ids.next().toString();
 const TRACE_ID = '4bf92f3577b34da6a3ce929d0e0e4736';
 const TRACEPARENT = `00-${TRACE_ID}-00f067aa0ba902b7-01`;
 
@@ -123,12 +129,12 @@ function setup(
   });
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: 'gateway-inbox',
       processed: new InMemoryProcessedMessageStore(),
       topology,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   return {
     bus,

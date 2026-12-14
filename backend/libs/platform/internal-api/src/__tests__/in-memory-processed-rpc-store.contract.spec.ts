@@ -7,7 +7,7 @@ import { InMemoryProcessedRpcStore } from './utils/index.ts';
 
 describe('InMemoryProcessedRpcStore contract', () => {
   runIdempotencyStoreContract(() => {
-    const clock = new FixedClock(new Date('2026-11-12T10:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new InMemoryProcessedRpcStore<ContractOrder>(
       clock,
       new SequentialIdGenerator(),

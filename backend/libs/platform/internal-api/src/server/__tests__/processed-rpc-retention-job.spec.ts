@@ -6,26 +6,30 @@ import { RecordingPurgeableStore } from './utils/recording-purgeable-store.ts';
 
 describe('ProcessedRpcRetentionJob', () => {
   it('run, default retention, purges before now minus seven days', async () => {
-    const clock = new FixedClock(new Date('2026-01-10T00:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new RecordingPurgeableStore();
     const job = new ProcessedRpcRetentionJob(store, clock);
 
     await job.run();
 
-    expect(store.purgedBefore).toEqual([new Date('2026-01-03T00:00:00.000Z')]);
+    expect(store.purgedBefore).toEqual([
+      new Date(clock.now().getTime() - 7 * DurationMs.Day),
+    ]);
     expect(ProcessedRpcRetentionJob.DEFAULT_RETENTION_MS).toBe(
       7 * DurationMs.Day,
     );
   });
 
   it('run, configured retention, purges before now minus that retention', async () => {
-    const clock = new FixedClock(new Date('2026-01-10T00:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new RecordingPurgeableStore();
     const job = new ProcessedRpcRetentionJob(store, clock, 2 * DurationMs.Day);
 
     await job.run();
 
-    expect(store.purgedBefore).toEqual([new Date('2026-01-08T00:00:00.000Z')]);
+    expect(store.purgedBefore).toEqual([
+      new Date(clock.now().getTime() - 2 * DurationMs.Day),
+    ]);
   });
 
   it('name, job, is the processed call retention job', () => {

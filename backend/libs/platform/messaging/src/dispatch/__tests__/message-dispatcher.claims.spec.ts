@@ -1,8 +1,12 @@
 import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
 import { defineEvent } from '@contracts/platform';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { Deadline, BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { ClaimState, SystemRandomSource, SystemClock } from '@platform/kernel';
+import { ClaimState } from '@platform/kernel';
 import { z } from 'zod';
 import { QueueDef } from '../../topology/queue-def.ts';
 import { Route } from '../../topology/route.ts';
@@ -54,7 +58,7 @@ function gate(): { promise: Promise<void>; open: () => void } {
 }
 
 function setup(minLeaseMs?: number) {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const store = new RecordingProcessedMessageStore(
     clock,
     new SequentialIdGenerator(),
@@ -66,7 +70,7 @@ function setup(minLeaseMs?: number) {
       clock,
       ...(minLeaseMs === undefined ? {} : { minLeaseMs }),
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   return { clock, store, dispatcher };
 }
@@ -163,7 +167,7 @@ describe('MessageDispatcher three-state claims', () => {
         topology,
         clock,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     dispatcher.register(TaskUpdated, new RecordingMessageHandler().handle);
 
@@ -192,12 +196,12 @@ describe('MessageDispatcher three-state claims', () => {
       () =>
         new MessageDispatcher(
           {
-            clock: new SystemClock(),
+            clock: new FixedClock(),
             consumer: 'x',
             processed: store,
             minLeaseMs: 0,
           },
-          TestDispatcherParts.with(new SystemRandomSource()),
+          TestDispatcherParts.with(new FixedRandomSource()),
         ),
     ).toThrow(
       expect.objectContaining({
@@ -219,7 +223,7 @@ describe('MessageDispatcher three-state claims', () => {
         clock,
         minLeaseMs: 30_000,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     ).register(
       TaskUpdated,
       new RecordingMessageHandler({ gates: [neverSettles()] }).handle,
@@ -311,7 +315,7 @@ describe('MessageDispatcher three-state claims', () => {
   });
 
   it('retries when completing the claim fails, then processes the redelivery', async () => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const dispatcher = new MessageDispatcher(
       {
         consumer: 'notifications',
@@ -323,7 +327,7 @@ describe('MessageDispatcher three-state claims', () => {
         ),
         clock,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     const handler = new RecordingMessageHandler();
     dispatcher.register(TaskUpdated, handler.handle);

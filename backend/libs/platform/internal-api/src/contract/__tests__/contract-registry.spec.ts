@@ -212,9 +212,7 @@ describe('ContractRegistry', () => {
 
   it('rejects something that is not a descriptor with InvalidCall', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
-    expect(() =>
-      registry.register({ id: 'a.plain.v1' } as unknown as RpcDefinition),
-    ).toThrow(
+    expect(() => registry.register(JSON.parse('{"id":"a.plain.v1"}'))).toThrow(
       expect.objectContaining({
         code: InternalApiErrorCode.InvalidCall,
       }),

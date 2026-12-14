@@ -11,7 +11,7 @@ import { RecordingLogger } from '@platform/observability/test-utils';
 const SECRET = 'test-secret-of-the-authenticator';
 const PATH = '/internal/calls/billing.invoices.create.v1';
 const BODY = { input: { amount: 1 } };
-const START = new Date('2026-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 /** Request signed by a signer with the given clock, as the transport sends it. */
 async function signed(

@@ -1,7 +1,7 @@
 import { RpcResolver } from '../../contract/rpc-resolver.ts';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
 import { defineRpc } from '@contracts/platform';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome, RpcOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.ts';
@@ -9,6 +9,8 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { RpcMetadata } from '../../contract/rpc-metadata.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { InternalClientHarness } from './utils/internal-client-harness.ts';
+
+const ids = new SequentialIdGenerator();
 
 const REGISTRY_COLLABORATORS = {
   resolver: new RpcResolver(),
@@ -47,8 +49,8 @@ const Charge = defineRpc({
   description: 'Charges once.',
 });
 
-const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 
 const Assign = defineRpc({
   id: 'billing.seats.assign.v1',
@@ -291,7 +293,7 @@ describe('InternalClient', () => {
 
     it('returns a transient deadline failure without calling when the deadline already passed', async () => {
       const harness = new InternalClientHarness({
-        clock: new FixedClock(new Date('2026-01-01T00:00:00.000Z')),
+        clock: new FixedClock(),
       });
       const deadline = Deadline.after(0, harness.clock);
 

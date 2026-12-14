@@ -24,7 +24,7 @@ const BASE_LEASE_MS = 30_000;
 const KEY = ProcessedMessageKey.of(CONSUMER, 'msg-1');
 
 function setup(config: { leaseMarginMs?: number } = {}) {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const store = new RecordingProcessedMessageStore(
     clock,
     new SequentialIdGenerator(),

@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
+import { Clock } from '@platform/kernel';
 import { RpcOutcomeKind, FailureClassifier } from '@platform/primitives';
 import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
 import { InternalRouter } from '../../server/internal-router.ts';
@@ -34,7 +35,7 @@ async function greetDuringFailover(
       { name: 'Ana' },
       {
         idempotencyKey: 'failover-1',
-        deadline: Date.now() + 5_000,
+        deadline: ref.get(Clock).now().getTime() + 5_000,
       },
     );
   } finally {

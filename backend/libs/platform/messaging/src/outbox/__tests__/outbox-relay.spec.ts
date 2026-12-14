@@ -1,9 +1,8 @@
 import {
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
@@ -44,7 +43,7 @@ function testTopology(): Topology {
   return new Topology({ topics, queues, routes });
 }
 
-const t0 = new Date('2026-01-01T00:00:00.000Z');
+const t0 = new FixedClock().now();
 const at = (ms: number) => new Date(t0.getTime() + ms);
 const NO_JITTER_POLICY = new RetryPolicy(
   10,
@@ -83,8 +82,8 @@ function setup(): Setup {
   const publisher = new RecordingEnvelopePublisher();
   const relay = (extra: Partial<OutboxRelayOptions> = {}) =>
     new OutboxRelay({
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
-      random: new SystemRandomSource(),
+      ids: new SequentialIdGenerator(),
+      random: new FixedRandomSource(),
       store,
       publisher,
       topology: testTopology(),
@@ -151,8 +150,8 @@ describe('OutboxRelay', () => {
     store.add(envelope('m1'), { now: t0 });
     store.add(envelope('m2'), { now: t0 });
     const relay = new OutboxRelay({
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
-      random: new SystemRandomSource(),
+      ids: new SequentialIdGenerator(),
+      random: new FixedRandomSource(),
       store,
       publisher,
       topology: testTopology(),
@@ -215,7 +214,7 @@ describe('OutboxRelay', () => {
     publisher.failing.add('m1');
     clock.set(at(10_000));
     const relay = new OutboxRelay({
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
+      ids: new SequentialIdGenerator(),
       store,
       publisher,
       topology: testTopology(),

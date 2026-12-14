@@ -294,7 +294,7 @@ describe('UnitOfWorkRunner', () => {
     });
 
     it('run, storing the result fails inside the unit of work, answers the error and frees the key', async () => {
-      const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+      const clock = new FixedClock();
       const store = new FailingProcessedRpcStore(
         clock,
         new SequentialIdGenerator(),

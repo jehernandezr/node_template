@@ -54,7 +54,7 @@ describe('RpcAttempt', () => {
   }
 
   it('sends the metadata of the RPC with the deadline of the attempt', async () => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const transport = new ScriptedTransport().thenReturn(
       RpcOutcome.success({ id: 'i-1' }),
     );

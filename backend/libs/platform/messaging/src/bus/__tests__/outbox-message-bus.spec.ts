@@ -1,5 +1,4 @@
 import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
-import { SystemRandomSource } from '@platform/kernel';
 import {
   defineCommand,
   defineEvent,
@@ -9,6 +8,7 @@ import {
 } from '@contracts/platform';
 import {
   FixedClock,
+  FixedRandomSource,
   InMemoryTransactionManager,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
@@ -30,6 +30,8 @@ import { OutboxMessageBus } from '../outbox-message-bus.ts';
 import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 import { type EnvelopePublisher } from '../../outbox/envelope-publisher.ts';
 import { CommitCounter } from './utils/commit-counter.ts';
+
+const testIds = new SequentialIdGenerator();
 
 const OrderPlaced = defineEvent({
   type: 'orders.order.placed.v1',
@@ -68,7 +70,7 @@ const orders = defineServiceContract({
   },
 });
 
-const t0 = new Date('2026-01-01T00:00:00.000Z');
+const t0 = new FixedClock().now();
 
 interface Published {
   readonly id: string;
@@ -89,7 +91,7 @@ function setup() {
     },
   };
   const relay = new OutboxRelay({
-    random: new SystemRandomSource(),
+    random: new FixedRandomSource(),
     store,
     publisher,
     topology,
@@ -135,7 +137,7 @@ describe('OutboxMessageBus', () => {
     ).rejects.toMatchObject({
       code: MessagingErrorCode.TransactionRequired,
     });
-    expect(store.get('00000000-0000-7000-8000-000000000001')).toBeNull();
+    expect(store.get(testIds.next().toString())).toBeNull();
   });
 
   it('writes the envelope with the transaction and publishes it after the commit', async () => {

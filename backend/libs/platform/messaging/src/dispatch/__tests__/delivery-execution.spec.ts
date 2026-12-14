@@ -48,7 +48,7 @@ function setup<S extends ProcessedMessageStore>(
   makeStore: (clock: FixedClock) => S,
   runInContext?: RecordingRunInContext,
 ) {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const store: S = makeStore(clock);
   const claimGuard = new ClaimGuard(store, clock, MessagingGuard.instance, {
     baseLeaseMs: 30_000,

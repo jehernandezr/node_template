@@ -1,5 +1,5 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { defineCommand, defineEvent } from '@contracts/platform';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z, ZodError } from 'zod';
@@ -58,12 +58,12 @@ function setup(
   const processed = new InMemoryProcessedMessageStore();
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: 'notifications',
       processed,
       ...extra,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   return { processed, dispatcher };
 }
@@ -117,16 +117,16 @@ describe('MessageDispatcher', () => {
     const processed = new InMemoryProcessedMessageStore();
     const raw = envelopeFor('tasks.task.updated.v1', { id: 't1' });
     const failing = new MessageDispatcher(
-      { clock: new SystemClock(), consumer: 'notifications', processed },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      { clock: new FixedClock(), consumer: 'notifications', processed },
+      TestDispatcherParts.with(new FixedRandomSource()),
     ).register(
       TaskUpdated,
       new RecordingMessageHandler({ error: transient('transient') }).handle,
     );
     const handler = new RecordingMessageHandler();
     const recovering = new MessageDispatcher(
-      { clock: new SystemClock(), consumer: 'notifications', processed },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      { clock: new FixedClock(), consumer: 'notifications', processed },
+      TestDispatcherParts.with(new FixedRandomSource()),
     ).register(TaskUpdated, handler.handle);
 
     expect(
@@ -433,15 +433,15 @@ describe('MessageDispatcher', () => {
     const shared = new InMemoryProcessedMessageStore();
     const first = new MessageDispatcher(
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         consumer: 'notifications',
         processed: shared,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     const second = new MessageDispatcher(
-      { clock: new SystemClock(), consumer: 'audit', processed: shared },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      { clock: new FixedClock(), consumer: 'audit', processed: shared },
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     const handler = new RecordingMessageHandler();
     first.register(TaskUpdated, handler.handle);

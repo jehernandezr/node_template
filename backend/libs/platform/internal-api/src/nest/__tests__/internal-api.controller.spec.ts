@@ -25,7 +25,7 @@ function baseHeaders(): Record<string, string> {
 }
 
 describe('InternalApiController', () => {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
 
   function setup(secret = SECRET) {
     const router = new StubInternalRouter();

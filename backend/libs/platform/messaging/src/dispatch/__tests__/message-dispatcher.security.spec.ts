@@ -1,5 +1,5 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { defineEvent } from '@contracts/platform';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
@@ -28,23 +28,25 @@ function envelopeFor(
   tenantId: string | undefined,
   data: unknown = { id: 't1' },
 ): Record<string, unknown> {
-  return EnvelopeBuilder.anEnvelope({
-    type: 'tasks.task.updated.v1',
-    data,
-    ...(tenantId === undefined ? {} : { tenantid: tenantId }),
-  }) as unknown as Record<string, unknown>;
+  return {
+    ...EnvelopeBuilder.anEnvelope({
+      type: 'tasks.task.updated.v1',
+      data,
+      ...(tenantId === undefined ? {} : { tenantid: tenantId }),
+    }),
+  };
 }
 
 function setup(extra: Partial<MessageDispatcherOptions> = {}) {
   const handler = new RecordingMessageHandler();
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: 'notifications',
       processed: new InMemoryProcessedMessageStore(),
       ...extra,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   dispatcher.register(TaskUpdated, handler.handle);
   return { dispatcher, handler };

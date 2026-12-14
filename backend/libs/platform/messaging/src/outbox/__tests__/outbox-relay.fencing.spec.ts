@@ -1,7 +1,10 @@
-import { SystemRandomSource } from '@platform/kernel';
 import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { QueueDef } from '../../topology/queue-def.ts';
 import { Route } from '../../topology/route.ts';
@@ -41,7 +44,7 @@ function testTopology(): Topology {
   return new Topology({ topics, queues, routes });
 }
 
-const t0 = new Date('2026-01-01T00:00:00.000Z');
+const t0 = new FixedClock().now();
 const at = (ms: number) => new Date(t0.getTime() + ms);
 
 /** Lets pending promises run. */
@@ -79,7 +82,7 @@ function setup() {
   const publisher = new RecordingEnvelopePublisher();
   const relay = (extra: Partial<OutboxRelayOptions> = {}) =>
     new OutboxRelay({
-      random: new SystemRandomSource(),
+      random: new FixedRandomSource(),
       store,
       publisher,
       topology: testTopology(),

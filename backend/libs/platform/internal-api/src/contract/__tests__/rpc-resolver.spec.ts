@@ -61,9 +61,7 @@ describe('RpcResolver', () => {
   });
 
   it('throws InvalidCall for something that is not a descriptor', () => {
-    expect(() =>
-      resolver.resolve({ id: 'x' } as unknown as RpcDefinition),
-    ).toThrow(
+    expect(() => resolver.resolve(JSON.parse('{"id":"x"}'))).toThrow(
       expect.objectContaining({ code: InternalApiErrorCode.InvalidCall }),
     );
   });

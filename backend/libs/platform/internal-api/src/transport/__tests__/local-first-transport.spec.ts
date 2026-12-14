@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { RpcOutcome, type RpcOutcome as Outcome } from '@platform/primitives';
 import type { RpcMeta } from '../rpc-meta.ts';
 import { LocalFirstTransport } from '../local-first-transport.ts';
@@ -16,7 +17,7 @@ class NamedTransport extends Transport {
 
 const meta: RpcMeta = {
   idempotencyKey: 'key-1',
-  deadline: Date.now() + 1000,
+  deadline: new FixedClock().now().getTime() + 1000,
 };
 
 describe('LocalFirstTransport', () => {
