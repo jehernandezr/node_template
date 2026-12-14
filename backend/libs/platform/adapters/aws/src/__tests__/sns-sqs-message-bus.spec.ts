@@ -20,7 +20,7 @@ import {
   ledgerContract,
   reportsContract,
   tasksContract,
-} from './utils/test-contracts.ts';
+} from './utils/samples/test-contracts.ts';
 
 const Unrouted = defineCommand({
   type: 'unrouted.report.unrouted.v1',

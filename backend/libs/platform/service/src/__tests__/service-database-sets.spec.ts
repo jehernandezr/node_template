@@ -5,9 +5,9 @@ import {
   platformShardMigrations,
 } from '@platform/adapters-postgres';
 import { ServiceDatabaseSets } from '../service-database-sets.ts';
-import { ServiceCatalogMigration1900000000011 } from './utils/service-catalog-migration.ts';
-import { ServiceEntity } from './utils/service-entity.ts';
-import { ServiceShardMigration1900000000010 } from './utils/service-shard-migration.ts';
+import { ServiceCatalogMigration1900000000011 } from './utils/samples/service-catalog-migration.ts';
+import { ServiceEntity } from './utils/samples/service-entity.ts';
+import { ServiceShardMigration1900000000010 } from './utils/samples/service-shard-migration.ts';
 
 describe('ServiceDatabaseSets', () => {
   const serviceMigrations = () => ({

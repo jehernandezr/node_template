@@ -12,9 +12,9 @@ import { identityService } from '../../identity.service.ts';
 import { MemoryIdentityMailer } from '../../modules/alerts/index.ts';
 import { SeedRegionTenantsUseCase } from '../../modules/tenants/index.ts';
 import type { IdentityEntry } from './identity-entry.ts';
-import { IdentityTestServers } from './identity-test-servers.ts';
-import { PeerServicesStub } from './peer-services-stub.ts';
-import { ShardProbe } from './shard-probe.ts';
+import { IdentityTestServers } from './servers/identity-test-servers.ts';
+import { PeerServicesStub } from './doubles/peer-services-stub.ts';
+import { ShardProbe } from './servers/shard-probe.ts';
 
 /**
  * Full identity on real PostgreSQL and Valkey: migrates the catalog and both shards, seeds the region's tenants and

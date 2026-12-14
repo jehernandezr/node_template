@@ -21,15 +21,15 @@ import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
 import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
 import { SqsLambdaHandler } from '../sqs-lambda-handler.ts';
 import type { SqsLambdaRecord } from '../sqs-lambda-event.ts';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
-import { EnvelopeBody } from './utils/envelope-body.ts';
-import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { AWS_TEST_SETTINGS } from './utils/servers/aws-test-settings.ts';
+import { EnvelopeBody } from './utils/samples/envelope-body.ts';
+import { FakeSqsClient } from './utils/doubles/fake-sqs-client.ts';
 import {
   GenerateReport,
   LedgerPosted,
   TaskClosed,
-} from './utils/test-contracts.ts';
-import { TestTopology } from './utils/test-topology.ts';
+} from './utils/samples/test-contracts.ts';
+import { TestTopology } from './utils/samples/test-topology.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 const transient = () =>

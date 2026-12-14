@@ -222,10 +222,10 @@ class NoGlobalModuleRule {
  */
 class NoOwnTestServerRule {
   static DEDICATED = [
-    /\/adapters\/valkey\/src\/__tests__\/utils\/dedicated-valkey-host\.ts$/,
-    /\/adapters\/valkey\/src\/__tests__\/utils\/valkey-cluster-test-server\.ts$/,
+    /\/adapters\/valkey\/src\/__tests__\/utils\/servers\/dedicated-valkey-host\.ts$/,
+    /\/adapters\/valkey\/src\/__tests__\/utils\/servers\/valkey-cluster-test-server\.ts$/,
     /\/tenant-move\/src\/nest\/__tests__\/utils\/region-servers\.ts$/,
-    /\/persistence\/src\/__tests__\/utils\/isolated-postgres-server\.ts$/,
+    /\/persistence\/src\/__tests__\/utils\/servers\/isolated-postgres-server\.ts$/,
   ];
   static DATABASE_IMAGE = /postgres|valkey|redis/i;
 

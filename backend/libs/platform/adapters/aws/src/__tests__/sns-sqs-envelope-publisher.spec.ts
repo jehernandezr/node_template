@@ -4,11 +4,11 @@ import { MessagingErrorCode, TargetKind } from '@platform/messaging';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
-import { EnvelopeBody } from './utils/envelope-body.ts';
-import { FakeSnsClient } from './utils/fake-sns-client.ts';
-import { FakeSqsClient } from './utils/fake-sqs-client.ts';
-import { TaskClosed } from './utils/test-contracts.ts';
+import { AWS_TEST_SETTINGS } from './utils/servers/aws-test-settings.ts';
+import { EnvelopeBody } from './utils/samples/envelope-body.ts';
+import { FakeSnsClient } from './utils/doubles/fake-sns-client.ts';
+import { FakeSqsClient } from './utils/doubles/fake-sqs-client.ts';
+import { TaskClosed } from './utils/samples/test-contracts.ts';
 
 function setup() {
   const sns = new FakeSnsClient();

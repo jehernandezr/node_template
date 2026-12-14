@@ -5,12 +5,12 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DataSource, type EntityManager } from 'typeorm';
 import { SessionSetting } from '../enums.ts';
 import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
-import { CreatePartitionedProbes1794700000003 } from './utils/create-partitioned-probes.migration.ts';
-import { CreateProbes1794700000001 } from './utils/create-probes.migration.ts';
-import { DatabaseBootstrapLambda } from './utils/database-bootstrap-lambda.ts';
-import { IsolatedPostgresServer } from './utils/isolated-postgres-server.ts';
-import { IsolateProbes1794700000002 } from './utils/isolate-probes.migration.ts';
-import { TestDatabaseServer } from './utils/test-database-server.ts';
+import { CreatePartitionedProbes1794700000003 } from './utils/samples/create-partitioned-probes.migration.ts';
+import { CreateProbes1794700000001 } from './utils/samples/create-probes.migration.ts';
+import { DatabaseBootstrapLambda } from './utils/servers/database-bootstrap-lambda.ts';
+import { IsolatedPostgresServer } from './utils/servers/isolated-postgres-server.ts';
+import { IsolateProbes1794700000002 } from './utils/samples/isolate-probes.migration.ts';
+import { TestDatabaseServer } from './utils/servers/test-database-server.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

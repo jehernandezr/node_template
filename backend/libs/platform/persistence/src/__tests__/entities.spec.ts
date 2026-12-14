@@ -1,5 +1,5 @@
-import { StubDataSource } from './utils/stub-data-source.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
+import { StubDataSource } from './utils/doubles/stub-data-source.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
 import { auditedOptionsOf } from '../metadata/entity-metadata.ts';
 
 describe('versioned and audited entities', () => {

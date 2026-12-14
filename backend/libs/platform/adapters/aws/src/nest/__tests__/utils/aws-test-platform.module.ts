@@ -12,8 +12,8 @@ import {
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
-import { AWS_TEST_SETTINGS } from '../../../__tests__/utils/aws-test-settings.ts';
-import { TestTopology } from '../../../__tests__/utils/test-topology.ts';
+import { AWS_TEST_SETTINGS } from '../../../__tests__/utils/servers/aws-test-settings.ts';
+import { TestTopology } from '../../../__tests__/utils/samples/test-topology.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 /**

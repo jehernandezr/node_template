@@ -7,11 +7,11 @@ import { MigrationGenerateCommand } from '../migration-generate-command.ts';
 
 const PROBE_DEFINITION = join(
   __dirname,
-  '../../__tests__/utils/probe-definition.ts',
+  '../../__tests__/utils/samples/probe-definition.ts',
 );
 const NOT_A_DEFINITION = join(
   __dirname,
-  '../../__tests__/utils/static-shard-lister.ts',
+  '../../__tests__/utils/doubles/static-shard-lister.ts',
 );
 const CREDENTIALS = {
   MIGRATION_DB_USER: 'migrator',

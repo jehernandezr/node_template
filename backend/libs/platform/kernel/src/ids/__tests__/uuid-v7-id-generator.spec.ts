@@ -1,6 +1,6 @@
 import { SystemClock } from '../../time/system-clock.ts';
 import { SystemRandomSource } from '../../random/system-random-source.ts';
-import { FixedClock } from '../../__tests__/utils/fixed-clock.ts';
+import { FixedClock } from '../../__tests__/utils/doubles/fixed-clock.ts';
 import { UuidV7IdGenerator } from '../uuid-v7-id-generator.ts';
 
 describe('UuidV7IdGenerator', () => {

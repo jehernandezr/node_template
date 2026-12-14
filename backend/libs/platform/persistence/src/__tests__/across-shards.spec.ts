@@ -5,10 +5,10 @@ import { AcrossShards } from '../across-shards.ts';
 import { PersistenceError } from '../errors/persistence-error.ts';
 import type { ShardLocation } from '../model/shard-location.ts';
 import { ShardDataSources } from '../shard-data-sources.ts';
-import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
-import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
-import { FakeTransactionManager } from './utils/fake-transaction-manager.ts';
-import { StaticShardLister } from './utils/static-shard-lister.ts';
+import { FakeDataSourceFactory } from './utils/doubles/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './utils/doubles/fake-instance-endpoint-resolver.ts';
+import { FakeTransactionManager } from './utils/doubles/fake-transaction-manager.ts';
+import { StaticShardLister } from './utils/doubles/static-shard-lister.ts';
 import { LogLevel } from '@platform/observability';
 import { RecordingLogger } from '@platform/observability/test-utils';
 

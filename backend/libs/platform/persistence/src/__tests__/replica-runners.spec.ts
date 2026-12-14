@@ -6,8 +6,8 @@ import {
 } from '@platform/observability/test-utils';
 import { PersistenceMetric } from '../persistence-metric.enum.ts';
 import { ReplicaRunners } from '../replica-runners.ts';
-import { ConnectedPgClient } from './utils/connected-pg-client.ts';
-import { StubDataSource } from './utils/stub-data-source.ts';
+import { ConnectedPgClient } from './utils/servers/connected-pg-client.ts';
+import { StubDataSource } from './utils/doubles/stub-data-source.ts';
 
 /** `DataSource` whose replica connect fails with the given error; it records the mode of each runner. */
 class FailingReplicaDataSource extends StubDataSource {

@@ -5,13 +5,13 @@ import type { DataSource } from 'typeorm';
 import { PersistenceFeature } from '../persistence-feature.ts';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 import { TenantWriteFence } from '../tenant-write-fence.ts';
-import { ClosableWriteGate } from './utils/closable-write-gate.ts';
-import { CreateTenantWriteFences1794700000002 } from './utils/create-tenant-write-fences.migration.ts';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
-import { Probe } from './utils/probe.ts';
-import { ProbeMapper } from './utils/probe.mapper.ts';
-import { ProbeRepository } from './utils/probe.repository.ts';
-import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
+import { ClosableWriteGate } from './utils/doubles/closable-write-gate.ts';
+import { CreateTenantWriteFences1794700000002 } from './utils/samples/create-tenant-write-fences.migration.ts';
+import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
+import { Probe } from './utils/samples/probe.ts';
+import { ProbeMapper } from './utils/samples/probe.mapper.ts';
+import { ProbeRepository } from './utils/samples/probe.repository.ts';
+import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

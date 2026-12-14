@@ -4,8 +4,8 @@ import { databaseConfigSchema } from '../config/database.config.ts';
 import { EntityRegistry } from '../entity-registry.ts';
 import { DatabaseKind } from '../model/database-kind.enum.ts';
 import { PostgresDataSourceFactory } from '../postgres-data-source-factory.ts';
-import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.ts';
-import { TestDatabaseServer } from './utils/test-database-server.ts';
+import { RecordingDatabaseTokenProvider } from './utils/doubles/recording-database-token-provider.ts';
+import { TestDatabaseServer } from './utils/servers/test-database-server.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

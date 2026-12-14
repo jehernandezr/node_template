@@ -1,6 +1,6 @@
-import { ContainerRuntime } from './utils/container-runtime.ts';
-import { FakeContainerProbe } from './utils/fake-container-probe.ts';
-import { IntegrationMode } from './utils/integration-mode.ts';
+import { ContainerRuntime } from './utils/servers/container-runtime.ts';
+import { FakeContainerProbe } from './utils/doubles/fake-container-probe.ts';
+import { IntegrationMode } from './utils/servers/integration-mode.ts';
 import { SuiteApi } from './utils/suite-api.ts';
 
 class RecordingSuiteApi extends SuiteApi {

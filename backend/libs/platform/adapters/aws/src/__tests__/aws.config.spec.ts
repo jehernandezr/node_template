@@ -1,5 +1,5 @@
 import { awsConfigSchema } from '../aws.config.ts';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { AWS_TEST_SETTINGS } from './utils/servers/aws-test-settings.ts';
 
 describe('awsConfigSchema', () => {
   it('accepts a valid configuration, with or without a LocalStack endpoint', () => {

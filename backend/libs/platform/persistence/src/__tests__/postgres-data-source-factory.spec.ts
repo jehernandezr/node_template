@@ -5,8 +5,8 @@ import {
   databaseConfigSchema,
   type DatabaseSettings,
 } from '../config/database.config.ts';
-import { ProbeEntity } from './utils/probe.entity.ts';
-import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.ts';
+import { ProbeEntity } from './utils/samples/probe.entity.ts';
+import { RecordingDatabaseTokenProvider } from './utils/doubles/recording-database-token-provider.ts';
 
 class CatalogOnlyEntity {}
 

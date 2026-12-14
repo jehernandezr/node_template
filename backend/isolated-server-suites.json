@@ -21,7 +21,7 @@
   ],
   "sharedUtilities": [
     {
-      "file": "libs/platform/persistence/src/__tests__/utils/test-database-server.ts",
+      "file": "libs/platform/persistence/src/__tests__/utils/servers/test-database-server.ts",
       "reason": "ensureRole creates a login role only when it is missing, always with the run's role password, so every suite that shares the server sees the same role"
     },
     {

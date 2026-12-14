@@ -1,11 +1,11 @@
 import { ShardingErrorCode } from '@platform/sharding';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { PersistenceFeature } from '../persistence-feature.ts';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
-import { Probe } from './utils/probe.ts';
-import { ProbeMapper } from './utils/probe.mapper.ts';
-import { ProbeRepository } from './utils/probe.repository.ts';
-import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
+import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
+import { Probe } from './utils/samples/probe.ts';
+import { ProbeMapper } from './utils/samples/probe.mapper.ts';
+import { ProbeRepository } from './utils/samples/probe.repository.ts';
+import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 
