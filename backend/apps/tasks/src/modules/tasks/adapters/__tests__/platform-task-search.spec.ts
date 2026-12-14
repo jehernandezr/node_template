@@ -1,5 +1,5 @@
 import { TaskStatus } from '@contracts/tasks';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,
   RequestContextStore,
@@ -14,7 +14,7 @@ import {
 } from '../../__tests__/utils/index.ts';
 import { PlatformTaskSearch } from '../platform-task-search.ts';
 
-const NOW = new Date('2026-11-20T10:00:00.000Z');
+const NOW = new FixedClock().now();
 const PAGE = 2;
 
 const setup = () => {

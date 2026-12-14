@@ -13,7 +13,7 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   EmailLedger,
   EmailReservationKind,
@@ -30,12 +30,14 @@ import { NotificationsSettings } from '../../../../notifications.settings.ts';
 import { SendEmailUseCase } from '../send-email.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
+const ids = new SequentialIdGenerator();
+
 class InMemoryLedger extends EmailLedger {
   readonly records = new Map<string, EmailRecord>();
   readonly suppressed = new Set<string>();
   readonly reservedAt = new Map<string, Date>();
   recordFailures = 0;
-  downUntil = new Date(0);
+  downUntil: Date | null = null;
 
   constructor(private readonly clock: FixedClock) {
     super();
@@ -71,7 +73,10 @@ class InMemoryLedger extends EmailLedger {
   }
 
   override async record(entry: EmailRecord) {
-    if (this.clock.now().getTime() < this.downUntil.getTime()) {
+    if (
+      this.downUntil !== null &&
+      this.clock.now().getTime() < this.downUntil.getTime()
+    ) {
       throw new Error('catalog down');
     }
     if (this.recordFailures > 0) {
@@ -147,7 +152,7 @@ registry.setRoot({ NOTIFICATIONS_FROM_ADDRESS: 'no-reply@example.com' });
 const config = new RegistryAppConfig(new ConfigLoader({}), registry);
 
 const request = {
-  messageId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  messageId: ids.next().toString(),
   template: EmailTemplate.MfaCode,
   to: 'Ana@Example.com',
   locale: 'es',
@@ -155,7 +160,7 @@ const request = {
 };
 
 const setup = (sender: EmailSender = new RecordingSender()) => {
-  const clock = new FixedClock(new Date('2026-11-20T10:00:00.000Z'));
+  const clock = new FixedClock();
   const ledger = new InMemoryLedger(clock);
   const retryWait = new ClockAdvancingRetryWait(clock);
   const send = new SendEmailUseCase(

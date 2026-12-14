@@ -1,9 +1,5 @@
 import type { TenantDirectoryRpcs } from '@contracts/platform';
-import {
-  UuidV7IdGenerator,
-  SystemClock,
-  SystemRandomSource,
-} from '@platform/kernel';
+import type { IdGenerator } from '@platform/kernel';
 import type { RpcOutcome } from '@platform/primitives';
 import {
   ProvisionedService,
@@ -34,15 +30,18 @@ export interface TenantDirectoryReport {
  * tenant twice in the second group and removes it twice, like a repeated compensation.
  */
 export class TenantDirectoryRehearsal {
-  private readonly ids = new UuidV7IdGenerator(
-    new SystemClock(),
-    new SystemRandomSource(),
-  );
-
+  /**
+   * @param calls The tenant directory RPCs of the service.
+   * @param internal Signed client for the service's internal API.
+   * @param servers The databases of the service.
+   * @param ids The id generator of the running service, so the rehearsal tenants never repeat a tenant the tests
+   *   already placed.
+   */
   constructor(
     private readonly calls: TenantDirectoryRpcs,
     private readonly internal: InternalRpcsClient,
     private readonly servers: ServiceTestServers,
+    private readonly ids: IdGenerator,
   ) {}
 
   /** The service logical shard in the rehearsal group. */

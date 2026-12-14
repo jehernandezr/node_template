@@ -49,7 +49,11 @@ function buildFactory(
   );
 }
 
-type Credentials = { username: string; password: () => Promise<string> };
+type Credentials = {
+  username: string;
+  password: () => Promise<string>;
+  ssl?: unknown;
+};
 
 function replication(options: unknown): {
   master: Credentials;
@@ -71,10 +75,7 @@ describe('PostgresDataSourceFactory', () => {
         settings({ DB_SSL: 'true' }),
       ).create(SHARD_TARGET, { primary: PRIMARY, replicas: [REPLICA] }).options;
 
-      const { master, slaves } = replication(options) as unknown as {
-        master: { ssl?: boolean };
-        slaves: { ssl?: boolean }[];
-      };
+      const { master, slaves } = replication(options);
       expect(master.ssl).toBe(true);
       expect(slaves.map((slave) => slave.ssl)).toEqual([true]);
     });
@@ -85,9 +86,7 @@ describe('PostgresDataSourceFactory', () => {
         replicas: [],
       }).options;
 
-      const { master } = replication(options) as unknown as {
-        master: { ssl?: boolean };
-      };
+      const { master } = replication(options);
       expect(master.ssl).toBe(false);
     });
   });

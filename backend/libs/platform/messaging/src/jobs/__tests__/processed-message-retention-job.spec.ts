@@ -9,7 +9,7 @@ import {
 import { ProcessedMessageRetentionJob } from '../processed-message-retention-job.ts';
 import { MessagingJob } from '../messaging-job.enum.ts';
 
-const T0 = new Date('2026-01-01T00:00:00.000Z');
+const T0 = new FixedClock().now();
 const RETENTION_MS = 1_000;
 
 describe('ProcessedMessageRetentionJob', () => {

@@ -1,5 +1,4 @@
-import { SystemClock } from '@platform/kernel';
-import { FixedRandomSource } from '@platform/kernel/test-utils';
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
 import { ValkeyCircuit } from '../valkey-circuit.ts';
@@ -12,7 +11,7 @@ function lockOver(runner: ScriptedValkeyRunner): ValkeyJobLock {
     new ValkeyCommandExecutor(
       runner,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
     new ValkeyKeyspace('svc'),
     new FixedRandomSource([0.5], 0xab),

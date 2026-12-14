@@ -1,4 +1,4 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import { OutboxStatus } from '@platform/messaging';
 import {
   ManagerIntent,
@@ -14,7 +14,7 @@ import { PlatformTestDatabase } from './utils/index.ts';
 jest.setTimeout(180_000);
 
 const runtime = new ContainerRuntime(process.env);
-const T0 = new Date('2026-01-01T00:00:00.000Z');
+const T0 = new FixedClock().now();
 
 function outboxRow(id: string) {
   return {

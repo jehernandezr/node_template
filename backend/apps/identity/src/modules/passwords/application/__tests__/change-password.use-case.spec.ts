@@ -10,6 +10,7 @@ import { TestActors } from '@platform/auth/test-utils';
 import {
   FixedClock,
   InMemoryTransactionManager,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.ts';
 import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.ts';
@@ -24,11 +25,13 @@ import { ChangePasswordUseCase } from '../change-password.use-case.ts';
 import { PasswordAcceptance } from '../password-acceptance.ts';
 import { PasswordVerifier } from '../password-verifier.ts';
 
+const ids = new SequentialIdGenerator();
+
 const USER = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
-const SESSION = '01941f29-7c00-7000-8000-000000000041';
+const SESSION = ids.next().toString();
 const CURRENT = 'the current passphrase of ana 2026';
 const NEW_PASSWORD = 'correct horse battery staple 42';
 const WRONG = 'a guess that is not the passphrase';
@@ -46,7 +49,7 @@ class CountingHasher extends ReversiblePasswordHasher {
 
 /** The use case over doubles of every port, with one active user whose password is `CURRENT`. */
 class ChangeHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly credentials = new InMemoryPasswordCredentials();
   readonly hasher = new CountingHasher();
   readonly sessions = new InMemorySessionsFacade();

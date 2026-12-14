@@ -1,7 +1,7 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
 import { CachePort, InMemoryCache } from '@platform/cache';
-import { SystemClock } from '@platform/kernel';
 import {
   DeployedServiceHost,
   PlainDataStores,
@@ -62,7 +62,7 @@ it('refuses to start tasks in staging with an in-memory cache', async () => {
       (builder) =>
         builder
           .overrideProvider(CachePort)
-          .useValue(new InMemoryCache({ clock: new SystemClock() })),
+          .useValue(new InMemoryCache({ clock: new FixedClock() })),
     ),
   ).rejects.toThrow(/staging cannot run on .*CachePort: InMemoryCache/);
 });

@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { SubscriptionStatus } from '@contracts/billing';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
@@ -9,16 +10,18 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);
 
-    const closed = await harness.closing().execute(TENANT, '2026-12-01');
+    const closed = await harness
+      .closing()
+      .execute(TENANT, SubscriptionsHarness.period(1).start);
 
     expect(closed).toMatchObject({
-      start: '2026-11-01',
-      end: '2026-11-30',
+      start: SubscriptionsHarness.period(0).start,
+      end: SubscriptionsHarness.period(0).end,
       prorationMinor: 0,
     });
     expect(closed?.plan.id).toBe(CatalogPlans.BASIC.id);
     expect(harness.subscriptions.current()?.snapshot().period).toMatchObject({
-      start: '2026-12-01',
+      start: SubscriptionsHarness.period(1).start,
     });
   });
 
@@ -26,7 +29,9 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);
 
-    await harness.closing().execute(TENANT, '2026-12-01');
+    await harness
+      .closing()
+      .execute(TENANT, SubscriptionsHarness.period(1).start);
 
     expect(harness.subscriptions.locks).toBe(1);
     expect(harness.subscriptions.unlockedReads).toBe(0);
@@ -35,10 +40,12 @@ describe('CloseSubscriptionPeriodUseCase', () => {
   it('closes a period once: the same day again finds nothing due, so it is never invoiced twice', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
-    await harness.closing().execute(TENANT, '2026-12-01');
+    await harness
+      .closing()
+      .execute(TENANT, SubscriptionsHarness.period(1).start);
 
     await expect(
-      harness.closing().execute(TENANT, '2026-12-01'),
+      harness.closing().execute(TENANT, SubscriptionsHarness.period(1).start),
     ).resolves.toBeNull();
   });
 
@@ -47,10 +54,10 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     await harness.seedActive();
 
     await expect(
-      harness.closing().execute(TENANT, '2026-11-30'),
+      harness.closing().execute(TENANT, SubscriptionsHarness.period(0).end),
     ).resolves.toBeNull();
     expect(harness.subscriptions.current()?.snapshot().period).toMatchObject({
-      start: '2026-11-01',
+      start: SubscriptionsHarness.period(0).start,
     });
   });
 
@@ -58,7 +65,15 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     const harness = new SubscriptionsHarness();
     await harness.open().execute(TENANT);
 
-    const closed = await harness.closing().execute(TENANT, '2026-11-16');
+    const closed = await harness
+      .closing()
+      .execute(
+        TENANT,
+        SubscriptionsHarness.day(
+          SubscriptionsHarness.period(0).start,
+          SubscriptionsHarness.TRIAL_DAYS + 1,
+        ),
+      );
 
     expect(closed).toBeNull();
     expect(harness.subscriptions.current()?.snapshot().status).toBe(
@@ -71,7 +86,10 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     await harness.seedActive();
     const suspended = harness.subscriptions.current();
     suspended?.markPastDue(harness.clock.now());
-    suspended?.suspendIfOverdue(new Date('2026-12-31T00:00:00.000Z'), 7);
+    suspended?.suspendIfOverdue(
+      new Date(harness.clock.now().getTime() + 60 * DurationMs.Day),
+      7,
+    );
     if (suspended !== undefined) {
       await harness.subscriptions.update(suspended);
     }
@@ -80,7 +98,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     );
 
     await expect(
-      harness.closing().execute(TENANT, '2026-12-01'),
+      harness.closing().execute(TENANT, SubscriptionsHarness.period(1).start),
     ).resolves.toBeNull();
   });
 
@@ -88,7 +106,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
     const harness = new SubscriptionsHarness();
 
     await expect(
-      harness.closing().execute(TENANT, '2026-12-01'),
+      harness.closing().execute(TENANT, SubscriptionsHarness.period(1).start),
     ).resolves.toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { context, trace, TraceFlags } from '@opentelemetry/api';
 import { StackContextManager } from '@opentelemetry/sdk-trace';
 import { ActorType } from '../actor-type.enum.ts';
@@ -5,7 +6,10 @@ import { Redactor } from '../../redaction/redactor.ts';
 import { Tracing } from '../../tracing/tracing.ts';
 import { RequestContextStore } from '../request-context-store.ts';
 
-const TRACE_ID = '0193f1c27a4b7c3d8e5f0123456789ab';
+const testIds = new SequentialIdGenerator();
+
+const TRACE_UUID = testIds.next().toString();
+const TRACE_ID = TRACE_UUID.replaceAll('-', '');
 const SPAN_ID = 'b7ad6b7169203331';
 const SPAN_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 const SPAN_SPAN = '00f067aa0ba902b7';
@@ -26,7 +30,7 @@ describe('RequestContextStore', () => {
   it('normalizes the traceId once and keeps actor, region and externalTraceId', () => {
     store.run(
       {
-        traceId: '0193F1C2-7A4B-7C3D-8E5F-0123456789AB',
+        traceId: TRACE_UUID.toUpperCase(),
         spanId: SPAN_ID,
         externalTraceId: SPAN_TRACE,
         tenantId: 't-1',

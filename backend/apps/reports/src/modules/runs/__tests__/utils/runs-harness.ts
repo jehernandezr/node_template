@@ -39,10 +39,11 @@ export class SwitchableEntitlements extends ReportEntitlements {
 
 /** The run use cases of one tenant over doubles. */
 export class RunsHarness {
-  static readonly TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT = RunsHarness.ids.next().toString();
   static readonly MAX_RESULT_BYTES = 2_048;
 
-  readonly clock = new FixedClock(new Date('2026-11-20T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly runs = new InMemoryRuns();
   readonly results = new InMemoryResults();
   readonly definitions = new FixedDefinitions();

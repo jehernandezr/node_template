@@ -1,9 +1,4 @@
-import {
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CanonicalJson, PrimitivesErrorCode } from '@platform/primitives';
 import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
 import { InMemoryCache } from '../in-memory-cache.ts';
@@ -16,7 +11,7 @@ const ORDERS = ['t1', 'orders'];
 describe('VersionedKeyspace', () => {
   it('builds the same key for the same namespace and params', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -28,7 +23,7 @@ describe('VersionedKeyspace', () => {
 
   it('ignores the order of the keys in the params', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -40,7 +35,7 @@ describe('VersionedKeyspace', () => {
 
   it('changes the key when the version token is bumped', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -52,7 +47,7 @@ describe('VersionedKeyspace', () => {
 
   it('keeps namespaces that contain ":" apart from their segments', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -63,12 +58,12 @@ describe('VersionedKeyspace', () => {
   });
 
   it.each([
-    ['a Date', { at: new Date('2025-01-01T00:00:00.000Z') }],
+    ['a Date', { at: new FixedClock().now() }],
     ['a Map', { entries: new Map([['k', 'v']]) }],
     ['a cycle', CyclicValue.params()],
   ])('rejects params that hold %s as non JSON', async (_label, params) => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -79,7 +74,7 @@ describe('VersionedKeyspace', () => {
   });
 
   it('replaces a corrupt version token with a valid one', async () => {
-    const cache = new InMemoryCache({ clock: new SystemClock() });
+    const cache = new InMemoryCache({ clock: new FixedClock() });
     const keyspace = new VersionedKeyspace(cache, {
       ids: new SequentialIdGenerator(),
     });
@@ -91,7 +86,7 @@ describe('VersionedKeyspace', () => {
 
   it('makes concurrent first readers agree on one token', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },
@@ -106,7 +101,7 @@ describe('VersionedKeyspace', () => {
 
   it('rejects a key longer than the configured limit', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         maxKeyLength: 20,
         ids: new SequentialIdGenerator(),
@@ -120,11 +115,8 @@ describe('VersionedKeyspace', () => {
   it.each(['', 'a:b'])('rejects the prefix %p', (prefix) => {
     expect(
       () =>
-        new VersionedKeyspace(new InMemoryCache({ clock: new SystemClock() }), {
-          ids: new UuidV7IdGenerator(
-            new SystemClock(),
-            new SystemRandomSource(),
-          ),
+        new VersionedKeyspace(new InMemoryCache({ clock: new FixedClock() }), {
+          ids: new SequentialIdGenerator(),
           prefix,
         }),
     ).toThrow(
@@ -134,7 +126,7 @@ describe('VersionedKeyspace', () => {
 
   it('digests params with the canonical JSON of primitives', async () => {
     const keyspace = new VersionedKeyspace(
-      new InMemoryCache({ clock: new SystemClock() }),
+      new InMemoryCache({ clock: new FixedClock() }),
       {
         ids: new SequentialIdGenerator(),
       },

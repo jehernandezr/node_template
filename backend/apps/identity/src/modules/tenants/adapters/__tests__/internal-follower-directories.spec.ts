@@ -12,8 +12,10 @@ import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { FollowerDirectoryUnavailableError } from '../../../../shared/errors/follower-directory-unavailable.error.ts';
 import { InternalFollowerDirectories } from '../internal-follower-directories.ts';
 
+const testIds = new SequentialIdGenerator();
+
 const ENTRY: TenantDirectoryEntry = {
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
+  tenantId: testIds.next().toString(),
   region: 'eu',
   groups: ['shard_0', 'shard_1'],
   dedicated: false,

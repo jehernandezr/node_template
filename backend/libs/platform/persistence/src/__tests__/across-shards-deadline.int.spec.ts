@@ -1,8 +1,7 @@
 import { Secret } from '@platform/config';
-import { SystemClock } from '@platform/kernel';
 import type { DataSource } from 'typeorm';
 import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import { AcrossShards } from '../across-shards.ts';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { databaseConfigSchema } from '../config/database.config.ts';
@@ -71,7 +70,7 @@ runtime.describeIfAvailable(
           reachable: { primary: { host, port }, replicas: [] },
           unreachable: { primary: silentEndpoint, replicas: [] },
         }),
-        new SystemClock(),
+        new FixedClock(),
         { idleTtlMs: 300_000 },
       );
       opened.push(sources);
@@ -84,7 +83,7 @@ runtime.describeIfAvailable(
           ]),
           sources,
           new FakeTransactionManager(false),
-          new SystemClock(),
+          new FixedClock(),
           new RecordingLogger(),
         ),
       };

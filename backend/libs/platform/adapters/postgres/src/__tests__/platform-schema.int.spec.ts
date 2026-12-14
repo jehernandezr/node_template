@@ -1,5 +1,5 @@
 import { ClaimState } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import { OutboxStatus } from '@platform/messaging';
 import { ManagerIntent } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
@@ -96,7 +96,7 @@ runtime.describeIfAvailable('platform tables over PostgreSQL', () => {
   });
 
   it('stores a row in the shard of the tenant in the context and assigns seq', async () => {
-    const now = new Date('2026-01-01T00:00:00.000Z');
+    const now = new FixedClock().now();
     await database.db.runAs(PlatformTestDatabase.TENANT_A, () =>
       database.managers.run(ManagerIntent.Write, (manager) =>
         manager.insert(OutboxEntity, {

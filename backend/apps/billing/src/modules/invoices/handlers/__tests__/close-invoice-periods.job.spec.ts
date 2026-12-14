@@ -1,5 +1,8 @@
 import { InvoiceStatus, SubscriptionStatus } from '@contracts/billing';
-import { JobContexts } from '@platform/kernel/test-utils';
+import {
+  JobContexts,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   PaymentStatus,
   type ChargeRequest,
@@ -10,8 +13,10 @@ import {
   ScriptedPayments,
 } from '../../__tests__/utils/index.ts';
 
-const BROKEN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
-const HEALTHY = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02';
+const ids = new SequentialIdGenerator();
+
+const BROKEN = ids.next().toString();
+const HEALTHY = ids.next().toString();
 
 class FailingForOneInvoice extends ScriptedPayments {
   constructor(private readonly broken: string) {
@@ -39,7 +44,7 @@ describe('CloseInvoicePeriodsJob', () => {
 
     const [invoice] = harness.invoices.all();
     expect(invoice?.snapshot()).toMatchObject({
-      periodStart: '2026-11-01',
+      periodStart: InvoicesHarness.FIRST_PERIOD_START,
       status: InvoiceStatus.Paid,
     });
     expect(harness.payments.charges).toHaveLength(1);
@@ -56,7 +61,7 @@ describe('CloseInvoicePeriodsJob', () => {
     const [invoice] = harness.invoices.all();
     expect(harness.invoices.all()).toHaveLength(1);
     expect(invoice?.snapshot()).toMatchObject({
-      periodStart: '2026-11-01',
+      periodStart: InvoicesHarness.FIRST_PERIOD_START,
       status: InvoiceStatus.Issued,
       failedAttempts: 0,
     });

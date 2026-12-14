@@ -42,6 +42,7 @@ class GuardRulesHarness {
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
               'guards/no-manual-routing': 'error',
+              'guards/no-fixed-test-data': 'error',
               'guards/relative-import-ts-extension': 'error',
               'guards/no-undefined-absence': 'error',
             },
@@ -366,6 +367,8 @@ describe('eslint.baseline.json', () => {
     'no-undefined-absence':
       /\|\s*undefined\b|\bundefined\s*\||return undefined\b/,
     'no-hand-written-sql': /\.query\(/,
+    'no-fixed-test-data':
+      /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|new Date\(\s*['"`0-9)]|Date\.now\(|Math\.random\(|new (SystemClock|SystemRandomSource)\(|as unknown as/i,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {
@@ -383,6 +386,66 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-shard-scope'].length <= 100);
     assert.ok(baseline['no-undefined-absence'].length <= 4);
     assert.equal(baseline['no-hand-written-sql'].length, 0);
+    assert.ok(baseline['no-fixed-test-data'].length <= 0);
+  });
+});
+
+describe('guards/no-fixed-test-data', () => {
+  const rule = 'guards/no-fixed-test-data';
+  const UTIL =
+    'backend/apps/tasks/src/modules/tasks/__tests__/utils/tasks-harness.ts';
+
+  it('rejects UUIDv7 literals, literal dates, real time and randomness, and forced casts in a test', () => {
+    assert.deepEqual(
+      harness
+        .reported(
+          SPEC,
+          [
+            "const tenant = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';",
+            'const path = `/tenants/0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01`;',
+            "const at = new Date('2026-01-01T00:00:00.000Z');",
+            'const now = new Date();',
+            'const ms = Date.now();',
+            'const roll = Math.random();',
+            'const clock = new SystemClock();',
+            'const ids = new UuidV7IdGenerator(clock, new SystemRandomSource());',
+            'const port = {} as unknown as Port;',
+            '',
+          ].join('\n'),
+        )
+        .filter((id) => id === rule).length,
+      9,
+    );
+  });
+
+  it('accepts other id shapes, derived dates, the test doubles and the UUIDv7 generator on them', () => {
+    assert.deepEqual(
+      harness.reported(
+        UTIL,
+        [
+          "const invalid = 'not-a-uuid';",
+          "const v4 = '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f';",
+          'const clock = new FixedClock();',
+          'const later = new Date(clock.now().getTime() + 1_000);',
+          'const id = new SequentialIdGenerator().next();',
+          'const ids = new UuidV7IdGenerator(clock, new SequentialRandomSource());',
+          '',
+        ].join('\n'),
+      ),
+      [],
+    );
+  });
+
+  it('lets a server harness, an end-to-end flow and the specs of the real sources run on real time, and leaves the code outside the tests alone', () => {
+    const code = 'const now = new Date();\nconst clock = new SystemClock();\n';
+    for (const file of [
+      'backend/libs/platform/persistence/src/__tests__/utils/servers/sharded-test-database.ts',
+      'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e.spec.ts',
+      'backend/libs/platform/kernel/src/time/__tests__/system-clock.spec.ts',
+      'backend/libs/platform/kernel/src/time/system-clock.ts',
+    ]) {
+      assert.deepEqual(harness.reported(file, code), [], file);
+    }
   });
 });
 

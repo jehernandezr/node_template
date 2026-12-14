@@ -13,11 +13,13 @@ import { RpcOutcome } from '@platform/primitives';
 import { BillingQuotaChecker } from '../billing-quota-checker.ts';
 import { BillingUnavailableError } from '../billing-unavailable.error.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const UNSUBSCRIBED = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-const BROKEN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a03';
-const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a04';
-const THIRD = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
+const testIds = new SequentialIdGenerator();
+
+const TENANT = testIds.next().toString();
+const UNSUBSCRIBED = testIds.next().toString();
+const BROKEN = testIds.next().toString();
+const OTHER = testIds.next().toString();
+const THIRD = testIds.next().toString();
 
 /** Fake billing: a limit of 100 calls and the usage the test sets. */
 class QuotaLedger extends RpcHandler<typeof CheckQuotaRpc> {
@@ -51,7 +53,7 @@ class QuotaLedger extends RpcHandler<typeof CheckQuotaRpc> {
 }
 
 const setup = (maxEntries?: number) => {
-  const clock = new FixedClock(new Date('2026-11-20T10:00:00.000Z'));
+  const clock = new FixedClock();
   const ids = new SequentialIdGenerator();
   const api = new InProcessInternalApi({
     clock,

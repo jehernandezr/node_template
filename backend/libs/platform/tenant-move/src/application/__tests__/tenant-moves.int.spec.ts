@@ -1,9 +1,4 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
-import {
-  UuidV7IdGenerator,
-  SystemClock,
-  SystemRandomSource,
-} from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { TenantStatus } from '@platform/sharding';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
@@ -16,9 +11,6 @@ import {
   TenantMoveRehearsal,
 } from '../../__tests__/utils/index.ts';
 import { LedgerShardMigration1900000000030 } from '../../nest/__tests__/utils/index.ts';
-
-const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
-const newId = (): string => ids.next().toString();
 
 /** Repeats the step while its round does not finish within the RPC's deadline, like the saga. */
 async function untilDone<T>(step: () => Promise<T>): Promise<T> {
@@ -47,6 +39,7 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
     ],
     batchSize: 3,
   });
+  const newId = (): string => rehearsal.ids.next().toString();
 
   const write = (tenantId: string): Promise<string> => {
     const id = newId();

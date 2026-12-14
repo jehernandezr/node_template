@@ -14,7 +14,6 @@ import {
   IdentityJourney,
   IdentityTestApp,
   ShardedUsers,
-  TestIds,
   type PlacedUser,
   type SessionTokensBody,
 } from '../../../__tests__/utils/index.ts';
@@ -28,11 +27,12 @@ runtime.describeIfAvailable(
     jest.setTimeout(180_000);
 
     const app = new IdentityTestApp();
-    const tenantId = TestIds.next();
+    let tenantId: string;
     let owner: HttpTestClient;
 
     beforeAll(async () => {
       await app.start();
+      tenantId = app.ids.next().toString();
       const olga = new IdentityJourney(app, 'olga.keys@example.com');
       await olga.register();
       const session = await olga.signInWithEmailCode();
@@ -60,7 +60,7 @@ runtime.describeIfAvailable(
     ): Promise<{ tenantId: string; client: HttpTestClient }> => {
       const journey = new IdentityJourney(app, user.email);
       const session = await journey.signInWithEmailCode();
-      const organization = TestIds.next();
+      const organization = app.ids.next().toString();
       await app.internal().invoke(CreateTenantRpc, {
         tenantId: organization,
         slug: `keys-${organization.slice(-12)}`,
@@ -88,7 +88,7 @@ runtime.describeIfAvailable(
     ): Promise<{ id: string; secret: string }> => {
       const account = await client.post('/v1/tenant/service-accounts', {
         body: {
-          name: `Account ${TestIds.next()}`,
+          name: `Account ${app.ids.next().toString()}`,
           permissions: [Permission.IdentityMembersRead],
         },
       });

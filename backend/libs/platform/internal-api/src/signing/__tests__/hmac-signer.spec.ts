@@ -16,7 +16,7 @@ function request(body: unknown): SignableRequest {
 
 describe('HmacSigner', () => {
   it('returns the timestamp, the format version and a hex signature', async () => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const signer = new HmacSigner(SECRET, clock);
 
     const headers = await signer.sign(request({ input: { amount: 1 } }));
@@ -29,7 +29,7 @@ describe('HmacSigner', () => {
   });
 
   it('gives the same signature for the same request at the same instant', async () => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const signer = new HmacSigner(SECRET, clock);
 
     const first = await signer.sign(request({ input: { amount: 1 } }));
@@ -39,7 +39,7 @@ describe('HmacSigner', () => {
   });
 
   it('changes the signature when the body changes', async () => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const signer = new HmacSigner(SECRET, clock);
 
     const original = await signer.sign(request({ input: { amount: 1 } }));

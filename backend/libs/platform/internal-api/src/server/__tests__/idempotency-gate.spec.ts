@@ -15,7 +15,7 @@ import { IdempotencyGate } from '../idempotency-gate.ts';
 import { FailingProcessedRpcStore } from './utils/failing-processed-rpc-store.ts';
 import { RecordingProcessedRpcStore } from './utils/recording-processed-rpc-store.ts';
 
-const START = new Date('2026-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 function setup(options: { leaseMarginMs?: number; minLeaseMs?: number } = {}) {
   const clock = new FixedClock(START);

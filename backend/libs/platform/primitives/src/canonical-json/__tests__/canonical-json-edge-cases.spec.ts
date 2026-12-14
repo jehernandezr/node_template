@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { createHash } from 'node:crypto';
 import { NonJsonValueError } from '../../errors/non-json-value.error.ts';
 import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.ts';
@@ -121,7 +122,7 @@ describe('CanonicalJson legacy cases', () => {
       ['a bigint', { n: 10n }, '$.n'],
       ['NaN', { n: Number.NaN }, '$.n'],
       ['Infinity', [Number.POSITIVE_INFINITY], '$[0]'],
-      ['a Date', { at: new Date(0) }, '$.at'],
+      ['a Date', { at: new FixedClock().now() }, '$.at'],
       ['a Map', new Map(), '$'],
       ['a class instance', { price: new Money(1) }, '$.price'],
       ['a Buffer', { raw: Buffer.from('x') }, '$.raw'],
@@ -195,8 +196,8 @@ describe('CanonicalJson.digest', () => {
   });
 
   it('propagates rejections', () => {
-    expect(() => CanonicalJson.digest({ when: new Date() })).toThrow(
-      NonJsonValueError,
-    );
+    expect(() =>
+      CanonicalJson.digest({ when: new FixedClock().now() }),
+    ).toThrow(NonJsonValueError);
   });
 });

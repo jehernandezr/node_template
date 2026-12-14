@@ -5,6 +5,7 @@ import {
   type KeyObject,
 } from 'node:crypto';
 import type { DeviceSignatureFields } from '@contracts/identity';
+import type { Clock } from '@platform/kernel';
 import { DeviceSignedMessage } from '../../../modules/devices/domain/device-signed-message.ts';
 
 /** P-256 key of a test device, like the one the app keeps in its secure enclave. */
@@ -13,7 +14,8 @@ export class DeviceKey {
   /** SPKI DER in base64url: the `devicePublicKey` of the contract. */
   readonly publicKey: string;
 
-  constructor() {
+  /** @param clock Time the device stamps its signatures with: the clock of the identity under test. */
+  constructor(private readonly clock: Clock) {
     const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
     this.privateKey = pair.privateKey;
     this.publicKey = pair.publicKey
@@ -35,7 +37,7 @@ export class DeviceKey {
   ): DeviceSignatureFields {
     const fields = {
       deviceId,
-      timestamp: new Date().toISOString(),
+      timestamp: this.clock.now().toISOString(),
       nonce: randomBytes(16).toString('base64url'),
     };
     const signature = sign(

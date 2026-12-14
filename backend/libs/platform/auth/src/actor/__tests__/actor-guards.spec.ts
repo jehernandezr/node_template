@@ -1,3 +1,5 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { TokenAudience, AuthMethodReference } from '@contracts/identity';
 import { ActorType } from '@platform/observability';
 import type {
@@ -8,15 +10,17 @@ import type {
 } from '../actor.ts';
 import { ActorGuards } from '../actor-guards.ts';
 
+const ids = new SequentialIdGenerator();
+
 /** `jti` of the test access token. */
-const JTI = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05';
+const JTI = AccessTokenBuilder.TOKEN_ID;
 
 const user: UserActor = {
   kind: ActorType.User,
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-  homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-  sessionId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04',
+  userId: AccessTokenBuilder.USER_ID,
+  tenantId: AccessTokenBuilder.TENANT_ID,
+  homeTenantId: AccessTokenBuilder.TENANT_ID,
+  sessionId: AccessTokenBuilder.SESSION_ID,
   audience: TokenAudience.Api,
   authMethods: [AuthMethodReference.Password],
   authTime: 1_700_000_000,
@@ -30,9 +34,9 @@ const user: UserActor = {
 
 const serviceAccount: ServiceAccountActor = {
   kind: ActorType.ServiceAccount,
-  serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-  apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+  serviceAccountId: ids.next().toString(),
+  apiKeyId: ids.next().toString(),
+  tenantId: AccessTokenBuilder.TENANT_ID,
   permissions: [],
 };
 

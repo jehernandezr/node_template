@@ -94,7 +94,7 @@ describe('CursorCodec', () => {
 
   it('rejects a non-string token', () => {
     expectCode(
-      () => codec.decode(42 as unknown as string),
+      () => codec.decode(JSON.parse('42')),
       CriteriaErrorCode.InvalidValue,
     );
   });

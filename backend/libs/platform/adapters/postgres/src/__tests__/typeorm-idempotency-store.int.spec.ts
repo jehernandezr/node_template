@@ -25,7 +25,7 @@ const runtime = new ContainerRuntime(process.env);
 
 const KEY = 'billing:charge:tenant-1:abc';
 const FINGERPRINT = 'fp-1';
-const START = new Date('2026-11-12T10:00:00.000Z');
+const START = new FixedClock().now();
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
 runtime.describeIfAvailable('TypeOrmIdempotencyStore over PostgreSQL', () => {

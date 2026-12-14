@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { MembershipChangeKind } from '@contracts/identity';
 import { ReportRunStatus, ReportType } from '@contracts/reports';
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
@@ -8,14 +9,16 @@ import { StaticRecipients } from '../../../dispatch/__tests__/utils/index.ts';
 import { TenantMembers } from '../../ports/tenant-members.ts';
 import { TriggerNotificationsUseCase } from '../trigger-notifications.use-case.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const MESSAGE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const MESSAGE = ids.next().toString();
 const ANA: UserRef = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  userId: ids.next().toString(),
   homeTenantId: TENANT,
 };
 const BEA: UserRef = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
+  userId: ids.next().toString(),
   homeTenantId: TENANT,
 };
 
@@ -59,7 +62,7 @@ const setup = () => {
 
 const taskUpdated = (actor: UserRef) => ({
   tenantId: TENANT,
-  taskId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c01',
+  taskId: ids.next().toString(),
   changedFields: [TaskField.Status],
   statusBefore: TaskStatus.Open,
   statusAfter: TaskStatus.Done,
@@ -96,7 +99,7 @@ describe('TriggerNotificationsUseCase', () => {
 
     await triggers.invoiceIssued(MESSAGE, {
       tenantId: TENANT,
-      invoiceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11',
+      invoiceId: ids.next().toString(),
       number: 'F-0042',
       period: { start: '2026-11-01', end: '2026-11-30' },
       total: { amountMinor: 100_000, currency: 'COP' },
@@ -135,7 +138,7 @@ describe('TriggerNotificationsUseCase account activity', () => {
 
     await triggers.reportCompleted(MESSAGE, {
       tenantId: TENANT,
-      runId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f13',
+      runId: ids.next().toString(),
       type: ReportType.TasksByStatus,
       status: ReportRunStatus.Ready,
       requestedBy: BEA,

@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { Secret } from '@platform/config';
 import { PlatformError } from '@platform/kernel';
 import { RedactionRules } from '../redaction-rules.ts';
@@ -189,12 +190,12 @@ describe('Redactor', () => {
 
   describe('redact', () => {
     it('keeps non-sensitive primitives and dates untouched', () => {
-      const date = new Date('2026-01-01T00:00:00.000Z');
+      const date = new FixedClock().now();
 
       expect(redactor.redact({ n: 1, b: true, d: date, nil: null })).toEqual({
         n: 1,
         b: true,
-        d: '2026-01-01T00:00:00.000Z',
+        d: date.toISOString(),
         nil: null,
       });
     });

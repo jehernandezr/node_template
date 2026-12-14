@@ -40,7 +40,7 @@ class OpenAccountHandler extends RpcHandler<typeof OpenAccount> {
 function setup(options: { commit?: boolean } = {}) {
   const transactions = new InMemoryTransactionManager();
   const api = new InProcessInternalApi({
-    clock: new FixedClock(new Date('2026-11-12T10:00:00.000Z')),
+    clock: new FixedClock(),
     ids: new SequentialIdGenerator(),
     calls: [OpenAccount],
     transactions,

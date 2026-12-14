@@ -1,6 +1,6 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { type Actor } from '@platform/auth';
 import { ActorType } from '@platform/observability';
-import { SystemClock } from '@platform/kernel';
 import { InMemoryRateLimiter, RateLimitRule } from '@platform/rate-limit';
 import { RateLimitGate } from '../rate-limit-gate.ts';
 import { RateLimitTierRules } from '../rate-limit-tier-rules.ts';
@@ -13,7 +13,7 @@ const client: ClientInfo = { ip: '203.0.113.7', channel: ClientChannel.Web };
 describe('RateLimitGate', () => {
   it('lets the requests within the limit through', async () => {
     const gate = new RateLimitGate(
-      new InMemoryRateLimiter({ clock: new SystemClock() }),
+      new InMemoryRateLimiter({ clock: new FixedClock() }),
       new RateLimitTierRules(),
     );
 
@@ -23,7 +23,7 @@ describe('RateLimitGate', () => {
   });
 
   it('rejects the request over the limit with the wait in seconds', async () => {
-    const limiter = new InMemoryRateLimiter({ clock: new SystemClock() });
+    const limiter = new InMemoryRateLimiter({ clock: new FixedClock() });
     const gate = new RateLimitGate(limiter, new RateLimitTierRules());
     for (let attempt = 0; attempt < 20; attempt++) {
       await gate.check(RateLimitTier.Auth, 'ip:2');

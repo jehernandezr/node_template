@@ -24,12 +24,19 @@ import {
 import { IdentityEvent, MembershipChangeKind } from '@contracts/identity';
 import { TenantPlacementStatus } from '@contracts/platform';
 import {
+  Clock,
+  DurationMs,
+  IdGenerator,
   JobScheduleKind,
   TransactionManager,
   type CronJobSchedule,
-  DurationMs,
 } from '@platform/kernel';
-import { ContainerRuntime, JobContexts } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  FixedClock,
+  JobContexts,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RequestContextStore, TenantContext } from '@platform/observability';
 import {
   DispatchOutcome,
@@ -57,7 +64,10 @@ import { SubscriptionRepository } from '../modules/subscriptions/ports/subscript
 import { AdvanceDunningJob } from '../modules/subscriptions/handlers/advance-dunning.job.ts';
 import { BillingTestApp } from './utils/index.ts';
 
-const OWNER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+
+const OWNER = ids.next().toString();
 const TENANT_A = BillingTestApp.TENANT_A;
 const TENANT_B = BillingTestApp.TENANT_B;
 const TENANT_C = BillingTestApp.TENANT_C;
@@ -66,8 +76,8 @@ const TENANT_E = BillingTestApp.TENANT_E;
 const TENANT_F = BillingTestApp.TENANT_F;
 const TENANT_G = BillingTestApp.TENANT_G;
 const TENANT_H = BillingTestApp.TENANT_H;
-const MISSING_PLAN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-const UNKNOWN_ATTEMPT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
+const MISSING_PLAN = ids.next().toString();
+const UNKNOWN_ATTEMPT = ids.next().toString();
 const TODAY_UTC = `(now() AT TIME ZONE 'UTC')::date`;
 
 new ContainerRuntime(process.env).describeIfAvailable(
@@ -154,9 +164,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('counts a usage batch once by its keys and shows it against the plan limit', async () => {
       const owner = await app.clientOf({ userId: OWNER, tenantId: TENANT_A });
-      const windowStart = new Date().toISOString();
+      const windowStart = app.get(Clock).now().toISOString();
       const batch = EnvelopeBuilder.anEnvelope({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+        id: ids.next().toString(),
         type: BillingCommand.RecordUsage,
         source: 'tasks',
         tenantid: TENANT_A,
@@ -176,7 +186,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const delivered = await dispatcher.dispatch(batch, { receiveCount: 1 });
       await dispatcher.dispatch(
-        { ...batch, id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e02' },
+        { ...batch, id: ids.next().toString() },
         { receiveCount: 1 },
       );
       const usage = (await owner.get('/v1/billing/usage'))
@@ -200,10 +210,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('refuses to move to a plan whose limit the usage of the period already exceeds', async () => {
       const owner = await app.clientOf({ userId: OWNER, tenantId: TENANT_A });
-      const windowStart = new Date().toISOString();
+      const windowStart = app.get(Clock).now().toISOString();
       await app.get(MessageDispatcher).dispatch(
         EnvelopeBuilder.anEnvelope({
-          id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e03',
+          id: ids.next().toString(),
           type: BillingCommand.RecordUsage,
           source: 'tasks',
           tenantid: TENANT_A,
@@ -236,7 +246,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('counts the members identity adds as billable users and stops counting the ones it removes', async () => {
       const owner = await app.clientOf({ userId: OWNER, tenantId: TENANT_B });
-      const changedAt = new Date().toISOString();
+      const changedAt = app.get(Clock).now().toISOString();
       const member = (
         id: string,
         userId: string,
@@ -257,26 +267,17 @@ new ContainerRuntime(process.env).describeIfAvailable(
         });
       const dispatcher = app.get(MessageDispatcher);
 
-      await dispatcher.dispatch(
-        member('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e11', OWNER),
-        { receiveCount: 1 },
-      );
-      await dispatcher.dispatch(
-        member(
-          '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e12',
-          '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
-        ),
-        { receiveCount: 1 },
-      );
+      await dispatcher.dispatch(member(ids.next().toString(), OWNER), {
+        receiveCount: 1,
+      });
+      await dispatcher.dispatch(member(ids.next().toString(), ID), {
+        receiveCount: 1,
+      });
 
       const usage = (await owner.get('/v1/billing/usage'))
         .body as UsageOverview;
       await dispatcher.dispatch(
-        member(
-          '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e13',
-          '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
-          MembershipChangeKind.Removed,
-        ),
+        member(ids.next().toString(), ID, MembershipChangeKind.Removed),
         { receiveCount: 1 },
       );
       const afterRemoval = (await owner.get('/v1/billing/usage'))
@@ -366,17 +367,17 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const failed = await app.internal().invoke(MarkInvoiceFailedRpc, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
-        failedAt: new Date().toISOString(),
+        failedAt: app.get(Clock).now().toISOString(),
       });
       const next = await inTenant(TENANT_A, () =>
         app
           .get(IssueInvoiceUseCase)
-          .execute(TENANT_A, new Date().toISOString().slice(0, 10)),
+          .execute(TENANT_A, app.get(Clock).now().toISOString().slice(0, 10)),
       );
       await app.internal().invoke(MarkInvoiceFailedRpc, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
-        failedAt: new Date().toISOString(),
+        failedAt: app.get(Clock).now().toISOString(),
       });
       await app.rowsOf(
         TENANT_A,
@@ -414,7 +415,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const paid = await app.internal().invoke(MarkInvoicePaidRpc, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
-        paidAt: new Date().toISOString(),
+        paidAt: app.get(Clock).now().toISOString(),
         reference: 'gateway-7781',
         amount: invoice.total,
       });
@@ -423,7 +424,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await app.internal().invoke(MarkInvoicePaidRpc, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
-        paidAt: new Date().toISOString(),
+        paidAt: app.get(Clock).now().toISOString(),
         reference: 'gateway-7782',
         amount: {
           amountMinor: Number(next?.totalMinor),
@@ -512,7 +513,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const uncharged = await inTenant(TENANT_C, () =>
           app
             .get(IssueInvoiceUseCase)
-            .execute(TENANT_C, new Date().toISOString().slice(0, 10)),
+            .execute(TENANT_C, app.get(Clock).now().toISOString().slice(0, 10)),
         );
         const attemptsOf = () =>
           app.rowsOf<{ count: string }>(
@@ -536,7 +537,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     describe('collecting without charging twice or charging what was not used', () => {
-      const today = () => new Date().toISOString().slice(0, 10);
+      const today = () => app.get(Clock).now().toISOString().slice(0, 10);
       const issueOverdue = (tenantId: string, daysAgo: number) =>
         app.rowsOf(
           tenantId,
@@ -561,7 +562,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
         )[0]?.status;
 
       it('closes periods within the hour of a restart, whatever the time of the restart', () => {
-        const restart = new Date('2026-12-01T13:47:00.000Z');
+        const restart = new Date(
+          new FixedClock().now().getTime() +
+            13 * DurationMs.Hour +
+            47 * DurationMs.Minute,
+        );
         const schedule = app.get(CloseInvoicePeriodsJob).schedule;
 
         expect(schedule).toMatchObject({ kind: JobScheduleKind.Cron });
@@ -613,7 +618,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await app.internal().invoke(MarkInvoiceFailedRpc, {
           tenantId: TENANT_F,
           invoiceId: String(invoice?.id),
-          failedAt: new Date().toISOString(),
+          failedAt: app.get(Clock).now().toISOString(),
           reason: 'insufficient_funds',
         });
         await app.get(CloseInvoicePeriodsJob).run(JobContexts.live());
@@ -650,7 +655,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const paid = {
           tenantId: TENANT_G,
           invoiceId: String(issued?.id),
-          paidAt: new Date().toISOString(),
+          paidAt: app.get(Clock).now().toISOString(),
           reference: 'gateway-9001',
         };
 
@@ -715,7 +720,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             app.internal().invoke(MarkInvoiceFailedRpc, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
-              failedAt: new Date().toISOString(),
+              failedAt: app.get(Clock).now().toISOString(),
             }),
           ),
         );
@@ -729,7 +734,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             app.internal().invoke(MarkInvoicePaidRpc, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
-              paidAt: new Date().toISOString(),
+              paidAt: app.get(Clock).now().toISOString(),
               reference: `gateway-${String(invoice?.number)}`,
               amount: {
                 amountMinor: Number(invoice?.totalMinor),
@@ -755,7 +760,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_E,
             invoiceId: String(invoice?.id),
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
           });
         }
         await app.rowsOf(
@@ -777,7 +782,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await Promise.all(
           owed.map((invoice) =>
             inTenant(TENANT_E, () =>
-              settle.paid(TENANT_E, String(invoice?.id), new Date()),
+              settle.paid(TENANT_E, String(invoice?.id), app.get(Clock).now()),
             ),
           ),
         );
@@ -796,7 +801,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await app.internal().invoke(MarkInvoiceFailedRpc, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
-          failedAt: new Date().toISOString(),
+          failedAt: app.get(Clock).now().toISOString(),
         });
         await app.rowsOf(
           TENANT_G,
@@ -810,7 +815,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await app.internal().invoke(MarkInvoicePaidRpc, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
-          paidAt: new Date().toISOString(),
+          paidAt: app.get(Clock).now().toISOString(),
           reference: 'gateway-late',
           amount: {
             amountMinor: Number(owed?.totalMinor),
@@ -866,7 +871,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           const notice = {
             tenantId: TENANT_H,
             invoiceId: String(invoice?.id),
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
             reason: 'insufficient_funds',
           };
 
@@ -899,13 +904,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await inTenant(TENANT_H, () =>
             app
               .get(SettleInvoiceUseCase)
-              .failed(TENANT_H, invoiceId, new Date(), 1),
+              .failed(TENANT_H, invoiceId, app.get(Clock).now(), 1),
           );
 
           await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_H,
             invoiceId,
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
             reason: 'card_declined',
           });
 
@@ -923,7 +928,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_H,
             invoiceId,
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
           });
           await app.rowsOf(
             TENANT_H,
@@ -934,7 +939,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           const late = await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_H,
             invoiceId,
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
             attemptId: await attemptIdOf(invoiceId, 1),
           });
           const failuresAfterLate = await failuresOf(invoiceId);
@@ -942,7 +947,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             tenantId: TENANT_H,
             invoiceId,
             attemptId: await attemptIdOf(invoiceId, 2),
-            paidAt: new Date().toISOString(),
+            paidAt: app.get(Clock).now().toISOString(),
             reference: 'gateway-retry',
             amount: {
               amountMinor: Number(invoice?.totalMinor),
@@ -972,7 +977,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_H,
             invoiceId,
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
           });
           await app.rowsOf(
             TENANT_H,
@@ -988,7 +993,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             tenantId: TENANT_H,
             invoiceId,
             attemptId: await attemptIdOf(invoiceId, 1),
-            paidAt: new Date().toISOString(),
+            paidAt: app.get(Clock).now().toISOString(),
             reference: 'ref-of-first',
             amount: {
               amountMinor: Number(invoice?.totalMinor),
@@ -1017,7 +1022,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           const refused = await app.internal().invoke(MarkInvoiceFailedRpc, {
             tenantId: TENANT_H,
             invoiceId: String(invoice?.id),
-            failedAt: new Date().toISOString(),
+            failedAt: app.get(Clock).now().toISOString(),
             attemptId: UNKNOWN_ATTEMPT,
           });
 
@@ -1080,6 +1085,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         BillingTenantDirectoryRpcs,
         app.internal(),
         app.servers,
+        app.get(IdGenerator),
       );
 
       const report = await rehearsal.rehearse();
@@ -1107,7 +1113,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('opens the account of a tenant that identity has just placed in its directory', async () => {
-      const tenantId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a77';
+      const tenantId = ids.next().toString();
 
       const placed = await app.internal().invoke(
         BillingTenantDirectoryRpcs.tenantDirectoryPlace,
@@ -1146,8 +1152,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('describes where its directory routes a placed tenant, and a null placement for an unknown one', async () => {
-      const tenantId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a78';
-      const unknown = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a79';
+      const tenantId = ids.next().toString();
+      const unknown = ids.next().toString();
       await app.internal().invoke(
         BillingTenantDirectoryRpcs.tenantDirectoryPlace,
         {

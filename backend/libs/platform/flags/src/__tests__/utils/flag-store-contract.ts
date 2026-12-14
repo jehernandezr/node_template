@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type { FlagRule } from '../../flag-rule.ts';
 import type { FlagStore } from '../../flag-store.ts';
 
@@ -8,7 +9,7 @@ const NEW_REPORTS: FlagRule = {
   flag: 'new_reports',
   enabled: true,
   rolloutPercent: 25,
-  tenants: ['0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02'],
+  tenants: [new SequentialIdGenerator().next().toString()],
 };
 
 const DARK_MODE: FlagRule = {

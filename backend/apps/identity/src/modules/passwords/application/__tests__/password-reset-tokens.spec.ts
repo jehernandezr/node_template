@@ -1,23 +1,28 @@
-import { SystemRandomSource } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.ts';
 import { PasswordResetToken } from '../../domain/password-reset-token.ts';
 import { PasswordResetTokens } from '../password-reset-tokens.ts';
 
+const ids = new SequentialIdGenerator();
+
 const USER = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 const TTL_MS = 30 * 60_000;
 
 class TokensHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly repository = new InMemoryPasswordResetRepository();
   readonly tokens = new PasswordResetTokens(
     this.repository,
-    new SecretGenerator(new SystemRandomSource()),
+    new SecretGenerator(new FixedRandomSource()),
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
     new SequentialIdGenerator(),
     this.clock,

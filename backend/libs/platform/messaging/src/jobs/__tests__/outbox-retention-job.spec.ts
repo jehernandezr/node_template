@@ -7,7 +7,7 @@ import { OutboxStatus, type OutboxLease } from '../../outbox/outbox.ts';
 import { OutboxRetentionJob } from '../outbox-retention-job.ts';
 import { MessagingJob } from '../messaging-job.enum.ts';
 
-const T0 = new Date('2026-01-01T00:00:00.000Z');
+const T0 = new FixedClock().now();
 const OLD = new Date(T0.getTime() - 5_000);
 const RETENTION_MS = 1_000;
 const lease: OutboxLease = { owner: 'retention', token: 'retention-token' };

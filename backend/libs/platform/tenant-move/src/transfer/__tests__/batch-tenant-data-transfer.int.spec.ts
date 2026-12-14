@@ -1,10 +1,10 @@
 import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.ts';
 import {
-  SystemClock,
-  UuidV7IdGenerator,
-  SystemRandomSource,
-} from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+  ContainerRuntime,
+  FixedClock,
+  SteppingClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { TenantWriteFence } from '@platform/persistence';
 import type { DataSource } from 'typeorm';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
@@ -21,7 +21,7 @@ import {
 import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.ts';
 import type { TenantTransfer } from '../tenant-transfer.ts';
 
-const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
+const ids = new SequentialIdGenerator();
 const newId = (): string => ids.next().toString();
 
 const OPTIONS = {
@@ -82,7 +82,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     const transfer = new BatchTenantDataTransfer(
       new LedgerManifest(),
       connections,
-      new SystemClock(),
+      new FixedClock(),
       OPTIONS,
     );
     let source: DataSource;
@@ -220,7 +220,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const hurried = new BatchTenantDataTransfer(
         new LedgerManifest(),
         connections,
-        new SystemClock(),
+        new SteppingClock(5),
         { ...OPTIONS, batchSize: 1, callBudgetMs: 1 },
       );
 
@@ -350,7 +350,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const careful = new BatchTenantDataTransfer(
         new LedgerManifest(),
         connections,
-        new SystemClock(),
+        new FixedClock(),
         { ...OPTIONS, batchSize: 3, deltaMarginMs: 0 },
       );
 
@@ -369,7 +369,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const withPostings = new BatchTenantDataTransfer(
         new LedgerWithPostingsManifest(),
         connections,
-        new SystemClock(),
+        new FixedClock(),
         OPTIONS,
       );
       await withPostings.sync(move);
@@ -400,7 +400,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const withPostings = new BatchTenantDataTransfer(
         new LedgerWithPostingsManifest(),
         connections,
-        new SystemClock(),
+        new FixedClock(),
         OPTIONS,
       );
       const kept = await seedLedger(source, tenantId, '1', []);

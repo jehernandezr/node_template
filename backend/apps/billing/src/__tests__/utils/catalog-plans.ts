@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Currency, PlanPeriodicity, UsageMetric } from '@contracts/billing';
 import { BillingError } from '../../shared/errors/billing.error.ts';
 import { BillingErrorCode } from '@contracts/billing';
@@ -6,8 +7,9 @@ import { Plan, type PlanState } from '../../modules/plans/index.ts';
 
 /** A fixed plan catalog: a free trial, a basic plan with five users and a pro plan with fifty. */
 export class CatalogPlans extends PlansFacade {
+  private static readonly ids = new SequentialIdGenerator();
   static readonly TRIAL: PlanState = {
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c01',
+    id: CatalogPlans.ids.next().toString(),
     code: 'trial',
     name: 'Trial',
     priceMinor: 0,
@@ -18,7 +20,7 @@ export class CatalogPlans extends PlansFacade {
   };
 
   static readonly BASIC: PlanState = {
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c02',
+    id: CatalogPlans.ids.next().toString(),
     code: 'basic',
     name: 'Basic',
     priceMinor: 90_000,
@@ -29,7 +31,7 @@ export class CatalogPlans extends PlansFacade {
   };
 
   static readonly PRO: PlanState = {
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c03',
+    id: CatalogPlans.ids.next().toString(),
     code: 'pro',
     name: 'Pro',
     priceMinor: 300_000,

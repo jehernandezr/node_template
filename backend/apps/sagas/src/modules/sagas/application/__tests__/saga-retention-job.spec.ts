@@ -1,12 +1,20 @@
 import { JobScheduleKind } from '@platform/kernel';
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { SagaSettings } from '../saga-settings.ts';
 import { SagaStatus, SagaJob } from '../../domain/saga.enum.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 import { SagaRetentionJob } from '../saga-retention-job.ts';
 
-const NOW = SagaInstanceBuilder.NOW;
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
+const NOW = clock.now();
 const RETENTION_MS = 60_000;
 
 function settings(): SagaSettings {
@@ -23,7 +31,8 @@ function settings(): SagaSettings {
 
 /** Saga with the given status and age, relative to `NOW`. */
 function saga(id: string, status: SagaStatus, ageMs: number) {
-  return SagaInstanceBuilder.aSaga()
+  return sagas
+    .aSaga()
     .with({
       id,
       status,

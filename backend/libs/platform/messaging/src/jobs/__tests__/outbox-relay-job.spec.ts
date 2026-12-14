@@ -1,10 +1,9 @@
-import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import {
-  JobScheduleKind,
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { JobScheduleKind } from '@platform/kernel';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
@@ -29,7 +28,7 @@ import { OutboxMetric } from '../../outbox/outbox-metric.enum.ts';
 import { OutboxRelayJob } from '../outbox-relay-job.ts';
 import { TwiceRelayScopes } from './utils/twice-relay-scopes.ts';
 
-const t0 = new Date('2026-01-01T00:00:00.000Z');
+const t0 = new FixedClock().now();
 const events = new TopicDef('user-events');
 
 const UserRegistered = defineEvent({
@@ -52,7 +51,7 @@ function setup() {
   const store = new InMemoryOutboxStore({ clock });
   const publisher = new RecordingEnvelopePublisher();
   const relay = new OutboxRelay({
-    ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
+    ids: new SequentialIdGenerator(),
     store,
     publisher,
     topology,

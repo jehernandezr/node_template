@@ -1,3 +1,5 @@
+import { DurationMs } from '@platform/kernel';
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   BillingErrorCode,
   BillingLimits,
@@ -16,10 +18,12 @@ import { GetEntitlementsUseCase } from '../get-entitlements.use-case.ts';
 import { GetUsageOverviewUseCase } from '../get-usage-overview.use-case.ts';
 import { SummarizeUsageUseCase } from '../summarize-usage.use-case.ts';
 
+const ids = new SequentialIdGenerator();
+
 const TENANT = SubscriptionsHarness.TENANT;
 
 const OPEN_INVOICE: InvoiceSummary = {
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  id: ids.next().toString(),
   number: 'INV-1',
   period: { start: '2026-11-01', end: '2026-12-01' },
   status: InvoiceStatus.Issued,
@@ -64,7 +68,10 @@ class EntitlementsHarness extends SubscriptionsHarness {
   async suspend(): Promise<void> {
     const subscription = this.subscriptions.current();
     subscription?.markPastDue(this.clock.now());
-    subscription?.suspendIfOverdue(new Date('2026-12-31T00:00:00.000Z'), 7);
+    subscription?.suspendIfOverdue(
+      new Date(this.clock.now().getTime() + 8 * DurationMs.Day),
+      7,
+    );
     if (subscription !== undefined) {
       await this.subscriptions.update(subscription);
     }

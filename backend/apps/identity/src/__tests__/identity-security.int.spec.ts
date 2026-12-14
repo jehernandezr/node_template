@@ -1,3 +1,4 @@
+import { Clock } from '@platform/kernel';
 import {
   ActivateTenantRpc,
   CreateTenantRpc,
@@ -28,7 +29,6 @@ import {
   IdentityJourney,
   IdentityTestApp,
   SoftwareAuthenticator,
-  TestIds,
   type SessionTokensBody,
 } from './utils/index.ts';
 
@@ -67,7 +67,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
     session: SessionTokensBody,
     slug: string,
   ): Promise<{ tenantId: string; client: HttpTestClient }> => {
-    const tenantId = TestIds.next();
+    const tenantId = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug,
@@ -124,9 +124,11 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
         body: {
           email: leo.email,
           password: IdentityJourney.PASSWORD,
-          device: new DeviceKey().signed(IdentityRoute.SignIn, deviceId, [
-            leo.email,
-          ]),
+          device: new DeviceKey(app.clock).signed(
+            IdentityRoute.SignIn,
+            deviceId,
+            [leo.email],
+          ),
         },
       });
 
@@ -648,7 +650,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
     const deliver = (type: IdentityEvent, tenantId: string, data: object) =>
       app.get(MessageDispatcher).dispatch(
         EnvelopeBuilder.anEnvelope({
-          id: TestIds.next(),
+          id: app.ids.next().toString(),
           type,
           source: 'identity',
           tenantid: tenantId,
@@ -682,7 +684,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
           userId: String(claims['sub']),
           tenantId: String(claims['tid']),
           reason: RevocationReason.Compromised,
-          revokedAt: new Date().toISOString(),
+          revokedAt: app.get(Clock).now().toISOString(),
         },
       );
 
@@ -702,7 +704,9 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
       await deliver(IdentityEvent.TokensRevoked, String(claims['htid']), {
         scope: RevocationScope.User,
         subjectId: String(claims['sub']),
-        revokedBefore: new Date(Date.now() + 2_000).toISOString(),
+        revokedBefore: new Date(
+          app.get(Clock).now().getTime() + 2_000,
+        ).toISOString(),
       });
 
       const rejected = Eventually.until(

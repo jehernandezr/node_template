@@ -14,9 +14,11 @@ import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { InternalAccessGrantSource } from '../internal-access-grant-source.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
-const MEMBER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-const STRANGER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f09';
+const testIds = new SequentialIdGenerator();
+
+const TENANT = testIds.next().toString();
+const MEMBER = testIds.next().toString();
+const STRANGER = testIds.next().toString();
 
 /** Fake identity: knows the access of a single tenant member. */
 class StubUserAccessHandler extends RpcHandler<typeof GetUserAccessRpc> {

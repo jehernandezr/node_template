@@ -10,9 +10,12 @@ import {
 import { ChargeInvoiceUseCase } from '../charge-invoice.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
+const testIds = new SequentialIdGenerator();
+const ID = testIds.next().toString();
+
 const REQUEST = {
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
-  invoiceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  tenantId: testIds.next().toString(),
+  invoiceId: testIds.next().toString(),
   invoiceNumber: 'FAC-000001',
   attempt: 1,
   amountMinor: 189_000,
@@ -20,7 +23,7 @@ const REQUEST = {
 };
 
 class ChargeHarness {
-  readonly clock = new FixedClock(new Date('2026-12-01T00:05:00.000Z'));
+  readonly clock = new FixedClock();
   readonly provider = new ApprovingPaymentProvider();
   readonly tenant = new TenantTestContext(new RecordingLogger());
   readonly attempts: InMemoryPaymentAttempts;
@@ -133,7 +136,7 @@ describe('ChargeInvoiceUseCase', () => {
     const { attempts } = harness;
     await harness.inTenant(() =>
       attempts.reserve({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e09',
+        id: ID,
         invoiceId: REQUEST.invoiceId,
         attempt: 1,
         status: PaymentStatus.Requested,
@@ -147,7 +150,7 @@ describe('ChargeInvoiceUseCase', () => {
     expect(result.status).toBe(PaymentStatus.Approved);
     expect(attempts.all()).toEqual([
       expect.objectContaining({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e09',
+        id: ID,
         status: PaymentStatus.Approved,
       }),
     ]);

@@ -1,6 +1,5 @@
 import {
   JobScheduleKind,
-  SystemClock,
   type Clock,
   type JobLock,
   DurationMs,
@@ -26,7 +25,7 @@ import {
 } from '../scheduling-metric.enum.ts';
 import { RecordingJob, RecordingJobBehavior } from './utils/index.ts';
 
-const START = new Date('2026-11-14T10:00:00.000Z');
+const START = new FixedClock().now();
 const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
 
 interface RunnerFixture {
@@ -252,7 +251,7 @@ describe('JobRunner', () => {
 
     it('keeps the lock of a run that outlives its timeout, so another runner never overlaps it', async () => {
       jest.useFakeTimers();
-      const clock = new SystemClock();
+      const clock = new FixedClock();
       const lock = new InProcessJobLock(clock, new FixedRandomSource([0.5], 1));
       const first = createRunner({ clock, lock });
       const second = createRunner({ clock, lock });
@@ -528,7 +527,7 @@ describe('JobRunner', () => {
 
     it('runs at the next minute boundary', async () => {
       const { runner } = createRunner({
-        clock: new FixedClock(new Date('2026-11-14T10:00:00.000Z')),
+        clock: new FixedClock(START),
       });
       const job = new RecordingJob({
         name: 'job',

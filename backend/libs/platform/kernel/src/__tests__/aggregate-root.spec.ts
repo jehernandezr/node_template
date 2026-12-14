@@ -1,6 +1,7 @@
 import { AggregateRoot } from '../aggregate-root.ts';
 import type { DomainEvent } from '../domain-event.ts';
 import type { Id } from '../ids/id.ts';
+import { FixedClock } from './utils/doubles/fixed-clock.ts';
 import { SequentialIdGenerator } from './utils/doubles/sequential-id-generator.ts';
 
 class Order extends AggregateRoot {
@@ -12,7 +13,7 @@ class Order extends AggregateRoot {
     this.addDomainEvent({
       id: eventId,
       type: 'sales.order.placed',
-      occurredAt: new Date('2025-01-01T00:00:00Z'),
+      occurredAt: new FixedClock().now(),
       aggregateId: this.id.toString(),
       payload: { total: 10 },
     });
@@ -32,7 +33,7 @@ class TypedOrder extends AggregateRoot<Id, DomainEvent<ShopEventType>> {
     this.addDomainEvent({
       id: eventId,
       type: ShopEventType.Placed,
-      occurredAt: new Date('2025-01-01T00:00:00Z'),
+      occurredAt: new FixedClock().now(),
       aggregateId: this.id.toString(),
       payload: {},
     });

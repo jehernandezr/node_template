@@ -8,7 +8,7 @@ import { StaticCredentialsProvider } from '../../__tests__/utils/index.ts';
 describe('InternalRequestSignerSelector', () => {
   const dependencies = {
     hmacSecret: 'selector-secret',
-    clock: new FixedClock(new Date('2026-01-01T00:00:00.000Z')),
+    clock: new FixedClock(),
     credentials: new StaticCredentialsProvider({
       accessKeyId: 'test-access-key-id',
       secretAccessKey: 'test-secret-access-key',

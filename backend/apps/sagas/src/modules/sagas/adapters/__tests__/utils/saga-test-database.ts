@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { TenantContext } from '@platform/observability';
 import { RecordingLogger } from '@platform/observability/test-utils';
 import {
@@ -64,7 +65,7 @@ export class SagaTestDatabase {
       catalog: this.db.catalog,
       lister: this.db.lister,
       routes: new TypeOrmKeyRouteStore(this.db.catalog),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       logger: new RecordingLogger(),
     });
   }

@@ -2,6 +2,7 @@ import { DurationMs } from '@platform/kernel';
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import {
   ContainerRuntime,
+  FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { AuthMethodReference } from '@contracts/identity';
@@ -18,14 +19,14 @@ import { TypeOrmMfaFactorRepository } from '../adapters/typeorm-mfa-factor.repos
 import { GatedMfaFactorRepository } from './utils/gated-mfa-factor-repository.ts';
 import { MfaHarness } from './utils/index.ts';
 
-const NOW = new Date('2026-11-30T10:00:00.000Z');
+const NOW = new FixedClock().now();
 
 let sequence = 0;
 const recoveryOf = (userId: string): MfaRecovery => {
   sequence += 1;
   const suffix = sequence.toString(16).padStart(4, '0');
   return {
-    id: `0193f1c2-7c3a-7d2e-9a41-5b6c7d8e${suffix}`,
+    id: MfaHarness.ids.next().toString(),
     userId,
     tokenHash: `digest-${suffix}`,
     requestedAt: NOW,
@@ -101,13 +102,16 @@ new ContainerRuntime(process.env).describeIfAvailable(
         database.runAs(ShardedTestDatabase.TENANT_A, () =>
           repository
             .forUser(MfaHarness.USER)
-            .countRecoveriesSince(MfaHarness.USER.userId, new Date(0)),
+            .countRecoveriesSince(
+              MfaHarness.USER.userId,
+              new Date(NOW.getTime() - DurationMs.Day),
+            ),
         ),
       ).resolves.toBe(1);
     });
 
     it('deletes a recovery so it neither blocks a new one nor counts toward the next wait', async () => {
-      const userId = '0193f1c2-7c3a-7d2e-9a41-5b6c7d8e9b05';
+      const userId = MfaHarness.ids.next().toString();
       const discarded = recoveryOf(userId);
       await database.runAs(ShardedTestDatabase.TENANT_A, () =>
         forUser(userId).insertRecovery(discarded),
@@ -119,7 +123,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       await expect(
         database.runAs(ShardedTestDatabase.TENANT_A, () =>
-          forUser(userId).countRecoveriesSince(userId, new Date(0)),
+          forUser(userId).countRecoveriesSince(
+            userId,
+            new Date(NOW.getTime() - DurationMs.Day),
+          ),
         ),
       ).resolves.toBe(0);
       await expect(

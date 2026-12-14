@@ -4,7 +4,6 @@ import type { RateLimitResult } from '../../rate-limit-result.ts';
 import type { RateLimitRule } from '../../rate-limit-rule.ts';
 import type { RateLimiter } from '../../rate-limiter.ts';
 
-const START = new Date('2025-01-01T00:00:00.000Z');
 const KEY = 'k';
 const RULE: RateLimitRule = { name: 'contract.rule', limit: 3, windowMs: 1000 };
 
@@ -18,7 +17,7 @@ export function runRateLimiterContract(
 ): void {
   describe(name, () => {
     it('admits the first units of the window and reports the count', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await expect(limiter.consume(KEY, RULE)).resolves.toEqual({
         allowed: true,
         count: 1,
@@ -40,7 +39,7 @@ export function runRateLimiterContract(
     });
 
     it('rejects over the limit with the wait and does not count the rejection', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await consumeTimes(limiter, 3);
       const rejected: RateLimitResult = {
         allowed: false,
@@ -53,7 +52,7 @@ export function runRateLimiterContract(
     });
 
     it('weighs the previous window and reports the wait for the next unit', async () => {
-      const clock = new FixedClock(START);
+      const clock = new FixedClock();
       const limiter = factory(clock);
       await consumeTimes(limiter, 3);
       clock.advance(1334);
@@ -80,7 +79,7 @@ export function runRateLimiterContract(
     });
 
     it('starts from zero after reset', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await consumeTimes(limiter, 3);
       await limiter.reset(KEY, RULE);
       await expect(limiter.peek(KEY, RULE)).resolves.toEqual({
@@ -92,7 +91,7 @@ export function runRateLimiterContract(
     });
 
     it('gives back units it counted in the window', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await consumeTimes(limiter, 3);
       await limiter.release(KEY, RULE);
       await expect(limiter.peek(KEY, RULE)).resolves.toEqual({
@@ -108,7 +107,7 @@ export function runRateLimiterContract(
     });
 
     it('gives back off the previous window once the window moved on', async () => {
-      const clock = new FixedClock(START);
+      const clock = new FixedClock();
       const limiter = factory(clock);
       await consumeTimes(limiter, 3);
       clock.advance(RULE.windowMs);
@@ -120,7 +119,7 @@ export function runRateLimiterContract(
     });
 
     it('never gives back below zero', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await limiter.release(KEY, RULE);
       await limiter.consume(KEY, RULE);
       await limiter.release(KEY, RULE, 3);
@@ -134,7 +133,7 @@ export function runRateLimiterContract(
     });
 
     it('keeps keys and rule names apart', async () => {
-      const limiter = factory(new FixedClock(START));
+      const limiter = factory(new FixedClock());
       await consumeTimes(limiter, 3);
       await expect(limiter.peek('other', RULE)).resolves.toMatchObject({
         count: 0,
@@ -156,7 +155,7 @@ export function runRateLimiterContract(
     ])(
       'rejects %s with InvalidArgumentError and counts nothing',
       async (_label, call) => {
-        const limiter = factory(new FixedClock(START));
+        const limiter = factory(new FixedClock());
         await expect(call(limiter)).rejects.toBeInstanceOf(
           InvalidArgumentError,
         );

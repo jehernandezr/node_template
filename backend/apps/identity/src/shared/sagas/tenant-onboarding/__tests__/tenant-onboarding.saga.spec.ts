@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { BillingErrorCode, BillingRpc } from '@contracts/billing';
 import {
   IdentityErrorCode,
@@ -23,22 +24,25 @@ import { SagasRpc } from '@contracts/sagas';
 import type { TenantOnboardingState } from '../tenant-onboarding.saga.ts';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
 
+const ids = new SequentialIdGenerator();
+const TENANT_ID = ids.next().toString();
+
 const LEASE_EXPIRED_MS = 30_001;
 /** Index of the step that opens the account: it comes after creating the tenant and placing it in the four directories. */
 const OPEN_ACCOUNT_STEP = 5;
-const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
+const SAGA_ID = ids.next().toString();
 const STATE: TenantOnboardingState = {
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
+  tenantId: TENANT_ID,
   slug: 'acme',
   name: 'Acme',
   region: 'eu',
   owner: {
-    userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-    homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+    userId: ids.next().toString(),
+    homeTenantId: ids.next().toString(),
   },
-  welcomeId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  welcomeId: ids.next().toString(),
   directory: {
-    tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
+    tenantId: TENANT_ID,
     region: 'eu',
     groups: ['shard_1'],
     dedicated: false,

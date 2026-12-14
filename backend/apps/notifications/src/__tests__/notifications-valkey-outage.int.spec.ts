@@ -6,23 +6,29 @@ import {
 } from '@contracts/notifications';
 import { ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { HealthState } from '@platform/kernel';
-import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { NotificationsTestApp } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const STREAM = '/v1/notifications/stream';
 const CARLA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b21',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_A,
   email: 'carla.outage@example.com',
 };
 const DIEGO = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b22',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_B,
   email: 'diego.outage@example.com',
 };
 const ERIN = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b23',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_A,
   email: 'erin.outage@example.com',
 };
@@ -140,7 +146,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('stores a notification in the inbox and mails it without live frames', async () => {
       const outcome = await app.internal().invoke(NotifyUserRpc, {
-        notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d71',
+        notificationId: ids.next().toString(),
         user: { userId: DIEGO.userId, homeTenantId: DIEGO.tenantId },
         tenantId: DIEGO.tenantId,
         type: NotificationType.InvoiceIssued,

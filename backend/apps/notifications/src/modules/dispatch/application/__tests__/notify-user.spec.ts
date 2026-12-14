@@ -19,7 +19,7 @@ const emailDelivery = (harness: DispatchHarness) =>
 describe('NotifyUserUseCase', () => {
   it('sends nothing to an erased user and stores nothing for it', async () => {
     const harness = new DispatchHarness();
-    await harness.erasures.mark(DispatchHarness.ANA, new Date());
+    await harness.erasures.mark(DispatchHarness.ANA, harness.clock.now());
 
     const channels = await harness.notifyUser.notify(harness.input());
 
@@ -167,7 +167,7 @@ describe('NotifyUserUseCase', () => {
     const channels = await harness.notifyUser.notify(
       harness.input({
         user: {
-          userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b99',
+          userId: DispatchHarness.ids.next().toString(),
           homeTenantId: DispatchHarness.TENANT,
         },
       }),
@@ -219,7 +219,7 @@ describe('NotifyUserUseCase', () => {
     it('retries the rest of the batch when one delivery at its head throws, and reports it', async () => {
       const harness = new DispatchHarness();
       const bea = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
+        userId: DispatchHarness.ids.next().toString(),
         homeTenantId: DispatchHarness.TENANT,
       };
       harness.recipients.add({
@@ -233,7 +233,7 @@ describe('NotifyUserUseCase', () => {
       harness.clock.advance(1_000);
       await harness.notifyUser.notify(
         harness.input({
-          notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02',
+          notificationId: DispatchHarness.ids.next().toString(),
           user: bea,
         }),
       );
@@ -304,8 +304,8 @@ describe('NotifyUserUseCase', () => {
     it('leaves a delivery just stored as pending to its own send and retries it after the margin', async () => {
       const harness = new DispatchHarness();
       await harness.deliveries.save({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c71',
-        notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d71',
+        id: DispatchHarness.ids.next().toString(),
+        notificationId: DispatchHarness.ids.next().toString(),
         userId: DispatchHarness.ANA.userId,
         homeTenantId: DispatchHarness.ANA.homeTenantId,
         channel: NotificationChannel.Email,

@@ -1,5 +1,5 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '@platform/sharding';
-import { SystemClock } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
 import type { FactoryProvider } from '@nestjs/common';
 import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
@@ -355,7 +355,7 @@ describe('PlatformRuntimeModule', () => {
           providers.find((provider) => provider.provide === token)?.useFactory;
         const router = new ShardRouter({
           strategy: new ConsistentHashStrategy(),
-          clock: new SystemClock(),
+          clock: new FixedClock(),
           directory: new InMemoryDirectoryStore(),
         });
         const built = [

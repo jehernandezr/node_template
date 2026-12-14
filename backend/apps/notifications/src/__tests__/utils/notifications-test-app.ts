@@ -2,6 +2,7 @@ import type { ConfigEnv } from '@platform/config';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { randomBytes } from 'node:crypto';
 import type { HttpTestClient } from '@platform/http/test-utils';
+import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   IdentityStub,
   InternalRpcsClient,
@@ -20,10 +21,10 @@ import { EmailSenderKind } from '../../shared/enums/email-sender-kind.enum.ts';
  * by `IdentityStub`. Places a tenant in each shard.
  */
 export class NotificationsTestApp {
-  static readonly TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-  static readonly TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT_A = NotificationsTestApp.ids.next().toString();
+  static readonly TENANT_B = NotificationsTestApp.ids.next().toString();
   static readonly FROM = 'no-reply@notifications.test';
-  private static readonly POLL_MS = 100;
 
   readonly servers = new ServiceTestServers('notifications');
   readonly identity = new IdentityStub();
@@ -103,15 +104,10 @@ export class NotificationsTestApp {
    * @param timeoutMs Longest wait.
    */
   async waitForMailTo(to: string, timeoutMs: number): Promise<void> {
-    const deadline = Date.now() + timeoutMs;
-    while (!this.received().some((mail) => mail.to === to)) {
-      if (Date.now() > deadline) {
-        throw new Error(`No email arrived for ${to} in ${timeoutMs} ms`);
-      }
-      await new Promise((resolve) =>
-        setTimeout(resolve, NotificationsTestApp.POLL_MS),
-      );
-    }
+    await Eventually.until(
+      () => this.received().some((mail) => mail.to === to),
+      timeoutMs,
+    );
   }
 
   /** From now on the email provider refuses every email, as one that fails for a while. */

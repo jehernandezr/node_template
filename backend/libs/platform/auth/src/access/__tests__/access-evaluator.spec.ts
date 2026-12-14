@@ -1,3 +1,5 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AccessKind, Access } from '@contracts/platform';
 import {
   AuthMethodReference,
@@ -19,10 +21,12 @@ import { AccessEvaluator } from '../access-evaluator.ts';
 import { AccessOutcome } from '../access-outcome.enum.ts';
 import type { AccessRequirement } from '@contracts/platform';
 
-/** `jti` of the test access token. */
-const JTI = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05';
+const ids = new SequentialIdGenerator();
 
-const NOW = new Date('2026-01-15T12:00:00.000Z');
+/** `jti` of the test access token. */
+const JTI = AccessTokenBuilder.TOKEN_ID;
+
+const NOW = new FixedClock().now();
 const NOW_SECONDS = NOW.getTime() / 1000;
 
 /** Builders of actors and grants for the evaluator cases. */
@@ -30,10 +34,10 @@ class Fixtures {
   static user(overrides: Partial<UserActor> = {}): UserActor {
     return {
       kind: ActorType.User,
-      userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01',
-      tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-      homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-      sessionId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04',
+      userId: AccessTokenBuilder.USER_ID,
+      tenantId: AccessTokenBuilder.TENANT_ID,
+      homeTenantId: AccessTokenBuilder.TENANT_ID,
+      sessionId: AccessTokenBuilder.SESSION_ID,
       audience: TokenAudience.Api,
       authMethods: [AuthMethodReference.Password],
       authTime: NOW_SECONDS,
@@ -50,9 +54,9 @@ class Fixtures {
   static serviceAccount(): ServiceAccountActor {
     return {
       kind: ActorType.ServiceAccount,
-      serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-      apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-      tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+      serviceAccountId: ids.next().toString(),
+      apiKeyId: ids.next().toString(),
+      tenantId: AccessTokenBuilder.TENANT_ID,
       permissions: [Permission.TasksRead],
     };
   }

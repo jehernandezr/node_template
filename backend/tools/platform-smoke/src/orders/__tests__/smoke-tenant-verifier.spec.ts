@@ -1,15 +1,24 @@
-import type { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { TenantStatus } from '@platform/sharding';
+import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { SmokeTenantVerifier } from '../smoke-tenant-verifier.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 function verifierWith(known: readonly string[]): SmokeTenantVerifier {
-  const directory = {
-    getPlacement: (tenantId: string) =>
-      Promise.resolve(
-        known.includes(tenantId) ? { tenantId, shardGroup: ['shard'] } : null,
-      ),
-  } as unknown as TypeOrmDirectoryStore;
+  const directory = new InMemoryDirectoryStore();
+  for (const tenantId of known) {
+    directory.setPlacement({
+      tenantId,
+      region: 'eu',
+      shardGroup: ['shard'],
+      status: TenantStatus.Active,
+      version: 1,
+      dedicated: false,
+    });
+  }
   return new SmokeTenantVerifier(directory);
 }
 

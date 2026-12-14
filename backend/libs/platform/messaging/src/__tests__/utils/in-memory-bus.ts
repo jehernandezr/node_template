@@ -1,10 +1,5 @@
-import {
-  type Clock,
-  type IdGenerator,
-  SystemClock,
-  UuidV7IdGenerator,
-  SystemRandomSource,
-} from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { type Clock, type IdGenerator } from '@platform/kernel';
 import type { TraceContextRestorer } from '@platform/observability';
 import type {
   CommandDefinition,
@@ -79,13 +74,11 @@ export class InMemoryBus implements MessageBus {
   constructor(topology: Topology, options: InMemoryBusOptions) {
     topology.assertValid();
     this.topology = topology;
-    this.clockSource = options.clock ?? new SystemClock();
+    this.clockSource = options.clock ?? new FixedClock();
     this.factory = new OutboundMessageFactory(topology, {
       source: options.source,
       clock: this.clockSource,
-      ids:
-        options.ids ??
-        new UuidV7IdGenerator(this.clockSource, new SystemRandomSource()),
+      ids: options.ids ?? new SequentialIdGenerator(),
       restorer: options.restorer,
     });
     for (const queue of topology.queues) {

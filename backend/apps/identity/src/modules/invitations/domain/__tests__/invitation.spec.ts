@@ -1,9 +1,12 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { InvitationStatus } from '@contracts/identity';
 import { InvitationToken } from '../invitation-token.ts';
 import { Invitation } from '../invitation.ts';
 
-const NOW = new Date('2026-11-16T10:00:00.000Z');
-const LATER = new Date('2026-11-24T10:00:00.000Z');
+const NOW = new FixedClock().now();
+const EXPIRES_AT = new Date(NOW.getTime() + 7 * DurationMs.Day);
+const LATER = new Date(NOW.getTime() + 8 * DurationMs.Day);
 
 function anInvitation(): Invitation {
   return Invitation.issue({
@@ -13,7 +16,7 @@ function anInvitation(): Invitation {
     groupIds: [],
     invitedBy: 'u-1',
     tokenHash: 'h',
-    expiresAt: new Date('2026-11-23T10:00:00.000Z'),
+    expiresAt: EXPIRES_AT,
   });
 }
 

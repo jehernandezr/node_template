@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   AccessResolver,
   AccessEvaluator,
@@ -5,7 +6,6 @@ import {
   type Actor,
 } from '@platform/auth';
 import { ActorType } from '@platform/observability';
-import { SystemClock } from '@platform/kernel';
 import {
   AuthMethodReference,
   FeatureFlag,
@@ -46,6 +46,8 @@ const grant = (
   ...extra,
 });
 
+const NOW_SECONDS = Math.floor(new FixedClock().now().getTime() / 1000);
+
 const user: Actor = {
   kind: ActorType.User,
   userId: 'user',
@@ -54,12 +56,12 @@ const user: Actor = {
   sessionId: 'session',
   audience: TokenAudience.Api,
   authMethods: [AuthMethodReference.Password],
-  authTime: Math.floor(Date.now() / 1000),
+  authTime: NOW_SECONDS,
   roles: [],
   platformRoles: [],
   permissionVersion: '1.1',
   region: 'us',
-  sessionExpiresAt: Math.floor(Date.now() / 1000) + 3600,
+  sessionExpiresAt: NOW_SECONDS + 3600,
   tokenId: 'token',
 };
 
@@ -75,7 +77,7 @@ function routeWith(access: RouteDefinition['access']): RouteDefinition {
 
 describe('EndpointAuthorizer', () => {
   const evaluator = new AccessEvaluator();
-  const clock = new SystemClock();
+  const clock = new FixedClock();
 
   it('lets a public route through without looking up the grant', async () => {
     const resolver = new CountingResolver(grant());

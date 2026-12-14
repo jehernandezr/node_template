@@ -4,6 +4,7 @@ import type { UserRef } from '@contracts/platform';
 import {
   FixedClock,
   InMemoryTransactionManager,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.ts';
@@ -50,13 +51,15 @@ class InMemoryFailedDeliveries extends FailedDeliveries {
 
 /** `NotifyUserUseCase` and its retry job over fakes, with deterministic clock and ids. */
 export class DispatchHarness {
-  static readonly TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+  static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT = DispatchHarness.ids.next().toString();
   static readonly ANA: UserRef = {
-    userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+    userId: DispatchHarness.ids.next().toString(),
     homeTenantId: DispatchHarness.TENANT,
   };
+  static readonly NOTIFICATION_ID = DispatchHarness.ids.next().toString();
 
-  readonly clock = new FixedClock(new Date('2026-11-20T15:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly preferences = new FixedPreferences();
   readonly inbox = new InMemoryInbox();
   readonly realtime = new RecordingRealtime();
@@ -113,7 +116,7 @@ export class DispatchHarness {
 
   input(overrides: Partial<NotifyInput> = {}): NotifyInput {
     return {
-      notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+      notificationId: DispatchHarness.NOTIFICATION_ID,
       user: DispatchHarness.ANA,
       tenantId: DispatchHarness.TENANT,
       type: NotificationType.InvoiceIssued,

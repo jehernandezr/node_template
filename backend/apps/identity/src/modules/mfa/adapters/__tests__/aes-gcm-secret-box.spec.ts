@@ -1,12 +1,15 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { Secret } from '@platform/config';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
 import { IdentitySettings } from '../../../../identity.settings.ts';
 import { AesGcmSecretBox } from '../aes-gcm-secret-box.ts';
 
+const ids = new SequentialIdGenerator();
+
 const DATA_KEY = 'spec'.repeat(8);
-const ANA = '01941f29-7c00-7000-8000-0000000000a1';
-const BEA = '01941f29-7c00-7000-8000-0000000000b2';
+const ANA = ids.next().toString();
+const BEA = ids.next().toString();
 
 const box = () =>
   new AesGcmSecretBox(

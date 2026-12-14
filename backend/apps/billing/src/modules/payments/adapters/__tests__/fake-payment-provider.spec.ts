@@ -1,14 +1,18 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Currency } from '@contracts/billing';
 import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.ts';
 import { PaymentStatus } from '../../domain/payment-status.enum.ts';
 import { FakePaymentProvider } from '../fake-payment-provider.ts';
 
+const ids = new SequentialIdGenerator();
+const ATTEMPT_ID = ids.next().toString();
+
 const request = {
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
-  invoiceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  tenantId: ids.next().toString(),
+  invoiceId: ids.next().toString(),
   invoiceNumber: 'FAC-000001',
   attempt: 1,
-  attemptId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+  attemptId: ATTEMPT_ID,
   amountMinor: 49_900,
   currency: Currency.Cop,
 };
@@ -19,7 +23,7 @@ describe('FakePaymentProvider', () => {
       FakePaymentOutcome.Approved,
       {
         status: PaymentStatus.Approved,
-        reference: 'fake-0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+        reference: `fake-${ATTEMPT_ID}`,
       },
     ],
     [
@@ -65,7 +69,7 @@ describe('FakePaymentProvider', () => {
       provider.charge({
         ...request,
         attempt: 2,
-        attemptId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e02',
+        attemptId: ids.next().toString(),
       }),
     ).resolves.not.toEqual(await provider.charge(request));
   });

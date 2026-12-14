@@ -75,7 +75,7 @@ describe('InMemoryProcessedMessageStore', () => {
     const store = new InMemoryProcessedMessageStore();
     const claim = await store.claim(ProcessedMessageKey.of('audit', 'm1'), {
       fingerprint: 'fp',
-      deadline: Deadline.after(1_000, new FixedClock(new Date())),
+      deadline: Deadline.after(1_000, new FixedClock()),
     });
     expect(claim.state).toBe(ClaimState.Acquired);
   });
@@ -83,7 +83,7 @@ describe('InMemoryProcessedMessageStore', () => {
 
 describe('InMemoryProcessedMessageStore contract', () => {
   runProcessedMessageStoreContract(() => {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new InMemoryProcessedMessageStore(
       clock,
       new SequentialIdGenerator(),

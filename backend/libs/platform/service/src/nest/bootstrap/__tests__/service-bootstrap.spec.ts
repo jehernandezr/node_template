@@ -14,7 +14,7 @@ import { ServiceHostModule } from '../../runtime/service-host.module.ts';
 import { ServiceBootstrap } from '../service-bootstrap.ts';
 import { AddressedLatticeTarget } from './utils/addressed-lattice-target.ts';
 import { BootstrapStep } from './utils/bootstrap-step.enum.ts';
-import { FakeNestApplication } from './utils/fake-nest-application.ts';
+import { RecordingNestApplication } from './utils/recording-nest-application.ts';
 import { ModuleTree } from './utils/module-tree.ts';
 import { RecordingApplicationFactory } from './utils/recording-application-factory.ts';
 import { RecordingHttpConfigurer } from './utils/recording-http-configurer.ts';
@@ -26,9 +26,7 @@ const ProbeRecorded = defineEvent({
   description: 'A probe was recorded.',
 });
 
-const LISTENING_SERVER = {
-  address: () => ({ address: '127.0.0.1', port: 4321 }),
-};
+const LISTENING_SERVER = { address: '127.0.0.1', family: 'IPv4', port: 4321 };
 
 describe('ServiceBootstrap', () => {
   const definition = ServiceDefinitionBuilder.aDefinition('identity').build();
@@ -44,7 +42,7 @@ describe('ServiceBootstrap', () => {
   describe('http', () => {
     it('configures and listens, in that order, and stops on a termination signal', async () => {
       const applications = new RecordingApplicationFactory(
-        new FakeNestApplication(steps, LISTENING_SERVER),
+        new RecordingNestApplication(steps, LISTENING_SERVER),
       );
 
       await ServiceBootstrap.http(definition, {
@@ -59,9 +57,10 @@ describe('ServiceBootstrap', () => {
     });
 
     it('closes the application and rethrows when listen fails', async () => {
-      const app = new FakeNestApplication(steps, LISTENING_SERVER).failListen(
-        new Error('address already in use'),
-      );
+      const app = new RecordingNestApplication(
+        steps,
+        LISTENING_SERVER,
+      ).failListen(new Error('address already in use'));
 
       await expect(
         ServiceBootstrap.http(definition, {
@@ -75,7 +74,7 @@ describe('ServiceBootstrap', () => {
     });
 
     it('listens on port 3000 and host 0.0.0.0 by default', async () => {
-      const app = new FakeNestApplication(steps, LISTENING_SERVER);
+      const app = new RecordingNestApplication(steps, LISTENING_SERVER);
 
       await ServiceBootstrap.http(definition, {
         env,
@@ -88,7 +87,7 @@ describe('ServiceBootstrap', () => {
 
     it('creates the application with the adapter of the options', async () => {
       const applications = new RecordingApplicationFactory(
-        new FakeNestApplication(steps, LISTENING_SERVER),
+        new RecordingNestApplication(steps, LISTENING_SERVER),
       );
       const adapter = {} as AbstractHttpAdapter;
 
@@ -109,7 +108,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(steps, LISTENING_SERVER),
+          new RecordingNestApplication(steps, LISTENING_SERVER),
         ),
       });
 
@@ -127,7 +126,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(
+          new RecordingNestApplication(
             steps,
             LISTENING_SERVER,
             new Map([[LatticeTargetServer, latticeTarget]]),
@@ -147,7 +146,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(steps, LISTENING_SERVER),
+          new RecordingNestApplication(steps, LISTENING_SERVER),
         ),
       });
 
@@ -159,7 +158,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(steps, { address: () => '/tmp/socket' }),
+          new RecordingNestApplication(steps, '/tmp/socket'),
         ),
       });
 
@@ -168,7 +167,7 @@ describe('ServiceBootstrap', () => {
 
     it('rejects an invalid definition without creating the application', async () => {
       const applications = new RecordingApplicationFactory(
-        new FakeNestApplication(steps, LISTENING_SERVER),
+        new RecordingNestApplication(steps, LISTENING_SERVER),
       );
       const invalid = ServiceDefinitionBuilder.aDefinition('identity')
         .with({ name: 'other' })
@@ -182,7 +181,7 @@ describe('ServiceBootstrap', () => {
 
     it('hosts the service root module with the env of the options', async () => {
       const applications = new RecordingApplicationFactory(
-        new FakeNestApplication(steps, LISTENING_SERVER),
+        new RecordingNestApplication(steps, LISTENING_SERVER),
       );
 
       await ServiceBootstrap.http(definition, {
@@ -204,7 +203,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(steps, undefined),
+          new RecordingNestApplication(steps, null),
         ),
       });
 
@@ -243,7 +242,7 @@ describe('ServiceBootstrap', () => {
         })
         .build();
       const applications = new RecordingApplicationFactory(
-        new FakeNestApplication(steps, undefined),
+        new RecordingNestApplication(steps, null),
       );
 
       await start(withQueue, {
@@ -264,7 +263,7 @@ describe('ServiceBootstrap', () => {
         env,
         termination,
         applications: new RecordingApplicationFactory(
-          new FakeNestApplication(steps, undefined),
+          new RecordingNestApplication(steps, null),
         ),
       });
 

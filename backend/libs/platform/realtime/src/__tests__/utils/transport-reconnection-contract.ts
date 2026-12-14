@@ -1,3 +1,4 @@
+import { AccessTokenBuilder } from '@platform/auth/test-utils';
 import { Eventually } from '@platform/kernel/test-utils';
 import type { PresenceTracker } from '../../presence/presence-tracker.ts';
 import type { RealtimePublisher } from '../../realtime-publisher.ts';
@@ -16,7 +17,6 @@ export interface MountedTransports {
 }
 
 const WAIT_MS = 5000;
-const POLL_MS = 20;
 
 /**
  * What every transport fulfills: delivers what is published, resumes without losing or repeating frames, closes on the
@@ -71,7 +71,7 @@ export function runTransportReconnectionContract(
 
     it('closes the connection when its session is revoked', async () => {
       const { auth, baseUrl, publisher } = mounted();
-      const sessionId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f99';
+      const sessionId = AccessTokenBuilder.anotherId();
       const client = await open(baseUrl, auth.token(sessionId));
 
       await publisher.publish(user, {
@@ -99,13 +99,10 @@ export function runTransportReconnectionContract(
 
       client.close();
 
-      let online = true;
-      const deadline = Date.now() + WAIT_MS;
-      while (online && Date.now() < deadline) {
-        online = await publisher.isOnline(user);
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-      }
-      expect(online).toBe(false);
+      await Eventually.until(
+        async () => !(await publisher.isOnline(user)),
+        WAIT_MS,
+      );
     });
 
     it('rejects a connection without a valid token', async () => {

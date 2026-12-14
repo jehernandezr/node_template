@@ -23,6 +23,8 @@ import { RecordingProcessedRpcStore } from './utils/recording-processed-rpc-stor
 import { RenewalSignalingStore } from './utils/renewal-signaling-store.ts';
 import { ServerHarness } from './utils/server-harness.ts';
 
+const ids = new SequentialIdGenerator();
+
 const Reserve = defineRpc({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
@@ -43,8 +45,8 @@ const Release = defineRpc({
   description: 'Releases a reservation.',
 });
 
-const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 
 const Assign = defineRpc({
   id: 'stock.assign.v1',

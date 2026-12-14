@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
@@ -11,7 +12,7 @@ import { FakeRateLimiter } from '../../__tests__/utils/index.ts';
 import { RateLimitTestModule } from './utils/rate-limit-test.module.ts';
 
 const RULE = { name: 'module', limit: 4, windowMs: 60_000 };
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 describe('RateLimitModule', () => {
   beforeEach(() => {

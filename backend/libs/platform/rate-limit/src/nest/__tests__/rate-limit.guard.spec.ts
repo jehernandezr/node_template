@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
@@ -7,7 +8,7 @@ import { RateLimitGuard } from '../rate-limit.guard.ts';
 import { RateLimitModule } from '../rate-limit.module.ts';
 import { FakeHttpExecutionContext } from './utils/fake-http-execution-context.ts';
 
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 class ProfileController {
   @RateLimit({ name: 'profile.read', limit: 2, windowMs: 60_000 })

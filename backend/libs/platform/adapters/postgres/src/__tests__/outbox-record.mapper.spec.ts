@@ -1,12 +1,14 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '@platform/persistence';
 import { OutboxStatus } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { OutboxEntity } from '../entities/outbox.entity.ts';
 import { OutboxRecordMapper } from '../stores/outbox-record.mapper.ts';
 
-const CREATED_AT = new Date('2026-01-01T00:00:00.000Z');
-const NEXT_AT = new Date('2026-01-01T00:05:00.000Z');
-const LEASE_AT = new Date('2026-01-01T00:01:00.000Z');
+const CREATED_AT = new FixedClock().now();
+const NEXT_AT = new Date(CREATED_AT.getTime() + 5 * DurationMs.Minute);
+const LEASE_AT = new Date(CREATED_AT.getTime() + DurationMs.Minute);
 
 function aRow(overrides: Partial<OutboxEntity> = {}): OutboxEntity {
   return Object.assign(new OutboxEntity(), {

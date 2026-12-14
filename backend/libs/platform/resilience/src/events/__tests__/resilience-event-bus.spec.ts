@@ -3,7 +3,7 @@ import { ResilienceEventBus } from '../resilience-event-bus.ts';
 import { ResilienceEventKind } from '../resilience-event-kind.enum.ts';
 import type { ResilienceEvent } from '../resilience-event.ts';
 
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 describe('ResilienceEventBus', () => {
   it('delivers each event with the clock timestamp to every subscriber', () => {

@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   FeatureFlag,
   Permission,
@@ -8,8 +9,10 @@ import {
 import { InMemoryAccessFacade } from '../../../modules/access/__tests__/utils/index.ts';
 import { AccessFacadeGrantSource } from '../access-facade-grant-source.ts';
 
-const USER = '018f0000-0000-7000-8000-000000000001';
-const TENANT = '018f0000-0000-7000-8000-0000000000a1';
+const ids = new SequentialIdGenerator();
+
+const USER = ids.next().toString();
+const TENANT = ids.next().toString();
 const ACCESS: UserAccess = {
   permissions: [Permission.TasksRead, Permission.TasksWrite],
   roles: ['member'],

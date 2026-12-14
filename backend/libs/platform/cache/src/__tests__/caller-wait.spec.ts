@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, PrimitivesErrorCode } from '@platform/primitives';
 import { CallerWait } from '../caller-wait.ts';
@@ -38,7 +37,7 @@ describe('CallerWait', () => {
 
   it('gives up mid-wait when the deadline expires while the work is pending', async () => {
     jest.useFakeTimers();
-    const clock = new SystemClock();
+    const clock = new FixedClock();
     const wait = new CallerWait(clock);
     const outcome = wait
       .wait(new Promise<never>(() => undefined), {

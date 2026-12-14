@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { ValkeyCommandExecutor } from '../../valkey-command-executor.ts';
 import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 import { ValkeyErrorTranslator } from '../../valkey-error-translator.ts';
@@ -10,7 +11,7 @@ export class ValkeyExecutors {
     return new ValkeyCommandExecutor(
       client,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     );
   }
 }

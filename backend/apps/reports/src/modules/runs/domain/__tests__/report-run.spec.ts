@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DurationMs } from '@platform/kernel';
 import {
   ReportFormat,
@@ -8,11 +9,13 @@ import {
 } from '@contracts/reports';
 import { ReportRun } from '../report-run.ts';
 
-const NOW = new Date('2026-11-20T10:00:00.000Z');
+const ids = new SequentialIdGenerator();
+
+const NOW = new FixedClock().now();
 
 const queued = () =>
   ReportRun.request({
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01',
+    id: ids.next().toString(),
     type: ReportType.TasksByStatus,
     format: ReportFormat.Csv,
     params: {
@@ -21,8 +24,8 @@ const queued = () =>
       granularity: ReportGranularity.Day,
     },
     requestedBy: {
-      userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-      homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+      userId: ids.next().toString(),
+      homeTenantId: ids.next().toString(),
     },
     now: NOW,
   });

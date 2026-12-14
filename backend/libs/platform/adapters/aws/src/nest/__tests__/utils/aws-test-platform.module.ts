@@ -1,8 +1,9 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import {
   TestDispatcherParts,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
+
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { MessageDispatcher } from '@platform/messaging';
@@ -33,12 +34,12 @@ import { RecordingLogger } from '@platform/observability/test-utils';
       provide: MessageDispatcher,
       useValue: new MessageDispatcher(
         {
-          clock: new SystemClock(),
+          clock: new FixedClock(),
           consumer: 'reports-work',
           processed: new InMemoryProcessedMessageStore(),
           topology: TestTopology.topology,
         },
-        TestDispatcherParts.with(new SystemRandomSource()),
+        TestDispatcherParts.with(new FixedRandomSource()),
       ),
     },
   ],

@@ -28,18 +28,19 @@ import { InMemoryTaskSearch } from './in-memory-task-search.ts';
 
 /** The task use cases built over in-memory fakes, with a deterministic clock and ids. */
 export class TasksHarness {
-  static readonly TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-  static readonly OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT = TasksHarness.ids.next().toString();
+  static readonly OTHER_TENANT = TasksHarness.ids.next().toString();
   static readonly ANA: UserRef = {
-    userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+    userId: TasksHarness.ids.next().toString(),
     homeTenantId: TasksHarness.TENANT,
   };
   static readonly BEA: UserRef = {
-    userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
+    userId: TasksHarness.ids.next().toString(),
     homeTenantId: TasksHarness.TENANT,
   };
 
-  readonly clock = new FixedClock(new Date('2026-11-20T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
   private readonly context = new RequestContextStore(

@@ -10,10 +10,14 @@ import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
  */
 export class StubQueryRunner extends PostgresQueryRunner {
   readonly calls: string[] = [];
+  /** The SQL of each `query`, in order. */
+  readonly statements: string[] = [];
   /** Responses of `query` in order: each call takes the first one; with none left it returns an empty result. */
   readonly responses: unknown[] = [];
   failOnCommit = false;
   failOnRelease = false;
+  /** When set, every `query` rejects with it: a database that drops the statements. */
+  queryFailure: Error | null = null;
 
   constructor(dataSource: DataSource, mode: ReplicationMode = 'master') {
     super(dataSource.driver as PostgresDriver, mode);
@@ -66,6 +70,10 @@ export class StubQueryRunner extends PostgresQueryRunner {
     useStructuredResult?: boolean,
   ): Promise<never> {
     this.calls.push(`query ${sql} ${JSON.stringify(parameters ?? [])}`);
+    this.statements.push(sql);
+    if (this.queryFailure !== null) {
+      return Promise.reject(this.queryFailure);
+    }
     const empty =
       useStructuredResult === true ? { records: [], raw: [], affected: 0 } : [];
     return Promise.resolve((this.responses.shift() ?? empty) as never);

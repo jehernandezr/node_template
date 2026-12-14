@@ -4,9 +4,9 @@ import {
   SecurityAlertType,
   UserStatus,
 } from '@contracts/identity';
-import { SystemRandomSource } from '@platform/kernel';
 import {
   FixedClock,
+  FixedRandomSource,
   InMemoryTransactionManager,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
@@ -26,16 +26,18 @@ import { PasswordAcceptance } from '../password-acceptance.ts';
 import { PasswordResetTokens } from '../password-reset-tokens.ts';
 import { PasswordVerifier } from '../password-verifier.ts';
 
+const ids = new SequentialIdGenerator();
+
 const USER = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 const NEW_PASSWORD = 'correct horse battery staple 42';
 const BREACHED = 'a long but widely leaked passphrase';
 
 /** The use case over doubles of every port, with one active user. */
 class ConfirmHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly credentials = new InMemoryPasswordCredentials();
   readonly sessions = new InMemorySessionsFacade();
   readonly alerts = new InMemorySecurityAlerts();
@@ -49,7 +51,7 @@ class ConfirmHarness {
   });
   readonly tokens = new PasswordResetTokens(
     new InMemoryPasswordResetRepository(),
-    new SecretGenerator(new SystemRandomSource()),
+    new SecretGenerator(new FixedRandomSource()),
     new HmacSecretHasher(['test', 'reset', 'pepper'].join('-')),
     new SequentialIdGenerator(),
     this.clock,

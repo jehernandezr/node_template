@@ -1,8 +1,11 @@
 import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
 import { TestDispatcherParts } from './utils/index.ts';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { defineCommand, defineEvent } from '@contracts/platform';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
 import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
@@ -74,11 +77,11 @@ function setup() {
   });
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: 'notifications',
       processed: new InMemoryProcessedMessageStore(),
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   return {
     bus,
@@ -154,12 +157,12 @@ describe('InMemoryBus', () => {
   it('validates the payload against the contract before enqueueing', async () => {
     const { bus } = setup();
     await expect(
-      bus.publish(TaskCreated, { id: 42 as unknown as string }),
+      bus.publish(TaskCreated, { id: JSON.parse('42') }),
     ).rejects.toMatchObject({
       code: MessagingErrorCode.InvalidPayload,
     });
     await expect(
-      bus.send(GenerateReport, { reportId: 1 as unknown as string }),
+      bus.send(GenerateReport, { reportId: JSON.parse('1') }),
     ).rejects.toMatchObject({
       code: MessagingErrorCode.InvalidPayload,
     });
@@ -245,11 +248,11 @@ describe('InMemoryBus', () => {
     const { bus, setClock } = setup();
     const reportDispatcher = new MessageDispatcher(
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         consumer: 'reports',
         processed: new InMemoryProcessedMessageStore(),
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     reportDispatcher.register(GenerateReport, () => undefined);
     await bus.send(GenerateReport, { reportId: 'r1' }, { delayMs: 5_000 });

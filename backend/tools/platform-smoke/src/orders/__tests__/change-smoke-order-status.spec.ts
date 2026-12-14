@@ -1,4 +1,7 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import {
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
 import { RecordingCacheAside } from '../../__tests__/utils/recording-cache-aside.ts';
 import { ChangeSmokeOrderStatus } from '../change-smoke-order-status.ts';
@@ -6,7 +9,9 @@ import { SmokeOrder } from '../smoke-order.ts';
 import { SmokeOrderCache } from '../smoke-order-cache.ts';
 import { SmokeOrderStatus } from '../smoke-order-status.enum.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 describe('ChangeSmokeOrderStatus', () => {
   it('invalidates the tenant cache only after the commit', async () => {
@@ -20,7 +25,7 @@ describe('ChangeSmokeOrderStatus', () => {
     const useCase = new ChangeSmokeOrderStatus(
       transactions,
       orders,
-      new SmokeOrderCache(aside.asCacheAside(), orders),
+      new SmokeOrderCache(aside, orders),
     );
 
     await useCase.execute({
@@ -40,7 +45,7 @@ describe('ChangeSmokeOrderStatus', () => {
     const useCase = new ChangeSmokeOrderStatus(
       transactions,
       orders,
-      new SmokeOrderCache(aside.asCacheAside(), orders),
+      new SmokeOrderCache(aside, orders),
     );
 
     await useCase.execute({

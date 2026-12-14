@@ -1,5 +1,5 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
-import { SystemClock } from '@platform/kernel';
 import { InProcessDirectoryChannel } from '../../in-process-directory-channel.ts';
 import { ShardAccess } from '../../model/shard-access.enum.ts';
 import { ShardKey } from '../../model/shard-key.enum.ts';
@@ -31,7 +31,7 @@ runTenantWriteGateContract('DirectoryWriteGate', {
     const directory = directoryWithTwoTenants();
     const router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     });
     return new DirectoryWriteGate(
@@ -46,7 +46,7 @@ describe('DirectoryWriteGate', () => {
     const directory = directoryWithTwoTenants();
     const router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     });
     const gate = new DirectoryWriteGate(
@@ -66,13 +66,13 @@ describe('DirectoryWriteGate', () => {
     const channel = new InProcessDirectoryChannel();
     const writerRouter = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
       changes: channel,
     });
     const otherRouter = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     });
     await otherRouter.listen(channel);
@@ -99,7 +99,7 @@ describe('DirectoryWriteGate', () => {
     const directory = directoryWithTwoTenants();
     const router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     });
     const gate = new DirectoryWriteGate(
@@ -114,7 +114,7 @@ describe('DirectoryWriteGate', () => {
     const directory = directoryWithTwoTenants();
     const router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     });
     const gate = new DirectoryWriteGate(

@@ -1,4 +1,4 @@
-import { TenantId, SystemClock } from '@platform/kernel';
+import { TenantId } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, DeadlineExceededError } from '@platform/primitives';
 import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
@@ -497,7 +497,7 @@ describe('ShardRouter', () => {
             () =>
               new ShardRouter({
                 strategy: new ConsistentHashStrategy(),
-                clock: new SystemClock(),
+                clock: new FixedClock(),
                 directory,
                 ...overrides,
               }),

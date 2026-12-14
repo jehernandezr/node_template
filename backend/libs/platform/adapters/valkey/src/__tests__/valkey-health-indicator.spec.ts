@@ -1,4 +1,5 @@
-import { HealthState, SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { HealthState } from '@platform/kernel';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
 import { ValkeyCircuit } from '../valkey-circuit.ts';
@@ -11,7 +12,7 @@ function indicatorOver(runner: ValkeyCommandRunner): ValkeyHealthIndicator {
     new ValkeyCommandExecutor(
       runner,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
   );
 }

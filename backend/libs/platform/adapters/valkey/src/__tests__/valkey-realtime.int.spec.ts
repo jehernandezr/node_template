@@ -4,7 +4,6 @@ import {
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { SystemClock } from '@platform/kernel';
 import { Valkey } from 'iovalkey';
 import {
   AuthStateStreamRevocations,
@@ -74,14 +73,14 @@ class RealtimeInstance {
     this.presence = new ValkeyPresenceTracker(
       executor,
       this.keyspace,
-      new SystemClock(),
+      new FixedClock(),
     );
     const connections = new RealtimeConnections(
       this.stream,
       this.presence,
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
-      new SystemClock(),
+      auth.clock,
       new RecordingLogger(),
       HEARTBEAT_MS,
     );
@@ -229,24 +228,24 @@ new ContainerRuntime(process.env).describeIfAvailable(
         });
         const executor = ValkeyExecutors.over(server.connect());
         const keyspace = new ValkeyKeyspace(PREFIX);
+        auth = await RealtimeTestAuth.create();
         connections = new RealtimeConnections(
           new ValkeyRealtimeStream(executor, subscribers, keyspace, {
             retained: 100,
             ttlMs: 60_000,
           }),
-          new ValkeyPresenceTracker(executor, keyspace, new SystemClock()),
+          new ValkeyPresenceTracker(executor, keyspace, new FixedClock()),
           new AuthStateStreamRevocations(
             new ValkeyAuthStateReader(
               ValkeyExecutors.over(revocationClient),
-              new SystemClock(),
+              new FixedClock(),
             ),
           ),
           new SequentialIdGenerator(),
-          new SystemClock(),
+          auth.clock,
           new RecordingLogger(),
           SHORT_HEARTBEAT_MS,
         );
-        auth = await RealtimeTestAuth.create();
         new SseTransport(
           connections,
           new BearerStreamAuthenticator(auth.verifier),

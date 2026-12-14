@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   SecurityAlertRaisedEvent,
   SecurityAlertType,
@@ -11,6 +12,8 @@ import { TriggerNotificationsUseCase } from '../../application/trigger-notificat
 import { TriggersConsumer } from '../triggers.consumer.ts';
 import { ConsumerDispatcher, PlacedTenants } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 class NoMembers extends TenantMembers {
   override async withPermission() {
     return [];
@@ -18,7 +21,7 @@ class NoMembers extends TenantMembers {
 }
 
 const ALERT: SecurityAlertRaisedPayload = {
-  alertId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
+  alertId: ids.next().toString(),
   userId: DispatchHarness.ANA.userId,
   type: SecurityAlertType.NewDeviceSignIn,
   raisedAt: '2026-11-20T10:00:00.000Z',
@@ -26,7 +29,7 @@ const ALERT: SecurityAlertRaisedPayload = {
 
 const alertDelivery = (tenantid: string | undefined): unknown => ({
   specversion: '1.0',
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+  id: ids.next().toString(),
   type: SecurityAlertRaisedEvent.type,
   source: 'identity',
   time: '2026-11-20T10:00:00.000Z',

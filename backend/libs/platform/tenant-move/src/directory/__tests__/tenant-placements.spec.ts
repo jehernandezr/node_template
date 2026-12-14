@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantPlacementStatus } from '@contracts/platform';
 import { TenantStatus } from '@platform/sharding';
 import {
@@ -6,7 +7,9 @@ import {
 } from '@platform/sharding/test-utils';
 import { TenantPlacements } from '../tenant-placements.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 describe('TenantPlacements', () => {
   it('describes the region, status, ownership, version and each shard with its instance', async () => {

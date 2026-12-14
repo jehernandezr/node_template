@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
 import { ValkeyCircuit } from '../valkey-circuit.ts';
@@ -11,7 +11,7 @@ function cacheOver(runner: ScriptedValkeyRunner): ValkeyRoutingCache {
     new ValkeyCommandExecutor(
       runner,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
     new ValkeyKeyspace('svc'),
   );

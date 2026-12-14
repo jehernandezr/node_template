@@ -18,7 +18,7 @@ import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-defin
 import { AddressedLatticeTarget } from '../../bootstrap/__tests__/utils/addressed-lattice-target.ts';
 import { BootstrapStep } from '../../bootstrap/__tests__/utils/bootstrap-step.enum.ts';
 import { LatticeTargetServer } from '../../runtime/lattice-target-server.ts';
-import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-application.ts';
+import { RecordingNestApplication } from '../../bootstrap/__tests__/utils/recording-nest-application.ts';
 import { ModuleTree } from '../../bootstrap/__tests__/utils/module-tree.ts';
 import { RecordingApplicationFactory } from '../../bootstrap/__tests__/utils/recording-application-factory.ts';
 import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recording-http-configurer.ts';
@@ -34,7 +34,7 @@ describe('LambdaBootstrap', () => {
   let port: number;
   const received: { method?: string; url?: string; identity?: string }[] = [];
   let steps: BootstrapStep[];
-  let app: FakeNestApplication;
+  let app: RecordingNestApplication;
   let applications: RecordingApplicationFactory;
   let latticeTarget: AddressedLatticeTarget;
 
@@ -66,9 +66,9 @@ describe('LambdaBootstrap', () => {
     received.length = 0;
     steps = [];
     latticeTarget = new AddressedLatticeTarget({ host: '127.0.0.1', port });
-    app = new FakeNestApplication(
+    app = new RecordingNestApplication(
       steps,
-      { address: () => ({ address: '127.0.0.1', port }) },
+      { address: '127.0.0.1', family: 'IPv4', port },
       new Map([[LatticeTargetServer, latticeTarget]]),
     );
     applications = new RecordingApplicationFactory(app);
@@ -366,9 +366,9 @@ describe('LambdaBootstrap', () => {
 
     beforeEach(() => {
       queue = new ReportQueueHandler();
-      app = new FakeNestApplication(
+      app = new RecordingNestApplication(
         steps,
-        undefined,
+        null,
         new Map([[SqsLambdaHandler, queue.handler]]),
       );
       applications = new RecordingApplicationFactory(app);

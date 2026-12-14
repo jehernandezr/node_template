@@ -1,8 +1,11 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { PlatformErrorCode } from '@contracts/platform';
 import { OptimisticWriter } from '../optimistic-writer.ts';
 import { ProbeEntity } from './utils/samples/probe.entity.ts';
 import { StubDataSource } from './utils/doubles/stub-data-source.ts';
 import type { StubQueryRunner } from './utils/doubles/stub-query-runner.ts';
+
+const ids = new SequentialIdGenerator();
 
 /** A new `StubQueryRunner` from the test `DataSource`, with its manager. */
 async function newRunner(): Promise<StubQueryRunner> {
@@ -12,8 +15,8 @@ async function newRunner(): Promise<StubQueryRunner> {
   return dataSource.runners[0];
 }
 
-const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
-const ID = '0193f1c2-0000-7000-8000-0000000000c3';
+const TENANT = ids.next().toString();
+const ID = ids.next().toString();
 
 function aProbe(version: number): ProbeEntity {
   const entity = new ProbeEntity();

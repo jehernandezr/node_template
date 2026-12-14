@@ -1,3 +1,4 @@
+import { Clock, DurationMs } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
 import { BillingEvent } from '@contracts/billing';
 import {
@@ -30,7 +31,6 @@ import {
   IdentityTestApp,
   ShardedUsers,
   TenantAccessSetup,
-  TestIds,
   type SessionTokensBody,
 } from './utils/index.ts';
 
@@ -63,7 +63,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   const deliver = (type: string, tenantId: string, data: object) =>
     app.get(MessageDispatcher).dispatch(
       EnvelopeBuilder.anEnvelope({
-        id: TestIds.next(),
+        id: app.ids.next().toString(),
         type,
         source: 'billing',
         tenantid: tenantId,
@@ -102,7 +102,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   });
 
   it('stores the plan features that billing reports and suspends and reactivates the tenant with its subscription', async () => {
-    acme = { tenantId: TestIds.next() };
+    acme = { tenantId: app.ids.next().toString() };
     await app.internal().invoke(CreateTenantRpc, {
       tenantId: acme.tenantId,
       slug: 'acme-billing',
@@ -119,7 +119,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         tenantId: acme.tenantId,
         features: [PlanFeature.AdvancedReports],
         quotas: [],
-        changedAt: new Date().toISOString(),
+        changedAt: app.get(Clock).now().toISOString(),
       },
     );
     const suspended = await deliver(
@@ -128,14 +128,14 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       {
         tenantId: acme.tenantId,
         subscriptionId: acme.tenantId,
-        suspendedAt: new Date().toISOString(),
+        suspendedAt: app.get(Clock).now().toISOString(),
       },
     );
     const afterSuspension = await tenantStatus(acme.tenantId);
     await deliver(BillingEvent.SubscriptionReactivated, acme.tenantId, {
       tenantId: acme.tenantId,
       subscriptionId: acme.tenantId,
-      reactivatedAt: new Date().toISOString(),
+      reactivatedAt: app.get(Clock).now().toISOString(),
     });
 
     expect([features.outcome, suspended.outcome]).toEqual([
@@ -248,7 +248,10 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       .invoke(RestoreUserRpc, { userId: kept.userId });
     await app
       .get(UserErasures)
-      .mark(purged, new Date('2020-01-01T00:00:00.000Z'));
+      .mark(
+        purged,
+        new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+      );
     await app.get(PurgeErasedUsersJob).run();
 
     expect(restored).toMatchObject({ value: { restored: true } });
@@ -266,7 +269,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     const first = await users.register('first.removals@example.com');
     const second = await users.register('second.removals@example.com');
     const member = await users.register('member.removals@example.com');
-    const tenantId = TestIds.next();
+    const tenantId = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug: 'two-removals',

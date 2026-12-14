@@ -18,3 +18,5 @@ export { FakeDataSourceFactory } from './doubles/fake-data-source-factory.ts';
 export { FakeInstanceEndpointResolver } from './doubles/fake-instance-endpoint-resolver.ts';
 export { FixedPersistenceContextProvider } from './doubles/fixed-persistence-context-provider.ts';
 export { InMemoryUserErasures } from './doubles/in-memory-user-erasures.ts';
+export { StubShardedLayer } from './doubles/stub-sharded-layer.ts';
+export { StubQueryRunner } from './doubles/stub-query-runner.ts';

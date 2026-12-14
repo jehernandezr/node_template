@@ -15,7 +15,6 @@ export { AccessTokenClaimsReader } from './authenticators/access-token-claims.ts
 export { DeviceKey } from './authenticators/device-key.ts';
 export type { IdentityEntry } from './identity-entry.ts';
 export { IdentityJourney, type SessionTokensBody } from './identity-journey.ts';
-export { TestIds } from './test-ids.ts';
 export { TotpCodes } from './authenticators/totp-codes.ts';
 export { CborWriter, type CborValue } from './authenticators/cbor-writer.ts';
 export { SoftwareAuthenticator } from './authenticators/software-authenticator.ts';

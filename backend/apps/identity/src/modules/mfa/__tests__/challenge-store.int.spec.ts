@@ -1,10 +1,10 @@
+import { Clock } from '@platform/kernel';
 import { MfaFactor } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
   IdentityJourney,
   IdentityTestApp,
   ShardedUsers,
-  TestIds,
   TotpCodes,
 } from '../../../__tests__/utils/index.ts';
 import { ChallengeStore } from '../ports/challenge-store.ts';
@@ -27,13 +27,13 @@ runtime.describeIfAvailable('MFA challenges on Valkey', () => {
   });
 
   const save = async (): Promise<string> => {
-    const id = TestIds.next();
+    const id = app.ids.next().toString();
     await store.save({
       id,
-      pendingId: TestIds.next(),
+      pendingId: app.ids.next().toString(),
       method: MfaFactor.EmailOtp,
       codeHash: 'fingerprint',
-      expiresAt: new Date(Date.now() + 60_000),
+      expiresAt: new Date(app.get(Clock).now().getTime() + 60_000),
     });
     return id;
   };
@@ -62,7 +62,7 @@ runtime.describeIfAvailable('MFA challenges on Valkey', () => {
   });
 
   it('counts the challenges of a pending sign-in inside its window', async () => {
-    const pendingId = TestIds.next();
+    const pendingId = app.ids.next().toString();
 
     const counts = await Promise.all(
       Array.from({ length: 5 }, () => store.countRequest(pendingId, 60_000)),
@@ -73,7 +73,7 @@ runtime.describeIfAvailable('MFA challenges on Valkey', () => {
 
   it('keeps the TOTP factor and the recovery codes of each user in the shard of the user', async () => {
     const placed = await new ShardedUsers(app).oneInEachShard('factor');
-    const totp = new TotpCodes();
+    const totp = new TotpCodes(app.clock);
 
     const outcomes = await Promise.all(
       [...placed].map(async ([shard, user]) => {

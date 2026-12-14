@@ -1,5 +1,10 @@
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { AuthMethodReference, ClientPlatform } from '@contracts/identity';
-import { SystemRandomSource, DurationMs } from '@platform/kernel';
+import { DurationMs } from '@platform/kernel';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.ts';
@@ -7,21 +12,24 @@ import { Session } from '../../domain/session.ts';
 import { SessionToken } from '../../domain/session-token.ts';
 import { SessionTokenIssuer } from '../session-token-issuer.ts';
 
-const START = new Date('2026-11-16T10:00:00.000Z');
+const ids = new SequentialIdGenerator();
+const HOME_TENANT_ID = ids.next().toString();
+
+const START = new FixedClock().now();
 
 class IssuerHarness {
   readonly issuer = new SessionTokenIssuer(
     new InMemoryTokensFacade(),
-    new SecretGenerator(new SystemRandomSource()),
+    new SecretGenerator(new FixedRandomSource()),
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
   );
 
   aSession(): Session {
     return Session.open({
-      id: '01941f29-7c00-7000-8000-000000000001',
-      userId: '01941f29-7c00-7000-8000-000000000002',
-      homeTenantId: '01941f29-7c00-7000-8000-000000000003',
-      activeTenantId: '01941f29-7c00-7000-8000-000000000003',
+      id: ids.next().toString(),
+      userId: ids.next().toString(),
+      homeTenantId: HOME_TENANT_ID,
+      activeTenantId: HOME_TENANT_ID,
       deviceName: 'web',
       platform: ClientPlatform.Web,
       tokenSalt: this.issuer.newSalt(),

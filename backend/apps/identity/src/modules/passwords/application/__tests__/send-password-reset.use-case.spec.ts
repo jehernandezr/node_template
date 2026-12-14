@@ -1,6 +1,9 @@
 import { UserStatus } from '@contracts/identity';
-import { SystemRandomSource } from '@platform/kernel';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
@@ -10,7 +13,9 @@ import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.ts'
 import { PasswordResetTokens } from '../password-reset-tokens.ts';
 import { SendPasswordResetUseCase } from '../send-password-reset.use-case.ts';
 
-const HOME_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
+const ids = new SequentialIdGenerator();
+
+const HOME_TENANT = ids.next().toString();
 
 /** The use case over in-memory users, resets and mailer. */
 class SendHarness {
@@ -21,17 +26,17 @@ class SendHarness {
     this.users,
     new PasswordResetTokens(
       this.resets,
-      new SecretGenerator(new SystemRandomSource()),
+      new SecretGenerator(new FixedRandomSource()),
       new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
       new SequentialIdGenerator(),
-      new FixedClock(new Date('2026-11-25T10:00:00.000Z')),
+      new FixedClock(),
     ),
     this.mailer,
   );
 
   withUser(email: string, status: UserStatus): this {
     this.users.add({
-      id: '01941f29-7c00-7000-8000-0000000000d1',
+      id: ids.next().toString(),
       homeTenantId: HOME_TENANT,
       email,
       status,

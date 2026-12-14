@@ -1,6 +1,7 @@
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { SagaLogTestServer } from '@apps/sagas/test-utils';
 import type { ConfigEnv } from '@platform/config';
+import { Clock, IdGenerator } from '@platform/kernel';
 import { ViewerAddress, type HttpTestClient } from '@platform/http/test-utils';
 import { ShardRouter } from '@platform/sharding';
 import {
@@ -27,6 +28,13 @@ export class IdentityTestApp implements IdentityEntry {
   static readonly WEB_ORIGIN = 'https://app.identity.test';
   static readonly DEFAULT_IP = '198.51.100.1';
 
+  /** The clock of the running identity, for test clients that stamp or derive what they send from the time. */
+  readonly clock: Clock = { now: () => this.get(Clock).now() };
+  /**
+   * The id generator of the running identity. Tests draw their ids from it: the Valkey and the saga log are shared by
+   * every suite of the run, so an id must not repeat across suites.
+   */
+  readonly ids: IdGenerator = { next: () => this.get(IdGenerator).next() };
   readonly peers = new PeerServicesStub();
   private readonly sagaLog = new SagaLogTestServer();
   private readonly servers = new IdentityTestServers();

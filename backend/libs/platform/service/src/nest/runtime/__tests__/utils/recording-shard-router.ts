@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { ConsistentHashStrategy, ShardRouter } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 
@@ -10,7 +11,7 @@ export class RecordingShardRouter extends ShardRouter {
     super({
       strategy: new ConsistentHashStrategy(),
       directory: new InMemoryDirectoryStore(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
     });
   }
 

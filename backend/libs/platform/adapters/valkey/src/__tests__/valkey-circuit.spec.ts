@@ -23,7 +23,7 @@ const OPTIONS = {
 const DOWN = 'Connection is closed.';
 
 describe('ValkeyCircuit', () => {
-  const clock = new FixedClock(new Date('2026-11-27T10:00:00.000Z'));
+  const clock = new FixedClock();
   let circuit: ValkeyCircuit;
   let listener: RecordingCircuitListener;
 

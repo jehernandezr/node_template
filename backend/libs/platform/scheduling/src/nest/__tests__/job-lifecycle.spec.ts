@@ -1,4 +1,5 @@
-import type { DiscoveryService } from '@nestjs/core';
+import { DiscoveryService, ModulesContainer } from '@nestjs/core';
+import { InstanceWrapper } from '@nestjs/core/injector/instance-wrapper.js';
 import { JobScheduleKind } from '@platform/kernel';
 import {
   Eventually,
@@ -20,13 +21,16 @@ import {
   RecordingLogger,
 } from '@platform/observability/test-utils';
 
-const START = new Date('2026-11-14T10:00:00.000Z');
+const START = new FixedClock().now();
 
-class FakeDiscovery {
-  constructor(private readonly instances: readonly unknown[]) {}
+/** Discovery that lists the given instances as the providers of the application. */
+class FakeDiscovery extends DiscoveryService {
+  constructor(private readonly instances: readonly unknown[]) {
+    super(new ModulesContainer());
+  }
 
-  getProviders(): { instance: unknown }[] {
-    return this.instances.map((instance) => ({ instance }));
+  override getProviders(): InstanceWrapper[] {
+    return this.instances.map((instance) => new InstanceWrapper({ instance }));
   }
 }
 
@@ -58,12 +62,7 @@ describe('JobLifecycle', () => {
     job: RecordingJob,
     options: Partial<SchedulingModuleOptions> = {},
   ): JobLifecycle => {
-    const discovery = new FakeDiscovery([
-      { job },
-      {},
-      undefined,
-      job,
-    ]) as unknown as DiscoveryService;
+    const discovery = new FakeDiscovery([{ job }, {}, undefined, job]);
     return new JobLifecycle(discovery, runner, options);
   };
 
@@ -71,12 +70,7 @@ describe('JobLifecycle', () => {
     it('registers the job once without starting timers', async () => {
       const job = new RecordingJob({ name: 'job' });
       const lifecycle = new JobLifecycle(
-        new FakeDiscovery([
-          job,
-          {},
-          undefined,
-          job,
-        ]) as unknown as DiscoveryService,
+        new FakeDiscovery([job, {}, undefined, job]),
         runner,
         { mode: SchedulingMode.External },
       );

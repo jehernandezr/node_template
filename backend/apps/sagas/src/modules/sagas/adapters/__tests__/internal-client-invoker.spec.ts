@@ -90,7 +90,7 @@ class OnboardingSaga extends Saga<OnboardingState> {
 
 function wire() {
   const api = new InProcessInternalApi({
-    clock: new FixedClock(new Date('2026-01-01T00:00:00.000Z')),
+    clock: new FixedClock(),
     ids: new SequentialIdGenerator(),
     calls: [CreateAccount, RemoveAccount, Notify],
   });

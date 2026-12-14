@@ -1,5 +1,8 @@
 import { ShardingErrorCode } from '@platform/sharding';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { PersistenceFeature } from '../persistence-feature.ts';
 import { ProbeDatabaseSets } from './utils/samples/probe-database-sets.ts';
 import { Probe } from './utils/samples/probe.ts';
@@ -7,10 +10,12 @@ import { ProbeMapper } from './utils/samples/probe.mapper.ts';
 import { ProbeRepository } from './utils/samples/probe.repository.ts';
 import { ShardedTestDatabase } from './utils/servers/sharded-test-database.ts';
 
+const ids = new SequentialIdGenerator();
+
 jest.setTimeout(180_000);
 
-const PROBE_ID = '0193f1c2-0000-7000-8000-0000000000f1';
-const OTHER_PROBE_ID = '0193f1c2-0000-7000-8000-0000000000f2';
+const PROBE_ID = ids.next().toString();
+const OTHER_PROBE_ID = ids.next().toString();
 const TENANT_A = ShardedTestDatabase.TENANT_A;
 const TENANT_B = ShardedTestDatabase.TENANT_B;
 const SHARD_A = ShardedTestDatabase.SHARD_A;

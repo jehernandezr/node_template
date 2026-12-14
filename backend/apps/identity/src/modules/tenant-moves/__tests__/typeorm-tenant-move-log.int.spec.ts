@@ -1,5 +1,9 @@
 import { DurationMs } from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import type { TenantMove } from '../domain/tenant-move.ts';
 import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
@@ -7,7 +11,10 @@ import { TenantMoveEntity } from '../adapters/entities/tenant-move.entity.ts';
 import { tenantMovesCatalogMigrations } from '../adapters/migrations/index.ts';
 import { TypeOrmTenantMoveLog } from '../adapters/typeorm-tenant-move-log.ts';
 
-const NOW = new Date('2026-11-24T10:00:00.000Z');
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+
+const NOW = new FixedClock().now();
 const ago = (days: number): Date =>
   new Date(NOW.getTime() - days * DurationMs.Day);
 
@@ -51,8 +58,8 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
 
   it('keeps the operator who asked for a move and the reason', async () => {
     const move = {
-      ...moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a09'),
-      requestedBy: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+      ...moveOf(ids.next().toString()),
+      requestedBy: ids.next().toString(),
       reason: 'Customer asked for data residency in Brazil',
     };
 
@@ -62,7 +69,7 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
   });
 
   it('keeps one running move per tenant and the first instant of its switch', async () => {
-    const tenant = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+    const tenant = ids.next().toString();
     const move = moveOf(tenant);
 
     await expect(log.start(move)).resolves.toBe(true);
@@ -84,11 +91,11 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
   });
 
   it('offers first the moves never attempted and then the ones attempted longest ago, and forgets the cleaned ones', async () => {
-    const attemptedLately = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02');
-    const attemptedLongAgo = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a03');
-    const neverAttempted = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a04');
-    const cleaned = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05');
-    const recent = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06');
+    const attemptedLately = moveOf(ids.next().toString());
+    const attemptedLongAgo = moveOf(ids.next().toString());
+    const neverAttempted = moveOf(ids.next().toString());
+    const cleaned = moveOf(ids.next().toString());
+    const recent = moveOf(ids.next().toString());
     for (const [move, switchedDaysAgo] of [
       [attemptedLately, 20],
       [attemptedLongAgo, 19],
@@ -127,8 +134,8 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
   });
 
   it('closes a running move as aborted and never a switched one', async () => {
-    const aborted = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07');
-    const switched = moveOf('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a08');
+    const aborted = moveOf(ID);
+    const switched = moveOf(ids.next().toString());
     await log.start(aborted);
     await log.start(switched);
     await log.markSwitched(switched.moveId, ago(30));
@@ -136,9 +143,7 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
     await log.markAborted(aborted.moveId);
     await log.markAborted(switched.moveId);
 
-    await expect(
-      log.runningFor('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07'),
-    ).resolves.toBeNull();
+    await expect(log.runningFor(ID)).resolves.toBeNull();
     await expect(log.switchedBefore(ago(7), 50)).resolves.toEqual(
       expect.arrayContaining([
         expect.objectContaining({ moveId: switched.moveId }),

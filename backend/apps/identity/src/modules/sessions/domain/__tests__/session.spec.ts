@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DurationMs } from '@platform/kernel';
 import {
   AuthMethodReference,
@@ -7,15 +8,21 @@ import {
 import { GenerationMatch, Session, type SessionState } from '../session.ts';
 import { SessionToken } from '../session-token.ts';
 
-const START = new Date('2026-11-16T10:00:00.000Z');
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+const USER_ID = ids.next().toString();
+const HOME_TENANT_ID = ids.next().toString();
+const ACTIVE_TENANT_ID = ids.next().toString();
+
+const START = new FixedClock().now();
 const GRACE_MS = 5_000;
 
 function aSession(overrides: Partial<SessionState> = {}): Session {
   return Session.open({
-    id: '01941f29-7c00-7000-8000-000000000001',
-    userId: '01941f29-7c00-7000-8000-000000000002',
-    homeTenantId: '01941f29-7c00-7000-8000-000000000003',
-    activeTenantId: '01941f29-7c00-7000-8000-000000000003',
+    id: ID,
+    userId: USER_ID,
+    homeTenantId: HOME_TENANT_ID,
+    activeTenantId: HOME_TENANT_ID,
     deviceName: 'web',
     platform: ClientPlatform.Web,
     tokenSalt: 'session-salt',
@@ -142,13 +149,13 @@ describe('Session', () => {
       AuthMethodReference.Totp,
       AuthMethodReference.Password,
     ]);
-    session.switchTenant('01941f29-7c00-7000-8000-000000000009');
+    session.switchTenant(ACTIVE_TENANT_ID);
 
     expect(session.snapshot()).toMatchObject({
       amr: [AuthMethodReference.Password, AuthMethodReference.Totp],
       authTime: at,
       mfaVerifiedAt: at,
-      activeTenantId: '01941f29-7c00-7000-8000-000000000009',
+      activeTenantId: ACTIVE_TENANT_ID,
     });
   });
 });
@@ -156,9 +163,9 @@ describe('Session', () => {
 describe('SessionToken', () => {
   const secret = Buffer.from('test-secret-with-32-bytes!!!!!!');
 
-  const USER = '01941f29-7c00-7000-8000-000000000002';
-  const TENANT = '01941f29-7c00-7000-8000-000000000003';
-  const SESSION = '01941f29-7c00-7000-8000-000000000001';
+  const USER = USER_ID;
+  const TENANT = HOME_TENANT_ID;
+  const SESSION = ID;
 
   it('round-trips the route and the secret', () => {
     const token = new SessionToken(USER, TENANT, SESSION, 7, secret);

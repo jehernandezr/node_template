@@ -5,7 +5,7 @@ import type {
 } from '@nestjs/common';
 import type { AbstractHttpAdapter } from '@nestjs/core';
 import { ServiceApplicationFactory } from '../../service-application-factory.ts';
-import type { FakeNestApplication } from './fake-nest-application.ts';
+import type { RecordingNestApplication } from './recording-nest-application.ts';
 
 /** What `RecordingApplicationFactory` was asked to create. */
 export interface ApplicationRequest {
@@ -21,7 +21,7 @@ export class RecordingApplicationFactory extends ServiceApplicationFactory {
   readonly requests: ApplicationRequest[] = [];
   private readonly failures: Error[] = [];
 
-  constructor(private readonly app: FakeNestApplication) {
+  constructor(private readonly app: RecordingNestApplication) {
     super();
   }
 
@@ -46,13 +46,13 @@ export class RecordingApplicationFactory extends ServiceApplicationFactory {
     if (failure !== undefined) {
       throw failure;
     }
-    return this.app.asNestApplication();
+    return this.app.create();
   }
 
   override async worker(
     module: DynamicModule,
   ): Promise<INestApplicationContext> {
     this.requests.push({ module });
-    return this.app.asNestApplication();
+    return this.app.create();
   }
 }

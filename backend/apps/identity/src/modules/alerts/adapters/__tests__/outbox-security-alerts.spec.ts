@@ -7,9 +7,11 @@ import {
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { OutboxSecurityAlerts } from '../outbox-security-alerts.ts';
 
+const ids = new SequentialIdGenerator();
+
 const USER = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-  homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 
 describe('OutboxSecurityAlerts', () => {

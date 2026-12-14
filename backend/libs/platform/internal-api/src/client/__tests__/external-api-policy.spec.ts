@@ -1,6 +1,6 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '@platform/resilience';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
 import { RpcMetadata } from '../../contract/rpc-metadata.ts';
 import { ExternalApiPolicy } from '../external-api-policy.ts';
 
@@ -22,8 +22,8 @@ describe('ExternalApiPolicy', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );

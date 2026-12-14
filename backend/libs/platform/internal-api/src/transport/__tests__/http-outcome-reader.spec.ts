@@ -16,7 +16,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('HttpOutcomeReader', () => {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const reader = new HttpOutcomeReader(new RetryAfterParser(clock));
 
   describe('read with status 200', () => {

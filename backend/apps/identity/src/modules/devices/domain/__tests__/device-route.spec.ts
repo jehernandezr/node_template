@@ -1,8 +1,11 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DeviceRoute } from '../device-route.ts';
 
-const USER = '01941f29-7c00-7000-8000-000000000001';
-const TENANT = '01941f29-7c00-7000-8000-000000000002';
-const DEVICE = '01941f29-7c00-7000-8000-000000000003';
+const ids = new SequentialIdGenerator();
+
+const USER = ids.next().toString();
+const TENANT = ids.next().toString();
+const DEVICE = ids.next().toString();
 
 describe('DeviceRoute', () => {
   it('round-trips the user, the home tenant and the device', () => {

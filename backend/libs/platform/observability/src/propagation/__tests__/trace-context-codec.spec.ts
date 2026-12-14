@@ -6,8 +6,10 @@ import { ObservabilityErrorCode } from '../../errors/observability-error-code.en
 import { InvalidTraceContextError } from '../../errors/invalid-trace-context.error.ts';
 import { TraceContextCodec } from '../trace-context-codec.ts';
 
-const HEX = '0193f1c27a4b7c3d8e5f0123456789ab';
-const UUID = '0193f1c2-7a4b-7c3d-8e5f-0123456789ab';
+const ids = new SequentialIdGenerator();
+
+const UUID = ids.next().toString();
+const HEX = UUID.replaceAll('-', '');
 const TRACE_ID = '0af7651916cd43dd8448eb211c80319c';
 const SPAN_ID = 'b7ad6b7169203331';
 const HOSTILE = 'attacker-controlled-value';

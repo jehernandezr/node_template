@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { PartitionedBloomFilter } from '@platform/bloom';
 import { runCachePortContract } from '@platform/cache/test-utils';
-import { HealthState, SystemClock, SystemRandomSource } from '@platform/kernel';
+import { HealthState } from '@platform/kernel';
 import {
   ContainerRuntime,
   Eventually,
   FixedClock,
+  FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { runUsageCounterStoreContract } from '@platform/metering/test-utils';
@@ -65,11 +66,13 @@ import {
   ValkeyClusterUser,
 } from './utils/index.ts';
 
+const testIds = new SequentialIdGenerator();
+
 jest.setTimeout(120_000);
 
 const PREFIX = 'orders';
 const keyspace = new ValkeyKeyspace(PREFIX);
-const T1 = '01941f29-7c00-7000-8000-000000000001';
+const T1 = testIds.next().toString();
 const READ = {
   tenantId: T1,
   keyKind: ShardKey.Tenant,
@@ -209,11 +212,11 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       return {
         reader: new ValkeyAuthStateReader(
           server.executor(ValkeyClusterUser.Default),
-          new SystemClock(),
+          new FixedClock(),
         ),
         writer: new ValkeyAuthStateWriter(
           server.executor(ValkeyClusterUser.Default),
-          new SystemClock(),
+          new FixedClock(),
         ),
         feed: new ValkeyAuthRevocationFeed(source),
       };
@@ -262,7 +265,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
 
   describe('ValkeyJobLock on a cluster', () => {
     const lock = () =>
-      new ValkeyJobLock(executor(), keyspace, new SystemRandomSource());
+      new ValkeyJobLock(executor(), keyspace, new FixedRandomSource());
 
     it('lets exactly one of many concurrent instances take the job, and renews and releases it', async () => {
       const results = await Promise.all(
@@ -305,14 +308,14 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       store.setPlacement(placement({ shardGroup: ['shard-1'], version: 1 }));
       const mover = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
         changes: channel(),
       });
       const other = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory: store,
         sharedCache: routingCache(),
       });
@@ -366,7 +369,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
   describe('when every node drops the connections of the client', () => {
     it('serves a burst of commands once the client reconnects, and keeps the breaker closed', async () => {
       const client = await server.connect();
-      const circuit = new ValkeyCircuit(new SystemClock());
+      const circuit = new ValkeyCircuit(new FixedClock());
       const listener = new RecordingCircuitListener();
       circuit.subscribe(listener);
       const cache = new ValkeyCache(
@@ -415,16 +418,8 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
     it('fails every adapter fast as unavailable and opens the breaker, then serves again once the cluster is back', async () => {
       const shared = executor();
       const cache = new ValkeyCache(shared, keyspace);
-      const limiter = new ValkeyRateLimiter(
-        shared,
-        keyspace,
-        new SystemClock(),
-      );
-      const lock = new ValkeyJobLock(
-        shared,
-        keyspace,
-        new SystemRandomSource(),
-      );
+      const limiter = new ValkeyRateLimiter(shared, keyspace, new FixedClock());
+      const lock = new ValkeyJobLock(shared, keyspace, new FixedRandomSource());
       const gate = new ValkeyWriteGate(shared, keyspace);
       const health = new ValkeyHealthIndicator(shared);
       const bloom = new ValkeyBloomFilter(shared, {
@@ -440,12 +435,12 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       const presence = new ValkeyPresenceTracker(
         shared,
         keyspace,
-        new SystemClock(),
+        new FixedClock(),
       );
       const directory = directoryChannel(source());
       const authExecutor = server.executor(ValkeyClusterUser.Default);
-      const reader = new ValkeyAuthStateReader(authExecutor, new SystemClock());
-      const writer = new ValkeyAuthStateWriter(authExecutor, new SystemClock());
+      const reader = new ValkeyAuthStateReader(authExecutor, new FixedClock());
+      const writer = new ValkeyAuthStateWriter(authExecutor, new FixedClock());
       const feed = new ValkeyAuthRevocationFeed(
         source(ValkeyClusterUser.Default),
       );
@@ -575,7 +570,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         }),
         { commandTimeoutMs: 5_000 },
         provider,
-        new SystemClock(),
+        new FixedClock(),
       );
       const client = await factory.create();
       client.on('error', () => undefined);
@@ -584,7 +579,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
           new ValkeyCommandExecutor(
             factory.commandRunner(client),
             new ValkeyErrorTranslator(),
-            new ValkeyCircuit(new SystemClock()),
+            new ValkeyCircuit(new FixedClock()),
           ),
           new ValkeyKeyspace('tokens'),
         );

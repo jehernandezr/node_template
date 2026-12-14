@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidArgumentError } from '@platform/primitives';
 import { DegradingRateLimiter } from '../degrading-rate-limiter.ts';
@@ -12,7 +11,7 @@ import {
 } from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'degrade', limit: 4, windowMs: 1000 };
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 const DOWN = new Error('valkey down');
 
 function setup(): { primary: FakeRateLimiter; limiter: DegradingRateLimiter } {
@@ -80,7 +79,7 @@ describe('DegradingRateLimiter', () => {
     const limiter = new DegradingRateLimiter({
       primary,
       localDivisor: 1,
-      fallback: new InMemoryRateLimiter({ clock: new SystemClock() }),
+      fallback: new InMemoryRateLimiter({ clock: new FixedClock() }),
       reporter,
       onDegraded: (operation) => {
         seen.push(operation);
@@ -139,7 +138,7 @@ describe('DegradingRateLimiter', () => {
     const limiter = new DegradingRateLimiter({
       primary,
       localDivisor: 1,
-      fallback: new InMemoryRateLimiter({ clock: new SystemClock() }),
+      fallback: new InMemoryRateLimiter({ clock: new FixedClock() }),
       reporter: throwing,
       onDegraded: () => {
         throw new Error('listener broke');

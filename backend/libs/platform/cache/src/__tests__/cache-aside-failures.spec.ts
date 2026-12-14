@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, PrimitivesErrorCode } from '@platform/primitives';
 import { CircuitOpenError } from '@platform/resilience';
@@ -175,7 +174,7 @@ describe('CacheAside failures', () => {
         deadline,
       });
 
-    const impatient = read(Deadline.after(50, new SystemClock())).catch(
+    const impatient = read(Deadline.after(50, new FixedClock())).catch(
       (error: unknown) => error,
     );
     const patient = read();

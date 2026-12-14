@@ -54,8 +54,6 @@ export interface StubMember {
  */
 export class IdentityStub {
   static readonly ISSUER = 'https://identity.test';
-  private static readonly DEFAULT_SESSION =
-    '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04';
 
   private readonly keyPair = TestKeyPair.generate('identity-stub');
   private readonly clock = new SystemClock();
@@ -119,7 +117,7 @@ export class IdentityStub {
         sub: member.userId,
         tid: member.tenantId,
         htid: IdentityStub.homeOf(member),
-        sid: member.sessionId ?? IdentityStub.DEFAULT_SESSION,
+        sid: member.sessionId ?? AccessTokenBuilder.SESSION_ID,
       })
       .sign(this.keyPair);
   }

@@ -1,7 +1,8 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { UserStatus } from '@contracts/identity';
 import { User } from '../user.ts';
 
-const NOW = new Date('2026-11-16T10:00:00.000Z');
+const NOW = new FixedClock().now();
 
 function aUser(): User {
   return User.register({

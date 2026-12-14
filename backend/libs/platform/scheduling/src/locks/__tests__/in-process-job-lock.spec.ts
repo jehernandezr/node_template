@@ -9,7 +9,7 @@ describe('InProcessJobLock', () => {
   let lock: InProcessJobLock;
 
   beforeEach(() => {
-    clock = new FixedClock(new Date('2026-11-14T10:00:00.000Z'));
+    clock = new FixedClock();
     lock = new InProcessJobLock(clock, new FixedRandomSource([0.5], 7));
   });
 

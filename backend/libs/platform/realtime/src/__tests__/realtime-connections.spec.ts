@@ -1,7 +1,10 @@
 import { request } from 'node:http';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { SystemClock } from '@platform/kernel';
-import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  Eventually,
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { io } from 'socket.io-client';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
@@ -98,16 +101,16 @@ const connectionsWith = (
     presence,
     revocations,
     new SequentialIdGenerator(),
-    new SystemClock(),
+    new FixedClock(),
     new RecordingLogger(),
     heartbeatMs,
   );
 
-const nowInSeconds = (): number => Math.floor(Date.now() / 1000);
+const NOW_SECONDS = Math.floor(new FixedClock().now().getTime() / 1000);
 
 describe('RealtimeConnections', () => {
   it('closes a connection whose stream cannot be opened and stops announcing its user', async () => {
-    const presence = new InMemoryPresenceTracker(new SystemClock());
+    const presence = new InMemoryPresenceTracker(new FixedClock());
     const connections = connectionsOver(new UnreachableStream(), presence);
     const sink = new RecordingSink();
 
@@ -129,7 +132,7 @@ describe('RealtimeConnections', () => {
       jest.useFakeTimers();
       const connections = connectionsOver(
         new InMemoryRealtimeStream(),
-        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryPresenceTracker(new FixedClock()),
         new InMemoryAuthState(),
         realtimeConfigSchema.parse({}).REALTIME_HEARTBEAT,
       );
@@ -151,13 +154,13 @@ describe('RealtimeConnections', () => {
       const longest = 2 ** 31 - 1;
       const connections = connectionsOver(
         new InMemoryRealtimeStream(),
-        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryPresenceTracker(new FixedClock()),
         new InMemoryAuthState(),
         longest,
       );
       const sink = new RecordingSink();
       await connections.connect(
-        { ...principal, sessionExpiresAt: (2 * longest) / 1000 },
+        { ...principal, sessionExpiresAt: NOW_SECONDS + (2 * longest) / 1000 },
         sink,
         undefined,
       );
@@ -179,7 +182,7 @@ describe('RealtimeConnections', () => {
       jest.useFakeTimers();
       const connections = connectionsWith(
         new InMemoryRealtimeStream(),
-        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryPresenceTracker(new FixedClock()),
         revocations,
         HEARTBEAT_MS,
       );
@@ -218,7 +221,7 @@ describe('RealtimeConnections', () => {
 
   describe('when identity revokes the tokens of a tenant', () => {
     it('closes the open connections of that tenant on the next heartbeat', async () => {
-      const presence = new InMemoryPresenceTracker(new SystemClock());
+      const presence = new InMemoryPresenceTracker(new FixedClock());
       const state = new InMemoryAuthState();
       const connections = connectionsOver(
         new InMemoryRealtimeStream(),
@@ -230,7 +233,7 @@ describe('RealtimeConnections', () => {
       await connections.connect(principal, sink, undefined);
 
       await state.setTenantEpoch(RealtimeTestAuth.TENANT_ID, {
-        revokedBefore: nowInSeconds() + 1,
+        revokedBefore: NOW_SECONDS + 1,
         suspended: false,
       });
 
@@ -243,7 +246,7 @@ describe('RealtimeConnections', () => {
       const state = new InMemoryAuthState();
       const connections = connectionsOver(
         new InMemoryRealtimeStream(),
-        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryPresenceTracker(new FixedClock()),
         state,
         SHORT_HEARTBEAT_MS,
       );
@@ -251,7 +254,7 @@ describe('RealtimeConnections', () => {
       await connections.connect(principal, sink, undefined);
 
       await state.setTenantEpoch(RealtimeTestAuth.HOME_TENANT_ID, {
-        revokedBefore: nowInSeconds() + 1,
+        revokedBefore: NOW_SECONDS + 1,
         suspended: true,
       });
       await Eventually.until(() => sink.keepAlives >= 3, WAIT_MS);
@@ -265,7 +268,7 @@ describe('RealtimeConnections', () => {
   describe('over SSE', () => {
     const host = new TestRealtimeHost();
     const stream = new HeldStream();
-    const presence = new InMemoryPresenceTracker(new SystemClock());
+    const presence = new InMemoryPresenceTracker(new FixedClock());
     const connections = connectionsOver(stream, presence);
     let clientLeft = false;
 
@@ -308,7 +311,7 @@ describe('RealtimeConnections', () => {
   describe('over Socket.IO', () => {
     const host = new TestRealtimeHost();
     const stream = new HeldStream();
-    const presence = new InMemoryPresenceTracker(new SystemClock());
+    const presence = new InMemoryPresenceTracker(new FixedClock());
     const connections = connectionsOver(stream, presence);
     let transport: SocketIoTransport;
     let clientLeft = false;

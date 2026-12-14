@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { FailureKind, SystemClock } from '@platform/kernel';
+import { FailureKind } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { FailureClassifier, InvalidArgumentError } from '@platform/primitives';
 import type { RateLimitRule } from '@platform/rate-limit';
@@ -19,14 +19,14 @@ const RULE: RateLimitRule = {
   limit: 5,
   windowMs: 60_000,
 };
-const NOW = new Date('2025-01-01T00:00:00.250Z');
+const NOW = new Date(new FixedClock().now().getTime() + 250);
 
 function limiterWith(runner: ScriptedValkeyRunner): ValkeyRateLimiter {
   return new ValkeyRateLimiter(
     new ValkeyCommandExecutor(
       runner,
       new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
+      new ValkeyCircuit(new FixedClock()),
     ),
     keyspace,
     new FixedClock(NOW),

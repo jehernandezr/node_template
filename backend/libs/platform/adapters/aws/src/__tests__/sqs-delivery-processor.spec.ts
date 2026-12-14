@@ -1,8 +1,8 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import {
   TestDispatcherParts,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   ChangeMessageVisibilityCommand,
   GetQueueUrlCommand,
@@ -50,12 +50,12 @@ function setup(queueName = 'reports-work') {
   const topology = TestTopology.topology;
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: queueName,
       processed: new InMemoryProcessedMessageStore(),
       topology,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   const logger = new RecordingLogger();
   const redriver = new SqsDeadLetterRedriver(
@@ -75,7 +75,7 @@ function setup(queueName = 'reports-work') {
       sqs,
       names,
       TestTopology.queue(queueName),
-      new SystemClock(),
+      new FixedClock(),
       logger,
       errors,
     ),
@@ -276,12 +276,12 @@ describe('SqsDeliveryProcessor', () => {
       names,
       new ThrowingDispatcher(
         {
-          clock: new SystemClock(),
+          clock: new FixedClock(),
           consumer: 'reports-work',
           processed: new InMemoryProcessedMessageStore(),
           topology,
         },
-        TestDispatcherParts.with(new SystemRandomSource()),
+        TestDispatcherParts.with(new FixedRandomSource()),
       ),
       queue,
       new SqsDeadLetterRedriver(sqs, names, queue, logger, errors),
@@ -289,7 +289,7 @@ describe('SqsDeliveryProcessor', () => {
         sqs,
         names,
         queue,
-        new SystemClock(),
+        new FixedClock(),
         logger,
         errors,
       ),

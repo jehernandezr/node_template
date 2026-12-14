@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import type { TransactionManager } from '@platform/kernel';
 import { MessageBus, type PublishOptions } from '../../bus/message-bus.ts';
 import type {
@@ -26,6 +27,7 @@ export interface RecordedMessage {
  */
 export class RecordingMessageBus extends MessageBus {
   readonly messages: RecordedMessage[] = [];
+  private readonly clock = new FixedClock();
 
   constructor(private readonly transactions: TransactionManager) {
     super();
@@ -73,7 +75,7 @@ export class RecordingMessageBus extends MessageBus {
       id: `${this.messages.length}`,
       type,
       source: 'test',
-      time: new Date(0).toISOString(),
+      time: this.clock.now().toISOString(),
       datacontenttype: 'application/json',
       data: data as T,
     };

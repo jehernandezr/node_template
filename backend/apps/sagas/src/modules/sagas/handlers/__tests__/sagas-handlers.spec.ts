@@ -1,76 +1,83 @@
 import { PlatformErrorCode, TenantSagaStatus } from '@contracts/platform';
+import { SagaIntervention, SagasErrorCode, SagaType } from '@contracts/sagas';
 import { TestActors } from '@platform/auth/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
-import { SagaIntervention, SagasErrorCode } from '@contracts/sagas';
+import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
+import { SagaEngineKit } from '../../__tests__/utils/index.ts';
+import { InterveneSagaUseCase } from '../../application/intervene-saga.use-case.ts';
+import { ListUnsettledSagasUseCase } from '../../application/list-unsettled-sagas.use-case.ts';
+import { ReadSagaUseCase } from '../../application/read-saga.use-case.ts';
 import { SagaStatus } from '../../domain/saga.enum.ts';
-import { SagasHarness } from '../../__tests__/utils/index.ts';
 import { SagasController } from '../sagas.controller.ts';
 import { SagasInternalHandler } from '../sagas.internal.ts';
 
-const { USER, SAGA_ID } = SagasHarness;
-const handlers = () => {
-  const harness = new SagasHarness();
-  return {
-    harness,
-    controller: new SagasController(harness.reader),
-    internal: new SagasInternalHandler(
-      harness.reader,
-      harness.unsettled,
-      harness.intervention,
-    ),
-  };
-};
-
 describe('sagas handlers', () => {
-  it('shows a saga to its requester', async () => {
-    const { harness, controller } = handlers();
+  const handlers = () => {
+    const kit = new SagaEngineKit({
+      invoker: new RecordingParticipants(),
+      definitions: [],
+    });
+    const reader = new ReadSagaUseCase(kit.sagas);
+    return {
+      kit,
+      record: (status: SagaStatus) =>
+        kit.recordRequested(SagaType.DeleteAccount, status),
+      controller: new SagasController(reader),
+      internal: new SagasInternalHandler(
+        reader,
+        new ListUnsettledSagasUseCase(kit.store),
+        new InterveneSagaUseCase(kit.sagas, kit.store),
+      ),
+    };
+  };
 
-    await harness.record();
+  it('shows a saga to its requester', async () => {
+    const { record, controller } = handlers();
+    const { saga, tenantId, requester } = await record(SagaStatus.Completed);
 
     await expect(
       controller.get(
-        { sagaId: SAGA_ID },
-        { ...TestActors.user(USER.homeTenantId), userId: USER.userId },
+        { sagaId: saga.id },
+        { ...TestActors.user(tenantId), userId: requester },
       ),
     ).resolves.toMatchObject({ status: TenantSagaStatus.Completed });
   });
 
   it('answers not found to anyone who did not request the saga', async () => {
-    const { harness, controller } = handlers();
-    await harness.record();
+    const { record, controller } = handlers();
+    const { saga, tenantId } = await record(SagaStatus.Completed);
 
     await expect(
-      controller.get({ sagaId: SAGA_ID }, TestActors.user(USER.homeTenantId)),
+      controller.get({ sagaId: saga.id }, TestActors.user(tenantId)),
     ).rejects.toMatchObject({ code: PlatformErrorCode.ResourceNotFound });
   });
 
   it('answers the saga by id to the service that started it, or null', async () => {
-    const { harness, internal } = handlers();
+    const { kit, record, internal } = handlers();
+    const sagaId = kit.instances.sagaId;
 
-    const before = await internal.getSaga({ sagaId: SAGA_ID });
-    await harness.record();
-    const after = await internal.getSaga({ sagaId: SAGA_ID });
+    const before = await internal.getSaga({ sagaId });
+    await record(SagaStatus.Completed);
+    const after = await internal.getSaga({ sagaId });
 
     expect(before.outcome).toEqual({
       kind: RpcOutcomeKind.Success,
       value: { saga: null },
     });
-    expect(after.outcome).toMatchObject({
-      value: { saga: { sagaId: SAGA_ID } },
-    });
+    expect(after.outcome).toMatchObject({ value: { saga: { sagaId } } });
   });
 
   it('lists the unsettled sagas of a tenant for the company console', async () => {
-    const { harness, internal } = handlers();
-    await harness.record();
+    const { record, internal } = handlers();
+    const { tenantId } = await record(SagaStatus.Completed);
 
     const listed = await internal.listUnsettled({
-      tenantId: USER.homeTenantId,
+      tenantId: tenantId,
     });
 
     expect(listed.outcome).toMatchObject({
       kind: RpcOutcomeKind.Success,
-      value: { tenantId: USER.homeTenantId, sagas: [] },
+      value: { tenantId, sagas: [] },
     });
   });
 
@@ -81,31 +88,31 @@ describe('sagas handlers', () => {
   ])(
     'applies %s to a saga that waits for a person',
     async (intervention, status) => {
-      const { harness, internal } = handlers();
-      await harness.record(SagaStatus.RequiresIntervention);
+      const { record, internal } = handlers();
+      const { saga, tenantId } = await record(SagaStatus.RequiresIntervention);
 
       const result = await internal.interveneSaga({
-        tenantId: USER.homeTenantId,
-        sagaId: SAGA_ID,
+        tenantId: tenantId,
+        sagaId: saga.id,
         intervention,
         reason: 'fixed by hand',
       });
 
       expect(result.outcome).toEqual({
         kind: RpcOutcomeKind.Success,
-        value: { sagaId: SAGA_ID, status },
+        value: { sagaId: saga.id, status },
       });
     },
   );
 
   it('answers not found for a saga of another tenant', async () => {
-    const { harness, internal } = handlers();
-    await harness.record(SagaStatus.RequiresIntervention);
+    const { kit, record, internal } = handlers();
+    const { saga } = await record(SagaStatus.RequiresIntervention);
 
     await expect(
       internal.interveneSaga({
-        tenantId: SAGA_ID,
-        sagaId: SAGA_ID,
+        tenantId: kit.ids.next().toString(),
+        sagaId: saga.id,
         intervention: SagaIntervention.Resolve,
         reason: 'x',
       }),
@@ -113,13 +120,13 @@ describe('sagas handlers', () => {
   });
 
   it('refuses to act on a saga that does not wait for a person', async () => {
-    const { harness, internal } = handlers();
-    await harness.record(SagaStatus.Completed);
+    const { record, internal } = handlers();
+    const { saga, tenantId } = await record(SagaStatus.Completed);
 
     await expect(
       internal.interveneSaga({
-        tenantId: USER.homeTenantId,
-        sagaId: SAGA_ID,
+        tenantId: tenantId,
+        sagaId: saga.id,
         intervention: SagaIntervention.Retry,
         reason: 'x',
       }),

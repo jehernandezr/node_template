@@ -1,13 +1,10 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantMoveCheckpointEntity } from '@platform/adapters-postgres';
 import type {
   TenantMoveRef,
   TenantMoveVerification,
 } from '@contracts/platform';
-import {
-  SystemClock,
-  UuidV7IdGenerator,
-  SystemRandomSource,
-} from '@platform/kernel';
+
 import { TenantWriteFence, type MigrationClass } from '@platform/persistence';
 import { ManifestRowWriter } from './manifest-row-writer.ts';
 import { PendingRounds } from './pending-rounds.ts';
@@ -127,10 +124,8 @@ export class TenantMoveRehearsal {
   /** The service manifest with the platform tables, as the module copies it. */
   readonly manifest: TenantMoveManifest;
   readonly db: ShardedTestDatabase;
-  private readonly ids = new UuidV7IdGenerator(
-    new SystemClock(),
-    new SystemRandomSource(),
-  );
+  /** The generator of every id in the rehearsal databases; a spec that writes there draws its ids from it too. */
+  readonly ids = new SequentialIdGenerator();
   private readonly seeder: ManifestRowSeeder;
   private readonly filter: TenantRowFilter;
   private readonly session = new TenantSession();
@@ -152,7 +147,7 @@ export class TenantMoveRehearsal {
       options.manifest,
       new PlatformTenantMoveManifest(),
     ]);
-    this.seeder = new ManifestRowSeeder(this.manifest, {
+    this.seeder = new ManifestRowSeeder(this.manifest, this.ids, {
       ...options.fixedColumns,
     });
     this.filter = new TenantRowFilter(this.manifest);
@@ -405,7 +400,7 @@ export class TenantMoveRehearsal {
     return new BatchTenantDataTransfer(
       this.manifest,
       this.connections(),
-      new SystemClock(),
+      new FixedClock(),
       options,
     );
   }

@@ -1,4 +1,7 @@
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { DataSource } from 'typeorm';
 import { SagaInstanceEntity } from '../entities/saga-instance.entity.ts';
@@ -9,7 +12,7 @@ import { SagaTestDatabase } from './utils/saga-test-database.ts';
 jest.setTimeout(180_000);
 
 const INSERT_ROW = `INSERT INTO "saga"."instances" ("id", "tenant_id", "type", "status", "current_step", "step_count", "direction", "version", "attempts", "input_digest", "created_at", "updated_at")
-  VALUES ('0193f1c2-0000-7000-8000-0000000000e1', '${ShardedTestDatabase.TENANT_A}', 'test', $1, 0, 1, 'forward', 0, 0, 'digest', now(), now())`;
+  VALUES ($2, '${ShardedTestDatabase.TENANT_A}', 'test', $1, 0, 1, 'forward', 0, 0, 'digest', now(), now())`;
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'saga schema in the shard',
@@ -74,7 +77,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const source = await shardA();
 
       await expect(
-        source.query(INSERT_ROW, ['does-not-exist']),
+        source.query(INSERT_ROW, [
+          'does-not-exist',
+          new SequentialIdGenerator().next().toString(),
+        ]),
       ).rejects.toThrow(/saga_instances_status_check/);
     });
 

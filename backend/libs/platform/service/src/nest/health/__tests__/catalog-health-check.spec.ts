@@ -2,46 +2,41 @@ import { HealthState } from '@platform/kernel';
 import { CatalogHealthCheck } from '../catalog-health-check.ts';
 import {
   ConnectionFailedError,
-  FakeCatalogDataSource,
-  FakeDataSource,
+  HealthTestDatabases,
   ProbeErrorName,
 } from './utils/index.ts';
 
 describe('CatalogHealthCheck', () => {
   describe('when the catalog answers the probe', () => {
     it('reports up after running the probe query', async () => {
-      const dataSource = new FakeDataSource();
-      const check = new CatalogHealthCheck(
-        new FakeCatalogDataSource(dataSource).asCatalogDataSource(),
-      );
+      const databases = new HealthTestDatabases();
+      const check = new CatalogHealthCheck(databases.catalog);
 
       await expect(check.check()).resolves.toEqual({ state: HealthState.Up });
-      expect(dataSource.queries).toEqual(['SELECT 1']);
+      expect(databases.factory.queries()).toEqual(['SELECT 1']);
     });
   });
 
   describe('when the probe query fails', () => {
     it('rejects with the same error so the registry reports the error name', async () => {
       const error = new ConnectionFailedError();
-      const check = new CatalogHealthCheck(
-        new FakeCatalogDataSource(
-          FakeDataSource.failingWith(error),
-        ).asCatalogDataSource(),
-      );
+      const databases = new HealthTestDatabases();
+      databases.factory.failQueriesOn(HealthTestDatabases.CATALOG, error);
+      const check = new CatalogHealthCheck(databases.catalog);
 
       await expect(check.check()).rejects.toBe(error);
     });
   });
 
   describe('when the signal is already aborted', () => {
-    it('rejects without asking the catalog for its data source', async () => {
-      const catalog = new FakeCatalogDataSource(new FakeDataSource());
-      const check = new CatalogHealthCheck(catalog.asCatalogDataSource());
+    it('rejects without opening the catalog', async () => {
+      const databases = new HealthTestDatabases();
+      const check = new CatalogHealthCheck(databases.catalog);
 
       await expect(check.check(AbortSignal.abort())).rejects.toMatchObject({
         name: ProbeErrorName.Abort,
       });
-      expect(catalog.requests).toBe(0);
+      expect(databases.opened()).toEqual([]);
     });
   });
 });

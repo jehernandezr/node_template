@@ -1,3 +1,4 @@
+import { Clock } from '@platform/kernel';
 import 'reflect-metadata';
 import { type DynamicModule } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -51,14 +52,11 @@ describe('InternalApiModule', () => {
       }).compile();
       const store = ref.get(RecordingPurgeableStore);
 
-      const before = Date.now();
       await ref.get(ProcessedRpcRetentionJob).run();
-      const after = Date.now();
 
-      expect(store.purgedBefore).toHaveLength(1);
-      const cut = store.purgedBefore[0]?.getTime();
-      expect(cut).toBeGreaterThanOrEqual(before - 1000);
-      expect(cut).toBeLessThanOrEqual(after - 1000);
+      expect(store.purgedBefore).toEqual([
+        new Date(ref.get(Clock).now().getTime() - 1000),
+      ]);
       await ref.close();
     });
 

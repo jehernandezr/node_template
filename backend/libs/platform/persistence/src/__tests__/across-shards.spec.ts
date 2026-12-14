@@ -1,5 +1,6 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
-import { SystemClock, type TransactionManager } from '@platform/kernel';
+import { type TransactionManager } from '@platform/kernel';
 import { ShardingErrorCode } from '@platform/sharding';
 import { AcrossShards } from '../across-shards.ts';
 import { PersistenceError } from '../errors/persistence-error.ts';
@@ -32,14 +33,14 @@ function buildAcross(
   const sources = new ShardDataSources(
     factory,
     new FakeInstanceEndpointResolver(),
-    new SystemClock(),
+    new FixedClock(),
     { idleTtlMs: 60_000 },
   );
   return new AcrossShards(
     new StaticShardLister(shards),
     sources,
     transactions,
-    new SystemClock(),
+    new FixedClock(),
     logger,
   );
 }

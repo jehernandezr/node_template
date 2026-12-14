@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   PlatformRole,
@@ -26,7 +27,11 @@ import {
 import { TenantSagaStatus } from '@contracts/platform';
 import { CompaniesController } from '../companies.controller.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+const ids = new SequentialIdGenerator();
+const USER_ID = ids.next().toString();
+const TENANT_ID = ids.next().toString();
+
+const TENANT = ids.next().toString();
 
 /** Records each action and answers the status it leads to. */
 class RecordingCompanyActions extends CompanyActions {
@@ -59,16 +64,16 @@ class RecordingCompanyActions extends CompanyActions {
   }
 }
 
-const MOVE = '0193f1c2-0000-7000-8000-00000000cccc';
-const MOVE_SAGA = '0193f1c2-0000-7000-8000-00000000dddd';
+const MOVE = ids.next().toString();
+const MOVE_SAGA = ids.next().toString();
 
 function operator(platformRoles: PlatformRole[]): UserActor {
   return {
     kind: ActorType.User,
-    userId: '0193f1c2-0000-7000-8000-0000000000a1',
-    tenantId: '0193f1c2-0000-7000-8000-0000000000b1',
-    homeTenantId: '0193f1c2-0000-7000-8000-0000000000b1',
-    sessionId: '0193f1c2-0000-7000-8000-0000000000c1',
+    userId: USER_ID,
+    tenantId: TENANT_ID,
+    homeTenantId: TENANT_ID,
+    sessionId: ids.next().toString(),
     audience: TokenAudience.Backoffice,
     authMethods: [AuthMethodReference.Passkey],
     authTime: 1_767_225_600,
@@ -90,7 +95,7 @@ describe('CompaniesController', () => {
       new ListCompaniesUseCase(panels),
       new ChangeCompanyStatusUseCase(actions),
     );
-    const sagaId = '0193f1c2-0000-7000-8000-00000000bbbb';
+    const sagaId = ids.next().toString();
 
     const result = await controller.interveneCompanySaga(
       {
@@ -110,7 +115,7 @@ describe('CompaniesController', () => {
           tenantId: TENANT,
           sagaId,
           intervention: SagaIntervention.Resolve,
-          operatorId: '0193f1c2-0000-7000-8000-0000000000a1',
+          operatorId: USER_ID,
           reason: 'Fixed by hand',
         },
       ],

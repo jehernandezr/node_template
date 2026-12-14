@@ -1,12 +1,14 @@
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { FinishTenantMoveUseCase } from '../../application/finish-tenant-move.use-case.ts';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { TenantMoveFixture } from '../../__tests__/utils/index.ts';
 import { TenantMovesInternalHandler } from '../tenant-moves.internal.ts';
 
+const ids = new SequentialIdGenerator();
+
 const MOVE = {
-  moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
+  moveId: ids.next().toString(),
   tenantId: TenantMoveFixture.ACME,
   targetGroup: 'sa-group-1',
   targetRegion: 'sa-east-1',
@@ -15,7 +17,7 @@ const MOVE = {
 describe('TenantMovesInternalHandler', () => {
   const setup = () => {
     const fixture = new TenantMoveFixture();
-    const clock = new FixedClock(new Date('2026-11-24T10:00:00.000Z'));
+    const clock = new FixedClock();
     const handlers = new TenantMovesInternalHandler(
       new FinishTenantMoveUseCase(fixture.log, clock),
       fixture.start,
@@ -27,7 +29,7 @@ describe('TenantMovesInternalHandler', () => {
     const { clock, fixture, handlers } = setup();
     await fixture.log.start({
       ...MOVE,
-      sagaId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11',
+      sagaId: ids.next().toString(),
       status: TenantMoveStatus.Running,
       startedAt: clock.now(),
     });
@@ -44,7 +46,7 @@ describe('TenantMovesInternalHandler', () => {
 
   it('starts the move an operator asks for and records who and why', async () => {
     const { fixture, handlers } = setup();
-    const operator = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
+    const operator = ids.next().toString();
 
     const result = await handlers.start({
       tenantId: TenantMoveFixture.ACME,

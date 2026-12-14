@@ -1,4 +1,7 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import {
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { UsageMetric } from '@contracts/billing';
 import {
   MembershipChangeKind,
@@ -11,9 +14,11 @@ import {
 import { LocalUsageFacade } from '../local-usage.facade.ts';
 import { TrackMembershipUseCase } from '../track-membership.use-case.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
-const LUIS = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const ANA = ids.next().toString();
+const LUIS = ids.next().toString();
 
 class MembershipHarness {
   private readonly roster = new InMemoryMemberRoster();

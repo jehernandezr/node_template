@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { Permission } from '@contracts/identity';
 import { EffectiveAccessCalculator } from '../effective-access-calculator.ts';
 
@@ -11,7 +12,7 @@ describe('EffectiveAccessCalculator', () => {
         homeTenantId: 't',
         groupIds: ['g-1', 'g-2'],
         permissionVersion: 1,
-        joinedAt: new Date(0),
+        joinedAt: new FixedClock().now(),
         leavingSince: null,
       },
       [

@@ -1,5 +1,6 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { ResilienceRegistryFactory } from '@platform/resilience';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
+
 import { ClaimKeeper } from '../../server/claim-keeper.ts';
 import { CompensationTombstones } from '../../server/compensation-tombstones.ts';
 import type { RpcDefinition } from '@contracts/platform';
@@ -53,8 +54,8 @@ export class InProcessInternalApi {
   readonly resilience = new ResilienceRegistryFactory().create(
     {},
     {
-      clock: new SystemClock(),
-      random: new SystemRandomSource(),
+      clock: new FixedClock(),
+      random: new FixedRandomSource(),
       classifier: new FailureClassifier(),
     },
   );

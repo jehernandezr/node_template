@@ -26,11 +26,13 @@ import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.ts';
 import { TenantMoveOptions } from '../../application/tenant-move-options.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const NOW = new Date('2026-11-24T10:00:00.000Z');
-const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-const RECENT_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
-const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const testIds = new SequentialIdGenerator();
+
+const NOW = new FixedClock().now();
+const OLD_MOVE = testIds.next().toString();
+const RECENT_MOVE = testIds.next().toString();
+const TENANT_A = testIds.next().toString();
+const TENANT_B = testIds.next().toString();
 
 /** How a service's cleanup responds to its call number `call`, counting from 1. */
 type CleanupScript = (

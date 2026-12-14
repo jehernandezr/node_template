@@ -1,8 +1,11 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.ts';
 import { CursorCodec } from '../cursor-codec.ts';
 import { IdCursor } from '../id-cursor.ts';
 
-const ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+const ids = new SequentialIdGenerator();
+
+const ID = ids.next().toString();
 
 describe('IdCursor', () => {
   it('reads back the id of the cursor it wrote', () => {

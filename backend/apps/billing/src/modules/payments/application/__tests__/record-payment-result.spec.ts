@@ -8,10 +8,12 @@ import type { PaymentNotice } from '../payments.facade.ts';
 import { RecordPaymentResultUseCase } from '../record-payment-result.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
-const REQUESTED_AT = new Date('2026-12-01T00:05:00.000Z');
+const testIds = new SequentialIdGenerator();
+
+const TENANT = testIds.next().toString();
+const OTHER_TENANT = testIds.next().toString();
+const INVOICE = testIds.next().toString();
+const REQUESTED_AT = new FixedClock().now();
 
 class JobReservingFirstAttempts extends InMemoryPaymentAttempts {
   constructor(

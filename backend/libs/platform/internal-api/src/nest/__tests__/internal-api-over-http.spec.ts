@@ -16,7 +16,7 @@ import {
   RetryAfterParser,
 } from '@platform/primitives';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { SystemClock } from '@platform/kernel';
+import { Clock } from '@platform/kernel';
 import { randomBytes } from 'node:crypto';
 import { InMemoryProcessedRpcStore } from '../../__tests__/utils/index.ts';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
@@ -53,6 +53,7 @@ describe('Internal API end to end over HTTP', () => {
   let serverUrl: string;
   let handlers: GreeterHandlers;
   let client: InternalClient;
+  const serverClock = (): Clock => serverRef.get(Clock);
 
   beforeAll(async () => {
     serverRef = await Test.createTestingModule({
@@ -138,8 +139,8 @@ describe('Internal API end to end over HTTP', () => {
   it('accepts an RPC signed with the previous secret while a rotation reaches every service', async () => {
     const transport = new HttpTransport(
       new ServiceBaseUrls({ greeter: serverUrl }),
-      new HmacSigner(PREVIOUS_SECRET, new SystemClock()),
-      new HttpOutcomeReader(new RetryAfterParser(new SystemClock())),
+      new HmacSigner(PREVIOUS_SECRET, serverClock()),
+      new HttpOutcomeReader(new RetryAfterParser(serverClock())),
       globalThis.fetch,
     );
 
@@ -148,7 +149,7 @@ describe('Internal API end to end over HTTP', () => {
       { name: 'Ana' },
       {
         idempotencyKey: 'greet-previous-secret-1',
-        deadline: Date.now() + 5_000,
+        deadline: serverClock().now().getTime() + 5_000,
       },
     );
 
@@ -159,8 +160,8 @@ describe('Internal API end to end over HTTP', () => {
     const before = handlers.greetCalls;
     const transport = new HttpTransport(
       new ServiceBaseUrls({ greeter: serverUrl }),
-      new HmacSigner('another-secret-of-the-test', new SystemClock()),
-      new HttpOutcomeReader(new RetryAfterParser(new SystemClock())),
+      new HmacSigner('another-secret-of-the-test', serverClock()),
+      new HttpOutcomeReader(new RetryAfterParser(serverClock())),
       globalThis.fetch,
     );
 
@@ -169,7 +170,7 @@ describe('Internal API end to end over HTTP', () => {
       { name: 'Ana' },
       {
         idempotencyKey: 'greet-forged-1',
-        deadline: Date.now() + 5_000,
+        deadline: serverClock().now().getTime() + 5_000,
       },
     );
 
@@ -185,8 +186,11 @@ describe('Internal API end to end over HTTP', () => {
     async (skewMs, expected) => {
       const transport = new HttpTransport(
         new ServiceBaseUrls({ greeter: serverUrl }),
-        new HmacSigner(SECRET, new FixedClock(new Date(Date.now() + skewMs))),
-        new HttpOutcomeReader(new RetryAfterParser(new SystemClock())),
+        new HmacSigner(
+          SECRET,
+          new FixedClock(new Date(serverClock().now().getTime() + skewMs)),
+        ),
+        new HttpOutcomeReader(new RetryAfterParser(serverClock())),
         globalThis.fetch,
       );
 
@@ -195,7 +199,7 @@ describe('Internal API end to end over HTTP', () => {
         { name: 'Ana' },
         {
           idempotencyKey: `skew-${skewMs}`,
-          deadline: Date.now() + 5_000,
+          deadline: serverClock().now().getTime() + 5_000,
         },
       );
 

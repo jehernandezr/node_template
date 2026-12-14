@@ -346,6 +346,7 @@ export default [
       'guards/no-local-duration': 'error',
       'guards/no-shard-scope': 'error',
       'guards/no-manual-routing': 'error',
+      'guards/no-fixed-test-data': 'error',
       'guards/relative-import-ts-extension': 'error',
       'guards/no-undefined-absence': 'error',
     },

@@ -1,9 +1,9 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SystemClock } from '@platform/kernel';
 import {
   ContainerRuntime,
+  FixedClock,
   SharedTestServers,
   type SharedPostgres,
 } from '@platform/kernel/test-utils';
@@ -28,7 +28,7 @@ runtime.describeIfAvailable('MigrationGenerator against PostgreSQL', () => {
     server = new SharedTestServers(process.env).postgres();
     outputDir = await mkdtemp(join(tmpdir(), 'migration-'));
     generator = new MigrationGenerator(
-      new SystemClock(),
+      new FixedClock(),
       new MigrationSourceRenderer(),
     );
   });

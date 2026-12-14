@@ -8,7 +8,7 @@ describe('EmbeddedAlarmMetrics', () => {
     const lines = new LineCollector();
     const metrics = new EmbeddedAlarmMetrics(
       'billing',
-      new FixedClock(new Date('2026-11-29T10:00:00.000Z')),
+      new FixedClock(),
       lines,
     );
 
@@ -19,7 +19,7 @@ describe('EmbeddedAlarmMetrics', () => {
     expect(lines.parsed()).toEqual([
       {
         _aws: {
-          Timestamp: Date.parse('2026-11-29T10:00:00.000Z'),
+          Timestamp: new FixedClock().now().getTime(),
           CloudWatchMetrics: [
             {
               Namespace: 'Platform',
@@ -38,7 +38,7 @@ describe('EmbeddedAlarmMetrics', () => {
     const lines = new LineCollector();
     const metrics = new EmbeddedAlarmMetrics(
       'notifications',
-      new FixedClock(new Date('2026-12-03T10:00:00.000Z')),
+      new FixedClock(),
       lines,
     );
 
@@ -49,7 +49,7 @@ describe('EmbeddedAlarmMetrics', () => {
     expect(lines.parsed()).toEqual([
       {
         _aws: {
-          Timestamp: Date.parse('2026-12-03T10:00:00.000Z'),
+          Timestamp: new FixedClock().now().getTime(),
           CloudWatchMetrics: [
             {
               Namespace: 'Platform',

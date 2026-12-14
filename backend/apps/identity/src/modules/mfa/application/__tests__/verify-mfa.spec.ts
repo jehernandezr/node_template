@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   IdentityErrorCode,
@@ -7,6 +8,8 @@ import { DeviceKey } from '../../../../__tests__/utils/index.ts';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
 import { MfaHarness } from '../../__tests__/utils/index.ts';
 import { MfaRecoveryStatus } from '../../domain/mfa-recovery.ts';
+
+const ids = new SequentialIdGenerator();
 
 const USER = MfaHarness.USER;
 
@@ -132,7 +135,7 @@ describe('VerifyMfa', () => {
       mfaToken,
       challengeId,
       code,
-      devicePublicKey: new DeviceKey().publicKey,
+      devicePublicKey: new DeviceKey(new FixedClock()).publicKey,
     });
 
     const [device] = await harness.devices.verifiers(USER);
@@ -143,7 +146,7 @@ describe('VerifyMfa', () => {
   it('cancels a pending recovery without a device once the user proves a second factor', async () => {
     const harness = new MfaHarness();
     await harness.factors.insertRecovery({
-      id: '01941f29-7c00-7000-8000-000000000051',
+      id: ids.next().toString(),
       userId: USER.userId,
       tokenHash: 'pending-recovery',
       requestedAt: harness.clock.now(),

@@ -4,10 +4,11 @@ import {
   InvoiceStatus,
 } from '@contracts/billing';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 import { InvoicesHarness } from '../../__tests__/utils/index.ts';
 
 const TENANT = InvoicesHarness.TENANT;
-const TODAY = '2026-12-01';
+const TODAY = SubscriptionsHarness.period(1).start;
 
 describe('IssueInvoiceUseCase', () => {
   it('closes the expired period and issues its invoice with the plan fee and the next number of the series', async () => {
@@ -18,8 +19,8 @@ describe('IssueInvoiceUseCase', () => {
 
     expect(issued).toMatchObject({
       number: 'FAC-000001',
-      periodStart: '2026-11-01',
-      periodEnd: '2026-11-30',
+      periodStart: SubscriptionsHarness.period(0).start,
+      periodEnd: SubscriptionsHarness.period(0).end,
       status: InvoiceStatus.Issued,
       totalMinor: CatalogPlans.BASIC.priceMinor,
       lines: [
@@ -52,7 +53,9 @@ describe('IssueInvoiceUseCase', () => {
     await harness.subscribe();
 
     const first = await harness.issueInvoice().execute(TENANT, TODAY);
-    const second = await harness.issueInvoice().execute(TENANT, '2027-01-01');
+    const second = await harness
+      .issueInvoice()
+      .execute(TENANT, SubscriptionsHarness.period(2).start);
 
     expect([first?.number, second?.number]).toEqual([
       'FAC-000001',
@@ -65,7 +68,12 @@ describe('IssueInvoiceUseCase', () => {
     await harness.subscriptionsModule.open().execute(TENANT);
     harness.bus.messages.splice(0);
 
-    const issued = await harness.issueInvoice().execute(TENANT, '2026-12-16');
+    const issued = await harness
+      .issueInvoice()
+      .execute(
+        TENANT,
+        SubscriptionsHarness.day(TODAY, SubscriptionsHarness.TRIAL_DAYS + 1),
+      );
 
     expect(issued).toBeNull();
     expect(harness.invoices.all()).toEqual([]);

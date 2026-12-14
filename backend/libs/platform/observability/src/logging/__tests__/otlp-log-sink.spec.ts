@@ -1,10 +1,11 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { SeverityNumber } from '@opentelemetry/api';
 import { LogField } from '../log-field.enum.ts';
 import { LogLevel } from '../log-level.enum.ts';
 import { OtlpLogSink } from '../otlp-log-sink.ts';
 import { FakeOtelLogger } from './utils/fake-otel-logger.ts';
 
-const TIMESTAMP = new Date('2026-01-02T03:04:05.000Z');
+const TIMESTAMP = new FixedClock().now();
 
 describe('OtlpLogSink', () => {
   const logger = new FakeOtelLogger();

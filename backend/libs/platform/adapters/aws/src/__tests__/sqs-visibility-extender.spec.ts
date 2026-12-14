@@ -1,8 +1,8 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   ChangeMessageVisibilityBatchCommand,
   GetQueueUrlCommand,
 } from '@aws-sdk/client-sqs';
-import { SystemClock } from '@platform/kernel';
 import { LogLevel } from '@platform/observability';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
@@ -35,7 +35,7 @@ function setup() {
     sqs,
     new AwsMessagingNames(AWS_TEST_SETTINGS, sqs, errors),
     QUEUE,
-    new SystemClock(),
+    new FixedClock(),
     logger,
     errors,
   );

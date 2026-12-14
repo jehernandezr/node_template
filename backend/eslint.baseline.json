@@ -16,5 +16,6 @@
     "libs/platform/http/src/json-body-reader.ts",
     "libs/platform/persistence/src/transformers/timestamp-transformer.ts"
   ],
-  "no-hand-written-sql": []
+  "no-hand-written-sql": [],
+  "no-fixed-test-data": []
 }

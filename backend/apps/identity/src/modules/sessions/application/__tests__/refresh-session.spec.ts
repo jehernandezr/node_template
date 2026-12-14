@@ -9,10 +9,12 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { SystemRandomSource, DurationMs } from '@platform/kernel';
+import { DurationMs } from '@platform/kernel';
 import {
   FixedClock,
+  FixedRandomSource,
   InMemoryTransactionManager,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
@@ -29,12 +31,14 @@ import { RefreshSessionUseCase } from '../refresh-session.use-case.ts';
 import { SessionRevoker } from '../session-revoker.ts';
 import { SessionTokenIssuer } from '../session-token-issuer.ts';
 
+const testIds = new SequentialIdGenerator();
+
 const ANA = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+  userId: testIds.next().toString(),
+  homeTenantId: testIds.next().toString(),
 };
-const SESSION = '01941f29-7c00-7000-8000-000000000031';
-const START = new Date('2026-11-16T10:00:00.000Z');
+const SESSION = testIds.next().toString();
+const START = new FixedClock().now();
 
 /** Sessions whose shard the router may not find, as with a home tenant the directory does not know. */
 class RoutedSessions extends InMemorySessionRepository {
@@ -67,7 +71,7 @@ class RefreshHarness {
   });
   readonly issuer = new SessionTokenIssuer(
     new InMemoryTokensFacade(),
-    new SecretGenerator(new SystemRandomSource()),
+    new SecretGenerator(new FixedRandomSource()),
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
   );
   private readonly settings = new IdentitySettings(new StaticAppConfig({}));

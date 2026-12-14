@@ -34,7 +34,7 @@ const OUTSIDE = '198.51.100.9';
 
 describe('AuthenticateApiKey', () => {
   const build = () => {
-    const clock = new FixedClock(new Date('2026-05-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const ephemeral = new InMemoryEphemeralStore(clock);
     const repository = new InMemoryApiKeyRepository();
     const directory = new InMemoryApiKeyDirectory();

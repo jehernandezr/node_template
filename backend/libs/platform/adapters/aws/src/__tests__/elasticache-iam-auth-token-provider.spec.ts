@@ -15,7 +15,9 @@ const identity = {
   userId: 'node-template-dev-identity',
   cacheName: 'node-template-dev-valkey',
 };
-const now = new Date('2026-11-13T10:20:30.123Z');
+const now = new FixedClock().now();
+const amzDateOf = (date: Date): string =>
+  date.toISOString().replace(/[-:]|\.\d{3}/g, '');
 
 function signatureOf(token: string): string | null {
   return new URLSearchParams(token.split('?')[1]).get('X-Amz-Signature');
@@ -39,22 +41,22 @@ describe('ElastiCacheIamAuthTokenProvider.sign', () => {
     [
       true,
       credentials,
-      '3b5a146e8b270ee593251c2d04216f3892755ab39ae7ea4d8d631c790639a93c',
+      'e1a7ae63db985368b919ac5b45031f84b813a6eb6fc272749dbb210b57c09f23',
     ],
     [
       false,
       credentials,
-      'c49ef8e5cc0fb0341902455a8d9e7763291e692d6efdaba08f1dcce225b8af4f',
+      'b746b75496b97dfb3d58713bcaebe2c2263151a3c53d2e177623873805229a3b',
     ],
     [
       true,
       temporary,
-      '75fa34d635651e933b63553ed41e8037a74f219a59d63943f388467fdca5a6db',
+      'f9d341a3ae94d9e7e6c183bdf6e3b3652dfa8e45737f0697daecb4bd16649f8f',
     ],
     [
       false,
       temporary,
-      'f679cabc73007574fdca18d52126f1e128d587b2eb28aa4217eef7d36a9226a9',
+      'bc11dc4bd3e515179d87407e7cc7be8a16ca72451805ec2e98e2058fbaf8ed99',
     ],
   ])(
     'matches the SDK presigner (serverless %s)',
@@ -78,10 +80,10 @@ describe('ElastiCacheIamAuthTokenProvider.sign', () => {
     expect(token).toBe(
       'node-template-dev-valkey/?Action=connect&ResourceType=ServerlessCache' +
         '&User=node-template-dev-identity&X-Amz-Algorithm=AWS4-HMAC-SHA256' +
-        '&X-Amz-Credential=test-access-key%2F20261113%2Fus-east-1%2Felasticache%2Faws4_request' +
-        '&X-Amz-Date=20261113T102030Z&X-Amz-Expires=900' +
+        `&X-Amz-Credential=test-access-key%2F${amzDateOf(now).slice(0, 8)}%2Fus-east-1%2Felasticache%2Faws4_request` +
+        `&X-Amz-Date=${amzDateOf(now)}&X-Amz-Expires=900` +
         '&X-Amz-Security-Token=test%2Fsession%2Btoken%3D&X-Amz-SignedHeaders=host' +
-        '&X-Amz-Signature=75fa34d635651e933b63553ed41e8037a74f219a59d63943f388467fdca5a6db',
+        '&X-Amz-Signature=f9d341a3ae94d9e7e6c183bdf6e3b3652dfa8e45737f0697daecb4bd16649f8f',
     );
   });
 });
@@ -100,7 +102,7 @@ describe('ElastiCacheIamAuthTokenProvider.token', () => {
     });
 
     expect(first).not.toContain('X-Amz-Security-Token');
-    expect(second).toContain('X-Amz-Date=20261113T102130Z');
+    expect(second).toContain(`X-Amz-Date=${amzDateOf(clock.now())}`);
     expect(second).toContain('X-Amz-Security-Token=');
   });
 });

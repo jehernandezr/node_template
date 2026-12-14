@@ -1,17 +1,24 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { UserStatus } from '@contracts/identity';
 import { User } from '../user.ts';
 
+const EMAIL_VERIFIED_AT = new FixedClock().now();
+
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+const HOME_TENANT_ID = ids.next().toString();
+
 const ana = () =>
   User.rehydrate({
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-    homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+    id: ID,
+    homeTenantId: HOME_TENANT_ID,
     email: 'ana@example.com',
     emailFingerprint: Buffer.from('fingerprint'),
-    emailVerifiedAt: new Date('2026-11-01T00:00:00.000Z'),
+    emailVerifiedAt: EMAIL_VERIFIED_AT,
     status: UserStatus.Suspended,
     displayName: 'Ana',
     locale: 'es',
-    lastTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+    lastTenantId: HOME_TENANT_ID,
   });
 
 describe('User.erase', () => {
@@ -20,10 +27,10 @@ describe('User.erase', () => {
 
     expect(user.erase()).toBe(true);
     expect(user.snapshot()).toEqual({
-      id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-      homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
-      email: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01@erased.invalid',
-      emailFingerprint: Buffer.from('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01'),
+      id: ID,
+      homeTenantId: HOME_TENANT_ID,
+      email: `${ID}@erased.invalid`,
+      emailFingerprint: Buffer.from(ID),
       status: UserStatus.Deleted,
       displayName: '-',
       locale: 'es',

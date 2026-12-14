@@ -1,8 +1,11 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { PlatformRole } from '@contracts/identity';
 import { FixedCompanyPanels } from '../../__tests__/utils/fixed-company-panels.ts';
 import { GetCompanyConsoleUseCase } from '../get-company-console.use-case.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 const { COMPANY, PLACEMENTS, SAGAS, BILLING } = FixedCompanyPanels;
 
 describe('GetCompanyConsoleUseCase', () => {

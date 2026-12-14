@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { BillingRpc } from '@contracts/billing';
 import { IdentityRpc } from '@contracts/identity';
 import { NotificationsRpc } from '@contracts/notifications';
@@ -14,11 +15,13 @@ import { SagasRpc } from '@contracts/sagas';
 import type { MoveTenantState } from '../move-tenant.saga.ts';
 import { MoveTenantSaga } from '../move-tenant.saga.ts';
 
+const ids = new SequentialIdGenerator();
+
 const LEASE_EXPIRED_MS = 30_001;
-const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11';
+const SAGA_ID = ids.next().toString();
 const REF = {
-  moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
+  moveId: ids.next().toString(),
+  tenantId: ids.next().toString(),
   targetGroup: 'sa-group-1',
   targetRegion: 'sa-east-1',
 };

@@ -1,11 +1,9 @@
+import { Clock } from '@platform/kernel';
 import { SecretsManagerSecretSource } from '@platform/adapters-aws';
 import { LocalStackSecretsServer } from '@platform/adapters-aws/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { HttpApplicationSetup } from '@platform/http/nest';
-import {
-  ContainerRuntime,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { LambdaBootstrap, ServiceBootstrap } from '@platform/service/nest';
 import { IdentityErrorCode, IdentityRpc } from '@contracts/identity';
@@ -95,11 +93,13 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         .withHeaders({
           'content-type': ['application/json'],
           [InternalHeader.IdempotencyKey]: ['lattice-call-1'],
-          [InternalHeader.Deadline]: [String(Date.now() + 60_000)],
+          [InternalHeader.Deadline]: [
+            String(app.get(Clock).now().getTime() + 60_000),
+          ],
         })
         .withBody(
           JSON.stringify({
-            input: { userId: new SequentialIdGenerator().next().toString() },
+            input: { userId: app.ids.next().toString() },
           }),
         )
         .build();
@@ -107,14 +107,16 @@ runtime.describeIfAvailable('identity on Lambda', () => {
     const forgedHeaders = (): Record<string, string> => ({
       'content-type': 'application/json',
       [InternalHeader.IdempotencyKey]: 'forged-call-1',
-      [InternalHeader.Deadline]: String(Date.now() + 60_000),
+      [InternalHeader.Deadline]: String(
+        app.get(Clock).now().getTime() + 60_000,
+      ),
       [InternalHeader.LatticeIdentity]:
         'Principal=arn:aws:iam::123456789012:assumed-role/nt-test-tasks-api-task/session-1; Type=AWS_IAM',
     });
 
     const forgedBody = (): string =>
       JSON.stringify({
-        input: { userId: new SequentialIdGenerator().next().toString() },
+        input: { userId: app.ids.next().toString() },
       });
 
     const latticeHandler = async () =>

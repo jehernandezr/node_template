@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { SteppingClock } from '@platform/kernel/test-utils';
 import {
   ShardDataSources,
   ShardResolver,
@@ -34,7 +34,7 @@ class ProvisioningPath {
   constructor() {
     this.catalog.commitInstance(SHARD, INSTANCE);
     this.catalog.replicate();
-    const clock = new SystemClock();
+    const clock = new SteppingClock(WRITE_WAIT.pollMs);
     const directory = new TypeOrmDirectoryStore(this.catalog, clock);
     const router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),

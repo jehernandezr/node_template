@@ -1,10 +1,12 @@
 import { Permission, TenantRole } from '@contracts/identity';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantAccessRepository } from '../../ports/tenant-access.repository.ts';
 import type { Group } from '../../domain/group.ts';
 import type { Membership } from '../../domain/membership.ts';
 import type { Role } from '../../domain/role.ts';
 import { ListMembersByPermissionUseCase } from '../list-members-by-permission.use-case.ts';
+
+const JOINED_AT = new FixedClock().now();
 
 /** Only the reads the use case makes; the rest is never called. */
 class ReadOnlyTenantAccess extends TenantAccessRepository {
@@ -121,7 +123,7 @@ describe('ListMembersByPermission', () => {
     homeTenantId: tenantId,
     groupIds,
     permissionVersion: 1,
-    joinedAt: new Date('2026-01-01T00:00:00.000Z'),
+    joinedAt: JOINED_AT,
     leavingSince: null,
   });
   const first = member([admins.id]);

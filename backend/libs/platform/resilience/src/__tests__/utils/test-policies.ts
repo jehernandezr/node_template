@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '../../resilience-registry-factory.ts';
-import { SystemClock } from '@platform/kernel';
-import { FixedRandomSource } from '@platform/kernel/test-utils';
+
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { PolicyName } from '../../policy/policy-name.ts';
 import type { ResiliencePolicyConfig } from '../../policy/resilience-policy-config.ts';
@@ -39,7 +39,7 @@ export class TestPolicies {
     return new ResilienceRegistryFactory().create(
       { [TestPolicies.API.value]: TestPolicies.config(overrides) },
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         random: new FixedRandomSource([0.5]),
         classifier: new FailureClassifier(),
         ...options,

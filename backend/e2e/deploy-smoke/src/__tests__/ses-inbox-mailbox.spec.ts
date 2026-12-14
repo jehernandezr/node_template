@@ -5,22 +5,23 @@ import {
   SesInboxMessages,
   type TestEmail,
 } from '@platform/adapters-aws/test-utils';
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { SesInboxMailbox } from '../ses-inbox-mailbox.ts';
 
 describe('SesInboxMailbox', () => {
   const setup = () => {
     const sqs = new FakeSqsClient();
+    const clock = new FixedClock();
     const mailbox = new SesInboxMailbox(
       new SesInboxQueue(
         sqs,
         'https://sqs.us-east-1.amazonaws.com/000000000000/smoke-inbox',
-        new SystemClock(),
+        clock,
         new AwsErrorTranslator(),
       ),
       'inbox.example.com',
     );
-    return { sqs, mailbox };
+    return { sqs, clock, mailbox };
   };
   const delivered = (...emails: TestEmail[]) => ({
     Messages: emails.map((email, index) => ({
@@ -72,9 +73,9 @@ describe('SesInboxMailbox', () => {
   });
 
   it('fails naming the address when nothing matches in time', async () => {
-    const { sqs, mailbox } = setup();
-    sqs.on(ReceiveMessageCommand, async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20));
+    const { sqs, clock, mailbox } = setup();
+    sqs.on(ReceiveMessageCommand, () => {
+      clock.advance(20);
       return {};
     });
 

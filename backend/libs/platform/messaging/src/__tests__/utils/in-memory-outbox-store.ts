@@ -1,4 +1,5 @@
-import { type Clock, SystemClock, TransactionManager } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { type Clock, TransactionManager } from '@platform/kernel';
 import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 import {
   type ClaimOutboxRequest,
@@ -50,7 +51,7 @@ export class InMemoryOutboxStore implements OutboxStore, OutboxWriter {
   private readonly transactions?: TransactionManager;
 
   constructor(options: InMemoryOutboxStoreOptions = {}) {
-    this.clock = options.clock ?? new SystemClock();
+    this.clock = options.clock ?? new FixedClock();
     this.transactions = options.transactions;
   }
 

@@ -5,7 +5,7 @@ import { JobSchedulePlanner } from '../job-schedule-planner.ts';
 import { RecordingJob } from './utils/index.ts';
 
 const EVERY_MS = 1_000;
-const START = new Date('2026-11-14T02:00:00.000Z');
+const START = new FixedClock().now();
 
 const intervalJob = (
   everyMs: number,
@@ -57,7 +57,7 @@ describe('JobSchedulePlanner', () => {
         new FixedClock(START),
         new FixedRandomSource([0.5]),
       );
-      expect(planner.delayMs(cronJob('0 3 * * *'))).toBe(3_600_000);
+      expect(planner.delayMs(cronJob('0 3 * * *'))).toBe(3 * 3_600_000);
     });
   });
 

@@ -5,7 +5,7 @@ import {
 } from '../../../__tests__/utils/index.ts';
 
 runEphemeralStoreContract('InMemoryEphemeralStore', async () => {
-  const clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  const clock = new FixedClock();
   return {
     store: new InMemoryEphemeralStore(clock),
     key: (name) => name,
@@ -15,7 +15,7 @@ runEphemeralStoreContract('InMemoryEphemeralStore', async () => {
 
 describe('InMemoryEphemeralStore', () => {
   it('lets keys expire with the clock', async () => {
-    const clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new InMemoryEphemeralStore(clock);
     await store.set('a', 'one', 1_000);
 

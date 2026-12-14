@@ -1,3 +1,4 @@
+import { PlanPeriodicity } from '@contracts/billing';
 import {
   ConfigLoader,
   ConfigRegistry,
@@ -25,12 +26,14 @@ import { SingleTenantMaintenance } from './single-tenant-maintenance.ts';
 
 /** The subscription use cases of one tenant over doubles: a fixed clock, a plan catalog and a recording bus. */
 export class SubscriptionsHarness {
-  static readonly TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT = SubscriptionsHarness.ids.next().toString();
+  static readonly SUBSCRIPTION_ID = SubscriptionsHarness.ids.next().toString();
   static readonly TRIAL_DAYS = 14;
   static readonly GRACE_DAYS = 7;
   static readonly INVOICE_SERIES = 'FAC';
 
-  readonly clock = new FixedClock(new Date('2026-11-01T09:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly subscriptions = new InMemorySubscriptions();
   readonly plans = new CatalogPlans();
   readonly usage = new FixedUsage();
@@ -38,6 +41,32 @@ export class SubscriptionsHarness {
   readonly bus = new RecordingMessageBus(this.transactions);
   private readonly events = new SubscriptionEvents(this.bus, this.clock);
   readonly settings: BillingSettings;
+
+  /**
+   * A monthly period of a subscription opened on the day the harness clock starts.
+   * @param index Which period, from 0 for the first.
+   * @returns The period.
+   */
+  static period(index: number): BillingPeriod {
+    let period = BillingPeriod.starting(
+      BillingPeriod.dateOf(new FixedClock().now()),
+      PlanPeriodicity.Monthly,
+    );
+    for (let step = 0; step < index; step += 1) {
+      period = period.next(PlanPeriodicity.Monthly);
+    }
+    return period;
+  }
+
+  /**
+   * A calendar day counted from another.
+   * @param from First day, `YYYY-MM-DD`.
+   * @param days Days after it.
+   * @returns The day, `YYYY-MM-DD`.
+   */
+  static day(from: string, days: number): string {
+    return BillingPeriod.ofDays(from, days + 1).end;
+  }
 
   constructor() {
     const registry = new ConfigRegistry();
@@ -120,7 +149,7 @@ export class SubscriptionsHarness {
   ): Promise<void> {
     await this.subscriptions.insert(
       Subscription.open({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01',
+        id: SubscriptionsHarness.SUBSCRIPTION_ID,
         plan,
         today,
         trialDays: 0,

@@ -5,7 +5,7 @@ import { EnvelopeBuilder } from './utils/envelope-builder.ts';
 import { runOutboxStoreContract } from './utils/run-outbox-store-contract.ts';
 
 describe('InMemoryOutboxStore', () => {
-  const t0 = new Date('2026-01-01T00:00:00.000Z');
+  const t0 = new FixedClock().now();
   const at = (ms: number) => new Date(t0.getTime() + ms);
   const make = (id: string) =>
     EnvelopeBuilder.anEnvelope({ id, type: 't', source: 's', data: null });
@@ -195,7 +195,7 @@ describe('InMemoryOutboxStore', () => {
 describe('InMemoryOutboxStore contract', () => {
   runOutboxStoreContract(() => {
     const store = new InMemoryOutboxStore({
-      clock: new FixedClock(new Date('2026-01-01T00:00:00.000Z')),
+      clock: new FixedClock(),
     });
     return Promise.resolve({
       store,

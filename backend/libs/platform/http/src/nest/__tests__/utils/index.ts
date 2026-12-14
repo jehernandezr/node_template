@@ -1,9 +1,5 @@
 export { HttpTestApp } from './http-test-app.ts';
-export {
-  StartedHttpTestApp,
-  TEST_TENANT_ID,
-  TEST_USER_ID,
-} from './started-http-test-app.ts';
+export { StartedHttpTestApp } from './started-http-test-app.ts';
 export { demoContract, demoErrorCatalog } from './demo-contract.ts';
 export { DemoErrorCode } from './demo-error-code.enum.ts';
 export { DemoResource } from './demo-resource.enum.ts';

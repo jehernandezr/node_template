@@ -1,6 +1,5 @@
 export { AcquiredClaim } from './acquired-claim.ts';
 export { EnvelopeBuilder } from './envelope-builder.ts';
-export { FunctionTenantVerifier } from './function-tenant-verifier.ts';
 export { InMemoryBus } from './in-memory-bus.ts';
 export type {
   DeadLetterEntry,

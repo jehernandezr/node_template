@@ -1,19 +1,23 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '@platform/persistence';
 import { TenantStatus } from '@platform/sharding';
 import { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
 import { PlacementMapper } from '../stores/placement.mapper.ts';
 
+const ids = new SequentialIdGenerator();
+const TENANT_ID = ids.next().toString();
+
 function aRow(
   overrides: Partial<Record<keyof ShardDirectoryEntity, unknown>> = {},
 ): ShardDirectoryEntity {
   return Object.assign(new ShardDirectoryEntity(), {
-    tenantId: '0193f1c2-0000-7000-8000-0000000000a1',
+    tenantId: TENANT_ID,
     region: 'eu-west-1',
     shardGroup: ['shard-1'],
     status: TenantStatus.Active,
     version: 3,
     dedicated: false,
-    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new FixedClock().now(),
     ...overrides,
   });
 }
@@ -26,7 +30,7 @@ describe('PlacementMapper', () => {
       const placement = PlacementMapper.toPlacement(entity);
 
       expect(placement).toEqual({
-        tenantId: '0193f1c2-0000-7000-8000-0000000000a1',
+        tenantId: TENANT_ID,
         region: 'eu-west-1',
         shardGroup: ['shard-1', 'shard-2'],
         status: TenantStatus.Active,

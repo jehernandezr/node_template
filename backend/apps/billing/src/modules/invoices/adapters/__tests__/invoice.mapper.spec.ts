@@ -1,3 +1,4 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Currency,
   InvoiceLineKind,
@@ -9,16 +10,20 @@ import { InvoiceLineEntity } from '../entities/invoice-line.entity.ts';
 import { InvoiceEntity } from '../entities/invoice.entity.ts';
 import { InvoiceMapper } from '../invoice.mapper.ts';
 
+const ISSUED_AT = new FixedClock().now();
+
+const ids = new SequentialIdGenerator();
+
 const rowWithTotal = (totalMinor: string): InvoiceEntity =>
   Object.assign(new InvoiceEntity(), {
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+    id: ids.next().toString(),
     number: 'FAC-000001',
     periodStart: '2026-11-01',
     periodEnd: '2026-11-30',
     status: InvoiceStatus.Issued,
     currency: Currency.Cop,
     totalMinor,
-    issuedAt: new Date('2026-12-01T00:05:00.000Z'),
+    issuedAt: ISSUED_AT,
     failedAttempts: 0,
     paidAt: null,
     nextCollectionAt: null,

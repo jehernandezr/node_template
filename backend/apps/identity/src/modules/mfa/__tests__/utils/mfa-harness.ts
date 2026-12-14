@@ -3,11 +3,12 @@ import {
   UserStatus,
   type AuthMethodReference,
 } from '@contracts/identity';
-import { SystemRandomSource, type TransactionManager } from '@platform/kernel';
+import { type TransactionManager } from '@platform/kernel';
 import {
   FixedClock,
   InMemoryTransactionManager,
   SequentialIdGenerator,
+  SequentialRandomSource,
 } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
@@ -50,13 +51,14 @@ import { RecordingLogger } from '@platform/observability/test-utils';
  * store, with the code of each email challenge read from the mailer double.
  */
 export class MfaHarness {
+  static readonly ids = new SequentialIdGenerator();
   static readonly USER: UserRef = {
-    userId: '01941f29-7c00-7000-8000-000000000021',
-    homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+    userId: MfaHarness.ids.next().toString(),
+    homeTenantId: MfaHarness.ids.next().toString(),
   };
   static readonly CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
 
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly transactions = new InMemoryTransactionManager();
   readonly factors = new InMemoryMfaFactors(this.transactions);
   readonly devices = new InMemoryDevicesFacade();
@@ -75,8 +77,10 @@ export class MfaHarness {
   private readonly hasher = new HmacSecretHasher(
     ['test', 'mfa', 'pepper'].join('-'),
   );
-  private readonly generator = new SecretGenerator(new SystemRandomSource());
-  private readonly ids = new SequentialIdGenerator();
+  private readonly generator = new SecretGenerator(
+    new SequentialRandomSource(),
+  );
+  private readonly ids = MfaHarness.ids;
   private readonly pendings = new EphemeralPendingAuthenticationStore(
     this.ephemeral,
     this.generator,

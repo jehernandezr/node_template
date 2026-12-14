@@ -13,7 +13,7 @@ const SHARDS: readonly AvailableShard[] = [
   { region: 'eu', shard: EU_2 },
   { region: 'us', shard: US_1 },
 ];
-const NEW_TENANT = '01941f29-7c00-7000-8000-0000000000aa';
+const NEW_TENANT = TestTenants.ids.next().toString();
 
 const placed = (tenantId: string, ...shardGroup: string[]): PlacementBuilder =>
   PlacementBuilder.aPlacement()

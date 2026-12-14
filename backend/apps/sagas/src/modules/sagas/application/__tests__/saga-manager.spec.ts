@@ -48,6 +48,10 @@ import {
   RecordingLogger,
 } from '@platform/observability/test-utils';
 
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const sagas = SagaInstanceBuilder.using(clock, ids);
+
 describe('SagaManager.typeOf', () => {
   class NotRegisteredSaga extends Saga<object> {
     readonly type = 'not-registered';
@@ -81,10 +85,10 @@ describe('SagaManager.typeOf', () => {
 });
 
 describe('SagaManager tracking', () => {
-  const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-  const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
-  const BEA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
-  const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
+  const TENANT = ids.nth(100).toString();
+  const ANA = ids.nth(101).toString();
+  const BEA = ids.nth(102).toString();
+  const SAGA_ID = ids.nth(103).toString();
 
   function setup() {
     const participant = new FakeParticipant();
@@ -136,9 +140,7 @@ describe('SagaManager tracking', () => {
         finishedAt: expect.any(Date),
       });
       expect(theirs).toBeNull();
-      expect(
-        await tracked.view('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f99', ANA),
-      ).toBeNull();
+      expect(await tracked.view(ids.nth(104).toString(), ANA)).toBeNull();
     });
 
     it('counts a suspended saga as unsettled and a finished one as settled', async () => {
@@ -238,7 +240,7 @@ describe('SagaManager runs', () => {
           a: 'a-1',
           b: 'b-2',
           c: 'c-3',
-          bAt: '1970-01-01T00:00:00.000Z',
+          bAt: participant.createdAt.toISOString(),
         });
         expect(participant.callIds()).toEqual([
           'a.create.v1',
@@ -250,7 +252,7 @@ describe('SagaManager runs', () => {
           (entry) => entry.stepIndex === 1,
         );
         expect((logged?.output as { at: string }).at).toBe(
-          '1970-01-01T00:00:00.000Z',
+          participant.createdAt.toISOString(),
         );
         expect(events).toEqual([SagaEventKind.Completed]);
       });
@@ -353,7 +355,7 @@ describe('SagaManager runs', () => {
         ]);
         expect(participant.effects.get('b.create.v1')).toBe(1);
         expect((resumed.state as SampleState).bAt).toBe(
-          '1970-01-01T00:00:00.000Z',
+          participant.createdAt.toISOString(),
         );
       });
 
@@ -613,7 +615,7 @@ describe('SagaManager.start', () => {
         expect(
           await codeOf(
             kit.sagas.start(ThreeStepSaga, {
-              state: { when: new Date() } as never,
+              state: { when: new FixedClock().now() } as never,
             }),
           ),
         ).toBe(SagaErrorCode.InvalidState);
@@ -766,8 +768,8 @@ describe('SagaManager.start', () => {
   });
 
   describe('SagaManager.start tenant', () => {
-    const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-    const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+    const TENANT_A = ids.nth(105).toString();
+    const TENANT_B = ids.nth(106).toString();
 
     it('creates the instance with the tenant of its context in the request context, not the request tenant', async () => {
       const requestContext = new RequestContextStore(
@@ -820,7 +822,7 @@ describe('SagaManager leases', () => {
   }
 
   function keeperFor(store: InMemorySagaStore, logger?: RecordingLogger) {
-    const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    const clock = new FixedClock();
     const tracing = new Tracing(new Redactor());
     return {
       clock,
@@ -872,19 +874,17 @@ describe('SagaManager leases', () => {
     it('rejects taking a lease held by another run with LeaseNotAcquired', async () => {
       const store = new InMemorySagaStore();
       const { keeper, clock } = keeperFor(store);
-      await store.create(SagaInstanceBuilder.aSaga().build());
+      await store.create(sagas.aSaga().build());
       await store.tryAcquireLease(
-        SagaInstanceBuilder.DEFAULT_ID,
+        sagas.sagaId,
         'other:1',
         new Date(clock.now().getTime() + 60_000),
         clock.now(),
       );
 
-      expect(
-        await codeOf(
-          keeper.acquire(keeper.newRun(SagaInstanceBuilder.DEFAULT_ID)),
-        ),
-      ).toBe(SagaErrorCode.LeaseNotAcquired);
+      expect(await codeOf(keeper.acquire(keeper.newRun(sagas.sagaId)))).toBe(
+        SagaErrorCode.LeaseNotAcquired,
+      );
     });
 
     it('does not throw when releasing the failed lease and logs it', async () => {

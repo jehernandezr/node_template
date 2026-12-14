@@ -1,18 +1,31 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import { DurationMs } from '@platform/kernel';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { TaskField, TaskStatus } from '@contracts/tasks';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryTaskProjection } from '../../__tests__/utils/index.ts';
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-const TASK = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
+const CREATED_AT = new FixedClock().now();
+const at = (hours: number): Date =>
+  new Date(CREATED_AT.getTime() + hours * DurationMs.Hour);
+const dayOf = (instant: Date): string => instant.toISOString().slice(0, 10);
+const DONE_AT = at(49);
+const MONTH = { from: dayOf(CREATED_AT), to: dayOf(at(29 * 24)) };
+
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const OTHER = ids.next().toString();
+const TASK = ids.next().toString();
 const ACTOR = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  userId: ids.next().toString(),
   homeTenantId: TENANT,
 };
-const NOVEMBER = { from: '2026-11-01', to: '2026-11-30' };
 
 class TaskEventsHarness {
   private readonly tenant = new TenantTestContext(new RecordingLogger());
@@ -31,7 +44,7 @@ class TaskEventsHarness {
       status: TaskStatus.Open,
       version,
       createdBy: ACTOR,
-      createdAt: '2026-11-03T09:00:00.000Z',
+      createdAt: CREATED_AT.toISOString(),
     });
   }
 
@@ -58,10 +71,8 @@ class TaskEventsHarness {
     return this.projection.tasksOf(TENANT)[0];
   }
 
-  countsOfNovember() {
-    return this.tenant.run(TENANT, () =>
-      this.projection.statusCounts(NOVEMBER),
-    );
+  countsOfTheMonth() {
+    return this.tenant.run(TENANT, () => this.projection.statusCounts(MONTH));
   }
 }
 
@@ -74,7 +85,7 @@ describe('ProjectTaskEventsUseCase', () => {
     expect(harness.task()).toMatchObject({
       status: TaskStatus.Open,
       version: 1,
-      createdAt: new Date('2026-11-03T09:00:00.000Z'),
+      createdAt: CREATED_AT,
     });
     await expect(
       harness.events.created({
@@ -83,7 +94,7 @@ describe('ProjectTaskEventsUseCase', () => {
         status: TaskStatus.Open,
         version: 1,
         createdBy: ACTOR,
-        createdAt: '2026-11-03T09:00:00.000Z',
+        createdAt: CREATED_AT.toISOString(),
       }),
     ).resolves.toBeUndefined();
     expect(harness.projection.tasksOf(OTHER)).toHaveLength(1);
@@ -98,18 +109,18 @@ describe('ProjectTaskEventsUseCase', () => {
       TaskStatus.Open,
       TaskStatus.Done,
       2,
-      '2026-11-05T10:00:00.000Z',
+      DONE_AT.toISOString(),
     );
     await harness.moved(
       TaskStatus.Done,
       TaskStatus.Done,
       3,
-      '2026-11-09T10:00:00.000Z',
+      at(145).toISOString(),
     );
 
     expect(harness.task()).toMatchObject({
       status: TaskStatus.Done,
-      doneAt: new Date('2026-11-05T10:00:00.000Z'),
+      doneAt: DONE_AT,
     });
   });
 
@@ -120,14 +131,14 @@ describe('ProjectTaskEventsUseCase', () => {
       TaskStatus.Open,
       TaskStatus.Done,
       2,
-      '2026-11-05T10:00:00.000Z',
+      DONE_AT.toISOString(),
     );
 
     await harness.moved(
       TaskStatus.Done,
       TaskStatus.InProgress,
       3,
-      '2026-11-06T10:00:00.000Z',
+      at(73).toISOString(),
     );
 
     expect(harness.task()).toMatchObject({ status: TaskStatus.InProgress });
@@ -140,7 +151,7 @@ describe('ProjectTaskEventsUseCase', () => {
       TaskStatus.Open,
       TaskStatus.Done,
       2,
-      '2026-11-05T10:00:00.000Z',
+      DONE_AT.toISOString(),
     );
 
     await harness.created(1);
@@ -148,7 +159,7 @@ describe('ProjectTaskEventsUseCase', () => {
     expect(harness.task()).toMatchObject({
       status: TaskStatus.Done,
       version: 2,
-      createdAt: new Date('2026-11-03T09:00:00.000Z'),
+      createdAt: CREATED_AT,
     });
   });
 
@@ -157,7 +168,7 @@ describe('ProjectTaskEventsUseCase', () => {
 
     await harness.created();
 
-    await expect(harness.countsOfNovember()).resolves.toEqual([
+    await expect(harness.countsOfTheMonth()).resolves.toEqual([
       { status: TaskStatus.Open, count: 1 },
     ]);
   });
@@ -172,9 +183,9 @@ describe('ProjectTaskEventsUseCase', () => {
       status: TaskStatus.Open,
       version: 2,
       actor: ACTOR,
-      deletedAt: '2026-11-04T10:00:00.000Z',
+      deletedAt: at(25).toISOString(),
     });
 
-    await expect(harness.countsOfNovember()).resolves.toEqual([]);
+    await expect(harness.countsOfTheMonth()).resolves.toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type { TenantMoveRef } from '@contracts/platform';
 import type { ShardLister, ShardLocation } from '@platform/persistence';
 import {
@@ -13,9 +14,11 @@ import type { TenantMoveFence } from '../tenant-move-fence.ts';
 import { TenantMoveShards } from '../tenant-move-shards.ts';
 import { TenantMoves } from '../tenant-moves.ts';
 
+const ids = new SequentialIdGenerator();
+
 const MOVE: TenantMoveRef = {
-  moveId: '01941f29-7c00-7000-8000-0000000000a2',
-  tenantId: '01941f29-7c00-7000-8000-000000000001',
+  moveId: ids.next().toString(),
+  tenantId: ids.next().toString(),
   targetGroup: 'group-b',
   targetRegion: 'us',
 };

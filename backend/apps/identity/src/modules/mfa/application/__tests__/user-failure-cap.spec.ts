@@ -1,11 +1,13 @@
 import { IdentityErrorCode } from '@contracts/identity';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
 import { UserFailureCap } from '../user-failure-cap.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const USER = '01941f29-7c00-7000-8000-000000000021';
+const ids = new SequentialIdGenerator();
+
+const USER = ids.next().toString();
 const ALLOWED_FAILURES = LockoutRules.mfa.maxFailures;
 
 /** In-memory limiter whose `release` fails, as Valkey failing between the consume and the release. */

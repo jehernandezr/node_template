@@ -4,7 +4,7 @@ import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts'
 import { RateLimiterAttemptCounters } from '../rate-limiter-attempt-counters.ts';
 
 class CountersHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly counters = new RateLimiterAttemptCounters(
     new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
   );

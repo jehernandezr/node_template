@@ -1,6 +1,6 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '@platform/resilience';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
 import { defineRpc } from '@contracts/platform';
 import { z } from 'zod';
 import { RpcResolver } from '../../contract/rpc-resolver.ts';
@@ -34,8 +34,8 @@ describe('RpcPolicyResolver', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );

@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DurationMs } from '@platform/kernel';
 import {
   ReportFormat,
@@ -8,8 +9,10 @@ import {
 } from '@contracts/reports';
 import { RunsHarness } from '../../__tests__/utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const TENANT = RunsHarness.TENANT;
-const UNKNOWN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9fff';
+const UNKNOWN = ids.next().toString();
 
 const request = (
   format = ReportFormat.Json,

@@ -1,3 +1,4 @@
+import { Clock } from '@platform/kernel';
 import { IdentityErrorCode } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
@@ -36,7 +37,7 @@ runtime.describeIfAvailable('login attempts in monthly partitions', () => {
     ).toEqual([...probe.names()]);
     expect(
       await probe.shardsWith(
-        `SELECT 1 FROM pg_class WHERE relname = '${partitionOf(new Date())}'`,
+        `SELECT 1 FROM pg_class WHERE relname = '${partitionOf(app.get(Clock).now())}'`,
       ),
     ).toEqual([...probe.names()]);
   });
@@ -58,7 +59,7 @@ runtime.describeIfAvailable('login attempts in monthly partitions', () => {
           shard,
           `SELECT tableoid::regclass::text AS partition FROM login_attempts WHERE user_id = '${ref.userId}'`,
         ),
-      ).toEqual([{ partition: partitionOf(new Date()) }]);
+      ).toEqual([{ partition: partitionOf(app.get(Clock).now()) }]);
       expect(
         await probe.shardsWith(
           `SELECT 1 FROM login_attempts WHERE user_id = '${ref.userId}'`,
@@ -119,7 +120,7 @@ runtime.describeIfAvailable('login attempts in monthly partitions', () => {
 
     await app.get(RotateLoginAttemptPartitionsJob).run();
 
-    const ahead = new Date();
+    const ahead = app.get(Clock).now();
     ahead.setUTCMonth(ahead.getUTCMonth() + 3, 1);
     expect(
       await probe.shardsWith(
@@ -158,7 +159,7 @@ runtime.describeIfAvailable('login attempts in monthly partitions', () => {
 
       const dropped = await new TypeOrmLoginAttemptPartitions().maintain(
         source.manager,
-        new Date(),
+        app.get(Clock).now(),
       );
 
       expect(dropped).toContain('login_attempts_202002');

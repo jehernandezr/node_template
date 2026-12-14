@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   IdentityErrorCode,
@@ -6,21 +7,17 @@ import {
 } from '@contracts/identity';
 import { SoftwareAuthenticator } from '../../../../__tests__/utils/index.ts';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
-import {
-  ANA,
-  CLIENT,
-  DEVICE,
-  ORIGIN,
-  PasskeyHarness,
-} from '../../__tests__/utils/index.ts';
+import { PasskeyHarness } from '../../__tests__/utils/index.ts';
 
-const SESSION = '01941f29-7c00-7000-8000-000000000041';
+const ids = new SequentialIdGenerator();
+
+const SESSION = ids.next().toString();
 
 describe('PasskeyAuthentication', () => {
   describe('when signing in without a password', () => {
     it('opens a session with both factors from a trusted device and a passkey that verifies the user', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
 
       const response = await harness.signIn(authenticator);
@@ -28,8 +25,8 @@ describe('PasskeyAuthentication', () => {
       expect(response.status).toBe(SignInStatus.Authenticated);
       expect(harness.sessions.created).toEqual([
         expect.objectContaining({
-          user: ANA,
-          deviceId: DEVICE,
+          user: PasskeyHarness.ANA,
+          deviceId: PasskeyHarness.DEVICE,
           authMethods: [
             AuthMethodReference.Passkey,
             AuthMethodReference.Device,
@@ -40,7 +37,7 @@ describe('PasskeyAuthentication', () => {
 
     it('asks for a second factor from a device it does not recognize', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
 
       const response = await harness.signIn(authenticator, false);
@@ -51,7 +48,10 @@ describe('PasskeyAuthentication', () => {
 
     it('asks for a second factor when the passkey only proves presence', async () => {
       const harness = new PasskeyHarness();
-      const securityKey = new SoftwareAuthenticator(ORIGIN, false);
+      const securityKey = new SoftwareAuthenticator(
+        PasskeyHarness.ORIGIN,
+        false,
+      );
       await harness.register(securityKey);
 
       const response = await harness.signIn(securityKey);
@@ -64,7 +64,7 @@ describe('PasskeyAuthentication', () => {
 
     it('accepts one sign-in when the same response is sent twice at the same time', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
       const { challengeId, optionsJson } =
         await harness.authentication.signInOptions();
@@ -74,8 +74,8 @@ describe('PasskeyAuthentication', () => {
       };
 
       const outcomes = await Promise.allSettled([
-        harness.authentication.signIn(request, CLIENT),
-        harness.authentication.signIn(request, CLIENT),
+        harness.authentication.signIn(request, PasskeyHarness.CLIENT),
+        harness.authentication.signIn(request, PasskeyHarness.CLIENT),
       ]);
 
       expect(outcomes.map((outcome) => outcome.status).sort()).toEqual([
@@ -86,17 +86,17 @@ describe('PasskeyAuthentication', () => {
 
     it('refuses an assertion whose sign count went back, as a cloned credential sends, and keeps the stored count', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
       const clone = authenticator.clone();
       await harness.signIn(authenticator);
       await harness.signIn(authenticator);
-      const [stored] = await harness.passkeys.list(ANA.userId);
+      const [stored] = await harness.passkeys.list(PasskeyHarness.ANA.userId);
 
       await expect(harness.signIn(clone)).rejects.toMatchObject({
         code: IdentityErrorCode.PasskeyVerificationFailed,
       });
-      const [after] = await harness.passkeys.list(ANA.userId);
+      const [after] = await harness.passkeys.list(PasskeyHarness.ANA.userId);
       expect(after?.signCount).toBe(stored?.signCount);
       expect(harness.sessions.created).toHaveLength(2);
     });
@@ -105,7 +105,7 @@ describe('PasskeyAuthentication', () => {
       const harness = new PasskeyHarness();
 
       await expect(
-        harness.signIn(new SoftwareAuthenticator(ORIGIN)),
+        harness.signIn(new SoftwareAuthenticator(PasskeyHarness.ORIGIN)),
       ).rejects.toMatchObject({
         code: IdentityErrorCode.PasskeyVerificationFailed,
       });
@@ -113,7 +113,7 @@ describe('PasskeyAuthentication', () => {
 
     it('refuses a suspended user even with a valid passkey', async () => {
       const harness = new PasskeyHarness(UserStatus.Suspended);
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
 
       await expect(harness.signIn(authenticator)).rejects.toMatchObject({
@@ -125,7 +125,7 @@ describe('PasskeyAuthentication', () => {
   describe('when it is the second factor or a step-up', () => {
     it('completes a pending sign-in with a passkey that verifies the user', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
       const mfaToken = harness.pending(PendingPurpose.SignIn);
       const { challengeId, optionsJson } =
@@ -144,7 +144,10 @@ describe('PasskeyAuthentication', () => {
 
     it('refuses as a second factor a passkey that only proves presence', async () => {
       const harness = new PasskeyHarness();
-      const securityKey = new SoftwareAuthenticator(ORIGIN, false);
+      const securityKey = new SoftwareAuthenticator(
+        PasskeyHarness.ORIGIN,
+        false,
+      );
       await harness.register(securityKey);
       const mfaToken = harness.pending(PendingPurpose.SignIn);
       const { challengeId, optionsJson } =
@@ -164,7 +167,7 @@ describe('PasskeyAuthentication', () => {
 
     it('raises the session that asked for the step-up and refuses it to any other session', async () => {
       const harness = new PasskeyHarness();
-      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      const authenticator = new SoftwareAuthenticator(PasskeyHarness.ORIGIN);
       await harness.register(authenticator);
       const mfaToken = harness.pending(PendingPurpose.StepUp, SESSION);
 

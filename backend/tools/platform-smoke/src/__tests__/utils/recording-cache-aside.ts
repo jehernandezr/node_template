@@ -1,23 +1,23 @@
-import type { CacheAside } from '@platform/cache';
+import { CacheAside, type GetOrLoadOptions } from '@platform/cache';
+import { AsideHarness } from '@platform/cache/test-utils';
 
 /**
- * Test `CacheAside`: stores the invalidated keys and answers reads with a direct load,
- * without versions or TTL. Enough to check what the use case invalidates and what the adapter reads.
+ * Test `CacheAside`: stores the invalidated keys and answers reads with a direct load, without versions or TTL.
+ * Enough to check what the use case invalidates and what the adapter reads.
  */
-export class RecordingCacheAside {
+export class RecordingCacheAside extends CacheAside {
   readonly invalidated: (readonly string[])[] = [];
 
-  getOrLoad<T>(options: { readonly load: () => Promise<T> }): Promise<T> {
+  constructor(parts = new AsideHarness()) {
+    super(parts.cache, parts.keyspace, parts.options, parts.collaborators);
+  }
+
+  override getOrLoad<T>(options: GetOrLoadOptions<T>): Promise<T> {
     return options.load();
   }
 
-  invalidate(namespace: readonly string[]): Promise<void> {
+  override invalidate(namespace: readonly string[]): Promise<void> {
     this.invalidated.push(namespace);
     return Promise.resolve();
-  }
-
-  /** The shape `SmokeOrderCache` receives: the same object, without the other `CacheAside` methods. */
-  asCacheAside(): CacheAside {
-    return this as unknown as CacheAside;
   }
 }

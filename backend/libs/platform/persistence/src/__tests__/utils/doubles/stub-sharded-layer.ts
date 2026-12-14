@@ -3,7 +3,7 @@ import {
   ShardRouter,
   TenantStatus,
 } from '@platform/sharding';
-import { SystemClock } from '@platform/kernel';
+
 import { ActorType } from '@platform/observability';
 import {
   InMemoryMetrics,
@@ -15,6 +15,9 @@ import {
   PlacementBuilder,
   TestTenants,
 } from '@platform/sharding/test-utils';
+import { OptimisticWriter } from '../../../optimistic-writer.ts';
+import { PersistenceFeature } from '../../../persistence-feature.ts';
+import { RepositoryKit } from '../../../repository-kit.ts';
 import { ShardDataSources } from '../../../shard-data-sources.ts';
 import { ShardResolver } from '../../../shard-resolver.ts';
 import { EntityManagerProvider } from '../../../entity-manager-provider.ts';
@@ -77,7 +80,7 @@ export class StubShardedLayer {
 
     this.router = new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory: this.directory,
     });
     this.sources = new ShardDataSources(
@@ -110,6 +113,20 @@ export class StubShardedLayer {
       actorType: ActorType.User,
       traceId: '0193f1c2000070008000000000000001',
     });
+  }
+
+  /**
+   * The kit a repository of the feature gets from `PersistenceModule`, over this layer.
+   * @param feature Sharding declaration of the module.
+   * @returns The kit.
+   */
+  kit(feature = new PersistenceFeature({})): RepositoryKit {
+    return new RepositoryKit(
+      feature,
+      this.provider,
+      new OptimisticWriter(),
+      this.context,
+    );
   }
 
   /** The last `DataSource` created for that logical shard, to read its `runners`. */

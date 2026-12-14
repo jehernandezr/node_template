@@ -1,8 +1,8 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import {
   TestDispatcherParts,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
-import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import {
   ChangeMessageVisibilityCommand,
   GetQueueUrlCommand,
@@ -47,12 +47,12 @@ function setup(queueName: string) {
   const queue = TestTopology.queue(queueName);
   const dispatcher = new MessageDispatcher(
     {
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       consumer: queueName,
       processed: new InMemoryProcessedMessageStore(),
       topology: TestTopology.topology,
     },
-    TestDispatcherParts.with(new SystemRandomSource()),
+    TestDispatcherParts.with(new FixedRandomSource()),
   );
   const processor = new SqsDeliveryProcessor(
     sqs,
@@ -64,7 +64,7 @@ function setup(queueName: string) {
       sqs,
       names,
       queue,
-      new SystemClock(),
+      new FixedClock(),
       logger,
       errors,
     ),

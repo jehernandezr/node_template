@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Controller, Get } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { BillingErrorCode, UsageMetric } from '@contracts/billing';
@@ -8,7 +9,9 @@ import { InMemoryQuotaChecker } from '../../__tests__/utils/index.ts';
 import { Quota } from '../quota.decorator.ts';
 import { QuotaGuard } from '../quota.guard.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 @Controller()
 class IntegrationController {

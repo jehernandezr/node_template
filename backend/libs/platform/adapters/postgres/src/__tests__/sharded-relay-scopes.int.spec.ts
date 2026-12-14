@@ -10,7 +10,7 @@ import { PlatformTestDatabase } from './utils/index.ts';
 jest.setTimeout(180_000);
 
 const runtime = new ContainerRuntime(process.env);
-const T0 = new Date('2026-01-01T00:00:00.000Z');
+const T0 = new FixedClock().now();
 const LEASE = { owner: 'relay', token: 'token' };
 
 interface Visit {

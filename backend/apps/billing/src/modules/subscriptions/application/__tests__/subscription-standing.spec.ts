@@ -1,3 +1,4 @@
+import { BillingPeriod } from '../../domain/billing-period.ts';
 import { DurationMs } from '@platform/kernel';
 import {
   EntitlementsChangedEvent,
@@ -81,7 +82,7 @@ describe('SubscriptionStanding', () => {
 
     const state = harness.subscriptions.current()?.snapshot();
     expect(state?.status).toBe(SubscriptionStatus.Active);
-    expect(state?.period.start).toBe('2027-02-06');
+    expect(state?.period.start).toBe(BillingPeriod.dateOf(harness.clock.now()));
     expect(state?.pastDueSince).toBeUndefined();
     expect(harness.bus.types().slice(-2)).toEqual([
       SubscriptionReactivatedEvent.type,

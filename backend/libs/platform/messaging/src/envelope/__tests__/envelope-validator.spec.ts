@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
 import { EnvelopeLimits } from '../envelope-limits.ts';
 import { EnvelopeValidator } from '../envelope-validator.ts';
@@ -109,13 +110,13 @@ describe('EnvelopeValidator', () => {
   describe('when it builds the wire form', () => {
     it('returns the JSON round-trip of the envelope, without undefined attributes', () => {
       const envelope = EnvelopeBuilder.anEnvelope({
-        data: { at: new Date('2026-01-01T00:00:00.000Z'), skipped: undefined },
+        data: { at: new FixedClock().now(), skipped: undefined },
       });
 
       const wire = validator().toWire(envelope);
 
       expect(wire).toEqual(JSON.parse(JSON.stringify(envelope)));
-      expect(wire.data).toEqual({ at: '2026-01-01T00:00:00.000Z' });
+      expect(wire.data).toEqual({ at: new FixedClock().now().toISOString() });
       expect(wire.data).not.toHaveProperty('skipped');
     });
 

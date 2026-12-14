@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { AccessTokenVerifier, CachedAccessResolver } from '@platform/auth';
 import {
   AccessTokenBuilder,
@@ -5,19 +6,19 @@ import {
   InMemoryAuthState,
   TestKeyPair,
 } from '@platform/auth/test-utils';
-import { SystemClock } from '@platform/kernel';
 
-/** Signs and verifies test access tokens with the real clock, as a running transport sees them. */
+/** Signs and verifies test access tokens on one fixed clock, for the default user, tenant and session of the token. */
 export class RealtimeTestAuth {
-  static readonly USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-  static readonly TENANT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
-  static readonly HOME_TENANT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f03';
-  static readonly SESSION_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04';
+  static readonly USER_ID = AccessTokenBuilder.USER_ID;
+  static readonly TENANT_ID = AccessTokenBuilder.TENANT_ID;
+  static readonly HOME_TENANT_ID = AccessTokenBuilder.HOME_TENANT_ID;
+  static readonly SESSION_ID = AccessTokenBuilder.SESSION_ID;
 
   private readonly keyPair = TestKeyPair.generate('realtime');
   /** Shared authentication state: the test revokes or suspends here. */
   readonly state = new InMemoryAuthState();
-  private readonly clock = new SystemClock();
+  /** The clock the tokens are issued and verified on, for the parts of a test that read the time. */
+  readonly clock = new FixedClock();
   readonly verifier = new AccessTokenVerifier(
     this.keyPair.keySource(),
     this.state,

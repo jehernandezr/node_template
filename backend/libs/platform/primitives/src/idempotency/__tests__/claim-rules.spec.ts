@@ -49,14 +49,14 @@ describe('ClaimRules.assertInput', () => {
   it.each([
     ['empty key', '', 'f'],
     ['long key', 'k'.repeat(ClaimRules.MAX_KEY_LENGTH + 1), 'f'],
-    ['non-string key', 5 as unknown as string, 'f'],
+    ['non-string key', JSON.parse('5'), 'f'],
     ['empty fingerprint', 'k', ''],
     [
       'long fingerprint',
       'k',
       'f'.repeat(ClaimRules.MAX_FINGERPRINT_LENGTH + 1),
     ],
-    ['non-string fingerprint', 'k', 5 as unknown as string],
+    ['non-string fingerprint', 'k', JSON.parse('5')],
   ])('rejects %s', (_label, key, fingerprint) => {
     expect(() => ClaimRules.assertInput(key, fingerprint)).toThrow(
       InvalidArgumentError,

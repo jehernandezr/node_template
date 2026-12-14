@@ -1,6 +1,7 @@
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ApiKeyEnvironment } from '../api-key-environment.enum.ts';
 import { ApiKeyFormat } from '../api-key-format.ts';
 import type { ApiKeyPrincipal } from '../api-key-principal.ts';
@@ -9,19 +10,23 @@ import { CachedApiKeyAuthenticator } from '../cached-api-key-authenticator.ts';
 import { FakeApiKeyResolver } from '../../__tests__/utils/fake-api-key-resolver.ts';
 import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts';
 
+const ids = new SequentialIdGenerator();
+const API_KEY_ID = ids.next().toString();
+const SERVICE_ACCOUNT_ID = ids.next().toString();
+
 const PREFIX = 'abcdefgh';
 const SECRET = 'a'.repeat(32);
 const RAW_LIVE = `sk_live_${PREFIX}_${SECRET}`;
 const HASH = ApiKeyFormat.hashSecret(SECRET);
-const NOW = new Date('2026-01-15T12:00:00.000Z');
+const NOW = new FixedClock().now();
 const NOW_SECONDS = NOW.getTime() / 1000;
 
 const principal = (
   overrides: Partial<ApiKeyPrincipal> = {},
 ): ApiKeyPrincipal => ({
-  apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-  serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+  apiKeyId: API_KEY_ID,
+  serviceAccountId: SERVICE_ACCOUNT_ID,
+  tenantId: AccessTokenBuilder.TENANT_ID,
   environment: ApiKeyEnvironment.Live,
   permissions: [],
   ...overrides,
@@ -50,9 +55,9 @@ describe('CachedApiKeyAuthenticator', () => {
 
       expect(actor).toEqual({
         kind: ActorType.ServiceAccount,
-        serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-        apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-        tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+        serviceAccountId: SERVICE_ACCOUNT_ID,
+        apiKeyId: API_KEY_ID,
+        tenantId: AccessTokenBuilder.TENANT_ID,
         permissions: [],
       });
       expect(resolver.resolveCount).toBe(0);
@@ -69,7 +74,7 @@ describe('CachedApiKeyAuthenticator', () => {
 
       await expect(authenticator.authenticate(RAW_LIVE)).resolves.toMatchObject(
         {
-          apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
+          apiKeyId: API_KEY_ID,
         },
       );
       expect(resolver.resolveCount).toBe(1);
@@ -88,7 +93,7 @@ describe('CachedApiKeyAuthenticator', () => {
 
       await expect(authenticator.authenticate(RAW_LIVE)).resolves.toMatchObject(
         {
-          tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+          tenantId: AccessTokenBuilder.TENANT_ID,
         },
       );
       expect(resolver.resolveCount).toBe(1);

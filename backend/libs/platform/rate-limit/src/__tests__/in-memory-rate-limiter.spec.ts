@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidArgumentError } from '@platform/primitives';
 import { InMemoryRateLimiter } from '../in-memory-rate-limiter.ts';
@@ -6,7 +5,7 @@ import type { RateLimitRule } from '../rate-limit-rule.ts';
 import { runRateLimiterContract } from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'evict', limit: 1, windowMs: 1000 };
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 runRateLimiterContract(
   'InMemoryRateLimiter',
@@ -48,13 +47,12 @@ describe('InMemoryRateLimiter', () => {
 
   it('rejects a non-positive maxEntries', () => {
     expect(
-      () =>
-        new InMemoryRateLimiter({ clock: new SystemClock(), maxEntries: 0 }),
+      () => new InMemoryRateLimiter({ clock: new FixedClock(), maxEntries: 0 }),
     ).toThrow(InvalidArgumentError);
   });
 
   it('uses the system clock by default', async () => {
-    const limiter = new InMemoryRateLimiter({ clock: new SystemClock() });
+    const limiter = new InMemoryRateLimiter({ clock: new FixedClock() });
     await expect(
       limiter.consume('k', { name: 'sys', limit: 2, windowMs: 60_000 }),
     ).resolves.toMatchObject({

@@ -1,9 +1,10 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { ModuleRef } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { CachePort, InMemoryCache } from '@platform/cache';
 import { ConfigValidationError, DeployEnvironment } from '@platform/config';
 import { FlagStore, InMemoryFlagStore } from '@platform/flags';
-import { JobLock, SystemClock, SystemRandomSource } from '@platform/kernel';
+import { JobLock } from '@platform/kernel';
 import { InProcessJobLock } from '@platform/scheduling';
 import { RoutingCache } from '@platform/sharding';
 import { LocalOnlyAdapters } from '../local-only-adapters.ts';
@@ -16,13 +17,13 @@ const checkOf = async (
     providers: [
       {
         provide: CachePort,
-        useValue: new InMemoryCache({ clock: new SystemClock() }),
+        useValue: new InMemoryCache({ clock: new FixedClock() }),
       },
       {
         provide: JobLock,
         useValue: new InProcessJobLock(
-          new SystemClock(),
-          new SystemRandomSource(),
+          new FixedClock(),
+          new FixedRandomSource(),
         ),
       },
       { provide: RoutingCache, useValue: new SharedRoutingCache() },

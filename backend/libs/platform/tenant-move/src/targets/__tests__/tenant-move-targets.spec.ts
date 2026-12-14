@@ -1,12 +1,15 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import { TenantMoveTargets } from '../tenant-move-targets.ts';
+
+const ids = new SequentialIdGenerator();
 
 const targets = new TenantMoveTargets({
   'sa-group-1': { region: 'sa-east-1', shard: 'tasks_shard_b0' },
 });
 const move = {
-  moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
+  moveId: ids.next().toString(),
+  tenantId: ids.next().toString(),
 };
 
 describe('TenantMoveTargets', () => {

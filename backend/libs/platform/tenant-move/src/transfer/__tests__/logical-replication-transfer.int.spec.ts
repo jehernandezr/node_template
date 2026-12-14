@@ -3,11 +3,10 @@
  */
 import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.ts';
 import {
-  SystemClock,
-  UuidV7IdGenerator,
-  SystemRandomSource,
-} from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+  ContainerRuntime,
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   IsolatedPostgresServer,
   TestDatabaseServer,
@@ -24,9 +23,9 @@ import { LogicalReplicationTransfer } from '../logical/logical-replication-trans
 import { ReplicationNames } from '../logical/replication-names.ts';
 import type { TenantTransfer } from '../tenant-transfer.ts';
 
-const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
+const ids = new SequentialIdGenerator();
 const newId = (): string => ids.next().toString();
-const clock = new SystemClock();
+const clock = new FixedClock();
 const manifest = new LedgersOnlyManifest();
 const connections = new AssignedShardConnections();
 const batch = new BatchTenantDataTransfer(manifest, connections, clock, {

@@ -5,7 +5,7 @@ import { SigV4Signer } from '../sigv4-signer.ts';
 import { SigV4Service } from '../sigv4-service.enum.ts';
 
 runInternalRequestSignerContract(async () => {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   return {
     signer: new SigV4Signer(
       { region: 'us-east-1', service: SigV4Service.ExecuteApi },

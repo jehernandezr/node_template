@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { Saga } from '../../../application/saga.ts';
 import { STEP_A } from './sample-rpcs.ts';
 import type { SampleState } from './sample-state.ts';
@@ -10,7 +11,7 @@ export class DateStateSaga extends Saga<SampleState> {
     this.step(STEP_A, {
       input: () => ({ name: 'a' }),
       onSuccess: (s) => {
-        Object.assign(s, { when: new Date(0) });
+        Object.assign(s, { when: new FixedClock().now() });
       },
     });
   }

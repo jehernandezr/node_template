@@ -1,4 +1,5 @@
 import { ValueObject } from '../value-object.ts';
+import { FixedClock } from './utils/doubles/fixed-clock.ts';
 
 class Money extends ValueObject<{
   amount: number;
@@ -27,6 +28,14 @@ class Other extends ValueObject<{
   }
 }
 
+/** Money that tells whether its props are frozen. */
+class InspectedMoney extends Money {
+  /** Whether the props can no longer change. */
+  get frozen(): boolean {
+    return Object.isFrozen(this.props);
+  }
+}
+
 describe('ValueObject', () => {
   it('is equal when props are structurally equal', () => {
     expect(new Money(10, 'EUR').equals(new Money(10, 'EUR'))).toBe(true);
@@ -38,7 +47,7 @@ describe('ValueObject', () => {
   });
 
   it('compares arrays and dates by content', () => {
-    const at = new Date('2025-01-01T00:00:00Z');
+    const at = new FixedClock().now();
     expect(
       new Money(1, 'EUR', at, ['a']).equals(
         new Money(1, 'EUR', new Date(at), ['a']),
@@ -48,7 +57,9 @@ describe('ValueObject', () => {
       new Money(1, 'EUR', at, ['a']).equals(new Money(1, 'EUR', at, ['b'])),
     ).toBe(false);
     expect(
-      new Money(1, 'EUR', at).equals(new Money(1, 'EUR', new Date(0))),
+      new Money(1, 'EUR', at).equals(
+        new Money(1, 'EUR', new Date(at.getTime() + 1)),
+      ),
     ).toBe(false);
   });
 
@@ -56,7 +67,7 @@ describe('ValueObject', () => {
     const money = new Money(10, 'EUR');
     expect(money.equals(null)).toBe(false);
     expect(money.equals(undefined)).toBe(false);
-    expect(money.equals(new Other(10, 'EUR') as unknown as Money)).toBe(false);
+    expect(money.equals(new Other(10, 'EUR'))).toBe(false);
   });
 
   it('is equal to itself', () => {
@@ -65,9 +76,6 @@ describe('ValueObject', () => {
   });
 
   it('freezes its props', () => {
-    const money = new Money(10, 'EUR') as unknown as {
-      props: Record<string, unknown>;
-    };
-    expect(Object.isFrozen(money.props)).toBe(true);
+    expect(new InspectedMoney(10, 'EUR').frozen).toBe(true);
   });
 });

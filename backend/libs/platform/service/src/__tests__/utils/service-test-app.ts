@@ -5,7 +5,7 @@ import { MigrationTarget } from '../../migration-target.enum.ts';
 import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.ts';
 import type { RunningService } from '../../nest/bootstrap/running-service.ts';
 import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.ts';
-import { InternalRpcsClient } from './internal-rpcs-client.ts';
+import { InternalRpcsClient } from './servers/internal-rpcs-client.ts';
 import type { ProbeDatabase } from './servers/probe-database.ts';
 import type { ServiceTestAppOptions } from './service-test-app-options.ts';
 import type { TestServer } from './servers/test-server.ts';

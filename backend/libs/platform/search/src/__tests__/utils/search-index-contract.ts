@@ -1,11 +1,13 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type { SearchIndex } from '../../search-index.ts';
 import { SearchTestDatabase } from './search-test-database.ts';
 
+const generator = new SequentialIdGenerator();
 const ids = {
-  invoice: '0193f1c2-0000-7000-8000-000000000101',
-  meeting: '0193f1c2-0000-7000-8000-000000000102',
-  garden: '0193f1c2-0000-7000-8000-000000000103',
-  foreign: '0193f1c2-0000-7000-8000-000000000104',
+  invoice: generator.next().toString(),
+  meeting: generator.next().toString(),
+  garden: generator.next().toString(),
+  foreign: generator.next().toString(),
 };
 
 /**

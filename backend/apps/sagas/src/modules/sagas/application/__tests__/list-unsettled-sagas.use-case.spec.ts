@@ -1,3 +1,5 @@
+import { SagaType } from '@contracts/sagas';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   TenantSagaDirection,
   TenantSagaLimits,
@@ -9,11 +11,15 @@ import { ListUnsettledSagasUseCase } from '../list-unsettled-sagas.use-case.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 
-const TENANT = '0193f1c2-0000-7000-8000-00000000aaaa';
+const clock = new FixedClock();
+const ids = new SequentialIdGenerator();
+const instances = SagaInstanceBuilder.using(clock, ids);
+
+const TENANT = ids.nth(100).toString();
 const id = (n: number): string =>
   `0193f1c2-0000-7000-8000-${String(n).padStart(12, '0')}`;
 const at = (offsetMs: number): Date =>
-  new Date(SagaInstanceBuilder.NOW.getTime() + offsetMs);
+  new Date(clock.now().getTime() + offsetMs);
 
 describe('ListUnsettledSagasUseCase', () => {
   let store: InMemorySagaStore;
@@ -26,7 +32,8 @@ describe('ListUnsettledSagasUseCase', () => {
 
   it('describes the unsettled sagas of the tenant in the contract shape', async () => {
     await store.create(
-      SagaInstanceBuilder.aSaga()
+      instances
+        .aSaga()
         .with({
           id: id(1),
           status: SagaStatus.CompensationFailed,
@@ -40,7 +47,8 @@ describe('ListUnsettledSagasUseCase', () => {
         .build(),
     );
     await store.create(
-      SagaInstanceBuilder.aSaga()
+      instances
+        .aSaga()
         .with({ id: id(2), status: SagaStatus.Completed })
         .build(),
     );
@@ -53,7 +61,7 @@ describe('ListUnsettledSagasUseCase', () => {
       sagas: [
         {
           sagaId: id(1),
-          type: 'tenant.onboarding',
+          type: SagaType.TenantOnboarding,
           status: TenantSagaStatus.CompensationFailed,
           direction: TenantSagaDirection.Compensate,
           currentStep: 2,
@@ -69,7 +77,8 @@ describe('ListUnsettledSagasUseCase', () => {
   it('lists at most the contract limit', async () => {
     for (let n = 1; n <= TenantSagaLimits.maxListed + 1; n += 1) {
       await store.create(
-        SagaInstanceBuilder.aSaga()
+        instances
+          .aSaga()
           .with({ id: id(n), createdAt: at(n) })
           .build(),
       );

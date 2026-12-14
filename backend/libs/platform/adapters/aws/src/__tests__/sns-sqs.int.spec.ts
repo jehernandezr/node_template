@@ -10,11 +10,11 @@ import {
 import { SNSClient } from '@aws-sdk/client-sns';
 import { ReceiveMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import {
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+  ContainerRuntime,
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   MessageDispatcher,
   MessagingErrorCode,
@@ -59,6 +59,7 @@ const SLOW_BATCH_RECEIVE_SECONDS = 4;
 const TRACEPARENT = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
 
 const runtime = new ContainerRuntime(process.env);
+const messageIds = new SequentialIdGenerator();
 
 runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
   let container: StartedTestContainer;
@@ -110,8 +111,8 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
     const queueDef = TestTopology.queue(queue);
     const publisher = new SnsSqsEnvelopePublisher(sns, sqs, names, errors);
     const bus = new SnsSqsMessageBus({
-      clock: new SystemClock(),
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
+      clock: new FixedClock(),
+      ids: messageIds,
       topology,
       publisher,
       source: '/services/it',
@@ -119,12 +120,12 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
     });
     const dispatcher = new MessageDispatcher(
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         consumer: queue,
         processed: new InMemoryProcessedMessageStore(),
         topology,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     const processor = new SqsDeliveryProcessor(
       sqs,
@@ -136,7 +137,7 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
         sqs,
         names,
         queueDef,
-        new SystemClock(),
+        new FixedClock(),
         logger,
         errors,
       ),
@@ -151,7 +152,7 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
       new SqsConsumerConfig({ waitTimeSeconds: 1 }),
       logger,
       errors,
-      new SystemClock(),
+      new FixedClock(),
     );
     return { publisher, bus, dispatcher, poller };
   }
@@ -333,17 +334,17 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
     });
     const store = new InMemoryOutboxStore();
     const relay = new OutboxRelay({
-      clock: new SystemClock(),
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
-      random: new SystemRandomSource(),
+      clock: new FixedClock(),
+      ids: messageIds,
+      random: new FixedRandomSource(),
       store,
       publisher,
       topology,
       retryPolicy: new RetryPolicy(5, 100, 1_000, BackoffStrategy.None),
     });
     const outbox = new SnsSqsMessageBus({
-      clock: new SystemClock(),
-      ids: new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource()),
+      clock: new FixedClock(),
+      ids: messageIds,
       topology,
       publisher: {
         publish: (envelope, _target, options) => {

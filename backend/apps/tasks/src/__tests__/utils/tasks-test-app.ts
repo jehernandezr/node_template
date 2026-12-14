@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
@@ -16,9 +17,10 @@ import { tasksService } from '../../tasks.service.ts';
  */
 export class TasksTestApp {
   /** Tenant located on the first shard. */
-  static readonly TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT_A = TasksTestApp.ids.next().toString();
   /** Tenant located on the second shard. */
-  static readonly TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+  static readonly TENANT_B = TasksTestApp.ids.next().toString();
   /** Billing only answers service account quotas, and the tests call as people: nobody queries it. */
   private static readonly BILLING_URL = 'http://billing.test';
 

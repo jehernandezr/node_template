@@ -1,4 +1,4 @@
-import type { RepositoryKit } from '@platform/persistence';
+import { StubShardedLayer } from '@platform/persistence/test-utils';
 import { SmokeOrder } from '../../orders/smoke-order.ts';
 import { SmokeOrderMapper } from '../../orders/smoke-order.mapper.ts';
 import { SmokeOrderRepository } from '../../orders/smoke-order.repository.ts';
@@ -10,7 +10,7 @@ export class FakeSmokeOrderRepository extends SmokeOrderRepository {
   failNextSave = false;
 
   constructor() {
-    super(undefined as unknown as RepositoryKit, new SmokeOrderMapper());
+    super(new StubShardedLayer().kit(), new SmokeOrderMapper());
   }
 
   override save(order: SmokeOrder): Promise<SmokeOrder> {

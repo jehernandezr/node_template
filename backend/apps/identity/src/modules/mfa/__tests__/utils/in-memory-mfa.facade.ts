@@ -18,6 +18,7 @@ import { RecordingLogger } from '@platform/observability/test-utils';
 
 /** Pending authentications in memory. The `mfaToken`s are `mfa-1`, `mfa-2`, ... */
 export class InMemoryMfaFacade extends MfaFacade {
+  private readonly clock = new FixedClock();
   /** Methods offered in each challenge. */
   methods: MfaFactor[] = [MfaFactor.EmailOtp];
   readonly started: StartPendingInput[] = [];
@@ -65,9 +66,9 @@ export class InMemoryMfaFacade extends MfaFacade {
     return {
       tokens: {
         accessToken: `access-${mfaToken}`,
-        accessExpiresAt: new Date(0).toISOString(),
+        accessExpiresAt: this.clock.now().toISOString(),
       },
-      mfaVerifiedAt: new Date(0).toISOString(),
+      mfaVerifiedAt: this.clock.now().toISOString(),
     };
   }
 

@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { TransferBudget } from '../../transfer/transfer-budget.ts';
 
 /** A generous call budget that records the table of each batch it is asked about, to count the batches per table. */
@@ -6,7 +7,7 @@ export class RecordingBudget extends TransferBudget {
   private readonly checked: string[] = [];
 
   constructor() {
-    super(new SystemClock(), 60_000);
+    super(new FixedClock(), 60_000);
   }
 
   /**

@@ -1,12 +1,10 @@
-import { Global, Module } from '@nestjs/common';
 import {
-  Clock,
-  IdGenerator,
-  RandomSource,
-  SystemClock,
-  SystemRandomSource,
-  UuidV7IdGenerator,
-} from '@platform/kernel';
+  FixedClock,
+  FixedRandomSource,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { Global, Module } from '@nestjs/common';
+import { Clock, IdGenerator, RandomSource } from '@platform/kernel';
 import {
   Redactor,
   RequestContextStore,
@@ -27,14 +25,9 @@ import { InMemoryProcessedRpcStore } from '../../../__tests__/utils/in-memory-pr
 @Module({
   imports: [ResilienceModule.forRoot()],
   providers: [
-    { provide: Clock, useFactory: () => new SystemClock() },
-    { provide: RandomSource, useFactory: () => new SystemRandomSource() },
-    {
-      provide: IdGenerator,
-      useFactory: (clock: Clock, random: RandomSource) =>
-        new UuidV7IdGenerator(clock, random),
-      inject: [Clock, RandomSource],
-    },
+    { provide: Clock, useFactory: () => new FixedClock() },
+    { provide: RandomSource, useFactory: () => new FixedRandomSource() },
+    { provide: IdGenerator, useFactory: () => new SequentialIdGenerator() },
     {
       provide: Tracing,
       useFactory: () => new Tracing(new Redactor()),

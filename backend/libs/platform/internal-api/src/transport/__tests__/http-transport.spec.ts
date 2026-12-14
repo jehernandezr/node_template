@@ -21,7 +21,7 @@ const URL_TEXT =
   'http://billing.test:3000/internal/calls/billing.invoices.create.v1';
 
 describe('HttpTransport', () => {
-  const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const meta = {
     idempotencyKey: 'key-1',
     deadline: clock.now().getTime() + 5000,

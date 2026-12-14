@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { BackoffStrategy, Deadline, RetryPolicy } from '@platform/primitives';
 import { ResilienceErrorCode } from '../errors/resilience-error-code.enum.ts';
@@ -158,17 +157,18 @@ describe('ResilienceRegistry deadlines', () => {
 
   it('uses the nearest of the caller deadline and the policy budget', async () => {
     jest.useFakeTimers();
-    const registry = TestPolicies.registry({
-      totalTimeoutMs: 1000,
-      timeoutMs: 2000,
-    });
+    const clock = new FixedClock();
+    const registry = TestPolicies.registry(
+      { totalTimeoutMs: 1000, timeoutMs: 2000 },
+      { clock },
+    );
     const events: ResilienceEvent[] = [];
     registry.subscribe((event) => {
       events.push(event);
     });
     const outcome = registry
       .execute(API, TestPolicies.NEVER, {
-        deadline: Deadline.after(10, new SystemClock()),
+        deadline: Deadline.after(10, clock),
       })
       .catch((error: unknown) => error);
     await jest.advanceTimersByTimeAsync(10);
@@ -186,9 +186,11 @@ describe('ResilienceRegistry deadlines', () => {
 
   it('never runs the retries past the caller deadline', async () => {
     jest.useFakeTimers();
-    const registry = TestPolicies.registry({
-      retry: { policy: new RetryPolicy(5, 100, 100, BackoffStrategy.None) },
-    });
+    const clock = new FixedClock();
+    const registry = TestPolicies.registry(
+      { retry: { policy: new RetryPolicy(5, 100, 100, BackoffStrategy.None) } },
+      { clock },
+    );
     let attempts = 0;
     const outcome = registry
       .execute(
@@ -197,10 +199,12 @@ describe('ResilienceRegistry deadlines', () => {
           attempts += 1;
           throw UpstreamErrors.unavailable();
         },
-        { idempotent: true, deadline: Deadline.after(150, new SystemClock()) },
+        { idempotent: true, deadline: Deadline.after(150, clock) },
       )
       .catch((error: unknown) => error);
-    await jest.advanceTimersByTimeAsync(150);
+    await jest.advanceTimersByTimeAsync(0);
+    clock.advance(100);
+    await jest.advanceTimersByTimeAsync(100);
     expect(await outcome).toMatchObject({ status: 503 });
     expect(attempts).toBe(2);
   });

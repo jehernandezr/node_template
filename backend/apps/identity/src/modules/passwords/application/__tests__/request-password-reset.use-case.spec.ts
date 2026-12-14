@@ -1,4 +1,7 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import {
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { IdentityCommand } from '@contracts/identity';
 import {
   RecordingMessageBus,
@@ -7,7 +10,9 @@ import {
 import { IdentitySettings } from '../../../../identity.settings.ts';
 import { RequestPasswordResetUseCase } from '../request-password-reset.use-case.ts';
 
-const DEFAULT_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
+const ids = new SequentialIdGenerator();
+
+const DEFAULT_TENANT = ids.next().toString();
 
 /** The use case over a recording bus, with the default tenant of the region. */
 class RequestHarness {

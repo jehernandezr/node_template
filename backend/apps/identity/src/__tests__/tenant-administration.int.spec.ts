@@ -27,11 +27,7 @@ import type { HttpTestClient } from '@platform/http/test-utils';
 import { IdentityTestApp } from './utils/index.ts';
 import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
 import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.ts';
-import {
-  IdentityJourney,
-  TestIds,
-  type SessionTokensBody,
-} from './utils/index.ts';
+import { IdentityJourney, type SessionTokensBody } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 /**
@@ -53,7 +49,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
 
   const app = new IdentityTestApp();
   const olga = new IdentityJourney(app, 'olga.owner@example.com');
-  const tenantId = TestIds.next();
+  let tenantId: string;
   let ownerId: string;
   let ownerSession: SessionTokensBody;
   let owner: HttpTestClient;
@@ -61,6 +57,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
 
   beforeAll(async () => {
     await app.start();
+    tenantId = app.ids.next().toString();
     await olga.register();
     ownerSession = await olga.signInWithEmailCode();
     ownerId = IdentityJourney.userIdFrom(ownerSession.accessToken);
@@ -80,7 +77,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       ownerUserId: ownerId,
     });
     const taken = await app.internal().invoke(CreateTenantRpc, {
-      tenantId: TestIds.next(),
+      tenantId: app.ids.next().toString(),
       slug: 'acme',
       name: 'Another Acme',
       region: 'eu',
@@ -107,7 +104,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     await lena.register();
     const lenaSession = await lena.signInWithEmailCode();
     await app.internal().invoke(CreateTenantRpc, {
-      tenantId: TestIds.next(),
+      tenantId: app.ids.next().toString(),
       slug: 'acme-labs',
       name: 'Acme Labs',
       region: 'eu',
@@ -641,7 +638,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       userId: ownerId,
       reason: 'admin_action',
     });
-    const spare = TestIds.next();
+    const spare = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId: spare,
       slug: 'spare',
