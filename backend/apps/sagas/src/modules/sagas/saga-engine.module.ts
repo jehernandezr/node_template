@@ -11,7 +11,9 @@ import {
   CatalogEntityManagers,
   DirectoryShardLister,
   ShardInstanceEntity,
+  ShardKeyEntity,
   TypeOrmDirectoryStore,
+  TypeOrmKeyRouteStore,
 } from '@platform/adapters-postgres';
 import { ConfigModule } from '@platform/config/nest';
 import { InternalClient, RpcResolver } from '@platform/internal-api';
@@ -38,6 +40,7 @@ import {
   DatabaseConfig,
   DatabaseTokenProvider,
   EntityRegistry,
+  KeyedDatabaseSet,
   PasswordDatabaseTokenProvider,
   PersistenceContextProvider,
   PersistenceError,
@@ -55,7 +58,6 @@ import { SagaStepLogEntity } from './adapters/entities/saga-step-log.entity.ts';
 import { InternalClientInvoker } from './adapters/internal-client-invoker.ts';
 import { SagaInstanceMapper } from './adapters/saga-instance.mapper.ts';
 import { SagaLogConnection } from './adapters/saga-log-connection.enum.ts';
-import { SagaLogDatabase } from './adapters/saga-log-database.ts';
 import { SagaStepLogMapper } from './adapters/saga-step-log.mapper.ts';
 import { TypeOrmSagaStore } from './adapters/typeorm-saga-store.ts';
 import { RpcInvoker } from './application/rpc-invoker.ts';
@@ -98,7 +100,7 @@ export class SagaEngineModule
   constructor(
     private readonly manager: SagaManager,
     private readonly definitions: SagaDefinitions,
-    @Inject(SagaLogDatabase) private readonly database: SagaLogDatabase,
+    @Inject(KeyedDatabaseSet) private readonly database: KeyedDatabaseSet,
     @Inject(SagaEngineModule.OWNS_CONNECTIONS)
     private readonly ownsConnections: boolean,
   ) {}
@@ -138,7 +140,7 @@ export class SagaEngineModule
           configured ? null : SagaEngineModule.ABANDONED_AFTER_MS,
         ),
       ],
-      exports: [SagaManager, SagaStore, SagaSettings, SagaLogDatabase],
+      exports: [SagaManager, SagaStore, SagaSettings],
     };
   }
 
@@ -158,21 +160,36 @@ export class SagaEngineModule
   /** The saga log over the service's own database set: the `sagas` service. */
   private static ownDatabase(): Provider {
     return {
-      provide: SagaLogDatabase,
+      provide: KeyedDatabaseSet,
       useFactory: (
         shards: ShardDataSources,
         catalog: CatalogDataSource,
         lister: ShardLister,
         clock: Clock,
-      ) => new SagaLogDatabase({ shards, catalog, lister, clock }),
-      inject: [ShardDataSources, CatalogDataSource, ShardLister, Clock],
+        logger: LoggerPort,
+      ) =>
+        new KeyedDatabaseSet({
+          shards,
+          catalog,
+          lister,
+          routes: new TypeOrmKeyRouteStore(catalog),
+          clock,
+          logger,
+        }),
+      inject: [
+        ShardDataSources,
+        CatalogDataSource,
+        ShardLister,
+        Clock,
+        LoggerPort,
+      ],
     };
   }
 
   /** The saga log of the `sagas` service, reached with `SAGA_LOG_DB_*` and the service's own `DB_*` settings. */
   private static configuredDatabase(): Provider {
     return {
-      provide: SagaLogDatabase,
+      provide: KeyedDatabaseSet,
       useFactory: (
         log: SagaLogSettings,
         own: DatabaseSettings,
@@ -194,7 +211,11 @@ export class SagaEngineModule
           settings,
           { entities: [SagaInstanceEntity, SagaStepLogEntity], migrations: [] },
           {
-            entities: [SagaDirectoryEntity, ShardInstanceEntity],
+            entities: [
+              SagaDirectoryEntity,
+              ShardInstanceEntity,
+              ShardKeyEntity,
+            ],
             migrations: [],
           },
           new EntityRegistry(),
@@ -204,11 +225,12 @@ export class SagaEngineModule
           settings.DB_INSTANCES,
         );
         const catalog = new CatalogDataSource(factory, endpoints, settings);
-        return new SagaLogDatabase({
+        return new KeyedDatabaseSet({
           shards: new ShardDataSources(factory, endpoints, clock, {
             idleTtlMs: SagaEngineModule.IDLE_TTL_MS,
           }),
           catalog,
+          routes: new TypeOrmKeyRouteStore(catalog),
           lister: new DirectoryShardLister(
             new TypeOrmDirectoryStore(
               new CatalogEntityManagers(
@@ -219,6 +241,7 @@ export class SagaEngineModule
             ),
           ),
           clock,
+          logger,
         });
       },
       inject: [
@@ -258,12 +281,11 @@ export class SagaEngineModule
       {
         provide: SagaStore,
         useFactory: (
-          database: SagaLogDatabase,
+          database: KeyedDatabaseSet,
           context: PersistenceContextProvider,
           instances: SagaInstanceMapper,
           steps: SagaStepLogMapper,
           requests: RequestContextStore,
-          logger?: LoggerPort,
         ) =>
           new TypeOrmSagaStore({
             database,
@@ -271,15 +293,13 @@ export class SagaEngineModule
             instances,
             steps,
             tenants: new TenantContext(requests),
-            ...(logger === undefined ? {} : { logger }),
           }),
         inject: [
-          SagaLogDatabase,
+          KeyedDatabaseSet,
           PersistenceContextProvider,
           SagaInstanceMapper,
           SagaStepLogMapper,
           RequestContextStore,
-          { token: LoggerPort, optional: true },
         ],
       },
       {

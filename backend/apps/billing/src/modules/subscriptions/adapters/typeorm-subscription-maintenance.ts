@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SubscriptionStatus } from '@contracts/billing';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -54,6 +55,6 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
     query: (manager: EntityManager) => Promise<SubscriptionEntity[]>,
   ): Promise<readonly string[]> {
     const outcome = await this.maintenance.everyShard(query);
-    return TenantMaintenanceSession.rows(outcome).map((row) => row.tenantId);
+    return AcrossShards.rows(outcome).map((row) => row.tenantId);
   }
 }

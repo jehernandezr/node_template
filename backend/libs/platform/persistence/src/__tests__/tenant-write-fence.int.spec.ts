@@ -3,6 +3,7 @@ import { ShardingErrorCode } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
 import { PersistenceFeature } from '../persistence-feature.ts';
+import { AcrossShards } from '../across-shards.ts';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 import { TenantWriteFence } from '../tenant-write-fence.ts';
 import { ClosableWriteGate } from './utils/doubles/closable-write-gate.ts';
@@ -328,9 +329,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
         ShardedTestDatabase.SHARD_A,
         ShardedTestDatabase.SHARD_B,
       ]);
-      const tenants = TenantMaintenanceSession.rows(outcome).map(
-        (row) => row.tenantId,
-      );
+      const tenants = AcrossShards.rows(outcome).map((row) => row.tenantId);
       expect(tenants).toEqual(expect.arrayContaining([TENANT_A, TENANT_B]));
     });
 

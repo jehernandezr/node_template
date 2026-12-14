@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CatalogDataSource,
-  CatalogRepository,
-  EntityQueries,
-} from '@platform/persistence';
+import { CatalogDataSource, EntityQueries } from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import { LookupStatus } from '../domain/lookup-status.enum.ts';
 import { UserDirectory } from '../ports/user-directory.ts';
@@ -12,16 +8,13 @@ import { IdentityLookupEntity } from './entities/identity-lookup.entity.ts';
 
 /** `UserDirectory` over `identity_lookup` of the catalog. The email fingerprint is its primary key. */
 @Injectable()
-export class TypeOrmUserDirectory
-  extends CatalogRepository
-  implements UserDirectory
-{
-  constructor(catalog: CatalogDataSource) {
-    super(catalog);
+export class TypeOrmUserDirectory extends UserDirectory {
+  constructor(private readonly catalog: CatalogDataSource) {
+    super();
   }
 
-  async reserve(lookup: UserLookup): Promise<boolean> {
-    return this.write((manager) =>
+  override async reserve(lookup: UserLookup): Promise<boolean> {
+    return this.catalog.write((manager) =>
       EntityQueries.insertIfAbsent(manager, IdentityLookupEntity, {
         emailFingerprint: lookup.emailFingerprint,
         userId: lookup.userId,
@@ -33,8 +26,8 @@ export class TypeOrmUserDirectory
     );
   }
 
-  async activate(fingerprint: Buffer): Promise<void> {
-    await this.write((manager) =>
+  override async activate(fingerprint: Buffer): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.update(
         IdentityLookupEntity,
         { emailFingerprint: fingerprint },
@@ -43,14 +36,14 @@ export class TypeOrmUserDirectory
     );
   }
 
-  async forget(userId: string): Promise<void> {
-    await this.write((manager) =>
+  override async forget(userId: string): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.delete(IdentityLookupEntity, { userId }),
     );
   }
 
-  async release(fingerprint: Buffer, userId: string): Promise<void> {
-    await this.write((manager) =>
+  override async release(fingerprint: Buffer, userId: string): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.delete(IdentityLookupEntity, {
         emailFingerprint: fingerprint,
         userId,
@@ -59,8 +52,10 @@ export class TypeOrmUserDirectory
     );
   }
 
-  async findByFingerprint(fingerprint: Buffer): Promise<UserLookup | null> {
-    const row = await this.read((manager) =>
+  override async findByFingerprint(
+    fingerprint: Buffer,
+  ): Promise<UserLookup | null> {
+    const row = await this.catalog.read((manager) =>
       manager.findOneBy(IdentityLookupEntity, {
         emailFingerprint: fingerprint,
       }),
@@ -68,15 +63,19 @@ export class TypeOrmUserDirectory
     return row === null ? null : this.toLookup(row);
   }
 
-  async findByUserId(userId: string): Promise<UserLookup | null> {
-    const row = await this.read((manager) =>
+  override async findByUserId(userId: string): Promise<UserLookup | null> {
+    const row = await this.catalog.read((manager) =>
       manager.findOneBy(IdentityLookupEntity, { userId }),
     );
     return row === null ? null : this.toLookup(row);
   }
 
-  async moveEmail(userId: string, from: Buffer, to: Buffer): Promise<boolean> {
-    return this.write(async (manager) => {
+  override async moveEmail(
+    userId: string,
+    from: Buffer,
+    to: Buffer,
+  ): Promise<boolean> {
+    return this.catalog.write(async (manager) => {
       const taken = await manager.findOneBy(IdentityLookupEntity, {
         emailFingerprint: to,
       });
@@ -92,8 +91,8 @@ export class TypeOrmUserDirectory
     });
   }
 
-  async sweepReserved(before: Date): Promise<number> {
-    const result = await this.write((manager) =>
+  override async sweepReserved(before: Date): Promise<number> {
+    const result = await this.catalog.write((manager) =>
       manager.delete(IdentityLookupEntity, {
         status: LookupStatus.Reserved,
         createdAt: LessThan(before),
@@ -113,11 +112,11 @@ export class TypeOrmUserDirectory
     };
   }
 
-  async relocateHomeTenant(
+  override async relocateHomeTenant(
     homeTenantId: string,
     region: string,
   ): Promise<void> {
-    await this.write((manager) =>
+    await this.catalog.write((manager) =>
       manager.update(IdentityLookupEntity, { homeTenantId }, { region }),
     );
   }

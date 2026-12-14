@@ -56,7 +56,15 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     async function shardOf(id: string): Promise<string> {
-      return (await saga.database().place(id)).logicalShard;
+      const source = await saga
+        .database()
+        .read(id, (manager) => Promise.resolve(manager.connection));
+      for (const location of db.lister.shards) {
+        if ((await db.sources.get(location)) === source) {
+          return location.logicalShard;
+        }
+      }
+      throw new Error(`saga ${id} routes to no listed shard`);
     }
 
     async function otherShard(id: string): Promise<string> {
@@ -240,6 +248,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(await rowsOn(await shardOf(ID_C), ID_C)).toBe(0);
         expect(await rowsOn(await shardOf(ID_D), ID_D)).toBe(0);
         expect(await store.entry(ID_C)).toBeNull();
+        const routes: { key: string }[] = await (
+          await db.catalog.get()
+        ).query('SELECT "key" FROM "shard_keys" WHERE "key" = ANY($1)', [
+          [ID_C, ID_D],
+        ]);
+        expect(routes).toEqual([]);
       });
 
       it('(f) runIn finds a B saga without runAs', async () => {
@@ -309,12 +323,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         );
       });
 
-      it('(j) a saga whose directory entry is gone is still found where its id places it', async () => {
+      it('(j) a saga whose route is gone is still found where its id places it', async () => {
         await inA(() =>
           store.create(SagaInstanceBuilder.aSaga().with({ id: ID_A }).build()),
         );
         const catalog = await db.catalog.get();
-        await catalog.query('TRUNCATE "saga_directory"');
+        await catalog.query('TRUNCATE "shard_keys"');
 
         const fresh = saga.createStore();
 

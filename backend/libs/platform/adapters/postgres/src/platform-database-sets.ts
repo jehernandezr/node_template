@@ -20,6 +20,7 @@ import { OutboxEntity } from './entities/outbox.entity.ts';
 import { ProcessedMessageEntity } from './entities/processed-message.entity.ts';
 import { ShardDirectoryEntity } from './entities/shard-directory.entity.ts';
 import { ShardInstanceEntity } from './entities/shard-instance.entity.ts';
+import { ShardKeyEntity } from './entities/shard-key.entity.ts';
 import { ShardLockEntity } from './entities/shard-lock.entity.ts';
 import { TenantMoveCheckpointEntity } from './entities/tenant-move-checkpoint.entity.ts';
 
@@ -41,6 +42,7 @@ export const platformCatalogEntities: readonly EntityClass[] = [
   ShardDirectoryEntity,
   ShardInstanceEntity,
   ShardLockEntity,
+  ShardKeyEntity,
   IdempotencyKeyEntity,
 ];
 

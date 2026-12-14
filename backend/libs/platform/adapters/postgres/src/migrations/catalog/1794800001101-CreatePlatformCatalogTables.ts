@@ -11,12 +11,16 @@ export class CreatePlatformCatalogTables1794800001101 implements MigrationInterf
       `CREATE TABLE "shard_instances" ("logical_shard" text NOT NULL, "instance" text NOT NULL, "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL, CONSTRAINT "PK_a77751b47d1ee06f9bb73c210bc" PRIMARY KEY ("logical_shard"))`,
     );
     await queryRunner.query(
+      `CREATE TABLE "shard_keys" ("key" text NOT NULL, "logical_shard" text NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "shard_keys_pkey" PRIMARY KEY ("key"))`,
+    );
+    await queryRunner.query(
       `CREATE TABLE "shard_locks" ("logical_shard" text NOT NULL, CONSTRAINT "PK_6b1e5d09f5acc8e1f090ad94469" PRIMARY KEY ("logical_shard"))`,
     );
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP TABLE "shard_locks"`);
+    await queryRunner.query(`DROP TABLE "shard_keys"`);
     await queryRunner.query(`DROP TABLE "shard_instances"`);
     await queryRunner.query(`DROP TABLE "shard_directory"`);
   }

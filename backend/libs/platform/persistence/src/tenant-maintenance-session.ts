@@ -60,24 +60,6 @@ export class TenantMaintenanceSession {
   }
 
   /**
-   * The rows every shard answered, in shard order.
-   * @param outcome Result of a pass whose work returns rows.
-   * @returns The rows of the shards that answered.
-   */
-  static rows<T>(outcome: AcrossShardsResult<readonly T[]>): T[] {
-    return outcome.results.flatMap((result) => result.value);
-  }
-
-  /**
-   * The sum of the counts every shard answered, such as the rows each one deleted.
-   * @param outcome Result of a pass whose work returns a count.
-   * @returns The total of the shards that answered.
-   */
-  static total(outcome: AcrossShardsResult<number>): number {
-    return outcome.results.reduce((total, result) => total + result.value, 0);
-  }
-
-  /**
    * Runs maintenance work across tenants with the row security bypass of the maintenance session.
    * @param manager Manager of the transaction.
    * @param fn Work to run.

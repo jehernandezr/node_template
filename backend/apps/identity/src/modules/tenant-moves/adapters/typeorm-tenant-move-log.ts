@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CatalogDataSource,
-  CatalogRepository,
-  EntityQueries,
-} from '@platform/persistence';
+import { CatalogDataSource, EntityQueries } from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import type { TenantMove } from '../domain/tenant-move.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
@@ -12,19 +8,16 @@ import { TenantMoveEntity } from './entities/tenant-move.entity.ts';
 
 /** `TenantMoveLog` over `tenant_moves` in the catalog. Each stage change only advances from the previous one. */
 @Injectable()
-export class TypeOrmTenantMoveLog
-  extends CatalogRepository
-  implements TenantMoveLog
-{
-  constructor(catalog: CatalogDataSource) {
-    super(catalog);
+export class TypeOrmTenantMoveLog extends TenantMoveLog {
+  constructor(private readonly catalog: CatalogDataSource) {
+    super();
   }
 
   /**
    * The unique index of moves in progress decides between two simultaneous launches.
    */
-  async start(move: TenantMove): Promise<boolean> {
-    return this.write((manager) =>
+  override async start(move: TenantMove): Promise<boolean> {
+    return this.catalog.write((manager) =>
       EntityQueries.insertIfAbsent(manager, TenantMoveEntity, {
         moveId: move.moveId,
         tenantId: move.tenantId,
@@ -39,8 +32,8 @@ export class TypeOrmTenantMoveLog
     );
   }
 
-  async runningFor(tenantId: string): Promise<TenantMove | null> {
-    const row = await this.read((manager) =>
+  override async runningFor(tenantId: string): Promise<TenantMove | null> {
+    const row = await this.catalog.read((manager) =>
       manager.findOneBy(TenantMoveEntity, {
         tenantId,
         status: TenantMoveStatus.Running,
@@ -49,8 +42,8 @@ export class TypeOrmTenantMoveLog
     return row === null ? null : TypeOrmTenantMoveLog.moveOf(row);
   }
 
-  async markSwitched(moveId: string, at: Date): Promise<void> {
-    await this.write((manager) =>
+  override async markSwitched(moveId: string, at: Date): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.update(
         TenantMoveEntity,
         { moveId, status: TenantMoveStatus.Running },
@@ -59,8 +52,8 @@ export class TypeOrmTenantMoveLog
     );
   }
 
-  async markAborted(moveId: string): Promise<void> {
-    await this.write((manager) =>
+  override async markAborted(moveId: string): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.update(
         TenantMoveEntity,
         { moveId, status: TenantMoveStatus.Running },
@@ -69,8 +62,8 @@ export class TypeOrmTenantMoveLog
     );
   }
 
-  async markCleanedUp(moveId: string): Promise<void> {
-    await this.write((manager) =>
+  override async markCleanedUp(moveId: string): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.update(
         TenantMoveEntity,
         { moveId, status: TenantMoveStatus.Switched },
@@ -79,8 +72,8 @@ export class TypeOrmTenantMoveLog
     );
   }
 
-  async markCleanupAttempted(moveId: string, at: Date): Promise<void> {
-    await this.write((manager) =>
+  override async markCleanupAttempted(moveId: string, at: Date): Promise<void> {
+    await this.catalog.write((manager) =>
       manager.update(
         TenantMoveEntity,
         { moveId, status: TenantMoveStatus.Switched },
@@ -89,11 +82,11 @@ export class TypeOrmTenantMoveLog
     );
   }
 
-  async switchedBefore(
+  override async switchedBefore(
     before: Date,
     limit: number,
   ): Promise<readonly TenantMove[]> {
-    const rows = await this.read((manager) =>
+    const rows = await this.catalog.read((manager) =>
       manager.find(TenantMoveEntity, {
         where: {
           status: TenantMoveStatus.Switched,

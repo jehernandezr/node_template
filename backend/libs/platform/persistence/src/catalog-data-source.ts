@@ -1,10 +1,13 @@
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { DatabaseSettings } from './config/database.config.ts';
 import { DatabaseKind } from './model/database-kind.enum.ts';
 import type { DataSourceFactory } from './ports/data-source-factory.ts';
 import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.ts';
 
-/** The `DataSource` of the global catalog (directory and reference tables). Created on first use. */
+/**
+ * The `DataSource` of the service catalog (directory, indexes and reference tables), created on first use. Services
+ * reach it only through `read`, on the primary, and `write`, in a transaction of its own.
+ */
 export class CatalogDataSource {
   private pending: Promise<DataSource> | null = null;
   private created: DataSource | null = null;
@@ -17,6 +20,29 @@ export class CatalogDataSource {
       'DB_CATALOG_NAME' | 'DB_CATALOG_INSTANCE'
     >,
   ) {}
+
+  /**
+   * Reads from the primary: an index is queried right after it is written.
+   * @param fn Work with the manager.
+   * @returns What `fn` returns.
+   */
+  async read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    const runner = (await this.get()).createQueryRunner('master');
+    try {
+      return await fn(runner.manager);
+    } finally {
+      await runner.release();
+    }
+  }
+
+  /**
+   * Writes in a transaction of its own on the catalog.
+   * @param fn Work with the manager.
+   * @returns What `fn` returns.
+   */
+  async write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return (await this.get()).transaction(fn);
+  }
 
   /**
    * Returns the initialized catalog `DataSource`.

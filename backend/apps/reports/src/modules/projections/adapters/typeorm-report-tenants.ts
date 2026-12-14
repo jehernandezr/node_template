@@ -12,12 +12,13 @@ export class TypeOrmReportTenants extends ReportTenants {
   }
 
   override async active(): Promise<readonly string[]> {
-    const dataSource = await this.catalog.get();
-    const rows = await dataSource.manager.find(ShardDirectoryEntity, {
-      select: { tenantId: true },
-      where: { status: TenantStatus.Active },
-      order: { tenantId: 'ASC' },
-    });
+    const rows = await this.catalog.read((manager) =>
+      manager.find(ShardDirectoryEntity, {
+        select: { tenantId: true },
+        where: { status: TenantStatus.Active },
+        order: { tenantId: 'ASC' },
+      }),
+    );
     return rows.map((row) => row.tenantId);
   }
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -31,7 +32,7 @@ export class TypeOrmFailedDeliveries extends FailedDeliveries {
         take: limit,
       }),
     );
-    return TenantMaintenanceSession.rows(outcome).map((row) =>
+    return AcrossShards.rows(outcome).map((row) =>
       DeliveryRowMapper.toDomain(row),
     );
   }

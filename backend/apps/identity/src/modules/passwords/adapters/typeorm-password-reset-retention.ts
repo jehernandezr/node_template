@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  AcrossShards,
   TenantMaintenanceSession,
   TenantWriteFence,
   type TenantParent,
@@ -34,6 +35,6 @@ export class TypeOrmPasswordResetRetention extends PasswordResetRetention {
       });
       return result.affected ?? 0;
     });
-    return TenantMaintenanceSession.total(outcome);
+    return AcrossShards.total(outcome);
   }
 }
