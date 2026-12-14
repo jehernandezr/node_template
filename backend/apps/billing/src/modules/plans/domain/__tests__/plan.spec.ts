@@ -1,9 +1,12 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Currency, PlanPeriodicity, UsageMetric } from '@contracts/billing';
 import { Plan, type PlanState } from '../plan.ts';
 
+const ids = new SequentialIdGenerator();
+
 const plan = (state: Partial<PlanState> = {}): Plan =>
   Plan.of({
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c01',
+    id: ids.next().toString(),
     code: 'pro',
     name: 'Pro',
     priceMinor: 189_000,

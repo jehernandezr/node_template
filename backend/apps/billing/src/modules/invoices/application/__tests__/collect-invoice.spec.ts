@@ -1,10 +1,13 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DurationMs } from '@platform/kernel';
 import { InvoiceStatus } from '@contracts/billing';
 import { PaymentStatus } from '../../../payments/index.ts';
 import { InvoicesHarness } from '../../__tests__/utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const TENANT = InvoicesHarness.TENANT;
-const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
+const INVOICE = ids.next().toString();
 
 describe('CollectInvoiceUseCase', () => {
   it('charges a due invoice and marks it paid when the provider approves', async () => {

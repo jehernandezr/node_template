@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Currency } from '@contracts/billing';
 import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.ts';
 import { PaymentProviderKind } from '../../../../shared/enums/payment-provider-kind.enum.ts';
@@ -5,6 +6,8 @@ import { PaymentStatus } from '../../domain/payment-status.enum.ts';
 import { FakePaymentProvider } from '../fake-payment-provider.ts';
 import { NonePaymentProvider } from '../none-payment-provider.ts';
 import { PaymentProviderSelector } from '../payment-provider-selector.ts';
+
+const ids = new SequentialIdGenerator();
 
 const settingsWith = (outcome: FakePaymentOutcome) => ({
   BILLING_PAYMENT_PROVIDER: PaymentProviderKind.Fake,
@@ -20,9 +23,9 @@ describe('PaymentProviderSelector', () => {
     expect(provider).toBeInstanceOf(FakePaymentProvider);
     await expect(
       provider.charge({
-        attemptId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a11',
-        tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
-        invoiceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a12',
+        attemptId: ids.next().toString(),
+        tenantId: ids.next().toString(),
+        invoiceId: ids.next().toString(),
         invoiceNumber: 'INV-1',
         attempt: 1,
         amountMinor: 1_000,

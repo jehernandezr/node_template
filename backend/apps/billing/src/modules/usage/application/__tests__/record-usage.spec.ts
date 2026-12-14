@@ -10,7 +10,9 @@ import {
 import { LocalUsageFacade } from '../local-usage.facade.ts';
 import { RecordUsageUseCase } from '../record-usage.use-case.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 
 class UsageHarness {
   readonly ledger = new InMemoryUsageLedger();

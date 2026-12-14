@@ -1,19 +1,7 @@
-import { getMetadataArgsStorage, type QueryRunner } from 'typeorm';
+import { StubQueryRunner } from '@platform/persistence/test-utils';
+import { DataSource, getMetadataArgsStorage } from 'typeorm';
 import { InvoiceLineEntity } from '../../entities/invoice-line.entity.ts';
 import { invoiceShardMigrations } from '../index.ts';
-
-/** Query runner that only records the SQL a migration sends. */
-class RecordingQueryRunner {
-  readonly statements: string[] = [];
-
-  /**
-   * Records one statement.
-   * @param sql The statement.
-   */
-  async query(sql: string): Promise<void> {
-    this.statements.push(sql);
-  }
-}
 
 describe('invoice shard migrations', () => {
   const columnsOfInvoiceLines = getMetadataArgsStorage()
@@ -21,9 +9,9 @@ describe('invoice shard migrations', () => {
     .map(({ options, propertyName }) => options.name ?? propertyName);
 
   it('never drop a column of invoice_lines the code still maps, so the release before keeps reading its lines', async () => {
-    const runner = new RecordingQueryRunner();
+    const runner = new StubQueryRunner(new DataSource({ type: 'postgres' }));
     for (const migration of invoiceShardMigrations) {
-      await new migration().up(runner as unknown as QueryRunner);
+      await new migration().up(runner);
     }
 
     expect(columnsOfInvoiceLines).toContain('description');

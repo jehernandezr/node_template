@@ -19,3 +19,4 @@ export { FakeInstanceEndpointResolver } from './doubles/fake-instance-endpoint-r
 export { FixedPersistenceContextProvider } from './doubles/fixed-persistence-context-provider.ts';
 export { InMemoryUserErasures } from './doubles/in-memory-user-erasures.ts';
 export { StubShardedLayer } from './doubles/stub-sharded-layer.ts';
+export { StubQueryRunner } from './doubles/stub-query-runner.ts';

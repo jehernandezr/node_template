@@ -1,3 +1,5 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   BillingErrorCode,
   Currency,
@@ -7,19 +9,33 @@ import {
 import { BillingPeriod } from '../billing-period.ts';
 import { Subscription, type SubscribedPlan } from '../subscription.ts';
 
+const PAST_DUE_SINCE = new FixedClock().now();
+const LAST_SECOND_OF_GRACE = new Date(
+  PAST_DUE_SINCE.getTime() + 7 * DurationMs.Day - DurationMs.Second,
+);
+const GRACE_ENDS_AT = new Date(PAST_DUE_SINCE.getTime() + 7 * DurationMs.Day);
+const MARKED_PAST_DUE_AT = new Date(
+  PAST_DUE_SINCE.getTime() + 21 * DurationMs.Day,
+);
+const MARKED_AGAIN_AT = new Date(
+  PAST_DUE_SINCE.getTime() + 22 * DurationMs.Day,
+);
+
+const ids = new SequentialIdGenerator();
+
 const START = {
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c10',
+  id: ids.next().toString(),
   priceMinor: 49_900,
   currency: Currency.Cop,
   periodicity: PlanPeriodicity.Monthly,
 };
 const PRO: SubscribedPlan = {
   ...START,
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c11',
+  id: ids.next().toString(),
   priceMinor: 189_000,
 };
 const ENTERPRISE: SubscribedPlan = {
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c12',
+  id: ids.next().toString(),
   priceMinor: 110_000,
   currency: Currency.Usd,
   periodicity: PlanPeriodicity.Annual,
@@ -27,14 +43,14 @@ const ENTERPRISE: SubscribedPlan = {
 
 const active = (status = SubscriptionStatus.Active) =>
   Subscription.rehydrate({
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c20',
+    id: ids.next().toString(),
     planId: START.id,
     periodPlanId: START.id,
     status,
     period: BillingPeriod.of('2026-11-01', '2026-11-30'),
     prorationMinor: 0,
     ...(status === SubscriptionStatus.PastDue
-      ? { pastDueSince: new Date('2026-11-10T00:00:00.000Z') }
+      ? { pastDueSince: PAST_DUE_SINCE }
       : {}),
   });
 
@@ -124,7 +140,7 @@ describe('Subscription', () => {
 
     it('never credits more than the fee of the period, so its invoice is never in favor of the tenant', () => {
       const subscription = Subscription.rehydrate({
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c21',
+        id: ids.next().toString(),
         planId: PRO.id,
         periodPlanId: PRO.id,
         status: SubscriptionStatus.Active,
@@ -248,27 +264,21 @@ describe('Subscription', () => {
     it('falls past due when a payment fails, once', () => {
       const subscription = active();
 
-      expect(
-        subscription.markPastDue(new Date('2026-12-01T00:00:00.000Z')),
-      ).toBe(true);
-      expect(
-        subscription.markPastDue(new Date('2026-12-02T00:00:00.000Z')),
-      ).toBe(false);
+      expect(subscription.markPastDue(MARKED_PAST_DUE_AT)).toBe(true);
+      expect(subscription.markPastDue(MARKED_AGAIN_AT)).toBe(false);
       expect(subscription.snapshot()).toMatchObject({
         status: SubscriptionStatus.PastDue,
-        pastDueSince: new Date('2026-12-01T00:00:00.000Z'),
+        pastDueSince: MARKED_PAST_DUE_AT,
       });
     });
 
     it('is suspended only after the grace days', () => {
       const subscription = active(SubscriptionStatus.PastDue);
 
-      expect(
-        subscription.suspendIfOverdue(new Date('2026-11-16T23:59:59.000Z'), 7),
-      ).toBe(false);
-      expect(
-        subscription.suspendIfOverdue(new Date('2026-11-17T00:00:00.000Z'), 7),
-      ).toBe(true);
+      expect(subscription.suspendIfOverdue(LAST_SECOND_OF_GRACE, 7)).toBe(
+        false,
+      );
+      expect(subscription.suspendIfOverdue(GRACE_ENDS_AT, 7)).toBe(true);
       expect(subscription.isBlocked()).toBe(true);
     });
 

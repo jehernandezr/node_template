@@ -1,3 +1,5 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   BillingErrorCode,
   Currency,
@@ -7,13 +9,17 @@ import {
 import { CollectionRetrySchedule } from '../collection-retry-schedule.ts';
 import { Invoice } from '../invoice.ts';
 
-const ISSUED_AT = new Date('2026-12-01T00:00:00.000Z');
+const ids = new SequentialIdGenerator();
+
+const ISSUED_AT = new FixedClock().now();
+const PAID_AT = new Date(ISSUED_AT.getTime() + 4 * DurationMs.Day);
+const PAID_AGAIN_AT = new Date(PAID_AT.getTime() + DurationMs.Day);
 const RETRIES = new CollectionRetrySchedule([1, 3]);
-const day = (n: number) => new Date(ISSUED_AT.getTime() + n * 86_400_000);
+const day = (n: number) => new Date(ISSUED_AT.getTime() + n * DurationMs.Day);
 
 const issued = () =>
   Invoice.issue({
-    id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+    id: ids.next().toString(),
     number: 'FAC-000001',
     periodStart: '2026-11-01',
     periodEnd: '2026-11-30',
@@ -72,18 +78,18 @@ describe('Invoice', () => {
     const invoice = issued();
     invoice.fail(day(0), 1, RETRIES);
 
-    expect(invoice.pay(new Date('2026-12-05T00:00:00.000Z'))).toBe(true);
-    expect(invoice.pay(new Date('2026-12-06T00:00:00.000Z'))).toBe(false);
+    expect(invoice.pay(PAID_AT)).toBe(true);
+    expect(invoice.pay(PAID_AGAIN_AT)).toBe(false);
     expect(invoice.snapshot()).toMatchObject({
       status: InvoiceStatus.Paid,
-      paidAt: new Date('2026-12-05T00:00:00.000Z'),
+      paidAt: PAID_AT,
     });
     expect(invoice.isDueForCollection(day(30))).toBe(false);
   });
 
   it('refuses to fail once paid', () => {
     const invoice = issued();
-    invoice.pay(new Date('2026-12-05T00:00:00.000Z'));
+    invoice.pay(PAID_AT);
 
     expect(() => invoice.fail(day(5), 1, RETRIES)).toThrow(
       expect.objectContaining({ code: BillingErrorCode.InvoiceInvalidState }),
