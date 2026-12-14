@@ -248,7 +248,8 @@ deploy_service() {
 
 # $@: services. Deploys them at the same time, each with its own Terraform data folder because the service stacks
 # share their code folder, and prints each one's output in order once all are done. The provider cache is filled
-# first, one stack at a time, because concurrent inits cannot share it while they fill it. Fails when any fails.
+# first, one stack at a time, because concurrent inits cannot share it while they fill it. Fails when any fails,
+# repeating the end of each failed one's output after all of them, where the reason is otherwise far above.
 deploy_in_parallel() {
   local service stack failed=()
   local -A pids=()
@@ -273,7 +274,10 @@ deploy_in_parallel() {
     cat "$work/$service.deploy.log"
   done
   if ((${#failed[@]} > 0)); then
-    log "The deploy of ${failed[*]} failed"
+    for service in "${failed[@]}"; do
+      log "The deploy of $service failed; the end of its output:"
+      tail -n 20 "$work/$service.deploy.log" >&2
+    done
     exit 1
   fi
 }

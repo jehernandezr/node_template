@@ -347,7 +347,10 @@ describe('deploy-environment.sh dry run', () => {
     });
 
     assert.notEqual(status, 0);
-    assert.match(stderr, /The deploy of fixture-lambda failed/);
+    assert.match(
+      stderr,
+      /The deploy of fixture-lambda failed; the end of its output:\n[\s\S]*plan failed/,
+    );
     indexOf(log, /^\+ terraform \S+ apply .*services-fixture-mixed\.tfplan/);
     assert.equal(
       log.filter((line) => /-seed\.json|deploy-smoke:run/.test(line)).length,
