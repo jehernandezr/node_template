@@ -8,23 +8,29 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import type { RouteDefinition } from '@contracts/platform';
-import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { SocketTestClient } from '@platform/realtime/test-utils';
 import { NotificationsStreamEndpoints } from '../modules/realtime/notifications-realtime.module.ts';
 import { NotificationsTestApp } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const ANA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b11',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_A,
 };
 const BEA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b12',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_B,
 };
 const ROUTES: readonly RouteDefinition[] = Object.values(
   notificationsContract.routes,
 );
-const UNKNOWN_NOTIFICATION = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d99';
+const UNKNOWN_NOTIFICATION = ids.next().toString();
 
 /** One valid body per route, so the response depends only on access. */
 const BODIES: Partial<Record<string, unknown>> = {

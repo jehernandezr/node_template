@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   RevocationReason,
   RevocationScope,
@@ -9,9 +10,11 @@ import { RecordingRealtime } from '../../../dispatch/__tests__/utils/index.ts';
 import { RealtimeControlConsumer } from '../realtime-control.consumer.ts';
 import { ConsumerDispatcher, PlacedTenants } from './utils/index.ts';
 
-const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
-const HOME_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const SESSION = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04';
+const ids = new SequentialIdGenerator();
+
+const USER = ids.next().toString();
+const HOME_TENANT = ids.next().toString();
+const SESSION = ids.next().toString();
 
 const delivery = (id: string, type: string, data: unknown): unknown => ({
   specversion: '1.0',
@@ -45,17 +48,13 @@ describe('RealtimeControlConsumer through the message dispatcher', () => {
     const { realtime, dispatcher } = setup();
 
     const result = await dispatcher.dispatch(
-      delivery(
-        '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e11',
-        SessionRevokedEvent.type,
-        {
-          sessionId: SESSION,
-          userId: USER,
-          tenantId: HOME_TENANT,
-          reason: RevocationReason.Logout,
-          revokedAt: '2026-11-20T10:00:00.000Z',
-        },
-      ),
+      delivery(ids.next().toString(), SessionRevokedEvent.type, {
+        sessionId: SESSION,
+        userId: USER,
+        tenantId: HOME_TENANT,
+        reason: RevocationReason.Logout,
+        revokedAt: '2026-11-20T10:00:00.000Z',
+      }),
       { receiveCount: 1 },
     );
 
@@ -69,15 +68,11 @@ describe('RealtimeControlConsumer through the message dispatcher', () => {
     const { realtime, dispatcher } = setup();
 
     const result = await dispatcher.dispatch(
-      delivery(
-        '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e12',
-        TokensRevokedEvent.type,
-        {
-          scope: RevocationScope.User,
-          subjectId: USER,
-          revokedBefore: '2026-11-20T10:00:00.000Z',
-        },
-      ),
+      delivery(ids.next().toString(), TokensRevokedEvent.type, {
+        scope: RevocationScope.User,
+        subjectId: USER,
+        revokedBefore: '2026-11-20T10:00:00.000Z',
+      }),
       { receiveCount: 1 },
     );
 
@@ -91,15 +86,11 @@ describe('RealtimeControlConsumer through the message dispatcher', () => {
     const { realtime, dispatcher } = setup();
 
     const result = await dispatcher.dispatch(
-      delivery(
-        '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e13',
-        TokensRevokedEvent.type,
-        {
-          scope: RevocationScope.Tenant,
-          subjectId: HOME_TENANT,
-          revokedBefore: '2026-11-20T10:00:00.000Z',
-        },
-      ),
+      delivery(ids.next().toString(), TokensRevokedEvent.type, {
+        scope: RevocationScope.Tenant,
+        subjectId: HOME_TENANT,
+        revokedBefore: '2026-11-20T10:00:00.000Z',
+      }),
       { receiveCount: 1 },
     );
 
@@ -109,17 +100,13 @@ describe('RealtimeControlConsumer through the message dispatcher', () => {
 
   it('closes the session once when its revocation is delivered twice at the same time', async () => {
     const { realtime, dispatcher } = setup();
-    const revoked = delivery(
-      '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e14',
-      SessionRevokedEvent.type,
-      {
-        sessionId: SESSION,
-        userId: USER,
-        tenantId: HOME_TENANT,
-        reason: RevocationReason.Logout,
-        revokedAt: '2026-11-20T10:00:00.000Z',
-      },
-    );
+    const revoked = delivery(ids.next().toString(), SessionRevokedEvent.type, {
+      sessionId: SESSION,
+      userId: USER,
+      tenantId: HOME_TENANT,
+      reason: RevocationReason.Logout,
+      revokedAt: '2026-11-20T10:00:00.000Z',
+    });
 
     await Promise.all([
       dispatcher.dispatch(revoked, { receiveCount: 1 }),

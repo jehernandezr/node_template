@@ -13,7 +13,11 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import { IdentityEvent, RevocationScope } from '@contracts/identity';
-import { ContainerRuntime, Eventually } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  Eventually,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { UserErasures } from '@platform/persistence';
@@ -23,7 +27,7 @@ import {
   TenantIsolationCoverage,
 } from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
-import { IdGenerator } from '@platform/kernel';
+import { Clock, DurationMs, IdGenerator } from '@platform/kernel';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { SseTestClient } from '@platform/realtime/test-utils';
@@ -40,13 +44,17 @@ import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/purge-read-
 import { PurgeErasedUsersJob } from '../modules/privacy/handlers/purge-erased-users.job.ts';
 import { NotificationsTestApp } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+const ID_2 = ids.next().toString();
+
 const ANA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_A,
   email: 'ana@example.com',
 };
 const BEA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
+  userId: ids.next().toString(),
   tenantId: NotificationsTestApp.TENANT_B,
   email: 'bea@example.com',
   locale: 'en',
@@ -217,7 +225,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('sends a transactional email asked by another service once per message id', async () => {
       const input = {
-        messageId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e51',
+        messageId: ids.next().toString(),
         template: EmailTemplate.MfaCode,
         to: 'codigo@example.com',
         locale: 'es',
@@ -247,7 +255,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('sends one email when the same message id arrives twice at once', async () => {
       const input = {
-        messageId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e52',
+        messageId: ids.next().toString(),
         template: EmailTemplate.MfaCode,
         to: 'double@example.com',
         locale: 'es',
@@ -272,7 +280,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('creates one delivery per channel and mails once when the same notification arrives twice at once', async () => {
       await app.clientOf(BEA);
-      const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f80';
+      const notificationId = ids.next().toString();
       const input = {
         notificationId,
         user: { userId: BEA.userId, homeTenantId: BEA.tenantId },
@@ -308,12 +316,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('retries in every shard the deliveries the provider refused, mails them, and purges old read notifications', async () => {
       const carl = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b03',
+        userId: ids.next().toString(),
         tenantId: NotificationsTestApp.TENANT_A,
         email: 'carl@example.com',
       };
       const dana = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b04',
+        userId: ids.next().toString(),
         tenantId: NotificationsTestApp.TENANT_B,
         email: 'dana@example.com',
       };
@@ -408,7 +416,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toMatchObject({ value: { restored: true } });
       await app
         .get(UserErasures)
-        .mark(user, new Date('2020-01-01T00:00:00.000Z'));
+        .mark(
+          user,
+          new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+        );
       await app.get(PurgeErasedUsersJob).run();
 
       await expect(
@@ -441,19 +452,18 @@ new ContainerRuntime(process.env).describeIfAvailable(
           data: {
             scope: RevocationScope.User,
             subjectId: ANA.userId,
-            revokedBefore: new Date().toISOString(),
+            revokedBefore: app.get(Clock).now().toISOString(),
           },
         });
       const dispatcher = app.get(MessageDispatcher);
 
       const withTenant = await dispatcher.dispatch(
-        revocation('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f81', ANA.tenantId),
+        revocation(ID, ANA.tenantId),
         { receiveCount: 1 },
       );
-      const withoutTenant = await dispatcher.dispatch(
-        revocation('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f82'),
-        { receiveCount: 1 },
-      );
+      const withoutTenant = await dispatcher.dispatch(revocation(ID_2), {
+        receiveCount: 1,
+      });
 
       expect(withTenant.outcome).toBe(DispatchOutcome.Processed);
       expect(withoutTenant.outcome).toBe(DispatchOutcome.DeadLetter);
@@ -461,7 +471,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('records the same email twice at once without a duplicate key and counts both writes', async () => {
       const ledger = app.get(EmailLedger);
-      const messageId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f71';
+      const messageId = ids.next().toString();
       const record = (status: EmailStatus) =>
         ledger.record({
           messageId,
@@ -489,8 +499,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
         templateVersion: 1,
         recipientHash: 'b'.repeat(64),
       });
-      const stale = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f81';
-      const fresh = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f82';
+      const stale = ID;
+      const fresh = ID_2;
       await ledger.reserve(entry(stale), SendEmailUseCase.ABANDONED_AFTER_MS);
       await ledger.reserve(entry(fresh), SendEmailUseCase.ABANDONED_AFTER_MS);
       await app.servers
@@ -517,20 +527,20 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('saves the same new delivery twice at once without a duplicate key and counts both writes', async () => {
       const ref = { userId: ANA.userId, homeTenantId: ANA.tenantId };
-      const id = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f72';
+      const id = ids.next().toString();
       const save = (status: DeliveryStatus, attempts: number) =>
         app
           .get(DeliveryRepository)
           .forUser(ref)
           .save({
             id,
-            notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f73',
+            notificationId: ids.next().toString(),
             userId: ref.userId,
             homeTenantId: ref.homeTenantId,
             channel: NotificationChannel.Email,
             status,
             attempts,
-            nextAttemptAt: new Date('2026-11-20T10:00:00.000Z'),
+            nextAttemptAt: app.get(Clock).now(),
             title: 'Factura',
             body: 'Tu factura está lista',
             locale: 'es',
@@ -551,13 +561,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('withdraws a notification from the inbox and stops its email from being retried', async () => {
       const erin = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b09',
+        userId: ids.next().toString(),
         tenantId: NotificationsTestApp.TENANT_A,
         email: 'erin@example.com',
       };
       await app.clientOf(erin);
       app.refuseEmails();
-      const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f90';
+      const notificationId = ids.next().toString();
       try {
         await app.internal().invoke(NotifyUserRpc, {
           notificationId,
@@ -592,16 +602,16 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('stores a push the none sender skipped and reads it back as skipped', async () => {
       const ref = { userId: ANA.userId, homeTenantId: ANA.tenantId };
-      const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f75';
+      const notificationId = ids.next().toString();
       const skipped = {
-        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f74',
+        id: ids.next().toString(),
         notificationId,
         userId: ref.userId,
         homeTenantId: ref.homeTenantId,
         channel: NotificationChannel.Push,
         status: DeliveryStatus.Skipped,
         attempts: 1,
-        nextAttemptAt: new Date('2026-11-20T10:00:00.000Z'),
+        nextAttemptAt: app.get(Clock).now(),
         title: 'Invoice',
         body: 'Your invoice is ready',
         locale: 'en',

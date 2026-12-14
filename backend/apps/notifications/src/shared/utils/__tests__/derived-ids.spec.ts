@@ -1,14 +1,19 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DerivedIds } from '../derived-ids.ts';
 
-const SOURCE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01';
+const SOURCE_AT = new FixedClock().now().getTime();
+const idAt = (instant: number): string =>
+  new SequentialIdGenerator(new Date(instant)).next().toString();
+const SOURCE = idAt(SOURCE_AT);
 
 describe('DerivedIds', () => {
   it('derives the same UUIDv7 with the timestamp of the source for the same source and key', () => {
     const id = DerivedIds.derive(SOURCE, 'email');
 
     expect(id).toBe(DerivedIds.derive(SOURCE, 'email'));
+    expect(id.slice(0, 13)).toBe(SOURCE.slice(0, 13));
     expect(id).toMatch(
-      /^0192f1b4-7c3a-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
   });
 
@@ -19,8 +24,8 @@ describe('DerivedIds', () => {
   });
 
   it('sorts a derived id with its source, after every id of an earlier millisecond and before a later one', () => {
-    const earlier = '0192f1b4-7c39-7fff-bfff-ffffffffffff';
-    const later = '0192f1b4-7c3b-7000-8000-000000000000';
+    const earlier = idAt(SOURCE_AT - 1);
+    const later = idAt(SOURCE_AT + 1);
 
     const ids = [later, DerivedIds.derive(SOURCE, 'push'), earlier].sort();
 

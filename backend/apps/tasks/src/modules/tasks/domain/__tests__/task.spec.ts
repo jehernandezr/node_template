@@ -1,17 +1,21 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TaskField, TaskStatus, TasksErrorCode } from '@contracts/tasks';
 import { Task } from '../task.ts';
 
-const NOW = new Date('2026-11-20T10:00:00.000Z');
-const LATER = new Date('2026-11-20T11:00:00.000Z');
+const ids = new SequentialIdGenerator();
+const ID = ids.next().toString();
+
+const NOW = new FixedClock().now();
+const LATER = new FixedClock().now();
 const ANA = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-  homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 
 const aSavedTask = (version = 3): Task =>
   Task.rehydrate({
     ...Task.create({
-      id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c01',
+      id: ID,
       title: 'Send the invoice',
       description: '',
       createdBy: ANA,
@@ -23,7 +27,7 @@ const aSavedTask = (version = 3): Task =>
 describe('Task', () => {
   it('starts open, authored by its creator', () => {
     const task = Task.create({
-      id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c01',
+      id: ID,
       title: 'Send the invoice',
       description: 'For March',
       createdBy: ANA,

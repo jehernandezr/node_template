@@ -51,7 +51,7 @@ class InMemoryFailedDeliveries extends FailedDeliveries {
 
 /** `NotifyUserUseCase` and its retry job over fakes, with deterministic clock and ids. */
 export class DispatchHarness {
-  private static readonly ids = new SequentialIdGenerator();
+  static readonly ids = new SequentialIdGenerator();
   static readonly TENANT = DispatchHarness.ids.next().toString();
   static readonly ANA: UserRef = {
     userId: DispatchHarness.ids.next().toString(),

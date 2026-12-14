@@ -5,7 +5,10 @@ import {
   TasksEvent,
   TasksTenantDirectoryRpcs,
 } from '@contracts/tasks';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { UserErasures } from '@platform/persistence';
 import { RpcOutcomeKind } from '@platform/primitives';
 import {
@@ -13,7 +16,7 @@ import {
   TenantIsolationCoverage,
 } from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
-import { IdGenerator } from '@platform/kernel';
+import { Clock, DurationMs, IdGenerator } from '@platform/kernel';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/purge-deleted-tasks.job.ts';
@@ -21,8 +24,10 @@ import { PurgeErasedAuthorsJob } from '../modules/tasks/handlers/purge-erased-au
 import { TasksDefaults } from '../shared/constants/tasks-defaults.constants.ts';
 import { TasksTestApp } from './utils/index.ts';
 
-const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
-const BEA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
+const ids = new SequentialIdGenerator();
+
+const ANA = ids.next().toString();
+const BEA = ids.next().toString();
 
 interface TaskBody {
   readonly id: string;
@@ -155,7 +160,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('hides an erased author in every tenant until the purge, and shows it again on restore', async () => {
-      const erased = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b09';
+      const erased = ids.next().toString();
       const user = { userId: erased, homeTenantId: TasksTestApp.TENANT_A };
       const inA = await createIn(
         TasksTestApp.TENANT_A,
@@ -210,11 +215,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('purges for good only the authors erased before the grace period ended', async () => {
       const old = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b0a',
+        userId: ids.next().toString(),
         homeTenantId: TasksTestApp.TENANT_A,
       };
       const recent = {
-        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b0b',
+        userId: ids.next().toString(),
         homeTenantId: TasksTestApp.TENANT_A,
       };
       const byOld = await createIn(TasksTestApp.TENANT_B, old.userId, 'Old');
@@ -224,8 +229,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
         'Recent',
       );
       const erasures = app.get(UserErasures);
-      await erasures.mark(old, new Date('2020-01-01T00:00:00.000Z'));
-      await erasures.mark(recent, new Date());
+      await erasures.mark(
+        old,
+        new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+      );
+      await erasures.mark(recent, app.get(Clock).now());
 
       await app.get(PurgeErasedAuthorsJob).run();
 

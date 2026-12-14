@@ -1,4 +1,9 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import { DurationMs } from '@platform/kernel';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { Currency, InvoiceStatus } from '@contracts/billing';
 import {
   NotificationChannel,
@@ -9,8 +14,14 @@ import { InMemoryFinanceProjection } from '../../__tests__/utils/index.ts';
 import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
+const ISSUED_AT = new FixedClock().now();
+const FAILED_AT = new Date(ISSUED_AT.getTime() + DurationMs.Minute);
+const PAID_AT = new Date(ISSUED_AT.getTime() + 1915 * DurationMs.Minute);
+
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const INVOICE = ids.next().toString();
 const TOTAL = { amountMinor: 189_000, currency: Currency.Cop };
 
 class FinanceEventsHarness {
@@ -30,7 +41,7 @@ class FinanceEventsHarness {
       number: 'FAC-000001',
       period: { start: '2026-11-01', end: '2026-11-30' },
       total: TOTAL,
-      issuedAt: '2026-12-01T00:05:00.000Z',
+      issuedAt: ISSUED_AT.toISOString(),
     });
   }
 
@@ -41,7 +52,7 @@ class FinanceEventsHarness {
       number: 'FAC-000001',
       total: TOTAL,
       attempts: 1,
-      failedAt: '2026-12-01T00:06:00.000Z',
+      failedAt: FAILED_AT.toISOString(),
     });
   }
 
@@ -51,7 +62,7 @@ class FinanceEventsHarness {
       invoiceId: INVOICE,
       number: 'FAC-000001',
       total: TOTAL,
-      paidAt: '2026-12-02T08:00:00.000Z',
+      paidAt: PAID_AT.toISOString(),
     });
   }
 
@@ -72,9 +83,9 @@ describe('ProjectFinanceEventsUseCase', () => {
       status: InvoiceStatus.Paid,
       totalMinor: TOTAL.amountMinor,
       currency: Currency.Cop,
-      issuedAt: new Date('2026-12-01T00:05:00.000Z'),
-      failedAt: new Date('2026-12-01T00:06:00.000Z'),
-      paidAt: new Date('2026-12-02T08:00:00.000Z'),
+      issuedAt: ISSUED_AT,
+      failedAt: FAILED_AT,
+      paidAt: PAID_AT,
     });
   });
 
@@ -87,18 +98,18 @@ describe('ProjectFinanceEventsUseCase', () => {
 
     expect(harness.invoice()).toMatchObject({
       status: InvoiceStatus.Paid,
-      issuedAt: new Date('2026-12-01T00:05:00.000Z'),
+      issuedAt: ISSUED_AT,
     });
   });
 
   it('projects a notification once with the channels it went out through', async () => {
     const harness = new FinanceEventsHarness();
     const created = {
-      notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+      notificationId: ids.next().toString(),
       tenantId: TENANT,
       type: NotificationType.InvoiceIssued,
       channels: [NotificationChannel.InApp, NotificationChannel.Email],
-      createdAt: '2026-12-01T00:05:00.000Z',
+      createdAt: ISSUED_AT.toISOString(),
     };
 
     await harness.events.notificationCreated(created);

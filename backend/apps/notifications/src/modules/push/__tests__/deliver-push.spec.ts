@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ClientPlatform, type PushTarget } from '@contracts/identity';
 import type { UserRef } from '@contracts/platform';
 import { PushOutcome } from '../domain/push-outcome.enum.ts';
@@ -6,9 +7,11 @@ import { InMemoryPushSender } from '../adapters/in-memory-push-sender.ts';
 import { NonePushSender } from '../adapters/none-push-sender.ts';
 import { DeliverPushUseCase } from '../application/deliver-push.use-case.ts';
 
+const ids = new SequentialIdGenerator();
+
 const ANA: UserRef = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-  homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 
 class FixedTargets extends PushTargetDirectory {
@@ -22,19 +25,19 @@ class FixedTargets extends PushTargetDirectory {
 }
 
 const message = {
-  notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  notificationId: ids.next().toString(),
   title: 'Factura emitida',
   body: 'Se emitió la factura F-0042.',
 };
 
 const targets: PushTarget[] = [
   {
-    deviceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f21',
+    deviceId: ids.next().toString(),
     platform: ClientPlatform.Ios,
     pushToken: 'device-ios',
   },
   {
-    deviceId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f22',
+    deviceId: ids.next().toString(),
     platform: ClientPlatform.Android,
     pushToken: 'device-android',
   },

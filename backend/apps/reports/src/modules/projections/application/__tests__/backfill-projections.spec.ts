@@ -1,4 +1,9 @@
-import { InMemoryTransactionManager } from '@platform/kernel/test-utils';
+import { DurationMs } from '@platform/kernel';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import {
   Currency,
   InvoiceStatus,
@@ -20,37 +25,50 @@ import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
-const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const CREATED_AT = new FixedClock().now();
+const at = (hours: number): Date =>
+  new Date(CREATED_AT.getTime() + hours * DurationMs.Hour);
+const dayOf = (instant: Date): string => instant.toISOString().slice(0, 10);
+const DONE_AT = at(99);
+const REMOVED_AT = at(123);
+const ISSUED_AT = at(28 * 24);
+
+const ids = new SequentialIdGenerator();
+
+const taskIds = new SequentialIdGenerator(DONE_AT);
+
+const ACME = ids.next().toString();
+const GLOBEX = ids.next().toString();
 const ACTOR = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  userId: ids.next().toString(),
   homeTenantId: ACME,
 };
+const INVOICE = ids.next().toString();
 
 const task = (
   index: number,
   overrides: Partial<TaskChange> = {},
 ): TaskChange => ({
-  id: `0192f1b4-7c3a-7d2e-9a41-${String(index).padStart(12, '0')}`,
+  id: taskIds.nth(index + 1).toString(),
   title: `Task ${index}`,
   description: '',
   status: TaskStatus.Open,
   version: 1,
-  createdAt: '2026-11-03T09:00:00.000Z',
-  updatedAt: '2026-11-03T09:00:00.000Z',
+  createdAt: CREATED_AT.toISOString(),
+  updatedAt: CREATED_AT.toISOString(),
   createdBy: ACTOR,
   deletedAt: null,
   ...overrides,
 });
 
 const invoice = (overrides: Partial<InvoiceChange> = {}): InvoiceChange => ({
-  id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
+  id: INVOICE,
   number: 'FAC-000001',
-  period: { start: '2026-11-01', end: '2026-11-30' },
+  period: { start: dayOf(CREATED_AT), end: dayOf(at(27 * 24)) },
   status: InvoiceStatus.Issued,
   currency: Currency.Cop,
   total: { amountMinor: 189_000, currency: Currency.Cop },
-  issuedAt: '2026-12-01T00:05:00.000Z',
+  issuedAt: ISSUED_AT.toISOString(),
   paidAt: null,
   ...overrides,
 });
@@ -106,17 +124,17 @@ describe('BackfillProjectionsUseCase', () => {
       task(1, {
         status: TaskStatus.Done,
         version: 4,
-        updatedAt: '2026-11-07T12:00:00.000Z',
+        updatedAt: DONE_AT.toISOString(),
       }),
-      task(2, { deletedAt: '2026-11-08T12:00:00.000Z' }),
+      task(2, { deletedAt: REMOVED_AT.toISOString() }),
     ]);
 
     await harness.backfill.execute();
 
     expect(harness.tasks.tasksOf(ACME)).toEqual([
-      expect.objectContaining({ doneAt: new Date('2026-11-07T12:00:00.000Z') }),
+      expect.objectContaining({ doneAt: DONE_AT }),
       expect.objectContaining({
-        removedAt: new Date('2026-11-08T12:00:00.000Z'),
+        removedAt: REMOVED_AT,
       }),
     ]);
   });
@@ -132,14 +150,14 @@ describe('BackfillProjectionsUseCase', () => {
       version: 2,
       actor: ACTOR,
       createdBy: ACTOR,
-      updatedAt: '2026-11-05T10:00:00.000Z',
+      updatedAt: at(49).toISOString(),
     });
     await harness.financeEvents.invoicePaid({
       tenantId: ACME,
       invoiceId: invoice().id,
       number: 'FAC-000001',
       total: invoice().total,
-      paidAt: '2026-12-02T08:00:00.000Z',
+      paidAt: at(28 * 24 + 32).toISOString(),
     });
     harness.taskHistory.changes.byTenant.set(ACME, [task(1)]);
     harness.invoiceHistory.changes.byTenant.set(ACME, [invoice()]);
@@ -150,13 +168,13 @@ describe('BackfillProjectionsUseCase', () => {
       expect.objectContaining({
         status: TaskStatus.InProgress,
         version: 2,
-        createdAt: new Date('2026-11-03T09:00:00.000Z'),
+        createdAt: CREATED_AT,
       }),
     ]);
     expect(harness.finance.invoicesOf(ACME)).toEqual([
       expect.objectContaining({
         status: InvoiceStatus.Paid,
-        issuedAt: new Date('2026-12-01T00:05:00.000Z'),
+        issuedAt: ISSUED_AT,
       }),
     ]);
   });

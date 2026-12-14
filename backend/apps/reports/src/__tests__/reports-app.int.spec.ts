@@ -22,7 +22,10 @@ import {
   ReportType,
 } from '@contracts/reports';
 import { TaskField, TasksEvent, TaskStatus } from '@contracts/tasks';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { UserErasures } from '@platform/persistence';
 import { RpcOutcomeKind } from '@platform/primitives';
@@ -31,7 +34,7 @@ import {
   TenantIsolationCoverage,
 } from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
-import { IdGenerator } from '@platform/kernel';
+import { Clock, DurationMs, IdGenerator } from '@platform/kernel';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { BackfillProjectionsJob } from '../modules/projections/handlers/backfill-projections.job.ts';
@@ -41,9 +44,11 @@ import { PurgeErasedRequestersJob } from '../modules/runs/handlers/purge-erased-
 import { ReportsDefaults } from '../shared/constants/reports-defaults.constants.ts';
 import { ReportsTestApp } from './utils/index.ts';
 
-const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
+const ids = new SequentialIdGenerator();
+
+const ANA = ids.next().toString();
 /** Another person: the service caches each user's access by permission version. */
-const BEA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
+const BEA = ids.next().toString();
 const TENANT_A = ReportsTestApp.TENANT_A;
 const TENANT_B = ReportsTestApp.TENANT_B;
 const NOVEMBER = { from: '2026-11-01', to: '2026-11-30' };
@@ -186,7 +191,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('summarizes invoices and notifications by period from billing and notifications events', async () => {
       const total = { amountMinor: 189_000, currency: Currency.Cop };
-      const invoiceId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
+      const invoiceId = ids.next().toString();
       await app.deliver(
         envelope(BillingEvent.InvoicePaid, TENANT_B, {
           tenantId: TENANT_B,
@@ -208,7 +213,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
       await app.deliver(
         envelope(NotificationsEvent.NotificationCreated, TENANT_B, {
-          notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d11',
+          notificationId: ids.next().toString(),
           tenantId: TENANT_B,
           type: NotificationType.InvoiceIssued,
           channels: [NotificationChannel.InApp, NotificationChannel.Email],
@@ -556,7 +561,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       await app
         .get(UserErasures)
-        .mark(author, new Date('2020-01-01T00:00:00.000Z'));
+        .mark(
+          author,
+          new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+        );
       await app.get(PurgeErasedRequestersJob).run();
 
       await expect(

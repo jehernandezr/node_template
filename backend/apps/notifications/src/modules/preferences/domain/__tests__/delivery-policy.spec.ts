@@ -1,3 +1,5 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   NotificationChannel,
   NotificationsErrorCode,
@@ -8,8 +10,9 @@ import { NotificationPreferences } from '../notification-preferences.ts';
 import { QuietHours } from '../quiet-hours.ts';
 
 const policy = new DeliveryPolicy();
-const NIGHT_IN_BOGOTA = new Date('2026-11-20T04:00:00.000Z');
-const NOON_IN_BOGOTA = new Date('2026-11-20T17:00:00.000Z');
+const MIDNIGHT_UTC = new FixedClock().now().getTime();
+const NIGHT_IN_BOGOTA = new Date(MIDNIGHT_UTC + 4 * DurationMs.Hour);
+const NOON_IN_BOGOTA = new Date(MIDNIGHT_UTC + 17 * DurationMs.Hour);
 
 const preferences = (
   overrides: Partial<Parameters<typeof NotificationPreferences.of>[0]> = {},
