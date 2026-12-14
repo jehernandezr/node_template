@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { FeatureFlag, Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
@@ -21,8 +22,9 @@ import { PeerHistoryStub } from './peer-history-stub.ts';
  * is no outbox relay: `deliverOutbox` delivers by hand the commands reports sends to itself.
  */
 export class ReportsTestApp {
-  static readonly TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-  static readonly TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT_A = ReportsTestApp.ids.next().toString();
+  static readonly TENANT_B = ReportsTestApp.ids.next().toString();
   static readonly MAX_RESULT_BYTES = 2048;
 
   readonly servers = new ServiceTestServers('reports');

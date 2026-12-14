@@ -85,7 +85,7 @@ describe('DeviceApprovalsUseCase deny', () => {
         locale: 'es-MX',
         homeTenantId: HOME,
       });
-      const key = new DeviceKey();
+      const key = new DeviceKey(clock);
       const deviceId = ids.next().toString();
       await devices.insert(
         Device.register({

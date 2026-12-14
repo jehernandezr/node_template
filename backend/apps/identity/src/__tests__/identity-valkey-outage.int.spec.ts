@@ -23,7 +23,6 @@ import {
   IdentityJourney,
   IdentityTestApp,
   InMemoryEphemeralStore,
-  TestIds,
   type SessionTokensBody,
 } from './utils/index.ts';
 
@@ -92,7 +91,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         new InMemoryEphemeralStore(clock),
         clock,
       );
-      const challengeId = TestIds.next();
+      const challengeId = app.ids.next().toString();
       await challenges.save({
         id: challengeId,
         pendingId: pending.id,
@@ -147,8 +146,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('fails the lockout counters instead of counting the failure in one process', async () => {
       const counters = app.get(AttemptCounters);
-      const origin = TestIds.next();
-      const account = TestIds.next();
+      const origin = app.ids.next().toString();
+      const account = app.ids.next().toString();
 
       await expect(
         counters.recordFailure(origin, account, IdentityTestApp.DEFAULT_IP),
@@ -161,8 +160,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('fails the per-user second-factor cap even when the challenge can be read', async () => {
       const clock = app.get(Clock);
       const pending: PendingAuthentication = {
-        id: TestIds.next(),
-        user: { userId: TestIds.next(), homeTenantId: TestIds.next() },
+        id: app.ids.next().toString(),
+        user: {
+          userId: app.ids.next().toString(),
+          homeTenantId: app.ids.next().toString(),
+        },
         purpose: PendingPurpose.SignIn,
         offeredFactors: [MfaFactor.EmailOtp],
         client: { ip: IdentityTestApp.DEFAULT_IP, channel: ClientChannel.Web },
@@ -200,8 +202,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('evaluates feature flags from their own store', async () => {
       await expect(
         app.get(FlagEvaluator).enabledFlags({
-          tenantId: TestIds.next(),
-          userId: TestIds.next(),
+          tenantId: app.ids.next().toString(),
+          userId: app.ids.next().toString(),
         }),
       ).resolves.toEqual(expect.any(Array));
     });

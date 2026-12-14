@@ -1,3 +1,5 @@
+import { Clock } from '@platform/kernel';
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { randomBytes } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
@@ -14,16 +16,12 @@ import {
 import type { AccessTokenClaims, Permission } from '@contracts/identity';
 import { HttpTestClient } from '../../../__tests__/utils/index.ts';
 
-export const TEST_USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-export const TEST_TENANT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-
-/** New user per token: the grant cache is per user and each test sets its permissions. */
-function freshUserId(): string {
-  return '0192f1b4-7c3a-7d2e-9a41-' + randomBytes(6).toString('hex');
-}
-
 /** Started test app: HTTP client, auth doubles and keys to sign tokens. */
 export class StartedHttpTestApp {
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly USER_ID = StartedHttpTestApp.ids.next().toString();
+  static readonly TENANT_ID = StartedHttpTestApp.ids.next().toString();
+
   constructor(
     readonly client: HttpTestClient,
     readonly authState: InMemoryAuthState,
@@ -33,8 +31,9 @@ export class StartedHttpTestApp {
   ) {}
 
   /**
-   * Returns a signed access token. Seeds the user's permission version and grant so the
-   * verifier accepts it, and returns the token.
+   * Returns a signed access token issued now by the app's clock, for a new user unless the claims name one: the
+   * grant cache is per user and each test sets its permissions. Seeds the user's permission version and grant so the
+   * verifier accepts it.
    */
   async tokenFor(
     options: {
@@ -43,13 +42,13 @@ export class StartedHttpTestApp {
     } = {},
   ): Promise<string> {
     const claims: Partial<AccessTokenClaims> = {
-      sub: freshUserId(),
-      tid: TEST_TENANT_ID,
+      sub: StartedHttpTestApp.ids.next().toString(),
+      tid: StartedHttpTestApp.TENANT_ID,
       ...options.claims,
     };
-    const tenantId = claims.tid ?? TEST_TENANT_ID;
-    const userId = claims.sub ?? freshUserId();
-    const iat = Math.floor(Date.now() / 1000);
+    const tenantId = claims.tid ?? StartedHttpTestApp.TENANT_ID;
+    const userId = claims.sub ?? StartedHttpTestApp.ids.next().toString();
+    const iat = Math.floor(this.app.get(Clock).now().getTime() / 1000);
     const token = AccessTokenBuilder.aToken(iat).withClaims({ iat, ...claims });
     await this.authState.setPermissionVersion(tenantId, undefined, 1);
     await this.authState.setPermissionVersion(tenantId, userId, 1);
@@ -70,7 +69,7 @@ export class StartedHttpTestApp {
     const principal: ApiKeyPrincipal = {
       apiKeyId: randomBytes(16).toString('hex'),
       serviceAccountId: randomBytes(16).toString('hex'),
-      tenantId: TEST_TENANT_ID,
+      tenantId: StartedHttpTestApp.TENANT_ID,
       environment: ApiKeyEnvironment.Test,
       permissions: [],
     };

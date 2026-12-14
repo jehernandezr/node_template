@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   ConsistentHashStrategy,
   ShardRouter,
@@ -106,8 +107,11 @@ class SharedServerEndpointResolver extends InstanceEndpointResolver {
  * per run instead of migrating each suite again.
  */
 export class ShardedTestDatabase {
-  static readonly TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-  static readonly TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT_A = ShardedTestDatabase.ids.next().toString();
+  static readonly TENANT_B = ShardedTestDatabase.ids.next().toString();
+  /** Trace of every request the harness opens. */
+  static readonly TRACE_ID = ShardedTestDatabase.ids.next().toString();
   static readonly SHARD_A = 'test_shard_0';
   static readonly SHARD_B = 'test_shard_1';
   static readonly CATALOG = 'test_catalog';
@@ -217,7 +221,7 @@ export class ShardedTestDatabase {
         actorId: userId ?? 'test-actor',
         actorType: ActorType.User,
         userId,
-        traceId: '0193f1c2-0000-7000-8000-00000000c0de',
+        traceId: ShardedTestDatabase.TRACE_ID,
         spanId: '00f067aa0ba902b7',
         debugSampled: false,
       },

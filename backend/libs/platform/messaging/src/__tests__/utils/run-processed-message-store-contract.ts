@@ -1,4 +1,4 @@
-import type { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, StaleClaimError } from '@platform/primitives';
 import { ClaimState, type ClaimRequest } from '@platform/kernel';
 import { ProcessedMessageKey } from '../../dispatch/processed-message-key.ts';
@@ -11,8 +11,9 @@ export interface ProcessedMessageStoreContractEnv {
   readonly clock: FixedClock;
 }
 
-const FAR_PAST = new Date('2000-01-01T00:00:00.000Z');
-const FAR_FUTURE = new Date('2999-01-01T00:00:00.000Z');
+const CENTURY_MS = 100 * 365 * 86_400_000;
+const FAR_PAST = new Date(new FixedClock().now().getTime() - CENTURY_MS);
+const FAR_FUTURE = new Date(new FixedClock().now().getTime() + CENTURY_MS);
 
 /**
  * `ProcessedMessageStore` contract: the cases that the in-memory adapter and

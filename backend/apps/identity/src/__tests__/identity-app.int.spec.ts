@@ -8,10 +8,7 @@ import {
   ServiceBaseUrls,
 } from '@platform/internal-api';
 import { SystemClock } from '@platform/kernel';
-import {
-  ContainerRuntime,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { RpcOutcomeKind, RetryAfterParser } from '@platform/primitives';
 import { IdentityTestApp } from './utils/index.ts';
 
@@ -78,7 +75,7 @@ runtime.describeIfAvailable('identity app', () => {
       app.baseUrl(),
       String(env['INTERNAL_API_SHARED_SECRET']),
     );
-    const input = { userId: new SequentialIdGenerator().next().toString() };
+    const input = { userId: app.ids.next().toString() };
 
     const withTenant = await transport.invoke(GetUserProfileRpc.id, input, {
       ...meta('profile-with-tenant'),
@@ -106,7 +103,7 @@ runtime.describeIfAvailable('identity app', () => {
       'another-secret-of-the-identity-test',
     ).invoke(
       GetUserProfileRpc.id,
-      { userId: new SequentialIdGenerator().next().toString() },
+      { userId: app.ids.next().toString() },
       meta('profile-forged'),
     );
 

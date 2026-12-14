@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from './envelope-builder.ts';
 import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 import {
@@ -18,10 +19,11 @@ export interface OutboxStoreContractEnv {
   get(id: string): Promise<OutboxRecord | null>;
 }
 
-const T0 = new Date('2026-01-01T00:00:00.000Z');
-const FAR_PAST = new Date('2000-01-01T00:00:00.000Z');
-const FAR_FUTURE = new Date('2999-01-01T00:00:00.000Z');
+const T0 = new FixedClock().now();
+const CENTURY_MS = 100 * 365 * 86_400_000;
 const at = (ms: number): Date => new Date(T0.getTime() + ms);
+const FAR_PAST = at(-CENTURY_MS);
+const FAR_FUTURE = at(CENTURY_MS);
 const make = (id: string): MessageEnvelope =>
   EnvelopeBuilder.anEnvelope({
     id,

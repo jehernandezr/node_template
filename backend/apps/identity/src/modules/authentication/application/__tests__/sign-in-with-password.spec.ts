@@ -63,7 +63,7 @@ class SignInHarness {
   readonly sessions = new InMemorySessionsFacade();
   readonly alerts = new InMemorySecurityAlerts();
   readonly attempts = new InMemoryLoginAttempts();
-  readonly deviceKey = new DeviceKey();
+  readonly deviceKey = new DeviceKey(this.clock);
   private readonly lockout = new TestLoginLockout(
     new InMemoryEphemeralStore(this.clock),
     this.clock,

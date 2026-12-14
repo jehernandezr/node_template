@@ -1,8 +1,10 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { UsageMetric } from '@contracts/billing';
 import type { UsageCounterStore } from '../../usage-counter-store.ts';
 
-const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const tenants = new SequentialIdGenerator();
+const TENANT_A = tenants.next().toString();
+const TENANT_B = tenants.next().toString();
 
 /**
  * What every `UsageCounterStore` satisfies. Each test uses its own windows, so the factory can share
@@ -14,7 +16,7 @@ export function runUsageCounterStoreContract(
 ): void {
   describe(`${name} (UsageCounterStore contract)`, () => {
     let windowCount = 0;
-    const base = Date.UTC(2026, 10, 20, 10, 0);
+    const base = new FixedClock().now().getTime();
     const window = (): Date => {
       windowCount += 2;
       return new Date(base + windowCount * 60_000);

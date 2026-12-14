@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   IdentityErrorCode,
@@ -132,7 +133,7 @@ describe('VerifyMfa', () => {
       mfaToken,
       challengeId,
       code,
-      devicePublicKey: new DeviceKey().publicKey,
+      devicePublicKey: new DeviceKey(new FixedClock()).publicKey,
     });
 
     const [device] = await harness.devices.verifiers(USER);

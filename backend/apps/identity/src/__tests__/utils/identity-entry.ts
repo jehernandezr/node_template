@@ -1,3 +1,4 @@
+import type { Clock } from '@platform/kernel';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import type { MemoryIdentityMailer } from '../../modules/alerts/index.ts';
 
@@ -8,4 +9,6 @@ export interface IdentityEntry {
   /** Native app client: the session token travels in the body. */
   nativeClient(ip?: string): HttpTestClient;
   mailer(): MemoryIdentityMailer;
+  /** The clock of the identity under test. */
+  readonly clock: Clock;
 }

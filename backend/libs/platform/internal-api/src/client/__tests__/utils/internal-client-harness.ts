@@ -1,5 +1,6 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { ResilienceRegistryFactory } from '@platform/resilience';
-import { SystemClock, type Clock, SystemRandomSource } from '@platform/kernel';
+import { type Clock } from '@platform/kernel';
 import {
   Redactor,
   RequestContextStore,
@@ -26,8 +27,8 @@ export class InternalClientHarness {
   readonly resilience = new ResilienceRegistryFactory().create(
     {},
     {
-      clock: new SystemClock(),
-      random: new SystemRandomSource(),
+      clock: new FixedClock(),
+      random: new FixedRandomSource(),
       classifier: new FailureClassifier(),
     },
   );
@@ -37,7 +38,7 @@ export class InternalClientHarness {
 
   constructor(options: { clock?: Clock; registry?: ContractRegistry } = {}) {
     this.resilience.register(ExternalApiPolicy.NAME, ExternalApiPolicy.CONFIG);
-    this.clock = options.clock ?? new SystemClock();
+    this.clock = options.clock ?? new FixedClock();
     this.client = new InternalClient({
       transport: this.transport,
       resilience: this.resilience,

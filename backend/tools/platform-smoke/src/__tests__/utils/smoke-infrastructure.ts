@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SmokeService } from '../../smoke-service.enum.ts';
 import type { SmokeEnvironment } from '../../smoke-environment.ts';
 import { ValkeyTestServer } from '@platform/adapters-valkey/test-utils';
@@ -10,12 +11,13 @@ import { DataSource } from 'typeorm';
  * user with the service ACL. The app connects to both through environment variables, as in a deployment.
  */
 export class SmokeInfrastructure {
+  private static readonly ids = new SequentialIdGenerator();
   static readonly INSTANCE = 'smoke-instance';
   static readonly CATALOG = 'smoke_catalog';
   static readonly SHARD_A = 'smoke_shard_0';
   static readonly SHARD_B = 'smoke_shard_1';
-  static readonly TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-  static readonly TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+  static readonly TENANT_A = SmokeInfrastructure.ids.next().toString();
+  static readonly TENANT_B = SmokeInfrastructure.ids.next().toString();
   private static readonly DATABASES = [
     SmokeInfrastructure.CATALOG,
     SmokeInfrastructure.SHARD_A,

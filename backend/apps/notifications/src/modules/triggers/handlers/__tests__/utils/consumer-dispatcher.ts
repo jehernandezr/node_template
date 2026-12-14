@@ -1,4 +1,5 @@
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+
 import { MessageDispatcher, type TenantVerifier } from '@platform/messaging';
 import {
   InMemoryProcessedMessageStore,
@@ -11,12 +12,12 @@ export class ConsumerDispatcher {
   static create(verifier: TenantVerifier): MessageDispatcher {
     return new MessageDispatcher(
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         consumer: 'notifications',
         processed: new InMemoryProcessedMessageStore(),
         verifyTenant: verifier,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
   }
 }

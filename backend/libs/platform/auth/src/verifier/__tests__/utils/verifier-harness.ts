@@ -20,10 +20,8 @@ export interface VerifierHarnessOptions {
 /** Verifier built with a fixed clock, a key pair and in-memory state for tests. */
 export class VerifierHarness {
   static readonly ISSUER = 'https://identity.test';
-  static readonly USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-  static readonly TENANT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
 
-  readonly clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly keyPair = TestKeyPair.generate('k1');
   readonly state = new InMemoryAuthState();
   readonly reader = new FailingAuthStateReader(this.state);
@@ -53,13 +51,13 @@ export class VerifierHarness {
     };
     if (options.withVersions ?? true) {
       await harness.state.setPermissionVersion(
-        VerifierHarness.TENANT_ID,
+        AccessTokenBuilder.TENANT_ID,
         undefined,
         1,
       );
       await harness.state.setPermissionVersion(
-        VerifierHarness.TENANT_ID,
-        VerifierHarness.USER_ID,
+        AccessTokenBuilder.TENANT_ID,
+        AccessTokenBuilder.USER_ID,
         1,
       );
     }

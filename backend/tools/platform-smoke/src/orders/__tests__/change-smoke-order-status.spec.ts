@@ -20,7 +20,7 @@ describe('ChangeSmokeOrderStatus', () => {
     const useCase = new ChangeSmokeOrderStatus(
       transactions,
       orders,
-      new SmokeOrderCache(aside.asCacheAside(), orders),
+      new SmokeOrderCache(aside, orders),
     );
 
     await useCase.execute({
@@ -40,7 +40,7 @@ describe('ChangeSmokeOrderStatus', () => {
     const useCase = new ChangeSmokeOrderStatus(
       transactions,
       orders,
-      new SmokeOrderCache(aside.asCacheAside(), orders),
+      new SmokeOrderCache(aside, orders),
     );
 
     await useCase.execute({

@@ -60,8 +60,7 @@ export class ServerHarness {
     this.tracing = options.tracing ?? new Tracing(new Redactor());
     this.restorer = new TraceContextRestorer(this.tracing);
     this.context = new RequestContextStore(this.tracing);
-    this.clock =
-      options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
+    this.clock = options.clock ?? new FixedClock();
     this.store =
       options.store ??
       new RecordingProcessedRpcStore(this.clock, new SequentialIdGenerator());

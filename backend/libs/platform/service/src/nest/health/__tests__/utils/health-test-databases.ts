@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { CatalogDataSource, ShardDataSources } from '@platform/persistence';
 import {
   FakeDataSourceFactory,
@@ -24,7 +25,7 @@ export class HealthTestDatabases {
   readonly shards = new ShardDataSources(
     this.factory,
     new FakeInstanceEndpointResolver(),
-    new SystemClock(),
+    new FixedClock(),
     { idleTtlMs: 60_000 },
   );
 

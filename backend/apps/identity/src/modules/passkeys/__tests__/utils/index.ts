@@ -3,10 +3,4 @@ export {
   InMemoryPasskeyDirectory,
   InMemoryPasskeyRepository,
 } from './in-memory-passkey-store.ts';
-export {
-  ANA,
-  CLIENT,
-  DEVICE,
-  ORIGIN,
-  PasskeyHarness,
-} from './passkey-harness.ts';
+export { PasskeyHarness } from './passkey-harness.ts';

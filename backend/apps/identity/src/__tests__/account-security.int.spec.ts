@@ -39,7 +39,7 @@ runtime.describeIfAvailable('account security over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();
-  const totp = new TotpCodes();
+  const totp = new TotpCodes(app.clock);
   const rita = new IdentityJourney(app, 'rita.account@example.com');
   let session: SessionTokensBody;
   let me: HttpTestClient;

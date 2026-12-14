@@ -1044,6 +1044,123 @@ class NoManualRoutingRule {
 }
 
 /**
+ * Rejects fixed and real test data in the tests: a UUIDv7 literal, a `Date` built from a literal, the real clock, id
+ * generator or random source, and a double forced into a type with `as unknown as`. Ids come from
+ * `SequentialIdGenerator`, time from `FixedClock`, randomness from a seeded double and records from builders; a double
+ * extends the port it stands in for. Other UUID shapes stay, since tests feed them to validation on purpose. A server
+ * harness under `utils/servers/` may run on real time, as the server it drives does. The kernel doubles that produce
+ * ids and time, their own spec and the contracts, which cannot import the kernel, are not checked.
+ */
+class NoFixedTestDataRule {
+  static TESTS = /\/__tests__\//;
+  static EXEMPT = [
+    /\/libs\/platform\/kernel\/src\/__tests__\/utils\/doubles\/(fixed-clock|sequential-id-generator)\.ts$/,
+    /\/libs\/platform\/kernel\/src\/__tests__\/test-utils\.spec\.ts$/,
+    /\/libs\/contracts\//,
+  ];
+  static SERVERS = /\/utils\/servers\//;
+  static REAL_SOURCES = new Set([
+    'SystemClock',
+    'UuidV7IdGenerator',
+    'SystemRandomSource',
+  ]);
+  static UUID =
+    /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
+
+  /**
+   * @param {GuardBaseline} baseline Files still allowed to break the rule.
+   */
+  constructor(baseline) {
+    this.baseline = baseline;
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        id: 'A fixed id in a test: take it from `SequentialIdGenerator` or from the builder that made the record.',
+        date: 'A fixed date in a test: take it from `FixedClock`, moved with `advance` or `set`.',
+        cast: 'A double forced into a type with `as unknown as`: extend the port or class it stands in for.',
+        real: 'Real time, ids or randomness in a test: use `FixedClock`, `SequentialIdGenerator` or a seeded double.',
+      },
+    };
+  }
+
+  /**
+   * Reports UUID literals, dates built from literals, real time, ids and randomness, and `as unknown as` casts.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      !NoFixedTestDataRule.TESTS.test(file) ||
+      NoFixedTestDataRule.EXEMPT.some((pattern) => pattern.test(file)) ||
+      this.baseline.allows('no-fixed-test-data', file)
+    ) {
+      return {};
+    }
+    const realTime = NoFixedTestDataRule.SERVERS.test(file);
+    return {
+      Literal(node) {
+        if (
+          typeof node.value === 'string' &&
+          NoFixedTestDataRule.UUID.test(node.value)
+        ) {
+          context.report({ node, messageId: 'id' });
+        }
+      },
+      TemplateElement(node) {
+        if (NoFixedTestDataRule.UUID.test(node.value.raw)) {
+          context.report({ node, messageId: 'id' });
+        }
+      },
+      NewExpression(node) {
+        if (node.callee.type !== 'Identifier') {
+          return;
+        }
+        const [first] = node.arguments;
+        if (node.callee.name === 'Date' && first === undefined) {
+          if (!realTime) {
+            context.report({ node, messageId: 'real' });
+          }
+        } else if (
+          node.callee.name === 'Date' &&
+          (first.type === 'Literal' || first.type === 'TemplateLiteral')
+        ) {
+          context.report({ node, messageId: 'date' });
+        } else if (
+          NoFixedTestDataRule.REAL_SOURCES.has(node.callee.name) &&
+          !realTime
+        ) {
+          context.report({ node, messageId: 'real' });
+        }
+      },
+      CallExpression(node) {
+        const callee = node.callee;
+        if (
+          !realTime &&
+          callee.type === 'MemberExpression' &&
+          callee.object.type === 'Identifier' &&
+          callee.property.type === 'Identifier' &&
+          ((callee.object.name === 'Date' && callee.property.name === 'now') ||
+            (callee.object.name === 'Math' &&
+              callee.property.name === 'random'))
+        ) {
+          context.report({ node, messageId: 'real' });
+        }
+      },
+      TSAsExpression(node) {
+        if (
+          node.expression.type === 'TSAsExpression' &&
+          node.expression.typeAnnotation.type === 'TSUnknownKeyword'
+        ) {
+          context.report({ node, messageId: 'cast' });
+        }
+      },
+    };
+  }
+}
+
+/**
  * Rejects a relative import that does not name its `.ts` file: Node 24 runs TypeScript by stripping types and resolves
  * only the specifier as written, so `./task.js` and `./task` do not name the file. Covers static imports, re-exports,
  * dynamic `import()`, `require` and `jest.mock`.
@@ -1139,6 +1256,7 @@ const guardsPlugin = {
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
     'no-manual-routing': new NoManualRoutingRule(),
+    'no-fixed-test-data': new NoFixedTestDataRule(baseline),
     'relative-import-ts-extension': new RelativeImportTsExtensionRule(),
     'no-undefined-absence': new NoUndefinedAbsenceRule(baseline),
   },

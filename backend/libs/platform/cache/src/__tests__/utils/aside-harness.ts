@@ -3,8 +3,12 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { SystemClock } from '@platform/kernel';
+
 import { CacheAside } from '../../cache-aside.ts';
+import type {
+  CacheAsideCollaborators,
+  CacheAsideOptions,
+} from '../../cache-aside-options.ts';
 import { CallerWait } from '../../caller-wait.ts';
 import { SingleFlight } from '../../single-flight.ts';
 import { TtlJitter } from '../../ttl-jitter.ts';
@@ -21,21 +25,25 @@ export class AsideHarness {
   readonly resilience = new FakeResilience();
   readonly transactions = new FakeTransactionManager();
   readonly reporter = new RecordingCacheErrorReporter();
-  private readonly wait = new CallerWait(new SystemClock());
+  private readonly wait = new CallerWait(this.clock);
   readonly keyspace = new VersionedKeyspace(this.cache, {
     ids: new SequentialIdGenerator(),
   });
+  /** Options the harness builds `aside` with, for a `CacheAside` subclass built the same way. */
+  readonly options: CacheAsideOptions = { resilience: this.resilience };
+  /** Collaborators the harness builds `aside` with, for a `CacheAside` subclass built the same way. */
+  readonly collaborators: CacheAsideCollaborators = {
+    transactions: this.transactions,
+    reporter: this.reporter,
+    jitter: new TtlJitter(new FixedRandomSource([0.5])),
+    wait: this.wait,
+    singleFlight: new SingleFlight(this.wait),
+  };
   readonly aside = new CacheAside(
     this.cache,
     this.keyspace,
-    { resilience: this.resilience },
-    {
-      transactions: this.transactions,
-      reporter: this.reporter,
-      jitter: new TtlJitter(new FixedRandomSource([0.5])),
-      wait: this.wait,
-      singleFlight: new SingleFlight(this.wait),
-    },
+    this.options,
+    this.collaborators,
   );
 
   /** Lets background writes run: microtasks only, no timers. */

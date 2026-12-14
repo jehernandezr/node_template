@@ -1,12 +1,10 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   ClaimState,
   type ClaimRequest,
   type ClaimResult,
   type Clock,
   type IdGenerator,
-  SystemClock,
-  UuidV7IdGenerator,
-  SystemRandomSource,
 } from '@platform/kernel';
 import {
   ClaimRules,
@@ -40,11 +38,8 @@ export class InMemoryProcessedMessageStore extends ProcessedMessageStore {
   private readonly records = new Map<string, StoredClaim>();
 
   constructor(
-    private readonly clock: Clock = new SystemClock(),
-    private readonly ids: IdGenerator = new UuidV7IdGenerator(
-      clock,
-      new SystemRandomSource(),
-    ),
+    private readonly clock: Clock = new FixedClock(),
+    private readonly ids: IdGenerator = new SequentialIdGenerator(),
   ) {
     super();
   }

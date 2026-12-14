@@ -1,3 +1,4 @@
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AuthMethodReference, TokenAudience } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
@@ -5,9 +6,9 @@ import type { ServiceAccountActor, UserActor } from '../actor.ts';
 import { ActingMember } from '../acting-member.ts';
 import { ActingUser } from '../acting-user.ts';
 
-const USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
-const ACTIVE_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
-const HOME_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f03';
+const USER_ID = AccessTokenBuilder.USER_ID;
+const ACTIVE_TENANT = AccessTokenBuilder.TENANT_ID;
+const HOME_TENANT = AccessTokenBuilder.HOME_TENANT_ID;
 const SERVICE_ACCOUNT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07';
 
 const user: UserActor = {
@@ -15,7 +16,7 @@ const user: UserActor = {
   userId: USER_ID,
   tenantId: ACTIVE_TENANT,
   homeTenantId: HOME_TENANT,
-  sessionId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04',
+  sessionId: AccessTokenBuilder.SESSION_ID,
   audience: TokenAudience.Api,
   authMethods: [AuthMethodReference.Password],
   authTime: 1_700_000_000,
@@ -24,7 +25,7 @@ const user: UserActor = {
   permissionVersion: '1.1',
   region: 'us',
   sessionExpiresAt: 1_700_028_800,
-  tokenId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05',
+  tokenId: AccessTokenBuilder.TOKEN_ID,
 };
 
 const serviceAccount: ServiceAccountActor = {

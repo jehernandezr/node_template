@@ -1,9 +1,10 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import {
   ResilienceRegistry,
   ResilienceRegistryFactory,
 } from '@platform/resilience';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
+
 import { Global, Module } from '@nestjs/common';
 
 /** Real resilience registry, available globally for the module tests. */
@@ -16,8 +17,8 @@ import { Global, Module } from '@nestjs/common';
         new ResilienceRegistryFactory().create(
           {},
           {
-            clock: new SystemClock(),
-            random: new SystemRandomSource(),
+            clock: new FixedClock(),
+            random: new FixedRandomSource(),
             classifier: new FailureClassifier(),
           },
         ),

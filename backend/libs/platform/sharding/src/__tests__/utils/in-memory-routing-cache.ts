@@ -1,4 +1,5 @@
-import { SystemClock, type Clock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { type Clock } from '@platform/kernel';
 import { RoutingCache } from '../../ports/routing-cache.ts';
 
 interface StoredValue {
@@ -13,7 +14,7 @@ export class InMemoryRoutingCache implements RoutingCache {
   private readonly clock: Clock;
 
   /** @param clock Time source. By default, the system clock. */
-  constructor(clock: Clock = new SystemClock()) {
+  constructor(clock: Clock = new FixedClock()) {
     this.clock = clock;
   }
 

@@ -13,10 +13,7 @@ describe('SmokeOrderCache', () => {
       'o-1',
       new SmokeOrder('o-1', 'Ana', SmokeOrderStatus.Placed, 1),
     );
-    const cache = new SmokeOrderCache(
-      new RecordingCacheAside().asCacheAside(),
-      orders,
-    );
+    const cache = new SmokeOrderCache(new RecordingCacheAside(), orders);
 
     await expect(cache.read(TENANT, 'o-1')).resolves.toEqual({
       id: 'o-1',
@@ -27,7 +24,7 @@ describe('SmokeOrderCache', () => {
 
   it('returns null for an unknown order', async () => {
     const cache = new SmokeOrderCache(
-      new RecordingCacheAside().asCacheAside(),
+      new RecordingCacheAside(),
       new FakeSmokeOrderRepository(),
     );
 
@@ -36,10 +33,7 @@ describe('SmokeOrderCache', () => {
 
   it('invalidates the tenant namespace', async () => {
     const aside = new RecordingCacheAside();
-    const cache = new SmokeOrderCache(
-      aside.asCacheAside(),
-      new FakeSmokeOrderRepository(),
-    );
+    const cache = new SmokeOrderCache(aside, new FakeSmokeOrderRepository());
 
     await cache.invalidate(TENANT);
 

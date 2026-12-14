@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantKind, TenantLifecycle } from '@contracts/identity';
 import type {
   CompanyBilling,
@@ -13,6 +14,7 @@ import {
 
 /** Answers a fixed company page and fixed panels, and records what was read. */
 export class FixedCompanyPanels extends CompanyPanels {
+  private static readonly ids = new SequentialIdGenerator();
   static readonly PLACEMENTS: CompanyServicePlacement[] = [
     { service: 'tasks', available: false, placement: null },
   ];
@@ -23,7 +25,7 @@ export class FixedCompanyPanels extends CompanyPanels {
   static readonly COMPANY: CompanyProfile = {
     available: true,
     tenant: {
-      id: '0193f1c2-0000-7000-8000-00000000aaaa',
+      id: FixedCompanyPanels.ids.next().toString(),
       slug: 'acme',
       name: 'Acme',
       region: 'eu-west-1',

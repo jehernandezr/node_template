@@ -31,6 +31,7 @@ import {
   TenantIsolationCoverage,
 } from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
+import { IdGenerator } from '@platform/kernel';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { BackfillProjectionsJob } from '../modules/projections/handlers/backfill-projections.job.ts';
@@ -579,6 +580,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         ReportsTenantDirectoryRpcs,
         app.internal(),
         app.servers,
+        app.get(IdGenerator),
       );
 
       const report = await rehearsal.rehearse();

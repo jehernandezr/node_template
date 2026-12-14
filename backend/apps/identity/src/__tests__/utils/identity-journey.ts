@@ -20,7 +20,7 @@ export class IdentityJourney {
     '2026',
   ].join('-');
 
-  readonly device = new DeviceKey();
+  readonly device: DeviceKey;
   /** Own IP of the test user, derived from their email: each one has their own rate limit. */
   private ip: string;
 
@@ -30,6 +30,7 @@ export class IdentityJourney {
   ) {
     const byte = createHash('sha256').update(email).digest()[0] ?? 0;
     this.ip = `203.0.113.${(byte % 250) + 1}`;
+    this.device = new DeviceKey(app.clock);
   }
 
   /** Continues from another network: public routes have a per-IP limit and a long test reaches it. */

@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import type {
   Permission,
   PermissionsChangedPayload,
@@ -14,6 +15,7 @@ const keyOf = (userId: string, tenantId: string): string =>
 
 /** Accesses, memberships and default tenants in memory. */
 export class InMemoryAccessFacade extends AccessFacade {
+  private readonly clock = new FixedClock();
   readonly added: Array<{
     tenantId: string;
     ref: UserRef;
@@ -232,7 +234,7 @@ export class InMemoryAccessFacade extends AccessFacade {
       .map((key) => ({
         userId: ref.userId,
         tenantId: key.slice(ref.userId.length + 1),
-        joinedAt: new Date(0),
+        joinedAt: this.clock.now(),
       }));
   }
 }

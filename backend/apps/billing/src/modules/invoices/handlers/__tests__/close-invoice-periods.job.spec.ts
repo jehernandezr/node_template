@@ -39,7 +39,7 @@ describe('CloseInvoicePeriodsJob', () => {
 
     const [invoice] = harness.invoices.all();
     expect(invoice?.snapshot()).toMatchObject({
-      periodStart: '2026-11-01',
+      periodStart: InvoicesHarness.FIRST_PERIOD_START,
       status: InvoiceStatus.Paid,
     });
     expect(harness.payments.charges).toHaveLength(1);
@@ -56,7 +56,7 @@ describe('CloseInvoicePeriodsJob', () => {
     const [invoice] = harness.invoices.all();
     expect(harness.invoices.all()).toHaveLength(1);
     expect(invoice?.snapshot()).toMatchObject({
-      periodStart: '2026-11-01',
+      periodStart: InvoicesHarness.FIRST_PERIOD_START,
       status: InvoiceStatus.Issued,
       failedAttempts: 0,
     });

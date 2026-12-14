@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
@@ -26,19 +25,20 @@ const WEB_ORIGIN = 'https://app.example.com';
 describe('realtime transports in one process', () => {
   const host = new TestRealtimeHost();
   const stream = new InMemoryRealtimeStream();
-  const presence = new InMemoryPresenceTracker(new SystemClock());
+  let presence: InMemoryPresenceTracker;
   let connections: RealtimeConnections;
   let mounted: MountedTransports;
   let transports: Array<SseTransport | SocketIoTransport>;
 
   beforeAll(async () => {
     const auth = await RealtimeTestAuth.create();
+    presence = new InMemoryPresenceTracker(auth.clock);
     connections = new RealtimeConnections(
       stream,
       presence,
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
-      new SystemClock(),
+      auth.clock,
       new RecordingLogger(),
       HEARTBEAT_MS,
     );

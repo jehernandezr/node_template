@@ -17,7 +17,6 @@ import { DataSource } from 'typeorm';
 import {
   IdentityTestApp,
   ShardedUsers,
-  TestIds,
 } from '../../../__tests__/utils/index.ts';
 import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.ts';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
@@ -66,7 +65,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     slug: string,
     owner: UserRef,
   ): Promise<string> => {
-    const tenantId = TestIds.next();
+    const tenantId = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug,
@@ -177,7 +176,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
         );
         await runner.query(
           `INSERT INTO tenant_access_versions (id, version, tenant_id, permission_version) VALUES ($1, 1, $2, 1)`,
-          [TestIds.next(), first.tenantId],
+          [app.ids.next().toString(), first.tenantId],
         );
       } finally {
         await runner.rollbackTransaction();
@@ -249,8 +248,8 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     const result = await app.get(MessageDispatcher).dispatch(
       {
         ...published?.envelope,
-        id: TestIds.next(),
-        tenantid: TestIds.next(),
+        id: app.ids.next().toString(),
+        tenantid: app.ids.next().toString(),
       },
       { receiveCount: 1 },
     );

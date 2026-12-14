@@ -1,3 +1,4 @@
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AccessKind, Access } from '@contracts/platform';
 import {
   AuthMethodReference,
@@ -20,7 +21,7 @@ import { AccessOutcome } from '../access-outcome.enum.ts';
 import type { AccessRequirement } from '@contracts/platform';
 
 /** `jti` of the test access token. */
-const JTI = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05';
+const JTI = AccessTokenBuilder.TOKEN_ID;
 
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const NOW_SECONDS = NOW.getTime() / 1000;
@@ -30,10 +31,10 @@ class Fixtures {
   static user(overrides: Partial<UserActor> = {}): UserActor {
     return {
       kind: ActorType.User,
-      userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01',
-      tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-      homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
-      sessionId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04',
+      userId: AccessTokenBuilder.USER_ID,
+      tenantId: AccessTokenBuilder.TENANT_ID,
+      homeTenantId: AccessTokenBuilder.TENANT_ID,
+      sessionId: AccessTokenBuilder.SESSION_ID,
       audience: TokenAudience.Api,
       authMethods: [AuthMethodReference.Password],
       authTime: NOW_SECONDS,
@@ -52,7 +53,7 @@ class Fixtures {
       kind: ActorType.ServiceAccount,
       serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
       apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-      tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+      tenantId: AccessTokenBuilder.TENANT_ID,
       permissions: [Permission.TasksRead],
     };
   }

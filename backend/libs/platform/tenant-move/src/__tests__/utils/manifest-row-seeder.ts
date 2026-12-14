@@ -1,8 +1,5 @@
-import {
-  UuidV7IdGenerator,
-  SystemClock,
-  SystemRandomSource,
-} from '@platform/kernel';
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+
 import type { DataSource, QueryRunner } from 'typeorm';
 
 /** What the seeder queries through: a pool, or a connection inside the caller's transaction. */
@@ -39,10 +36,7 @@ export type FixedColumns = Readonly<
  * points to, takes the first value of a column's CHECK constraints and of enums, and fills the rest by type.
  */
 export class ManifestRowSeeder {
-  private readonly ids = new UuidV7IdGenerator(
-    new SystemClock(),
-    new SystemRandomSource(),
-  );
+  private readonly ids = new SequentialIdGenerator();
   private sequence = 0;
 
   constructor(

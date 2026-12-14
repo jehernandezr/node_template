@@ -28,6 +28,7 @@ import {
   TransactionManager,
   type CronJobSchedule,
   DurationMs,
+  IdGenerator,
 } from '@platform/kernel';
 import { ContainerRuntime, JobContexts } from '@platform/kernel/test-utils';
 import { RequestContextStore, TenantContext } from '@platform/observability';
@@ -1080,6 +1081,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         BillingTenantDirectoryRpcs,
         app.internal(),
         app.servers,
+        app.get(IdGenerator),
       );
 
       const report = await rehearsal.rehearse();

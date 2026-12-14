@@ -240,7 +240,7 @@ describe('SagaManager runs', () => {
           a: 'a-1',
           b: 'b-2',
           c: 'c-3',
-          bAt: '1970-01-01T00:00:00.000Z',
+          bAt: participant.createdAt.toISOString(),
         });
         expect(participant.callIds()).toEqual([
           'a.create.v1',
@@ -252,7 +252,7 @@ describe('SagaManager runs', () => {
           (entry) => entry.stepIndex === 1,
         );
         expect((logged?.output as { at: string }).at).toBe(
-          '1970-01-01T00:00:00.000Z',
+          participant.createdAt.toISOString(),
         );
         expect(events).toEqual([SagaEventKind.Completed]);
       });
@@ -355,7 +355,7 @@ describe('SagaManager runs', () => {
         ]);
         expect(participant.effects.get('b.create.v1')).toBe(1);
         expect((resumed.state as SampleState).bAt).toBe(
-          '1970-01-01T00:00:00.000Z',
+          participant.createdAt.toISOString(),
         );
       });
 

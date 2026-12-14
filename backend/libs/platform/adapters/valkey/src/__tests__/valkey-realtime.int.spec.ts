@@ -81,7 +81,7 @@ class RealtimeInstance {
       this.presence,
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
-      new SystemClock(),
+      auth.clock,
       new RecordingLogger(),
       HEARTBEAT_MS,
     );
@@ -229,6 +229,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         });
         const executor = ValkeyExecutors.over(server.connect());
         const keyspace = new ValkeyKeyspace(PREFIX);
+        auth = await RealtimeTestAuth.create();
         connections = new RealtimeConnections(
           new ValkeyRealtimeStream(executor, subscribers, keyspace, {
             retained: 100,
@@ -242,11 +243,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
             ),
           ),
           new SequentialIdGenerator(),
-          new SystemClock(),
+          auth.clock,
           new RecordingLogger(),
           SHORT_HEARTBEAT_MS,
         );
-        auth = await RealtimeTestAuth.create();
         new SseTransport(
           connections,
           new BearerStreamAuthenticator(auth.verifier),

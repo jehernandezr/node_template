@@ -31,8 +31,11 @@ import { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.ts';
  */
 export class InvoicesHarness {
   static readonly TENANT = SubscriptionsHarness.TENANT;
-  static readonly ISSUED_AT = new Date('2026-12-01T00:05:00.000Z');
-  static readonly FIRST_PERIOD_START = '2026-11-01';
+  static readonly FIRST_PERIOD_START = SubscriptionsHarness.period(0).start;
+  /** Five minutes into the second period, when the closing job issues the invoice of the first one. */
+  static readonly ISSUED_AT = new Date(
+    Date.parse(SubscriptionsHarness.period(1).start) + 5 * 60_000,
+  );
 
   readonly subscriptionsModule = new SubscriptionsHarness();
   readonly clock = this.subscriptionsModule.clock;
@@ -54,7 +57,7 @@ export class InvoicesHarness {
     this.clock.set(InvoicesHarness.ISSUED_AT);
   }
 
-  /** Stores an active subscription to the basic plan whose first period started on November 1st. */
+  /** Stores an active subscription to the basic plan whose first period started on `FIRST_PERIOD_START`. */
   async subscribe(): Promise<void> {
     await this.subscriptionsModule.seedActive(
       CatalogPlans.BASIC,

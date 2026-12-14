@@ -3,7 +3,7 @@ import type { SchedulingMode } from '@platform/scheduling';
 import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.ts';
 import type { TerminationTarget } from '../../nest/bootstrap/termination-target.ts';
 import type { ServiceDefinition } from '../../service-definition.ts';
-import type { IdentityStub } from './doubles/identity-stub.ts';
+import type { IdentityStub } from './servers/identity-stub.ts';
 import type { ServiceTestServers } from './servers/service-test-servers.ts';
 import type { TestServer } from './servers/test-server.ts';
 

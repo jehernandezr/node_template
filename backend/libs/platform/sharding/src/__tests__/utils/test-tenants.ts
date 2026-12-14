@@ -1,12 +1,16 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+
 /** Valid, distinct UUIDv7 tenant ids for the tests. */
 export class TestTenants {
-  static readonly One = '01941f29-7c00-7000-8000-000000000001';
-  static readonly Two = '01941f29-7c00-7000-8000-000000000002';
-  static readonly Three = '01941f29-7c00-7000-8000-000000000003';
+  /** The generator the tenant and move ids come from, so a move never shares an id with a tenant. */
+  static readonly ids = new SequentialIdGenerator();
+  static readonly One = TestTenants.ids.next().toString();
+  static readonly Two = TestTenants.ids.next().toString();
+  static readonly Three = TestTenants.ids.next().toString();
 }
 
 /** Valid, distinct UUIDv7 move ids for the tests. */
 export class TestMoves {
-  static readonly One = '01941f29-7c00-7000-8000-0000000000a1';
-  static readonly Two = '01941f29-7c00-7000-8000-0000000000a2';
+  static readonly One = TestTenants.ids.next().toString();
+  static readonly Two = TestTenants.ids.next().toString();
 }

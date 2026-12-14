@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
@@ -20,14 +21,15 @@ import { DemoPlanCatalog } from './demo-plan-catalog.ts';
  * webhook would. No job runs on a timer: the tests run each job when the rows it reads are arranged.
  */
 export class BillingTestApp {
-  static readonly TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-  static readonly TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
-  static readonly TENANT_C = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a03';
-  static readonly TENANT_D = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a04';
-  static readonly TENANT_E = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
-  static readonly TENANT_F = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';
-  static readonly TENANT_G = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07';
-  static readonly TENANT_H = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a08';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT_A = BillingTestApp.ids.next().toString();
+  static readonly TENANT_B = BillingTestApp.ids.next().toString();
+  static readonly TENANT_C = BillingTestApp.ids.next().toString();
+  static readonly TENANT_D = BillingTestApp.ids.next().toString();
+  static readonly TENANT_E = BillingTestApp.ids.next().toString();
+  static readonly TENANT_F = BillingTestApp.ids.next().toString();
+  static readonly TENANT_G = BillingTestApp.ids.next().toString();
+  static readonly TENANT_H = BillingTestApp.ids.next().toString();
   static readonly TRIAL_DAYS = 14;
   static readonly GRACE_DAYS = 7;
 

@@ -1,3 +1,4 @@
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
 import { FixedClock } from '@platform/kernel/test-utils';
@@ -21,7 +22,7 @@ const principal = (
 ): ApiKeyPrincipal => ({
   apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
   serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-  tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+  tenantId: AccessTokenBuilder.TENANT_ID,
   environment: ApiKeyEnvironment.Live,
   permissions: [],
   ...overrides,
@@ -52,7 +53,7 @@ describe('CachedApiKeyAuthenticator', () => {
         kind: ActorType.ServiceAccount,
         serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
         apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
-        tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+        tenantId: AccessTokenBuilder.TENANT_ID,
         permissions: [],
       });
       expect(resolver.resolveCount).toBe(0);
@@ -88,7 +89,7 @@ describe('CachedApiKeyAuthenticator', () => {
 
       await expect(authenticator.authenticate(RAW_LIVE)).resolves.toMatchObject(
         {
-          tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02',
+          tenantId: AccessTokenBuilder.TENANT_ID,
         },
       );
       expect(resolver.resolveCount).toBe(1);

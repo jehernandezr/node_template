@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { RpcOutcome } from '@platform/primitives';
 import { RpcInvoker } from '../../../application/rpc-invoker.ts';
 import type { InvokeOptions } from '../../../application/rpc-invoker.ts';
@@ -33,12 +34,13 @@ export class FakeParticipant extends RpcInvoker {
     string,
     (RpcOutcome<unknown> | Error)[]
   >();
-  private readonly createdAt: Date;
+  /** When the effects this participant creates were made, as its outputs report them. */
+  readonly createdAt: Date;
   private sequence = 0;
 
   constructor(options: FakeParticipantOptions = {}) {
     super();
-    this.createdAt = options.createdAt ?? new Date(0);
+    this.createdAt = options.createdAt ?? new FixedClock().now();
   }
 
   /** Queues results for the next calls of `callId`. An `Error` is thrown. */

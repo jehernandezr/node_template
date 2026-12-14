@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { AccessTokenVerifier, AuthStateReader } from '@platform/auth';
 import { ConfigModule } from '@platform/config/nest';
-import { Clock, IdGenerator, SystemClock } from '@platform/kernel';
+import { Clock, IdGenerator } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { Global, Module } from '@nestjs/common';
@@ -16,7 +16,7 @@ const auth = RealtimeTestAuth.create();
 @Global()
 @Module({
   providers: [
-    { provide: Clock, useValue: new SystemClock() },
+    { provide: Clock, useFactory: async () => (await auth).clock },
     { provide: IdGenerator, useValue: new SequentialIdGenerator() },
     { provide: LoggerPort, useValue: new RecordingLogger() },
     {

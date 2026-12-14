@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { InMemoryPresenceTracker } from '../../presence/in-memory-presence-tracker.ts';
 import { InMemoryRealtimeStream } from '../../stream/in-memory-realtime-stream.ts';
 
@@ -12,7 +13,7 @@ export class UnavailableRealtimeStream extends InMemoryRealtimeStream {
 /** A presence tracker whose store is down: every read fails. */
 export class UnavailablePresenceTracker extends InMemoryPresenceTracker {
   constructor() {
-    super(new SystemClock());
+    super(new FixedClock());
   }
 
   override isOnline(): Promise<boolean> {

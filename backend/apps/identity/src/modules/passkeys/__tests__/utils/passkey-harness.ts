@@ -6,11 +6,12 @@ import {
   UserStatus,
 } from '@contracts/identity';
 import { ClientChannel } from '@platform/http';
-import { SystemRandomSource } from '@platform/kernel';
+
 import {
   FixedClock,
   InMemoryTransactionManager,
   SequentialIdGenerator,
+  SequentialRandomSource,
 } from '@platform/kernel/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
@@ -36,30 +37,31 @@ import {
   InMemoryPasskeyRepository,
 } from './in-memory-passkey-store.ts';
 
-export const ANA = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
-};
-export const ORIGIN = 'https://app.example.test';
-export const CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
-export const DEVICE = '01941f29-7c00-7000-8000-000000000031';
-
 /** Passkey sign-in, second factor and step-up over the real WebAuthn verifier and a software authenticator. */
 export class PasskeyHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly ANA = {
+    userId: PasskeyHarness.ids.next().toString(),
+    homeTenantId: PasskeyHarness.ids.next().toString(),
+  };
+  static readonly DEVICE = PasskeyHarness.ids.next().toString();
+  static readonly ORIGIN = 'https://app.example.test';
+  static readonly CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
+
+  readonly clock = new FixedClock();
   readonly users = new InMemoryUsersFacade();
   readonly devices = new InMemoryDevicesFacade();
   readonly mfa = new InMemoryMfaFacade();
   readonly sessions = new InMemorySessionsFacade();
   readonly passkeys = new InMemoryPasskeyRepository();
   readonly directory = new InMemoryPasskeyDirectory();
-  readonly deviceKey = new DeviceKey();
-  private readonly ids = new SequentialIdGenerator();
+  readonly deviceKey = new DeviceKey(this.clock);
+  private readonly ids = PasskeyHarness.ids;
   private readonly settings = new IdentitySettings(
     new StaticAppConfig({
       SERVICE_REGION: 'us-east-1',
       WEBAUTHN_RP_NAME: 'Example',
-      WEB_ORIGINS: [ORIGIN],
+      WEB_ORIGINS: [PasskeyHarness.ORIGIN],
     }),
   );
   readonly webauthn = new SimpleWebAuthnVerifier(this.settings);
@@ -67,7 +69,7 @@ export class PasskeyHarness {
     new EphemeralWebAuthnChallengeStore(new InMemoryEphemeralStore(this.clock)),
     this.passkeys,
     this.webauthn,
-    new SecretGenerator(new SystemRandomSource()),
+    new SecretGenerator(new SequentialRandomSource()),
     new InMemoryTransactionManager(),
     this.ids,
     this.clock,
@@ -100,16 +102,16 @@ export class PasskeyHarness {
 
   constructor(status = UserStatus.Active) {
     this.users.add({
-      id: ANA.userId,
-      homeTenantId: ANA.homeTenantId,
+      id: PasskeyHarness.ANA.userId,
+      homeTenantId: PasskeyHarness.ANA.homeTenantId,
       email: 'ana@example.com',
       status,
       displayName: 'Ana',
       locale: 'es',
     });
     this.devices.add({
-      id: DEVICE,
-      userId: ANA.userId,
+      id: PasskeyHarness.DEVICE,
+      userId: PasskeyHarness.ANA.userId,
       name: 'Laptop',
       platform: ClientPlatform.Web,
       publicKey: this.deviceKey.publicKey,
@@ -123,7 +125,7 @@ export class PasskeyHarness {
     );
     const options = await this.webauthn.registrationOptions({
       challenge,
-      userId: ANA.userId,
+      userId: PasskeyHarness.ANA.userId,
       userName: 'ana@example.com',
       exclude: [],
     });
@@ -139,12 +141,12 @@ export class PasskeyHarness {
     }
     await this.passkeys.insert({
       id: this.ids.next().toString(),
-      userId: ANA.userId,
+      userId: PasskeyHarness.ANA.userId,
       name: 'Laptop',
       createdAt: this.clock.now(),
       ...registered,
     });
-    await this.directory.register(registered.credentialId, ANA);
+    await this.directory.register(registered.credentialId, PasskeyHarness.ANA);
   }
 
   async signIn(authenticator: SoftwareAuthenticator, signedDevice = true) {
@@ -158,13 +160,16 @@ export class PasskeyHarness {
           ? {
               device: this.deviceKey.signed(
                 IdentityRoute.PasskeySignInVerify,
-                await this.devices.issueDeviceId(ANA, DEVICE),
+                await this.devices.issueDeviceId(
+                  PasskeyHarness.ANA,
+                  PasskeyHarness.DEVICE,
+                ),
                 [challengeId],
               ),
             }
           : {}),
       },
-      CLIENT,
+      PasskeyHarness.CLIENT,
     );
   }
 
@@ -172,11 +177,11 @@ export class PasskeyHarness {
     const mfaToken = `token-${purpose}`;
     this.mfa.pendings.set(mfaToken, {
       id: `pending-${purpose}`,
-      user: ANA,
+      user: PasskeyHarness.ANA,
       purpose,
       offeredFactors: [MfaFactor.EmailOtp, MfaFactor.Passkey],
       ...(sessionId === undefined ? {} : { sessionId }),
-      client: CLIENT,
+      client: PasskeyHarness.CLIENT,
       authMethods: [AuthMethodReference.Password],
       expiresAt: new Date(this.clock.now().getTime() + 60_000),
     });

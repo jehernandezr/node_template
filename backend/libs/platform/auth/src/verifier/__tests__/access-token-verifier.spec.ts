@@ -15,11 +15,11 @@ import { JwksKeySource } from '../../jwks/jwks-key-source.ts';
 import { AccessTokenFormat } from '../../jwt/access-token-format.ts';
 import { VerifierHarness } from './utils/verifier-harness.ts';
 
-const USER_ID = VerifierHarness.USER_ID;
-const TENANT_ID = VerifierHarness.TENANT_ID;
-const SESSION_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f04';
+const USER_ID = AccessTokenBuilder.USER_ID;
+const TENANT_ID = AccessTokenBuilder.TENANT_ID;
+const SESSION_ID = AccessTokenBuilder.SESSION_ID;
 /** `jti` of the test access token. */
-const JTI = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05';
+const JTI = AccessTokenBuilder.TOKEN_ID;
 const UNAUTHENTICATED = PlatformErrorCode.AuthUnauthenticated;
 
 /** Key source that simulates a down JWKS. */
@@ -83,7 +83,7 @@ describe('AccessTokenVerifier', () => {
         kind: ActorType.User,
         userId: USER_ID,
         tenantId: TENANT_ID,
-        homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f03',
+        homeTenantId: AccessTokenBuilder.HOME_TENANT_ID,
         sessionId: SESSION_ID,
         audience: TokenAudience.Api,
         authMethods: ['pwd'],

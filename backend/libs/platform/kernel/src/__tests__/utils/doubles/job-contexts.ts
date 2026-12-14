@@ -1,8 +1,9 @@
 import type { JobContext } from '../../../ports/scheduling/job-context.ts';
+import { FixedClock } from './fixed-clock.ts';
 
 /** Run contexts to call `ScheduledJob.run()` directly in a test. */
 export class JobContexts {
-  private static readonly STARTED_AT = new Date('2026-01-01T00:00:00.000Z');
+  private static readonly STARTED_AT = new FixedClock().now();
 
   /** A run in progress, which nobody aborts. */
   static live(runId = 'test-run'): JobContext {

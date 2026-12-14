@@ -1,3 +1,4 @@
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import {
   SqsDeadLetterRedriver,
   SqsDeliveryProcessor,
@@ -14,7 +15,7 @@ import {
   GetQueueUrlCommand,
   reportsContract,
 } from '@platform/adapters-aws/test-utils';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
+
 import { MessageDispatcher, topologyFromContracts } from '@platform/messaging';
 import {
   EnvelopeBuilder,
@@ -48,12 +49,12 @@ export class ReportQueueHandler {
     }
     const dispatcher = new MessageDispatcher(
       {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         consumer: ReportQueueHandler.QUEUE,
         processed: new InMemoryProcessedMessageStore(),
         topology,
       },
-      TestDispatcherParts.with(new SystemRandomSource()),
+      TestDispatcherParts.with(new FixedRandomSource()),
     );
     dispatcher.register(GenerateReport, (data) => {
       if (data.reportId.startsWith(ReportQueueHandler.FAILING_PREFIX)) {
@@ -71,7 +72,7 @@ export class ReportQueueHandler {
           sqs,
           names,
           queue,
-          new SystemClock(),
+          new FixedClock(),
           logger,
           errors,
         ),

@@ -30,7 +30,6 @@ import {
   IdentityTestApp,
   ShardedUsers,
   TenantAccessSetup,
-  TestIds,
   type SessionTokensBody,
 } from './utils/index.ts';
 
@@ -63,7 +62,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   const deliver = (type: string, tenantId: string, data: object) =>
     app.get(MessageDispatcher).dispatch(
       EnvelopeBuilder.anEnvelope({
-        id: TestIds.next(),
+        id: app.ids.next().toString(),
         type,
         source: 'billing',
         tenantid: tenantId,
@@ -102,7 +101,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   });
 
   it('stores the plan features that billing reports and suspends and reactivates the tenant with its subscription', async () => {
-    acme = { tenantId: TestIds.next() };
+    acme = { tenantId: app.ids.next().toString() };
     await app.internal().invoke(CreateTenantRpc, {
       tenantId: acme.tenantId,
       slug: 'acme-billing',
@@ -266,7 +265,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     const first = await users.register('first.removals@example.com');
     const second = await users.register('second.removals@example.com');
     const member = await users.register('member.removals@example.com');
-    const tenantId = TestIds.next();
+    const tenantId = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug: 'two-removals',

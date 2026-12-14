@@ -15,6 +15,7 @@ import {
 } from '@contracts/identity';
 
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import type { IdGenerator } from '@platform/kernel';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import {
   AccessMatrix,
@@ -23,11 +24,7 @@ import {
 } from './utils/index.ts';
 import { UserAccessRepository } from '../modules/access/ports/user-access.repository.ts';
 import { SystemRolePermissions } from '../shared/constants/system-roles.constants.ts';
-import {
-  IdentityJourney,
-  TestIds,
-  type SessionTokensBody,
-} from './utils/index.ts';
+import { IdentityJourney, type SessionTokensBody } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -70,15 +67,16 @@ const WITH_STEP_UP_AND_PERMISSION = AUTHENTICATED.filter(
 );
 
 /** The route with its parameters replaced by valid ids that do not exist. */
-function pathOf(route: RouteDefinition): string {
-  return route.path.replace(/\{[^}]+\}/g, () => TestIds.next());
+function pathOf(ids: IdGenerator, route: RouteDefinition): string {
+  return route.path.replace(/\{[^}]+\}/g, () => ids.next().toString());
 }
 
 function send(
+  ids: IdGenerator,
   client: HttpTestClient,
   route: RouteDefinition,
 ): ReturnType<HttpTestClient['send']> {
-  return client.send(route.method, pathOf(route), {});
+  return client.send(route.method, pathOf(ids, route), {});
 }
 
 runtime.describeIfAvailable('identity access matrix', () => {
@@ -98,7 +96,7 @@ runtime.describeIfAvailable('identity access matrix', () => {
       IdentityJourney.deviceIdFrom(withMfa.accessToken),
     );
     withoutMfa = (recognized.body as { tokens: SessionTokensBody }).tokens;
-    const tenantId = TestIds.next();
+    const tenantId = app.ids.next().toString();
     await app.internal().invoke(CreateTenantRpc, {
       tenantId,
       slug: 'matrix',
@@ -131,7 +129,7 @@ runtime.describeIfAvailable('identity access matrix', () => {
   it.each(AUTHENTICATED.map((route) => [route.id, route]))(
     '%s rejects a request without a token',
     async (_, route) => {
-      const response = await send(member.web(), route);
+      const response = await send(app.ids, member.web(), route);
 
       expect(response.status).toBe(401);
       expect(response.body).toMatchObject({
@@ -143,7 +141,11 @@ runtime.describeIfAvailable('identity access matrix', () => {
   it.each(BEYOND_MEMBER.map((route) => [route.id, route]))(
     '%s rejects a member without the permission',
     async (_, route) => {
-      const response = await send(member.bearer(withMfa.accessToken), route);
+      const response = await send(
+        app.ids,
+        member.bearer(withMfa.accessToken),
+        route,
+      );
 
       expect(response.status).toBe(403);
       expect(response.body).toMatchObject({
@@ -155,7 +157,11 @@ runtime.describeIfAvailable('identity access matrix', () => {
   it.each(WITH_STEP_UP.map((route) => [route.id, route]))(
     '%s asks for step-up when the session has no recent second factor',
     async (_, route) => {
-      const response = await send(member.bearer(withoutMfa.accessToken), route);
+      const response = await send(
+        app.ids,
+        member.bearer(withoutMfa.accessToken),
+        route,
+      );
 
       expect(response.body).toMatchObject({
         code: IdentityErrorCode.MfaStepUpRequired,
@@ -166,7 +172,11 @@ runtime.describeIfAvailable('identity access matrix', () => {
   it.each(PLATFORM_ONLY.map((route) => [route.id, route]))(
     '%s rejects a user without a platform role',
     async (_, route) => {
-      const response = await send(member.bearer(withMfa.accessToken), route);
+      const response = await send(
+        app.ids,
+        member.bearer(withMfa.accessToken),
+        route,
+      );
 
       expect(response.status).toBe(403);
       expect(response.body).toMatchObject({
@@ -213,7 +223,11 @@ runtime.describeIfAvailable('identity access matrix', () => {
   it.each(WITH_STEP_UP_AND_PERMISSION.map((route) => [route.id, route]))(
     '%s asks the owner for step-up when the session has no recent second factor',
     async (_, route) => {
-      const response = await send(member.bearer(ownerWithoutMfa), route);
+      const response = await send(
+        app.ids,
+        member.bearer(ownerWithoutMfa),
+        route,
+      );
 
       expect(response.body).toMatchObject({
         code: IdentityErrorCode.MfaStepUpRequired,

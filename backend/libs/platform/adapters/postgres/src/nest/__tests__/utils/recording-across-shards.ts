@@ -1,4 +1,5 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+
 import { RecordingLogger } from '@platform/observability/test-utils';
 import {
   AcrossShards,
@@ -18,7 +19,7 @@ export class RecordingAcrossShards extends AcrossShards {
   readonly calls: (AcrossShardsOptions | undefined)[] = [];
 
   constructor() {
-    const clock = new SystemClock();
+    const clock = new FixedClock();
     super(
       new StaticShardLister([]),
       new ShardDataSources(

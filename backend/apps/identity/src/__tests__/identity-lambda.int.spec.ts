@@ -2,10 +2,7 @@ import { SecretsManagerSecretSource } from '@platform/adapters-aws';
 import { LocalStackSecretsServer } from '@platform/adapters-aws/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { HttpApplicationSetup } from '@platform/http/nest';
-import {
-  ContainerRuntime,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { LambdaBootstrap, ServiceBootstrap } from '@platform/service/nest';
 import { IdentityErrorCode, IdentityRpc } from '@contracts/identity';
@@ -99,7 +96,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         })
         .withBody(
           JSON.stringify({
-            input: { userId: new SequentialIdGenerator().next().toString() },
+            input: { userId: app.ids.next().toString() },
           }),
         )
         .build();
@@ -114,7 +111,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
 
     const forgedBody = (): string =>
       JSON.stringify({
-        input: { userId: new SequentialIdGenerator().next().toString() },
+        input: { userId: app.ids.next().toString() },
       });
 
     const latticeHandler = async () =>

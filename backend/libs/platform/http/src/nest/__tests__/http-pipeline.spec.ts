@@ -25,8 +25,6 @@ import {
   MeController,
   SessionController,
   StartedHttpTestApp,
-  TEST_TENANT_ID,
-  TEST_USER_ID,
   UnavailableController,
 } from './utils/index.ts';
 
@@ -96,13 +94,17 @@ describe('HTTP pipeline', () => {
     });
 
     it('accepts a valid access token and returns the actor', async () => {
-      const token = await app.tokenFor({ claims: { sub: TEST_USER_ID } });
+      const token = await app.tokenFor({
+        claims: { sub: StartedHttpTestApp.USER_ID },
+      });
       const response = await app.client.get('/v1/me', {
         headers: { authorization: `Bearer ${token}` },
       });
 
       expect(response.status).toBe(200);
-      expect(response.body).toMatchObject({ userId: TEST_USER_ID });
+      expect(response.body).toMatchObject({
+        userId: StartedHttpTestApp.USER_ID,
+      });
     });
 
     it('rejects an expired access token', async () => {
@@ -475,14 +477,16 @@ describe('HTTP pipeline', () => {
     });
 
     it('gives the handler the tenant and user of the request context', async () => {
-      const token = await app.tokenFor({ claims: { sub: TEST_USER_ID } });
+      const token = await app.tokenFor({
+        claims: { sub: StartedHttpTestApp.USER_ID },
+      });
       const response = await app.client.get('/v1/me', {
         headers: { authorization: `Bearer ${token}` },
       });
 
       expect(response.body).toMatchObject({
-        userId: TEST_USER_ID,
-        tenantId: TEST_TENANT_ID,
+        userId: StartedHttpTestApp.USER_ID,
+        tenantId: StartedHttpTestApp.TENANT_ID,
       });
     });
   });

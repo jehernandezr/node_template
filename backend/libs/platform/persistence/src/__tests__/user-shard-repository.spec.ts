@@ -1,7 +1,5 @@
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import type { ShardTarget } from '../model/shard-target.ts';
-import { OptimisticWriter } from '../optimistic-writer.ts';
-import { PersistenceFeature } from '../persistence-feature.ts';
 import { RepositoryKit } from '../repository-kit.ts';
 import { ShardTargets } from '../shard-targets.ts';
 import { UserShardRepository } from '../user-shard-repository.ts';
@@ -35,24 +33,13 @@ class ProbeUsers extends UserShardRepository {
   }
 }
 
-function usersOver(layer: StubShardedLayer): ProbeUsers {
-  return new ProbeUsers(
-    new RepositoryKit(
-      new PersistenceFeature({}),
-      layer.provider,
-      new OptimisticWriter(),
-      layer.context,
-    ),
-  );
-}
-
 describe('UserShardRepository', () => {
   describe('forUser', () => {
     it('reads on the shard of the user home tenant, not the context tenant', async () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A, USER_ID);
 
-      await usersOver(layer)
+      await new ProbeUsers(layer.kit())
         .forUser({ userId: USER_ID, homeTenantId: TENANT_B })
         .list();
 
@@ -65,7 +52,10 @@ describe('UserShardRepository', () => {
       const layer = new StubShardedLayer();
 
       expect(() =>
-        usersOver(layer).forUser({ userId: USER_ID, homeTenantId: '' }),
+        new ProbeUsers(layer.kit()).forUser({
+          userId: USER_ID,
+          homeTenantId: '',
+        }),
       ).toThrow(
         expect.objectContaining({ code: PersistenceErrorCode.UserRequired }),
       );
@@ -77,7 +67,7 @@ describe('UserShardRepository', () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A, USER_ID);
 
-      await expect(usersOver(layer).list()).rejects.toMatchObject({
+      await expect(new ProbeUsers(layer.kit()).list()).rejects.toMatchObject({
         code: PersistenceErrorCode.UserRequired,
       });
       expect(layer.factory.created).toHaveLength(0);
@@ -88,7 +78,9 @@ describe('UserShardRepository', () => {
     it('reads on that tenant shard', async () => {
       const layer = new StubShardedLayer();
 
-      await usersOver(layer).on(ShardTargets.tenant(TENANT_B)).list();
+      await new ProbeUsers(layer.kit())
+        .on(ShardTargets.tenant(TENANT_B))
+        .list();
 
       expect(layer.dataSource(StubShardedLayer.SHARD_B).runners).toHaveLength(
         1,
@@ -101,7 +93,7 @@ describe('UserShardRepository', () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
 
-      await usersOver(layer)
+      await new ProbeUsers(layer.kit())
         .forUser({ userId: USER_ID, homeTenantId: TENANT_B })
         .list();
 

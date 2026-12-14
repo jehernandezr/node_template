@@ -1,6 +1,4 @@
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
-import { OptimisticWriter } from '../optimistic-writer.ts';
-import { PersistenceFeature } from '../persistence-feature.ts';
 import { RepositoryKit } from '../repository-kit.ts';
 import { TenantIsolatedRepository } from '../tenant-isolated-repository.ts';
 import { StubShardedLayer } from './utils/doubles/stub-sharded-layer.ts';
@@ -23,17 +21,6 @@ class ProbeRows extends TenantIsolatedRepository {
   }
 }
 
-function rowsOver(layer: StubShardedLayer): ProbeRows {
-  return new ProbeRows(
-    new RepositoryKit(
-      new PersistenceFeature({}),
-      layer.provider,
-      new OptimisticWriter(),
-      layer.context,
-    ),
-  );
-}
-
 function sessionTenantCall(tenantId: string): string {
   return `query SELECT set_config($1, $2, true) ${JSON.stringify(['app.tenant_id', tenantId])}`;
 }
@@ -42,7 +29,7 @@ describe('TenantIsolatedRepository', () => {
   describe('without a tenant in the context, a scope or a pin', () => {
     it('refuses a read, as a write does, instead of binding an empty tenant', async () => {
       const layer = new StubShardedLayer();
-      const rows = rowsOver(layer);
+      const rows = new ProbeRows(layer.kit());
 
       await expect(rows.list()).rejects.toMatchObject({
         code: PersistenceErrorCode.TenantRequired,
@@ -56,7 +43,7 @@ describe('TenantIsolatedRepository', () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
 
-      await rowsOver(layer).list();
+      await new ProbeRows(layer.kit()).list();
 
       expect(
         layer.dataSource(StubShardedLayer.SHARD_A).runners[0].calls,
@@ -68,7 +55,7 @@ describe('TenantIsolatedRepository', () => {
     it('reads on the shard of the pinned tenant and leaves the repository on the context tenant', async () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
-      const rows = rowsOver(layer);
+      const rows = new ProbeRows(layer.kit());
 
       await rows.forTenant(TENANT_B).list();
       await rows.list();
@@ -84,7 +71,7 @@ describe('TenantIsolatedRepository', () => {
     it('refuses an empty tenant', () => {
       const layer = new StubShardedLayer();
 
-      expect(() => rowsOver(layer).forTenant('')).toThrow(
+      expect(() => new ProbeRows(layer.kit()).forTenant('')).toThrow(
         expect.objectContaining({ code: PersistenceErrorCode.TenantRequired }),
       );
     });
@@ -95,7 +82,7 @@ describe('TenantIsolatedRepository', () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
 
-      await rowsOver(layer).forTenant(TENANT_B).list();
+      await new ProbeRows(layer.kit()).forTenant(TENANT_B).list();
 
       expect(
         layer.dataSource(StubShardedLayer.SHARD_B).runners[0].calls,

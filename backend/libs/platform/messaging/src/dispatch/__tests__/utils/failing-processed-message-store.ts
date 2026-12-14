@@ -1,4 +1,5 @@
-import { type Clock, SystemClock, ClaimRequest } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { type Clock, ClaimRequest } from '@platform/kernel';
 import { InMemoryProcessedMessageStore } from '../../../__tests__/utils/in-memory-processed-message-store.ts';
 import { StoreOperation } from './store-operation.enum.ts';
 
@@ -13,7 +14,7 @@ export class FailingProcessedMessageStore extends InMemoryProcessedMessageStore 
     private readonly operation: StoreOperation,
     private readonly error: Error,
     times: number = Number.POSITIVE_INFINITY,
-    clock: Clock = new SystemClock(),
+    clock: Clock = new FixedClock(),
   ) {
     super(clock);
     this.remaining = times;

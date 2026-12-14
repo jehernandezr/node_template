@@ -3,6 +3,7 @@ import * as kernel from '../index.ts';
 import { FixedClock } from './utils/doubles/fixed-clock.ts';
 import * as testing from './utils/index.ts';
 import { SequentialIdGenerator } from './utils/doubles/sequential-id-generator.ts';
+import { SequentialRandomSource } from './utils/doubles/sequential-random-source.ts';
 
 describe('testing entry point', () => {
   it('exports the helpers only from @platform/kernel/test-utils', () => {
@@ -61,5 +62,26 @@ describe('SequentialIdGenerator', () => {
       gen.nth(2).toString(),
       third.toString(),
     ]);
+  });
+});
+
+describe('SequentialRandomSource', () => {
+  it('gives distinct bytes on every call, the call number at the end', () => {
+    const random = new SequentialRandomSource();
+
+    expect([random.bytes(3), random.bytes(3), random.bytes(2)]).toEqual([
+      Uint8Array.from([0, 0, 1]),
+      Uint8Array.from([0, 0, 2]),
+      Uint8Array.from([0, 3]),
+    ]);
+  });
+
+  it('carries a call number past one byte into the byte before', () => {
+    const random = new SequentialRandomSource();
+    for (let call = 0; call < 255; call += 1) {
+      random.bytes(2);
+    }
+
+    expect(random.bytes(2)).toEqual(Uint8Array.from([1, 0]));
   });
 });

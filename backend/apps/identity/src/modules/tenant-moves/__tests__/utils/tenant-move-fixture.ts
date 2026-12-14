@@ -21,10 +21,11 @@ import { StaticTenantMoveOrigins } from './static-tenant-move-origins.ts';
  * outside every group, and the targets `sa-group-1` (a region of the deployment) and `eu-group-1` (not one).
  */
 export class TenantMoveFixture {
-  static readonly PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
-  static readonly ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
-  static readonly SHARED = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';
-  static readonly LOOSE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07';
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly PLATFORM = TenantMoveFixture.ids.next().toString();
+  static readonly ACME = TenantMoveFixture.ids.next().toString();
+  static readonly SHARED = TenantMoveFixture.ids.next().toString();
+  static readonly LOOSE = TenantMoveFixture.ids.next().toString();
 
   readonly sagas = new RecordingSagaRequests();
   readonly log = new InMemoryTenantMoveLog();

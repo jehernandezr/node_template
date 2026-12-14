@@ -20,7 +20,6 @@ import {
   IdentityJourney,
   IdentityTestApp,
   ShardedUsers,
-  TestIds,
 } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
@@ -54,8 +53,13 @@ class RpcFixture {
     return this.app.internal().invoke(call, input);
   }
 
+  /** A new id from the running identity. */
+  newId(): string {
+    return this.app.ids.next().toString();
+  }
+
   async tenant(): Promise<{ tenantId: string }> {
-    const tenantId = TestIds.next();
+    const tenantId = this.newId();
     await this.invoke(CreateTenantRpc, await this.tenantInput(tenantId));
     return { tenantId };
   }
@@ -191,7 +195,7 @@ const CASES: ReadonlyArray<[string, RpcCase]> = [
     'CreateTenant',
     {
       call: CreateTenantRpc,
-      arrange: (fixture) => fixture.tenantInput(TestIds.next()),
+      arrange: (fixture) => fixture.tenantInput(fixture.newId()),
       effects: (fixture, input) =>
         fixture.tenantEffects(tenantIdOf(input), IdentityEvent.TenantCreated),
       expected: { events: 1, state: TenantLifecycle.Provisioning },
