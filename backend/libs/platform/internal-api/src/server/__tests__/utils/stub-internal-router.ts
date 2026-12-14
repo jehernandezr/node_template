@@ -1,6 +1,6 @@
 import { RpcOutcome, type RpcOutcome as Outcome } from '@platform/primitives';
 import { RpcResolver } from '../../../contract/rpc-resolver.ts';
-import { InternalRouter } from '../../../server/internal-router.ts';
+import { InternalRouter } from '../../internal-router.ts';
 import type { RpcMeta } from '../../../transport/rpc-meta.ts';
 
 /** Call received by the test router. */

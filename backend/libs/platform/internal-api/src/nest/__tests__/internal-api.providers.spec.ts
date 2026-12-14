@@ -13,6 +13,10 @@ import {
 import { InternalRpcAuthenticator } from '../../auth/internal-rpc-authenticator.ts';
 import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.ts';
 import { InternalRouter } from '../../server/internal-router.ts';
+import { DirectInvocationHandler } from '../../server/direct-invocation-handler.ts';
+import { FunctionReplyKind } from '../../transport/function-reply-kind.enum.ts';
+import { FakeFunctionInvoker } from '../../transport/__tests__/utils/fake-function-invoker.ts';
+import { RpcOutcome } from '@platform/primitives';
 import { InternalApiModule } from '../internal-api.module.ts';
 import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
 import { PublishedContracts } from '../published-contracts.ts';
@@ -126,6 +130,64 @@ describe('InternalApiModule wiring', () => {
             http: {
               baseUrls: HTTP_OPTIONS.baseUrls,
               signer: new RecordingRequestSigner(),
+            },
+          }),
+        ],
+      }).compile(),
+    ).rejects.toMatchObject({
+      code: InternalApiErrorCode.InvalidConfiguration,
+    });
+  });
+
+  it('invokes the function of a callee that runs on functions and serves direct invocations', async () => {
+    const invoker = new FakeFunctionInvoker();
+    invoker.replyWith({
+      kind: FunctionReplyKind.Returned,
+      payload: JSON.stringify({ outcome: RpcOutcome.success(null) }),
+    });
+    const ref = await Test.createTestingModule({
+      imports: [
+        InternalApiPlatformTestingModule,
+        InternalApiModule.forRoot({
+          transport: InternalTransportKind.Http,
+          processedStore: InMemoryProcessedRpcStore,
+          rpcs: [],
+          http: HTTP_OPTIONS,
+          functions: { names: { tasks: 'acme-dev-tasks-api' }, invoker },
+        }),
+      ],
+    }).compile();
+
+    await ref.get(Transport).invoke(
+      'tasks.tasks.create.v1',
+      {},
+      {
+        idempotencyKey: 'key-1',
+        deadline: 1,
+      },
+    );
+
+    expect(invoker.invocations.map((call) => call.functionName)).toEqual([
+      'acme-dev-tasks-api',
+    ]);
+    expect(ref.get(DirectInvocationHandler)).toBeInstanceOf(
+      DirectInvocationHandler,
+    );
+  });
+
+  it('fails to start when a callee has both a base URL and a function name', async () => {
+    await expect(
+      Test.createTestingModule({
+        imports: [
+          InternalApiPlatformTestingModule,
+          InternalApiModule.forRoot({
+            transport: InternalTransportKind.Http,
+            processedStore: InMemoryProcessedRpcStore,
+            rpcs: [],
+            http: HTTP_OPTIONS,
+            functions: {
+              names: { billing: 'acme-dev-billing-api' },
+              invoker: new FakeFunctionInvoker(),
             },
           }),
         ],

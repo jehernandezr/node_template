@@ -1,12 +1,12 @@
 import {
   RpcOutcome,
-  RpcOutcomeKind,
   type RpcOutcome as Outcome,
   type RetryAfterParser,
 } from '@platform/primitives';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalHeader } from './internal-header.enum.ts';
+import { OutcomeBody } from './outcome-body.ts';
 
 /** Converts the HTTP response of an internal RPC into an `RpcOutcome`. */
 export class HttpOutcomeReader {
@@ -19,9 +19,6 @@ export class HttpOutcomeReader {
   ]);
   private static readonly UNAUTHENTICATED_STATUSES: ReadonlySet<number> =
     new Set([401, 403]);
-  private static readonly KNOWN_KINDS: ReadonlySet<unknown> = new Set(
-    Object.values(RpcOutcomeKind),
-  );
 
   constructor(private readonly retryAfter: RetryAfterParser) {}
 
@@ -66,9 +63,6 @@ export class HttpOutcomeReader {
     return RpcOutcome.protocolViolation(InternalApiReason.UnexpectedStatus);
   }
 
-  /**
-   * The discriminant was validated above: each result covers the rest of the shape.
-   */
   private async readBody(response: Response): Promise<Outcome<unknown>> {
     let body: unknown;
     try {
@@ -76,18 +70,7 @@ export class HttpOutcomeReader {
     } catch {
       return RpcOutcome.protocolViolation(InternalApiReason.InvalidResponse);
     }
-    if (typeof body === 'object' && body !== null && 'outcome' in body) {
-      const outcome: unknown = body.outcome;
-      if (
-        typeof outcome === 'object' &&
-        outcome !== null &&
-        'kind' in outcome &&
-        HttpOutcomeReader.KNOWN_KINDS.has(outcome.kind)
-      ) {
-        return outcome as Outcome<unknown>;
-      }
-    }
-    return RpcOutcome.protocolViolation(InternalApiReason.InvalidResponse);
+    return OutcomeBody.read(body);
   }
 
   /**

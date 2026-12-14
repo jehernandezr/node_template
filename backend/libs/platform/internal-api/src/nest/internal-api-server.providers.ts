@@ -19,6 +19,7 @@ import { RpcResolver } from '../contract/rpc-resolver.ts';
 import { PayloadLimit } from '../contract/payload-limit.ts';
 import { HandlerOutcomeChecker } from '../server/handler-outcome-checker.ts';
 import { ClaimKeeper } from '../server/claim-keeper.ts';
+import { DirectInvocationHandler } from '../server/direct-invocation-handler.ts';
 import { CompensationTombstones } from '../server/compensation-tombstones.ts';
 import { IdempotencyGate } from '../server/idempotency-gate.ts';
 import { InternalRouter } from '../server/internal-router.ts';
@@ -151,11 +152,20 @@ export class InternalApiServerProviders {
     ];
   }
 
-  /** What the controller uses: without `http` options there is no credential to check, so it rejects every RPC. */
+  /**
+   * What the edges use: the controller and the handler of direct invocations. Without `http` options the controller
+   * has no credential to check, so it rejects every RPC.
+   */
   private static edge(): Provider[] {
     return [
       { provide: RpcMetaReader, useFactory: () => new RpcMetaReader() },
       { provide: LatticeEntries, useFactory: () => new LatticeEntries() },
+      {
+        provide: DirectInvocationHandler,
+        useFactory: (router: InternalRouter, metaReader: RpcMetaReader) =>
+          new DirectInvocationHandler(router, metaReader),
+        inject: [InternalRouter, RpcMetaReader],
+      },
       {
         provide: InternalRpcAuthenticator,
         useFactory: (

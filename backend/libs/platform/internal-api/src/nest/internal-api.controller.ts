@@ -10,11 +10,6 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
-import {
-  RpcOutcome,
-  RpcOutcomeKind,
-  type RpcOutcome as Outcome,
-} from '@platform/primitives';
 import type { InternalCaller } from '../auth/internal-caller.ts';
 import type { SignableRequest } from '../auth/signable-request.ts';
 import { InternalRpcAuthenticator } from '../auth/internal-rpc-authenticator.ts';
@@ -22,6 +17,7 @@ import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import { InternalRouter } from '../server/internal-router.ts';
 import { LatticeEntries } from '../server/lattice-entries.ts';
+import { PublicOutcome } from '../server/public-outcome.ts';
 import type { RpcMeta } from '../transport/rpc-meta.ts';
 import { RpcMetaReader } from '../transport/rpc-meta-reader.ts';
 import { InternalHeader } from '../transport/internal-header.enum.ts';
@@ -57,9 +53,7 @@ export class InternalApiController {
    * 3. The body must be an object (`InternalRequest`); the input is `body.input`. Otherwise,
    *    `BadRequestException` (400). The same if `metaReader.read` throws `InvalidRequest`.
    * 4. Delivers `router.handle(callId, input, meta)`, with the caller service the authenticator established in
-   *    `meta`, and returns `{ outcome }` without the
-   *    `cause` field of a `transient-failure` or an `uncertain`: it is an internal server error
-   *    and does not leave the process.
+   *    `meta`, and returns `{ outcome }` through `PublicOutcome.of`, which drops the internal `cause`.
    * @param callId RPC id of the path.
    * @param body Call input.
    * @param headers Call metadata and signature.
@@ -96,7 +90,7 @@ export class InternalApiController {
     };
     const input = (body as InternalRequest).input;
     const outcome = await this.router.handle(callId, input, meta);
-    return { outcome: InternalApiController.withoutCause(outcome) };
+    return { outcome: PublicOutcome.of(outcome) };
   }
 
   private async authenticate(
@@ -126,23 +120,6 @@ export class InternalApiController {
         throw new BadRequestException();
       }
       throw error;
-    }
-  }
-
-  /** `cause` is an internal error and does not leave the process: the client receives only the reason. */
-  private static withoutCause(outcome: Outcome<unknown>): Outcome<unknown> {
-    switch (outcome.kind) {
-      case RpcOutcomeKind.TransientFailure:
-        return RpcOutcome.transientFailure(
-          outcome.reason,
-          outcome.retryAfterMs === undefined
-            ? {}
-            : { retryAfterMs: outcome.retryAfterMs },
-        );
-      case RpcOutcomeKind.Uncertain:
-        return RpcOutcome.uncertain(outcome.reason);
-      default:
-        return outcome;
     }
   }
 }

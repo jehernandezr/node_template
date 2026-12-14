@@ -22,9 +22,13 @@ import { HttpOutcomeReader } from '../transport/http-outcome-reader.ts';
 import { HttpTransport } from '../transport/http-transport.ts';
 import { InProcessTransport } from '../transport/in-process-transport.ts';
 import { LocalFirstTransport } from '../transport/local-first-transport.ts';
+import { LambdaTransport } from '../transport/lambda-transport.ts';
+import { RuntimeRoutedTransport } from '../transport/runtime-routed-transport.ts';
 import { ServiceBaseUrls } from '../transport/service-base-urls.ts';
+import { ServiceFunctionNames } from '../transport/service-function-names.ts';
 import { Transport } from '../transport/transport.ts';
 import type {
+  InternalApiFunctionOptions,
   InternalApiHttpOptions,
   InternalApiModuleOptions,
 } from './internal-api-module-options.ts';
@@ -128,8 +132,8 @@ export class InternalApiClientProviders {
   }
 
   /**
-   * Own calls go through the process router and the rest over HTTP. Without the `http` options the
-   * transport cannot sign or reach anyone: startup fails.
+   * Own calls go through the process router; those of a service in the `functions` options, by direct invocation;
+   * the rest over HTTP. Without the `http` options the transport cannot sign or reach anyone: startup fails.
    */
   private static http(): Provider[] {
     return [
@@ -170,11 +174,38 @@ export class InternalApiClientProviders {
           new LocalFirstTransport(
             new Set(options.rpcs.map((call) => call.id)),
             local,
-            remote,
+            InternalApiClientProviders.remote(options, remote),
           ),
         inject: [INTERNAL_API_OPTIONS, InProcessTransport, HttpTransport],
       },
     ];
+  }
+
+  /** @throws InternalApiError `InvalidConfiguration` if a service has both a base URL and a function name. */
+  private static remote(
+    options: InternalApiModuleOptions,
+    http: HttpTransport,
+  ): Transport {
+    const functions: InternalApiFunctionOptions | undefined = options.functions;
+    if (functions === undefined) {
+      return http;
+    }
+    const names = new ServiceFunctionNames(functions.names);
+    const baseUrls = InternalApiClientProviders.httpOptions(options).baseUrls;
+    const both = names.services.filter((service) =>
+      Object.hasOwn(baseUrls, service),
+    );
+    if (both.length > 0) {
+      throw new InternalApiError(
+        InternalApiErrorCode.InvalidConfiguration,
+        `Services with both a base URL and a function name: ${both.join(', ')}`,
+      );
+    }
+    return new RuntimeRoutedTransport(
+      names,
+      new LambdaTransport(names, functions.invoker),
+      http,
+    );
   }
 
   /** @throws InternalApiError `InvalidConfiguration` if the options have neither a signer nor the HMAC secret. */
