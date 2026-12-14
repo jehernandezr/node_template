@@ -5,3 +5,4 @@
 export const SNS_CLIENT = Symbol('SNS_CLIENT');
 export const SQS_CLIENT = Symbol('SQS_CLIENT');
 export const SES_CLIENT = Symbol('SES_CLIENT');
+export const LAMBDA_CLIENT = Symbol('LAMBDA_CLIENT');

@@ -6,6 +6,7 @@ import type { DynamicModule } from '@nestjs/common';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { MessagingErrorCode, topologyFromContracts } from '@platform/messaging';
+import { FakeLambdaClient } from '../../__tests__/utils/doubles/fake-lambda-client.ts';
 import { FakeSesClient } from '../../__tests__/utils/doubles/fake-ses-client.ts';
 import { FakeSnsClient } from '../../__tests__/utils/doubles/fake-sns-client.ts';
 import { FakeSqsClient } from '../../__tests__/utils/doubles/fake-sqs-client.ts';
@@ -22,7 +23,14 @@ import { SqsLambdaHandler } from '../../sqs-lambda-handler.ts';
 import { SqsPoller } from '../../sqs-poller.ts';
 import { AwsModule } from '../aws.module.ts';
 import { SesEmailClient } from '../../ses/ses-email-client.ts';
-import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from '../aws.tokens.ts';
+import {
+  LAMBDA_CLIENT,
+  SES_CLIENT,
+  SNS_CLIENT,
+  SQS_CLIENT,
+} from '../aws.tokens.ts';
+import { LambdaFunctionInvoker } from '../../lambda/lambda-function-invoker.ts';
+import { InvokeCommand } from '@aws-sdk/client-lambda';
 import { SqsConsumerModule } from '../sqs-consumer.module.ts';
 import { AwsTestPlatformModule } from './utils/aws-test-platform.module.ts';
 
@@ -36,12 +44,14 @@ describe('AwsModule and SqsConsumerModule', () => {
   let fakeSns: FakeSnsClient;
   let fakeSqs: FakeSqsClient;
   let fakeSes: FakeSesClient;
+  let fakeLambda: FakeLambdaClient;
   let apps: TestingModule[];
 
   beforeEach(() => {
     fakeSns = new FakeSnsClient();
     fakeSqs = new FakeSqsClient();
     fakeSes = new FakeSesClient();
+    fakeLambda = new FakeLambdaClient();
     apps = [];
   });
 
@@ -61,13 +71,15 @@ describe('AwsModule and SqsConsumerModule', () => {
       .useValue(fakeSqs)
       .overrideProvider(SES_CLIENT)
       .useValue(fakeSes)
+      .overrideProvider(LAMBDA_CLIENT)
+      .useValue(fakeLambda)
       .compile();
     apps.push(moduleRef);
     await moduleRef.init();
     return moduleRef;
   }
 
-  it('closes the SNS, SQS and SES clients when the application closes', async () => {
+  it('closes the SNS, SQS, SES and Lambda clients when the application closes', async () => {
     const app = await appWith([AwsModule.forRoot()]);
 
     await app.close();
@@ -76,6 +88,17 @@ describe('AwsModule and SqsConsumerModule', () => {
     expect(fakeSns.closes).toBe(1);
     expect(fakeSqs.closes).toBe(1);
     expect(fakeSes.closes).toBe(1);
+    expect(fakeLambda.closes).toBe(1);
+  });
+
+  it('invokes functions through the module Lambda client', async () => {
+    const app = await appWith([AwsModule.forRoot()]);
+
+    await app
+      .get(LambdaFunctionInvoker, { strict: false })
+      .invoke('acme-dev-tasks-api', '{}');
+
+    expect(fakeLambda.sentOf(InvokeCommand)).toHaveLength(1);
   });
 
   it('provides the SES email client over the module SES client', async () => {
