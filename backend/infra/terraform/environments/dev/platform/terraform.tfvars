@@ -4,6 +4,9 @@ state_bucket = "node-template-dev-tfstate"
 # One VPC Lattice service per directory under environments/dev/services, for its internal API.
 services = ["backoffice-api", "billing", "identity", "notifications", "reports", "sagas", "tasks"]
 
+# The services whose API runs on Lambda: their callers invoke the function directly.
+lambda_api_services = ["tasks"]
+
 # Alarms and costs. Optional in dev; the budget needs an alarm destination. The mailbox is not committed: the
 # deploy passes it as TF_VAR_alarm_email.
 # monthly_budget = 150

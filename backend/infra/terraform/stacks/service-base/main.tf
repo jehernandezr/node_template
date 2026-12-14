@@ -17,30 +17,48 @@ locals {
   })
   component_queues = concat([for w in values(var.workers) : w.queue if w.queue != null], [for c in values(var.consumers) : c.queue])
 
-  # Internal routing: the base URL of each service this one calls, from the callees of the exported
-  # topology and the Lattice services of the platform stack, and the services allowed to call this one.
-  topology_file = startswith(var.topology_file, "/") ? var.topology_file : abspath("${path.root}/${var.topology_file}")
-  topology      = jsondecode(file(local.topology_file))
-  callees       = try(local.topology.callees[local.name], [])
-  callers       = sort([for caller, called in try(local.topology.callees, {}) : caller if contains(called, local.name)])
+  # Internal routing: each service this one calls, from the callees of the exported topology, is reached the way
+  # its API runs. A callee whose API runs on Lambda (lambda_api_services of the platform stack) is invoked
+  # directly by its function name; any other one through the base URL of its Lattice service. The services allowed to
+  # call this one come from the same topology.
+  topology_file    = startswith(var.topology_file, "/") ? var.topology_file : abspath("${path.root}/${var.topology_file}")
+  topology         = jsondecode(file(local.topology_file))
+  callees          = try(local.topology.callees[local.name], [])
+  callers          = sort([for caller, called in try(local.topology.callees, {}) : caller if contains(called, local.name)])
+  api_functions    = try(local.platform.internal_api_functions, {})
+  function_callees = [for callee in local.callees : callee if contains(keys(local.api_functions), callee)]
+  lattice_callees  = [for callee in local.callees : callee if !contains(keys(local.api_functions), callee)]
   internal_api_environment = {
     INTERNAL_API_AUTH          = "iam"
     INTERNAL_API_SIGNER        = "sigv4"
     INTERNAL_API_SIGV4_SERVICE = "vpc-lattice-svcs"
     INTERNAL_API_ROLE_PREFIX   = var.name_prefix
     INTERNAL_API_CALLERS       = join(",", local.callers)
-    INTERNAL_API_BASE_URLS     = jsonencode({ for callee in local.callees : callee => try(local.platform.internal_service_urls[callee], null) })
+    INTERNAL_API_BASE_URLS     = jsonencode({ for callee in local.lattice_callees : callee => try(local.platform.internal_service_urls[callee], null) })
+    INTERNAL_API_FUNCTIONS     = jsonencode({ for callee in local.function_callees : callee => local.api_functions[callee].name })
   }
   # Lattice authorizes a call only when both its auth policies and the caller role allow vpc-lattice-svcs:Invoke, so
-  # every role of the service allows it on the Lattice service of each callee.
-  lattice_invoke_policy = length(local.callees) == 0 ? {} : {
+  # every role of the service allows it on the Lattice service of each callee it reaches through Lattice, and
+  # lambda:InvokeFunction on the function of each callee it invokes directly.
+  lattice_invoke_policy = length(local.lattice_callees) == 0 ? {} : {
     lattice-invoke = jsonencode({
       Version = "2012-10-17"
       Statement = [{
         Sid      = "InvokeCallees"
         Effect   = "Allow"
         Action   = "vpc-lattice-svcs:Invoke"
-        Resource = [for callee in local.callees : "${try(local.platform.internal_services[callee].arn, "")}/*"]
+        Resource = [for callee in local.lattice_callees : "${try(local.platform.internal_services[callee].arn, "")}/*"]
+      }]
+    })
+  }
+  function_invoke_policy = length(local.function_callees) == 0 ? {} : {
+    function-invoke = jsonencode({
+      Version = "2012-10-17"
+      Statement = [{
+        Sid      = "InvokeCalleeFunctions"
+        Effect   = "Allow"
+        Action   = "lambda:InvokeFunction"
+        Resource = [for callee in local.function_callees : local.api_functions[callee].arn]
       }]
     })
   }
@@ -277,6 +295,7 @@ locals {
       c.files ? { files = try(local.platform.files_bucket.read_write_policy_json, "") } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
       local.lattice_invoke_policy,
+      local.function_invoke_policy,
       var.task_policies,
     )
   }
@@ -371,8 +390,12 @@ resource "terraform_data" "service_check" {
       error_message = "A variable of secrets is one this stack already creates (generated_secrets, IDENTITY_SIGNING_KEYS)."
     }
     precondition {
-      condition     = alltrue([for callee in local.callees : contains(keys(local.platform.internal_service_urls), callee) && contains(keys(local.platform.internal_services), callee)])
+      condition     = alltrue([for callee in local.lattice_callees : contains(keys(local.platform.internal_service_urls), callee) && contains(keys(local.platform.internal_services), callee)])
       error_message = "A service this one calls has no VPC Lattice service: add it to services of the platform stack."
+    }
+    precondition {
+      condition     = !can(local.platform.internal_api_functions) || contains(keys(local.api_functions), local.name) == (var.api != null && try(var.api.runtime, "") == "lambda")
+      error_message = "lambda_api_services of the platform stack must list exactly the services whose API runs on Lambda: add or remove this service there, so its callers invoke its function or call its Lattice service."
     }
     precondition {
       condition     = alltrue([for w in values(var.workers) : w.queue != null]) || length(local.access.consume_queues) == 0

@@ -24,7 +24,7 @@ locals {
 
   # Traffic to AWS services goes through VPC endpoints, bypassing the NAT.
   interface_endpoints = toset([
-    "sqs", "sns", "secretsmanager", "ecr.api", "ecr.dkr", "logs", "sts", "kms", "monitoring",
+    "sqs", "sns", "secretsmanager", "ecr.api", "ecr.dkr", "logs", "sts", "kms", "monitoring", "lambda",
   ])
 }
 

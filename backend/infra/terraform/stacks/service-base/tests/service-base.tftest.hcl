@@ -216,12 +216,12 @@ run "lambda_api_with_consumer" {
   # Contract with the adapters' configuration schemas: changing a name here
   # requires changing it in backend/libs and backend/.env.example too.
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], []))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_FUNCTIONS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], []))
     error_message = "The Lambda API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["QUEUE_URL"]))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_FUNCTIONS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["QUEUE_URL"]))
     error_message = "A Lambda consumer receives the same variables as the Lambda API, and the URL of its queue."
   }
 
@@ -282,12 +282,12 @@ run "fargate_api_with_realtime_and_workers" {
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_FUNCTIONS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION"]))
     error_message = "The Fargate API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_FUNCTIONS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "NODE_EXTRA_CA_CERTS", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_CLUSTER", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
     error_message = "A worker receives the Fargate variables and the URL of its queue."
   }
 
@@ -1194,6 +1194,115 @@ run "a_service_calls_only_its_callees" {
     condition     = keys(jsondecode(local.lambda_environment["INTERNAL_API_BASE_URLS"])) == ["billing", "identity"] && local.lambda_environment["INTERNAL_API_CALLERS"] == "backoffice-api,identity,reports,sagas"
     error_message = "tasks gets the URLs of identity and billing only, and admits backoffice-api, identity and reports, which call it."
   }
+}
+
+run "a_callee_whose_api_runs_on_lambda_is_invoked_directly" {
+  command = plan
+
+  variables {
+    api       = { runtime = "fargate" }
+    consumers = { commands = { queue = "identity-commands" } }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        ecs_cluster              = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+        internal_api_functions   = { tasks = { name = "nt-dev-tasks-api", arn = "arn:aws:lambda:us-east-1:123456789012:function:nt-dev-tasks-api" } }
+      }
+    }
+  }
+
+  assert {
+    condition     = jsondecode(local.fargate_environment["INTERNAL_API_FUNCTIONS"]) == { tasks = "nt-dev-tasks-api" } && keys(jsondecode(local.fargate_environment["INTERNAL_API_BASE_URLS"])) == ["billing", "notifications", "reports", "sagas"]
+    error_message = "A callee whose API runs on Lambda gets its function name in INTERNAL_API_FUNCTIONS and no base URL; the rest keep their Lattice URL."
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["api", "consumer-commands", "one-off", "migrate"] : (
+        jsondecode(local.policies[key]["function-invoke"]).Statement == [{
+          Sid      = "InvokeCalleeFunctions"
+          Effect   = "Allow"
+          Action   = "lambda:InvokeFunction"
+          Resource = ["arn:aws:lambda:us-east-1:123456789012:function:nt-dev-tasks-api"]
+        }] &&
+        !contains(jsondecode(local.policies[key]["lattice-invoke"]).Statement[0].Resource, "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0tasks/*")
+      )
+    ])
+    error_message = "Every role may invoke the API function of a Lambda callee and no longer its Lattice service."
+  }
+}
+
+run "a_lambda_api_missing_from_lambda_api_services_fails" {
+  command = plan
+
+  variables {
+    api = { runtime = "lambda" }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        ecs_cluster              = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "notifications", "reports", "tasks", "sagas"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+        internal_api_functions   = { tasks = { name = "nt-dev-tasks-api", arn = "arn:aws:lambda:us-east-1:123456789012:function:nt-dev-tasks-api" } }
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.service_check]
+}
+
+run "a_fargate_api_listed_in_lambda_api_services_fails" {
+  command = plan
+
+  variables {
+    service_name = "tasks"
+    api          = { runtime = "fargate" }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.data
+    values = {
+      outputs = {
+        clients_security_group_id = "sg-0clients"
+        db                        = { proxy_endpoint = "p", reader_endpoints = [], port = 5432, kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/rds" }
+        db_roles                  = { tasks = { owner = "tasks_owner", app = "tasks_app", reader = "tasks_reader" } }
+        service_databases         = { tasks = { shards = ["tasks_shard_0"], catalog = "tasks_catalog" } }
+        db_connect_arns           = { tasks = { app = [], owner = [], reader = [] } }
+        valkey = {
+          endpoint              = "v"
+          cache_name            = "nt-dev-valkey"
+          port                  = 6379
+          user_names            = { tasks = "nt-dev-tasks" }
+          connect_resource_arns = { tasks = ["arn:aws:elasticache:us-east-1:123456789012:serverlesscache:nt-dev-valkey"] }
+        }
+      }
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        ecs_cluster              = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        internal_service_urls    = { for callee in ["billing", "identity"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "identity"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+        internal_api_functions   = { tasks = { name = "nt-dev-tasks-api", arn = "arn:aws:lambda:us-east-1:123456789012:function:nt-dev-tasks-api" } }
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.service_check]
 }
 
 run "a_callee_without_a_lattice_service_fails" {

@@ -109,19 +109,27 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition = (
-      sort(keys(jsondecode(output.fargate_environment["INTERNAL_API_BASE_URLS"]))) == sort(local.callees) &&
+      sort(concat(keys(jsondecode(output.fargate_environment["INTERNAL_API_BASE_URLS"])), keys(jsondecode(output.fargate_environment["INTERNAL_API_FUNCTIONS"])))) == sort(local.callees) &&
+      alltrue([for callee, name in jsondecode(output.fargate_environment["INTERNAL_API_FUNCTIONS"]) : endswith(name, "-${callee}-api")]) &&
       output.fargate_environment["INTERNAL_API_AUTH"] == "iam" &&
       output.fargate_environment["INTERNAL_API_SIGNER"] == "sigv4" &&
       !contains(keys(local.fargate_secrets), "INTERNAL_API_SHARED_SECRET")
     )
-    error_message = "INTERNAL_API_BASE_URLS holds exactly the callees of topology.json, and internal calls use SigV4 and IAM with no shared secret."
+    error_message = "Each callee of topology.json is in INTERNAL_API_BASE_URLS or, when its API runs on Lambda, in INTERNAL_API_FUNCTIONS with the name of its API function; internal calls use SigV4 and IAM with no shared secret."
   }
 
   assert {
     condition = alltrue([
-      for key in keys(local.components) : length(local.callees) == 0 ? !contains(keys(local.policies[key]), "lattice-invoke") : sort(jsondecode(local.policies[key]["lattice-invoke"]).Statement[0].Resource) == sort([for callee in local.callees : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${replace(callee, "-", "")}/*"])
+      for key in keys(local.components) : length(local.lattice_callees) == 0 ? !contains(keys(local.policies[key]), "lattice-invoke") : sort(jsondecode(local.policies[key]["lattice-invoke"]).Statement[0].Resource) == sort([for callee in local.lattice_callees : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${replace(callee, "-", "")}/*"])
     ])
-    error_message = "Every task and function role allows vpc-lattice-svcs:Invoke on the Lattice service of each callee of topology.json and of nothing else, because Lattice also needs that identity policy."
+    error_message = "Every task and function role allows vpc-lattice-svcs:Invoke on the Lattice service of each callee it calls through Lattice and of nothing else, because Lattice also needs that identity policy."
+  }
+
+  assert {
+    condition = alltrue([
+      for key in keys(local.components) : length(local.function_callees) == 0 ? !contains(keys(local.policies[key]), "function-invoke") : sort(jsondecode(local.policies[key]["function-invoke"]).Statement[0].Resource) == sort([for callee in local.function_callees : "arn:aws:lambda:us-east-1:123456789012:function:${jsondecode(output.fargate_environment["INTERNAL_API_FUNCTIONS"])[callee]}"])
+    ])
+    error_message = "Every task and function role may invoke the API function of each callee whose API runs on Lambda and no other function."
   }
 
   assert {

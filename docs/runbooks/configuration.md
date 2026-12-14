@@ -29,6 +29,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -102,6 +103,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -181,6 +183,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -257,6 +260,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -332,6 +336,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -403,6 +408,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
@@ -470,6 +476,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_FUNCTIONS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
