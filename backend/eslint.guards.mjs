@@ -1050,14 +1050,16 @@ class NoManualRoutingRule {
  * records from builders; a double extends the port it stands in for. Other UUID shapes stay, since tests feed them to
  * validation on purpose. A server harness under `utils/servers/` and an end-to-end flow (`*.e2e.spec.ts`) may run on real
  * time, as the servers they drive do.
- * `FixedClock`, which holds the default instant, the kernel's own test-utils spec and the contracts, which cannot
- * import the kernel, are not checked.
+ * `FixedClock`, which holds the default instant, the kernel's own test-utils spec, the kernel specs of the real clock,
+ * random source and ids, which test those very sources, and the contracts, which cannot import the kernel, are not
+ * checked.
  */
 class NoFixedTestDataRule {
   static TESTS = /\/__tests__\//;
   static EXEMPT = [
     /\/libs\/platform\/kernel\/src\/__tests__\/utils\/doubles\/fixed-clock\.ts$/,
     /\/libs\/platform\/kernel\/src\/__tests__\/test-utils\.spec\.ts$/,
+    /\/libs\/platform\/kernel\/src\/(time|random|ids)\/__tests__\//,
     /\/libs\/contracts\//,
   ];
   static REAL_TIME = /\/utils\/servers\/|\.e2e\.spec\.ts$/;
