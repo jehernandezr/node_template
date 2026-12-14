@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { identityContract } from '@contracts/identity';
 import {
   AwsCredentialsProvider,
@@ -38,7 +38,7 @@ describe('identityService', () => {
 
     const settings = identityService.internalApi?.http?.(
       new StaticAppConfig(config),
-      { clock: new SystemClock() },
+      { clock: new FixedClock() },
     );
 
     expect(Secret.is(config.INTERNAL_API_SHARED_SECRET)).toBe(true);
@@ -60,7 +60,7 @@ describe('identityService', () => {
 
     expect(() =>
       identityService.internalApi?.http?.(new StaticAppConfig(config), {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
       }),
     ).toThrow('INTERNAL_API_BASE_URLS does not have the URL of billing');
   });
@@ -74,13 +74,13 @@ describe('identityService', () => {
 
     const settings = identityService.internalApi?.http?.(
       new StaticAppConfig(config),
-      { clock: new SystemClock(), aws: { credentials, region: 'us-east-1' } },
+      { clock: new FixedClock(), aws: { credentials, region: 'us-east-1' } },
     );
 
     expect(settings?.signer).toBeInstanceOf(SigV4Signer);
     expect(() =>
       identityService.internalApi?.http?.(new StaticAppConfig(config), {
-        clock: new SystemClock(),
+        clock: new FixedClock(),
       }),
     ).toThrow(/INTERNAL_API_SIGNER=sigv4/);
   });

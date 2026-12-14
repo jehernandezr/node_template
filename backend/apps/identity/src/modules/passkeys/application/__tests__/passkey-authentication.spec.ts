@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   IdentityErrorCode,
@@ -8,7 +9,9 @@ import { SoftwareAuthenticator } from '../../../../__tests__/utils/index.ts';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
 import { PasskeyHarness } from '../../__tests__/utils/index.ts';
 
-const SESSION = '01941f29-7c00-7000-8000-000000000041';
+const ids = new SequentialIdGenerator();
+
+const SESSION = ids.next().toString();
 
 describe('PasskeyAuthentication', () => {
   describe('when signing in without a password', () => {

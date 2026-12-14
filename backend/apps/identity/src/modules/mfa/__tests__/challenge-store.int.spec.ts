@@ -1,3 +1,4 @@
+import { Clock } from '@platform/kernel';
 import { MfaFactor } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
@@ -32,7 +33,7 @@ runtime.describeIfAvailable('MFA challenges on Valkey', () => {
       pendingId: app.ids.next().toString(),
       method: MfaFactor.EmailOtp,
       codeHash: 'fingerprint',
-      expiresAt: new Date(Date.now() + 60_000),
+      expiresAt: new Date(app.get(Clock).now().getTime() + 60_000),
     });
     return id;
   };

@@ -4,10 +4,12 @@ import { RecordingSagaRequests } from '../../../../__tests__/utils/index.ts';
 import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.ts';
 import { StartAccountDeletionUseCase } from '../start-account-deletion.use-case.ts';
 
-const HOME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
-const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const ids = new SequentialIdGenerator();
+
+const HOME = ids.next().toString();
+const ACME = ids.next().toString();
 const USER = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
+  userId: ids.next().toString(),
   homeTenantId: HOME,
 };
 

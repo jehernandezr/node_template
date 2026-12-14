@@ -13,7 +13,9 @@ import {
 import { AccessVersionPublisher } from '../access-version-publisher.ts';
 import { TenantAccessSetup } from '../tenant-access-setup.ts';
 
-const TENANT = '01930000-0000-7000-8000-0000000000aa';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 const ANA = { userId: 'user-ana', homeTenantId: TENANT };
 const DANI = { userId: 'user-dani', homeTenantId: TENANT };
 const OWNERS = 'group-owners';
@@ -22,7 +24,7 @@ const MEMBERS = 'group-members';
 /** A tenant whose only member is its owner Ana, and the setup that adds members to it. */
 class TenantWithSoleOwner {
   readonly tenantAccess = new InMemoryTenantAccessRepository();
-  readonly clock = new FixedClock(new Date('2026-11-25T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly setup: TenantAccessSetup;
 
   constructor() {

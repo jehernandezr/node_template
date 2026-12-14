@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { IdentityErrorCode, IdentityRpc } from '@contracts/identity';
 import { NotificationsRpc } from '@contracts/notifications';
 import { ReportsRpc } from '@contracts/reports';
@@ -9,11 +10,13 @@ import { SagaEngineKit } from '@apps/sagas/test-utils';
 import { RecordingParticipants } from '@apps/sagas/test-utils';
 import { DeleteAccountSaga } from '../delete-account.saga.ts';
 
+const ids = new SequentialIdGenerator();
+
 const LEASE_EXPIRED_MS = 30_001;
-const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
+const SAGA_ID = ids.next().toString();
 const USER = {
-  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',
-  homeTenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
 
 const kitOf = (

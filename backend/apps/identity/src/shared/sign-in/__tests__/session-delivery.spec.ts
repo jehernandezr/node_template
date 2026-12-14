@@ -1,9 +1,12 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { SignInStatus } from '@contracts/identity';
 import { ClientChannel, HttpExchange, type ClientInfo } from '@platform/http';
 import { StaticAppConfig } from '../../../__tests__/utils/index.ts';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { SessionDelivery } from '../session-delivery.ts';
 import { SignInResponses } from '../../utils/sign-in-responses.ts';
+
+const ACCESS_EXPIRES_AT = new FixedClock().now();
 
 /** HTTP exchange that records the cookies it would set on the response. */
 class RecordingExchange extends HttpExchange {
@@ -32,7 +35,7 @@ class RecordingExchange extends HttpExchange {
 
 const SESSION = {
   accessToken: 'jwt',
-  accessExpiresAt: new Date('2026-11-16T10:10:00.000Z'),
+  accessExpiresAt: ACCESS_EXPIRES_AT,
   sessionToken: 'st1_token',
 };
 
@@ -54,7 +57,7 @@ describe('SessionDelivery', () => {
 
     expect(response.tokens).toEqual({
       accessToken: 'jwt',
-      accessExpiresAt: '2026-11-16T10:10:00.000Z',
+      accessExpiresAt: ACCESS_EXPIRES_AT.toISOString(),
     });
     expect(exchange.cookies).toEqual([{ token: 'st1_token', maxAgeMs: 1_000 }]);
   });

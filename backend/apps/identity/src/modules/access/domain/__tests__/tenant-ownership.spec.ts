@@ -1,7 +1,11 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { IdentityErrorCode, TenantRole } from '@contracts/identity';
 import type { Group } from '../group.ts';
 import type { Membership } from '../membership.ts';
 import { TenantOwnership } from '../tenant-ownership.ts';
+
+const LEAVING = new FixedClock().now();
 
 const OWNERS = 'group-owners';
 const MEMBERS = 'group-members';
@@ -36,13 +40,11 @@ class MembershipBuilder {
       homeTenantId: 'tenant-acme',
       groupIds: [groupId],
       permissionVersion: 1,
-      joinedAt: new Date('2026-11-01T00:00:00.000Z'),
+      joinedAt: new Date(LEAVING.getTime() - 24 * DurationMs.Day),
       leavingSince,
     };
   }
 }
-
-const LEAVING = new Date('2026-11-25T10:00:00.000Z');
 
 describe('TenantOwnership', () => {
   const ownership = new TenantOwnership(GROUPS);

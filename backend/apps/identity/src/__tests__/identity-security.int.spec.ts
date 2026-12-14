@@ -1,3 +1,4 @@
+import { Clock } from '@platform/kernel';
 import {
   ActivateTenantRpc,
   CreateTenantRpc,
@@ -683,7 +684,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
           userId: String(claims['sub']),
           tenantId: String(claims['tid']),
           reason: RevocationReason.Compromised,
-          revokedAt: new Date().toISOString(),
+          revokedAt: app.get(Clock).now().toISOString(),
         },
       );
 
@@ -703,7 +704,9 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
       await deliver(IdentityEvent.TokensRevoked, String(claims['htid']), {
         scope: RevocationScope.User,
         subjectId: String(claims['sub']),
-        revokedBefore: new Date(Date.now() + 2_000).toISOString(),
+        revokedBefore: new Date(
+          app.get(Clock).now().getTime() + 2_000,
+        ).toISOString(),
       });
 
       const rejected = Eventually.until(

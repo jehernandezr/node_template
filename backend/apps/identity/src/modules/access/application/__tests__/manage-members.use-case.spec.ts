@@ -28,7 +28,9 @@ import { GrantCeiling } from '../grant-ceiling.ts';
 import { ManageMembersUseCase } from '../manage-members.use-case.ts';
 import { TenantAccessSetup } from '../tenant-access-setup.ts';
 
-const TENANT = '01930000-0000-7000-8000-0000000000aa';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 const ANA = { userId: 'user-ana', homeTenantId: TENANT };
 const BEA = { userId: 'user-bea', homeTenantId: TENANT };
 const CARLA = { userId: 'user-carla', homeTenantId: TENANT };
@@ -39,7 +41,7 @@ const MEMBERS = 'group-members';
 class TenantWithTwoOwners {
   readonly tenantAccess = new InMemoryTenantAccessRepository();
   readonly bus = new RecordingMessageBus();
-  readonly clock = new FixedClock(new Date('2026-11-25T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly members: ManageMembersUseCase;
   private readonly setup: TenantAccessSetup;
 

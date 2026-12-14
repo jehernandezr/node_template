@@ -1,8 +1,11 @@
+import { DurationMs } from '@platform/kernel';
 import { IdentityErrorCode } from '@contracts/identity';
 import { SagaType } from '@contracts/sagas';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { TenantMoveFixture } from '../../__tests__/utils/index.ts';
+
+const ids = new SequentialIdGenerator();
 
 const { PLATFORM, ACME, SHARED, LOOSE } = TenantMoveFixture;
 
@@ -46,7 +49,7 @@ describe('StartTenantMove', () => {
 
   it('records the operator who asked for the move and the reason', async () => {
     const { log, start } = setup();
-    const operator = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
+    const operator = ids.next().toString();
 
     const launch = await start.execute({
       tenantId: ACME,
@@ -140,7 +143,7 @@ describe('StartTenantMove', () => {
       targetRegion: 'sa-east-1',
       sagaId: 'running-saga',
       status: TenantMoveStatus.Running,
-      startedAt: new Date(0),
+      startedAt: new Date(new FixedClock().now().getTime() - DurationMs.Hour),
     });
     sagas.unsettled.add('running-saga');
 
@@ -176,7 +179,7 @@ describe('StartTenantMove', () => {
       targetRegion: 'sa-east-1',
       sagaId: 'saga-that-never-started',
       status: TenantMoveStatus.Running,
-      startedAt: new Date(0),
+      startedAt: new Date(new FixedClock().now().getTime() - DurationMs.Hour),
     });
 
     const launch = await start.execute({

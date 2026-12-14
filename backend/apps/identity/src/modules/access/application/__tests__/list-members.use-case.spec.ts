@@ -1,8 +1,13 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { UserStatus } from '@contracts/identity';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
 import { InMemoryTenantAccessRepository } from '../../__tests__/utils/index.ts';
 import type { Membership } from '../../domain/membership.ts';
 import { ListMembersUseCase } from '../list-members.use-case.ts';
+
+const JOINED_AT = new FixedClock().now();
+
+const testIds = new SequentialIdGenerator();
 
 /** Tenant access that refuses to load every membership: a page must read only its own rows. */
 class PageOnlyTenantAccess extends InMemoryTenantAccessRepository {
@@ -11,12 +16,13 @@ class PageOnlyTenantAccess extends InMemoryTenantAccessRepository {
   }
 }
 
-const TENANT = '01930000-0000-7000-8000-0000000000aa';
-const USER_IDS = [
-  '01930000-0000-7000-8000-000000000003',
-  '01930000-0000-7000-8000-000000000001',
-  '01930000-0000-7000-8000-000000000002',
-];
+const TENANT = testIds.next().toString();
+const FIRST = testIds.next().toString();
+const SECOND = testIds.next().toString();
+const THIRD = testIds.next().toString();
+const USER_IDS = [THIRD, FIRST, SECOND];
+const rankOf = (userId: string): number =>
+  [FIRST, SECOND, THIRD].indexOf(userId) + 1;
 
 describe('ListMembers', () => {
   const tenantAccess = new PageOnlyTenantAccess();
@@ -28,9 +34,9 @@ describe('ListMembers', () => {
       users.add({
         id: userId,
         homeTenantId: TENANT,
-        email: `member.${userId.slice(-1)}@example.com`,
+        email: `member.${rankOf(userId)}@example.com`,
         status: UserStatus.Active,
-        displayName: `Member ${userId.slice(-1)}`,
+        displayName: `Member ${rankOf(userId)}`,
         locale: 'en',
       });
       await tenantAccess.insertMembership({
@@ -40,7 +46,7 @@ describe('ListMembers', () => {
         homeTenantId: TENANT,
         groupIds: [],
         permissionVersion: 1,
-        joinedAt: new Date('2026-11-01T00:00:00.000Z'),
+        joinedAt: JOINED_AT,
         leavingSince: null,
       });
     }

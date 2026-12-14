@@ -1,5 +1,5 @@
 import { TenantKind, TenantLifecycle } from '@contracts/identity';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryApiKeysFacade } from '../../../api-keys/__tests__/utils/index.ts';
 import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
@@ -8,9 +8,11 @@ import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
 import { IdentityTenantMoveListener } from '../identity-tenant-move.listener.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
 const MOVE = {
-  moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
+  moveId: ids.next().toString(),
   tenantId: TENANT,
   targetGroup: 'sa-group-1',
   targetRegion: 'sa-east-1',
@@ -18,7 +20,7 @@ const MOVE = {
 
 describe('IdentityTenantMoveListener', () => {
   const setup = async () => {
-    const clock = new FixedClock(new Date('2026-11-24T10:00:00.000Z'));
+    const clock = new FixedClock();
     const tenants = new InMemoryTenantsFacade().add({
       id: TENANT,
       slug: 'acme',
@@ -33,7 +35,7 @@ describe('IdentityTenantMoveListener', () => {
     const log = new InMemoryTenantMoveLog();
     await log.start({
       ...MOVE,
-      sagaId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11',
+      sagaId: ids.next().toString(),
       status: TenantMoveStatus.Running,
       startedAt: clock.now(),
     });

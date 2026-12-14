@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   IdentityErrorCode,
@@ -7,6 +8,8 @@ import type { UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
 import { MfaHarness } from '../../__tests__/utils/index.ts';
+
+const ids = new SequentialIdGenerator();
 
 const USER = MfaHarness.USER;
 
@@ -18,8 +21,8 @@ const actorOf = (sessionId: string): UserActor => ({
   authMethods: [AuthMethodReference.Password],
 });
 
-const SESSION = '01941f29-7c00-7000-8000-000000000041';
-const OTHER_SESSION = '01941f29-7c00-7000-8000-000000000042';
+const SESSION = ids.next().toString();
+const OTHER_SESSION = ids.next().toString();
 
 describe('StepUp', () => {
   it('offers the second factors the session has not used yet', async () => {

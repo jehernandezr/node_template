@@ -7,7 +7,7 @@ import {
   InternalApiReason,
   ServiceBaseUrls,
 } from '@platform/internal-api';
-import { SystemClock } from '@platform/kernel';
+import { Clock } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { RpcOutcomeKind, RetryAfterParser } from '@platform/primitives';
 import { IdentityTestApp } from './utils/index.ts';
@@ -74,17 +74,18 @@ runtime.describeIfAvailable('identity app', () => {
     const transport = transportFor(
       app.baseUrl(),
       String(env['INTERNAL_API_SHARED_SECRET']),
+      app.get(Clock),
     );
     const input = { userId: app.ids.next().toString() };
 
     const withTenant = await transport.invoke(GetUserProfileRpc.id, input, {
-      ...meta('profile-with-tenant'),
+      ...meta('profile-with-tenant', app.get(Clock)),
       tenantId: String(env['IDENTITY_DEFAULT_TENANT_ID']),
     });
     const withoutTenant = await transport.invoke(
       GetUserProfileRpc.id,
       input,
-      meta('profile-without-tenant'),
+      meta('profile-without-tenant', app.get(Clock)),
     );
 
     expect(withTenant).toMatchObject({
@@ -101,10 +102,11 @@ runtime.describeIfAvailable('identity app', () => {
     const forged = await transportFor(
       app.baseUrl(),
       'another-secret-of-the-identity-test',
+      app.get(Clock),
     ).invoke(
       GetUserProfileRpc.id,
       { userId: app.ids.next().toString() },
-      meta('profile-forged'),
+      meta('profile-forged', app.get(Clock)),
     );
 
     expect(forged).toMatchObject({
@@ -114,19 +116,25 @@ runtime.describeIfAvailable('identity app', () => {
   });
 });
 
-function meta(key: string): {
+function meta(
+  key: string,
+  clock: Clock,
+): {
   idempotencyKey: string;
   deadline: number;
 } {
   return {
     idempotencyKey: key,
-    deadline: Date.now() + 20_000,
+    deadline: clock.now().getTime() + 20_000,
   };
 }
 
 /** HTTP transport of the internal API towards identity, signed with `secret`. */
-function transportFor(baseUrl: string, secret: string): HttpTransport {
-  const clock = new SystemClock();
+function transportFor(
+  baseUrl: string,
+  secret: string,
+  clock: Clock,
+): HttpTransport {
   return new HttpTransport(
     new ServiceBaseUrls({ identity: baseUrl }),
     new HmacSigner(secret, clock),

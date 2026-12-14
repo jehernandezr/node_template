@@ -7,7 +7,7 @@ import { TestLoginLockout } from '../../__tests__/utils/index.ts';
 const IP = '203.0.113.10';
 
 class LockoutHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   private readonly fixture = new TestLoginLockout(
     new InMemoryEphemeralStore(this.clock),
     this.clock,

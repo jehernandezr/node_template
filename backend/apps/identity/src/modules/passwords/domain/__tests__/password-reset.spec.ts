@@ -1,13 +1,16 @@
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { PasswordResetToken } from '../password-reset-token.ts';
 import { PasswordReset } from '../password-reset.ts';
 
-const ISSUED_AT = new Date('2026-11-16T10:00:00.000Z');
+const ids = new SequentialIdGenerator();
+
+const ISSUED_AT = new FixedClock().now();
 const TTL_MS = 30 * 60_000;
 
 function aReset(): PasswordReset {
   return PasswordReset.issue({
-    id: '01941f29-7c00-7000-8000-000000000011',
-    userId: '01941f29-7c00-7000-8000-000000000012',
+    id: ids.next().toString(),
+    userId: ids.next().toString(),
     tokenHash: 'secret-fingerprint',
     expiresAt: new Date(ISSUED_AT.getTime() + TTL_MS),
   });

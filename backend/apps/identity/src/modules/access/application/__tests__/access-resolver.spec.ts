@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { FeatureFlag, TenantKind, TenantLifecycle } from '@contracts/identity';
 import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import {
@@ -9,6 +10,8 @@ import {
   InMemoryUserAccessRepository,
 } from '../../__tests__/utils/index.ts';
 import { AccessResolver } from '../access-resolver.ts';
+
+const JOINED_AT = new FixedClock().now();
 
 const TENANT = 'tenant-acme';
 const USER = 'user-ana';
@@ -39,7 +42,7 @@ describe('AccessResolver', () => {
       homeTenantId: TENANT,
       groupIds: [],
       permissionVersion: 1,
-      joinedAt: new Date('2026-01-01T00:00:00.000Z'),
+      joinedAt: JOINED_AT,
       leavingSince: null,
     });
   });

@@ -51,7 +51,7 @@ import { RecordingLogger } from '@platform/observability/test-utils';
  * store, with the code of each email challenge read from the mailer double.
  */
 export class MfaHarness {
-  private static readonly ids = new SequentialIdGenerator();
+  static readonly ids = new SequentialIdGenerator();
   static readonly USER: UserRef = {
     userId: MfaHarness.ids.next().toString(),
     homeTenantId: MfaHarness.ids.next().toString(),

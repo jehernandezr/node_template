@@ -1,3 +1,5 @@
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { PlanFeature, TenantKind, TenantLifecycle } from '@contracts/identity';
 import { Tenant } from '../tenant.ts';
 
@@ -59,8 +61,8 @@ describe('Tenant', () => {
   });
 
   describe('plan features', () => {
-    const EARLIER = new Date('2026-11-20T10:00:00.000Z');
-    const LATER = new Date('2026-11-20T11:00:00.000Z');
+    const EARLIER = new FixedClock().now();
+    const LATER = new Date(EARLIER.getTime() + DurationMs.Hour);
 
     it('keeps the later plan when an earlier change arrives after it', () => {
       const tenant = aTenant();

@@ -1,9 +1,11 @@
 import { RevocationScope } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { FixedClock } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
 import { IdentitySettings } from '../../../../identity.settings.ts';
 import { RevocationReplay } from '../revocation-replay.ts';
+
+const ids = new SequentialIdGenerator();
 
 /** Shared auth state where an administrator suspends the user while the replay is in flight. */
 class SuspendedMidReplayAuthState extends InMemoryAuthState {
@@ -39,14 +41,14 @@ class SuspendedMidReplayAuthState extends InMemoryAuthState {
   }
 }
 
-const USER_ID = '01930000-0000-7000-8000-000000000001';
+const USER_ID = ids.next().toString();
 
 describe('RevocationReplay', () => {
   const replayOver = (state: InMemoryAuthState) =>
     new RevocationReplay(
       state,
       new IdentitySettings(new StaticAppConfig({})),
-      new FixedClock(new Date('2026-11-25T10:00:00.000Z')),
+      new FixedClock(),
     );
 
   describe('user', () => {

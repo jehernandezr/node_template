@@ -33,7 +33,7 @@ const destination = (name: string): string => ['destination', name].join('-');
 
 describe('ListPushTargets', () => {
   const ids = new SequentialIdGenerator();
-  const now = new Date('2026-06-01T12:00:00.000Z');
+  const now = new FixedClock().now();
   const ref = {
     userId: ids.next().toString(),
     homeTenantId: ids.next().toString(),

@@ -1,6 +1,5 @@
 import { ClientPlatform, SecurityAlertType } from '@contracts/identity';
-import { SystemClock } from '@platform/kernel';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DeviceKey } from '../../../__tests__/utils/index.ts';
 import { InMemoryEphemeralStore } from '../../../__tests__/utils/index.ts';
 import { InMemorySecurityAlerts } from '../../alerts/__tests__/utils/index.ts';
@@ -14,6 +13,8 @@ import { EphemeralDeviceApprovalStore } from '../adapters/ephemeral-device-appro
 import { NodeDeviceSignatureVerifier } from '../adapters/node-device-signature-verifier.ts';
 import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.ts';
 import { SignedDeviceRequest } from '../application/signed-device-request.ts';
+
+const testIds = new SequentialIdGenerator();
 
 /** In-memory devices, separated by user only through the key. */
 class InMemoryDeviceRepository extends DeviceRepository {
@@ -47,13 +48,13 @@ class InMemoryDeviceRepository extends DeviceRepository {
 }
 
 const DENY = 'identity.device-approvals.deny';
-const HOME = '01890000-0000-7000-8000-00000000aaaa';
+const HOME = testIds.next().toString();
 const ATTEMPT_IP = '192.0.2.44';
-const CHALLENGE = '01890000-0000-7000-8000-0000000000c1';
+const CHALLENGE = testIds.next().toString();
 
 describe('DeviceApprovalsUseCase deny', () => {
   const build = async () => {
-    const clock = new SystemClock();
+    const clock = new FixedClock();
     const ephemeral = new InMemoryEphemeralStore(clock);
     const ids = new SequentialIdGenerator();
     const users = new InMemoryUsersFacade(ids);

@@ -81,8 +81,10 @@ runtime.describeIfAvailable(
     it('sweeps reservations older than an hour and keeps the recent ones', async () => {
       const probe = app.shards();
       const home = String(app.env()['IDENTITY_DEFAULT_TENANT_ID']);
+      const stale = app.ids.next().toString();
+      const recent = app.ids.next().toString();
       await probe.catalogRows(
-        `INSERT INTO identity_lookup (email_fingerprint, user_id, home_tenant_id, region, status, created_at) VALUES ('\\x01', '01900000-0000-7000-8000-0000000000f1', '${home}', 'eu', 'reserved', now() - interval '2 hours'), ('\\x02', '01900000-0000-7000-8000-0000000000f2', '${home}', 'eu', 'reserved', now())`,
+        `INSERT INTO identity_lookup (email_fingerprint, user_id, home_tenant_id, region, status, created_at) VALUES ('\\x01', '${stale}', '${home}', 'eu', 'reserved', now() - interval '2 hours'), ('\\x02', '${recent}', '${home}', 'eu', 'reserved', now())`,
       );
 
       await app.get(SweepReservedLookupsJob).run();
@@ -91,7 +93,7 @@ runtime.describeIfAvailable(
         await probe.catalogRows<{ user_id: string }>(
           `SELECT user_id FROM identity_lookup WHERE status = 'reserved' ORDER BY user_id`,
         ),
-      ).toEqual([{ user_id: '01900000-0000-7000-8000-0000000000f2' }]);
+      ).toEqual([{ user_id: recent }]);
     });
   },
 );

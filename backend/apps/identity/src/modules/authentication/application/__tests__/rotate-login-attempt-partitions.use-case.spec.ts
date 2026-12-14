@@ -20,7 +20,7 @@ class FixedRetention extends LoginAttemptRetention {
 }
 
 describe('RotateLoginAttemptPartitionsUseCase', () => {
-  const clock = new FixedClock(new Date('2026-11-16T03:30:00.000Z'));
+  const clock = new FixedClock();
 
   it('maintains the partitions with the current time', async () => {
     const retention = new FixedRetention({ dropped: [], failedShards: [] });

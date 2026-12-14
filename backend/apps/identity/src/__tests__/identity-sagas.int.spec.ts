@@ -1,3 +1,4 @@
+import { Clock, DurationMs } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
 import { BillingEvent } from '@contracts/billing';
 import {
@@ -118,7 +119,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
         tenantId: acme.tenantId,
         features: [PlanFeature.AdvancedReports],
         quotas: [],
-        changedAt: new Date().toISOString(),
+        changedAt: app.get(Clock).now().toISOString(),
       },
     );
     const suspended = await deliver(
@@ -127,14 +128,14 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       {
         tenantId: acme.tenantId,
         subscriptionId: acme.tenantId,
-        suspendedAt: new Date().toISOString(),
+        suspendedAt: app.get(Clock).now().toISOString(),
       },
     );
     const afterSuspension = await tenantStatus(acme.tenantId);
     await deliver(BillingEvent.SubscriptionReactivated, acme.tenantId, {
       tenantId: acme.tenantId,
       subscriptionId: acme.tenantId,
-      reactivatedAt: new Date().toISOString(),
+      reactivatedAt: app.get(Clock).now().toISOString(),
     });
 
     expect([features.outcome, suspended.outcome]).toEqual([
@@ -247,7 +248,10 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       .invoke(RestoreUserRpc, { userId: kept.userId });
     await app
       .get(UserErasures)
-      .mark(purged, new Date('2020-01-01T00:00:00.000Z'));
+      .mark(
+        purged,
+        new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+      );
     await app.get(PurgeErasedUsersJob).run();
 
     expect(restored).toMatchObject({ value: { restored: true } });

@@ -40,18 +40,20 @@ import {
 } from '../../domain/login-attempt.ts';
 import { SignInWithPasswordUseCase } from '../sign-in-with-password.use-case.ts';
 
+const ids = new SequentialIdGenerator();
+
 const ANA = {
-  userId: '01941f29-7c00-7000-8000-000000000021',
-  homeTenantId: '01941f29-7c00-7000-8000-000000000022',
+  userId: ids.next().toString(),
+  homeTenantId: ids.next().toString(),
 };
-const DEFAULT_TENANT = '01941f29-7c00-7000-8000-000000000099';
+const DEFAULT_TENANT = ids.next().toString();
 const EMAIL = 'ana@example.com';
 const PASSWORD = 'correct horse battery staple 42';
 const CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
-const DEVICE = '01941f29-7c00-7000-8000-000000000031';
+const DEVICE = ids.next().toString();
 
 class SignInHarness {
-  readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
+  readonly clock = new FixedClock();
   readonly users = new InMemoryUsersFacade();
   readonly passwords = new InMemoryPasswordsFacade();
   readonly devices = new InMemoryDevicesFacade();
