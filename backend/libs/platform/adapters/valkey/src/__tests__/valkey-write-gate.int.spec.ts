@@ -24,15 +24,15 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await server.stop();
     });
 
-    const gateOver = (prefix: string) =>
+    const gateOver = async (prefix: string) =>
       new ValkeyWriteGate(
-        ValkeyExecutors.over(server.connect()),
+        ValkeyExecutors.over(await server.connect()),
         new ValkeyKeyspace(prefix),
       );
 
     runTenantWriteGateContract('ValkeyWriteGate', {
       async create() {
-        const gate = gateOver(PREFIX);
+        const gate = await gateOver(PREFIX);
         await gate.open(TestTenants.One, TestMoves.One);
         await gate.open(TestTenants.Two, TestMoves.One);
         return gate;
@@ -40,8 +40,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('lets any move take over and open a gate an earlier release closed without its move', async () => {
-      const gate = gateOver(PREFIX);
-      const client = server.connect();
+      const gate = await gateOver(PREFIX);
+      const client = await server.connect();
       const key = `${PREFIX}:tenant-write-gate:${TestTenants.Three}`;
       await client.set(key, '1');
 

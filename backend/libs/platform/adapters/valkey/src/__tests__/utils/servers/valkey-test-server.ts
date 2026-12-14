@@ -78,8 +78,12 @@ export class ValkeyTestServer {
     };
   }
 
-  /** Opens a new connection as the service user, as another process would have it. */
-  connect(): Valkey {
+  /**
+   * Opens a new connection as the service user and waits until it is ready, as a service's client is before it
+   * serves: the first command then runs within the command deadline instead of also paying for the handshake.
+   * @returns The connected client.
+   */
+  async connect(): Promise<Valkey> {
     const client = new Valkey({
       host: this.host,
       port: this.port,
@@ -89,6 +93,7 @@ export class ValkeyTestServer {
       lazyConnect: true,
     });
     this.clients.push(client);
+    await client.connect();
     return client;
   }
 

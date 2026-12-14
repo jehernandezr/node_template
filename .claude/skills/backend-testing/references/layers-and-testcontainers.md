@@ -139,7 +139,10 @@ describe('OrderRepository', () => {
 - A second instance alive in the same suite takes a `namespace`; a service app uses `ServiceTestApp` and its
   `ServicePostgresServer`, which follow the same rules.
 - `ValkeyTestServer` connects to the shared Valkey; the first one of a suite empties it. A test that needs two Valkey
-  servers that do not see each other, such as two regions, passes a `DedicatedValkeyHost`.
+  servers that do not see each other, such as two regions, passes a `DedicatedValkeyHost`. `await valkey.connect()`
+  returns a client already ready, as a service's is before it serves: an adapter's first command then runs within the
+  500 ms deadline of `ValkeyCircuit` instead of also paying for the handshake. A spec that builds adapters in a
+  synchronous factory shares one client connected in `beforeAll`.
 - `SharedTestServers` in `@platform/kernel/test-utils` reads the shared servers and throws when a suite runs outside
   the preset.
 - The shared images match production; never `synchronize`: the schema comes from the migrations.

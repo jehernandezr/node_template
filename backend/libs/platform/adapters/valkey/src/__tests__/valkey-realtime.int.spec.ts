@@ -56,13 +56,9 @@ class RealtimeInstance {
   constructor(private readonly server: ValkeyTestServer) {}
 
   async start(auth: RealtimeTestAuth): Promise<void> {
-    const executor = ValkeyExecutors.over(this.server.connect());
+    const executor = ValkeyExecutors.over(await this.server.connect());
     this.subscribers = new ValkeySubscriberSource({
-      create: async () => {
-        const client = this.server.connect();
-        await client.connect();
-        return client;
-      },
+      create: () => this.server.connect(),
     });
     this.stream = new ValkeyRealtimeStream(
       executor,
@@ -119,6 +115,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     describe('ports', () => {
       const subscribers: ValkeySubscriberSource[] = [];
+      let client: Valkey;
+
+      beforeAll(async () => {
+        client = await server.connect();
+      });
 
       afterAll(async () => {
         await Promise.all(subscribers.map((source) => source.close()));
@@ -128,15 +129,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
         'ValkeyRealtimeStream',
         () => {
           const source = new ValkeySubscriberSource({
-            create: async () => {
-              const client = server.connect();
-              await client.connect();
-              return client;
-            },
+            create: () => server.connect(),
           });
           subscribers.push(source);
           return new ValkeyRealtimeStream(
-            ValkeyExecutors.over(server.connect()),
+            ValkeyExecutors.over(client),
             source,
             new ValkeyKeyspace(PREFIX),
             { retained: 100, ttlMs: 60_000 },
@@ -149,7 +146,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const clock = new FixedClock();
         return {
           tracker: new ValkeyPresenceTracker(
-            ValkeyExecutors.over(server.connect()),
+            ValkeyExecutors.over(client),
             new ValkeyKeyspace(PREFIX),
             clock,
           ),
@@ -160,11 +157,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     describe('resuming from an instant', () => {
       const source = new ValkeySubscriberSource({
-        create: async () => {
-          const client = server.connect();
-          await client.connect();
-          return client;
-        },
+        create: () => server.connect(),
       });
 
       afterAll(async () => {
@@ -173,7 +166,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       it('resumes from a millisecond id, so a client gets the frames appended since that instant', async () => {
         const stream = new ValkeyRealtimeStream(
-          ValkeyExecutors.over(server.connect()),
+          ValkeyExecutors.over(await server.connect()),
           source,
           new ValkeyKeyspace(PREFIX),
           { retained: 100, ttlMs: 60_000 },
@@ -220,13 +213,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
         revocationClient.on('error', () => undefined);
         await revocationClient.connect();
         subscribers = new ValkeySubscriberSource({
-          create: async () => {
-            const client = server.connect();
-            await client.connect();
-            return client;
-          },
+          create: () => server.connect(),
         });
-        const executor = ValkeyExecutors.over(server.connect());
+        const executor = ValkeyExecutors.over(await server.connect());
         const keyspace = new ValkeyKeyspace(PREFIX);
         auth = await RealtimeTestAuth.create();
         connections = new RealtimeConnections(
