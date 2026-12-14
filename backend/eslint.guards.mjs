@@ -1048,7 +1048,8 @@ class NoManualRoutingRule {
  * random source, and a double forced into a type with `as unknown as`. Ids come from `SequentialIdGenerator`, which is
  * the production `UuidV7IdGenerator` on a fixed clock, time from `FixedClock`, randomness from a seeded double and
  * records from builders; a double extends the port it stands in for. Other UUID shapes stay, since tests feed them to
- * validation on purpose. A server harness under `utils/servers/` may run on real time, as the server it drives does.
+ * validation on purpose. A server harness under `utils/servers/` and an end-to-end flow (`*.e2e.spec.ts`) may run on real
+ * time, as the servers they drive do.
  * `FixedClock`, which holds the default instant, the kernel's own test-utils spec and the contracts, which cannot
  * import the kernel, are not checked.
  */
@@ -1059,7 +1060,7 @@ class NoFixedTestDataRule {
     /\/libs\/platform\/kernel\/src\/__tests__\/test-utils\.spec\.ts$/,
     /\/libs\/contracts\//,
   ];
-  static SERVERS = /\/utils\/servers\//;
+  static REAL_TIME = /\/utils\/servers\/|\.e2e\.spec\.ts$/;
   static REAL_SOURCES = new Set(['SystemClock', 'SystemRandomSource']);
   static UUID =
     /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
@@ -1095,7 +1096,7 @@ class NoFixedTestDataRule {
     ) {
       return {};
     }
-    const realTime = NoFixedTestDataRule.SERVERS.test(file);
+    const realTime = NoFixedTestDataRule.REAL_TIME.test(file);
     return {
       Literal(node) {
         if (

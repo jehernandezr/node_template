@@ -436,10 +436,11 @@ describe('guards/no-fixed-test-data', () => {
     );
   });
 
-  it('lets a server harness run on real time and leaves the code outside the tests alone', () => {
+  it('lets a server harness and an end-to-end flow run on real time and leaves the code outside the tests alone', () => {
     const code = 'const now = new Date();\nconst clock = new SystemClock();\n';
     for (const file of [
       'backend/libs/platform/persistence/src/__tests__/utils/servers/sharded-test-database.ts',
+      'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e.spec.ts',
       'backend/libs/platform/kernel/src/time/system-clock.ts',
     ]) {
       assert.deepEqual(harness.reported(file, code), [], file);

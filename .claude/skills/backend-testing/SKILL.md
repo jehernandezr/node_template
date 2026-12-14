@@ -64,7 +64,7 @@ Example in `references/examples.md`, section "How to write them".
 - If the number of calls is a requirement (load deduplication in `PlacementLoader`), use a fake with behavior and a public counter, not `jest.fn` with `toHaveBeenCalledTimes`. <!-- id: backend-testing.31 -->
 - An in-memory fake must pass the same contract test as the real adapter (`runUserRepositoryContract(factory)`), so they do not diverge. <!-- id: backend-testing.32 -->
 - External HTTP services: interceptor (`nock`, MSW) with slow responses, 503 and timeouts. <!-- id: backend-testing.33 -->
-- Randomness, ids and time are controlled with doubles of `RandomSource` and `Clock` (`FixedClock`); ids are UUIDv7 from `SequentialIdGenerator`, the production `UuidV7IdGenerator` on those doubles. No `Math.random` or `Date.now` in the code under test, and none in the tests either: no UUID or date literal, no `new Date()`, `Date.now`, `Math.random` or real `Clock` or `RandomSource`. Only a harness under `utils/servers/`, which drives a real server, runs on real time. <!-- id: backend-testing.34 -->
+- Randomness, ids and time are controlled with doubles of `RandomSource` and `Clock` (`FixedClock`); ids are UUIDv7 from `SequentialIdGenerator`, the production `UuidV7IdGenerator` on those doubles. No `Math.random` or `Date.now` in the code under test, and none in the tests either: no UUID or date literal, no `new Date()`, `Date.now`, `Math.random` or real `Clock` or `RandomSource`. Only a harness under `utils/servers/` and an end-to-end flow (`*.e2e.spec.ts`), which drive real servers, run on real time. <!-- id: backend-testing.34 -->
 
 ## Doubles that stay in production
 
