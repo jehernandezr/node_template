@@ -1088,7 +1088,12 @@ const outcome = await client.call(RevokeUserSessionsRpc, input, {
 - Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes: a late delivery of the step no longer applies its effect.
 - An error thrown by the handler is classified with the service's `FailureClassifier` (`PlatformFailureClassifier`, with the Postgres, AWS and Valkey rules): a database failover is `transient-failure` and the client retries.
 
-Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/calls/:callId`, with `HttpTransport` and `InternalApiController`.
+Three transports exist: `InProcessTransport`, the HTTP one, `POST /internal/calls/:callId`, with `HttpTransport` and `InternalApiController`, and direct invocation of a Lambda function, with `LambdaTransport` and `DirectInvocationHandler`. A service's own RPCs stay in process (`LocalFirstTransport`); for the others, `RuntimeRoutedTransport` picks the way the callee runs, so the caller never knows how the callee is deployed:
+
+- A callee whose API runs on Lambda is invoked directly by its function name, from `INTERNAL_API_FUNCTIONS`. The event is an `InternalInvocation` (`internal-rpc.v1`) with the RPC id, the input and the same metadata headers HTTP sends; `LambdaBootstrap.http` hands it to the `DirectInvocationHandler` of the service, which calls the router and answers `{ outcome }` without HTTP or loopback. Permission to invoke the function authenticates the call, so nothing is signed. A function that fails while running is `uncertain` (`function-failed`) and one Lambda refuses to run, such as a throttled invocation, `transient-failure` (`function-rejected`).
+- Any other callee is called over HTTP at its base URL, from `INTERNAL_API_BASE_URLS`.
+
+Each callee has a base URL or a function, never both; the service does not start otherwise. In AWS the platform stack lists the services whose API runs on Lambda in `lambda_api_services`, service-base writes `INTERNAL_API_FUNCTIONS` and grants `lambda:InvokeFunction` on those functions instead of `vpc-lattice-svcs:Invoke` on their Lattice services, and a precondition checks that the list matches each service's `api.runtime`. The VPC reaches Lambda through an interface endpoint. The Lattice `LAMBDA` target stays, so an HTTP caller still reaches a Lambda API. gRPC is not built.
 
 **The internal edge**
 
