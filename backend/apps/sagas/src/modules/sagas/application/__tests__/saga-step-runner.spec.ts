@@ -31,7 +31,7 @@ import {
   SEND_AGAIN,
   STEP_A,
 } from '../../__tests__/utils/sample-sagas/sample-rpcs.ts';
-import { FixedRandomSource } from '@platform/kernel/test-utils';
+import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureKind, PlatformError } from '@platform/kernel';
 import {
   CrashingSagaStore,
@@ -46,6 +46,25 @@ class NetworkError extends PlatformError {
 
   constructor() {
     super('connection reset', { failureKind: FailureKind.Transient });
+  }
+}
+
+/** Participant whose `b.create.v1` calls take a second of the saga's clock before they answer. */
+class SlowParticipant extends FakeParticipant {
+  static readonly CALL_MS = 1_000;
+
+  clock = new FixedClock();
+
+  override async invoke(
+    callId: string,
+    input: unknown,
+    idempotencyKey: string,
+    options?: InvokeOptions,
+  ): Promise<RpcOutcome<unknown>> {
+    if (callId === 'b.create.v1') {
+      this.clock.advance(SlowParticipant.CALL_MS);
+    }
+    return super.invoke(callId, input, idempotencyKey, options);
   }
 }
 
@@ -133,6 +152,46 @@ describe('SagaStepRunner forward', () => {
 
       expect(result.status).toBe(SagaStatus.Compensated);
       expect(result.lastErrorCode).toBe(SagaErrorCode.DeadlineExceeded);
+      expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
+    });
+
+    it('undoes an uncertain step, including itself, once the deadline passes while it is suspended', async () => {
+      const { kit, participant } = setup();
+      participant.script('b.create.v1', RpcOutcome.uncertain('timeout'));
+
+      const suspended = await kit.sagas.start(ThreeStepSaga, {
+        state: {},
+        sagaId: 's1',
+        deadlineMs: 500,
+      });
+      kit.clock.advance(1_000);
+      const result = await kit.managerFor('node-b').resume('s1');
+
+      expect(suspended.lastErrorCode).toBe(SagaErrorCode.UncertainOutcome);
+      expect(result.status).toBe(SagaStatus.Compensated);
+      expect(result.lastErrorCode).toBe(SagaErrorCode.DeadlineExceeded);
+      expect(participant.keysOf('b.create.v1')).toHaveLength(1);
+      expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
+    });
+
+    it('undoes an uncertain step at once, including itself, when its call outlives the deadline', async () => {
+      const participant = new SlowParticipant();
+      const kit = new SagaEngineKit({
+        invoker: participant,
+        definitions: [new ThreeStepSaga()],
+      });
+      participant.clock = kit.clock;
+      participant.script('b.create.v1', RpcOutcome.uncertain('timeout'));
+
+      const result = await kit.sagas.start(ThreeStepSaga, {
+        state: {},
+        sagaId: 's1',
+        deadlineMs: 500,
+      });
+
+      expect(result.status).toBe(SagaStatus.Compensated);
+      expect(result.lastErrorCode).toBe(SagaErrorCode.DeadlineExceeded);
+      expect(participant.keysOf('b.create.v1')).toHaveLength(1);
       expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
     });
 
