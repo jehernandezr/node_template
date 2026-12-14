@@ -10,7 +10,7 @@ import { StructuredLogger } from '../structured-logger.ts';
 import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.ts';
 import type { StructuredLoggerOptions } from '../structured-logger-options.ts';
 
-const FIXED_DATE = new Date('2026-01-02T03:04:05.000Z');
+const FIXED_DATE = new FixedClock().now();
 const TRACE_ID = '0af7651916cd43dd8448eb211c80319c';
 const SPAN_ID = 'b7ad6b7169203331';
 const R = '[REDACTED]';

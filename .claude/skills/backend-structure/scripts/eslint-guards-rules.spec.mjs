@@ -386,7 +386,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-shard-scope'].length <= 100);
     assert.ok(baseline['no-undefined-absence'].length <= 4);
     assert.equal(baseline['no-hand-written-sql'].length, 0);
-    assert.ok(baseline['no-fixed-test-data'].length <= 298);
+    assert.ok(baseline['no-fixed-test-data'].length <= 220);
   });
 });
 

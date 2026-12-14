@@ -7,19 +7,14 @@ import {
   InvalidArgumentError,
   StaleClaimError,
 } from '../../index.ts';
-import {
-  ClaimState,
-  type AcquiredClaim,
-  type ClaimRequest,
-  type ClaimResult,
-} from '@platform/kernel';
+import { ClaimState, type AcquiredClaim, type ClaimRequest, type ClaimResult } from '@platform/kernel';
 import { ClaimRules } from '../claim-rules.ts';
 import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.ts';
 
 type Result = FinalOutcome<{ readonly orderId: string }>;
 
 const KEY = 'billing:charge:tenant-1:abc';
-const START = new Date('2026-11-12T10:00:00.000Z');
+const START = new FixedClock().now();
 
 function expectAcquired<R>(result: ClaimResult<R>): AcquiredClaim {
   expect(result.state).toBe(ClaimState.Acquired);

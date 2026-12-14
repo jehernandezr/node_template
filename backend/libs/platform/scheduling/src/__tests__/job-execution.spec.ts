@@ -22,7 +22,7 @@ import {
 } from '@platform/observability/test-utils';
 import { LogLevel } from '@platform/observability';
 
-const START = new Date('2026-11-14T10:00:00.000Z');
+const START = new FixedClock().now();
 const HEX = /^[0-9a-f]+$/;
 
 describe('JobExecution', () => {

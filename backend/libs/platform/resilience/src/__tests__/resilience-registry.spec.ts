@@ -1,7 +1,10 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '../resilience-registry-factory.ts';
-import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { Deferred, FixedClock } from '@platform/kernel/test-utils';
+import {
+  Deferred,
+  FixedClock,
+  FixedRandomSource,
+} from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { BulkheadFullError } from '../errors/bulkhead-full.error.ts';
 import { CircuitOpenError } from '../errors/circuit-open.error.ts';
@@ -386,8 +389,8 @@ describe('ResilienceRegistry', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );
@@ -400,8 +403,8 @@ describe('ResilienceRegistry', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );
@@ -414,8 +417,8 @@ describe('ResilienceRegistry', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );
@@ -430,8 +433,8 @@ describe('ResilienceRegistry', () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );
@@ -451,8 +454,8 @@ describe('ResilienceRegistry', () => {
       new ResilienceRegistryFactory().create(
         { cache: { timeoutMs: 0 } },
         {
-          clock: new SystemClock(),
-          random: new SystemRandomSource(),
+          clock: new FixedClock(),
+          random: new FixedRandomSource(),
           classifier: new FailureClassifier(),
         },
       ),
@@ -464,8 +467,8 @@ describe('ResilienceRegistry', () => {
       new ResilienceRegistryFactory().create(
         { 'Not Valid': { timeoutMs: 10 } },
         {
-          clock: new SystemClock(),
-          random: new SystemRandomSource(),
+          clock: new FixedClock(),
+          random: new FixedRandomSource(),
           classifier: new FailureClassifier(),
         },
       ),
@@ -480,8 +483,8 @@ describe('ResilienceRegistry', () => {
         cache: { totalTimeoutMs: 5_000 },
       },
       {
-        clock: new SystemClock(),
-        random: new SystemRandomSource(),
+        clock: new FixedClock(),
+        random: new FixedRandomSource(),
         classifier: new FailureClassifier(),
       },
     );
@@ -523,7 +526,8 @@ describe('ResilienceRegistry', () => {
   });
 
   it('timestamps events with the injected clock', async () => {
-    const clock = new FixedClock(new Date('2030-05-01T10:00:00.000Z'));
+    const clock = new FixedClock();
+    clock.advance(5 * 60_000);
     const registry = TestPolicies.registry(
       { circuitBreaker: { consecutiveFailures: 1, halfOpenAfterMs: 30_000 } },
       { clock },
@@ -537,7 +541,7 @@ describe('ResilienceRegistry', () => {
         Promise.reject(UpstreamErrors.unavailable()),
       ),
     ).rejects.toBeDefined();
-    expect(events[0]?.at).toBe(new Date('2030-05-01T10:00:00.000Z').getTime());
+    expect(events[0]?.at).toBe(clock.now().getTime());
   });
 
   it('classifies a failure with a declared transient kind as retryable', async () => {

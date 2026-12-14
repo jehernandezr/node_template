@@ -1,11 +1,14 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Redactor } from '../../redaction/redactor.ts';
 import { Tracing } from '../../tracing/tracing.ts';
 import { ActorType } from '../actor-type.enum.ts';
 import { RequestContextStore } from '../request-context-store.ts';
 import { TenantContext } from '../tenant-context.ts';
 
-const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
-const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+const ids = new SequentialIdGenerator();
+
+const TENANT_A = ids.next().toString();
+const TENANT_B = ids.next().toString();
 const TRACE_ID = '0193f1c2000070008000000000000001';
 
 describe('TenantContext', () => {

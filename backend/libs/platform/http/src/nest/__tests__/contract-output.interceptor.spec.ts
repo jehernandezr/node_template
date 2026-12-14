@@ -1,4 +1,5 @@
-import type { CallHandler, ExecutionContext } from '@nestjs/common';
+import type { CallHandler } from '@nestjs/common';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 import {
   ConfigLoader,
   ConfigRegistry,
@@ -19,11 +20,9 @@ import { BadOutputRoute, demoContract } from './utils/demo-contract.ts';
 const BROKEN = { ok: 'yes' };
 
 describe('ContractOutputInterceptor', () => {
-  const context = {
-    switchToHttp: () => ({
-      getRequest: () => ({ [HttpRequestKey.Call]: { route: BadOutputRoute } }),
-    }),
-  } as unknown as ExecutionContext;
+  const context = new ExecutionContextHost([
+    { [HttpRequestKey.Call]: { route: BadOutputRoute } },
+  ]);
   const handler: CallHandler = { handle: () => of(BROKEN) };
 
   function interceptor(

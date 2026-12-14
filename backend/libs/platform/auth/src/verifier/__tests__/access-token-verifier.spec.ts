@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { createHmac } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import {
@@ -14,6 +15,8 @@ import { TestKeyPair } from '../../__tests__/utils/test-key-pair.ts';
 import { JwksKeySource } from '../../jwks/jwks-key-source.ts';
 import { AccessTokenFormat } from '../../jwt/access-token-format.ts';
 import { VerifierHarness } from './utils/verifier-harness.ts';
+
+const ids = new SequentialIdGenerator();
 
 const USER_ID = AccessTokenBuilder.USER_ID;
 const TENANT_ID = AccessTokenBuilder.TENANT_ID;
@@ -100,7 +103,7 @@ describe('AccessTokenVerifier', () => {
 
     it('includes deviceId when the token carries did', async () => {
       const harness = await VerifierHarness.create();
-      const deviceId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f06';
+      const deviceId = ids.next().toString();
 
       const actor = await harness.verify(
         harness.token(

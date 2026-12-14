@@ -9,11 +9,9 @@ import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { ActorType, RequestContextStore } from '@platform/observability';
 import {
-  UuidV7IdGenerator,
-  SystemClock,
-  SystemRandomSource,
-} from '@platform/kernel';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { ShardRouter, TenantStatus } from '@platform/sharding';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
@@ -30,7 +28,7 @@ import {
   type AckedLedger,
 } from './utils/index.ts';
 
-const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
+const ids = new SequentialIdGenerator();
 const newId = (): string => ids.next().toString();
 /** A write rate a copy round can catch up with; without a pause, the copy would never reach the threshold. */
 const WRITE_PACE_MS = 20;

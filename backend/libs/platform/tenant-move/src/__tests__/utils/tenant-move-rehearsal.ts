@@ -124,7 +124,8 @@ export class TenantMoveRehearsal {
   /** The service manifest with the platform tables, as the module copies it. */
   readonly manifest: TenantMoveManifest;
   readonly db: ShardedTestDatabase;
-  private readonly ids = new SequentialIdGenerator();
+  /** The generator of every id in the rehearsal databases; a spec that writes there draws its ids from it too. */
+  readonly ids = new SequentialIdGenerator();
   private readonly seeder: ManifestRowSeeder;
   private readonly filter: TenantRowFilter;
   private readonly session = new TenantSession();
@@ -146,7 +147,7 @@ export class TenantMoveRehearsal {
       options.manifest,
       new PlatformTenantMoveManifest(),
     ]);
-    this.seeder = new ManifestRowSeeder(this.manifest, {
+    this.seeder = new ManifestRowSeeder(this.manifest, this.ids, {
       ...options.fixedColumns,
     });
     this.filter = new TenantRowFilter(this.manifest);

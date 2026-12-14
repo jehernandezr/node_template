@@ -7,7 +7,7 @@ import { RevokedSessionRegistry } from '../../state/revoked-session-registry.ts'
 import { AuthJob } from '../auth-job.enum.ts';
 import { RevokedSessionsRebuildJob } from '../revoked-sessions-rebuild-job.ts';
 
-const START = new Date('2026-01-15T12:00:00.000Z');
+const START = new FixedClock().now();
 
 describe('RevokedSessionsRebuildJob', () => {
   let state: InMemoryAuthState;

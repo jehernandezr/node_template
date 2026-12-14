@@ -21,7 +21,7 @@ describe('InMemoryRoutingCache', () => {
 
   describe('when a stored version is compared with an expired one', () => {
     it('treats an expired entry as absent', async () => {
-      const clock = new FixedClock(new Date(0));
+      const clock = new FixedClock();
       const cache = new InMemoryRoutingCache(clock);
       await cache.setIfNewer('key', 'old', 5, 100);
       clock.advance(100);
@@ -32,7 +32,7 @@ describe('InMemoryRoutingCache', () => {
 
   describe('when the ttl is reached', () => {
     it('expires values exactly at the ttl', async () => {
-      const clock = new FixedClock(new Date(1_000));
+      const clock = new FixedClock();
       const cache = new InMemoryRoutingCache(clock);
       await cache.setIfNewer('key', 'value', 1, 500);
       clock.advance(499);

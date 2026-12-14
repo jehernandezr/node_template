@@ -8,7 +8,7 @@ import {
 
 const RULE: RateLimitRule = { name: 'equivalence', limit: 3, windowMs: 1000 };
 const KEY = 'user';
-const START = new Date('2025-01-01T00:00:00.000Z');
+const START = new FixedClock().now();
 
 const SCENARIO = new SlidingWindowScenario([
   { advanceMs: 0, cost: 1 },

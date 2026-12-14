@@ -1,5 +1,11 @@
 import { Access, defineRoute, HttpMethod } from '@contracts/platform';
+import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { DeprecationHeaders } from '../deprecation-headers.ts';
+
+const SUNSET = new FixedClock().now();
+const SINCE = new Date(SUNSET.getTime() - 151 * DurationMs.Day);
+const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
 
 const plain = defineRoute({
   id: 'demo.plain.get',
@@ -14,8 +20,8 @@ const deprecated = defineRoute({
   path: '/v1/old',
   access: Access.public(),
   deprecated: {
-    since: '2026-01-01',
-    sunset: '2026-06-01',
+    since: dayOf(SINCE),
+    sunset: dayOf(SUNSET),
     replacement: 'demo.new.get',
   },
   description: 'Deprecated.',
@@ -24,15 +30,13 @@ const deprecated = defineRoute({
 describe('DeprecationHeaders', () => {
   it('sends nothing for a route that is not deprecated', () => {
     expect(DeprecationHeaders.forRoute(plain, '/v1/new')).toEqual({});
-    expect(
-      DeprecationHeaders.isSunset(plain, new Date('2100-01-01T00:00:00Z')),
-    ).toBe(false);
+    expect(DeprecationHeaders.isSunset(plain, SUNSET)).toBe(false);
   });
 
   it('sends Deprecation, Sunset and Link with the replacement path', () => {
     expect(DeprecationHeaders.forRoute(deprecated, '/v1/new')).toEqual({
-      deprecation: '@1767225600',
-      sunset: 'Mon, 01 Jun 2026 00:00:00 GMT',
+      deprecation: `@${SINCE.getTime() / 1000}`,
+      sunset: SUNSET.toUTCString(),
       link: '</v1/new>; rel="successor-version"',
     });
   });
@@ -43,10 +47,11 @@ describe('DeprecationHeaders', () => {
 
   it('is sunset from midnight UTC of the sunset date', () => {
     expect(
-      DeprecationHeaders.isSunset(deprecated, new Date('2026-05-31T23:59:59Z')),
+      DeprecationHeaders.isSunset(
+        deprecated,
+        new Date(SUNSET.getTime() - 1_000),
+      ),
     ).toBe(false);
-    expect(
-      DeprecationHeaders.isSunset(deprecated, new Date('2026-06-01T00:00:00Z')),
-    ).toBe(true);
+    expect(DeprecationHeaders.isSunset(deprecated, SUNSET)).toBe(true);
   });
 });

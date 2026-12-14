@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { RealtimeTestAuth } from '../../__tests__/utils/index.ts';
 import { AuthStateStreamRevocations } from '../auth-state-stream-revocations.ts';
@@ -46,16 +47,16 @@ describe('AuthStateStreamRevocations', () => {
   it('revokes every connection of a suspended tenant', async () => {
     const revocations = await revocationsWith(0, true);
 
-    await expect(revocations.revokedSince(principal, new Date())).resolves.toBe(
-      true,
-    );
+    await expect(
+      revocations.revokedSince(principal, new FixedClock().now()),
+    ).resolves.toBe(true);
   });
 
   it('keeps the connections of a tenant without an epoch', async () => {
     const revocations = new AuthStateStreamRevocations(new InMemoryAuthState());
 
-    await expect(revocations.revokedSince(principal, new Date())).resolves.toBe(
-      false,
-    );
+    await expect(
+      revocations.revokedSince(principal, new FixedClock().now()),
+    ).resolves.toBe(false);
   });
 });

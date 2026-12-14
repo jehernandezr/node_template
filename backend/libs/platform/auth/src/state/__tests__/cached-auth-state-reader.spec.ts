@@ -11,7 +11,7 @@ import type { Epoch } from '../epoch.ts';
 import type { PermissionVersion } from '../permission-version.ts';
 import { RevokedSessionRegistry } from '../revoked-session-registry.ts';
 
-const START = new Date('2026-01-15T12:00:00.000Z');
+const START = new FixedClock().now();
 const EPOCH: Epoch = { revokedBefore: 1_700_000_000, suspended: false };
 const VERSION: PermissionVersion = { tenant: 3, user: 7 };
 const HASH = 'a'.repeat(64);

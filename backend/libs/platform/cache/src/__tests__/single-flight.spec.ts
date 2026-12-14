@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallerWait } from '../caller-wait.ts';
 import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
@@ -86,7 +85,7 @@ describe('SingleFlight', () => {
 
   it('lets a caller stop waiting while the shared execution keeps running', async () => {
     jest.useFakeTimers();
-    const clock = new SystemClock();
+    const clock = new FixedClock();
     const flight = new SingleFlight(new CallerWait(clock));
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => {

@@ -1,4 +1,4 @@
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import type { IdGenerator } from '@platform/kernel';
 
 import type { DataSource, QueryRunner } from 'typeorm';
 
@@ -36,11 +36,16 @@ export type FixedColumns = Readonly<
  * points to, takes the first value of a column's CHECK constraints and of enums, and fills the rest by type.
  */
 export class ManifestRowSeeder {
-  private readonly ids = new SequentialIdGenerator();
   private sequence = 0;
 
+  /**
+   * @param manifest Tables to seed, in order.
+   * @param ids Generator of the row ids, shared with whoever else writes to the same databases.
+   * @param fixed Values that replace the generated ones in given columns.
+   */
   constructor(
     private readonly manifest: TenantMoveManifest,
+    private readonly ids: IdGenerator,
     private readonly fixed: FixedColumns = {},
   ) {}
 

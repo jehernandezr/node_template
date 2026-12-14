@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   AuthMethodReference,
   Permission,
@@ -28,6 +29,8 @@ import {
   UnavailableController,
 } from './utils/index.ts';
 
+const ids = new SequentialIdGenerator();
+
 const CONTROLLERS = [
   ItemsController,
   MeController,
@@ -37,7 +40,6 @@ const CONTROLLERS = [
   UnavailableController,
   ClientAddressController,
 ];
-const ONE_HOUR_AGO = (): number => Math.floor(Date.now() / 1000) - 3600;
 
 describe('HTTP pipeline', () => {
   let app: StartedHttpTestApp;
@@ -108,7 +110,7 @@ describe('HTTP pipeline', () => {
     });
 
     it('rejects an expired access token', async () => {
-      const iat = ONE_HOUR_AGO();
+      const iat = app.nowSeconds() - 3600;
       const token = await app.tokenFor({
         claims: { iat, auth_time: iat, exp: iat + 600 },
       });
@@ -123,7 +125,7 @@ describe('HTTP pipeline', () => {
     });
 
     it('rejects a revoked session', async () => {
-      const sid = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a09';
+      const sid = ids.next().toString();
       const token = await app.tokenFor({ claims: { sid } });
       await app.authState.revokeSession(sid, 60_000, RevocationReason.Logout);
       const response = await app.client.get('/v1/me', {
@@ -190,7 +192,7 @@ describe('HTTP pipeline', () => {
       const token = await app.tokenFor({
         claims: {
           amr: [AuthMethodReference.Password, AuthMethodReference.Totp],
-          auth_time: Math.floor(Date.now() / 1000),
+          auth_time: app.nowSeconds(),
         },
       });
       const response = await app.client.post('/v1/dangerous', {

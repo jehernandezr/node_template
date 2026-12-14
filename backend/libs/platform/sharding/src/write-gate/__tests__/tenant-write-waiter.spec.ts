@@ -1,14 +1,22 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
 import { TenantWriteGate } from '../../ports/tenant-write-gate.ts';
 import { TestTenants } from '../../__tests__/utils/index.ts';
 import { TenantWriteWaiter } from '../tenant-write-waiter.ts';
 
-/** In-memory gate: the state of each tenant lives in a set. */
+/** In-memory gate: the state of each tenant lives in a set, and each check takes `checkMs` on the clock. */
 class InMemoryWriteGate extends TenantWriteGate {
   private readonly closed = new Set<string>();
 
+  constructor(
+    private readonly clock = new FixedClock(),
+    private readonly checkMs = 0,
+  ) {
+    super();
+  }
+
   override async isClosed(tenantId: string): Promise<boolean> {
+    this.clock.advance(this.checkMs);
     return this.closed.has(tenantId);
   }
 
@@ -28,7 +36,7 @@ describe('TenantWriteWaiter', () => {
   it('lets a write through at once when the gate is open', async () => {
     const waiter = new TenantWriteWaiter(
       new InMemoryWriteGate(),
-      new SystemClock(),
+      new FixedClock(),
       options,
     );
 
@@ -38,7 +46,7 @@ describe('TenantWriteWaiter', () => {
   it('holds a write until the gate opens again', async () => {
     const gate = new InMemoryWriteGate();
     await gate.close(TestTenants.One);
-    const waiter = new TenantWriteWaiter(gate, new SystemClock(), options);
+    const waiter = new TenantWriteWaiter(gate, new FixedClock(), options);
     let released = false;
 
     const waiting = waiter.awaitOpen(TestTenants.One).then(() => {
@@ -53,9 +61,10 @@ describe('TenantWriteWaiter', () => {
   });
 
   it('answers TENANT_MIGRATING with a retry hint when the gate stays closed', async () => {
-    const gate = new InMemoryWriteGate();
+    const clock = new FixedClock();
+    const gate = new InMemoryWriteGate(clock, 5);
     await gate.close(TestTenants.One);
-    const waiter = new TenantWriteWaiter(gate, new SystemClock(), {
+    const waiter = new TenantWriteWaiter(gate, clock, {
       maxWaitMs: 30,
       pollMs: 5,
     });

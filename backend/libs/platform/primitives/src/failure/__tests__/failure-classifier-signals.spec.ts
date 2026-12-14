@@ -13,7 +13,7 @@ const classifier = new FailureClassifier();
 function retryAfter(
   value: string | number | Date | null | undefined,
   maxMs: number = RetryAfterParser.DEFAULT_MAX_MS,
-  nowMs: number = Date.now(),
+  nowMs: number = new FixedClock().now().getTime(),
 ): number | null {
   return new RetryAfterParser(new FixedClock(new Date(nowMs)), maxMs).parse(
     value,
@@ -221,7 +221,7 @@ describe('FailureClassifier signals', () => {
   it('treats a real TypeError as a protocol violation', () => {
     let error: unknown;
     try {
-      (undefined as unknown as { run(): void }).run();
+      Object.defineProperty(1, 'run', {});
     } catch (caught) {
       error = caught;
     }
@@ -266,7 +266,7 @@ describe('FailureClassifier.isTransient', () => {
 });
 
 describe('RetryAfterParser.parse', () => {
-  const now = Date.parse('2026-11-12T10:00:00.000Z');
+  const now = new FixedClock().now().getTime();
 
   it('reads delay-seconds from a header', () => {
     expect(retryAfter('5', 60_000, now)).toBe(5_000);
@@ -280,7 +280,7 @@ describe('RetryAfterParser.parse', () => {
   });
 
   it('reads an HTTP date relative to now', () => {
-    expect(retryAfter('Thu, 12 Nov 2026 10:00:30 GMT', 60_000, now)).toBe(
+    expect(retryAfter(new Date(now + 30_000).toUTCString(), 60_000, now)).toBe(
       30_000,
     );
   });
@@ -290,7 +290,9 @@ describe('RetryAfterParser.parse', () => {
   });
 
   it('returns 0 for dates in the past', () => {
-    expect(retryAfter('Thu, 12 Nov 2026 09:00:00 GMT', 60_000, now)).toBe(0);
+    expect(
+      retryAfter(new Date(now - 3_600_000).toUTCString(), 60_000, now),
+    ).toBe(0);
     expect(retryAfter(new Date(now - 10), 60_000, now)).toBe(0);
   });
 

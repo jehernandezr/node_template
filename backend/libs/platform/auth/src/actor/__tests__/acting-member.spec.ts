@@ -1,3 +1,4 @@
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AuthMethodReference, TokenAudience } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
@@ -6,10 +7,12 @@ import type { ServiceAccountActor, UserActor } from '../actor.ts';
 import { ActingMember } from '../acting-member.ts';
 import { ActingUser } from '../acting-user.ts';
 
+const ids = new SequentialIdGenerator();
+
 const USER_ID = AccessTokenBuilder.USER_ID;
 const ACTIVE_TENANT = AccessTokenBuilder.TENANT_ID;
 const HOME_TENANT = AccessTokenBuilder.HOME_TENANT_ID;
-const SERVICE_ACCOUNT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07';
+const SERVICE_ACCOUNT_ID = ids.next().toString();
 
 const user: UserActor = {
   kind: ActorType.User,
@@ -31,7 +34,7 @@ const user: UserActor = {
 const serviceAccount: ServiceAccountActor = {
   kind: ActorType.ServiceAccount,
   serviceAccountId: SERVICE_ACCOUNT_ID,
-  apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
+  apiKeyId: ids.next().toString(),
   tenantId: ACTIVE_TENANT,
   permissions: [],
 };

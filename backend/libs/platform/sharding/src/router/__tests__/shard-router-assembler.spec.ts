@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
 import {
   InMemoryDirectoryStore,
@@ -15,7 +15,7 @@ describe('ShardRouterAssembler', () => {
   describe('assemble', () => {
     it('builds every part from a directory alone', () => {
       const parts = ShardRouterAssembler.assemble({
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         strategy: new ConsistentHashStrategy(),
         directory,
       });
@@ -47,7 +47,7 @@ describe('ShardRouterAssembler', () => {
         await expect(
           AsyncCall.run(() =>
             ShardRouterAssembler.assemble({
-              clock: new SystemClock(),
+              clock: new FixedClock(),
               strategy: new ConsistentHashStrategy(),
               directory,
               ...overrides,
@@ -62,7 +62,7 @@ describe('ShardRouterAssembler', () => {
 
     it('accepts the default tenant pattern for TestTenants.One and rejects a short id', async () => {
       const { normalizer } = ShardRouterAssembler.assemble({
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         strategy: new ConsistentHashStrategy(),
         directory,
       });
@@ -77,7 +77,7 @@ describe('ShardRouterAssembler', () => {
       const strategy = new ConsistentHashStrategy();
 
       const parts = ShardRouterAssembler.assemble({
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
         currentRegion: 'eu',
         strategy,

@@ -7,7 +7,7 @@ import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.ts';
 
 describe('InMemoryIdempotencyStore contract', () => {
   runIdempotencyStoreContract(() => {
-    const clock = new FixedClock(new Date('2026-11-12T10:00:00.000Z'));
+    const clock = new FixedClock();
     const store = new InMemoryIdempotencyStore<ContractOrder>(
       clock,
       new SequentialIdGenerator(),

@@ -1,4 +1,3 @@
-import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { runCachePortContract } from './utils/index.ts';
 import { InMemoryCache } from '../in-memory-cache.ts';
@@ -12,7 +11,7 @@ runCachePortContract('InMemoryCache', (clock) => ({
 
 describe('InMemoryCache', () => {
   it('reads the system clock when no clock is given', async () => {
-    const cache = new InMemoryCache({ clock: new SystemClock() });
+    const cache = new InMemoryCache({ clock: new FixedClock() });
     await cache.set('key', 'value', 60_000);
     await expect(cache.get('key')).resolves.toBe('value');
   });

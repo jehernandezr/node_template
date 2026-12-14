@@ -1,6 +1,5 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import { SystemClock } from '@platform/kernel';
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
 import { RealtimeConnections } from '../session/realtime-connections.ts';
@@ -26,10 +25,10 @@ describe('a stream whose revocation state cannot be checked', () => {
     const auth = await RealtimeTestAuth.create();
     const connections = new RealtimeConnections(
       new InMemoryRealtimeStream(),
-      new InMemoryPresenceTracker(new SystemClock()),
+      new InMemoryPresenceTracker(new FixedClock()),
       new AuthStateStreamRevocations(auth.state),
       new SequentialIdGenerator(),
-      new SystemClock(),
+      new FixedClock(),
       new RecordingLogger(),
       60_000,
     );

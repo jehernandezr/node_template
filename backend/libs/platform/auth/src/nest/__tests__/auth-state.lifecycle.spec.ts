@@ -7,7 +7,7 @@ import { RevokedSessionsRebuildJob } from '../../jobs/revoked-sessions-rebuild-j
 import { RevokedSessionRegistry } from '../../state/revoked-session-registry.ts';
 import { AuthStateLifecycle } from '../auth-state.lifecycle.ts';
 
-const START = new Date('2026-01-15T12:00:00.000Z');
+const START = new FixedClock().now();
 
 /** Logger that records the warnings to check that they are emitted. */
 class RecordingLogger extends LoggerPort {

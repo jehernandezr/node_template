@@ -3,7 +3,7 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline } from '../deadline.ts';
 import { DeadlineExceededError, InvalidArgumentError } from '../index.ts';
 
-const START = new Date('2026-11-12T10:00:00.000Z');
+const START = new FixedClock().now();
 
 describe('Deadline', () => {
   let clock: FixedClock;

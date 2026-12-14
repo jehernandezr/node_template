@@ -11,7 +11,7 @@ import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts
 import type { AccessGrant } from '../access-grant.ts';
 import { CachedAccessResolver } from '../cached-access-resolver.ts';
 
-const START = new Date('2026-01-15T12:00:00.000Z');
+const START = new FixedClock().now();
 
 const GRANT: AccessGrant = {
   permissions: [Permission.TasksRead, Permission.TasksWrite],

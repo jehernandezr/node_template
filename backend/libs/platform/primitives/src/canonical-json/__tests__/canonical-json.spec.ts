@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { NonJsonValueError } from '../../errors/non-json-value.error.ts';
 import { CanonicalJson } from '../canonical-json.ts';
 
@@ -46,7 +47,7 @@ describe('CanonicalJson', () => {
     ['bigint', 1n, '$'],
     ['NaN', NaN, '$'],
     ['Infinity', Infinity, '$'],
-    ['Date', { when: new Date(0) }, '$.when'],
+    ['Date', { when: new FixedClock().now() }, '$.when'],
     ['Map', { m: new Map() }, '$.m'],
     [
       'sparse array',

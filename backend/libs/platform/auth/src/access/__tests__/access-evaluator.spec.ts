@@ -1,3 +1,7 @@
+import {
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AccessKind, Access } from '@contracts/platform';
 import {
@@ -20,10 +24,12 @@ import { AccessEvaluator } from '../access-evaluator.ts';
 import { AccessOutcome } from '../access-outcome.enum.ts';
 import type { AccessRequirement } from '@contracts/platform';
 
+const ids = new SequentialIdGenerator();
+
 /** `jti` of the test access token. */
 const JTI = AccessTokenBuilder.TOKEN_ID;
 
-const NOW = new Date('2026-01-15T12:00:00.000Z');
+const NOW = new FixedClock().now();
 const NOW_SECONDS = NOW.getTime() / 1000;
 
 /** Builders of actors and grants for the evaluator cases. */
@@ -51,8 +57,8 @@ class Fixtures {
   static serviceAccount(): ServiceAccountActor {
     return {
       kind: ActorType.ServiceAccount,
-      serviceAccountId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f07',
-      apiKeyId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f08',
+      serviceAccountId: ids.next().toString(),
+      apiKeyId: ids.next().toString(),
       tenantId: AccessTokenBuilder.TENANT_ID,
       permissions: [Permission.TasksRead],
     };

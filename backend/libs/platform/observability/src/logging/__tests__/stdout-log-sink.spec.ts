@@ -1,9 +1,10 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { LogLevel } from '../log-level.enum.ts';
 import { LogField } from '../log-field.enum.ts';
 import { StdoutLogSink } from '../stdout-log-sink.ts';
 import { LineCollector } from './utils/line-collector.ts';
 
-const TIMESTAMP = new Date('2026-01-02T03:04:05.000Z');
+const TIMESTAMP = new FixedClock().now();
 
 describe('StdoutLogSink', () => {
   it('writes one JSON line with the fixed fields and the record fields', () => {
@@ -24,7 +25,7 @@ describe('StdoutLogSink', () => {
 
     expect(collector.parsed()).toEqual([
       {
-        timestamp: '2026-01-02T03:04:05.000Z',
+        timestamp: TIMESTAMP.toISOString(),
         level: 'info',
         service: 'svc',
         context: 'auth',

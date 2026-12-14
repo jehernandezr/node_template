@@ -3,7 +3,7 @@ import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
 import { RetryAfterParser } from '../retry-after-parser.ts';
 
 describe('RetryAfterParser', () => {
-  const clock = new FixedClock(new Date('2025-01-01T00:00:00.000Z'));
+  const clock = new FixedClock();
   const parser = new RetryAfterParser(clock);
 
   it.each([
@@ -14,7 +14,7 @@ describe('RetryAfterParser', () => {
     ['fractional seconds round up', 0.0001, 1],
     ['HTTP date in the future', 'Wed, 01 Jan 2025 00:00:10 GMT', 10_000],
     ['HTTP date in the past', 'Tue, 31 Dec 2024 23:00:00 GMT', 0],
-    ['Date in the future', new Date('2025-01-01T00:00:03.000Z'), 3000],
+    ['Date in the future', new Date(clock.now().getTime() + 3_000), 3000],
     ['above the cap', '999999', RetryAfterParser.DEFAULT_MAX_MS],
   ])('parses %s', (_label, value, expected) => {
     expect(parser.parse(value)).toBe(expected);
@@ -31,7 +31,7 @@ describe('RetryAfterParser', () => {
     ['Infinity', Infinity],
     ['too long', '1'.repeat(65)],
     ['invalid date', 'Foo, 99 Zzz 2025'],
-    ['invalid Date object', new Date('x')],
+    ['invalid Date object', new Date(Number.NaN)],
   ])('returns null for %s', (_label, value) => {
     expect(parser.parse(value)).toBeNull();
   });

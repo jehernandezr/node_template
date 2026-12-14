@@ -1,5 +1,5 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
-import { SystemClock } from '@platform/kernel';
 import { DirectoryWriteResult } from '../../model/directory-write-result.enum.ts';
 import type { TenantPlacement } from '../../model/tenant-placement.ts';
 import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
@@ -38,7 +38,7 @@ describe('PlacementTransition', () => {
       directory,
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
       }),
     );
@@ -65,7 +65,7 @@ describe('PlacementTransition', () => {
       directory,
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
       }),
     );
@@ -82,7 +82,7 @@ describe('PlacementTransition', () => {
       directory,
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
       }),
     );
@@ -100,7 +100,7 @@ describe('PlacementTransition', () => {
       directory,
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
       }),
     );
@@ -124,7 +124,7 @@ describe('PlacementTransition', () => {
       directory,
       new ShardRouter({
         strategy: new ConsistentHashStrategy(),
-        clock: new SystemClock(),
+        clock: new FixedClock(),
         directory,
       }),
     );

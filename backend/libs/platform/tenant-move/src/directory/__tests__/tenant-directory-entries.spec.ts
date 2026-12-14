@@ -1,5 +1,8 @@
+import {
+  FixedClock,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '@platform/sharding';
-import { SystemClock } from '@platform/kernel';
 import {
   DirectoryWriteResult,
   ShardRouter,
@@ -16,8 +19,10 @@ import { TenantDataPresence } from '../tenant-data-presence.ts';
 import { TenantDirectoryEntries } from '../tenant-directory-entries.ts';
 import { TenantShardGroups } from '../tenant-shard-groups.ts';
 
-const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
-const NEIGHBOUR = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';
+const ids = new SequentialIdGenerator();
+
+const TENANT = ids.next().toString();
+const NEIGHBOUR = ids.next().toString();
 
 /** A directory where another write always wins between the read and the write. */
 class ContendedDirectoryStore extends InMemoryDirectoryStore {
@@ -48,7 +53,7 @@ const entriesOver = (
     directory,
     new ShardRouter({
       strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
+      clock: new FixedClock(),
       directory,
     }),
     new TenantShardGroups(

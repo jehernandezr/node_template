@@ -1,10 +1,11 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import { MemoryLogSink } from './utils/memory-log-sink.ts';
 import { LogLevel } from '../logging/log-level.enum.ts';
 
 describe('MemoryLogSink', () => {
   it('keeps every written record in order', () => {
     const sink = new MemoryLogSink();
-    const timestamp = new Date('2026-01-02T03:04:05.000Z');
+    const timestamp = new FixedClock().now();
 
     sink.write({
       level: LogLevel.Info,

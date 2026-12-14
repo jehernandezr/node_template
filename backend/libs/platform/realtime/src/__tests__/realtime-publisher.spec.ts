@@ -1,4 +1,4 @@
-import { SystemClock } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
 import { RealtimePublisher } from '../realtime-publisher.ts';
 import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
@@ -13,7 +13,7 @@ describe('RealtimePublisher', () => {
     const stream = new InMemoryRealtimeStream();
     const publisher = new RealtimePublisher(
       stream,
-      new InMemoryPresenceTracker(new SystemClock()),
+      new InMemoryPresenceTracker(new FixedClock()),
       new RecordingLogger(),
     );
 
@@ -25,7 +25,7 @@ describe('RealtimePublisher', () => {
   it('drops the frame without failing the caller when the stream store is down', async () => {
     const publisher = new RealtimePublisher(
       new UnavailableRealtimeStream(),
-      new InMemoryPresenceTracker(new SystemClock()),
+      new InMemoryPresenceTracker(new FixedClock()),
       new RecordingLogger(),
     );
 

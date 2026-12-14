@@ -1,3 +1,4 @@
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   AccessTokenBuilder,
   InMemoryAuthState,
@@ -11,7 +12,6 @@ import {
   type AccessGrant,
   type ServiceAccountActor,
 } from '@platform/auth';
-import { SystemClock } from '@platform/kernel';
 import { TokenAudience } from '@contracts/identity';
 import { AuthMethod } from '../auth-method.enum.ts';
 import { RequestAuthenticator } from '../request-authenticator.ts';
@@ -43,7 +43,7 @@ describe('RequestAuthenticator', () => {
     keys.keySource(),
     new InMemoryAuthState(),
     new NoGrants(),
-    new SystemClock(),
+    new FixedClock(),
     'https://identity.test',
   );
   const apiKeys = new StubApiKeys();
@@ -105,7 +105,7 @@ describe('RequestAuthenticator', () => {
 
   it('verifies a JWT with the audience of the service', async () => {
     const token = AccessTokenBuilder.aToken(
-      Math.floor(Date.now() / 1000),
+      Math.floor(new FixedClock().now().getTime() / 1000),
     ).withClaims({
       aud: TokenAudience.Backoffice,
     });

@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { ExpiringLru } from '../expiring-lru.ts';
 
-const START = new Date(1_000);
+const START = new FixedClock().now();
 
 describe('ExpiringLru', () => {
   let clock: FixedClock;

@@ -31,6 +31,14 @@ export class StartedHttpTestApp {
   ) {}
 
   /**
+   * The app's current time in epoch seconds, for the time claims of a token.
+   * @returns Seconds since the epoch on the app's clock.
+   */
+  nowSeconds(): number {
+    return Math.floor(this.app.get(Clock).now().getTime() / 1000);
+  }
+
+  /**
    * Returns a signed access token issued now by the app's clock, for a new user unless the claims name one: the
    * grant cache is per user and each test sets its permissions. Seeds the user's permission version and grant so the
    * verifier accepts it.
@@ -48,7 +56,7 @@ export class StartedHttpTestApp {
     };
     const tenantId = claims.tid ?? StartedHttpTestApp.TENANT_ID;
     const userId = claims.sub ?? StartedHttpTestApp.ids.next().toString();
-    const iat = Math.floor(this.app.get(Clock).now().getTime() / 1000);
+    const iat = this.nowSeconds();
     const token = AccessTokenBuilder.aToken(iat).withClaims({ iat, ...claims });
     await this.authState.setPermissionVersion(tenantId, undefined, 1);
     await this.authState.setPermissionVersion(tenantId, userId, 1);
