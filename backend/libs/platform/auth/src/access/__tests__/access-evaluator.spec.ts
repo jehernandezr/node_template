@@ -1,7 +1,4 @@
-import {
-  FixedClock,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { AccessKind, Access } from '@contracts/platform';
 import {

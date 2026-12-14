@@ -8,8 +8,7 @@ import { ScriptedJwksFetcher } from './utils/scripted-jwks-fetcher.ts';
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
 
-const startAt = (): FixedClock =>
-  new FixedClock();
+const startAt = (): FixedClock => new FixedClock();
 
 describe('RemoteJwksKeySource', () => {
   const pair = TestKeyPair.generate('k1');

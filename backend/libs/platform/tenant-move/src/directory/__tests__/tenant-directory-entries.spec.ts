@@ -1,7 +1,4 @@
-import {
-  FixedClock,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '@platform/sharding';
 import {
   DirectoryWriteResult,

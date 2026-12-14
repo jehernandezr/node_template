@@ -7,7 +7,12 @@ import {
   InvalidArgumentError,
   StaleClaimError,
 } from '../../index.ts';
-import { ClaimState, type AcquiredClaim, type ClaimRequest, type ClaimResult } from '@platform/kernel';
+import {
+  ClaimState,
+  type AcquiredClaim,
+  type ClaimRequest,
+  type ClaimResult,
+} from '@platform/kernel';
 import { ClaimRules } from '../claim-rules.ts';
 import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.ts';
 

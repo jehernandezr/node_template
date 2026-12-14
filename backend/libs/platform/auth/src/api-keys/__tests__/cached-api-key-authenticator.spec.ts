@@ -1,10 +1,7 @@
 import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
-import {
-  FixedClock,
-  SequentialIdGenerator,
-} from '@platform/kernel/test-utils';
+import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ApiKeyEnvironment } from '../api-key-environment.enum.ts';
 import { ApiKeyFormat } from '../api-key-format.ts';
 import type { ApiKeyPrincipal } from '../api-key-principal.ts';

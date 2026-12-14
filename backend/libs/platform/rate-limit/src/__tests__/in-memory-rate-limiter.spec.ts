@@ -47,8 +47,7 @@ describe('InMemoryRateLimiter', () => {
 
   it('rejects a non-positive maxEntries', () => {
     expect(
-      () =>
-        new InMemoryRateLimiter({ clock: new FixedClock(), maxEntries: 0 }),
+      () => new InMemoryRateLimiter({ clock: new FixedClock(), maxEntries: 0 }),
     ).toThrow(InvalidArgumentError);
   });
 
