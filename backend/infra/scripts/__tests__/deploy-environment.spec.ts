@@ -355,6 +355,44 @@ describe('deploy-environment.sh dry run', () => {
     );
   });
 
+  it('waits for the targets of a stable service to pass their health check before it goes on', () => {
+    deploy.stubs.on('aws', '^elbv2 describe-target-health', '1\n');
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 0, stderr);
+    assertInOrder(log, [
+      /^> aws ecs wait services-stable --cluster \S+ --services fixture-api/,
+      /^> aws elbv2 wait target-in-service --target-group-arn arn:aws:elasticloadbalancing:tg\/api/,
+      /register-task-definition.*-seed\.json/,
+    ]);
+  });
+
+  it('fails naming the targets that never pass their health check', () => {
+    deploy.stubs
+      .on(
+        'aws',
+        '^elbv2 wait target-in-service',
+        'Waiter TargetInService failed: Max attempts exceeded\n',
+        255,
+      )
+      .on('aws', '^elbv2 describe-target-health', '1\n');
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.notEqual(status, 0);
+    assert.match(
+      stderr,
+      /has 1 targets that are not healthy in arn:aws:elasticloadbalancing:tg\/api/,
+    );
+    assert.equal(
+      log.filter((line) => /-seed\.json|deploy-smoke:run/.test(line)).length,
+      0,
+    );
+  });
+
   it('runs the suite with the test inbox of the platform stack as its mailbox, and writes no secret', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 

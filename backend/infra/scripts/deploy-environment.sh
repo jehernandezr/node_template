@@ -189,13 +189,12 @@ wait_until_stable() {
   target_groups="$(json_get "$(cat "$work/$service.service.json")" \
     "Object.values(o.ecs_services.value).map((s) => s.target_group_arn).filter(Boolean).join(' ')")"
   for group in $target_groups; do
+    aws elbv2 wait target-in-service --target-group-arn "$group" && continue
     # shellcheck disable=SC2016
     unhealthy="$(aws elbv2 describe-target-health --target-group-arn "$group" \
       --query 'length(TargetHealthDescriptions[?TargetHealth.State!=`healthy`])' --output text)"
-    if [[ "$unhealthy" != "0" ]]; then
-      log "$service has $unhealthy targets that are not healthy in $group"
-      exit 1
-    fi
+    log "$service has $unhealthy targets that are not healthy in $group"
+    exit 1
   done
 }
 
