@@ -18,3 +18,4 @@ export type { SharedPostgres } from './servers/shared-postgres.ts';
 export { SharedServerVariable } from './servers/shared-server-variable.enum.ts';
 export { SharedTestServers } from './servers/shared-test-servers.ts';
 export type { SharedValkey } from './servers/shared-valkey.ts';
+export { RecordingPurgeableStore } from './doubles/recording-purgeable-store.ts';

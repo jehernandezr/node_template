@@ -2,7 +2,7 @@ import { JobScheduleKind, DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InternalApiJob } from '../internal-api-job.enum.ts';
 import { ProcessedRpcRetentionJob } from '../processed-rpc-retention-job.ts';
-import { RecordingPurgeableStore } from './utils/recording-purgeable-store.ts';
+import { RecordingPurgeableStore } from '@platform/kernel/test-utils';
 
 describe('ProcessedRpcRetentionJob', () => {
   it('run, default retention, purges before now minus seven days', async () => {

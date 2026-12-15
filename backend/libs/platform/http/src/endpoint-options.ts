@@ -1,4 +1,5 @@
 import type { AuthMethod } from './auth-method.enum.ts';
+import type { IdempotencyKeyPolicy } from './idempotency-key-policy.enum.ts';
 import type { RateLimitTier } from './rate-limit-tier.enum.ts';
 import type { SessionCookieMode } from './session-cookie-mode.enum.ts';
 
@@ -17,6 +18,12 @@ export interface EndpointOptions {
   readonly sessionCookie?: SessionCookieMode;
   /** API versions the route accepts. Without a value, all supported ones. */
   readonly versions?: readonly string[];
+  /**
+   * Reads `Idempotency-Key`: the first successful response is stored and replayed to retries with the same key.
+   * Only on authenticated routes that change data and do not issue a session cookie; anything else is a startup
+   * error.
+   */
+  readonly idempotencyKey?: IdempotencyKeyPolicy;
 }
 
 /** Options of `@Resource`. */

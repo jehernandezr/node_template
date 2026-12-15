@@ -34,6 +34,28 @@ export const CreateItemRoute = defineRoute({
   description: 'Creates an item.',
 });
 
+export const CreatePaymentRoute = defineRoute({
+  id: 'demo.payments.create',
+  method: HttpMethod.Post,
+  path: '/v1/payments',
+  request: z.strictObject({ amount: z.number().int() }),
+  response: z.strictObject({ run: z.number().int(), amount: z.number().int() }),
+  successStatus: 201,
+  access: Access.authenticated(),
+  description: 'Creates a payment; requires an Idempotency-Key.',
+});
+
+export const CreateTransferRoute = defineRoute({
+  id: 'demo.transfers.create',
+  method: HttpMethod.Post,
+  path: '/v1/transfers',
+  request: z.strictObject({ amount: z.number().int() }),
+  response: z.strictObject({ run: z.number().int(), amount: z.number().int() }),
+  successStatus: 201,
+  access: Access.authenticated(),
+  description: 'Creates a transfer; accepts an optional Idempotency-Key.',
+});
+
 export const ListItemsRoute = defineRoute({
   id: 'demo.items.list',
   method: HttpMethod.Get,
@@ -187,6 +209,8 @@ export const demoContract = defineServiceContract({
   errors: { DemoErrorCode: demoErrorCatalog },
   routes: {
     createItem: CreateItemRoute,
+    createPayment: CreatePaymentRoute,
+    createTransfer: CreateTransferRoute,
     listItems: ListItemsRoute,
     getMe: GetMeRoute,
     readSecret: ReadSecretRoute,

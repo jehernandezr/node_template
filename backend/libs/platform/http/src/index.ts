@@ -32,3 +32,7 @@ export * from './request-authenticator.ts';
 export * from './endpoint-authorizer.ts';
 export * from './rate-limit-gate.ts';
 export * from './json-body-reader.ts';
+export * from './idempotency-key-policy.enum.ts';
+export * from './idempotency/http-idempotency-gate.ts';
+export * from './idempotency/http-idempotency-decision.ts';
+export * from './idempotency/stored-http-response.ts';

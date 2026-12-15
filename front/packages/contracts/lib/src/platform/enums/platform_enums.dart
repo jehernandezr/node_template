@@ -176,6 +176,38 @@ enum PlatformErrorCode {
     messageKey: 'error_platform_http_malformed_body',
   ),
 
+  /// The route requires an Idempotency-Key header.
+  httpIdempotencyKeyMissing(
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_MISSING',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_platform_http_idempotency_key_missing',
+  ),
+
+  /// The Idempotency-Key header must be one value of 1 to 255 visible ASCII characters.
+  httpIdempotencyKeyInvalid(
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_INVALID',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_platform_http_idempotency_key_invalid',
+  ),
+
+  /// The Idempotency-Key was already used with a different request.
+  httpIdempotencyKeyReuse(
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_REUSE',
+    httpStatus: 422,
+    retryable: false,
+    messageKey: 'error_platform_http_idempotency_key_reuse',
+  ),
+
+  /// A request with the same Idempotency-Key is still being processed.
+  httpIdempotencyInProgress(
+    'PLATFORM.HTTP.IDEMPOTENCY_IN_PROGRESS',
+    httpStatus: 409,
+    retryable: true,
+    messageKey: 'error_platform_http_idempotency_in_progress',
+  ),
+
   /// The tenant plan does not include the feature the call requires.
   accessFeatureNotIncluded(
     'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED',

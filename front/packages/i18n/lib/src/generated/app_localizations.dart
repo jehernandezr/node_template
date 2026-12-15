@@ -579,6 +579,30 @@ abstract class AppLocalizations {
   /// **'No se pudo leer lo que enviaste. Inténtalo de nuevo.'**
   String get error_platform_http_malformed_body;
 
+  /// No description provided for @error_platform_http_idempotency_key_missing.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo falló al enviar la solicitud. Inténtalo de nuevo.'**
+  String get error_platform_http_idempotency_key_missing;
+
+  /// No description provided for @error_platform_http_idempotency_key_invalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo falló al enviar la solicitud. Inténtalo de nuevo.'**
+  String get error_platform_http_idempotency_key_invalid;
+
+  /// No description provided for @error_platform_http_idempotency_key_reuse.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya se envió con otros datos. Empieza de nuevo.'**
+  String get error_platform_http_idempotency_key_reuse;
+
+  /// No description provided for @error_platform_http_idempotency_in_progress.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud anterior aún se está procesando. Espera un momento.'**
+  String get error_platform_http_idempotency_in_progress;
+
   /// No description provided for @error_identity_auth_invalid_credentials.
   ///
   /// In es, this message translates to:
