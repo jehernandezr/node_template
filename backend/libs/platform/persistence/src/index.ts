@@ -61,6 +61,7 @@ export * from './model/across-shards-result.ts';
 export * from './model/database-auth.enum.ts';
 export * from './model/database-endpoint.ts';
 export * from './model/database-kind.enum.ts';
+export * from './model/keyset-page.ts';
 export * from './model/database-set-definition.ts';
 export * from './model/database-target.ts';
 export * from './model/database-token-request.ts';

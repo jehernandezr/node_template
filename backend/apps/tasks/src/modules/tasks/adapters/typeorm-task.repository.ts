@@ -11,7 +11,6 @@ import {
   Equal,
   In,
   IsNull,
-  LessThan,
   MoreThan,
   type EntityManager,
   type FindOperator,
@@ -103,18 +102,9 @@ export class TypeOrmTaskRepository
   }
 
   async page(request: TaskPageRequest): Promise<readonly Task[]> {
-    const tenantId = this.tenantId();
     const tasks = await this.read(async (manager) => {
-      const rows = await manager.find(TaskEntity, {
-        where: {
-          tenantId,
-          ...(request.status === undefined ? {} : { status: request.status }),
-          ...(request.afterId === null
-            ? {}
-            : { id: LessThan(request.afterId) }),
-        },
-        order: { id: 'DESC' },
-        take: request.limit,
+      const rows = await this.pageOwned(manager, TaskEntity, request, {
+        status: request.status,
       });
       return this.tasksOf(manager, rows);
     });

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { InvoiceStatus } from '@contracts/billing';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { In, LessThan, type EntityManager } from 'typeorm';
+import { In, type EntityManager } from 'typeorm';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
@@ -62,18 +62,9 @@ export class TypeOrmInvoiceRepository
   }
 
   async page(request: InvoicePageRequest): Promise<readonly Invoice[]> {
-    const tenantId = this.tenantId();
     return this.read(async (manager) => {
-      const rows = await manager.find(InvoiceEntity, {
-        where: {
-          tenantId,
-          ...(request.status === undefined ? {} : { status: request.status }),
-          ...(request.afterId === null
-            ? {}
-            : { id: LessThan(request.afterId) }),
-        },
-        order: { id: 'DESC' },
-        take: request.limit,
+      const rows = await this.pageOwned(manager, InvoiceEntity, request, {
+        status: request.status,
       });
       return this.withLines(manager, rows);
     });
