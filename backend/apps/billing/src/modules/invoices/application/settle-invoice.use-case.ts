@@ -41,7 +41,7 @@ export class SettleInvoiceUseCase {
     invoiceId: string,
     paidAt: Date,
   ): Promise<InvoiceState> {
-    return this.change(tenantId, invoiceId, async (invoice) => {
+    return this.change(invoiceId, async (invoice) => {
       if (!invoice.pay(paidAt)) {
         return;
       }
@@ -79,7 +79,7 @@ export class SettleInvoiceUseCase {
     failedAt: Date,
     attempt: number,
   ): Promise<InvoiceState> {
-    return this.change(tenantId, invoiceId, async (invoice) => {
+    return this.change(invoiceId, async (invoice) => {
       if (!invoice.fail(failedAt, attempt, CollectionRetrySchedule.STANDARD)) {
         return;
       }
@@ -101,17 +101,33 @@ export class SettleInvoiceUseCase {
     });
   }
 
-  private change(
-    tenantId: string,
+  /**
+   * Runs `apply` on the invoice in one transaction that first locks the subscription, as every change of an invoice
+   * does.
+   * @param invoiceId Invoice to change.
+   * @param apply Change to make.
+   * @returns What `apply` returns.
+   * @throws BillingError `BILLING.INVOICE.NOT_FOUND` if the tenant does not have the invoice.
+   */
+  underLock<T>(
     invoiceId: string,
-    apply: (invoice: Invoice) => Promise<void>,
-  ): Promise<InvoiceState> {
+    apply: (invoice: Invoice) => Promise<T>,
+  ): Promise<T> {
     return this.transactions.runInTransaction(async () => {
       await this.subscriptions.lock();
       const invoice = await this.invoices.find(invoiceId);
       if (invoice === null) {
         throw new BillingError(BillingErrorCode.InvoiceNotFound);
       }
+      return apply(invoice);
+    });
+  }
+
+  private change(
+    invoiceId: string,
+    apply: (invoice: Invoice) => Promise<void>,
+  ): Promise<InvoiceState> {
+    return this.underLock(invoiceId, async (invoice) => {
       await apply(invoice);
       return invoice.snapshot();
     });

@@ -1,19 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { BillingErrorCode, InvoiceStatus } from '@contracts/billing';
+import { InvoiceStatus } from '@contracts/billing';
 import { TransactionManager } from '@platform/kernel';
 import {
   AlarmMetric,
   AlarmMetricsPort,
   LoggerPort,
 } from '@platform/observability';
-import { BillingError } from '../../../shared/errors/billing.error.ts';
 import {
   PaymentsFacade,
   PaymentStatus,
   type PaymentNotice,
 } from '../../payments/index.ts';
-import { SubscriptionsFacade } from '../../subscriptions/index.ts';
-import { InvoiceRepository } from '../ports/invoice.repository.ts';
 import type { Invoice, InvoiceState } from '../domain/invoice.ts';
 import { SettleInvoiceUseCase } from './settle-invoice.use-case.ts';
 
@@ -51,10 +48,8 @@ export interface FailedNotice {
 @Injectable()
 export class RecordPaymentNoticeUseCase {
   constructor(
-    private readonly invoices: InvoiceRepository,
     private readonly payments: PaymentsFacade,
     private readonly settle: SettleInvoiceUseCase,
-    private readonly subscriptions: SubscriptionsFacade,
     private readonly transactions: TransactionManager,
     private readonly alarms: AlarmMetricsPort,
     private readonly logger: LoggerPort,
@@ -69,31 +64,23 @@ export class RecordPaymentNoticeUseCase {
    *   `BILLING.INVOICE.AMOUNT_MISMATCH` if the amount is not the total.
    */
   paid(notice: PaidNotice): Promise<InvoiceState> {
-    return this.inTransaction(
-      notice.tenantId,
-      notice.invoiceId,
-      async (invoice) => {
-        invoice.assertTotal(notice.amount);
-        const wasPaid = invoice.snapshot().status === InvoiceStatus.Paid;
-        const recorded = await this.payments.record({
-          ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
-          result: {
-            status: PaymentStatus.Approved,
-            reference: notice.reference,
-          },
-        });
-        if (wasPaid && recorded.unmatched) {
-          this.transactions.afterCommit(() =>
-            this.raiseUnexpectedPayment(notice),
-          );
-        }
-        return this.settle.paid(
-          notice.tenantId,
-          notice.invoiceId,
-          notice.paidAt,
+    return this.settle.underLock(notice.invoiceId, async (invoice) => {
+      invoice.assertTotal(notice.amount);
+      const wasPaid = invoice.snapshot().status === InvoiceStatus.Paid;
+      const recorded = await this.payments.record({
+        ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
+        result: {
+          status: PaymentStatus.Approved,
+          reference: notice.reference,
+        },
+      });
+      if (wasPaid && recorded.unmatched) {
+        this.transactions.afterCommit(() =>
+          this.raiseUnexpectedPayment(notice),
         );
-      },
-    );
+      }
+      return this.settle.paid(notice.tenantId, notice.invoiceId, notice.paidAt);
+    });
   }
 
   /**
@@ -106,25 +93,21 @@ export class RecordPaymentNoticeUseCase {
    *   result.
    */
   failed(notice: FailedNotice): Promise<InvoiceState> {
-    return this.inTransaction(
-      notice.tenantId,
-      notice.invoiceId,
-      async (invoice) => {
-        const { attempt } = await this.payments.record({
-          ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
-          result: {
-            status: PaymentStatus.Declined,
-            ...(notice.reason === undefined ? {} : { reason: notice.reason }),
-          },
-        });
-        return this.settle.failed(
-          notice.tenantId,
-          notice.invoiceId,
-          notice.failedAt,
-          attempt,
-        );
-      },
-    );
+    return this.settle.underLock(notice.invoiceId, async (invoice) => {
+      const { attempt } = await this.payments.record({
+        ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
+        result: {
+          status: PaymentStatus.Declined,
+          ...(notice.reason === undefined ? {} : { reason: notice.reason }),
+        },
+      });
+      return this.settle.failed(
+        notice.tenantId,
+        notice.invoiceId,
+        notice.failedAt,
+        attempt,
+      );
+    });
   }
 
   private raiseUnexpectedPayment(notice: PaidNotice): void {
@@ -148,20 +131,5 @@ export class RecordPaymentNoticeUseCase {
         ? {}
         : { attemptId: notice.attemptId }),
     };
-  }
-
-  private inTransaction(
-    tenantId: string,
-    invoiceId: string,
-    apply: (invoice: Invoice) => Promise<InvoiceState>,
-  ): Promise<InvoiceState> {
-    return this.transactions.runInTransaction(async () => {
-      await this.subscriptions.lock();
-      const invoice = await this.invoices.find(invoiceId);
-      if (invoice === null) {
-        throw new BillingError(BillingErrorCode.InvoiceNotFound);
-      }
-      return apply(invoice);
-    });
   }
 }
