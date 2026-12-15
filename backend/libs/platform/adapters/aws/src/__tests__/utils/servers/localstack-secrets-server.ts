@@ -3,47 +3,20 @@ import {
   GetSecretValueCommand,
   SecretsManagerClient,
 } from '@aws-sdk/client-secrets-manager';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
-import {
-  GenericContainer,
-  type StartedTestContainer,
-  Wait,
-} from 'testcontainers';
 import type { AwsClientSettings } from '../../../aws-client-factory.ts';
-import { AWS_TEST_SETTINGS } from './aws-test-settings.ts';
+import { LocalStackContainer } from './localstack-container.ts';
 
 /**
  * Secrets Manager on a LocalStack container of its own, for the tests that read or write secrets. The SDK takes the
  * LocalStack credentials from the environment variables this server sets while it runs.
  */
 export class LocalStackSecretsServer {
-  private static readonly IMAGE =
-    process.env['LOCALSTACK_IMAGE'] ?? 'localstack/localstack:4';
-  private static readonly PORT = 4566;
-  private static readonly CREDENTIAL_VARIABLES = {
-    AWS_ACCESS_KEY_ID: 'test',
-    AWS_SECRET_ACCESS_KEY: 'test',
-  } as const;
-
-  private container: StartedTestContainer | undefined;
+  private readonly container = new LocalStackContainer();
   private sdk: SecretsManagerClient | undefined;
-  private readonly runtime = new ContainerRuntime(process.env);
 
   /** Starts LocalStack with Secrets Manager only and points the SDK credential chain at it. */
   async start(): Promise<void> {
-    Object.assign(process.env, LocalStackSecretsServer.CREDENTIAL_VARIABLES);
-    this.container = await new GenericContainer(LocalStackSecretsServer.IMAGE)
-      .withAutoCleanup(this.runtime.autoCleanup())
-      .withEnvironment({ SERVICES: 'secretsmanager' })
-      .withExposedPorts(LocalStackSecretsServer.PORT)
-      .withWaitStrategy(
-        Wait.forHttp(
-          '/_localstack/health',
-          LocalStackSecretsServer.PORT,
-        ).forStatusCode(200),
-      )
-      .withStartupTimeout(120_000)
-      .start();
+    await this.container.start('secretsmanager');
     this.sdk = new SecretsManagerClient({
       region: this.settings().AWS_REGION,
       endpoint: this.settings().AWS_ENDPOINT_URL,
@@ -53,18 +26,12 @@ export class LocalStackSecretsServer {
   /** Stops the container and closes the client. */
   async stop(): Promise<void> {
     this.sdk?.destroy();
-    await this.container?.stop();
+    await this.container.stop();
   }
 
   /** Region and endpoint of the container, as `AwsClientFactory` takes them. */
   settings(): Required<AwsClientSettings> {
-    if (this.container === undefined) {
-      throw new Error('LocalStack is not started');
-    }
-    return {
-      AWS_REGION: AWS_TEST_SETTINGS.AWS_REGION,
-      AWS_ENDPOINT_URL: `http://${this.container.getHost()}:${this.container.getMappedPort(LocalStackSecretsServer.PORT)}`,
-    };
+    return this.container.settings();
   }
 
   /** A Secrets Manager client of the container; the server closes it. */

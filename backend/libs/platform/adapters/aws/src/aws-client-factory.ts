@@ -1,4 +1,5 @@
 import { LambdaClient } from '@aws-sdk/client-lambda';
+import { S3Client } from '@aws-sdk/client-s3';
 import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import { SNSClient } from '@aws-sdk/client-sns';
@@ -59,6 +60,19 @@ export class AwsClientFactory {
    */
   secretsManager(settings: AwsClientSettings): SecretsManagerClient {
     return new SecretsManagerClient(this.options(settings));
+  }
+
+  /**
+   * Creates the S3 client. With an endpoint (the emulator) it uses path-style
+   * addresses, because the emulator does not resolve one host per bucket.
+   * @param settings Region, endpoint and credentials.
+   * @returns The client.
+   */
+  s3(settings: AwsClientSettings): S3Client {
+    return new S3Client({
+      ...this.options(settings),
+      forcePathStyle: settings.AWS_ENDPOINT_URL !== undefined,
+    });
   }
 
   private options(settings: AwsClientSettings) {

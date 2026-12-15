@@ -18,6 +18,7 @@ import { messagingErrorCatalog } from '@platform/messaging';
 import { bloomErrorCatalog } from '@platform/bloom';
 import { cacheErrorCatalog } from '@platform/cache';
 import { configErrorCatalog } from '@platform/config';
+import { filesErrorCatalog } from '@platform/files';
 import { observabilityErrorCatalog } from '@platform/observability';
 import { schedulingErrorCatalog } from '@platform/scheduling';
 import { persistenceErrorCatalog } from '@platform/persistence';
@@ -37,6 +38,7 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   bloomErrorCatalog,
   cacheErrorCatalog,
   configErrorCatalog,
+  filesErrorCatalog,
   observabilityErrorCatalog,
   schedulingErrorCatalog,
   persistenceErrorCatalog,

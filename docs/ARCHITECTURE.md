@@ -272,7 +272,7 @@ Each external capability is a port in the platform library that uses it (for exa
 | Capability                                     | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
 | ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | Topics (pub/sub)                               | `MessageBus`, `EnvelopePublisher`               | SNS and SQS                                                  | The emulator's SNS and SQS; not built: Kafka, RabbitMQ, Pub/Sub        |
-| Files (planned, not built)                     | `FileStorage`                                   | S3                                                           | Local file system, MinIO                                               |
+| Files                                          | `FileStorage`                                   | S3                                                           | In memory with served links; not built: local file system, MinIO       |
 | Scheduled jobs                                 | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process                                                |
 | Cache and short-lived data                     | `CachePort`, `RateLimiter`, `JobLock`           | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; in memory in `local`                                 |
 | Email                                          | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
@@ -1338,9 +1338,14 @@ Simple flows, with no need to undo, remain as event choreography.
 
 ## Shared capabilities
 
-**Files** (planned, not built; the `files_access` permission and the bucket exist in Terraform)
+**Files** (the storage is built; the `files` service is planned, not built; the `files_access` permission and the bucket exist in Terraform)
 
-The `FileStorage` port offers `put`, `get` (stream), `head`, `delete`, `createUploadUrl`, `createDownloadUrl` and multipart upload. The `files` service stores the metadata and exposes the flow.
+`@platform/files` holds the `FileStorage` port: `put`, `get` (a stream), `head`, `delete`, `createUploadUrl` and `createDownloadUrl`. `FileKeys` checks every key (S3's safe characters, no empty, `.` or `..` segments, at most 1024 characters), media type, size and link lifetime (one second to seven days) before the provider is called; provider failures become `PLATFORM.FILES.STORAGE_FAILED`, retryable when S3 or the network failed. Adapters:
+
+- `S3FileStorage` (`@platform/adapters-aws`): presigned `PutObject` links that sign `Content-Type` and `Content-Length`, so S3 refuses another type or size, and presigned `GetObject` links with `Content-Disposition`.
+- `InMemoryFileStorage`: for `local` and tests. Its links come from `ServedLinks`, an HMAC-SHA256 token with the purpose, key, expiry, type and size, pointing to `/v1/files/links` of the `files` service.
+
+One contract suite (`runFileStorageContract`) runs on both, on S3 against LocalStack with presigned signatures checked. Multipart upload is planned. The `files` service stores the metadata and exposes the flow:
 
 1. `POST /files/upload-intents` with name, type and size. Responds `{ fileId, uploadUrl, headers, expiresAt }`.
 2. The client uploads directly to the URL.
