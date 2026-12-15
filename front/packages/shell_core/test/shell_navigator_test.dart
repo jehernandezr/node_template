@@ -8,18 +8,10 @@ import 'utils/fakes.dart';
 
 final _reader = UserSession(userId: 'u', permissions: {Permission.tasksRead});
 
-MicrofrontendRegistry _registry(List<MicrofrontendManifest> manifests) {
-  final registry = MicrofrontendRegistry();
-  for (final manifest in manifests) {
-    registry.register(manifest);
-  }
-  return registry;
-}
-
 void main() {
   group(ShellNavigator, () {
     test('home is the path of the first menu entry the session sees', () {
-      final registry = _registry([
+      final registry = fakeRegistry([
         fakeManifest(id: TestIds.account, order: 3),
         fakeManifest(
           id: TestIds.tasks,
@@ -68,7 +60,7 @@ void main() {
 
     test('home is null when no entry is visible', () {
       final navigator = ShellNavigator(
-        registry: _registry([
+        registry: fakeRegistry([
           fakeManifest(
             id: TestIds.tasks,
             access: AccessRule.permissions([Permission.tasksRead]),
@@ -84,7 +76,7 @@ void main() {
 
     test('a longer segment is not confused with a shorter one', () {
       final navigator = ShellNavigator(
-        registry: _registry([
+        registry: fakeRegistry([
           fakeManifest(
             id: TestIds.tasks,
             order: 1,
@@ -102,7 +94,7 @@ void main() {
 
     test('landing is home when there is one, else forbidden for a signed-in '
         'user and login for an anonymous one', () {
-      final registry = _registry([
+      final registry = fakeRegistry([
         fakeManifest(
           id: TestIds.tasks,
           access: AccessRule.permissions([Permission.tasksRead]),
@@ -141,7 +133,7 @@ void main() {
     test(
       'a signed-in user reaches an entry that needs a recent second factor',
       () {
-        final registry = _registry([
+        final registry = fakeRegistry([
           fakeManifest(
             id: TestIds.tasks,
             access: AccessRule.mfa(const Duration(minutes: 10)),
@@ -180,7 +172,7 @@ void main() {
 
         final session = ValueNotifier<UserSession>(_reader);
         final navigator = ShellNavigator(
-          registry: _registry(const []),
+          registry: fakeRegistry(const []),
           session: session,
           platform: AppPlatform.web,
           paths: const ShellPaths(),
@@ -206,7 +198,7 @@ void main() {
       );
       addTearDown(router.dispose);
       final navigator = ShellNavigator(
-        registry: _registry(const []),
+        registry: fakeRegistry(const []),
         session: ValueNotifier<UserSession>(UserSession.anonymous()),
         platform: AppPlatform.web,
         paths: const ShellPaths(),
@@ -219,7 +211,7 @@ void main() {
 
     test('signOutAndGoToLogin before attach throws StateError', () async {
       final navigator = ShellNavigator(
-        registry: _registry(const []),
+        registry: fakeRegistry(const []),
         session: ValueNotifier<UserSession>(_reader),
         platform: AppPlatform.web,
         paths: const ShellPaths(),
