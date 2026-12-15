@@ -20,6 +20,8 @@ overrides:
   'engine.io@>=6 <6.6.13': 6.6.13
   # ws 8.21 has GHSA-37g9-w4hg-h9qr; 8.23.0 fixes it.
   'ws@>=8 <8.23.0': 8.23.0
+  # nx 24.0.0 pins semver 7.8.5, which has GHSA-rfgr-cjwv-66j6; 7.8.6 fixes it.
+  'semver@>=7 <7.8.6': 7.8.6
   # glob 10 and 13 (GHSA-3g3m-2fjr-6pw4) is only fixed in the next major version.
   # Jest and test-exclude bring it in as development tools.
   'glob@>=10 <14': 14.0.6
