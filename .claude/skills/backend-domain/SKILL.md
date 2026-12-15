@@ -24,8 +24,8 @@ Pure TypeScript: it only imports `@platform/kernel`. No NestJS, TypeORM, zod, AW
 ## Value objects
 
 - Extend `ValueObject`. Immutable, equal by value, private constructor and `Email.create(raw)` that throws the domain error. <!-- id: backend-domain.9 -->
-- Only for primitives with rules: `Email`, `Money`, `PasswordHash`, `TenantId`. <!-- id: backend-domain.10 -->
-- Money: an integer in the minor unit plus a currency. <!-- id: backend-domain.11 -->
+- Only for primitives with rules: `Email`, `Money`, `Decimal`, `PasswordHash`, `TenantId`. <!-- id: backend-domain.10 -->
+- Money: an integer in the minor unit plus a currency. Rates, percentages, exchange rates and tax bases are a `Decimal`, and every operation that drops digits names its scale and `RoundingMode`. <!-- id: backend-domain.11 -->
 - They never travel in DTOs, events or ORM entities: they are serialized to primitives at the boundary. <!-- id: backend-domain.12 -->
 - Ids: the kernel `Id` (UUIDv7). Created with `IdGenerator` or parsed with `Id.from(raw)`. The event `aggregateId` is `id.value`. <!-- id: backend-domain.13 -->
 - Simple validation in the domain; zod validates complex formats at the edge. <!-- id: backend-domain.14 -->

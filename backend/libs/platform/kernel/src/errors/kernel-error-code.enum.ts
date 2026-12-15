@@ -7,4 +7,5 @@ export enum KernelErrorCode {
   GuardViolation = 'PLATFORM.KERNEL.GUARD_VIOLATION',
   InvalidTenantId = 'PLATFORM.KERNEL.INVALID_TENANT_ID',
   InvalidMoney = 'PLATFORM.KERNEL.INVALID_MONEY',
+  InvalidDecimal = 'PLATFORM.KERNEL.INVALID_DECIMAL',
 }

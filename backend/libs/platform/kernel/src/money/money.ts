@@ -155,7 +155,7 @@ export class Money extends ValueObject<{
    * @returns The formatted amount.
    */
   format(locale: string): string {
-    const digits = Money.digitsOf(this.currency);
+    const digits = Money.fractionDigitsOf(this.currency);
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: this.currency,
@@ -178,8 +178,14 @@ export class Money extends ValueObject<{
     }
   }
 
-  /** Returns the currency decimals according to ISO 4217 (2 for USD, 0 for JPY). */
-  private static digitsOf(currency: string): number {
+  /**
+   * Fraction digits of a currency as `Intl` (CLDR) reports them: 2 for USD, 0 for JPY
+   * and COP. This is what a minor unit means for `Money`; CLDR drops the centavos ISO
+   * 4217 still lists for COP, because they are not used.
+   * @param currency ISO 4217 code.
+   * @returns The number of minor-unit digits.
+   */
+  static fractionDigitsOf(currency: string): number {
     return (
       new Intl.NumberFormat('en', {
         style: 'currency',
