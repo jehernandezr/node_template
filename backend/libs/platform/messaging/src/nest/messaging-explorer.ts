@@ -1,5 +1,6 @@
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
+import { ProviderMethodScanner } from '@platform/kernel/nest';
 import type { MessageEnvelope } from '../envelope/message-envelope.ts';
 import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
 import { SubscribeMetadata } from './subscribe-metadata.ts';
@@ -18,43 +19,24 @@ export class MessagingExplorer implements OnApplicationBootstrap {
   ) {}
 
   /**
-   * The same provider can appear under several tokens (`useExisting`): it is registered once.
+   * Registers each method decorated with `@Subscribe`, with `this` bound to its instance. `ProviderMethodScanner`
+   * walks a provider registered under several tokens (`useExisting`) once.
    */
   onApplicationBootstrap(): void {
-    const seen = new Set<object>();
-    for (const wrapper of this.discovery.getProviders()) {
-      const instance: unknown = wrapper.instance;
-      if (
-        typeof instance !== 'object' ||
-        instance === null ||
-        seen.has(instance)
-      ) {
-        continue;
-      }
-      seen.add(instance);
-      this.registerMethods(instance);
-    }
-  }
-
-  /** Registers each decorated method of `instance` with `this` bound to the instance. */
-  private registerMethods(instance: object): void {
-    const prototype: object | null = Object.getPrototypeOf(instance);
-    if (prototype === null) {
-      return;
-    }
-    for (const name of this.scanner.getAllMethodNames(prototype)) {
-      const method = (instance as Record<string, unknown>)[name];
-      const contract = SubscribeMetadata.contractOf(method);
-      if (contract === null) {
-        continue;
-      }
-      const handler = method as (
-        data: unknown,
-        envelope: MessageEnvelope,
-      ) => unknown;
-      this.dispatcher.register(contract, async (data, envelope) => {
-        await handler.call(instance, data, envelope);
-      });
-    }
+    new ProviderMethodScanner(this.discovery, this.scanner).scan(
+      (instance, _name, method) => {
+        const contract = SubscribeMetadata.contractOf(method);
+        if (contract === null) {
+          return;
+        }
+        const handler = method as (
+          data: unknown,
+          envelope: MessageEnvelope,
+        ) => unknown;
+        this.dispatcher.register(contract, async (data, envelope) => {
+          await handler.call(instance, data, envelope);
+        });
+      },
+    );
   }
 }
