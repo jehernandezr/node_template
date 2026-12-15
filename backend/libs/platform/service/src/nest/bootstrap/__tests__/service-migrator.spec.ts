@@ -12,6 +12,8 @@ import { FixedContextFactory } from './utils/fixed-context-factory.ts';
 import { RecordingMigrationContext } from './utils/recording-migration-context.ts';
 import { FakeMigrationRunner } from './utils/fake-migration-runner.ts';
 import { MigrationRunnerCall } from './utils/migration-runner-call.enum.ts';
+import { RecordingConsole } from './utils/recording-console.ts';
+import { MigrateExitCode } from '../migrate-exit-code.enum.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 const CATALOG_REPORT = { database: 'catalog', applied: ['CatalogProbe'] };
@@ -172,5 +174,61 @@ describe('ServiceMigrator', () => {
       }),
     ).rejects.toMatchObject({ code: ServiceErrorCode.InvalidDefinition });
     expect(contexts.created).toBe(0);
+  });
+
+  describe('command', () => {
+    let output: RecordingConsole;
+
+    beforeEach(() => {
+      output = new RecordingConsole();
+    });
+
+    it('migrates every database when no target is given and prints the report', async () => {
+      await expect(
+        new ServiceMigrator(contexts, output).command(definition, [], {
+          env: {},
+        }),
+      ).resolves.toBe(MigrateExitCode.Success);
+      expect(output.logged.map((line) => JSON.parse(String(line)))).toEqual([
+        {
+          target: MigrationTarget.All,
+          databases: [CATALOG_REPORT, ...SHARD_REPORTS],
+          registrations: REGISTRATIONS,
+        },
+      ]);
+    });
+
+    it('migrates the target of the first argument', async () => {
+      await new ServiceMigrator(contexts, output).command(
+        definition,
+        [MigrationTarget.Catalog],
+        { env: {} },
+      );
+
+      expect(runner.calls).toEqual([{ method: MigrationRunnerCall.Catalog }]);
+    });
+
+    it('prints the usage and creates nothing for an unknown target', async () => {
+      await expect(
+        new ServiceMigrator(contexts, output).command(definition, ['tables'], {
+          env: {},
+        }),
+      ).resolves.toBe(MigrateExitCode.Usage);
+      expect(output.errors).toEqual(['Usage: migrate [catalog|shards|all]']);
+      expect(contexts.created).toBe(0);
+    });
+
+    it('prints the failure instead of throwing it', async () => {
+      const failure = new Error('the database does not respond');
+      runner.failWith(failure);
+
+      await expect(
+        new ServiceMigrator(contexts, output).command(definition, [], {
+          env: {},
+        }),
+      ).resolves.toBe(MigrateExitCode.Failed);
+      expect(output.errors).toEqual([failure]);
+      expect(output.logged).toEqual([]);
+    });
   });
 });

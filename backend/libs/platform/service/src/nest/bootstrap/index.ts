@@ -7,6 +7,7 @@ export * from './service-http-options.ts';
 export * from './service-http-ports.ts';
 export * from './service-migrator-options.ts';
 export * from './service-migrator.ts';
+export * from './migrate-exit-code.enum.ts';
 export * from './termination-signal.enum.ts';
 export * from './termination-target.ts';
 export * from './application-context-factory.ts';
