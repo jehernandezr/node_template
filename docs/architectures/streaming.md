@@ -52,7 +52,7 @@ flowchart LR
 ## Getting a title ready
 
 1. The studio uploads the master through `files` (G1) with a multipart presigned upload; masters are kept under a retention policy (G10) so the title can be transcoded again.
-2. `MediaEvent.MasterUploaded` starts a transcode job (G11): AWS Elemental MediaConvert, or FFmpeg on ECS with GPUs, produces the bitrate ladder (for example 360p to 2160p video and several audio bitrates), packages it as CMAF for HLS and DASH, and encrypts it with keys from the DRM provider.
+2. `MediaEvent.MasterUploaded` starts a transcode job (G11): AWS Elemental MediaConvert, or FFmpeg on ECS with GPUs, produces the bitrate ladder (for example 360p to 2160p video and several audio bitrates), packages one set of CMAF segments that both the HLS and the DASH manifests reference, and encrypts it with CBCS keys obtained from the DRM provider over SPEKE v2, so the same segments play with FairPlay, Widevine and PlayReady.
 3. Captions, thumbnails and the trick-play images come out of the same job.
 4. The asset becomes `Ready` and `catalog` publishes the title when its availability window opens.
 
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Live
 
-- Ingest over RTMP or SRT into AWS Elemental MediaLive (or FFmpeg on ECS), packaged as low-latency HLS with a DVR window.
+- Ingest into AWS Elemental MediaLive over RTMP push or SRT (MediaLive is the SRT caller, so the venue's encoder listens), or FFmpeg on ECS. MediaPackage v2 packages low-latency HLS, about 5 to 10 seconds behind live against 12 to 30 for regular HLS, with a DVR window.
 - A large event puts the purchase behind the waiting room (G18); the CDN absorbs the viewers.
 - Chat and reactions use broadcast channels (G22) with rate limits per user and moderation by the AI module (G24).
 - When the event ends, the recording becomes an on-demand asset through the same `media` pipeline.
@@ -79,7 +79,7 @@ The same pipeline with an audio ladder (AAC at several bitrates), HLS for long e
 - Subscriptions are the template's `billing`, charged through the customer payment gateway (G2).
 - Purchases and rentals are payment intents created with an `Idempotency-Key` (G3), confirmed by the gateway's signed notification (G21), with an entitlement that lasts the rental window.
 - New episodes and the start of a live event are announced by push (G23) to the profiles that follow the title.
-- Digital services sold in Colombia carry VAT, including those of foreign providers, which must collect it (G15); invoices go through the DIAN provider (G16).
+- Digital services used in Colombia carry VAT. A Colombian provider invoices through the DIAN provider (G16); a foreign provider registers in the RUT and files the VAT itself, or opts into the withholding that card issuers and payment methods apply (G15).
 
 ## What the template must add for this system
 
