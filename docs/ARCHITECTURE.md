@@ -10,6 +10,8 @@ The platform is a reusable monorepo for building microservice backends in NestJS
 
 It comes with what every backend needs and is almost never done well from the start: identity with MFA, multitenancy, auditing, messaging with retries, recoverable sagas, files, notifications, usage-based billing and end-to-end traceability.
 
+[docs/architectures](architectures/README.md) designs a cinema chain, a bank core, accounting for companies and persons, and a streaming platform on this template, and lists what the template is missing for each (G1 to G20).
+
 **Principles that guide every decision**
 
 - **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker. Everything external comes in through ports.
