@@ -11,15 +11,12 @@ import {
   ContainerRuntime,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
+import { RouteAccessMatrix } from '@platform/service/test-utils';
 import { TasksTestApp } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
 
 const ANA = ids.next().toString();
-const OUTSIDER = ids.next().toString();
-/** One member per route: the service caches access by permission version and does not request it again. */
-const exactAccessMember = (index: number) =>
-  `0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c${String(index).padStart(2, '0')}`;
 const ROUTES: readonly RouteDefinition[] = Object.values(tasksContract.routes);
 const TENANT = TasksTestApp.TENANT_A;
 
@@ -71,51 +68,19 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
     };
 
-    describe('access matrix', () => {
-      it.each(ROUTES.map((route) => [route.id, route] as const))(
-        '%s answers 401 without a token',
-        async (_id, route) => {
-          const response = await call(app.anonymous(), route);
-
-          expect(response.status).toBe(401);
-        },
-      );
-
-      it.each(ROUTES.map((route) => [route.id, route] as const))(
-        '%s answers 403 to a member without its permission',
-        async (_id, route) => {
-          const member = await app.clientOf({
-            userId: OUTSIDER,
-            tenantId: TENANT,
-            permissions: [],
-          });
-
-          const response = await call(member, route);
-
-          expect(response.status).toBe(403);
-          expect(response.body).toMatchObject({
-            code: PlatformErrorCode.AuthForbidden,
-          });
-        },
-      );
-
-      it.each(ROUTES.map((route, index) => [route.id, route, index] as const))(
-        '%s lets in a member with exactly its permissions',
-        async (_id, route, index) => {
-          const member = await app.clientOf({
-            userId: exactAccessMember(index),
-            tenantId: TENANT,
-            permissions: Object.values(Permission).filter((permission) =>
-              (route.access.permissions ?? []).includes(permission),
-            ),
-          });
-
-          const response = await call(member, route);
-
-          expect(response.status).toBeLessThan(300);
-        },
-      );
-    });
+    new RouteAccessMatrix({
+      routes: ROUTES,
+      anonymous: () => app.anonymous(),
+      memberWith: (userId, permissions) =>
+        app.clientOf({
+          userId,
+          tenantId: TENANT,
+          permissions: Object.values(Permission).filter((permission) =>
+            permissions.includes(permission),
+          ),
+        }),
+      call,
+    }).describe();
 
     it('creates, reads, lists, changes and deletes a task', async () => {
       const created = await create('Prepare the meeting');
