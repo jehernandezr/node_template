@@ -1,9 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { CreateRunUseCase } from './application/create-run.use-case.ts';
-import { EraseRequesterUseCase } from './application/erase-requester.use-case.ts';
 import { PurgeErasedRequestersUseCase } from './application/purge-erased-requesters.use-case.ts';
-import { RestoreRequesterUseCase } from './application/restore-requester.use-case.ts';
 import { ExecuteRunUseCase } from './application/execute-run.use-case.ts';
 import { ExpireRunsUseCase } from './application/expire-runs.use-case.ts';
 import { ExpireRunsJob } from './handlers/expire-runs.job.ts';
@@ -62,8 +60,6 @@ import { RunsTenantMoveManifest } from './adapters/runs-tenant-move.manifest.ts'
     DownloadRunUseCase,
     ExpireRunsUseCase,
     ExpireRunsJob,
-    EraseRequesterUseCase,
-    RestoreRequesterUseCase,
     PurgeErasedRequestersUseCase,
     PurgeErasedRequestersJob,
     RunsConsumer,

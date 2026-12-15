@@ -10,6 +10,7 @@ import {
   ReplicaRunners,
   TenantMaintenanceSession,
   TypeOrmTransactionManager,
+  UserErasureCycle,
   UserErasures,
 } from '@platform/persistence';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.ts';
@@ -37,7 +38,7 @@ import {
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,
- * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister` and `ShardedRelayScopes`, with the wiring
+ * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures` and `UserErasureCycle`, with the wiring
  * of `PlatformEntityManagers`. It is global and exports each class: the service passes its type to `MessagingModule`
  * (`outboxStore`, `processedStore`, `relayScopes`), to `ShardingModule` (directory) and to `PersistenceModule`
  * (`shardLister: DirectoryShardLister`). Requires `PersistenceModule` and `ShardingModule`.
@@ -80,6 +81,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         DirectoryShardLister,
         ShardedRelayScopes,
         UserErasures,
+        UserErasureCycle,
       ],
     };
   }
@@ -95,6 +97,15 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
           managers: EntityManagerProvider,
         ) => new TypeOrmUserErasures(shards, maintenance, managers),
         inject: [AcrossShards, TenantMaintenanceSession, EntityManagerProvider],
+      },
+      {
+        provide: UserErasureCycle,
+        useFactory: (
+          erasures: UserErasures,
+          clock: Clock,
+          logger: LoggerPort,
+        ) => new UserErasureCycle(erasures, clock, logger),
+        inject: [UserErasures, Clock, LoggerPort],
       },
       {
         provide: PlatformEntityManagers,

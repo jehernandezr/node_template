@@ -20,10 +20,8 @@ import { TypeOrmTaskMaintenance } from './adapters/typeorm-task-maintenance.ts';
 import { TypeOrmTaskRepository } from './adapters/typeorm-task.repository.ts';
 import { TasksController } from './handlers/tasks.controller.ts';
 import { TasksSettings } from '../../tasks.settings.ts';
-import { EraseUserFromTasksUseCase } from './application/erase-user-from-tasks.use-case.ts';
 import { PurgeDeletedTasksUseCase } from './application/purge-deleted-tasks.use-case.ts';
 import { PurgeErasedAuthorsUseCase } from './application/purge-erased-authors.use-case.ts';
-import { RestoreUserInTasksUseCase } from './application/restore-user-in-tasks.use-case.ts';
 import { TasksInternalHandler } from './handlers/tasks.internal.ts';
 import { taskModuleShardMigrations } from './adapters/migrations/index.ts';
 import { TasksTenantMoveManifest } from './adapters/tasks-tenant-move.manifest.ts';
@@ -56,10 +54,8 @@ import { TasksTenantMoveManifest } from './adapters/tasks-tenant-move.manifest.t
     ListTaskChangesUseCase,
     PurgeDeletedTasksJob,
     PurgeErasedAuthorsJob,
-    EraseUserFromTasksUseCase,
     PurgeDeletedTasksUseCase,
     PurgeErasedAuthorsUseCase,
-    RestoreUserInTasksUseCase,
     TasksInternalHandler,
   ],
 })

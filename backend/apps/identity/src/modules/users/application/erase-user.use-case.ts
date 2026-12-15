@@ -1,21 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import type { EraseUserResult } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { UserErasures } from '@platform/persistence';
+import { UserErasureCycle } from '@platform/persistence';
 import { SessionsFacade } from '../../sessions/index.ts';
 import { UserReader } from './user-reader.ts';
 
 /**
  * Last step of `DeleteAccount`: marks the user erased and revokes its sessions. The account is already suspended by the
  * first step, so it cannot sign in again; `PurgeErasedUsersUseCase` deletes its personal data once the grace period
- * ends, and `RestoreUserUseCase` undoes the erase before that. Repeating it keeps the first instant, and a user that
+ * ends, and `UserErasureCycle.restore` undoes the erase before that. Repeating it keeps the first instant, and a user that
  * is no longer in the directory was purged already.
  */
 @Injectable()
 export class EraseUserUseCase {
   constructor(
     private readonly reader: UserReader,
-    private readonly erasures: UserErasures,
+    private readonly erasures: UserErasureCycle,
     private readonly sessions: SessionsFacade,
     private readonly clock: Clock,
   ) {}
@@ -26,13 +26,12 @@ export class EraseUserUseCase {
    * @returns Since when the user is erased.
    */
   async execute(userId: string): Promise<EraseUserResult> {
-    const now = this.clock.now();
     const ref = await this.reader.refOf(userId);
     if (ref === null) {
-      return { userId, erasedAt: now.toISOString() };
+      return { userId, erasedAt: this.clock.now().toISOString() };
     }
-    const erasedAt = await this.erasures.mark(ref, now);
+    const receipt = await this.erasures.erase(ref);
     await this.sessions.forget(ref);
-    return { userId, erasedAt: erasedAt.toISOString() };
+    return receipt;
   }
 }

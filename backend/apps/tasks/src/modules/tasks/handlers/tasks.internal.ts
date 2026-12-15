@@ -12,17 +12,15 @@ import {
 } from '@contracts/tasks';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
+import { UserErasureCycle } from '@platform/persistence';
 import { RpcOutcome } from '@platform/primitives';
-import { EraseUserFromTasksUseCase } from '../application/erase-user-from-tasks.use-case.ts';
 import { ListTaskChangesUseCase } from '../application/list-task-changes.use-case.ts';
-import { RestoreUserInTasksUseCase } from '../application/restore-user-in-tasks.use-case.ts';
 
 /** Internal RPCs of tasks: erasing and restoring a user for the account deletion saga and the change feed for reports. */
 @Injectable()
 export class TasksInternalHandler {
   constructor(
-    private readonly eraseUser: EraseUserFromTasksUseCase,
-    private readonly restoreUser: RestoreUserInTasksUseCase,
+    private readonly erasures: UserErasureCycle,
     private readonly changes: ListTaskChangesUseCase,
   ) {}
 
@@ -36,12 +34,8 @@ export class TasksInternalHandler {
   async eraseUserData(
     input: EraseTasksUserInput,
   ): Promise<HandlerResult<EraseTasksUserResult>> {
-    const erasedAt = await this.eraseUser.execute(input.user);
     return {
-      outcome: RpcOutcome.success({
-        userId: input.user.userId,
-        erasedAt: erasedAt.toISOString(),
-      }),
+      outcome: RpcOutcome.success(await this.erasures.erase(input.user)),
     };
   }
 
@@ -55,9 +49,10 @@ export class TasksInternalHandler {
   async restoreUserData(
     input: RestoreTasksUserInput,
   ): Promise<HandlerResult<RestoreTasksUserResult>> {
-    const restored = await this.restoreUser.execute(input.user.userId);
     return {
-      outcome: RpcOutcome.success({ userId: input.user.userId, restored }),
+      outcome: RpcOutcome.success(
+        await this.erasures.restore(input.user.userId),
+      ),
     };
   }
 

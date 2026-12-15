@@ -5,7 +5,6 @@ import { ConfirmEmailVerificationUseCase } from './application/confirm-email-ver
 import { EraseUserUseCase } from './application/erase-user.use-case.ts';
 import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.ts';
 import { PurgeUserUseCase } from './application/purge-user.use-case.ts';
-import { RestoreUserUseCase } from './application/restore-user.use-case.ts';
 import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.ts';
 import { RegisterUserUseCase } from './application/register-user.use-case.ts';
 import { RequestEmailChangeUseCase } from './application/request-email-change.use-case.ts';
@@ -62,7 +61,6 @@ import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
     ConfirmEmailChangeUseCase,
     ChangeUserStatusUseCase,
     EraseUserUseCase,
-    RestoreUserUseCase,
     PurgeUserUseCase,
     PurgeErasedUsersUseCase,
     PurgeErasedUsersJob,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Clock, DurationMs } from '@platform/kernel';
-import { UserErasures } from '@platform/persistence';
+import { DurationMs } from '@platform/kernel';
+import { UserErasureCycle } from '@platform/persistence';
 import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
 import { ReportsSettings } from '../../../reports.settings.ts';
 import { ReportRunMaintenance } from '../ports/report-run-maintenance.ts';
@@ -14,9 +14,8 @@ export class PurgeErasedRequestersUseCase {
   private readonly graceMs: number;
 
   constructor(
-    private readonly erasures: UserErasures,
+    private readonly erasures: UserErasureCycle,
     private readonly maintenance: ReportRunMaintenance,
-    private readonly clock: Clock,
     settings: ReportsSettings,
   ) {
     this.graceMs = settings.values.REPORTS_ERASURE_GRACE_DAYS * DurationMs.Day;
@@ -26,17 +25,12 @@ export class PurgeErasedRequestersUseCase {
    * Replaces each requester marked before the cutoff, one by one.
    * @returns How many users were purged.
    */
-  async execute(): Promise<number> {
-    const due = await this.erasures.dueBefore(
-      new Date(this.clock.now().getTime() - this.graceMs),
-    );
-    for (const user of due) {
-      await this.maintenance.replaceRequester(
+  execute(): Promise<number> {
+    return this.erasures.purge(this.graceMs, (user) =>
+      this.maintenance.replaceRequester(
         user.userId,
         ReportsDefaults.erasedRequester,
-      );
-      await this.erasures.unmark(user.userId);
-    }
-    return due.length;
+      ),
+    );
   }
 }

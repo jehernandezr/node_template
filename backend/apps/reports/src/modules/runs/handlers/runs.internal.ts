@@ -9,17 +9,13 @@ import {
 } from '@contracts/reports';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
+import { UserErasureCycle } from '@platform/persistence';
 import { RpcOutcome } from '@platform/primitives';
-import { EraseRequesterUseCase } from '../application/erase-requester.use-case.ts';
-import { RestoreRequesterUseCase } from '../application/restore-requester.use-case.ts';
 
 /** Erasing and restoring a user's data in reports, for the account deletion saga. */
 @Injectable()
 export class RunsInternalHandler {
-  constructor(
-    private readonly eraseRequester: EraseRequesterUseCase,
-    private readonly restoreRequester: RestoreRequesterUseCase,
-  ) {}
+  constructor(private readonly erasures: UserErasureCycle) {}
 
   /**
    * Internal RPC that hides a user as requester of the runs until the purge replaces it.
@@ -31,12 +27,8 @@ export class RunsInternalHandler {
   async eraseUserData(
     input: EraseReportsUserInput,
   ): Promise<HandlerResult<EraseReportsUserResult>> {
-    const erasedAt = await this.eraseRequester.execute(input.user);
     return {
-      outcome: RpcOutcome.success({
-        userId: input.user.userId,
-        erasedAt: erasedAt.toISOString(),
-      }),
+      outcome: RpcOutcome.success(await this.erasures.erase(input.user)),
     };
   }
 
@@ -50,9 +42,10 @@ export class RunsInternalHandler {
   async restoreUserData(
     input: RestoreReportsUserInput,
   ): Promise<HandlerResult<RestoreReportsUserResult>> {
-    const restored = await this.restoreRequester.execute(input.user.userId);
     return {
-      outcome: RpcOutcome.success({ userId: input.user.userId, restored }),
+      outcome: RpcOutcome.success(
+        await this.erasures.restore(input.user.userId),
+      ),
     };
   }
 }
