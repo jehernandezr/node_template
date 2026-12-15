@@ -159,6 +159,16 @@ Every return is a new instant payment that references the original. The history 
 - Each system must reach 99.8% monthly availability. Accounting closes and reconciliation cycles must never stop instant payments.
 - In the template, Bre-B is one `rails` adapter (G7) against the operator's API, with the 10 and 45 second timeouts as its resilience policy. The returns are their own sagas in `transfers`, and the receipt is a PDF in G1 storage.
 
+## ACH and PSE
+
+CENIT's rules are public: Operating and Services Circular DSP-152 and its operating manual (February 2025). The technical specification manual with the file layout, and the reason code lists, are separate documents of the central bank. ACH Colombia's own rules for its ACH and for PSE are not published; they come with the contract.
+
+- CENIT clears in five cycles each banking day and is closed on weekends and holidays: 7:30 to 10:30, 11:00 to 13:00, 13:30 to 15:00, 15:30 to 17:15 and 17:45 to 18:45. Output files of the last cycle are placed by 19:15. A file sent outside the window waits for the next cycle.
+- Entries follow the NACHA classes `PPD`, `CCD` and `CTX`, as credits or debits. A debit needs a prenotification first, and the receiving bank must validate it; a credit prenotification is optional.
+- The receiving bank credits or debits its customer within the next cycle, respecting the value date. A return for a valid reason goes in the next cycle with the same value date. A return caused by the customer's rejection can be sent up to 15 calendar days after the entry. A return can itself be returned once, by the second cycle of the next banking day.
+- Each cycle settles net positions in the banks' deposit accounts. When a bank lacks funds, an algorithm pulls its entries by priority: in cycles 1 to 3 they move to the next cycle, and in cycles 4 and 5 they are rejected. Output files stay available for two months.
+- In the template, CENIT and ACH Colombia are `rails` adapters that build a file per cycle, collect the output and return files after each cycle, and post the cycle's net result to the clearing ledger account. The cycle calendar is a versioned table, since holidays change by year.
+
 ## Reconciliation
 
 - Every day `reconciliation` loads each rail's settlement report and the central bank account statement (G7) and matches them against the clearing ledger accounts (G8).
