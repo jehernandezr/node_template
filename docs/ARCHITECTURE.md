@@ -10,6 +10,8 @@ The platform is a reusable monorepo for building microservice backends in NestJS
 
 It comes with what every backend needs and is almost never done well from the start: identity with MFA, multitenancy, auditing, messaging with retries, recoverable sagas, files, notifications, usage-based billing and end-to-end traceability.
 
+[docs/architectures](architectures/README.md) designs a cinema chain, a bank core, accounting for companies and persons, and a streaming platform on this template, and lists what the template is missing for each (G1 to G25).
+
 **Principles that guide every decision**
 
 - **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker. Everything external comes in through ports.
@@ -267,21 +269,20 @@ The `notifications` lifecycle ships in the initial bundle with the manifest, so 
 
 Each external capability is a port in the platform library that uses it (for example `CachePort` in `@platform/cache` or `RateLimiter` in `@platform/rate-limit`), with one adapter per provider in `backend/libs/platform/adapters/<provider>` (today `aws`, `postgres` and `valkey`). Business code talks to the port; each service's module picks the adapter by configuration. Changing clouds means writing new adapters and different Terraform.
 
-| Capability                 | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
-| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Topics (pub/sub)           | `TopicPublisher`                                | SNS                                                          | In memory; Google Pub/Sub, Kafka                                       |
-| Queues                     | `QueueSender`, `QueueConsumer`                  | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
-| Files                      | `FileStorage`                                   | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
-| Scheduled jobs             | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
-| Cache and short-lived data | `Cache`, `KeyValueStore`                        | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
-| Email                      | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
-| Push                       | `PushSender`                                    | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
-| Secrets                    | `SecretSource`                                  | Secrets Manager                                              | Environment variables; Vault                                           |
-| Feature flags              | OpenFeature                                     | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
-| Real time                  | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
-| Signatures and encryption  | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                             |
-| Compute entry point        | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
-| Observability              | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
+| Capability                                     | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
+| ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Topics (pub/sub)                               | `MessageBus`, `EnvelopePublisher`               | SNS and SQS                                                  | The emulator's SNS and SQS; not built: Kafka, RabbitMQ, Pub/Sub        |
+| Files (planned, not built)                     | `FileStorage`                                   | S3                                                           | Local file system, MinIO                                               |
+| Scheduled jobs                                 | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process                                                |
+| Cache and short-lived data                     | `CachePort`, `RateLimiter`, `JobLock`           | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; in memory in `local`                                 |
+| Email                                          | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
+| Push (planned, not built)                      | `PushSender`                                    | APNs, FCM and Web Push directly                              | In memory; `none` in deployed environments today                       |
+| Secrets                                        | `SecretSource`                                  | Secrets Manager                                              | Environment variables                                                  |
+| Feature flags                                  | `FlagStore`, `FlagEvaluator`                    | Rules from `FEATURE_FLAGS`                                   | In memory; planned: database with Valkey cache, OpenFeature            |
+| Real time                                      | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
+| Signatures and encryption (planned, not built) | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                             |
+| Compute entry point                            | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
+| Observability                                  | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
 
 The messaging topology, the jobs and the buckets are declared in code in an abstract way (topic, queue, job). The AWS Terraform reads those declarations; another provider would have its own module reading the same ones.
 
@@ -779,20 +780,20 @@ export class VoyageEmbeddingAdapter implements EmbeddingProvider {
 
 Retries only apply to operations marked as idempotent, and each dependency has its own circuit breaker and bulkhead. `execute` hands the operation an `AbortSignal` per attempt to cancel the work when the timeout or the caller's deadline expires.
 
-| Pattern                                   | What it does                                                                 | Where it is used                 |
-| ----------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------- |
-| Timeout                                   | Cuts off slow calls                                                          | Every network call               |
-| Retry with exponential backoff and jitter | Retries only transient errors on idempotent operations                       | HTTP clients, Valkey, queues     |
-| Circuit breaker                           | Stops calling a dependency that is down and tries it again after an interval | External APIs, AI, email         |
-| Bulkhead                                  | Limits concurrent calls per dependency                                       | AI, queries across shards, files |
-| Fallback                                  | Responds degraded: previous cache, alternate provider or default value       | Reads, AI, feature flags         |
-| Load shedding                             | Responds 503 with `Retry-After` when load exceeds a threshold                | HTTP gateway and real time       |
+| Pattern                                   | What it does                                                                 | Where it is used                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| Timeout                                   | Cuts off slow calls                                                          | Database, cache, queues, internal API            |
+| Retry with exponential backoff and jitter | Retries only transient errors on idempotent operations                       | Database, queues, internal API                   |
+| Circuit breaker                           | Stops calling a dependency that is down and tries it again after an interval | Database, cache, Valkey, external APIs           |
+| Bulkhead                                  | Limits concurrent calls per dependency                                       | Cache-aside loads; any policy that configures it |
+| Fallback                                  | Responds degraded: database instead of cache, local limits instead of Valkey | Cache, rate limiting, Bloom filters, routing     |
+| Load shedding (planned, not built)        | Responds 503 with `Retry-After` when load exceeds a threshold                | HTTP gateway and real time                       |
 
 - **Valkey failure**: caches, routing, Bloom filters, rate limiting and flags degrade (database reads, local limits, last known value); revocation, replay, lockout and the write gate fail closed with a retryable 503. Valkey is required outside `local`.
 - In-house liveness and readiness **health checks**, without `@nestjs/terminus` (F4 design, section 9); an instance without its critical dependencies leaves the load balancer. Valkey is not one of them.
 - **Infrastructure**: RDS and Valkey in Multi-AZ with automatic failover in staging and prod.
 - Each policy emits metrics and spans (circuit state, retries, rejections).
-- **Failure tests**: in integration, Toxiproxy injects latency and outages between the services and their dependencies.
+- **Failure tests** (planned, not built): Toxiproxy between the services and their dependencies in integration, to inject latency and outages.
 
 **Bloom filters**
 
@@ -1346,28 +1347,33 @@ The `FileStorage` port offers `put`, `get` (stream), `head`, `delete`, `createUp
 **Scheduled jobs**
 
 ```ts
-@ScheduledJob({ id: JobId.PurgeLoginAttempts, cron: '0 3 * * *', timezone: 'America/Bogota' })
-export class PurgeLoginAttemptsJob implements JobHandler { ... }
-
-await this.scheduler.scheduleOnce(JobId.ExpireTrial, at, { tenantId });
+@Injectable()
+export class AdvanceDunningJob extends ScheduledJob {
+  readonly name = BillingJob.AdvanceDunning;
+  readonly schedule: JobSchedule = { kind: JobScheduleKind.Interval, everyMs: 60 * 60_000 };
+  override readonly exclusive = true;
+  override async run(context?: JobContext): Promise<void> { ... }
+}
 ```
 
-- Jobs are `ScheduledJob` classes run by `@platform/scheduling` inside the worker, in AWS (always-on Fargate worker) and locally.
-- A distributed lock in Valkey prevents double runs.
-- `job_runs` table: status, duration, error and `traceId`. View and manual run in the backoffice.
-- Included jobs: future partitions, retention purge, billing period close, saga recovery, outbox sweep, deprecation notices.
+- A job extends `ScheduledJob` (`@platform/kernel`) with an enum name, a schedule (`Interval` with optional jitter, or `Cron` in UTC) and a timeout. `@platform/scheduling` runs it in the worker, in AWS (always-on Fargate worker) and locally.
+- An `exclusive` job takes the `JobLock` (Valkey in deployed environments, in process locally), so two instances never run it at once.
+- Each run emits metrics and a span with its `traceId`; there is no table of runs.
+- Built jobs: billing period close and dunning; identity purges, partition rotation, lookup sweep, API key usage flush and tenant-move clean-up; notification purges and delivery retries; reports expiry, backfill and purge; tasks purges.
+- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`), a `job_runs` history and a manual run from the backoffice.
 
 **Feature flags**
 
-- OpenFeature as the standard port. In-house default provider (definitions in the database, cache in Valkey); AppConfig or flagd as alternatives.
-- Targeting by tenant, plan, user, group and percentage.
-- Flags as an enum (`Flag.NewReports`) and use in endpoints: `@Endpoint({ flag: Flag.NewReports })`.
-- The log level is also controlled by a flag.
+- `@platform/flags`: a `FlagStore` holds rules (`FlagRule`) and `FlagEvaluator` turns them on by tenant, plan, user, group and rollout percentage. `FLAGS_STORE` selects the store: `config` reads the rules from `FEATURE_FLAGS`, `memory` is for `local` and tests.
+- Flags are the `FeatureFlag` enum of the contracts. Identity resolves the user's flags into the access grant, a route requires them with `Access.authenticated({ flags: [FeatureFlag.NewReports] })` and the front reads them from the session to show or hide a microfrontend.
+- **Planned, not built**: rules in the database with a Valkey cache, an OpenFeature provider, and the log level as a flag.
 
 **Webhooks and signatures**
 
-- Reusable `SignatureVerifier` utility with swappable schemes (`SignatureScheme.HmacSha256`, `StandardWebhooks`, per-provider schemes). It validates signature, time window and nonce in Valkey against replays.
-- **Incoming webhooks**: an endpoint is marked with `@Endpoint({ auth: AuthMethod.Signature, signature: SignatureScheme.HmacSha256 })`. Only the services that need them declare them.
+**Planned, not built.** The `Webhooks` plan feature exists; the verification and delivery do not.
+
+- A reusable `SignatureVerifier` with swappable schemes (HMAC-SHA256, Standard Webhooks, per-provider schemes) that checks the signature, the time window and a nonce in Valkey against replays.
+- **Incoming webhooks**: a route declares that it is authenticated by a signature instead of a token. Only the services that need them declare them.
 - **Outgoing webhooks** (optional module): tenants register URLs and events of interest; deliveries follow the Standard Webhooks specification (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with exponential retries through a queue, a record of each delivery, deactivation after repeated failures and secret rotation.
 
 ## Notifications
