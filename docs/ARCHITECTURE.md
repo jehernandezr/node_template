@@ -10,7 +10,7 @@ The platform is a reusable monorepo for building microservice backends in NestJS
 
 It comes with what every backend needs and is almost never done well from the start: identity with MFA, multitenancy, auditing, messaging with retries, recoverable sagas, files, notifications, usage-based billing and end-to-end traceability.
 
-[docs/architectures](architectures/README.md) designs a cinema chain, a bank core, accounting for companies and persons, and a streaming platform on this template, and lists what the template is missing for each (G1 to G20).
+[docs/architectures](architectures/README.md) designs a cinema chain, a bank core, accounting for companies and persons, and a streaming platform on this template, and lists what the template is missing for each (G1 to G25).
 
 **Principles that guide every decision**
 
