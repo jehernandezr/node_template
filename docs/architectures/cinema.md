@@ -22,15 +22,15 @@ erDiagram
   ORDER ||--o{ PAYMENT : "paid by"
 ```
 
-| Concept     | Rules                                                                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| City, venue | A venue has an address, coordinates and a time zone (G14), opening hours and its box office                                                                      |
-| Auditorium  | Format (2D, 3D, IMAX, VIP), capacity and a seat map with versions. A showtime keeps the version it was sold on, so a later layout change never moves a sold seat |
-| Seat        | Row, number and kind (standard, preferential, wheelchair space, companion, couple). Per showtime it is free, held, sold or blocked by the venue                  |
-| Movie       | Title, duration, age rating from the Colombian film classification, language, subtitles, genres, poster and trailer (G1)                                         |
-| Showtime    | Movie, auditorium, start stored in UTC and shown in the venue's zone, language and format. Two showtimes in one auditorium never overlap, cleaning time included |
-| Order       | Tickets and concession lines with the price, discount and tax breakdown, and its status: `Draft`, `PendingPayment`, `Paid`, `Fulfilled`, `Expired`, `Refunded`   |
-| Concessions | Products and combos with stock per venue. A line is picked up at the stand by scanning the order's QR                                                            |
+| Concept     | Rules                                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| City, venue | A venue has an address, coordinates and a time zone (G14), opening hours and its box office                                                                                                             |
+| Auditorium  | Format (2D, 3D, IMAX, VIP), capacity and a seat map with versions. A showtime keeps the version it was sold on, so a later layout change never moves a sold seat                                        |
+| Seat        | Row, number and kind (standard, preferential, wheelchair space, companion, couple). Per showtime it is free, held, sold or blocked by the venue                                                         |
+| Movie       | Title, duration, age rating from the Ministry of Culture's film classification committee (all audiences, 7, 12, 15, 18; 15 and 18 restrict entry), language, subtitles, genres, poster and trailer (G1) |
+| Showtime    | Movie, auditorium, start stored in UTC and shown in the venue's zone, language and format. Two showtimes in one auditorium never overlap, cleaning time included                                        |
+| Order       | Tickets and concession lines with the price, discount and tax breakdown, and its status: `Draft`, `PendingPayment`, `Paid`, `Fulfilled`, `Expired`, `Refunded`                                          |
+| Concessions | Products and combos with stock per venue. A line is picked up at the stand by scanning the order's QR                                                                                                   |
 
 ## Services
 
@@ -80,11 +80,12 @@ sequenceDiagram
 - A failed or expired payment compensates: release the seats and the stock, cancel the intent.
 - PSE and Bre-B confirm asynchronously, so a payment can arrive after the hold expired. If the seat was sold again meanwhile, `payments` refunds the payment and the customer is told; otherwise the seat is sold.
 - The QR holds a signed token with the order and the ticket (G25). The door scanner checks the signature offline with the public key and syncs check-ins when it is back online.
+- A showtime rated 15 or 18 restricts entry by age: the order warns at checkout and the door staff check the customer's document.
 
 ## Premieres
 
 - A waiting room (G18) admits customers to the seat map at the rate `booking` can take; the rest see their position.
-- Rate limits per customer and per IP with `@platform/rate-limit`, and a maximum of seats per order.
+- `@platform/http` already rate-limits by IP before sign-in and by user after it; `booking` adds a maximum of seats per order and per customer for the showtime.
 - A hold expires by its TTL; a job releases expired `Draft` orders, so a crash never keeps seats blocked.
 - Posters and showtimes are read through CloudFront with short cache times.
 - The funnel (seat map opened, seats held, checkout started, paid) goes to the analytics stream (G12) to size premieres and tune hold times.
@@ -92,9 +93,9 @@ sequenceDiagram
 ## Money, taxes and documents
 
 - Prices are integer minor units with currency (`Money`); percentages and tax bases need `Decimal` (G4).
-- Tickets and food do not carry the same taxes, and the rules change by year; `pricing` applies them per item category (G15) and the order keeps the breakdown.
-- Each sale needs its electronic document before the DIAN: the electronic equivalent document for cinema tickets and the POS or electronic invoice for concessions, issued after the payment is captured (G16).
-- The exhibitor pays the film development contribution of Law 814 of 2003 on box office revenue; `reports` produces the base per period.
+- Tickets and food do not carry the same taxes. Cinema tickets are excluded from VAT today, and a bill in Congress would tax tickets above four UVT; food and drinks from the concession stand carry the national consumption tax (INC) instead of VAT (DIAN Concept 10492 of 2026). The rules change by date, so `pricing` versions them per item category (G15) and the order keeps the breakdown.
+- Each sale needs its electronic document before the DIAN: the electronic equivalent document for cinema tickets (Resolution 165 of 2023; it shows the auditorium, the seats, the venue's address and the showtime) and the POS equivalent document or electronic invoice for concessions, issued after the payment is captured (G16).
+- The exhibitor pays the film development contribution of Law 814 of 2003, 8.5% of net box office revenue, reduced when it screens qualifying Colombian short films; `reports` produces the base per period and the short films shown.
 - `payments` reconciles the gateway's settlement report against captured payments and refunds (G7, G8).
 - Customer data follows Law 1581 of 2012 (habeas data): consent at sign-up and erasure through `UserErasureCycle`.
 
