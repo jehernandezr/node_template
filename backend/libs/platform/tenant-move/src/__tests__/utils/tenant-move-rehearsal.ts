@@ -106,6 +106,16 @@ export interface WritesRehearsalReport {
   readonly copyBatchSize: number;
 }
 
+/** What a service adds to the move cases every service runs. */
+export interface ServiceMoveCases {
+  /** Rows each table gets per tenant; 2 by default. */
+  readonly rowsPerTable?: number;
+  /** Whether the writers also insert during the copy, or only update; `true` by default. */
+  readonly inserts?: boolean;
+  /** Further checks on the moved tenant, such as its region. */
+  readonly afterMove?: (report: RehearsalReport) => Promise<void>;
+}
+
 /**
  * Move rehearsal of a service on its real migrations: a PostgreSQL with two shards and `TenantMoves`
  * wired without NestJS, with the directory in memory and the fence in the shards. Each shard is a target group with
@@ -256,6 +266,43 @@ export class TenantMoveRehearsal {
       { transfer: this.batchTransfer(options), options },
       writesPerWriter,
     );
+  }
+
+  /**
+   * Declares, in the current suite, the move cases every service passes on its migrations: the rehearsal starts and
+   * stops with the suite, a tenant moves whole and unchanged and leaves its neighbour alone, and a tenant moves while
+   * its service keeps writing without losing a committed write.
+   * @param cases What the service adds to them.
+   */
+  describeServiceMove(cases: ServiceMoveCases = {}): void {
+    const rows = cases.rowsPerTable ?? 2;
+    beforeAll(() => this.start());
+    afterAll(() => this.stop());
+
+    it('moves every table of a tenant to another shard without losing or changing a row and leaves its neighbour alone', async () => {
+      const report = await this.rehearse(rows);
+
+      expect(report.verified).toBe(true);
+      expect(report.movedRows).toEqual(this.everyTable(rows));
+      expect(report.verifiedSource).toEqual(report.seeded);
+      expect(report.verifiedTarget).toEqual(report.seeded);
+      expect(report.leftInSource).toEqual(this.everyTable(0));
+      expect(report.neighbourAfter).toEqual(report.neighbourBefore);
+      await cases.afterMove?.(report);
+    });
+
+    it('moves a tenant whose service keeps writing during the copy, without losing or changing a committed write', async () => {
+      const report = await this.rehearseUnderWrites(
+        rows,
+        cases.inserts ?? true,
+      );
+
+      expect(report.verified).toBe(true);
+      expect(report.acked).toBeGreaterThan(0);
+      expect(report.rejected).toBeGreaterThan(0);
+      expect(report.verifiedTarget).toEqual(report.verifiedSource);
+      expect(report.sourceAfterSwitch).toEqual(report.verifiedSource);
+    });
   }
 
   /** The same rows in each manifest table, to compare with a report. */
