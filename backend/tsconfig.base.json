@@ -47,6 +47,9 @@
         "./libs/contracts/notifications/src/index.ts"
       ],
       "@contracts/platform": ["./libs/contracts/platform/src/index.ts"],
+      "@contracts/platform/test-utils": [
+        "./libs/contracts/platform/src/__tests__/utils/index.ts"
+      ],
       "@contracts/reports": ["./libs/contracts/reports/src/index.ts"],
       "@contracts/sagas": ["./libs/contracts/sagas/src/index.ts"],
       "@contracts/tasks": ["./libs/contracts/tasks/src/index.ts"],
