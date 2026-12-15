@@ -5,7 +5,7 @@ import {
   InMemoryAuthState,
   TestKeyPair,
 } from '@platform/auth/test-utils';
-import { StaticJwksKeySource } from '@platform/auth';
+import { StaticJwksKeySource } from '@platform/auth/test-utils';
 
 /** Global auth state doubles, with the test signing keys. */
 @Global()
