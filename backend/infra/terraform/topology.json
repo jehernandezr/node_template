@@ -10,6 +10,13 @@
       "description": "Billing events: subscriptions, active features and invoices. Each service subscribes its own queue."
     },
     {
+      "name": "files-events",
+      "fifo": false,
+      "owner": "files",
+      "producers": ["files"],
+      "description": "Files events: accepted uploads and deletions. Each service subscribes its own queue."
+    },
+    {
       "name": "identity-events",
       "fifo": false,
       "owner": "identity",
@@ -350,6 +357,20 @@
       "producers": ["identity", "notifications", "reports", "tasks"]
     },
     {
+      "type": "files.file.deleted.v1",
+      "kind": "event",
+      "target": "files-events",
+      "targetKind": "topic",
+      "owner": "files"
+    },
+    {
+      "type": "files.file.ready.v1",
+      "kind": "event",
+      "target": "files-events",
+      "targetKind": "topic",
+      "owner": "files"
+    },
+    {
       "type": "identity.api-key.created.v1",
       "kind": "event",
       "target": "identity-events",
@@ -530,10 +551,25 @@
       "tasks"
     ],
     "billing": ["identity"],
-    "identity": ["billing", "notifications", "reports", "sagas", "tasks"],
+    "files": ["identity"],
+    "identity": [
+      "billing",
+      "files",
+      "notifications",
+      "reports",
+      "sagas",
+      "tasks"
+    ],
     "notifications": ["identity"],
     "reports": ["billing", "identity", "tasks"],
-    "sagas": ["billing", "identity", "notifications", "reports", "tasks"],
+    "sagas": [
+      "billing",
+      "files",
+      "identity",
+      "notifications",
+      "reports",
+      "tasks"
+    ],
     "tasks": ["billing", "identity"]
   }
 }

@@ -23,6 +23,7 @@
       "@apps/billing/test-utils": [
         "./apps/billing/src/__tests__/utils/index.ts"
       ],
+      "@apps/files/test-utils": ["./apps/files/src/__tests__/utils/index.ts"],
       "@apps/identity/test-utils": [
         "./apps/identity/src/__tests__/utils/index.ts"
       ],
@@ -42,6 +43,7 @@
       "@contracts/backoffice-api": [
         "./libs/contracts/backoffice-api/src/index.ts"
       ],
+      "@contracts/files": ["./libs/contracts/files/src/index.ts"],
       "@contracts/identity": ["./libs/contracts/identity/src/index.ts"],
       "@contracts/notifications": [
         "./libs/contracts/notifications/src/index.ts"
@@ -98,6 +100,7 @@
       "@platform/criteria": ["./libs/platform/criteria/src/index.ts"],
       "@platform/criteria/nest": ["./libs/platform/criteria/src/nest/index.ts"],
       "@platform/files": ["./libs/platform/files/src/index.ts"],
+      "@platform/files/nest": ["./libs/platform/files/src/nest/index.ts"],
       "@platform/files/test-utils": [
         "./libs/platform/files/src/__tests__/utils/index.ts"
       ],

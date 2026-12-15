@@ -485,6 +485,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe al menos dos caracteres para buscar.';
 
   @override
+  String get error_files_file_not_found => 'No encontramos ese archivo.';
+
+  @override
+  String get error_files_file_not_ready =>
+      'El archivo todavía se está subiendo. Espera un momento.';
+
+  @override
+  String get error_files_upload_missing =>
+      'El archivo no terminó de subirse. Súbelo de nuevo.';
+
+  @override
+  String get error_files_upload_mismatch =>
+      'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.';
+
+  @override
   String get error_notifications_inbox_not_found =>
       'No encontramos esa notificación.';
 

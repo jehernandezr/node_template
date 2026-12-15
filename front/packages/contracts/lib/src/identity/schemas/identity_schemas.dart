@@ -3132,6 +3132,8 @@ abstract final class UserAccessSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item87))) {
             addFieldError(
               errors,
@@ -3471,6 +3473,8 @@ abstract final class SessionAccessSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item106))) {
             addFieldError(
               errors,
@@ -11809,6 +11813,8 @@ abstract final class RoleSummarySchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item311))) {
             addFieldError(
               errors,
@@ -12055,6 +12061,8 @@ abstract final class CreateRoleRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item319))) {
             addFieldError(
               errors,
@@ -12210,6 +12218,8 @@ abstract final class UpdateRoleRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item324))) {
             addFieldError(
               errors,
@@ -13065,6 +13075,8 @@ abstract final class ServiceAccountSummarySchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item348))) {
             addFieldError(
               errors,
@@ -13385,6 +13397,8 @@ abstract final class CreateServiceAccountRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item359))) {
             addFieldError(
               errors,
@@ -13570,6 +13584,8 @@ abstract final class UpdateServiceAccountRequestSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item365))) {
             addFieldError(
               errors,
@@ -14916,6 +14932,8 @@ abstract final class ApiKeyPrincipalSchema {
                     'identity:service-accounts:manage',
                     'identity:api-keys:manage',
                     'identity:tenant:manage',
+                    'files:read',
+                    'files:write',
                   }.contains(item403))) {
             addFieldError(
               errors,
@@ -18119,6 +18137,8 @@ abstract final class ListMembersByPermissionInputSchema {
             'identity:service-accounts:manage',
             'identity:api-keys:manage',
             'identity:tenant:manage',
+            'files:read',
+            'files:write',
           }.contains(value488)) {
         addFieldError(
           errors,

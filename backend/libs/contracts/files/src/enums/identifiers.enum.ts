@@ -1,0 +1,41 @@
+/** Error codes of the files service. */
+export enum FilesErrorCode {
+  FileNotFound = 'FILES.FILE.NOT_FOUND',
+  FileNotReady = 'FILES.FILE.NOT_READY',
+  UploadMissing = 'FILES.UPLOAD.MISSING',
+  UploadMismatch = 'FILES.UPLOAD.MISMATCH',
+}
+
+/** Identifiers of the public routes of files. */
+export enum FilesRoute {
+  CreateUploadIntent = 'files.upload-intent.create',
+  CompleteUpload = 'files.file.complete',
+  GetFile = 'files.file.get',
+  GetDownloadLink = 'files.file.download-link',
+  DeleteFile = 'files.file.delete',
+}
+
+/** Identifiers of the internal RPCs of files. */
+export enum FilesRpc {
+  TenantMoveSync = 'files.tenant-move.sync.v1',
+  TenantMoveFinalize = 'files.tenant-move.finalize.v1',
+  TenantMoveAbort = 'files.tenant-move.abort.v1',
+  TenantMovePoint = 'files.tenant-move.point.v1',
+  TenantMoveUnpoint = 'files.tenant-move.unpoint.v1',
+  TenantMoveReopen = 'files.tenant-move.reopen.v1',
+  TenantMoveCleanup = 'files.tenant-move.cleanup.v1',
+  TenantDirectoryPlace = 'files.tenant-directory.place.v1',
+  TenantDirectoryRemove = 'files.tenant-directory.remove.v1',
+  TenantDirectoryDescribe = 'files.tenant-directory.describe.v1',
+}
+
+/** CloudEvents types of the events files publishes. */
+export enum FilesEvent {
+  FileReady = 'files.file.ready.v1',
+  FileDeleted = 'files.file.deleted.v1',
+}
+
+/** Topics where files publishes its events. */
+export enum FilesTopic {
+  Events = 'files-events',
+}

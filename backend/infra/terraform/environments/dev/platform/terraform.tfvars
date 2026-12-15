@@ -2,7 +2,7 @@ region       = "us-east-1"
 state_bucket = "node-template-dev-tfstate"
 
 # One VPC Lattice service per directory under environments/dev/services, for its internal API.
-services = ["backoffice-api", "billing", "identity", "notifications", "reports", "sagas", "tasks"]
+services = ["backoffice-api", "billing", "files", "identity", "notifications", "reports", "sagas", "tasks"]
 
 # The services whose API runs on Lambda: their callers invoke the function directly.
 lambda_api_services = ["tasks"]
@@ -17,8 +17,8 @@ lambda_api_services = ["tasks"]
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
 ses_domain = "dev.example.com"
 
-# Files. Not created without a value.
-# files_cors_allowed_origins    = ["https://app.dev.example.com"]
+# Files: the bucket of the files service, which the web app uploads to with presigned URLs.
+files_cors_allowed_origins = ["https://app.dev.example.com"]
 
 # OpenObserve runs with compute; its root login is observability@<domain> unless set here.
 # observability_root_user_email = "observability@example.com"

@@ -1,4 +1,5 @@
 import {
+  Inject,
   Module,
   RequestMethod,
   type DynamicModule,
@@ -24,6 +25,10 @@ import { SecurityHeadersMiddleware } from './security-headers.middleware.ts';
  */
 @Module({})
 export class HttpModule implements NestModule {
+  constructor(
+    @Inject(HTTP_OPTIONS) private readonly options: HttpModuleOptions,
+  ) {}
+
   /**
    * Registers the contract routes, errors, rate limits and HTTP adapters.
    * @param options Contract, error catalogs and adapters.
@@ -48,16 +53,25 @@ export class HttpModule implements NestModule {
 
   /**
    * Registers, in this order, `RequestContextMiddleware`, `SecurityHeadersMiddleware`,
-   * `OriginPolicyMiddleware` and `JsonBodyPolicyMiddleware` on all routes.
+   * `OriginPolicyMiddleware` and `JsonBodyPolicyMiddleware` on all routes; the last one skips `rawBodyPaths`.
    */
   configure(consumer: MiddlewareConsumer): void {
+    const everyRoute = { path: '{*path}', method: RequestMethod.ALL };
     consumer
       .apply(
         RequestContextMiddleware,
         SecurityHeadersMiddleware,
         OriginPolicyMiddleware,
-        JsonBodyPolicyMiddleware,
       )
-      .forRoutes({ path: '{*path}', method: RequestMethod.ALL });
+      .forRoutes(everyRoute);
+    consumer
+      .apply(JsonBodyPolicyMiddleware)
+      .exclude(
+        ...(this.options.rawBodyPaths ?? []).map((path) => ({
+          path,
+          method: RequestMethod.ALL,
+        })),
+      )
+      .forRoutes(everyRoute);
   }
 }

@@ -20,6 +20,7 @@ export class HttpTestApp {
     readonly catalogs?: readonly (readonly ErrorCatalogEntry[])[];
     readonly env?: Record<string, string>;
     readonly validateOutput?: boolean;
+    readonly rawBodyPaths?: readonly string[];
   }): Promise<StartedHttpTestApp> {
     const keys = TestKeyPair.generate('test-key');
     const module = HttpTestRootModule.forRoot({
@@ -29,6 +30,7 @@ export class HttpTestApp {
       catalogs: [demoErrorCatalog, ...(options.catalogs ?? [])],
       env: options.env ?? {},
       validateOutput: options.validateOutput,
+      rawBodyPaths: options.rawBodyPaths,
     });
     const app: INestApplication = await NestFactory.create(module, {
       abortOnError: false,

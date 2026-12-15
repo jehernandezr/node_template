@@ -4,6 +4,7 @@ import { HealthLikeController } from './health-like.controller.ts';
 import { ItemsController } from './items.controller.ts';
 import { MeController } from './me.controller.ts';
 import { PaymentsController } from './payments.controller.ts';
+import { RawEchoController } from './raw-echo.controller.ts';
 import { SessionController } from './session.controller.ts';
 import { UnavailableController } from './unavailable.controller.ts';
 
@@ -17,4 +18,5 @@ export const DEMO_CONTROLLERS = [
   UnavailableController,
   ClientAddressController,
   PaymentsController,
+  RawEchoController,
 ];

@@ -20,4 +20,9 @@ export interface HttpModuleOptions {
    * skips the check. Without a value, it fails outside `DEPLOY_ENVIRONMENT=prod` and is logged and counted in `prod`.
    */
   readonly validateOutput?: boolean;
+  /**
+   * Paths outside the contract whose handler reads the body itself as a stream, such as the served file links of
+   * `@platform/files`. `JsonBodyPolicyMiddleware` skips them; every other middleware still runs.
+   */
+  readonly rawBodyPaths?: readonly string[];
 }

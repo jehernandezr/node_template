@@ -1,0 +1,96 @@
+import { FileStatus } from '@contracts/files';
+import type { UserRef } from '@contracts/platform';
+import type { FileRecordState } from './file-record-state.ts';
+import type { UploadedObject } from './uploaded-object.ts';
+
+/** What a new upload intent declares. */
+export interface NewFileRecord {
+  readonly id: string;
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly size: number;
+  readonly createdBy: UserRef;
+  readonly now: Date;
+}
+
+/**
+ * A file's metadata and lifecycle. It starts `PendingUpload`; completing it with
+ * what the storage holds accepts it (`Ready`) when the size and type are the
+ * declared ones and rejects it (`Rejected`) otherwise. Both are final.
+ */
+export class FileRecord {
+  private constructor(private state: FileRecordState) {}
+
+  /**
+   * Registers an upload intent.
+   * @param file Name, type, size, author and time.
+   * @returns The record, pending its upload.
+   */
+  static create(file: NewFileRecord): FileRecord {
+    return new FileRecord({
+      id: file.id,
+      fileName: file.fileName,
+      contentType: file.contentType,
+      size: file.size,
+      status: FileStatus.PendingUpload,
+      createdBy: file.createdBy,
+      createdAt: file.now,
+    });
+  }
+
+  /**
+   * Rebuilds a stored record.
+   * @param state Stored state.
+   * @returns The record.
+   */
+  static rehydrate(state: FileRecordState): FileRecord {
+    return new FileRecord(state);
+  }
+
+  /** UUIDv7 that names the file in the API, the row and the storage key. */
+  get id(): string {
+    return this.state.id;
+  }
+
+  /** Current status. */
+  get status(): FileStatus {
+    return this.state.status;
+  }
+
+  /**
+   * Storage key of the bytes: the tenant first, so a tenant's files share a prefix.
+   * @param tenantId Owning tenant.
+   * @returns The key.
+   */
+  storageKey(tenantId: string): string {
+    return `${tenantId}/${this.state.id}`;
+  }
+
+  /**
+   * The stored state.
+   * @returns A read-only copy.
+   */
+  snapshot(): FileRecordState {
+    return this.state;
+  }
+
+  /**
+   * Accepts or rejects a pending upload by what the storage holds. A record
+   * already accepted or rejected does not change.
+   * @param uploaded Size and type of the stored object.
+   * @param now Time of the check.
+   * @returns `true` when the status changed.
+   */
+  complete(uploaded: UploadedObject, now: Date): boolean {
+    if (this.state.status !== FileStatus.PendingUpload) {
+      return false;
+    }
+    const matches =
+      uploaded.size === this.state.size &&
+      uploaded.contentType === this.state.contentType;
+    this.state = matches
+      ? { ...this.state, status: FileStatus.Ready, readyAt: now }
+      : { ...this.state, status: FileStatus.Rejected };
+    return true;
+  }
+}

@@ -1,0 +1,75 @@
+import {
+  defineServiceContract,
+  defineTenantDirectoryRpcs,
+  defineTenantDirectoryDescribeRpc,
+  defineTenantMoveRpcs,
+} from '@contracts/platform';
+import { FilesLimits } from './constants/files.constants.ts';
+import { FileStatus } from './enums/files.enum.ts';
+import {
+  FilesErrorCode,
+  FilesEvent,
+  FilesRoute,
+  FilesRpc,
+  FilesTopic,
+} from './enums/identifiers.enum.ts';
+import { filesErrorCatalog } from './errors/files-error-catalog.ts';
+import {
+  FileDeletedEvent,
+  FileReadyEvent,
+  FilesEventsTopic,
+} from './events/index.ts';
+import * as http from './http/index.ts';
+import * as schemas from './schemas/index.ts';
+
+/** The tenant move RPCs of files, with their exact type to register and call them. */
+export const FilesTenantMoveRpcs = defineTenantMoveRpcs('files');
+
+/** The tenant directory RPCs of files, with their exact type to register and call them. */
+export const FilesTenantDirectoryRpcs = defineTenantDirectoryRpcs('files');
+
+/** The files tenant directory describe call, with its exact type to register and call it. */
+export const FilesTenantDirectoryDescribeRpc =
+  defineTenantDirectoryDescribeRpc('files');
+
+/** Contract of the files service: upload intents, file metadata, signed links and events. */
+export const filesContract = defineServiceContract({
+  service: 'files',
+  description:
+    'Organization files: upload through signed links, metadata, downloads, deletion and the events other services consume.',
+  enums: {
+    FileStatus,
+    FilesErrorCode,
+    FilesRoute,
+    FilesRpc,
+    FilesEvent,
+    FilesTopic,
+  },
+  constants: { FilesLimits },
+  schemas: {
+    FileStatus: schemas.FileStatusSchema,
+    StoredFileView: schemas.StoredFileViewSchema,
+    CreateUploadIntentRequest: schemas.CreateUploadIntentRequestSchema,
+    FileLinkHeader: schemas.FileLinkHeaderSchema,
+    FileLink: schemas.FileLinkSchema,
+    UploadIntent: schemas.UploadIntentSchema,
+    FileRequest: schemas.FileRequestSchema,
+    FileReadyPayload: schemas.FileReadyPayloadSchema,
+    FileDeletedPayload: schemas.FileDeletedPayloadSchema,
+  },
+  routes: {
+    createUploadIntent: http.CreateUploadIntentRoute,
+    completeUpload: http.CompleteUploadRoute,
+    getFile: http.GetFileRoute,
+    getDownloadLink: http.GetDownloadLinkRoute,
+    deleteFile: http.DeleteFileRoute,
+  },
+  rpcs: {
+    ...FilesTenantMoveRpcs,
+    ...FilesTenantDirectoryRpcs,
+    tenantDirectoryDescribe: FilesTenantDirectoryDescribeRpc,
+  },
+  events: { fileReady: FileReadyEvent, fileDeleted: FileDeletedEvent },
+  topics: { events: FilesEventsTopic },
+  errors: { FilesErrorCode: filesErrorCatalog },
+});

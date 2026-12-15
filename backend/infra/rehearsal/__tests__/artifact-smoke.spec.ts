@@ -316,10 +316,11 @@ describe('ArtifactSmoke', () => {
 describe('ServiceArtifacts', () => {
   const artifacts = new ServiceArtifacts(ROOT);
 
-  it('finds the seven deployable services', () => {
+  it('finds the eight deployable services', () => {
     assert.deepEqual(artifacts.services(), [
       'backoffice-api',
       'billing',
+      'files',
       'identity',
       'notifications',
       'reports',

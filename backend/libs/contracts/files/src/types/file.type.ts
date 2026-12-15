@@ -1,0 +1,49 @@
+import type { UserRef } from '@contracts/platform';
+import type { FileStatus } from '../enums/files.enum.ts';
+
+/** A file of the organization. Its bytes live in the storage; this is its metadata. */
+export interface StoredFileView {
+  id: string;
+  fileName: string;
+  contentType: string;
+  /** Size in bytes the upload declared and the storage confirmed. */
+  size: number;
+  status: FileStatus;
+  createdAt: string;
+  /** When the upload was accepted; absent until then. */
+  readyAt?: string;
+  createdBy: UserRef;
+}
+
+/** Request to upload a file: what the client will send. */
+export interface CreateUploadIntentRequest {
+  fileName: string;
+  contentType: string;
+  size: number;
+}
+
+/** A header the client sends with a link. */
+export interface FileLinkHeader {
+  name: string;
+  value: string;
+}
+
+/** A link that grants one upload or download until it expires. */
+export interface FileLink {
+  url: string;
+  method: 'GET' | 'PUT';
+  /** Headers the client sends exactly as given. */
+  headers: FileLinkHeader[];
+  expiresAt: string;
+}
+
+/** The new file and the link the client uploads its bytes to. */
+export interface UploadIntent {
+  file: StoredFileView;
+  upload: FileLink;
+}
+
+/** A file addressed by its id. */
+export interface FileRequest {
+  fileId: string;
+}

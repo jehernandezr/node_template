@@ -3379,7 +3379,9 @@
           "identity:invitations:manage",
           "identity:service-accounts:manage",
           "identity:api-keys:manage",
-          "identity:tenant:manage"
+          "identity:tenant:manage",
+          "files:read",
+          "files:write"
         ],
         "description": "Permission within a tenant."
       },
@@ -5067,7 +5069,9 @@
                 "identity:invitations:manage",
                 "identity:service-accounts:manage",
                 "identity:api-keys:manage",
-                "identity:tenant:manage"
+                "identity:tenant:manage",
+                "files:read",
+                "files:write"
               ]
             }
           }
@@ -5119,7 +5123,9 @@
                 "identity:invitations:manage",
                 "identity:service-accounts:manage",
                 "identity:api-keys:manage",
-                "identity:tenant:manage"
+                "identity:tenant:manage",
+                "files:read",
+                "files:write"
               ]
             }
           }
@@ -5155,7 +5161,9 @@
                 "identity:invitations:manage",
                 "identity:service-accounts:manage",
                 "identity:api-keys:manage",
-                "identity:tenant:manage"
+                "identity:tenant:manage",
+                "files:read",
+                "files:write"
               ]
             }
           }
@@ -5996,7 +6004,9 @@
               "identity:invitations:manage",
               "identity:service-accounts:manage",
               "identity:api-keys:manage",
-              "identity:tenant:manage"
+              "identity:tenant:manage",
+              "files:read",
+              "files:write"
             ]
           },
           "limit": {

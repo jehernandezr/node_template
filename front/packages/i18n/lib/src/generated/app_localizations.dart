@@ -867,6 +867,30 @@ abstract class AppLocalizations {
   /// **'Escribe al menos dos caracteres para buscar.'**
   String get error_tasks_search_query_too_short;
 
+  /// No description provided for @error_files_file_not_found.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos ese archivo.'**
+  String get error_files_file_not_found;
+
+  /// No description provided for @error_files_file_not_ready.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo todavía se está subiendo. Espera un momento.'**
+  String get error_files_file_not_ready;
+
+  /// No description provided for @error_files_upload_missing.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no terminó de subirse. Súbelo de nuevo.'**
+  String get error_files_upload_missing;
+
+  /// No description provided for @error_files_upload_mismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.'**
+  String get error_files_upload_mismatch;
+
   /// No description provided for @error_notifications_inbox_not_found.
   ///
   /// In es, this message translates to:
