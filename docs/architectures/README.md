@@ -1,6 +1,6 @@
 # Reference architectures
 
-These documents test the template against products it does not ship with. Each one designs a real system on top of the platform, says which platform pieces it reuses as they are, and names what the template is missing to build it without inventing infrastructure inside a service.
+These documents test the template against products it does not ship with. Each one designs a real system on top of the platform, says which built pieces it reuses as they are, and names what the template is missing so that no service has to invent its own infrastructure.
 
 | Document                       | System                                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -9,70 +9,75 @@ These documents test the template against products it does not ship with. Each o
 | [accounting.md](accounting.md) | Accounting for companies (IFRS for Colombia, DIAN) and for natural persons               |
 | [streaming.md](streaming.md)   | Video and audio streaming: live and on demand, transcoding, DRM, CDN, playback analytics |
 
-## What the template already covers
+## What the template has today
 
-Every system below reuses these pieces unchanged:
+Built, and reused by every system below as it is:
 
-- Identity with MFA, passkeys, sessions, API keys, groups and permissions as enums, and the access matrix.
-- Multitenancy with RLS, sharding by tenant (tenant → region → shard group → logical shard → instance), `KeyedDatabaseSet` for data routed by a key that is not a tenant, and the tenant move.
-- Typed contracts for routes, internal RPCs, events, queues and errors, validated on both sides.
-- The message bus with outbox, idempotent consumers, retries and dead letters.
-- Sagas with compensation, deadlines and manual intervention.
-- Real time (Socket.IO and SSE), notifications (email, push, in-app), scheduled jobs with a distributed lock.
-- Plans, entitlements, quotas and metering for the SaaS tenant that runs the product.
-- Hybrid search with `pgvector` and `tsvector`, the AI module, feature flags, resilience (retries, breakers, bulkheads, load shedding) and Bloom filters.
-- Auditing (`@Audited` trigger into `audit_log`), traceability by `traceId` and OpenTelemetry.
-- AWS infrastructure in Terraform per stack, the emulator deploy in CI and the runbooks.
+- **Identity**: users, passwords, MFA (TOTP), passkeys, sessions, devices, API keys, invitations, groups, permissions as enums and the generated access matrix. Access tokens are ES256 JWTs with key rotation.
+- **Multitenancy and data**: RLS by tenant, sharding (tenant → region → shard group → logical shard → instance), `KeyedDatabaseSet` for data routed by a key that is not a tenant, replicas, the tenant move between shards and regions, `@Audited` tables with an `audit_log` trigger, and `UserErasureCycle` for erasing a user.
+- **Contracts**: routes, internal RPCs, events, queues and errors in zod, validated on both sides and generated for the Dart front.
+- **Messaging**: SNS and SQS with outbox, idempotent consumers (`ProcessedMessageStore`), retries and dead letters; internal RPCs over HTTP or a direct Lambda invocation, idempotent on the callee.
+- **Sagas**: `backend/apps/sagas` with compensation, forward-only steps, deadlines, suspension and manual intervention from the backoffice.
+- **Shared libraries**: scheduled jobs (`ScheduledJob`, interval or UTC cron, `JobLock` for exclusive runs), rate limiting, cache, quotas and metering, feature flags from configuration, Bloom filters, resilience (timeouts, retries, circuit breakers, bulkheads), text and hybrid search on PostgreSQL (`tsvector`, `pgvector`).
+- **Real time**: SSE and Socket.IO, one stream per user with presence.
+- **Services**: `identity`, `billing` (plans, subscriptions, usage, invoices and dunning for the SaaS tenant), `notifications` (email through SES, in-app inbox, preferences), `reports`, `sagas`, `backoffice-api`, and `tasks` as the sample business service.
+- **Front**: Flutter web and mobile shells with deferred microfrontends.
+- **Infrastructure**: Terraform per stack on AWS (VPC, RDS, ElastiCache, ECS Fargate, Lambda, API Gateway, CloudFront, SES, VPC Lattice), one-off ECS tasks per service at deploy, the AWS emulator deploy in CI, OpenTelemetry to OpenObserve, and the runbooks.
+
+`ARCHITECTURE.md` also describes pieces marked **planned, not built**: the files service, the AI module, push from our own server, webhooks, flags in the database, load shedding, the agreements service and moving a whole shard. The gaps below count them as missing.
 
 ## What the template is missing
 
-The gaps repeat across systems. They are listed once here, ordered by how many systems need them; each system document refers to them by their id.
+The gaps repeat across systems. They are listed once here; each system document refers to them by their id.
 
-| Id  | Capability                            | What to add                                                                                                                                                                                                                 | Cinema | Bank | Accounting | Streaming |
-| --- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----: | :--: | :--------: | :-------: |
-| G1  | Files service                         | Build the planned `files` service and the `FileStorage` port (upload intents, presigned URLs, scan, retention). Statements, receipts, supports, posters and media all need it                                               |   ✓    |  ✓   |     ✓      |     ✓     |
-| G2  | Customer payments                     | A `PaymentGateway` port for end-customer payments (card, PSE, Nequi, Daviplata, Bre-B) with real adapters, payment intents, webhooks and refunds. Today `billing` only charges the SaaS tenant and has no real provider     |   ✓    |  ✓   |            |     ✓     |
-| G3  | Idempotency keys on public endpoints  | `@Endpoint({ idempotent: true })` reads `Idempotency-Key`, stores the first response in `IdempotencyStore` and replays it. Internal RPCs and consumers already have it; HTTP does not                                       |   ✓    |  ✓   |     ✓      |     ✓     |
-| G4  | Decimal arithmetic                    | A `Decimal` value object on `bigint` with an explicit scale and rounding mode, and `Money` on top of it. Rates, interest, FX, unit prices and taxes do not fit integer minor units in a `number`                            |   ✓    |  ✓   |     ✓      |           |
-| G5  | Double-entry ledger                   | `@platform/ledger`: append-only journal, balanced entries, accounts with a normal side, balances per period, reversal instead of update, hash chain. Banking and accounting are built on it; `billing` could post to it too |        |  ✓   |     ✓      |           |
-| G6  | Holds with expiry                     | `@platform/holds`: reserve a scarce unit (seat, stock, funds) for a TTL in Valkey, confirm it into PostgreSQL under a unique constraint, and release it on expiry with an event                                             |   ✓    |  ✓   |            |           |
-| G7  | Partner integrations                  | An integration kit: mTLS clients, JWS/PGP message signing, SFTP exchange (AWS Transfer Family), fixed-width and delimited file codecs, exchange windows as jobs, and a sandbox double per partner in the emulator           |        |  ✓   |     ✓      |     ✓     |
-| G8  | Reconciliation engine                 | Match internal records against external statements by rules (exact, tolerance, many-to-one), keep the unmatched as exceptions with a work queue in the backoffice                                                           |   ✓    |  ✓   |     ✓      |           |
-| G9  | Approvals (maker-checker)             | A request that needs one or more approvers by amount or permission before a use case runs, with limits per role, built on sagas and the access matrix                                                                       |        |  ✓   |     ✓      |           |
-| G10 | Immutable records and legal retention | S3 Object Lock buckets, an archive job that moves closed periods to them, and retention by record type (ten years for accounting books in Colombia)                                                                         |        |  ✓   |     ✓      |     ✓     |
-| G11 | Long-running and heavy workers        | A worker runtime for jobs that last minutes or hours or need a GPU (ECS tasks or AWS Batch), with progress, cancellation and resumption. Today jobs run inside the always-on worker                                         |        |  ✓   |     ✓      |     ✓     |
-| G12 | High-volume event analytics           | A stream (Kinesis or Kafka) and an analytical store (ClickHouse, or S3 with Athena) behind a port. `reports` projections are fine for business reports but not for millions of player or seat-map events                    |   ✓    |      |            |     ✓     |
-| G13 | Guest and anonymous customers         | A customer identity separate from the tenant's staff: guest checkout, social login, phone OTP, and later linking a guest to an account                                                                                      |   ✓    |      |            |     ✓     |
-| G14 | Places and time zones                 | Countries, cities and venues with coordinates and a time zone per place; PostGIS for "near me"; times stored in UTC and shown in the place's zone                                                                           |   ✓    |      |            |           |
-| G15 | Pricing, promotions and taxes         | A rules engine for price lists, discounts, coupons and bundles, and tax rules per item category and jurisdiction (IVA, impuesto al consumo, withholdings)                                                                   |   ✓    |      |     ✓      |     ✓     |
-| G16 | Electronic invoicing provider         | A port to a DIAN technology provider: electronic invoice, credit and debit notes, support document and electronic payroll, with CUFE/CUDE and the status callbacks                                                          |   ✓    |      |     ✓      |     ✓     |
-| G17 | Compliance screening                  | Ports for sanction and PEP list screening, KYC identity verification and transaction monitoring rules (SARLAFT)                                                                                                             |        |  ✓   |            |           |
-| G18 | Waiting room                          | A virtual queue in front of a flash sale (premieres, big releases): tokens issued in order and admitted at a rate the backend holds                                                                                         |   ✓    |      |            |     ✓     |
-| G19 | Media pipeline                        | Ingest (RTMP, SRT, WebRTC), transcoding, HLS/DASH/CMAF packaging, DRM keys, CDN signed cookies and URLs                                                                                                                     |        |      |            |     ✓     |
-| G20 | Regulatory reports                    | Generators of the formats regulators ask for, versioned per year: DIAN exogenous information, the Superfinanciera formats, tax returns. A template per report and a checked sample per version                              |        |  ✓   |     ✓      |           |
+| Id  | Capability                            | What to add                                                                                                                                                                                                                                                                 | Cinema | Bank | Accounting | Streaming |
+| --- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----: | :--: | :--------: | :-------: |
+| G1  | Files service                         | Build the planned `files` service and its `FileStorage` port: upload intents, presigned and multipart uploads, malware scan, retention. Statements, receipts, supports, posters and media all need it                                                                       |   ✓    |  ✓   |     ✓      |     ✓     |
+| G2  | Customer payments                     | A `PaymentGateway` port for end-customer payments (cards, PSE, wallets such as Nequi and Daviplata, Bre-B) with real adapters, payment intents, captures, refunds and the gateway's notifications. Today `billing` charges only the SaaS tenant, with a fake or no provider |   ✓    |      |            |     ✓     |
+| G3  | Idempotency keys on public routes     | `@Endpoint` reads `Idempotency-Key` on routes that declare it, stores the first response in `IdempotencyStore` and replays it. Internal RPCs and consumers already deduplicate; public HTTP routes do not                                                                   |   ✓    |  ✓   |     ✓      |     ✓     |
+| G4  | Decimal arithmetic                    | A `Decimal` value object on `bigint` with an explicit scale and rounding mode. `Money` holds integer minor units in a `number`, which is right for amounts but not for rates, interest, exchange rates, unit prices with more decimals or tax bases                         |   ✓    |  ✓   |     ✓      |           |
+| G5  | Double-entry ledger                   | `@platform/ledger`: append-only journal, entries balanced per currency, accounts with a normal side, balances per account and day, reversals instead of updates, period close. Banking and accounting are built on it                                                       |        |  ✓   |     ✓      |           |
+| G6  | Holds with expiry                     | `@platform/holds`: reserve a scarce unit (a seat, stock, funds) for a TTL in Valkey, confirm it in PostgreSQL under a unique constraint, and release it on expiry                                                                                                           |   ✓    |      |            |           |
+| G7  | Partner integrations                  | An integration kit: mTLS clients, message signing (JWS, PGP), SFTP exchange (AWS Transfer Family), fixed-width and delimited file codecs, exchange windows as jobs, and a sandbox double per partner in the emulator                                                        |   ✓    |  ✓   |     ✓      |           |
+| G8  | Reconciliation                        | Match internal records against external statements by rules (exact, tolerance, many-to-one) and keep the unmatched as exceptions with an owner, worked from the backoffice                                                                                                  |   ✓    |  ✓   |     ✓      |           |
+| G9  | Approvals (maker-checker)             | An action that needs one or more approvers by amount or permission before it runs, with limits per role, built on sagas and the access matrix                                                                                                                               |        |  ✓   |     ✓      |           |
+| G10 | Immutable records and legal retention | S3 Object Lock buckets, an archive job that moves closed periods there, and retention by record type (ten years for accounting books and supports in Colombia)                                                                                                              |        |  ✓   |     ✓      |     ✓     |
+| G11 | Long and heavy jobs                   | Jobs started by the application that last minutes or hours or need a GPU (ECS run tasks or AWS Batch), with progress, cancellation and restart. Today jobs run inside the always-on worker, and one-off ECS tasks only run at deploy                                        |        |  ✓   |     ✓      |     ✓     |
+| G12 | High-volume event analytics           | A stream (Kinesis or Kafka) and an analytical store (ClickHouse, or S3 with Athena) behind ports. `reports` projections serve business reports, not millions of player heartbeats                                                                                           |   ✓    |      |            |     ✓     |
+| G13 | Customers as an audience              | Customers of the tenant's business, separate from its staff: sign-up, social login, phone OTP, guest checkout and linking a guest to an account later. Today every user is staff of a tenant                                                                                |   ✓    |  ✓   |     ✓      |     ✓     |
+| G14 | Places and time zones                 | Countries, cities and venues with coordinates and a time zone per place, PostGIS for "near me", times stored in UTC and shown in the place's zone                                                                                                                           |   ✓    |      |            |           |
+| G15 | Pricing, promotions and taxes         | Price lists, discounts, coupons and bundles, and tax rules per item category and jurisdiction (VAT, consumption tax, withholdings, municipal ICA), versioned by date                                                                                                        |   ✓    |      |     ✓      |     ✓     |
+| G16 | Electronic invoicing                  | A port to a DIAN technology provider: electronic invoice, equivalent documents (POS, cinema tickets), credit and debit notes, support document and electronic payroll, with CUFE or CUDE and the DIAN status                                                                |   ✓    |      |     ✓      |     ✓     |
+| G17 | Compliance screening                  | Ports for sanction and PEP list screening, identity verification (KYC) and transaction monitoring rules (SARLAFT)                                                                                                                                                           |        |  ✓   |            |           |
+| G18 | Waiting room                          | A virtual queue in front of a flash sale: tokens issued in order and admitted at the rate the backend can take                                                                                                                                                              |   ✓    |      |            |     ✓     |
+| G19 | Media pipeline                        | Ingest (RTMP, SRT), transcoding, HLS and DASH packaging over CMAF, DRM key exchange, CloudFront signed cookies                                                                                                                                                              |        |      |            |     ✓     |
+| G20 | Regulatory reports                    | Generators of the formats regulators ask for, versioned per year: DIAN exogenous information, Superfinanciera and UIAF reports, tax return drafts                                                                                                                           |        |  ✓   |     ✓      |           |
+| G21 | Webhooks                              | Build the planned `SignatureVerifier` and signature-authenticated routes for incoming webhooks (payment gateways, DIAN provider), and the outgoing webhooks module                                                                                                          |   ✓    |      |     ✓      |     ✓     |
+| G22 | Broadcast channels in real time       | Publish to a topic that many viewers follow (a showtime's seat map, a live chat). Today `RealtimePublisher` appends to one user's stream                                                                                                                                    |   ✓    |      |            |     ✓     |
+| G23 | Push                                  | Build the planned APNs, FCM and Web Push senders. Today deployed environments use the `none` push sender                                                                                                                                                                    |   ✓    |  ✓   |     ✓      |     ✓     |
+| G24 | AI module and embeddings              | Build the planned `@platform/ai` and a real `EmbeddingProvider`. Hybrid search exists, but only a test embedding provider does                                                                                                                                              |        |      |     ✓      |     ✓     |
+| G25 | Signing and encryption keys           | A `Signer` and `KeyManagement` port on KMS for tokens other than access tokens (ticket QR codes, playback tokens), field-level encryption and keys per tenant                                                                                                               |   ✓    |  ✓   |            |     ✓     |
 
 ## What the generator needs
 
-Building any of these products starts with `nx g`, so the template itself needs:
+A product starts from `pnpm nx run generators:service -- --name=<n>`, so the template itself needs:
 
-1. **Archetypes per service.** `nx g service <name> --archetype crud|ledger|catalog|integration|media-worker`. Each archetype brings its modules, ports, jobs, sample tests and Terraform `service-base` values, so a ledger service starts with its journal tables and a partner integration starts with its sandbox double.
-2. **Optional capabilities per product.** One file at the root (for example `platform.capabilities.json`) that turns on `files`, `ledger`, `holds`, `payments`, `media` or `analytics`. The generator, the Nest modules, the Terraform stacks and the CI jobs read it, and nothing that is off is built or deployed.
-3. **Removing the demo services.** `tasks` and `reports` show how a service is written; a product should be able to drop them with one generator that also removes their contracts, front microfrontend, Terraform and docs.
-4. **Infrastructure modules for the new pieces.** Terraform and emulator support for S3 Object Lock, AWS Transfer Family (SFTP), Kinesis, AWS Batch or ECS run tasks, MediaConvert and MediaLive (or FFmpeg on ECS), CloudFront signed cookies, PrivateLink or site-to-site VPN for partners, and KMS keys per tenant.
-5. **One reference product per archetype in CI.** A small app per archetype that the generator creates and CI builds, tests and deploys to the emulator, so a change to the platform that breaks an archetype fails a pull request.
+1. **Archetypes per service.** An `--archetype` option (`crud`, `ledger`, `integration`, `media-worker`) that brings the modules, ports, jobs, sample tests and `service-base` tfvars of that kind of service, so a ledger service starts with its journal tables and a partner integration with its sandbox double.
+2. **Optional capabilities per product.** One file at the root that turns on `files`, `ledger`, `holds`, `payments`, `media` or `analytics`. The generators, the Nest modules, the Terraform stacks and the CI jobs read it, and nothing that is off is built or deployed.
+3. **Removing the sample service.** `tasks` and its `tasks` microfrontend show how a service is written; a product should drop them with one generator that also removes their contracts, Terraform and docs.
+4. **Infrastructure for the new pieces.** Terraform and emulator support for S3 Object Lock, AWS Transfer Family, Kinesis, AWS Batch or ECS run tasks started by a service, MediaConvert and MediaLive, CloudFront signed cookies, site-to-site VPN or PrivateLink to partners, and KMS keys per tenant.
+5. **A reference product per archetype in CI.** A small app per archetype that the generator creates and CI builds, tests and deploys to the emulator, so a platform change that breaks an archetype fails its pull request.
 
 ## Other systems of the same kind
 
-The same gaps show up in other common products:
-
-| System                                 | Close to         | Gaps it needs most           |
-| -------------------------------------- | ---------------- | ---------------------------- |
-| Event ticketing, concerts, sports      | Cinema           | G6, G18, G2, G13             |
-| Appointments (clinics, salons, hotels) | Cinema           | G6, G14, G2                  |
-| E-commerce and marketplaces            | Cinema           | G2, G6 (stock), G15, G16, G8 |
-| Wallets and lending                    | Bank             | G5, G4, G7, G17, G9          |
-| Insurance (policies and claims)        | Bank, accounting | G5, G9, G10, G20, G1         |
-| Payroll                                | Accounting       | G4, G16, G20, G9             |
-| Clinical records (FHIR)                | Files, approvals | G1, G10, G7                  |
-| Online courses (LMS)                   | Streaming        | G19, G1, G2, G12             |
-| IoT telemetry and fleet tracking       | Streaming        | G12, G14, G11                |
+| System                                 | Close to         | Gaps it needs most                |
+| -------------------------------------- | ---------------- | --------------------------------- |
+| Event ticketing, concerts, sports      | Cinema           | G6, G18, G2, G13, G22             |
+| Appointments (clinics, salons, hotels) | Cinema           | G6, G14, G2, G13                  |
+| E-commerce and marketplaces            | Cinema           | G2, G6 (stock), G15, G16, G8      |
+| Wallets and lending                    | Bank             | G5, G4, G7, G17, G9               |
+| Insurance (policies and claims)        | Bank, accounting | G5, G9, G10, G20, G1              |
+| Payroll                                | Accounting       | G4, G16 (electronic payroll), G20 |
+| Clinical records (FHIR)                | Files, approvals | G1, G10, G7, G25                  |
+| Online courses                         | Streaming        | G19, G1, G2, G12                  |
+| IoT telemetry and fleet tracking       | Streaming        | G12, G14, G11                     |
