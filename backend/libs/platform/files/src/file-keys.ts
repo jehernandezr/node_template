@@ -1,0 +1,119 @@
+import { DurationMs } from '@platform/kernel';
+import { InvalidFileKeyError } from './errors/invalid-file-key.error.ts';
+import { InvalidFileRequestError } from './errors/invalid-file-request.error.ts';
+import type { DownloadUrlRequest } from './download-url-request.ts';
+import type { UploadUrlRequest } from './upload-url-request.ts';
+
+/** Rules every `FileStorage` adapter applies to keys and link requests before calling the provider. */
+export class FileKeys {
+  /** Longest key, the S3 limit in bytes for ASCII keys. */
+  static readonly MAX_KEY_LENGTH = 1024;
+
+  /** Longest link lifetime, the limit of an S3 presigned URL: seven days. */
+  static readonly MAX_URL_TTL_MS = 7 * DurationMs.Day;
+
+  /** Characters S3 documents as safe in a key, plus `/` as the separator. */
+  static readonly KEY_PATTERN = /^[A-Za-z0-9!_.*'()\-/]+$/;
+
+  /** `type/subtype` with optional parameters, as in `Content-Type`. */
+  static readonly CONTENT_TYPE_PATTERN =
+    /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*(;\s*[a-z0-9-]+=[A-Za-z0-9._-]+)*$/i;
+
+  /**
+   * Checks a storage key.
+   * @param key Key to check.
+   * @returns The same key.
+   * @throws InvalidFileKeyError if it is empty, too long, starts or ends with `/`, has an empty, `.` or `..` segment, or a character outside `KEY_PATTERN`.
+   */
+  static key(key: string): string {
+    if (key.length === 0 || key.length > FileKeys.MAX_KEY_LENGTH) {
+      throw new InvalidFileKeyError('length out of range');
+    }
+    if (!FileKeys.KEY_PATTERN.test(key)) {
+      throw new InvalidFileKeyError('character outside the safe set');
+    }
+    if (
+      key
+        .split('/')
+        .some(
+          (segment) => segment === '' || segment === '.' || segment === '..',
+        )
+    ) {
+      throw new InvalidFileKeyError('empty or relative segment');
+    }
+    return key;
+  }
+
+  /**
+   * Checks a media type.
+   * @param contentType Value of `Content-Type`.
+   * @returns The same value.
+   * @throws InvalidFileRequestError if it is not `type/subtype` with optional parameters.
+   */
+  static contentType(contentType: string): string {
+    if (
+      contentType.length > 255 ||
+      !FileKeys.CONTENT_TYPE_PATTERN.test(contentType)
+    ) {
+      throw new InvalidFileRequestError('malformed content type');
+    }
+    return contentType;
+  }
+
+  /**
+   * Checks an upload link request.
+   * @param request Media type, size and lifetime.
+   * @returns The same request.
+   * @throws InvalidFileRequestError if the type is malformed, the size is not a non-negative safe integer or the lifetime is out of range.
+   */
+  static upload(request: UploadUrlRequest): UploadUrlRequest {
+    FileKeys.contentType(request.contentType);
+    if (!Number.isSafeInteger(request.size) || request.size < 0) {
+      throw new InvalidFileRequestError('size out of range');
+    }
+    FileKeys.ttl(request.expiresInMs);
+    return request;
+  }
+
+  /**
+   * Checks a download link request.
+   * @param request Lifetime and optional download name.
+   * @returns The same request.
+   * @throws InvalidFileRequestError if the lifetime is out of range or the name is empty, too long or has control characters or quotes.
+   */
+  static download(request: DownloadUrlRequest): DownloadUrlRequest {
+    FileKeys.ttl(request.expiresInMs);
+    const name = request.downloadName;
+    if (
+      name !== undefined &&
+      (name.length === 0 || name.length > 255 || /["\\\p{Cc}]/u.test(name))
+    ) {
+      throw new InvalidFileRequestError('invalid download name');
+    }
+    return request;
+  }
+
+  /**
+   * `Content-Disposition` for a download: inline without a name, attachment with
+   * the name encoded as RFC 6266 and RFC 8187 require.
+   * @param downloadName Name the browser saves the file as.
+   * @returns The header value.
+   */
+  static contentDisposition(downloadName: string | undefined): string {
+    if (downloadName === undefined) {
+      return 'inline';
+    }
+    const ascii = downloadName.replace(/[^\x20-\x7e]/g, '_');
+    return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(downloadName)}`;
+  }
+
+  private static ttl(expiresInMs: number): void {
+    if (
+      !Number.isInteger(expiresInMs) ||
+      expiresInMs < DurationMs.Second ||
+      expiresInMs > FileKeys.MAX_URL_TTL_MS
+    ) {
+      throw new InvalidFileRequestError('link lifetime out of range');
+    }
+  }
+}
