@@ -1,3 +1,4 @@
+export { AcceptAnyTenantVerifier } from './accept-any-tenant-verifier.ts';
 export { RecordingUserConsumer } from './recording-user-consumer.ts';
 export { RejectingTenantVerifier } from './rejecting-tenant-verifier.ts';
 export { SecondUserConsumer } from './second-user-consumer.ts';

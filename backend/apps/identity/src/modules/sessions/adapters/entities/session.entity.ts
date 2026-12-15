@@ -1,7 +1,5 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
-
-const timestamp = new TimestampTransformer();
 
 /** `sessions`, in the user's shard. */
 @Entity({ name: 'sessions' })
@@ -38,55 +36,25 @@ export class SessionEntity extends VersionedEntity {
   @Column({ type: 'integer', name: 'generation', nullable: false })
   generation!: number;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'previous_generation_until',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('previous_generation_until')
   previousGenerationUntil!: Date | null;
 
   @Column({ type: 'jsonb', name: 'amr', nullable: false })
   amr!: string[];
 
-  @Column({
-    type: 'timestamptz',
-    name: 'auth_time',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('auth_time')
   authTime!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'mfa_verified_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('mfa_verified_at')
   mfaVerifiedAt!: Date | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'idle_expires_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('idle_expires_at')
   idleExpiresAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'absolute_expires_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('absolute_expires_at')
   absoluteExpiresAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'last_refresh_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('last_refresh_at')
   lastRefreshAt!: Date;
 
   @Column({ type: 'varchar', length: 64, name: 'ip', nullable: false })
@@ -95,12 +63,7 @@ export class SessionEntity extends VersionedEntity {
   @Column({ type: 'varchar', length: 512, name: 'user_agent', nullable: true })
   userAgent!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'revoked_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('revoked_at')
   revokedAt!: Date | null;
 
   @Column({

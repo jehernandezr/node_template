@@ -1,7 +1,5 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
-
-const timestamp = new TimestampTransformer();
 
 /** `users`, in the user's shard. */
 @Entity({ name: 'users' })
@@ -16,12 +14,7 @@ export class UserEntity extends VersionedEntity {
   @Column({ type: 'bytea', name: 'email_fingerprint', nullable: false })
   emailFingerprint!: Buffer;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'email_verified_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('email_verified_at')
   emailVerifiedAt!: Date | null;
 
   @Column({ type: 'varchar', length: 32, name: 'status', nullable: false })

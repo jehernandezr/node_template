@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Clock, DurationMs } from '@platform/kernel';
-import { UserErasures } from '@platform/persistence';
+import { DurationMs } from '@platform/kernel';
+import { UserErasureCycle } from '@platform/persistence';
 import { NotificationsSettings } from '../../../notifications.settings.ts';
 import { DispatchFacade } from '../../dispatch/index.ts';
 import { InboxFacade } from '../../inbox/index.ts';
@@ -15,11 +15,10 @@ export class PurgeErasedUsersUseCase {
   private readonly graceMs: number;
 
   constructor(
-    private readonly erasures: UserErasures,
+    private readonly erasures: UserErasureCycle,
     private readonly dispatch: DispatchFacade,
     private readonly inbox: InboxFacade,
     private readonly preferences: PreferencesFacade,
-    private readonly clock: Clock,
     settings: NotificationsSettings,
   ) {
     this.graceMs =
@@ -30,16 +29,11 @@ export class PurgeErasedUsersUseCase {
    * Deletes the data of each user marked before the cutoff, one by one.
    * @returns How many users were purged.
    */
-  async execute(): Promise<number> {
-    const due = await this.erasures.dueBefore(
-      new Date(this.clock.now().getTime() - this.graceMs),
-    );
-    for (const user of due) {
+  execute(): Promise<number> {
+    return this.erasures.purge(this.graceMs, async (user) => {
       await this.dispatch.eraseUser(user);
       await this.inbox.erase(user);
       await this.preferences.erase(user);
-      await this.erasures.unmark(user.userId);
-    }
-    return due.length;
+    });
   }
 }

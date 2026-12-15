@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { deliveredTypes } from '../../__tests__/utils/delivered-types.ts';
 import { AccessKind } from '../../enums/access-kind.enum.ts';
 import { Compensation } from '../../enums/compensation.enum.ts';
 import { ErrorAudience } from '../../enums/error-audience.enum.ts';
@@ -11,11 +12,7 @@ import { MessageKind } from '../../enums/message-kind.enum.ts';
 import { QueryValueKind } from '../../enums/query-value-kind.enum.ts';
 import { defineCommand } from '../define-command.ts';
 import { defineEvent } from '../define-event.ts';
-import {
-  defineQueue,
-  defineTopic,
-  deliveredTypes,
-} from '../define-messaging.ts';
+import { defineQueue, defineTopic } from '../define-messaging.ts';
 import { defineRpc } from '../define-rpc.ts';
 import { defineRoute, usesQuery } from '../define-route.ts';
 import { defineServiceContract } from '../define-service-contract.ts';

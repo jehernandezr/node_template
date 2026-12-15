@@ -2,7 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { JwkCodec } from '../../jwks/jwk-codec.ts';
 import type { PublicJwk } from '../../jwks/public-jwk.ts';
-import { StaticJwksKeySource } from '../../jwks/static-jwks-key-source.ts';
+import { StaticJwksKeySource } from './static-jwks-key-source.ts';
 
 /** EC P-256 key pair generated for a test, with its `kid`. */
 export class TestKeyPair {

@@ -26,7 +26,7 @@ type StoredRecord<R> =
 /**
  * In-memory adapter. It is atomic within a process because each method
  * resolves without yielding the thread; it suits tests and a single process. It
- * does not expire completed results.
+ * does not expire completed results; a subclass can, with `removeCompleted`.
  */
 export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
   private readonly records = new Map<string, StoredRecord<R>>();
@@ -89,6 +89,22 @@ export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
       leaseUntil: Math.max(record.leaseUntil, leaseUntilMs),
     });
     return Promise.resolve(true);
+  }
+
+  /**
+   * Deletes the completed results `stale` picks, for a subclass that expires them.
+   * @param stale Whether a completed result goes.
+   * @returns How many were deleted.
+   */
+  protected removeCompleted(stale: (result: R) => boolean): number {
+    let deleted = 0;
+    for (const [key, record] of this.records) {
+      if (record.state === ClaimState.Completed && stale(record.result)) {
+        this.records.delete(key);
+        deleted++;
+      }
+    }
+    return deleted;
   }
 
   /**

@@ -1,3 +1,4 @@
+import { CliCommandLine, CliExit } from './cli-command-line.ts';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CommandRunner } from './command-runner.ts';
@@ -31,7 +32,7 @@ export class ConfigCoverageCli {
   static main(argv: string[]): number {
     if (argv.some((arg) => arg !== ConfigCoverageCli.WRITE)) {
       console.error(USAGE);
-      return 2;
+      return CliExit.Usage;
     }
     const write = argv.includes(ConfigCoverageCli.WRITE);
     const { failures, document } = new ConfigCoverageRun(
@@ -42,7 +43,7 @@ export class ConfigCoverageCli {
         new CommandRunner(),
       ),
       new ConfigCoverage(
-        JSON.parse(readFileSync(ConfigCoverageCli.REQUIREMENTS, 'utf8')),
+        CliCommandLine.readJson(ConfigCoverageCli.REQUIREMENTS),
       ),
       (line) => console.log(line),
     ).run();
@@ -58,10 +59,10 @@ export class ConfigCoverageCli {
     }
     if (failures.length > 0) {
       console.error(`\nFailures:\n${failures.map((f) => `- ${f}`).join('\n')}`);
-      return 1;
+      return CliExit.Failed;
     }
     console.log('\nEvery required variable has a source.');
-    return 0;
+    return CliExit.Success;
   }
 }
 

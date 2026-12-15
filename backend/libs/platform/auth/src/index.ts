@@ -15,7 +15,6 @@ export * from './jwt/jwt-codec.ts';
 export * from './jwks/public-jwk.ts';
 export * from './jwks/jwk-codec.ts';
 export * from './jwks/jwks-key-source.ts';
-export * from './jwks/static-jwks-key-source.ts';
 export * from './jwks/jwks-fetcher.ts';
 export * from './jwks/http-jwks-fetcher.ts';
 export * from './jwks/remote-jwks-key-source.ts';

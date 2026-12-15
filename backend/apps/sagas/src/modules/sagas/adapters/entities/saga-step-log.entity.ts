@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Check, Column, Entity, PrimaryColumn } from 'typeorm';
 import { SagaSqlValues } from '../saga-sql-values.ts';
 
@@ -53,20 +53,10 @@ export class SagaStepLogEntity {
   @Column({ type: 'varchar', length: 64, name: 'traceparent', nullable: true })
   traceparent!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'started_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('started_at')
   startedAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'finished_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('finished_at')
   finishedAt!: Date | null;
 
   @Column({ type: 'boolean', name: 'forward_only', nullable: false })

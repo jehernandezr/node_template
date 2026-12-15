@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Clock, DurationMs } from '@platform/kernel';
-import { LoggerPort } from '@platform/observability';
-import { UserErasures } from '@platform/persistence';
+import { DurationMs } from '@platform/kernel';
+import { UserErasureCycle } from '@platform/persistence';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { PurgeUserUseCase } from './purge-user.use-case.ts';
 
@@ -14,10 +13,8 @@ export class PurgeErasedUsersUseCase {
   private readonly graceMs: number;
 
   constructor(
-    private readonly erasures: UserErasures,
+    private readonly erasures: UserErasureCycle,
     private readonly purgeUser: PurgeUserUseCase,
-    private readonly clock: Clock,
-    private readonly logger: LoggerPort,
     settings: IdentitySettings,
   ) {
     this.graceMs = settings.values.IDENTITY_ERASURE_GRACE_DAYS * DurationMs.Day;
@@ -27,23 +24,9 @@ export class PurgeErasedUsersUseCase {
    * Purges each user marked before the cutoff.
    * @returns How many users were purged.
    */
-  async execute(): Promise<number> {
-    const due = await this.erasures.dueBefore(
-      new Date(this.clock.now().getTime() - this.graceMs),
+  execute(): Promise<number> {
+    return this.erasures.purge(this.graceMs, (user) =>
+      this.purgeUser.execute(user.userId),
     );
-    let purged = 0;
-    for (const user of due) {
-      try {
-        await this.purgeUser.execute(user.userId);
-        await this.erasures.unmark(user.userId);
-        purged += 1;
-      } catch (error) {
-        this.logger.warn('The purge of an erased user failed; retried later', {
-          userId: user.userId,
-          error,
-        });
-      }
-    }
-    return purged;
   }
 }

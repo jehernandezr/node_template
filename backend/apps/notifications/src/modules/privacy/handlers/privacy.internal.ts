@@ -9,17 +9,13 @@ import {
 } from '@contracts/notifications';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
+import { UserErasureCycle } from '@platform/persistence';
 import { RpcOutcome } from '@platform/primitives';
-import { EraseUserNotificationsUseCase } from '../application/erase-user-notifications.use-case.ts';
-import { RestoreUserNotificationsUseCase } from '../application/restore-user-notifications.use-case.ts';
 
 /** Erasing and restoring a user's notification data, for the account deletion saga. */
 @Injectable()
 export class PrivacyInternalHandler {
-  constructor(
-    private readonly eraseUser: EraseUserNotificationsUseCase,
-    private readonly restoreUser: RestoreUserNotificationsUseCase,
-  ) {}
+  constructor(private readonly erasures: UserErasureCycle) {}
 
   /**
    * Internal RPC that erases a user: nothing is sent to it until the purge deletes its data.
@@ -31,12 +27,8 @@ export class PrivacyInternalHandler {
   async eraseUserData(
     input: EraseNotificationsUserInput,
   ): Promise<HandlerResult<EraseNotificationsUserResult>> {
-    const erasedAt = await this.eraseUser.execute(input.user);
     return {
-      outcome: RpcOutcome.success({
-        userId: input.user.userId,
-        erasedAt: erasedAt.toISOString(),
-      }),
+      outcome: RpcOutcome.success(await this.erasures.erase(input.user)),
     };
   }
 
@@ -50,9 +42,10 @@ export class PrivacyInternalHandler {
   async restoreUserData(
     input: RestoreNotificationsUserInput,
   ): Promise<HandlerResult<RestoreNotificationsUserResult>> {
-    const restored = await this.restoreUser.execute(input.user.userId);
     return {
-      outcome: RpcOutcome.success({ userId: input.user.userId, restored }),
+      outcome: RpcOutcome.success(
+        await this.erasures.restore(input.user.userId),
+      ),
     };
   }
 }

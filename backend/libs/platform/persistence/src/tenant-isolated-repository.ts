@@ -1,10 +1,17 @@
-import type { EntityManager, EntityTarget } from 'typeorm';
+import {
+  LessThan,
+  type EntityManager,
+  type EntityTarget,
+  type FindOptionsOrder,
+  type FindOptionsWhere,
+} from 'typeorm';
 import type { AuditedEntity } from './entities/audited-entity.ts';
 import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { ManagerIntent } from './model/manager-intent.enum.ts';
+import type { KeysetPage } from './model/keyset-page.ts';
 import type { ShardTarget } from './model/shard-target.ts';
 import type { RepositoryKit } from './repository-kit.ts';
 import { ShardTargets } from './shard-targets.ts';
@@ -61,6 +68,34 @@ export abstract class TenantIsolatedRepository {
   /** @throws PersistenceError `PersistenceTenantRequired` without a pinned or context tenant. */
   protected tenantId(): string {
     return this.routing().tenantId;
+  }
+
+  /**
+   * One page of the tenant's rows, newest first.
+   * @param manager Manager of the current read.
+   * @param target Entity to page.
+   * @param page Cursor and size.
+   * @param filters Equalities on columns; an `undefined` one is left out.
+   * @returns The rows of the page.
+   */
+  protected pageOwned<T extends AuditedEntity>(
+    manager: EntityManager,
+    target: EntityTarget<T>,
+    page: KeysetPage,
+    filters: { readonly [K in keyof T]?: T[K] } = {},
+  ): Promise<T[]> {
+    const where = {
+      ...Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => value !== undefined),
+      ),
+      tenantId: this.tenantId(),
+      ...(page.afterId === null ? {} : { id: LessThan(page.afterId) }),
+    };
+    return manager.find(target, {
+      where: where as FindOptionsWhere<T>,
+      order: { id: 'DESC' } as FindOptionsOrder<T>,
+      take: page.limit,
+    });
   }
 
   /** Inserts with the repository tenant and the context actor as author. */

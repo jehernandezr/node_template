@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { ArtifactManifest } from './artifact-manifest.ts';
+import { CliCommandLine, CliExit } from './cli-command-line.ts';
 import type { Writable } from 'node:stream';
 
 const USAGE = [
@@ -23,7 +23,7 @@ const FIELD = Object.freeze({
   key: 'key',
 });
 
-const ARITY: Readonly<Record<string, number>> = Object.freeze({
+const COMMAND_LINE = new CliCommandLine(USAGE, {
   [COMMAND.merge]: 2,
   [COMMAND.services]: 1,
   [COMMAND.field]: 3,
@@ -43,27 +43,17 @@ export class ArtifactManifestCli {
    * @returns 0 on success, 1 on an invalid manifest, 2 on a usage error.
    */
   static main(argv: string[], out: Writable, err: Writable): number {
-    const [command, ...args] = argv;
-    if (!Object.hasOwn(ARITY, command) || args.length !== ARITY[command]) {
-      err.write(`${USAGE}\n`);
-      return 2;
-    }
-    try {
+    return COMMAND_LINE.run(argv, err, (command, args) => {
       out.write(ArtifactManifestCli.#execute(command, args));
-      return 0;
-    } catch (error) {
-      err.write(`${(error as Error).message}\n`);
-      return 1;
-    }
+      return CliExit.Success;
+    });
   }
 
   static #execute(command: string, args: string[]): string {
     if (command === COMMAND.merge) {
       return `${JSON.stringify(ArtifactManifest.fromEntries(args[0], args[1]))}\n`;
     }
-    const manifest = new ArtifactManifest(
-      JSON.parse(readFileSync(args[0], 'utf8')),
-    );
+    const manifest = new ArtifactManifest(CliCommandLine.readJson(args[0]));
     if (command === COMMAND.services) {
       return manifest
         .services()

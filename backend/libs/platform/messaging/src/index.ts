@@ -2,7 +2,6 @@ export * from './bus/message-bus.ts';
 export * from './bus/outbound-message.ts';
 export * from './bus/outbox-message-bus.ts';
 export * from './contracts/message-contract.ts';
-export * from './dispatch/accept-any-tenant-verifier.ts';
 export * from './dispatch/claim-guard.ts';
 export * from './dispatch/claim-outcome.ts';
 export * from './dispatch/delivery-context.ts';

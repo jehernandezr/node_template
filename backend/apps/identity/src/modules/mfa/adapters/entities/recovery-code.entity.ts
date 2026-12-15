@@ -1,4 +1,4 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
 
 /** `recovery_codes`: hashes of the user's recovery codes. */
@@ -11,11 +11,6 @@ export class RecoveryCodeEntity extends VersionedEntity {
   @Column({ type: 'text', name: 'code_hash', nullable: false })
   codeHash!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'used_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('used_at')
   usedAt!: Date | null;
 }

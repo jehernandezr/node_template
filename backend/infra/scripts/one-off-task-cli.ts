@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { CliCommandLine, CliExit } from './cli-command-line.ts';
 import {
   OneOffTask,
   type DescribedTasks,
@@ -21,7 +21,7 @@ const COMMAND = Object.freeze({
   outcome: 'outcome',
 });
 
-const ARITY: Readonly<Record<string, number>> = Object.freeze({
+const COMMAND_LINE = new CliCommandLine(USAGE, {
   [COMMAND.definition]: 5,
   [COMMAND.network]: 2,
   [COMMAND.cluster]: 2,
@@ -41,17 +41,9 @@ export class OneOffTaskCli {
    * @returns 0 on success, 1 when the task failed or the output is unusable, 2 on a usage error.
    */
   static main(argv: string[], out: Writable, err: Writable): number {
-    const [command, ...args] = argv;
-    if (!Object.hasOwn(ARITY, command) || args.length !== ARITY[command]) {
-      err.write(`${USAGE}\n`);
-      return 2;
-    }
-    try {
-      return OneOffTaskCli.#execute(command, args, out, err);
-    } catch (error) {
-      err.write(`${(error as Error).message}\n`);
-      return 1;
-    }
+    return COMMAND_LINE.run(argv, err, (command, args) =>
+      OneOffTaskCli.#execute(command, args, out, err),
+    );
   }
 
   static #execute(
@@ -62,15 +54,15 @@ export class OneOffTaskCli {
   ): number {
     if (command === COMMAND.outcome) {
       const { exitCode, reason } = OneOffTask.outcome(
-        OneOffTaskCli.#read<DescribedTasks>(args[0]),
+        CliCommandLine.readJson<DescribedTasks>(args[0]),
       );
-      if (exitCode === 0) return 0;
+      if (exitCode === 0) return CliExit.Success;
       err.write(`The task ended with exit code ${exitCode}: ${reason}\n`);
-      return 1;
+      return CliExit.Failed;
     }
     const [file, kind, family, image, region] = args;
     const task = new OneOffTask(
-      OneOffTaskCli.#read<OneOffTaskOutput>(file),
+      CliCommandLine.readJson<OneOffTaskOutput>(file),
       kind,
     );
     if (command === COMMAND.cluster) {
@@ -80,11 +72,7 @@ export class OneOffTaskCli {
     } else {
       out.write(`${JSON.stringify(task.definition(family, image, region))}\n`);
     }
-    return 0;
-  }
-
-  static #read<T>(file: string): T {
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return CliExit.Success;
   }
 }
 

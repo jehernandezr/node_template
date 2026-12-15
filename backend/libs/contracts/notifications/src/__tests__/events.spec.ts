@@ -1,4 +1,5 @@
-import { deliveredTypes, validateContract } from '@contracts/platform';
+import { validateContract } from '@contracts/platform';
+import { deliveredTypes } from '@contracts/platform/test-utils';
 import { IdentityEvent } from '@contracts/identity';
 import { TasksEvent } from '@contracts/tasks';
 import { BillingEvent, RecordUsageCommand } from '@contracts/billing';

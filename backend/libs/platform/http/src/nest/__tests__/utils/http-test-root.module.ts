@@ -7,7 +7,7 @@ import {
   InMemoryAuthState,
   TestKeyPair,
 } from '@platform/auth/test-utils';
-import { StaticJwksKeySource } from '@platform/auth';
+import { StaticJwksKeySource } from '@platform/auth/test-utils';
 import { ConfigModule } from '@platform/config/nest';
 import { ObservabilityModule } from '@platform/observability/nest';
 import { RateLimitModule } from '@platform/rate-limit/nest';

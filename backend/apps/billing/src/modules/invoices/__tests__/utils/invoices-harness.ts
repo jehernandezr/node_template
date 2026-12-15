@@ -145,10 +145,8 @@ export class InvoicesHarness {
   /** The use case that applies the provider's webhook, over the real payments module and its attempts. */
   notices(): RecordPaymentNoticeUseCase {
     return new RecordPaymentNoticeUseCase(
-      this.invoices,
       this.paymentsModule.facade(),
       this.settle(),
-      this.subscriptions,
       this.transactions,
       this.alarms,
       this.logger,

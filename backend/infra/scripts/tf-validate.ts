@@ -2,13 +2,11 @@ import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   lstatSync,
-  mkdirSync,
   readFileSync,
   readdirSync,
   readlinkSync,
   rmSync,
   statSync,
-  writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +54,7 @@ function runCaptured(
   return { ok: result.status === 0, output };
 }
 
-const ENVIRONMENT_TESTS = join('tests', 'environment');
+const ENVIRONMENT_TESTS = EnvironmentMocks.ENVIRONMENT_TESTS;
 const GENERATED_SERVICE = join(
   dirname(fileURLToPath(import.meta.url)),
   '__tests__',
@@ -182,22 +180,13 @@ function environmentTestDirectory(
 ): string {
   const mocked = ENVIRONMENT_MOCKS[stack];
   if (mocked === undefined) return ENVIRONMENT_TESTS;
-  const overrides = new EnvironmentMocks(
+  new EnvironmentMocks(
     root,
     environment,
     service,
     [],
     new TfvarsValues(terraform),
-  ).overrides(mocked);
-  rmSync(join(dir, GENERATED_TESTS), { recursive: true, force: true });
-  mkdirSync(join(dir, GENERATED_TESTS), { recursive: true });
-  for (const file of readdirSync(join(dir, ENVIRONMENT_TESTS))) {
-    if (!file.endsWith('.tftest.hcl')) continue;
-    writeFileSync(
-      join(dir, GENERATED_TESTS, file),
-      `${overrides}\n${readFileSync(join(dir, ENVIRONMENT_TESTS, file), 'utf8')}`,
-    );
-  }
+  ).writeTests(dir, mocked, GENERATED_TESTS);
   return GENERATED_TESTS;
 }
 

@@ -26,3 +26,7 @@ export { PlainDataStores } from '../../nest/runtime/__tests__/utils/plain-data-s
 export { DeployedServiceHost } from '../../nest/runtime/__tests__/utils/deployed-service-host.ts';
 export { InMemoryShardRegistry } from './doubles/in-memory-shard-registry.ts';
 export { TenantIsolationCoverage } from './tenant-isolation-coverage.ts';
+export {
+  RouteAccessMatrix,
+  type RouteAccessSubject,
+} from './route-access-matrix.ts';

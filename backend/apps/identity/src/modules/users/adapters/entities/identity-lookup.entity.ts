@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 /** `identity_lookup`, in the catalog: one email (by its hash) per platform and where its user lives. */
@@ -20,11 +20,6 @@ export class IdentityLookupEntity {
   @Column({ type: 'text', name: 'status', nullable: false })
   status!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'created_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('created_at')
   createdAt!: Date;
 }

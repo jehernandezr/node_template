@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 /**
@@ -29,11 +29,6 @@ export class LoginAttemptEntity {
   @Column({ type: 'varchar', length: 64, name: 'trace_id', nullable: true })
   traceId!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'attempted_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('attempted_at')
   attemptedAt!: Date;
 }

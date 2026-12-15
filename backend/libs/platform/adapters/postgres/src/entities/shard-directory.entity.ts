@@ -1,5 +1,5 @@
 import type { TenantStatus } from '@platform/sharding';
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Check, Column, Entity, PrimaryColumn } from 'typeorm';
 import { BigintNumberTransformer } from './bigint-number.transformer.ts';
 
@@ -34,11 +34,6 @@ export class ShardDirectoryEntity {
   @Column({ type: 'boolean', name: 'dedicated', nullable: false })
   dedicated!: boolean;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 }

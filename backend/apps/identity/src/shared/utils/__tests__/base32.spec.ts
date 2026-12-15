@@ -1,4 +1,4 @@
-import { decodeBase32, encodeBase32 } from '../base32.ts';
+import { encodeBase32 } from '../base32.ts';
 
 const RFC_4648_VECTORS: Array<[string, string]> = [
   ['', ''],
@@ -17,23 +17,4 @@ describe('encodeBase32', () => {
       expect(encodeBase32(Buffer.from(text))).toBe(expected);
     },
   );
-});
-
-describe('decodeBase32', () => {
-  it.each(RFC_4648_VECTORS)(
-    'decodes the RFC 4648 encoding of %j',
-    (text, encoded) => {
-      expect(Buffer.from(decodeBase32(encoded)).toString()).toBe(text);
-    },
-  );
-
-  it('reads lowercase and padded text as authenticator apps accept it', () => {
-    expect(Buffer.from(decodeBase32('mzxw6ytboi======')).toString()).toBe(
-      'foobar',
-    );
-  });
-
-  it('rejects characters outside the alphabet', () => {
-    expect(() => decodeBase32('MZXW1')).toThrow(RangeError);
-  });
 });

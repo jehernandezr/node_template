@@ -27,8 +27,8 @@ import type {
   MessagingModuleExtras,
   MessagingModuleOptions,
 } from '../messaging-module-options.ts';
-import { AcceptAnyTenantVerifier } from '../../dispatch/accept-any-tenant-verifier.ts';
 import {
+  AcceptAnyTenantVerifier,
   RecordingDeliveryContext,
   RecordingUserConsumer,
   RejectingTenantVerifier,

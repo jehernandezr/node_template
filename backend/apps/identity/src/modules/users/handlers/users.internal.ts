@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InternalHandler } from '@platform/internal-api/nest';
+import { UserErasureCycle } from '@platform/persistence';
 import type { HandlerResult } from '@platform/internal-api';
 import { RpcOutcome } from '@platform/primitives';
 import {
@@ -20,7 +21,6 @@ import {
 } from '@contracts/identity';
 import { ChangeUserStatusUseCase } from '../application/change-user-status.use-case.ts';
 import { EraseUserUseCase } from '../application/erase-user.use-case.ts';
-import { RestoreUserUseCase } from '../application/restore-user.use-case.ts';
 import { UserProfileView } from '../application/user-profile-view.ts';
 import { UserReader } from '../application/user-reader.ts';
 
@@ -31,7 +31,7 @@ export class UsersInternalHandler {
     private readonly status: ChangeUserStatusUseCase,
     private readonly reader: UserReader,
     private readonly eraser: EraseUserUseCase,
-    private readonly restorer: RestoreUserUseCase,
+    private readonly erasures: UserErasureCycle,
   ) {}
 
   /**
@@ -104,9 +104,8 @@ export class UsersInternalHandler {
   async restoreUser(
     input: RestoreUserInput,
   ): Promise<HandlerResult<RestoreUserResult>> {
-    const restored = await this.restorer.execute(input.userId);
     return {
-      outcome: RpcOutcome.success({ userId: input.userId, restored }),
+      outcome: RpcOutcome.success(await this.erasures.restore(input.userId)),
     };
   }
 }

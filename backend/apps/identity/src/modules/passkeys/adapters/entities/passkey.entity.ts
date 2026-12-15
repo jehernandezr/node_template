@@ -1,4 +1,4 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
 
 /** `passkeys`, in the user's shard. */
@@ -29,11 +29,6 @@ export class PasskeyEntity extends VersionedEntity {
   @Column({ type: 'varchar', length: 120, name: 'name', nullable: false })
   name!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'last_used_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('last_used_at')
   lastUsedAt!: Date | null;
 }

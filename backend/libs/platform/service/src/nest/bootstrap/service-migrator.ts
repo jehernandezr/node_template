@@ -12,6 +12,7 @@ import type { ServiceMigrationReport } from '../../service-migration-report.ts';
 import { ShardRegistrar } from '../../shards/shard-registrar.ts';
 import { ApplicationContextFactory } from './application-context-factory.ts';
 import { MigrationHostModule } from './migration-host.module.ts';
+import { MigrateExitCode } from './migrate-exit-code.enum.ts';
 import { NestApplicationContextFactory } from './nest-application-context-factory.ts';
 import type { ServiceMigratorOptions } from './service-migrator-options.ts';
 
@@ -23,10 +24,48 @@ import type { ServiceMigratorOptions } from './service-migrator-options.ts';
 export class ServiceMigrator {
   /**
    * @param contexts Creates the context the migrations run in: `NestFactory` by default.
+   * @param console Receives the report and the failures of `command`: the global console by default.
    */
   constructor(
     private readonly contexts: ApplicationContextFactory = new NestApplicationContextFactory(),
+    private readonly console: Pick<
+      Console,
+      'log' | 'error'
+    > = globalThis.console,
   ) {}
+
+  /**
+   * The whole `migrate` binary: reads the target from the first argument (`all` when absent), migrates, prints the
+   * report as JSON and never throws.
+   * @param definition Service definition.
+   * @param args Command line arguments after the script.
+   * @param options Environment.
+   * @returns The exit code for the process.
+   */
+  async command(
+    definition: ServiceDefinition,
+    args: readonly string[],
+    options: ServiceMigratorOptions = {},
+  ): Promise<MigrateExitCode> {
+    const requested = args[0] ?? MigrationTarget.All;
+    const target = Object.values(MigrationTarget).find(
+      (value) => value === requested,
+    );
+    if (target === undefined) {
+      this.console.error(
+        `Usage: migrate [${Object.values(MigrationTarget).join('|')}]`,
+      );
+      return MigrateExitCode.Usage;
+    }
+    try {
+      const report = await this.run(definition, target, options);
+      this.console.log(JSON.stringify(report));
+      return MigrateExitCode.Success;
+    } catch (error) {
+      this.console.error(error);
+      return MigrateExitCode.Failed;
+    }
+  }
 
   /**
    * The migrator does not export telemetry: starting it disabled keeps the process from waiting for a collector.

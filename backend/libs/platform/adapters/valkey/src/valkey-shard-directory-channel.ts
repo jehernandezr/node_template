@@ -4,15 +4,11 @@ import {
   type ShardDirectoryChangeHandler,
   type ShardDirectoryChanged,
 } from '@platform/sharding';
+import { ValkeyChannelSubscription } from './valkey-channel-subscription.ts';
 import { ValkeyCommand } from './valkey-command.enum.ts';
 import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
 import type { ValkeyKeyspace } from './valkey-keyspace.ts';
-import type {
-  ValkeyMessageListener,
-  ValkeySubscriberConnection,
-} from './valkey-subscriber-connection.ts';
 import type { ValkeySubscriberSource } from './valkey-subscriber-source.ts';
-import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.ts';
 
 /**
  * `ShardingEvent.ShardDirectoryChanged` on Valkey pub/sub. Delivery
@@ -29,19 +25,22 @@ import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.ts';
  */
 export class ValkeyShardDirectoryChannel extends ShardDirectoryChannel {
   private readonly channel: string;
-  private readonly handlers = new Set<ShardDirectoryChangeHandler>();
-  private readonly listener: ValkeyMessageListener;
-  private subscription: ValkeySubscriberConnection | null = null;
+  private readonly subscription: ValkeyChannelSubscription<ShardDirectoryChanged>;
 
   constructor(
     private readonly executor: ValkeyCommandExecutor,
-    private readonly subscribers: ValkeySubscriberSource,
+    subscribers: ValkeySubscriberSource,
     keyspace: ValkeyKeyspace,
-    private readonly onError: (error: unknown) => void = () => undefined,
+    onError: (error: unknown) => void = () => undefined,
   ) {
     super();
     this.channel = keyspace.key('sharding', 'directory-changed');
-    this.listener = (channel, message) => this.deliver(channel, message);
+    this.subscription = new ValkeyChannelSubscription(subscribers, {
+      channel: this.channel,
+      decode: (message) => ShardDirectoryChangeCodec.decode(message),
+      expected: 'a ShardDirectoryChanged message',
+      onError,
+    });
   }
 
   override async publish(event: ShardDirectoryChanged): Promise<void> {
@@ -51,71 +50,9 @@ export class ValkeyShardDirectoryChannel extends ShardDirectoryChannel {
     ]);
   }
 
-  /**
-   * It is wrapped so the same handler can be subscribed twice and unsubscribed only once.
-   */
-  override async subscribe(
+  override subscribe(
     handler: ShardDirectoryChangeHandler,
   ): Promise<() => Promise<void>> {
-    const entry: ShardDirectoryChangeHandler = (event) => handler(event);
-    const first = this.handlers.size === 0;
-    this.handlers.add(entry);
-    if (first) {
-      try {
-        await this.listen();
-      } catch (error) {
-        this.handlers.delete(entry);
-        throw error;
-      }
-    }
-    return async () => {
-      if (!this.handlers.delete(entry) || this.handlers.size > 0) {
-        return;
-      }
-      await this.stopListening();
-    };
-  }
-
-  private async listen(): Promise<void> {
-    const connection = await this.subscribers.connection();
-    connection.on('message', this.listener);
-    try {
-      await connection.subscribe(this.channel);
-    } catch (error) {
-      connection.off('message', this.listener);
-      throw error;
-    }
-    this.subscription = connection;
-  }
-
-  private async stopListening(): Promise<void> {
-    const connection = this.subscription;
-    this.subscription = null;
-    if (connection === null) {
-      return;
-    }
-    connection.off('message', this.listener);
-    await connection.unsubscribe(this.channel);
-  }
-
-  private deliver(channel: string, message: string): void {
-    if (channel !== this.channel) {
-      return;
-    }
-    const event = ShardDirectoryChangeCodec.decode(message);
-    if (event === null) {
-      this.onError(
-        new ValkeyUnexpectedReplyError(
-          ValkeyCommand.Publish,
-          'a ShardDirectoryChanged message',
-        ),
-      );
-      return;
-    }
-    for (const handler of this.handlers) {
-      Promise.resolve()
-        .then(() => handler(event))
-        .catch((error: unknown) => this.onError(error));
-    }
+    return this.subscription.add(handler);
   }
 }

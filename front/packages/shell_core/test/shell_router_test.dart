@@ -5,61 +5,6 @@ import 'package:shell_core/shell_core.dart';
 
 import 'utils/fakes.dart';
 
-final _shellPages = <RouteBase>[
-  GoRoute(path: '/', builder: (_, _) => const Text('home')),
-  GoRoute(path: '/login', builder: (_, _) => const Text('login')),
-  GoRoute(path: '/forbidden', builder: (_, _) => const Text('forbidden')),
-];
-
-final _reader = UserSession(
-  userId: 'u1',
-  tenantId: 't1',
-  permissions: {Permission.tasksRead},
-);
-
-List<MicrofrontendManifest> _manifests() => [
-  fakeManifest(id: TestIds.account, routePath: '/account'),
-  fakeManifest(
-    id: TestIds.tasks,
-    access: AccessRule.permissions([Permission.tasksRead]),
-    screens: [
-      fakeScreen(
-        '/tasks',
-        'tasks',
-        routes: [fakeScreen('detail/:id', 'detail')],
-      ),
-    ],
-  ),
-  fakeManifest(
-    id: TestIds.backoffice,
-    access: AccessRule.permissions([Permission.backofficeAccess]),
-    routePath: '/backoffice',
-  ),
-  fakeManifest(
-    id: TestIds.billing,
-    platforms: {AppPlatform.web},
-    routePath: '/billing',
-  ),
-  fakeManifest(
-    id: TestIds.notifications,
-    access: AccessRule.authenticated(),
-    screens: [fakeScreen('/notifications', 'inbox')],
-  ),
-  fakeManifest(
-    id: TestIds.assistant,
-    flag: FeatureFlag.newReports,
-    screens: [fakeScreen('/assistant', 'assistant')],
-  ),
-];
-
-MicrofrontendRegistry _registry([List<MicrofrontendManifest>? manifests]) {
-  final registry = MicrofrontendRegistry();
-  for (final manifest in manifests ?? _manifests()) {
-    registry.register(manifest);
-  }
-  return registry;
-}
-
 /// Builds the router the way a shell does: one runtime over [registry] and [session].
 GoRouter _build({
   required MicrofrontendRegistry registry,
@@ -77,7 +22,7 @@ GoRouter _build({
   ),
   loader: DeferredLibraryLoader(),
   paths: paths,
-).build(routes: _shellPages, shellBuilder: shellBuilder);
+).build(routes: shellPages, shellBuilder: shellBuilder);
 
 Future<GoRouter> _pump(
   WidgetTester tester, {
@@ -88,7 +33,7 @@ Future<GoRouter> _pump(
   ShellRouteBuilder shellBuilder = passThroughShell,
 }) async {
   final router = _build(
-    registry: registry ?? _registry(),
+    registry: registry ?? fakeRegistry(),
     session: session,
     platform: platform,
     shellBuilder: shellBuilder,
@@ -122,7 +67,7 @@ void main() {
   ) async {
     final router = await _pump(
       tester,
-      session: ValueNotifier(_reader),
+      session: ValueNotifier(tasksReader),
       location: '/tasks/detail/9',
     );
     expect(_uri(router).path, '/tasks/detail/9');
@@ -144,7 +89,7 @@ void main() {
   testWidgets('a screen behind a feature flag is guarded and needs the flag', (
     tester,
   ) async {
-    final session = ValueNotifier(_reader);
+    final session = ValueNotifier(tasksReader);
     final denied = await _pump(
       tester,
       session: session,
@@ -182,7 +127,7 @@ void main() {
   ) async {
     final router = await _pump(
       tester,
-      session: ValueNotifier(_reader),
+      session: ValueNotifier(tasksReader),
       location: '/backoffice',
     );
     expect(_uri(router).path, '/forbidden');
@@ -194,7 +139,7 @@ void main() {
   ) async {
     final router = await _pump(
       tester,
-      session: ValueNotifier(_reader),
+      session: ValueNotifier(tasksReader),
       platform: AppPlatform.mobile,
       location: '/billing',
     );
@@ -214,14 +159,14 @@ void main() {
 
     final signedInOnForbidden = await _pump(
       tester,
-      session: ValueNotifier(_reader),
+      session: ValueNotifier(tasksReader),
       location: '/forbidden?from=%2Fbackoffice',
     );
     expect(_uri(signedInOnForbidden).path, '/forbidden');
   });
 
   testWidgets('equal sessions do not notify the router', (tester) async {
-    final session = ValueNotifier(_reader);
+    final session = ValueNotifier(tasksReader);
     await _pump(tester, session: session, location: '/tasks');
     var notified = 0;
     session.addListener(() => notified++);
@@ -243,7 +188,7 @@ void main() {
       var shellBuilds = 0;
       final router = await _pump(
         tester,
-        session: ValueNotifier(_reader),
+        session: ValueNotifier(tasksReader),
         location: '/tasks',
         shellBuilder: (context, state, child) {
           shellBuilds++;
@@ -274,7 +219,7 @@ void main() {
   );
 
   test('a manifest route outside its segment fails at startup', () {
-    final registry = _registry([
+    final registry = fakeRegistry([
       fakeManifest(id: TestIds.tasks, routePath: '/wrong'),
     ]);
     expect(
@@ -287,7 +232,7 @@ void main() {
   });
 
   test('a route whose path only shares a prefix with its segment fails', () {
-    final registry = _registry([
+    final registry = fakeRegistry([
       fakeManifest(id: TestIds.tasks, routePath: '/tasksheet'),
     ]);
     expect(
@@ -306,7 +251,7 @@ void main() {
     ]) {
       expect(
         () => _build(
-          registry: _registry(),
+          registry: fakeRegistry(),
           session: ValueNotifier(UserSession.anonymous()),
           paths: paths,
         ),

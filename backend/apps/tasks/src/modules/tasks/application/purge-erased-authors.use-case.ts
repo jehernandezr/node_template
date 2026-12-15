@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Clock, DurationMs } from '@platform/kernel';
-import { UserErasures } from '@platform/persistence';
+import { DurationMs } from '@platform/kernel';
+import { UserErasureCycle } from '@platform/persistence';
 import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.ts';
 import { TasksSettings } from '../../../tasks.settings.ts';
 import { TaskMaintenance } from '../ports/task-maintenance.ts';
@@ -14,9 +14,8 @@ export class PurgeErasedAuthorsUseCase {
   private readonly graceMs: number;
 
   constructor(
-    private readonly erasures: UserErasures,
+    private readonly erasures: UserErasureCycle,
     private readonly maintenance: TaskMaintenance,
-    private readonly clock: Clock,
     settings: TasksSettings,
   ) {
     this.graceMs = settings.values.TASKS_ERASURE_GRACE_DAYS * DurationMs.Day;
@@ -26,17 +25,9 @@ export class PurgeErasedAuthorsUseCase {
    * Anonymizes each user marked before the cutoff, one by one.
    * @returns How many users were purged.
    */
-  async execute(): Promise<number> {
-    const due = await this.erasures.dueBefore(
-      new Date(this.clock.now().getTime() - this.graceMs),
+  execute(): Promise<number> {
+    return this.erasures.purge(this.graceMs, (user) =>
+      this.maintenance.replaceAuthor(user.userId, TasksDefaults.erasedAuthor),
     );
-    for (const user of due) {
-      await this.maintenance.replaceAuthor(
-        user.userId,
-        TasksDefaults.erasedAuthor,
-      );
-      await this.erasures.unmark(user.userId);
-    }
-    return due.length;
   }
 }

@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 /**
@@ -18,11 +18,6 @@ export class UserErasureEntity {
   @Column({ type: 'uuid', name: 'home_tenant_id', nullable: false })
   homeTenantId!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'erased_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('erased_at')
   erasedAt!: Date;
 }

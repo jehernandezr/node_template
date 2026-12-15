@@ -7,61 +7,6 @@ import 'package:shell_core/shell_core.dart';
 
 import 'utils/fakes.dart';
 
-final _shellPages = <RouteBase>[
-  GoRoute(path: '/', builder: (_, _) => const Text('home')),
-  GoRoute(path: '/login', builder: (_, _) => const Text('login')),
-  GoRoute(path: '/forbidden', builder: (_, _) => const Text('forbidden')),
-];
-
-final _reader = UserSession(
-  userId: 'u1',
-  tenantId: 't1',
-  permissions: {Permission.tasksRead},
-);
-
-List<MicrofrontendManifest> _manifests() => [
-  fakeManifest(id: TestIds.account, routePath: '/account'),
-  fakeManifest(
-    id: TestIds.tasks,
-    access: AccessRule.permissions([Permission.tasksRead]),
-    screens: [
-      fakeScreen(
-        '/tasks',
-        'tasks',
-        routes: [fakeScreen('detail/:id', 'detail')],
-      ),
-    ],
-  ),
-  fakeManifest(
-    id: TestIds.backoffice,
-    access: AccessRule.permissions([Permission.backofficeAccess]),
-    routePath: '/backoffice',
-  ),
-  fakeManifest(
-    id: TestIds.billing,
-    platforms: {AppPlatform.web},
-    routePath: '/billing',
-  ),
-  fakeManifest(
-    id: TestIds.notifications,
-    access: AccessRule.authenticated(),
-    screens: [fakeScreen('/notifications', 'inbox')],
-  ),
-  fakeManifest(
-    id: TestIds.assistant,
-    flag: FeatureFlag.newReports,
-    screens: [fakeScreen('/assistant', 'assistant')],
-  ),
-];
-
-MicrofrontendRegistry _registry([List<MicrofrontendManifest>? manifests]) {
-  final registry = MicrofrontendRegistry();
-  for (final manifest in manifests ?? _manifests()) {
-    registry.register(manifest);
-  }
-  return registry;
-}
-
 /// Factory over [registry] and [session], the way a shell builds it.
 ShellRouterFactory _factory({
   required MicrofrontendRegistry registry,
@@ -84,10 +29,10 @@ Future<GoRouter> _pump(
   DeferredLibraryLoader? loader,
 }) async {
   final router = _factory(
-    registry: registry ?? _registry(),
+    registry: registry ?? fakeRegistry(),
     session: session,
     loader: loader,
-  ).build(routes: _shellPages, shellBuilder: passThroughShell);
+  ).build(routes: shellPages, shellBuilder: passThroughShell);
   addTearDown(router.dispose);
   await tester.pumpWidget(
     WidgetsApp.router(color: const Color(0xFF000000), routerConfig: router),
@@ -143,7 +88,7 @@ void main() {
     ) async {
       final router = await _pump(
         tester,
-        session: ValueNotifier(_reader),
+        session: ValueNotifier(tasksReader),
         location: '/tasks',
       );
       expect(find.text('tasks'), findsOneWidget);
@@ -155,7 +100,7 @@ void main() {
     });
 
     test('a manifest route outside its segment fails at build', () {
-      final registry = _registry([
+      final registry = fakeRegistry([
         fakeManifest(id: TestIds.tasks, routePath: '/wrong'),
       ]);
       final factory = _factory(
@@ -164,8 +109,7 @@ void main() {
       );
 
       expect(
-        () =>
-            factory.build(routes: _shellPages, shellBuilder: passThroughShell),
+        () => factory.build(routes: shellPages, shellBuilder: passThroughShell),
         throwsStateError,
       );
     });
@@ -177,16 +121,14 @@ void main() {
         ShellPaths(stepUp: '/account/step-up'),
       ]) {
         final factory = _factory(
-          registry: _registry(),
+          registry: fakeRegistry(),
           session: ValueNotifier(UserSession.anonymous()),
           paths: paths,
         );
 
         expect(
-          () => factory.build(
-            routes: _shellPages,
-            shellBuilder: passThroughShell,
-          ),
+          () =>
+              factory.build(routes: shellPages, shellBuilder: passThroughShell),
           throwsStateError,
         );
       }
@@ -199,7 +141,7 @@ void main() {
           tester,
           session: ValueNotifier(UserSession.anonymous()),
           location: '/tasks2',
-          registry: _registry([
+          registry: fakeRegistry([
             fakeManifest(
               id: TestIds.tasks,
               access: AccessRule.permissions([Permission.tasksRead]),
@@ -222,7 +164,7 @@ void main() {
       (tester) async {
         final verifiedAt = DateTime.utc(2026, 1, 1, 10);
         var now = verifiedAt.add(const Duration(minutes: 5));
-        final registry = _registry([
+        final registry = fakeRegistry([
           fakeManifest(
             id: TestIds.backoffice,
             access: AccessRule.mfa(const Duration(minutes: 10)),
@@ -242,7 +184,7 @@ void main() {
               clock: () => now,
             ).build(
               routes: [
-                ..._shellPages,
+                ...shellPages,
                 GoRoute(
                   path: '/step-up',
                   builder: (_, _) => const Text('step-up'),
@@ -275,7 +217,7 @@ void main() {
 
     testWidgets('pages wait on the loader loading view', (tester) async {
       final completer = Completer<void>();
-      final registry = _registry([
+      final registry = fakeRegistry([
         fakeManifest(
           id: const MicrofrontendId('slow'),
           screens: [
@@ -292,7 +234,7 @@ void main() {
         registry: registry,
         session: ValueNotifier(UserSession.anonymous()),
         loader: DeferredLibraryLoader(loading: const Text('shell loading')),
-      ).build(routes: _shellPages, shellBuilder: passThroughShell);
+      ).build(routes: shellPages, shellBuilder: passThroughShell);
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
@@ -318,7 +260,7 @@ void main() {
           loads++;
         }
 
-        MicrofrontendRegistry slowRegistry() => _registry([
+        MicrofrontendRegistry slowRegistry() => fakeRegistry([
           fakeManifest(
             id: const MicrofrontendId('slow'),
             screens: [

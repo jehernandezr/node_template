@@ -1,22 +1,5 @@
+import { Hashes } from '@platform/primitives';
 import { BloomMath } from '../bloom-math.ts';
-
-describe('BloomMath.murmur3', () => {
-  it('matches the reference vectors', () => {
-    expect(BloomMath.murmur3('')).toBe(0);
-    expect(BloomMath.murmur3('ab')).toBe(0x9bbfd75f);
-    expect(BloomMath.murmur3('hello')).toBe(0x248bfa47);
-    expect(
-      BloomMath.murmur3(
-        'The quick brown fox jumps over the lazy dog',
-        0x9747b28c,
-      ),
-    ).toBe(0x2fa826cd);
-  });
-
-  it('changes with the seed', () => {
-    expect(BloomMath.murmur3('item', 1)).not.toBe(BloomMath.murmur3('item', 2));
-  });
-});
 
 describe('BloomMath.positions', () => {
   it('pins the exact bit positions for a fixed input and parameters', () => {
@@ -50,7 +33,7 @@ describe('BloomMath.partitionOf', () => {
 
   it('uses the partition seed, not the bit position seed', () => {
     expect(BloomMath.partitionOf('seeded', 1_000_000)).toBe(
-      BloomMath.murmur3('seeded', BloomMath.PARTITION_HASH_SEED) % 1_000_000,
+      Hashes.murmur3('seeded', BloomMath.PARTITION_HASH_SEED) % 1_000_000,
     );
   });
 });

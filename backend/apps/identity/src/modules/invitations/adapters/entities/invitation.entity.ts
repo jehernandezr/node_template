@@ -1,4 +1,4 @@
-import { AuditedEntity, TimestampTransformer } from '@platform/persistence';
+import { AuditedEntity, TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
 
 /** `invitations`, in the tenant's shard. */
@@ -17,12 +17,7 @@ export class InvitationEntity extends AuditedEntity {
   @Column({ type: 'text', name: 'token_hash', nullable: false })
   tokenHash!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'expires_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('expires_at')
   expiresAt!: Date;
 
   @Column({ type: 'varchar', length: 16, name: 'status', nullable: false })

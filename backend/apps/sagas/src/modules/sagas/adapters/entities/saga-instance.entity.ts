@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import type { SagaRpcContext } from '../../application/saga-instance.ts';
 import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import { SagaSqlValues } from '../saga-sql-values.ts';
@@ -63,39 +63,19 @@ export class SagaInstanceEntity {
   @Column({ type: 'varchar', length: 120, name: 'lease_token', nullable: true })
   leaseToken!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'lease_until',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('lease_until')
   leaseUntil!: Date | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'next_attempt_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('next_attempt_at')
   nextAttemptAt!: Date | null;
 
   @Column({ type: 'integer', name: 'attempts', nullable: false })
   attempts!: number;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'suspended_since',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('suspended_since')
   suspendedSince!: Date | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'deadline_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('deadline_at')
   deadlineAt!: Date | null;
 
   @Column({
@@ -125,19 +105,9 @@ export class SagaInstanceEntity {
   })
   inputDigest!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'created_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('created_at')
   createdAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 }

@@ -6,3 +6,4 @@ export { FakeApiKeyResolver } from './fake-api-key-resolver.ts';
 export { InMemoryAuthState } from './in-memory-auth-state.ts';
 export { TestKeyPair } from './test-key-pair.ts';
 export { TestActors } from './test-actors.ts';
+export { StaticJwksKeySource } from './static-jwks-key-source.ts';

@@ -1,4 +1,12 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { PlatformPiece } from './known-gaps.ts';
 import { ServiceName } from './service-name.ts';
@@ -71,6 +79,9 @@ type MessagingQueue = { name: string; fifo?: boolean };
  * Outputs of the network, platform, data, messaging, service-base and service stacks as the real values of one environment would produce them, for the environment tests of the stacks that read them through remote state. What exists follows the environment's tfvars and topology.json; identifiers are fixed fakes. Mirrors the null and presence rules of each stack's outputs.tf.
  */
 export class EnvironmentMocks {
+  /** Folder of a stack's environment tests, relative to the stack. */
+  static readonly ENVIRONMENT_TESTS = join('tests', 'environment');
+
   static #VARIABLES: Readonly<Record<string, string[]>> = Object.freeze({
     [STACK.platform]: [
       'services',
@@ -526,6 +537,27 @@ export class EnvironmentMocks {
         ).join('\n'),
       )
       .join('\n');
+  }
+
+  /**
+   * Copies the environment tests of a stack into `generated` with the `overrides` of `stacks` in front of each one,
+   * for `terraform test -test-directory=<generated>`. Whatever `generated` held before is removed.
+   * @param stackDir Folder of the stack.
+   * @param stacks Remote states to override, as `overrides` takes them.
+   * @param generated Folder that receives the tests, relative to the stack.
+   */
+  writeTests(stackDir: string, stacks: string[], generated: string): void {
+    const overrides = this.overrides(stacks);
+    const source = join(stackDir, EnvironmentMocks.ENVIRONMENT_TESTS);
+    rmSync(join(stackDir, generated), { recursive: true, force: true });
+    mkdirSync(join(stackDir, generated), { recursive: true });
+    for (const file of readdirSync(source)) {
+      if (!file.endsWith('.tftest.hcl')) continue;
+      writeFileSync(
+        join(stackDir, generated, file),
+        `${overrides}\n${readFileSync(join(source, file), 'utf8')}`,
+      );
+    }
   }
 
   #sesEnabled(): boolean {
