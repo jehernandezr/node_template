@@ -209,23 +209,10 @@ export class SagaStepRunner {
    * @param saga The saga the instance follows.
    * @returns The instance after the last attempt.
    */
-  async drive(run: SagaRun, saga: Saga): Promise<SagaInstance> {
-    let instance = await this.load(run.sagaId);
-    let firstAttempt = true;
-    while (
-      !instance.isFinished() &&
-      (instance.status !== SagaStatus.Suspended || firstAttempt)
-    ) {
-      const current = instance.withSteps(
-        await this.deps.store.steps(instance.id),
-      );
-      instance =
-        current.direction === StepDirection.Forward
-          ? await this.forward(run, current, saga)
-          : await this.compensate(run, current);
-      firstAttempt = false;
-    }
-    return instance;
+  drive(run: SagaRun, saga: Saga): Promise<SagaInstance> {
+    return this.attemptUntilPause(run, (current) =>
+      this.forward(run, current, saga),
+    );
   }
 
   /**
@@ -237,7 +224,15 @@ export class SagaStepRunner {
    * @param run Run that holds the lease.
    * @returns The instance after the last attempt.
    */
-  async settle(run: SagaRun): Promise<SagaInstance> {
+  settle(run: SagaRun): Promise<SagaInstance> {
+    return this.attemptUntilPause(run, (current) => this.abandon(run, current));
+  }
+
+  /** The loop of `drive` and `settle`: `forward` moves a saga going forward, `compensate` one going back. */
+  private async attemptUntilPause(
+    run: SagaRun,
+    forward: (current: SagaInstance) => Promise<SagaInstance>,
+  ): Promise<SagaInstance> {
     let instance = await this.load(run.sagaId);
     let firstAttempt = true;
     while (
@@ -249,7 +244,7 @@ export class SagaStepRunner {
       );
       instance =
         current.direction === StepDirection.Forward
-          ? await this.abandon(run, current)
+          ? await forward(current)
           : await this.compensate(run, current);
       firstAttempt = false;
     }

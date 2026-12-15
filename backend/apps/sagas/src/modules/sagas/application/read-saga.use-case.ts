@@ -1,25 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { TenantSagaStatus } from '@contracts/platform';
 import { SagaType, type SagaSummary } from '@contracts/sagas';
+import { ListUnsettledSagasUseCase } from './list-unsettled-sagas.use-case.ts';
 import { SagaManager } from './saga-manager.ts';
 import type { TrackedSagaView } from './saga-store.ts';
-import { SagaStatus } from '../domain/saga.enum.ts';
 
 /** Reads the status of a saga, for the user who requested it or for the service that started it. */
 @Injectable()
 export class ReadSagaUseCase {
-  private static readonly STATUS: Readonly<
-    Record<SagaStatus, TenantSagaStatus>
-  > = {
-    [SagaStatus.Running]: TenantSagaStatus.Running,
-    [SagaStatus.Suspended]: TenantSagaStatus.Suspended,
-    [SagaStatus.Compensating]: TenantSagaStatus.Compensating,
-    [SagaStatus.Completed]: TenantSagaStatus.Completed,
-    [SagaStatus.Compensated]: TenantSagaStatus.Compensated,
-    [SagaStatus.CompensationFailed]: TenantSagaStatus.CompensationFailed,
-    [SagaStatus.RequiresIntervention]: TenantSagaStatus.RequiresIntervention,
-    [SagaStatus.Resolved]: TenantSagaStatus.Resolved,
-  };
   private static readonly TYPES: ReadonlySet<string> = new Set(
     Object.values(SagaType),
   );
@@ -55,7 +42,7 @@ export class ReadSagaUseCase {
     return {
       sagaId: view.sagaId,
       type: view.type as SagaType,
-      status: ReadSagaUseCase.STATUS[view.status],
+      status: ListUnsettledSagasUseCase.STATUS[view.status],
       startedAt: view.startedAt.toISOString(),
       finishedAt: view.finishedAt?.toISOString() ?? null,
     };
