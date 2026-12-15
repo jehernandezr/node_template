@@ -1,8 +1,5 @@
-import {
-  deliveredTypes,
-  MessageKind,
-  validateContract,
-} from '@contracts/platform';
+import { MessageKind, validateContract } from '@contracts/platform';
+import { deliveredTypes } from '@contracts/platform/test-utils';
 import { TasksEvent } from '@contracts/tasks';
 import { BillingEvent, RecordUsageCommand } from '@contracts/billing';
 import { reportsContract } from '../contract.ts';

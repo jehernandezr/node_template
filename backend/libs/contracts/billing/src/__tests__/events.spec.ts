@@ -1,8 +1,5 @@
-import {
-  deliveredTypes,
-  MessageKind,
-  validateContract,
-} from '@contracts/platform';
+import { MessageKind, validateContract } from '@contracts/platform';
+import { deliveredTypes } from '@contracts/platform/test-utils';
 import { IdentityEvent, PlanFeature } from '@contracts/identity';
 import { billingContract } from '../contract.ts';
 import {

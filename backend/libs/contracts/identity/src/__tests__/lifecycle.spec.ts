@@ -1,9 +1,9 @@
 import {
   AccessKind,
   Compensation,
-  deliveredTypes,
   validateContract,
 } from '@contracts/platform';
+import { deliveredTypes } from '@contracts/platform/test-utils';
 import { identityContract } from '../contract.ts';
 import { Permission, PlanFeature } from '../enums/access.enum.ts';
 import {

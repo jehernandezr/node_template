@@ -1,7 +1,7 @@
 import type { KeyObject } from 'node:crypto';
-import { JwksKeySource } from './jwks-key-source.ts';
+import { JwksKeySource } from '../../jwks/jwks-key-source.ts';
 
-/** Fixed in-memory keys. Identity uses them with its own keys; the tests, with a generated pair. */
+/** Fixed in-memory keys, for tests that sign with a generated pair. */
 export class StaticJwksKeySource extends JwksKeySource {
   constructor(private readonly keys: ReadonlyMap<string, KeyObject>) {
     super();
