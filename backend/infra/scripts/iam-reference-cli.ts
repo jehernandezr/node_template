@@ -1,3 +1,4 @@
+import { CliExit } from './cli-command-line.ts';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
@@ -25,7 +26,7 @@ export class IamReferenceCli {
   ): Promise<number> {
     if (argv.length > 1) {
       console.error(USAGE);
-      return 2;
+      return CliExit.Usage;
     }
     const actions = [
       ...DeployActions.read(IamReferenceCli.ROOT, argv[0]).all().keys(),
@@ -40,7 +41,7 @@ export class IamReferenceCli {
       );
       if (!response.ok) {
         console.error(`${prefix}: HTTP ${response.status}`);
-        return 1;
+        return CliExit.Failed;
       }
       services[prefix] = (await response.json()) as ServiceReference;
     }
@@ -52,7 +53,7 @@ export class IamReferenceCli {
     console.log(
       `Wrote ${Object.keys(reference.document.actions).length} actions.`,
     );
-    return 0;
+    return CliExit.Success;
   }
 }
 

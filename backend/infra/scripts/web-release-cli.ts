@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CliCommandLine, CliExit } from './cli-command-line.ts';
 import { WebBuildSettings, WebRelease } from './web-release.ts';
 import type { Writable } from 'node:stream';
 
@@ -19,7 +20,7 @@ const COMMAND = Object.freeze({
   sourceMaps: 'source-maps',
 });
 
-const ARITY: Readonly<Record<string, number>> = Object.freeze({
+const COMMAND_LINE = new CliCommandLine(USAGE, {
   [COMMAND.apiBaseUrl]: 1,
   [COMMAND.uploads]: 1,
   [COMMAND.stale]: 2,
@@ -52,22 +53,14 @@ export class WebReleaseCli {
     out: Writable,
     err: Writable,
   ): number {
-    const [command, ...args] = argv;
-    if (!Object.hasOwn(ARITY, command) || args.length !== ARITY[command]) {
-      err.write(`${USAGE}\n`);
-      return 2;
-    }
-    try {
+    return COMMAND_LINE.run(argv, err, (command, args) => {
       out.write(
         WebReleaseCli.#execute(command, args, stdin)
           .map((line) => `${line}\n`)
           .join(''),
       );
-      return 0;
-    } catch (error) {
-      err.write(`${(error as Error).message}\n`);
-      return 1;
-    }
+      return CliExit.Success;
+    });
   }
 
   static #execute(

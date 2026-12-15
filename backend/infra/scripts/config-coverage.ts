@@ -1,12 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CommandRunner } from './command-runner.ts';
 import {
@@ -52,7 +44,6 @@ const MOCKED_STATES: Readonly<Record<string, string[]>> = Object.freeze({
   ],
   [STACK.service]: ['network', 'platform', 'messaging', 'service_base'],
 });
-const ENVIRONMENT_TESTS = join('tests', 'environment');
 const GENERATED_TESTS = join('tests', '.config-coverage-generated');
 const TEST_PLAN = 'test_plan';
 const SERVICE_OUTPUT = Object.freeze({
@@ -241,22 +232,13 @@ export class TerraformTestPlanner {
     label: string,
     stack: string,
   ): void {
-    const overrides = new EnvironmentMocks(
+    new EnvironmentMocks(
       this.#terraformRoot,
       environment,
       service,
       KnownGaps.of(label)?.missing ?? [],
       new TfvarsValues(this.#terraform),
-    ).overrides(MOCKED_STATES[stack]);
-    rmSync(join(dir, GENERATED_TESTS), { recursive: true, force: true });
-    mkdirSync(join(dir, GENERATED_TESTS), { recursive: true });
-    for (const file of readdirSync(join(dir, ENVIRONMENT_TESTS))) {
-      if (!file.endsWith('.tftest.hcl')) continue;
-      writeFileSync(
-        join(dir, GENERATED_TESTS, file),
-        `${overrides}\n${readFileSync(join(dir, ENVIRONMENT_TESTS, file), 'utf8')}`,
-      );
-    }
+    ).writeTests(dir, MOCKED_STATES[stack], GENERATED_TESTS);
   }
 }
 

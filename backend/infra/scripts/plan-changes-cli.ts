@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import { CliCommandLine, CliExit } from './cli-command-line.ts';
 import {
   PlanChanges,
   type PlanChangesDocument,
@@ -19,7 +20,7 @@ const COMMAND = Object.freeze({
   count: 'count',
 });
 
-const ARITY: Readonly<Record<string, number>> = Object.freeze({
+const COMMAND_LINE = new CliCommandLine(USAGE, {
   [COMMAND.summary]: 3,
   [COMMAND.check]: 2,
   [COMMAND.count]: 1,
@@ -38,41 +39,45 @@ export class PlanChangesCli {
    * @returns 0 on success, 1 when a plan destroys what its preview did not list, 2 on a usage error.
    */
   static main(argv: string[], out: Writable, err: Writable): number {
-    const [command, ...files] = argv;
-    if (!Object.hasOwn(ARITY, command) || files.length !== ARITY[command]) {
-      err.write(`${USAGE}\n`);
-      return 2;
-    }
+    return COMMAND_LINE.run(argv, err, (command, files) =>
+      PlanChangesCli.#execute(command, files, out, err),
+    );
+  }
+
+  static #execute(
+    command: string,
+    files: string[],
+    out: Writable,
+    err: Writable,
+  ): number {
     if (command === COMMAND.summary) {
       const [show, target, label] = files;
       const changes = PlanChanges.fromPlan(
-        PlanChangesCli.#read<TerraformPlan>(show),
+        CliCommandLine.readJson<TerraformPlan>(show),
       );
       writeFileSync(target, `${JSON.stringify(changes.toJSON(), null, 2)}\n`);
       out.write(changes.markdown(label));
-      return 0;
+      return CliExit.Success;
     }
     if (command === COMMAND.count) {
       out.write(
-        `${PlanChanges.fromJSON(PlanChangesCli.#read<PlanChangesDocument>(files[0])).changes.length}\n`,
+        `${PlanChanges.fromJSON(CliCommandLine.readJson<PlanChangesDocument>(files[0])).changes.length}\n`,
       );
-      return 0;
+      return CliExit.Success;
     }
     const [preview, planned] = files;
     const unlisted = PlanChanges.fromJSON(
-      PlanChangesCli.#read<PlanChangesDocument>(planned),
+      CliCommandLine.readJson<PlanChangesDocument>(planned),
     ).unlistedDestroys(
-      PlanChanges.fromJSON(PlanChangesCli.#read<PlanChangesDocument>(preview)),
+      PlanChanges.fromJSON(
+        CliCommandLine.readJson<PlanChangesDocument>(preview),
+      ),
     );
-    if (unlisted.length === 0) return 0;
+    if (unlisted.length === 0) return CliExit.Success;
     err.write(
       `The plan destroys or replaces addresses its preview did not list:\n${unlisted.map((address) => `  ${address}`).join('\n')}\n`,
     );
-    return 1;
-  }
-
-  static #read<T>(file: string): T {
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return CliExit.Failed;
   }
 }
 
