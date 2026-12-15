@@ -12,6 +12,7 @@ export * from './dead-letter-attribute.enum.ts';
 export * from './delivery-action.enum.ts';
 export * from './delivery-report.ts';
 export * from './elasticache-iam-auth-token-provider.ts';
+export * from './lambda/lambda-function-invoker.ts';
 export * from './rds/rds-iam-database-token-provider.ts';
 export * from './sdk-client-credentials-provider.ts';
 export * from './sns-sqs-envelope-publisher.ts';

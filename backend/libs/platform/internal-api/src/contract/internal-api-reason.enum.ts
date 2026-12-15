@@ -21,4 +21,10 @@ export enum InternalApiReason {
   InvalidResponse = 'invalid-response',
   /** The server responded with an HTTP status the protocol does not allow. */
   UnexpectedStatus = 'unexpected-status',
+  /** The server rejected the envelope or the metadata of a direct function invocation. */
+  InvalidRequest = 'invalid-request',
+  /** The function failed while it ran the RPC: it may or may not have applied its effects. */
+  FunctionFailed = 'function-failed',
+  /** The platform refused to run the function, for example by throttling: the RPC did not start. */
+  FunctionRejected = 'function-rejected',
 }

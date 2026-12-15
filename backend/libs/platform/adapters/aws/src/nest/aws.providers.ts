@@ -1,4 +1,5 @@
 import type { Abstract, Provider, Type } from '@nestjs/common';
+import type { LambdaClient } from '@aws-sdk/client-lambda';
 import type { SNSClient } from '@aws-sdk/client-sns';
 import type { SESv2Client } from '@aws-sdk/client-sesv2';
 import type { SQSClient } from '@aws-sdk/client-sqs';
@@ -10,6 +11,7 @@ import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { type AwsSettings, AwsConfig } from '../aws.config.ts';
 import { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
 import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.ts';
+import { LambdaFunctionInvoker } from '../lambda/lambda-function-invoker.ts';
 import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.ts';
 import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
 import { SesEmailClient } from '../ses/ses-email-client.ts';
@@ -17,7 +19,12 @@ import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
 import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
 import type { AwsModuleOptions } from './aws-module-options.ts';
 import { AwsLifecycle } from './aws-lifecycle.ts';
-import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from './aws.tokens.ts';
+import {
+  LAMBDA_CLIENT,
+  SES_CLIENT,
+  SNS_CLIENT,
+  SQS_CLIENT,
+} from './aws.tokens.ts';
 
 /**
  * Providers of `AwsModule`. All are built with `useFactory` because the core
@@ -53,6 +60,17 @@ export class AwsProviders {
         useFactory: (settings: AwsSettings, factory: AwsClientFactory) =>
           factory.ses(settings),
         inject: [AwsConfig.token, AwsClientFactory],
+      },
+      {
+        provide: LAMBDA_CLIENT,
+        useFactory: (settings: AwsSettings, factory: AwsClientFactory) =>
+          factory.lambda(settings),
+        inject: [AwsConfig.token, AwsClientFactory],
+      },
+      {
+        provide: LambdaFunctionInvoker,
+        useFactory: (lambda: LambdaClient) => new LambdaFunctionInvoker(lambda),
+        inject: [LAMBDA_CLIENT],
       },
       {
         provide: SesEmailClient,
@@ -151,6 +169,7 @@ export class AwsProviders {
       SNS_CLIENT,
       SQS_CLIENT,
       SesEmailClient,
+      LambdaFunctionInvoker,
       AwsErrorTranslator,
       AwsMessagingNames,
       SnsSqsEnvelopePublisher,

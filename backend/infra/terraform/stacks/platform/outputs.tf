@@ -115,6 +115,16 @@ output "internal_services" {
   }
 }
 
+output "internal_api_functions" {
+  description = "Function of the API of each service in lambda_api_services: its name and arn. service-base builds INTERNAL_API_FUNCTIONS and the lambda:InvokeFunction permission from the entries of its callees."
+  value = {
+    for service in var.lambda_api_services : service => {
+      name = "${var.name_prefix}-${service}-api"
+      arn  = "arn:${data.aws_partition.current.partition}:lambda:${var.region}:${data.aws_caller_identity.current.account_id}:function:${var.name_prefix}-${service}-api"
+    }
+  }
+}
+
 output "lattice" {
   description = "VPC Lattice service network: its id and the role ECS registers Fargate API tasks in Lattice target groups with."
   value = {

@@ -178,3 +178,14 @@ variable "services" {
     error_message = "A service name cannot be api, db, ecs, github, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
   }
 }
+
+variable "lambda_api_services" {
+  description = "Services of services whose API runs on Lambda (api.runtime = \"lambda\" in their service-base tfvars). Their callers invoke the function <name_prefix>-<service>-api directly instead of calling it through VPC Lattice."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for service in var.lambda_api_services : contains(var.services, service)]) && length(distinct(var.lambda_api_services)) == length(var.lambda_api_services)
+    error_message = "lambda_api_services are distinct entries of services."
+  }
+}

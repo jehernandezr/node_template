@@ -5,6 +5,7 @@ import type { HttpOutcomeReader } from './http-outcome-reader.ts';
 import { InternalApiRoute } from './internal-api-route.ts';
 import { InternalHeader } from './internal-header.enum.ts';
 import type { InternalRequest } from './internal-request.ts';
+import { RpcMetaHeaders } from './rpc-meta-headers.ts';
 import type { ServiceBaseUrls } from './service-base-urls.ts';
 import { Transport } from './transport.ts';
 
@@ -29,8 +30,7 @@ export class HttpTransport extends Transport {
   /**
    * Sends `POST {baseUrl}/internal/calls/{callId}` (`InternalApiRoute.pathOf`) with a
    * JSON body `{ "input": input }` (`InternalRequest`) and these `InternalHeader` headers:
-   * `content-type: application/json`; `traceparent`, `x-tenant-id` and `x-actor-id` only if
-   * `meta` has them; `x-idempotency-key`; `x-call-deadline` (`meta.deadline`); and those returned by `signer.sign` on the
+   * `content-type: application/json`; those of `RpcMetaHeaders.of(meta)`; and those returned by `signer.sign` on the
    * `SignableRequest` with method `POST`, that path, the body `{ input }` and those same
    * headers. It sends with `fetcher` and `signal: meta.signal`, and hands the response to
    * `outcomeReader.read`. `fetch` errors (network down, abort) propagate: the
@@ -45,19 +45,7 @@ export class HttpTransport extends Transport {
     const base = this.baseUrls.urlFor(callId);
     const path = InternalApiRoute.pathOf(callId);
     const body: InternalRequest = { input };
-    const headers: Record<string, string> = {
-      [InternalHeader.IdempotencyKey]: meta.idempotencyKey,
-      [InternalHeader.Deadline]: String(meta.deadline),
-      ...(meta.traceparent !== undefined && {
-        [InternalHeader.Traceparent]: meta.traceparent,
-      }),
-      ...(meta.tenantId !== undefined && {
-        [InternalHeader.TenantId]: meta.tenantId,
-      }),
-      ...(meta.actorId !== undefined && {
-        [InternalHeader.ActorId]: meta.actorId,
-      }),
-    };
+    const headers = RpcMetaHeaders.of(meta);
     const signed = await this.signer.sign({
       method: HttpTransport.METHOD,
       path,

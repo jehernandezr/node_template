@@ -137,6 +137,22 @@ describe('EnvironmentMocks', () => {
     assert.notEqual(platform.lattice, null);
   });
 
+  it('mocks the API function of each service of lambda_api_services', () => {
+    const platform = terraform
+      .write(
+        'platform',
+        'services = ["billing", "tasks"]\nlambda_api_services = ["tasks"]\n',
+      )
+      .platform();
+
+    assert.deepEqual(platform.internal_api_functions, {
+      tasks: {
+        name: 'nt-env-tasks-api',
+        arn: 'arn:aws:lambda:us-east-1:123456789012:function:nt-env-tasks-api',
+      },
+    });
+  });
+
   it('derives every service access from the producers and consumer of topology.json', () => {
     const access = terraform.write('platform', '').messaging().service_access;
 

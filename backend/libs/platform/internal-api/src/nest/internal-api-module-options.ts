@@ -5,6 +5,7 @@ import type { FinalOutcome } from '@platform/primitives';
 import { IdempotencyStore } from '@platform/kernel';
 import type { InternalRpcAuthenticator } from '../auth/internal-rpc-authenticator.ts';
 import type { InternalRequestSigner } from '../signing/internal-request-signer.ts';
+import type { FunctionInvoker } from '../transport/function-invoker.ts';
 import type { HandlerUnitOfWork } from './handler-unit-of-work.enum.ts';
 import type { InternalTransportKind } from './internal-transport-kind.enum.ts';
 
@@ -33,6 +34,14 @@ export interface InternalApiHttpOptions {
   readonly signatureWindowMs?: number;
 }
 
+/** How the services that run on functions are invoked directly instead of through their server. */
+export interface InternalApiFunctionOptions {
+  /** Function name per service name. A service listed here has no base URL in the `http` options. */
+  readonly names: Readonly<Record<string, string>>;
+  /** Invoker of the functions; `LambdaFunctionInvoker` from `@platform/adapters-aws` on AWS. */
+  readonly invoker: FunctionInvoker;
+}
+
 /**
  * `InternalApiModule` options that can come from the configuration, so
  * `forRootAsync` builds them with a factory.
@@ -44,6 +53,8 @@ export interface InternalApiModuleOptions {
   readonly remoteRpcs?: readonly RpcDefinition[];
   /** Required with `InternalTransportKind.Http`, and for the controller to authenticate incoming calls. */
   readonly http?: InternalApiHttpOptions;
+  /** With `InternalTransportKind.Http`, the callees that run on functions and are invoked directly. */
+  readonly functions?: InternalApiFunctionOptions;
   /** Cap on the serialized input and output. Defaults to 256 KiB. */
   readonly maxPayloadBytes?: number;
   /** Margin of the idempotency lease over the RPC deadline. */

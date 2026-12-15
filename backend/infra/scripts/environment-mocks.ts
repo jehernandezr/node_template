@@ -32,6 +32,7 @@ type ComponentValues = { queue?: string | null } | null;
 /** The tfvars values EnvironmentMocks reads from the platform, data and service stacks; null when a file leaves one out. */
 type StackValues = {
   services?: string[] | null;
+  lambda_api_services?: string[] | null;
   observability_enabled?: boolean | null;
   files_cors_allowed_origins?: string[] | null;
   ses_domain?: string | null;
@@ -73,6 +74,7 @@ export class EnvironmentMocks {
   static #VARIABLES: Readonly<Record<string, string[]>> = Object.freeze({
     [STACK.platform]: [
       'services',
+      'lambda_api_services',
       'observability_enabled',
       'files_cors_allowed_origins',
       'ses_domain',
@@ -124,7 +126,7 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: OpenObserve, the files bucket and SES exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; each service of its services list has a VPC Lattice service.
+   * Outputs of the platform stack: OpenObserve, the files bucket and SES exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; each service of its services list has a VPC Lattice service, and each of lambda_api_services an API function.
    * @returns The outputs, with null for what the tfvars do not create.
    */
   platform() {
@@ -209,6 +211,15 @@ export class EnvironmentMocks {
         arn: arn('vpc-lattice', `service/svc-0${service.replaceAll('-', '')}`),
         listener_id: `listener-0${service.replaceAll('-', '')}`,
       })),
+      internal_api_functions: Object.fromEntries(
+        (values.lambda_api_services ?? []).map((service) => [
+          service,
+          {
+            name: `${PREFIX}-${service}-api`,
+            arn: arn('lambda', `function:${PREFIX}-${service}-api`),
+          },
+        ]),
+      ),
       ses: this.#sesEnabled()
         ? {
             events_topic_arn: arn('sns', `${PREFIX}-ses-events`),

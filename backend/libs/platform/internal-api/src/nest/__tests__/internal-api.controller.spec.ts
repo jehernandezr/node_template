@@ -9,7 +9,7 @@ import { RpcMetaReader } from '../../transport/rpc-meta-reader.ts';
 import { InternalApiRoute } from '../../transport/internal-api-route.ts';
 import { InternalHeader } from '../../transport/internal-header.enum.ts';
 import { InternalApiController } from '../internal-api.controller.ts';
-import { StubInternalRouter } from './utils/stub-internal-router.ts';
+import { StubInternalRouter } from '../../server/__tests__/utils/stub-internal-router.ts';
 
 const SECRET = 'test-secret-of-the-controller';
 const CALL_ID = 'billing.invoices.create.v1';

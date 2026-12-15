@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { InjectionToken } from '@nestjs/common';
 import type { AbstractHttpAdapter } from '@nestjs/core';
 import { SqsLambdaHandler, SqsPoller } from '@platform/adapters-aws';
 import { reportsContract } from '@platform/adapters-aws/test-utils';
@@ -25,6 +26,13 @@ import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recordi
 import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
 import { LambdaBootstrap } from '../lambda-bootstrap.ts';
 import { ReportQueueHandler } from './utils/report-queue-handler.ts';
+import { RecordingDirectInvocationHandler } from './utils/recording-direct-invocation-handler.ts';
+import {
+  DirectInvocationHandler,
+  InternalHeader,
+  InternalInvocationProtocol,
+} from '@platform/internal-api';
+import { RpcOutcome } from '@platform/primitives';
 import { StalledTelemetryHandle } from './utils/stalled-telemetry-handle.ts';
 
 describe('LambdaBootstrap', () => {
@@ -37,6 +45,7 @@ describe('LambdaBootstrap', () => {
   let app: RecordingNestApplication;
   let applications: RecordingApplicationFactory;
   let latticeTarget: AddressedLatticeTarget;
+  let invocations: RecordingDirectInvocationHandler;
 
   beforeAll(async () => {
     server = createServer((request, response) => {
@@ -66,10 +75,14 @@ describe('LambdaBootstrap', () => {
     received.length = 0;
     steps = [];
     latticeTarget = new AddressedLatticeTarget({ host: '127.0.0.1', port });
+    invocations = new RecordingDirectInvocationHandler();
     app = new RecordingNestApplication(
       steps,
       { address: '127.0.0.1', family: 'IPv4', port },
-      new Map([[LatticeTargetServer, latticeTarget]]),
+      new Map<InjectionToken, unknown>([
+        [LatticeTargetServer, latticeTarget],
+        [DirectInvocationHandler, invocations],
+      ]),
     );
     applications = new RecordingApplicationFactory(app);
   });
@@ -256,6 +269,39 @@ describe('LambdaBootstrap', () => {
       expect(response.statusCode).toBe(404);
       expect(applications.requests).toHaveLength(0);
       expect(received).toHaveLength(0);
+    });
+  });
+
+  describe('with an internal RPC invoked directly', () => {
+    const invocation = {
+      protocol: InternalInvocationProtocol.V1,
+      callId: 'billing.invoices.create.v1',
+      input: {},
+      headers: {
+        [InternalHeader.IdempotencyKey]: 'key-1',
+        [InternalHeader.Deadline]: '1767225600000',
+      },
+    };
+
+    it('hands it to the direct invocation handler of the service, without HTTP', async () => {
+      const handler = LambdaBootstrap.http(definition, { env, applications });
+
+      const response = await handler(invocation);
+
+      expect(response).toEqual({
+        outcome: RpcOutcome.success({ callId: 'billing.invoices.create.v1' }),
+      });
+      expect(invocations.invocations).toEqual([invocation]);
+      expect(received).toHaveLength(0);
+    });
+
+    it('starts the service once for invocations and HTTP events', async () => {
+      const handler = LambdaBootstrap.http(definition, { env, applications });
+
+      await handler(invocation);
+      await handler(ApiGatewayEventBuilder.aRequest().build());
+
+      expect(applications.requests).toHaveLength(1);
     });
   });
 

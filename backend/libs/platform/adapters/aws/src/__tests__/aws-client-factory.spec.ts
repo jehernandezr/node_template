@@ -35,4 +35,18 @@ describe('AwsClientFactory', () => {
 
     sqs.destroy();
   });
+
+  it('points the Lambda client at the emulator endpoint when one is set', async () => {
+    const lambda = factory.lambda({
+      AWS_REGION: 'us-east-1',
+      AWS_ENDPOINT_URL: 'http://localhost:4566',
+    });
+
+    expect(await lambda.config.endpoint?.()).toMatchObject({
+      hostname: 'localhost',
+      port: 4566,
+    });
+
+    lambda.destroy();
+  });
 });

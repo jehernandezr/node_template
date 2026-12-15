@@ -10,6 +10,11 @@ import {
   EnvironmentSecretResolver,
   SecretsMap,
 } from '@platform/config';
+import {
+  DirectInvocationHandler,
+  type InternalInvocation,
+  type InternalResponse,
+} from '@platform/internal-api';
 import { SystemClock } from '@platform/kernel';
 import { AlarmMetric, AlarmMetricsReader } from '@platform/observability';
 import { SchedulingMode } from '@platform/scheduling';
@@ -36,7 +41,9 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.ts';
  * freezes the container between invocations. VPC Lattice events reach it too, for the internal API only: they are
  * translated to the same request, with the caller identity Lattice authenticated, and forwarded to the Lattice target
  * listener of the service, also on loopback. API Gateway and function URL events go to the public listener without any
- * `x-amzn-lattice-identity` header, so only a Lattice event carries a caller identity. A consumer function starts the
+ * `x-amzn-lattice-identity` header, so only a Lattice event carries a caller identity. A caller that invokes the
+ * function directly with an `InternalInvocation` reaches the `DirectInvocationHandler` of the service, without HTTP:
+ * permission to invoke the function is its authentication. A consumer function starts the
  * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
  * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment, and
  * the telemetry takes its OTLP export headers from them. Every invocation flushes the telemetry before it returns,
@@ -48,8 +55,9 @@ export class LambdaBootstrap {
   private static readonly TELEMETRY_FLUSH_TIMEOUT_MS = 2000;
 
   /**
-   * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/calls/`
-   * (any other Lattice path answers 404 without starting the service). The startup, secrets included, happens on the first
+   * Returns the function `handler`, for API Gateway events, for VPC Lattice events under `/internal/calls/` (any other
+   * Lattice path answers 404 without starting the service) and for internal RPCs invoked directly, which answer an
+   * `InternalResponse`. The startup, secrets included, happens on the first
    * invocation and is retried if it fails.
    * @param definition Service definition.
    * @param options Bootstrap options and the source of the secrets of `SECRETS_MAP`.
@@ -64,8 +72,13 @@ export class LambdaBootstrap {
     );
     const lattice = new LatticeEventTranslator();
     const route = async (
-      event: ApiGatewayHttpEvent | LatticeHttpEvent,
-    ): Promise<ApiGatewayHttpResponse | LatticeHttpResponse> => {
+      event: ApiGatewayHttpEvent | LatticeHttpEvent | InternalInvocation,
+    ): Promise<
+      ApiGatewayHttpResponse | LatticeHttpResponse | InternalResponse
+    > => {
+      if (DirectInvocationHandler.accepts(event)) {
+        return (await ensureStarted()).invoke(event);
+      }
       if (!lattice.accepts(event)) {
         return (await ensureStarted()).forward(event);
       }
@@ -79,9 +92,10 @@ export class LambdaBootstrap {
       );
     };
     const handle = (
-      event: ApiGatewayHttpEvent | LatticeHttpEvent,
-    ): Promise<ApiGatewayHttpResponse | LatticeHttpResponse> =>
-      LambdaBootstrap.flushedAfter(options, () => route(event));
+      event: ApiGatewayHttpEvent | LatticeHttpEvent | InternalInvocation,
+    ): Promise<
+      ApiGatewayHttpResponse | LatticeHttpResponse | InternalResponse
+    > => LambdaBootstrap.flushedAfter(options, () => route(event));
     return handle as LambdaHttpHandler;
   }
 
@@ -170,6 +184,7 @@ export class LambdaBootstrap {
   ): Promise<{
     forward: LoopbackForwarder['forward'];
     forwardLattice: LoopbackForwarder['forward'];
+    invoke: (invocation: InternalInvocation) => Promise<InternalResponse>;
   }> {
     const { secrets, alarmMetrics, ...bootstrap } = options;
     const env = await LambdaBootstrap.withSecrets(options, secrets);
@@ -209,6 +224,10 @@ export class LambdaBootstrap {
           LatticeIdentityForwarding.Forward,
         ),
       ),
+      invoke: (invocation) =>
+        running.app
+          .get(DirectInvocationHandler, { strict: false })
+          .handle(invocation),
     };
   }
 

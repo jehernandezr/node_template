@@ -2,6 +2,7 @@ import type { DynamicModule } from '@nestjs/common';
 import {
   AwsConfig,
   AwsCredentialsProvider,
+  LambdaFunctionInvoker,
   type AwsSettings,
 } from '@platform/adapters-aws';
 import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
@@ -20,7 +21,7 @@ import type { RuntimeAdapters } from './platform-runtime-options.ts';
 /**
  * The internal API of a service: the calls it serves and those of its peers it calls, in process or over HTTP
  * with the settings the service resolves from its configuration, signed with the AWS credentials when AWS is
- * registered.
+ * registered. With AWS, the peers that run on Lambda are invoked directly with the `LambdaFunctionInvoker`.
  */
 export class InternalApiCapability {
   /**
@@ -64,21 +65,29 @@ export class InternalApiCapability {
         clock: Clock,
         credentials?: AwsCredentialsProvider,
         aws?: AwsSettings,
-      ) => ({
-        rpcs: calls,
-        remoteRpcs,
-        http: resolveHttp(config, {
+        invoker?: LambdaFunctionInvoker,
+      ) => {
+        const { functions, ...http } = resolveHttp(config, {
           clock,
-          ...(credentials === undefined || aws === undefined
+          ...(credentials === undefined ||
+          aws === undefined ||
+          invoker === undefined
             ? {}
-            : { aws: { credentials, region: aws.AWS_REGION } }),
-        }),
-      }),
+            : { aws: { credentials, region: aws.AWS_REGION, invoker } }),
+        });
+        return {
+          rpcs: calls,
+          remoteRpcs,
+          http,
+          ...(functions === undefined ? {} : { functions }),
+        };
+      },
       inject: [
         AppConfig,
         Clock,
         { token: AwsCredentialsProvider, optional: true },
         { token: AwsConfig.token, optional: true },
+        { token: LambdaFunctionInvoker, optional: true },
       ],
       ...extras,
     });

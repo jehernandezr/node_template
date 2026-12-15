@@ -8,6 +8,7 @@ import {
   type InternalRequestSigner,
 } from '@platform/internal-api';
 import type {
+  ServiceInternalFunctions,
   ServiceInternalHttpContext,
   ServiceInternalHttpSettings,
 } from '../service-internal-api.ts';
@@ -21,17 +22,20 @@ import type { InternalHttpConfig } from './internal-http.config.ts';
 export class SignedInternalHttp {
   private readonly selector = new InternalRequestSignerSelector();
 
-  /** @param callees services this one calls; each one needs its URL in `INTERNAL_API_BASE_URLS`. */
+  /**
+   * @param callees services this one calls; each one needs its URL in `INTERNAL_API_BASE_URLS` or its function in
+   *   `INTERNAL_API_FUNCTIONS`.
+   */
   constructor(private readonly callees: readonly string[] = []) {}
 
   /**
-   * Builds the signed internal HTTP settings of the service: its URLs, signer, authenticator and, with HMAC, the
-   * secrets incoming calls may be signed with.
+   * Builds the signed internal HTTP settings of the service: its URLs, the functions of the callees that run on
+   * Lambda, signer, authenticator and, with HMAC, the secrets incoming calls may be signed with.
    * @param config Service configuration.
    * @param context Service clock and, with the AWS adapter, its credentials and region.
    * @returns The settings.
-   * @throws Error if the URL of a service in `callees` is missing, so the service does not start without being able to
-   *   call it; if `INTERNAL_API_SHARED_SECRET` is missing while the authentication or the signer is HMAC; if
+   * @throws Error if a service in `callees` has neither a URL nor a function, so the service does not start without
+   *   being able to call it; if a service has both; if `INTERNAL_API_FUNCTIONS` is set without the AWS adapter; if `INTERNAL_API_SHARED_SECRET` is missing while the authentication or the signer is HMAC; if
    *   `INTERNAL_API_ROLE_PREFIX` is missing with IAM authentication; or with SigV4 without the AWS adapter, which has
    *   the credentials to sign with.
    */
@@ -41,10 +45,21 @@ export class SignedInternalHttp {
   ): ServiceInternalHttpSettings {
     const values = config.root<InternalHttpConfig>();
     const baseUrls = values.INTERNAL_API_BASE_URLS;
-    const missing = this.callees.filter((callee) => !(callee in baseUrls));
+    const functionNames = values.INTERNAL_API_FUNCTIONS;
+    const missing = this.callees.filter(
+      (callee) => !(callee in baseUrls) && !(callee in functionNames),
+    );
     if (missing.length > 0) {
       throw new Error(
-        `INTERNAL_API_BASE_URLS does not have the URL of ${missing.join(', ')}`,
+        `Neither INTERNAL_API_BASE_URLS nor INTERNAL_API_FUNCTIONS has ${missing.join(', ')}`,
+      );
+    }
+    const both = Object.keys(functionNames).filter(
+      (service) => service in baseUrls,
+    );
+    if (both.length > 0) {
+      throw new Error(
+        `INTERNAL_API_BASE_URLS and INTERNAL_API_FUNCTIONS both have ${both.join(', ')}`,
       );
     }
     const usesHmac =
@@ -65,7 +80,23 @@ export class SignedInternalHttp {
         : { previousSecret: previous.reveal() }),
       ...this.authenticatorOf(values),
       ...this.signerOf(values, context, hmacSecret ?? ''),
+      ...this.functionsOf(functionNames, context),
     };
+  }
+
+  private functionsOf(
+    names: Readonly<Record<string, string>>,
+    context: ServiceInternalHttpContext,
+  ): { functions?: ServiceInternalFunctions } {
+    if (Object.keys(names).length === 0) {
+      return {};
+    }
+    if (context.aws === undefined) {
+      throw new Error(
+        'INTERNAL_API_FUNCTIONS needs the AWS adapter to invoke the functions',
+      );
+    }
+    return { functions: { names, invoker: context.aws.invoker } };
   }
 
   private authenticatorOf(values: InternalHttpConfig): {

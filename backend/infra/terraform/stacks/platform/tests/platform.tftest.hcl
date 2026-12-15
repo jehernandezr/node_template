@@ -190,6 +190,38 @@ run "one_lattice_service_per_service_of_the_catalog" {
   }
 }
 
+run "each_lambda_api_service_names_its_api_function" {
+  command = plan
+
+  variables {
+    environment         = "dev"
+    services            = ["billing", "tasks"]
+    lambda_api_services = ["tasks"]
+  }
+
+  assert {
+    condition = output.internal_api_functions == {
+      tasks = {
+        name = "nt-test-tasks-api"
+        arn  = "arn:aws:lambda:us-east-1:123456789012:function:nt-test-tasks-api"
+      }
+    }
+    error_message = "Each service of lambda_api_services publishes the name and arn of its API function, and no other service does."
+  }
+}
+
+run "a_lambda_api_service_outside_the_catalog_is_rejected" {
+  command = plan
+
+  variables {
+    environment         = "dev"
+    services            = ["billing"]
+    lambda_api_services = ["tasks"]
+  }
+
+  expect_failures = [var.lambda_api_services]
+}
+
 run "a_service_named_after_another_and_a_hyphen_is_rejected" {
   command = plan
 
