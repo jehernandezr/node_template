@@ -1,5 +1,5 @@
-import { TimestampTransformer } from '@platform/persistence';
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { TimestampColumn } from '@platform/persistence';
+import { Entity, PrimaryColumn } from 'typeorm';
 
 /** `user_tenants`: projection of the user's memberships in their shard. */
 @Entity({ name: 'user_tenants' })
@@ -10,11 +10,6 @@ export class UserTenantEntity {
   @PrimaryColumn({ type: 'uuid', name: 'tenant_id' })
   tenantId!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'joined_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('joined_at')
   joinedAt!: Date;
 }

@@ -1,5 +1,5 @@
 import { OutboxStatus, type MessageEnvelope } from '@platform/messaging';
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import {
   Check,
   Column,
@@ -50,28 +50,13 @@ export class OutboxEntity {
   @Column({ type: 'integer', name: 'attempts', nullable: false, default: 0 })
   attempts!: number;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'next_attempt_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('next_attempt_at')
   nextAttemptAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'created_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('created_at')
   createdAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 
   @Column({ type: 'text', name: 'group_id', nullable: true })
@@ -89,11 +74,6 @@ export class OutboxEntity {
   @Column({ type: 'text', name: 'lease_token', nullable: true })
   leaseToken!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'lease_expires_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('lease_expires_at')
   leaseExpiresAt!: Date | null;
 }

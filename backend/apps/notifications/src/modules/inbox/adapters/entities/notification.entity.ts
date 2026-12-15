@@ -1,4 +1,4 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
 
 /** `notifications`, the inbox, in the user's shard. */
@@ -24,11 +24,6 @@ export class NotificationEntity extends VersionedEntity {
   @Column({ type: 'varchar', length: 35, name: 'locale', nullable: false })
   locale!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'read_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('read_at')
   readAt!: Date | null;
 }

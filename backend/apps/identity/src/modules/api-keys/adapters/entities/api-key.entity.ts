@@ -1,7 +1,5 @@
-import { AuditedEntity, TimestampTransformer } from '@platform/persistence';
+import { AuditedEntity, TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
-
-const timestamp = new TimestampTransformer();
 
 /** `api_keys`, in the tenant shard. */
 @Entity({ name: 'api_keys' })
@@ -20,33 +18,18 @@ export class ApiKeyEntity extends AuditedEntity {
   @Column({ type: 'varchar', length: 8, name: 'environment', nullable: false })
   environment!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'expires_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('expires_at')
   expiresAt!: Date | null;
 
   @Column({ type: 'jsonb', name: 'allowed_cidrs', nullable: false })
   allowedCidrs!: string[];
 
-  @Column({
-    type: 'timestamptz',
-    name: 'last_used_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('last_used_at')
   lastUsedAt!: Date | null;
 
   @Column({ type: 'varchar', length: 16, name: 'status', nullable: false })
   status!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'valid_until',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('valid_until')
   validUntil!: Date | null;
 }

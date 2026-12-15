@@ -86,4 +86,5 @@ export * from './ports/database-token-provider.ts';
 export * from './ports/instance-endpoint-resolver.ts';
 export * from './ports/key-route-store.ts';
 export * from './ports/shard-lister.ts';
+export * from './transformers/timestamp-column.ts';
 export * from './transformers/timestamp-transformer.ts';

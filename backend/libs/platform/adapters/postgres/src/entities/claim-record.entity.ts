@@ -1,5 +1,5 @@
 import type { ClaimState } from '@platform/kernel';
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, PrimaryColumn } from 'typeorm';
 
 /**
@@ -19,12 +19,7 @@ export abstract class ClaimRecordEntity {
   @Column({ type: 'text', name: 'claim_token', nullable: true })
   claimToken!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'lease_until',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('lease_until')
   leaseUntil!: Date | null;
 
   @Column({ type: 'integer', name: 'attempt', nullable: false })
@@ -33,19 +28,9 @@ export abstract class ClaimRecordEntity {
   @Column({ type: 'jsonb', name: 'result', nullable: true })
   result!: unknown;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'created_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('created_at')
   createdAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 }

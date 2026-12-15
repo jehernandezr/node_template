@@ -12,6 +12,8 @@ import { TimestampTransformer } from '../transformers/timestamp-transformer.ts';
  * dates in `timestamptz` and soft delete.
  */
 export abstract class VersionedEntity {
+  private static readonly TIMESTAMP = new TimestampTransformer();
+
   @PrimaryColumn({ type: 'uuid', name: 'id' })
   id!: string;
 
@@ -22,14 +24,14 @@ export abstract class VersionedEntity {
   @CreateDateColumn({
     type: 'timestamptz',
     name: 'created_at',
-    transformer: new TimestampTransformer(),
+    transformer: VersionedEntity.TIMESTAMP,
   })
   createdAt?: Date;
 
   @UpdateDateColumn({
     type: 'timestamptz',
     name: 'updated_at',
-    transformer: new TimestampTransformer(),
+    transformer: VersionedEntity.TIMESTAMP,
   })
   updatedAt?: Date;
 
@@ -38,7 +40,7 @@ export abstract class VersionedEntity {
     type: 'timestamptz',
     name: 'deleted_at',
     nullable: true,
-    transformer: new TimestampTransformer(),
+    transformer: VersionedEntity.TIMESTAMP,
   })
   deletedAt?: Date | null;
 }

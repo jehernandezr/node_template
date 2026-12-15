@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
 /** Logical shard to physical instance, in the global catalog. */
@@ -10,11 +10,6 @@ export class ShardInstanceEntity {
   @Column({ type: 'text', name: 'instance', nullable: false })
   instance!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 }

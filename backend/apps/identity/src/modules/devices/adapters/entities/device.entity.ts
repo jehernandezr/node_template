@@ -1,7 +1,5 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
-
-const timestamp = new TimestampTransformer();
 
 /** `devices`, in the user's shard. */
 @Entity({ name: 'devices' })
@@ -19,31 +17,16 @@ export class DeviceEntity extends VersionedEntity {
   @Column({ type: 'text', name: 'public_key', nullable: false })
   publicKey!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'first_seen_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('first_seen_at')
   firstSeenAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'last_seen_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('last_seen_at')
   lastSeenAt!: Date;
 
   @Column({ type: 'varchar', length: 64, name: 'last_ip', nullable: false })
   lastIp!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'trusted_until',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('trusted_until')
   trustedUntil!: Date | null;
 
   @Column({ type: 'boolean', name: 'verifier', nullable: false })
@@ -52,11 +35,6 @@ export class DeviceEntity extends VersionedEntity {
   @Column({ type: 'varchar', length: 512, name: 'push_token', nullable: true })
   pushToken!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'removed_at',
-    nullable: true,
-    transformer: timestamp,
-  })
+  @TimestampColumn.optional('removed_at')
   removedAt!: Date | null;
 }

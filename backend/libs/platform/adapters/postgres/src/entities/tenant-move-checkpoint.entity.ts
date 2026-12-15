@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '@platform/persistence';
+import { TimestampColumn } from '@platform/persistence';
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
 /**
@@ -31,11 +31,6 @@ export class TenantMoveCheckpointEntity {
   @Column({ type: 'text', name: 'verified_checksum', nullable: true })
   verifiedChecksum!: string | null;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'updated_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('updated_at')
   updatedAt!: Date;
 }

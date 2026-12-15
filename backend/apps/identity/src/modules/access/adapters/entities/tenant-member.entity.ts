@@ -1,4 +1,4 @@
-import { AuditedEntity, TimestampTransformer } from '@platform/persistence';
+import { AuditedEntity, TimestampColumn } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
 
 /** `tenant_members`: memberships of the tenant, with their groups and the departure a deletion reserved. */
@@ -17,19 +17,9 @@ export class TenantMemberEntity extends AuditedEntity {
   @Column({ type: 'integer', name: 'permission_version', nullable: false })
   permissionVersion!: number;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'joined_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('joined_at')
   joinedAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'leaving_since',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('leaving_since')
   leavingSince!: Date | null;
 }

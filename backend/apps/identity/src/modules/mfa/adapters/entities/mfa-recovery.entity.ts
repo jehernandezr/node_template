@@ -1,7 +1,5 @@
-import { TimestampTransformer, VersionedEntity } from '@platform/persistence';
+import { TimestampColumn, VersionedEntity } from '@platform/persistence';
 import { Column, Entity, Index } from 'typeorm';
-
-const timestamp = new TimestampTransformer();
 
 /** `mfa_recoveries`: the user's second factor recoveries. */
 @Entity({ name: 'mfa_recoveries' })
@@ -13,20 +11,10 @@ export class MfaRecoveryEntity extends VersionedEntity {
   @Column({ type: 'text', name: 'token_hash', nullable: false })
   tokenHash!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'requested_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('requested_at')
   requestedAt!: Date;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'available_at',
-    nullable: false,
-    transformer: timestamp,
-  })
+  @TimestampColumn.required('available_at')
   availableAt!: Date;
 
   @Column({ type: 'varchar', length: 16, name: 'status', nullable: false })

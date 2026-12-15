@@ -1,4 +1,4 @@
-import { TimestampTransformer } from '../transformers/timestamp-transformer.ts';
+import { TimestampColumn } from '../transformers/timestamp-column.ts';
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
 /**
@@ -13,20 +13,10 @@ export class TenantWriteFenceEntity {
   @Column({ type: 'text', name: 'move_id', nullable: false })
   moveId!: string;
 
-  @Column({
-    type: 'timestamptz',
-    name: 'created_at',
-    nullable: false,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.required('created_at')
   createdAt!: Date;
 
   /** When the move pivoted; while it is null the move is halfway and holds back maintenance. */
-  @Column({
-    type: 'timestamptz',
-    name: 'switched_at',
-    nullable: true,
-    transformer: new TimestampTransformer(),
-  })
+  @TimestampColumn.optional('switched_at')
   switchedAt!: Date | null;
 }
