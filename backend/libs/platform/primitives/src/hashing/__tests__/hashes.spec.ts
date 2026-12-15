@@ -32,3 +32,27 @@ describe('Hashes', () => {
     expect(Hashes.fnv1a32Hex(new Uint8Array([0x00]))).toMatch(/^[0-9a-f]{8}$/);
   });
 });
+
+describe('Hashes.murmur3', () => {
+  it('matches the reference vectors', () => {
+    expect(Hashes.murmur3('')).toBe(0);
+    expect(Hashes.murmur3('ab')).toBe(0x9bbfd75f);
+    expect(Hashes.murmur3('hello')).toBe(0x248bfa47);
+    expect(
+      Hashes.murmur3('The quick brown fox jumps over the lazy dog', 0x9747b28c),
+    ).toBe(0x2fa826cd);
+  });
+
+  it('changes with the seed', () => {
+    expect(Hashes.murmur3('item', 1)).not.toBe(Hashes.murmur3('item', 2));
+  });
+});
+
+describe('Hashes.mix32', () => {
+  it('spreads close inputs far apart', () => {
+    expect(Hashes.mix32(0)).toBe(0);
+    expect(Math.abs(Hashes.mix32(1) - Hashes.mix32(2))).toBeGreaterThan(
+      2 ** 24,
+    );
+  });
+});

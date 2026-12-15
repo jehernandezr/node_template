@@ -7,13 +7,7 @@ import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
  * so its output goes through the murmur3 finalizer to spread the points evenly.
  */
 function ringPosition(input: string): number {
-  let hash = Hashes.fnv1a32(input);
-  hash ^= hash >>> 16;
-  hash = Math.imul(hash, 0x85ebca6b);
-  hash ^= hash >>> 13;
-  hash = Math.imul(hash, 0xc2b2ae35);
-  hash ^= hash >>> 16;
-  return hash >>> 0;
+  return Hashes.mix32(Hashes.fnv1a32(input));
 }
 
 interface RingPoint {
