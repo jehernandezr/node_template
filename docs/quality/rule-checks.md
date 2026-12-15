@@ -115,7 +115,7 @@ Where the checks run:
 | `backend-domain.7`  | A rule that needs other aggregates or the database goes in a domain service …                                               | review only |
 | `backend-domain.8`  | Uniqueness: checked in the use case with the repository and guaranteed with a unique …                                      | review only |
 | `backend-domain.9`  | Extend `ValueObject`. Immutable, equal by value, private constructor and `Email.create(raw)` that throws the domain …       | review only |
-| `backend-domain.10` | Only for primitives with rules: `Email`, `Money`, `PasswordHash`, `TenantId`.                                               | review only |
+| `backend-domain.10` | Only for primitives with rules: `Email`, `Money`, `Decimal`, `PasswordHash`, `TenantId`.                                    | review only |
 | `backend-domain.11` | Money: an integer in the minor unit plus a currency.                                                                        | review only |
 | `backend-domain.12` | They never travel in DTOs, events or ORM entities: they are serialized to primitives …                                      | review only |
 | `backend-domain.13` | Ids: the kernel `Id` (UUIDv7). Created with `IdGenerator` or parsed with `Id.from(raw)`. The event …                        | review only |

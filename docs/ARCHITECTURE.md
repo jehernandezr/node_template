@@ -1453,7 +1453,8 @@ The `billing` service computes what each tenant must pay and tracks the status o
 | Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                            |
 | Collection    | `PaymentProvider` port and internal RPCs `BillingRpc.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` |
 
-- Money as integers of the smallest unit with its currency.
+- Money as integers of the smallest unit with its currency. A minor unit has the digits `Intl` (CLDR) gives the currency, `Money.fractionDigitsOf`: 2 for USD, 0 for COP and JPY.
+- Rates, percentages, exchange rates, unit prices and tax bases are a `Decimal` (`@platform/kernel`): a `bigint` unscaled value and a scale, exact for add, subtract and multiply. `divide`, `round` and `toMoney` take the result scale and a `RoundingMode` (`Down`, `Up`, `Floor`, `Ceiling`, `HalfUp`, `HalfEven`), so no code rounds by accident. It serializes as text, and `PLATFORM.KERNEL.INVALID_DECIMAL` rejects malformed text, a scale above 36 or a division by zero.
 - Delinquency cycle: `Failed` takes the subscription to `PastDue`; after the grace period, to `Suspended`, which publishes an event and `identity` suspends the tenant.
 - Plan changes with proration and an event that updates the entitlements instantly.
 - `billing` invoices are internal collection documents. The electronic invoice before the DIAN is issued in the integration with the collection and invoicing provider.

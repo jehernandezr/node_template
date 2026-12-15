@@ -26,4 +26,9 @@ export const kernelErrorCatalog = defineErrorCatalog(KernelErrorCode, {
     false,
     'The amount or the currency is not valid.',
   ),
+  [KernelErrorCode.InvalidDecimal]: ErrorSpecs.pub(
+    400,
+    false,
+    'The decimal number is not valid.',
+  ),
 });
