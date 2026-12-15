@@ -1,8 +1,7 @@
 import type { Clock } from '@platform/kernel';
-import { SignatureV4 } from '@smithy/signature-v4';
 import type { AwsCredentials } from './aws-credentials.ts';
 import type { AwsCredentialsProvider } from './aws-credentials-provider.ts';
-import { NodeSha256 } from './sigv4/node-sha256.ts';
+import { ConnectTokenSigner } from './sigv4/connect-token-signer.ts';
 
 /**
  * Identity that signs the token. `ValkeyModule` builds it from its own
@@ -23,29 +22,32 @@ export interface ElastiCacheIamAuthRequest {
 
 /**
  * Provider of the IAM token an ElastiCache user authenticates with
- * (`AUTH <user> <token>`). The token is a `connect` request presigned with
- * SigV4 by `@smithy/signature-v4` and is valid for 15 minutes: the Valkey client requests a new one on each
+ * (`AUTH <user> <token>`). The token is a `connect` request presigned by
+ * `ConnectTokenSigner` and is valid for 15 minutes: the Valkey client requests a new one on each
  * connection and reconnection, so it never presents an expired one. It satisfies the
  * `ValkeyAuthTokenProvider` port by shape, without `aws` depending on `valkey`.
  */
 export class ElastiCacheIamAuthTokenProvider {
   /** Lifetime of the ElastiCache IAM token: 15 minutes. */
-  static readonly TOKEN_TTL_SECONDS = 900;
+  static readonly TOKEN_TTL_SECONDS = ConnectTokenSigner.TOKEN_TTL_SECONDS;
 
   private static readonly SERVICE = 'elasticache';
-  private static readonly METHOD = 'GET';
-  private static readonly PROTOCOL = 'http:';
-  private static readonly PATH = '/';
-  private static readonly HOST_HEADER = 'host';
-  private static readonly SIGNATURE_PARAMETER = 'X-Amz-Signature';
+  private static readonly ACTION = 'connect';
   private static readonly SERVERLESS_RESOURCE_TYPE = 'ServerlessCache';
+
+  private readonly signer: ConnectTokenSigner;
 
   /** @param region Region of the cache, the one in `AWS_REGION`. */
   constructor(
-    private readonly region: string,
+    region: string,
     private readonly credentials: AwsCredentialsProvider,
     private readonly clock: Clock,
-  ) {}
+  ) {
+    this.signer = new ConnectTokenSigner(
+      ElastiCacheIamAuthTokenProvider.SERVICE,
+      region,
+    );
+  }
 
   /**
    * Current token for that identity, signed with the credentials of this instant.
@@ -61,33 +63,24 @@ export class ElastiCacheIamAuthTokenProvider {
   }
 
   /**
-   * Signs the token for a given instant. It is the SigV4 presignature of
-   * `GET http://<cacheName>/?Action=connect&User=<userId>` without the scheme, with the query in canonical order and
-   * the signature last.
+   * Signs the token for a given instant: the presignature of
+   * `GET http://<cacheName>/?Action=connect&User=<userId>` without the scheme.
    * @param request User, cache and region.
    * @param credentials AWS credentials.
    * @param now Instant of the signature.
    * @returns The token.
    */
-  async sign(
+  sign(
     request: ElastiCacheIamAuthRequest,
     credentials: AwsCredentials,
     now: Date,
   ): Promise<string> {
-    const signer = new SignatureV4({
-      service: ElastiCacheIamAuthTokenProvider.SERVICE,
-      region: this.region,
-      sha256: NodeSha256,
-      credentials,
-    });
-    const presigned = await signer.presign(
+    return this.signer.sign(
       {
-        method: ElastiCacheIamAuthTokenProvider.METHOD,
-        protocol: ElastiCacheIamAuthTokenProvider.PROTOCOL,
+        protocol: 'http:',
         hostname: request.cacheName,
-        path: ElastiCacheIamAuthTokenProvider.PATH,
         query: {
-          Action: 'connect',
+          Action: ElastiCacheIamAuthTokenProvider.ACTION,
           User: request.userId,
           ...(request.serverless
             ? {
@@ -96,42 +89,9 @@ export class ElastiCacheIamAuthTokenProvider {
               }
             : {}),
         },
-        headers: {
-          [ElastiCacheIamAuthTokenProvider.HOST_HEADER]: request.cacheName,
-        },
       },
-      {
-        signingDate: now,
-        expiresIn: ElastiCacheIamAuthTokenProvider.TOKEN_TTL_SECONDS,
-      },
-    );
-    return `${request.cacheName}/?${this.queryOf(presigned.query ?? {})}`;
-  }
-
-  private queryOf(
-    query: Readonly<Record<string, string | string[] | null>>,
-  ): string {
-    const signature =
-      query[ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER];
-    const signed = Object.entries(query)
-      .filter(
-        (entry): entry is [string, string] =>
-          entry[0] !== ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER &&
-          typeof entry[1] === 'string',
-      )
-      .map(([key, value]) => [this.encode(key), this.encode(value)])
-      .sort(([a = ''], [b = '']) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([key, value]) => `${key}=${value}`);
-    return [
-      ...signed,
-      `${ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER}=${String(signature)}`,
-    ].join('&');
-  }
-
-  private encode(value: string): string {
-    return encodeURIComponent(value).replace(
-      /[!'()*]/g,
-      (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+      credentials,
+      now,
     );
   }
 }
