@@ -7,7 +7,7 @@ import {
   ApiKeyAuthenticator,
 } from '@platform/auth';
 import { TokenAudience } from '@contracts/identity';
-import { Clock } from '@platform/kernel';
+import { Clock, IdempotencyStore } from '@platform/kernel';
 import { RateLimiter } from '@platform/rate-limit';
 import { ApiVersionPolicy } from '../api-version.policy.ts';
 import { EndpointAuthorizer } from '../endpoint-authorizer.ts';
@@ -23,6 +23,9 @@ import { RateLimitTierRules } from '../rate-limit-tier-rules.ts';
 import { RequestAuthenticator } from '../request-authenticator.ts';
 import { ContractOutputInterceptor } from './contract-output.interceptor.ts';
 import { EndpointContextInterceptor } from './endpoint-context.interceptor.ts';
+import { IdempotencyInterceptor } from './idempotency.interceptor.ts';
+import { HttpIdempotencyGate } from '../idempotency/http-idempotency-gate.ts';
+import type { StoredHttpResponse } from '../idempotency/stored-http-response.ts';
 import { EndpointGuard } from './endpoint.guard.ts';
 import { HttpEndpointReader } from './http-endpoint.reader.ts';
 import { HttpRouteExplorer } from './http-route.explorer.ts';
@@ -55,6 +58,14 @@ export class HttpProviders {
       {
         provide: RateLimitTierRules,
         useFactory: () => new RateLimitTierRules(),
+      },
+      {
+        provide: HttpIdempotencyGate,
+        useFactory: (
+          store: IdempotencyStore<StoredHttpResponse>,
+          clock: Clock,
+        ) => new HttpIdempotencyGate(store, clock),
+        inject: [IdempotencyStore, Clock],
       },
       { provide: HttpRouteRegistry, useFactory: () => new HttpRouteRegistry() },
       { provide: JsonBodyReader, useFactory: () => new JsonBodyReader() },
@@ -96,6 +107,7 @@ export class HttpProviders {
       HttpRouteExplorer,
       { provide: APP_GUARD, useClass: EndpointGuard },
       { provide: APP_INTERCEPTOR, useClass: EndpointContextInterceptor },
+      { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
       { provide: APP_INTERCEPTOR, useClass: ContractOutputInterceptor },
       { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     ];

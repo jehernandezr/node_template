@@ -14,6 +14,7 @@ import { RateLimitModule } from '@platform/rate-limit/nest';
 import type { ServiceContract, ErrorCatalogEntry } from '@contracts/platform';
 import { HttpModule } from '../../http.module.ts';
 import { AuthDoublesModule } from './auth-doubles.module.ts';
+import { IdempotencyDoublesModule } from './idempotency-doubles.module.ts';
 
 /** Root module of the test app: configuration, observability, auth with doubles and the HTTP entry. */
 @Module({})
@@ -49,6 +50,7 @@ export class HttpTestRootModule {
           jwks: StaticJwksKeySource,
         }),
         RateLimitModule.forRoot({}),
+        IdempotencyDoublesModule,
         HttpModule.forRoot({
           contract: params.contract,
           catalogs: params.catalogs,

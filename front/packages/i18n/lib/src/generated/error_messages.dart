@@ -42,6 +42,14 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'PLATFORM.HTTP.UNSUPPORTED_MEDIA_TYPE' =>
       l10n.error_platform_http_unsupported_media_type,
     'PLATFORM.HTTP.MALFORMED_BODY' => l10n.error_platform_http_malformed_body,
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_MISSING' =>
+      l10n.error_platform_http_idempotency_key_missing,
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_INVALID' =>
+      l10n.error_platform_http_idempotency_key_invalid,
+    'PLATFORM.HTTP.IDEMPOTENCY_KEY_REUSE' =>
+      l10n.error_platform_http_idempotency_key_reuse,
+    'PLATFORM.HTTP.IDEMPOTENCY_IN_PROGRESS' =>
+      l10n.error_platform_http_idempotency_in_progress,
     'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED' =>
       l10n.error_platform_access_feature_not_included,
     'PLATFORM.ACCESS.FLAG_DISABLED' => l10n.error_platform_access_flag_disabled,

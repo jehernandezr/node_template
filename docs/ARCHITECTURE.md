@@ -458,6 +458,14 @@ The database connection is defined in the module and stays outside the endpoint:
 - **Major version in the URL** (`/v1`, `/v2`) for complete redesigns, with NestJS's native versioning.
 - **Per-request version within the major**: the client sends `Api-Version: 2026-11-01` (if omitted, the version pinned to its API key or tenant is used). Business logic lives only once in the current version. While there is a single version there is no transformer class; the first contract change that needs one adds it, to convert the old request to the current one and the current response to the old format. When a version really changes behavior, `@Endpoint({ versions: { [ApiVersion.V2026_06]: LegacyCreateTask } })` resolves a different use case through dependency injection. This keeps business code free of per-version conditionals.
 
+**Idempotency keys**
+
+- A route that changes data declares `@Endpoint(route, { idempotencyKey: IdempotencyKeyPolicy.Required })` (or `Optional`). The client sends `Idempotency-Key`: one value of 1 to 255 visible ASCII characters.
+- `IdempotencyInterceptor` claims the key in the kernel's `IdempotencyStore`, scoped to the route, the tenant and the actor, with a fingerprint of the path parameters, the query and the body. The first successful response is stored after the contract output check and replayed, with the route's success status, to every retry with the same key. A failed run frees the key so the client can retry.
+- The same key with another request answers `422 PLATFORM.HTTP.IDEMPOTENCY_KEY_REUSE`; a retry while the first run is still going answers `409 PLATFORM.HTTP.IDEMPOTENCY_IN_PROGRESS` with `Retry-After`; a required key that is missing answers `400 PLATFORM.HTTP.IDEMPOTENCY_KEY_MISSING`.
+- The store is `TypeOrmIdempotencyStore` on the tenant's shard (in memory locally); `IdempotencyKeyRetentionJob` deletes responses older than 24 hours. The response is stored after the use case commits, as the internal API does with handlers that open their own transactions: a crash between the commit and the store lets a retry run again once the lease expires.
+- Startup errors keep it safe: not on public routes (no actor to scope the key), not on `GET`, and not with a session cookie (the stored body would hold the token).
+
 **Deprecation**
 
 - `@Endpoint({ deprecated: { since, sunset, replacement } })` adds the `Deprecation`, `Sunset` and `Link` headers.

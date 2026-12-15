@@ -37,3 +37,5 @@ export * from './stores/typeorm-key-route-store.ts';
 export * from './stores/typeorm-outbox-store.ts';
 export * from './stores/typeorm-processed-message-store.ts';
 export * from './stores/typeorm-user-erasures.ts';
+export * from './jobs/idempotency-key-retention-job.ts';
+export * from './jobs/postgres-platform-job.enum.ts';

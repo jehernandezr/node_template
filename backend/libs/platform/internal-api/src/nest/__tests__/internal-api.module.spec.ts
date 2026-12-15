@@ -13,7 +13,7 @@ import { PublishedContracts } from '../published-contracts.ts';
 import { DecoratedHandlers } from './utils/decorated-handlers.ts';
 import { ExplorerRpcs } from './utils/explorer-rpcs.ts';
 import { InternalApiPlatformTestingModule } from './utils/index.ts';
-import { RecordingPurgeableStore } from '../../server/__tests__/utils/recording-purgeable-store.ts';
+import { RecordingPurgeableStore } from '@platform/kernel/test-utils';
 
 /** Global module that exposes the purgeable store to `InternalApiModule`, which does not see the root providers. */
 const PurgeableStoreModule: DynamicModule = {

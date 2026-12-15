@@ -11,6 +11,7 @@ import {
   type RouteDefinition,
 } from '@contracts/platform';
 import type { EndpointOptions } from '../endpoint-options.ts';
+import { SessionCookieMode } from '../session-cookie-mode.enum.ts';
 import type { EndpointMetadata } from './endpoint-metadata.ts';
 import { HttpMetadataKey } from './http-metadata-key.enum.ts';
 
@@ -50,6 +51,7 @@ export class EndpointDecorator {
         `Public route ${route.id} cannot declare auth in @Endpoint`,
       );
     }
+    EndpointDecorator.assertIdempotency(route, options);
     const metadata: EndpointMetadata = { route, options };
     return applyDecorators(
       RequestMapping({
@@ -59,6 +61,33 @@ export class EndpointDecorator {
       HttpCode(route.successStatus),
       SetMetadata(HttpMetadataKey.Endpoint, metadata),
     );
+  }
+
+  private static assertIdempotency(
+    route: RouteDefinition,
+    options: EndpointOptions,
+  ): void {
+    if (options.idempotencyKey === undefined) {
+      return;
+    }
+    if (route.access.kind === AccessKind.Public) {
+      throw new Error(
+        `Public route ${route.id} cannot declare idempotencyKey: a key needs an actor to scope it`,
+      );
+    }
+    if (route.method === HttpMethod.Get) {
+      throw new Error(
+        `GET route ${route.id} cannot declare idempotencyKey: it changes no data`,
+      );
+    }
+    if (
+      options.sessionCookie !== undefined &&
+      options.sessionCookie !== SessionCookieMode.None
+    ) {
+      throw new Error(
+        `Route ${route.id} cannot declare idempotencyKey with a session cookie: the stored response would hold the token`,
+      );
+    }
   }
 }
 

@@ -71,6 +71,52 @@ export class HttpProblemError extends PlatformError {
   }
 
   /**
+   * The route requires `Idempotency-Key` and the request has none.
+   * @returns The error.
+   */
+  static idempotencyKeyMissing(): HttpProblemError {
+    return new HttpProblemError(
+      'The route requires an Idempotency-Key header',
+      PlatformErrorCode.HttpIdempotencyKeyMissing,
+    );
+  }
+
+  /**
+   * The `Idempotency-Key` header is repeated, empty, too long or not visible ASCII.
+   * @returns The error.
+   */
+  static idempotencyKeyInvalid(): HttpProblemError {
+    return new HttpProblemError(
+      'The Idempotency-Key header is not valid',
+      PlatformErrorCode.HttpIdempotencyKeyInvalid,
+    );
+  }
+
+  /**
+   * The key was already used on the route with a different request.
+   * @returns The error.
+   */
+  static idempotencyKeyReuse(): HttpProblemError {
+    return new HttpProblemError(
+      'The Idempotency-Key was already used with a different request',
+      PlatformErrorCode.HttpIdempotencyKeyReuse,
+    );
+  }
+
+  /**
+   * Another request with the same key is still running.
+   * @param retryAfterSeconds Seconds until its lease ends.
+   * @returns The error.
+   */
+  static idempotencyInProgress(retryAfterSeconds: number): HttpProblemError {
+    return new HttpProblemError(
+      'A request with the same Idempotency-Key is in progress',
+      PlatformErrorCode.HttpIdempotencyInProgress,
+      { retryable: true, retryAfterSeconds },
+    );
+  }
+
+  /**
    * The body is not valid JSON.
    * @returns The error.
    */

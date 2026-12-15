@@ -294,6 +294,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you sent could not be read. Try again.';
 
   @override
+  String get error_platform_http_idempotency_key_missing =>
+      'Something went wrong sending the request. Try again.';
+
+  @override
+  String get error_platform_http_idempotency_key_invalid =>
+      'Something went wrong sending the request. Try again.';
+
+  @override
+  String get error_platform_http_idempotency_key_reuse =>
+      'This request was already sent with different data. Start it again.';
+
+  @override
+  String get error_platform_http_idempotency_in_progress =>
+      'Your previous request is still being processed. Wait a moment.';
+
+  @override
   String get error_identity_auth_invalid_credentials =>
       'The email or password is not correct.';
 

@@ -108,6 +108,26 @@ export const platformErrorCatalog = defineErrorCatalog(C, {
     'The content type of the request is not supported.',
   ),
   [C.HttpMalformedBody]: pub(400, false, 'The request body is not valid JSON.'),
+  [C.HttpIdempotencyKeyMissing]: pub(
+    400,
+    false,
+    'The route requires an Idempotency-Key header.',
+  ),
+  [C.HttpIdempotencyKeyInvalid]: pub(
+    400,
+    false,
+    'The Idempotency-Key header must be one value of 1 to 255 visible ASCII characters.',
+  ),
+  [C.HttpIdempotencyKeyReuse]: pub(
+    422,
+    false,
+    'The Idempotency-Key was already used with a different request.',
+  ),
+  [C.HttpIdempotencyInProgress]: pub(
+    409,
+    true,
+    'A request with the same Idempotency-Key is still being processed.',
+  ),
   [C.AccessFeatureNotIncluded]: pub(
     403,
     false,

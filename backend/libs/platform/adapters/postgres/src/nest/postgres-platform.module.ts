@@ -27,6 +27,7 @@ import { ClaimTable } from '../stores/claim-table.ts';
 import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
 import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
 import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.ts';
+import { IdempotencyKeyRetentionJob } from '../jobs/idempotency-key-retention-job.ts';
 import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
 import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.ts';
 import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
@@ -201,6 +202,12 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         inject: [CatalogEntityManagers, IdGenerator, Clock],
       },
       { provide: IdempotencyStore, useExisting: TypeOrmIdempotencyStore },
+      {
+        provide: IdempotencyKeyRetentionJob,
+        useFactory: (store: TypeOrmIdempotencyStore, clock: Clock) =>
+          new IdempotencyKeyRetentionJob(store, clock),
+        inject: [TypeOrmIdempotencyStore, Clock],
+      },
       {
         provide: TypeOrmDirectoryStore,
         useFactory: (

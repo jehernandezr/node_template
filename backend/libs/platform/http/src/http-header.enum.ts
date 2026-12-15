@@ -20,4 +20,5 @@ export enum HttpHeader {
   ReferrerPolicy = 'referrer-policy',
   ContentSecurityPolicy = 'content-security-policy',
   CloudFrontViewerAddress = 'cloudfront-viewer-address',
+  IdempotencyKey = 'idempotency-key',
 }

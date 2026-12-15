@@ -83,6 +83,22 @@
           "value": "PLATFORM.HTTP.MALFORMED_BODY"
         },
         {
+          "name": "HttpIdempotencyKeyMissing",
+          "value": "PLATFORM.HTTP.IDEMPOTENCY_KEY_MISSING"
+        },
+        {
+          "name": "HttpIdempotencyKeyInvalid",
+          "value": "PLATFORM.HTTP.IDEMPOTENCY_KEY_INVALID"
+        },
+        {
+          "name": "HttpIdempotencyKeyReuse",
+          "value": "PLATFORM.HTTP.IDEMPOTENCY_KEY_REUSE"
+        },
+        {
+          "name": "HttpIdempotencyInProgress",
+          "value": "PLATFORM.HTTP.IDEMPOTENCY_IN_PROGRESS"
+        },
+        {
           "name": "AccessFeatureNotIncluded",
           "value": "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED"
         },
@@ -812,6 +828,42 @@
         "audience": "public",
         "messageKey": "error_platform_http_malformed_body",
         "description": "The request body is not valid JSON."
+      },
+      {
+        "name": "HttpIdempotencyKeyMissing",
+        "code": "PLATFORM.HTTP.IDEMPOTENCY_KEY_MISSING",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_platform_http_idempotency_key_missing",
+        "description": "The route requires an Idempotency-Key header."
+      },
+      {
+        "name": "HttpIdempotencyKeyInvalid",
+        "code": "PLATFORM.HTTP.IDEMPOTENCY_KEY_INVALID",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_platform_http_idempotency_key_invalid",
+        "description": "The Idempotency-Key header must be one value of 1 to 255 visible ASCII characters."
+      },
+      {
+        "name": "HttpIdempotencyKeyReuse",
+        "code": "PLATFORM.HTTP.IDEMPOTENCY_KEY_REUSE",
+        "httpStatus": 422,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_platform_http_idempotency_key_reuse",
+        "description": "The Idempotency-Key was already used with a different request."
+      },
+      {
+        "name": "HttpIdempotencyInProgress",
+        "code": "PLATFORM.HTTP.IDEMPOTENCY_IN_PROGRESS",
+        "httpStatus": 409,
+        "retryable": true,
+        "audience": "public",
+        "messageKey": "error_platform_http_idempotency_in_progress",
+        "description": "A request with the same Idempotency-Key is still being processed."
       },
       {
         "name": "AccessFeatureNotIncluded",

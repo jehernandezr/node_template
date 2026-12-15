@@ -297,6 +297,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo leer lo que enviaste. Inténtalo de nuevo.';
 
   @override
+  String get error_platform_http_idempotency_key_missing =>
+      'Algo falló al enviar la solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get error_platform_http_idempotency_key_invalid =>
+      'Algo falló al enviar la solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get error_platform_http_idempotency_key_reuse =>
+      'Esta solicitud ya se envió con otros datos. Empieza de nuevo.';
+
+  @override
+  String get error_platform_http_idempotency_in_progress =>
+      'Tu solicitud anterior aún se está procesando. Espera un momento.';
+
+  @override
   String get error_identity_auth_invalid_credentials =>
       'El email o la contraseña no son correctos.';
 

@@ -15,31 +15,17 @@ import { Resource } from '../resource.decorator.ts';
 import { HttpTestApp } from './utils/http-test-app.ts';
 import { ViewerAddress } from '../../__tests__/utils/index.ts';
 import {
-  ClientAddressController,
+  DEMO_CONTROLLERS,
   demoContract,
   DemoErrorCode,
   DemoResource,
   ListItemsRoute,
-  ErrorsController,
-  HealthLikeController,
-  ItemsController,
-  MeController,
-  SessionController,
   StartedHttpTestApp,
-  UnavailableController,
 } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
 
-const CONTROLLERS = [
-  ItemsController,
-  MeController,
-  SessionController,
-  ErrorsController,
-  HealthLikeController,
-  UnavailableController,
-  ClientAddressController,
-];
+const CONTROLLERS = DEMO_CONTROLLERS;
 
 describe('HTTP pipeline', () => {
   let app: StartedHttpTestApp;
