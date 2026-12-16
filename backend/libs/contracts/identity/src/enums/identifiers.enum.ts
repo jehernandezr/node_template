@@ -45,6 +45,11 @@ export enum IdentityErrorCode {
   ApiKeyPermissionNotGrantable = 'IDENTITY.API_KEY.PERMISSION_NOT_GRANTABLE',
   ServiceAccountDisabled = 'IDENTITY.SERVICE_ACCOUNT.DISABLED',
   CustomerSignUpClosed = 'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
+  CustomerAccessPermissionUnknown = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
+  CustomerAccessPermissionInUse = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
+  CustomerAccessGrantInvalid = 'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
+  CustomerAccessExpiryInPast = 'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST',
+  CustomerAccessLimitReached = 'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
 }
 
 /** Ids of the public routes of identity. */
@@ -130,12 +135,32 @@ export enum IdentityRoute {
   CustomerSignIn = 'identity.customer.sign-in',
   GetCustomerProfile = 'identity.customer.me.get',
   ListCustomers = 'identity.customers.list',
+  GetCustomerOwnAccess = 'identity.customer.me.access',
+  GetCustomerAccess = 'identity.customers.access',
+  ListCustomerPermissions = 'identity.customer-access.permissions.list',
+  DefineCustomerPermission = 'identity.customer-access.permissions.define',
+  DeleteCustomerPermission = 'identity.customer-access.permissions.delete',
+  ListCustomerRuleSets = 'identity.customer-access.rule-sets.list',
+  CreateCustomerRuleSet = 'identity.customer-access.rule-sets.create',
+  UpdateCustomerRuleSet = 'identity.customer-access.rule-sets.update',
+  DeleteCustomerRuleSet = 'identity.customer-access.rule-sets.delete',
+  ListCustomerGroups = 'identity.customer-access.groups.list',
+  CreateCustomerGroup = 'identity.customer-access.groups.create',
+  UpdateCustomerGroup = 'identity.customer-access.groups.update',
+  DeleteCustomerGroup = 'identity.customer-access.groups.delete',
+  ListCustomerGroupMembers = 'identity.customer-access.group-members.list',
+  AddCustomerGroupMember = 'identity.customer-access.group-members.add',
+  RemoveCustomerGroupMember = 'identity.customer-access.group-members.remove',
+  ListCustomerGrants = 'identity.customer-access.grants.list',
+  CreateCustomerGrant = 'identity.customer-access.grants.create',
+  RevokeCustomerGrant = 'identity.customer-access.grants.revoke',
 }
 
 /** Ids of the internal RPCs of identity. */
 export enum IdentityRpc {
   RevokeUserSessions = 'identity.sessions.revoke-for-user.v1',
   GetUserAccess = 'identity.users.get-access.v1',
+  GetCustomerPermissions = 'identity.customers.get-permissions.v1',
   SuspendUser = 'identity.users.suspend.v1',
   ReactivateUser = 'identity.users.reactivate.v1',
   GetUserProfile = 'identity.users.get-profile.v1',

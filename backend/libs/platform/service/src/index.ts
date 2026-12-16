@@ -31,6 +31,7 @@ export * from './use-case-outcome.enum.ts';
 export * from './use-case-run-options.ts';
 export * from './use-case-runner.ts';
 export * from './auth/internal-access-grant-source.ts';
+export * from './auth/internal-customer-grant-source.ts';
 export * from './internal-http/internal-http.config.ts';
 export * from './internal-http/signed-internal-http.ts';
 export * from './platform-error-catalogs.ts';

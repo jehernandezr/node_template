@@ -68,6 +68,7 @@ describe('identity internal RPCs', () => {
     expect(reads.map((op) => op.id).sort()).toEqual(
       [
         IdentityRpc.GetUserAccess,
+        IdentityRpc.GetCustomerPermissions,
         IdentityRpc.GetUserProfile,
         IdentityRpc.AuthenticateApiKey,
         IdentityRpc.ListPushTargets,

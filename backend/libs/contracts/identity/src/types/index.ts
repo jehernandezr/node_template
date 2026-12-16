@@ -13,3 +13,4 @@ export * from './jwks.type.ts';
 export * from './security.type.ts';
 export * from './orchestration.type.ts';
 export * from './customer.type.ts';
+export * from './customer-access.type.ts';

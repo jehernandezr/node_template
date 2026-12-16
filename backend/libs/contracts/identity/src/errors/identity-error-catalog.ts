@@ -289,4 +289,34 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'This business does not take customer sign-ups.',
   },
+  [C.CustomerAccessPermissionUnknown]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'A permission is not defined in the business catalog.',
+  },
+  [C.CustomerAccessPermissionInUse]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'A rule set or a grant still uses this permission.',
+  },
+  [C.CustomerAccessGrantInvalid]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'A grant gives exactly one rule set or one permission.',
+  },
+  [C.CustomerAccessExpiryInPast]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'The expiry must be in the future.',
+  },
+  [C.CustomerAccessLimitReached]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'The business has reached the limit for this kind of entry.',
+  },
 });

@@ -1,6 +1,7 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { AccessGrantSource } from '../access/access-grant-source.ts';
 import type { ApiKeyResolver } from '../api-keys/api-key-resolver.ts';
+import type { CustomerGrantSource } from '../access/customer-grant-source.ts';
 import type { JwksKeySource } from '../jwks/jwks-key-source.ts';
 import type { AuthRevocationFeed } from '../state/auth-revocation-feed.ts';
 import type { AuthStateReader } from '../state/auth-state-reader.ts';
@@ -25,6 +26,9 @@ export interface AuthModuleExtras {
   readonly feed: Type<AuthRevocationFeed> | Abstract<AuthRevocationFeed>;
   /** Source of truth for a user's access. */
   readonly accessGrants: Type<AccessGrantSource> | Abstract<AccessGrantSource>;
+  /** Source of truth for the permissions of a business's customers. Without it no customer has permissions. */
+  readonly customerGrants?:
+    Type<CustomerGrantSource> | Abstract<CustomerGrantSource>;
   /** Source of truth for API keys. Without it no API key is valid. */
   readonly apiKeyResolver?: Type<ApiKeyResolver> | Abstract<ApiKeyResolver>;
   /** Verification keys. Without it they are downloaded from `AUTH_JWKS_URL`. */

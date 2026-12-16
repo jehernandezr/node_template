@@ -6,6 +6,10 @@ import { AccessEvaluator } from '../access/access-evaluator.ts';
 import { AccessGrantSource } from '../access/access-grant-source.ts';
 import { AccessResolver } from '../access/access-resolver.ts';
 import { CachedAccessResolver } from '../access/cached-access-resolver.ts';
+import { CachedCustomerAccessResolver } from '../access/cached-customer-access-resolver.ts';
+import { CustomerAccessResolver } from '../access/customer-access-resolver.ts';
+import { CustomerGrantSource } from '../access/customer-grant-source.ts';
+import { EmptyCustomerGrantSource } from '../access/empty-customer-grant-source.ts';
 import { ApiKeyAuthenticator } from '../api-keys/api-key-authenticator.ts';
 import { ApiKeyResolver } from '../api-keys/api-key-resolver.ts';
 import { CachedApiKeyAuthenticator } from '../api-keys/cached-api-key-authenticator.ts';
@@ -52,6 +56,14 @@ export class AuthProviders {
       { provide: AUTH_STATE_SOURCE, useExisting: source },
       { provide: AuthRevocationFeed, useExisting: feed },
       { provide: AccessGrantSource, useExisting: accessGrants },
+      {
+        provide: EmptyCustomerGrantSource,
+        useFactory: () => new EmptyCustomerGrantSource(),
+      },
+      {
+        provide: CustomerGrantSource,
+        useExisting: extras.customerGrants ?? EmptyCustomerGrantSource,
+      },
       {
         provide: RejectingApiKeyResolver,
         useFactory: () => new RejectingApiKeyResolver(),
@@ -117,6 +129,21 @@ export class AuthProviders {
         inject: [AuthStateReader, AccessGrantSource, Clock, AUTH_OPTIONS],
       },
       {
+        provide: CustomerAccessResolver,
+        useFactory: (
+          source: CustomerGrantSource,
+          clock: Clock,
+          options: AuthModuleOptions,
+        ) =>
+          new CachedCustomerAccessResolver(source, clock, {
+            ttlMs: options.cacheTtlMs ?? AuthModuleRules.DEFAULT_CACHE_TTL_MS,
+            maxEntries:
+              options.cacheMaxEntries ??
+              AuthModuleRules.DEFAULT_CACHE_MAX_ENTRIES,
+          }),
+        inject: [CustomerGrantSource, Clock, AUTH_OPTIONS],
+      },
+      {
         provide: ApiKeyAuthenticator,
         useFactory: (
           state: AuthStateReader,
@@ -163,6 +190,7 @@ export class AuthProviders {
     return [
       AuthStateReader,
       AccessResolver,
+      CustomerAccessResolver,
       ApiKeyAuthenticator,
       AccessTokenVerifier,
       AccessEvaluator,
