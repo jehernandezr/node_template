@@ -70,6 +70,7 @@ export class PeerServicesStub {
       tasks: url,
       reports: url,
       sagas: url,
+      files: url,
     };
   }
 

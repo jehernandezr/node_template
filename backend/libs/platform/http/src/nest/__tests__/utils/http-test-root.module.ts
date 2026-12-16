@@ -26,6 +26,7 @@ export class HttpTestRootModule {
     readonly catalogs: readonly (readonly ErrorCatalogEntry[])[];
     readonly env: Record<string, string>;
     readonly validateOutput?: boolean;
+    readonly rawBodyPaths?: readonly string[];
   }): DynamicModule {
     return {
       module: HttpTestRootModule,
@@ -55,6 +56,7 @@ export class HttpTestRootModule {
           contract: params.contract,
           catalogs: params.catalogs,
           validateOutput: params.validateOutput,
+          rawBodyPaths: params.rawBodyPaths,
         }),
       ],
       controllers: params.controllers,

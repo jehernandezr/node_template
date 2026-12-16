@@ -15,6 +15,8 @@ export enum Permission {
   IdentityServiceAccountsManage = 'identity:service-accounts:manage',
   IdentityApiKeysManage = 'identity:api-keys:manage',
   IdentityTenantManage = 'identity:tenant:manage',
+  FilesRead = 'files:read',
+  FilesWrite = 'files:write',
 }
 
 /** Platform roles, outside any tenant. */

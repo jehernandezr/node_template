@@ -12,6 +12,7 @@ import { SagaEngineKit } from '@apps/sagas/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { RecordingParticipants } from '@apps/sagas/test-utils';
 import { SagasRpc } from '@contracts/sagas';
+import { FilesRpc } from '@contracts/files';
 import type { MoveTenantState } from '../move-tenant.saga.ts';
 import { MoveTenantSaga } from '../move-tenant.saga.ts';
 
@@ -38,6 +39,7 @@ const SYNCS = [
   ReportsRpc.TenantMoveSync,
   BillingRpc.TenantMoveSync,
   SagasRpc.TenantMoveSync,
+  FilesRpc.TenantMoveSync,
 ];
 const FINALIZES = [
   IdentityRpc.TenantMoveFinalize,
@@ -46,6 +48,7 @@ const FINALIZES = [
   ReportsRpc.TenantMoveFinalize,
   BillingRpc.TenantMoveFinalize,
   SagasRpc.TenantMoveFinalize,
+  FilesRpc.TenantMoveFinalize,
 ];
 const POINTS = [
   IdentityRpc.TenantMovePoint,
@@ -54,6 +57,7 @@ const POINTS = [
   ReportsRpc.TenantMovePoint,
   BillingRpc.TenantMovePoint,
   SagasRpc.TenantMovePoint,
+  FilesRpc.TenantMovePoint,
 ];
 const REOPENS = [
   IdentityRpc.TenantMoveReopen,
@@ -62,6 +66,7 @@ const REOPENS = [
   ReportsRpc.TenantMoveReopen,
   BillingRpc.TenantMoveReopen,
   SagasRpc.TenantMoveReopen,
+  FilesRpc.TenantMoveReopen,
 ];
 
 const kitOf = (
@@ -120,6 +125,7 @@ describe('MoveTenantSaga', () => {
         ReportsRpc.TenantMoveAbort,
         BillingRpc.TenantMoveAbort,
         SagasRpc.TenantMoveAbort,
+        FilesRpc.TenantMoveAbort,
       ]),
     );
     expect(participants.callIds()).not.toContain(IdentityRpc.TenantMovePoint);
@@ -145,7 +151,7 @@ describe('MoveTenantSaga', () => {
     expect(participants.inputOf(IdentityRpc.TenantMoveUnpoint)).toEqual(MOVE);
     expect(
       new Set(undone.filter((call) => call.endsWith('.abort.v1'))).size,
-    ).toBe(6);
+    ).toBe(SYNCS.length);
     expect(participants.callIds()).not.toContain(IdentityRpc.TenantMoveReopen);
   });
 

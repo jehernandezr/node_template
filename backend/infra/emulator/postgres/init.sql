@@ -75,3 +75,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE DATABASE sagas_shard_1;
 \c sagas_shard_1
 CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE DATABASE files_catalog;
+\c files_catalog
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE files_shard_0;
+\c files_shard_0
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE files_shard_1;
+\c files_shard_1
+CREATE EXTENSION IF NOT EXISTS vector;

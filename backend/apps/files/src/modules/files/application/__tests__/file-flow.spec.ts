@@ -1,0 +1,152 @@
+import {
+  FilesErrorCode,
+  FilesEvent,
+  FileStatus,
+  type UploadIntent,
+} from '@contracts/files';
+import { FilesHarness } from '../../__tests__/utils/index.ts';
+
+describe('file flow', () => {
+  const bytes = new TextEncoder().encode('%PDF-1.7 statement');
+
+  async function intent(
+    harness: FilesHarness,
+    size = bytes.length,
+  ): Promise<UploadIntent> {
+    return harness.inTenant(FilesHarness.TENANT, () =>
+      harness.createIntent.execute({
+        tenantId: FilesHarness.TENANT,
+        actor: FilesHarness.ANA,
+        fileName: 'statement march.pdf',
+        contentType: 'application/pdf',
+        size,
+      }),
+    );
+  }
+
+  it('registers a pending file and a PUT link bound to its type and size', async () => {
+    const harness = new FilesHarness();
+
+    const created = await intent(harness);
+
+    expect(created.file).toMatchObject({
+      fileName: 'statement march.pdf',
+      status: FileStatus.PendingUpload,
+      size: bytes.length,
+      createdBy: FilesHarness.ANA,
+    });
+    expect(created.upload).toMatchObject({
+      method: 'PUT',
+      headers: [{ name: 'content-type', value: 'application/pdf' }],
+    });
+    expect(harness.bus.messages).toEqual([]);
+  });
+
+  it('accepts the uploaded bytes, publishes FileReady once and signs a download', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+    await harness.client.follow(FilesHarness.signed(created.upload), bytes);
+
+    const ready = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.complete.execute(harness.command(created.file.id)),
+    );
+    const again = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.complete.execute(harness.command(created.file.id)),
+    );
+    const link = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.downloadLink.execute(harness.command(created.file.id)),
+    );
+    const downloaded = await harness.client.follow(FilesHarness.signed(link));
+
+    expect(ready.status).toBe(FileStatus.Ready);
+    expect(again).toEqual(ready);
+    expect(harness.bus.messages).toEqual([
+      {
+        type: FilesEvent.FileReady,
+        tenantId: FilesHarness.TENANT,
+        data: expect.objectContaining({
+          fileId: created.file.id,
+          size: bytes.length,
+          createdBy: FilesHarness.ANA,
+        }),
+      },
+    ]);
+    expect(Buffer.from(downloaded.body)).toEqual(Buffer.from(bytes));
+    expect(downloaded.headers['content-disposition']).toContain(
+      'filename="statement march.pdf"',
+    );
+  });
+
+  it('answers UPLOAD.MISSING until something is uploaded', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(created.file.id)),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.UploadMissing });
+  });
+
+  it('rejects a file whose stored bytes differ and deletes them', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+    const key = `${FilesHarness.TENANT}/${created.file.id}`;
+    await harness.storage.put(
+      key,
+      new Uint8Array([1, 2, 3]),
+      'application/pdf',
+    );
+
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(created.file.id)),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.UploadMismatch });
+
+    await expect(harness.storage.head(key)).resolves.toBeNull();
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.get.execute(created.file.id),
+      ),
+    ).resolves.toMatchObject({ status: FileStatus.Rejected });
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.downloadLink.execute(harness.command(created.file.id)),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.FileNotReady });
+  });
+
+  it('deletes the record and the bytes and publishes FileDeleted', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+    const key = `${FilesHarness.TENANT}/${created.file.id}`;
+    await harness.storage.put(key, bytes, 'application/pdf');
+
+    await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.remove.execute(harness.command(created.file.id)),
+    );
+
+    await expect(harness.storage.head(key)).resolves.toBeNull();
+    expect(harness.bus.messages.at(-1)).toMatchObject({
+      type: FilesEvent.FileDeleted,
+      data: { fileId: created.file.id },
+    });
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.get.execute(created.file.id),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.FileNotFound });
+  });
+
+  it('does not show a file to another tenant', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+
+    await expect(
+      harness.inTenant(FilesHarness.OTHER_TENANT, () =>
+        harness.get.execute(created.file.id),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.FileNotFound });
+  });
+});

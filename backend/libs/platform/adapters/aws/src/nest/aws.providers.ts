@@ -14,6 +14,7 @@ import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-p
 import { LambdaFunctionInvoker } from '../lambda/lambda-function-invoker.ts';
 import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.ts';
 import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
+import { S3FileStorageFactory } from '../s3/s3-file-storage-factory.ts';
 import { SesEmailClient } from '../ses/ses-email-client.ts';
 import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
 import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
@@ -71,6 +72,16 @@ export class AwsProviders {
         provide: LambdaFunctionInvoker,
         useFactory: (lambda: LambdaClient) => new LambdaFunctionInvoker(lambda),
         inject: [LAMBDA_CLIENT],
+      },
+      {
+        provide: S3FileStorageFactory,
+        useFactory: (
+          settings: AwsSettings,
+          factory: AwsClientFactory,
+          errors: AwsErrorTranslator,
+          clock: Clock,
+        ) => new S3FileStorageFactory(factory.s3(settings), errors, clock),
+        inject: [AwsConfig.token, AwsClientFactory, AwsErrorTranslator, Clock],
       },
       {
         provide: SesEmailClient,
@@ -169,6 +180,7 @@ export class AwsProviders {
       SNS_CLIENT,
       SQS_CLIENT,
       SesEmailClient,
+      S3FileStorageFactory,
       LambdaFunctionInvoker,
       AwsErrorTranslator,
       AwsMessagingNames,

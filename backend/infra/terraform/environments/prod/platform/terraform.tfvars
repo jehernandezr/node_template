@@ -2,7 +2,7 @@ region       = "us-east-1"
 state_bucket = "node-template-prod-tfstate"
 
 # One VPC Lattice service per directory under environments/prod/services, for its internal API.
-services = ["backoffice-api", "billing", "identity", "notifications", "reports", "sagas", "tasks"]
+services = ["backoffice-api", "billing", "files", "identity", "notifications", "reports", "sagas", "tasks"]
 
 # Alarms and costs: a destination is required in prod. The mailbox is not committed: the deploy passes it
 # as TF_VAR_alarm_email, and the plan fails without it. Example values (REEMPLAZAR, example.com) are rejected.
@@ -19,8 +19,8 @@ internal_alb_tls = true
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
 ses_domain = "example.com"
 
-# Files. Not created without a value.
-# files_cors_allowed_origins    = ["https://app.example.com"]
+# Files: the bucket of the files service, which the web app uploads to with presigned URLs.
+files_cors_allowed_origins = ["https://app.example.com"]
 
 # OpenObserve runs with compute; its root login is observability@<domain> unless set here.
 # observability_root_user_email = "observability@example.com"

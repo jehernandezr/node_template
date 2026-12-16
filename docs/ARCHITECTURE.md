@@ -73,7 +73,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing` and `backoffice-api`. Planned, not built: `files`, `agreements` and `assistant`. The identity design is in `docs/design/f4-identity.md`.
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files` and `backoffice-api`. Planned, not built: `agreements` and `assistant`. The identity design is in `docs/design/f4-identity.md`.
 
 **Structure of each library**
 
@@ -1338,24 +1338,26 @@ Simple flows, with no need to undo, remain as event choreography.
 
 ## Shared capabilities
 
-**Files** (the storage is built; the `files` service is planned, not built; the `files_access` permission and the bucket exist in Terraform)
+**Files** (the storage and the `files` service are built; malware scan, multipart upload, checksums, plan quotas and the expiry of abandoned uploads are planned, not built)
 
 `@platform/files` holds the `FileStorage` port: `put`, `get` (a stream), `head`, `delete`, `createUploadUrl` and `createDownloadUrl`. `FileKeys` checks every key (S3's safe characters, no empty, `.` or `..` segments, at most 1024 characters), media type, size and link lifetime (one second to seven days) before the provider is called; provider failures become `PLATFORM.FILES.STORAGE_FAILED`, retryable when S3 or the network failed. Adapters:
 
-- `S3FileStorage` (`@platform/adapters-aws`): presigned `PutObject` links that sign `Content-Type` and `Content-Length`, so S3 refuses another type or size, and presigned `GetObject` links with `Content-Disposition`.
-- `InMemoryFileStorage`: for `local` and tests. Its links come from `ServedLinks`, an HMAC-SHA256 token with the purpose, key, expiry, type and size, pointing to `/v1/files/links` of the `files` service.
+- `S3FileStorage` (`@platform/adapters-aws`): presigned `PutObject` links that sign `Content-Type` and `Content-Length`, so S3 refuses another type or size, and presigned `GetObject` links with `Content-Disposition`. `S3FileStorageFactory` builds one per bucket.
+- `InMemoryFileStorage`: for `local` and tests (`LocalOnlyAdapters` refuses it elsewhere). Its links come from `ServedLinks`, an HMAC-SHA256 token with the purpose, key, expiry, type and size, pointing to `/v1/files/links`. `ServedLinksController` (`@platform/files/nest`) serves that path outside the contract, like health: `PUT` checks the type and the exact size before storing, `GET` streams the bytes with `Content-Disposition`, and a forged, foreign or expired token answers 404. `HttpModule` takes `rawBodyPaths` so the JSON body policy leaves that path alone.
 
-One contract suite (`runFileStorageContract`) runs on both, on S3 against LocalStack with presigned signatures checked. Multipart upload is planned. The `files` service stores the metadata and exposes the flow:
+One contract suite (`runFileStorageContract`) runs on both, on S3 against LocalStack with presigned signatures checked.
 
-1. `POST /files/upload-intents` with name, type and size. Responds `{ fileId, uploadUrl, headers, expiresAt }`.
-2. The client uploads directly to the URL.
-3. The storage event (or `POST /files/{id}/complete`) triggers the size, type and checksum verification, and the malware scan.
-4. The file moves from `PendingUpload` to `Ready` (or `Rejected`) and `FilesEvent.FileReady` is published.
+The `files` service stores the metadata (`files` table: tenant, owner, name, type, size, status, `ready_at`) and exposes the flow. Permissions `files:read` and `files:write`; the member role has both.
 
-- With S3, the URL is presigned by S3.
-- With a provider without presigned URLs, the adapter returns a URL of the `files` service itself with an HMAC token that fixes expiration, size and type; `files` receives the stream and writes it to storage. For the client the flow is identical.
-- Downloads with a short-lived signed URL, or streamed through the API for small private files.
-- Metadata: tenant, owner, key, size, type, checksum, status and retention. Size and quota limits come from the tenant's plan.
+1. `POST /v1/files/upload-intents` with name, type and size (at most 100 MiB). Responds 201 with the file in `pending_upload` and the upload link (`url`, `method`, `headers`, `expiresAt`, 15 minutes). `Idempotency-Key` is optional.
+2. The client uploads directly to the link. The object key is `<tenantId>/<fileId>`.
+3. `POST /v1/files/{fileId}/complete` reads the object with `head`. No object: `FILES.UPLOAD.MISSING` (409). Another size or type: the bytes are deleted, the file becomes `rejected` and the call answers `FILES.UPLOAD.MISMATCH` (422). Otherwise the file becomes `ready` and `FilesEvent.FileReady` is published through the outbox. Completing a ready file again returns it unchanged.
+4. `GET /v1/files/{fileId}/download-link` returns a five-minute link for a ready file (`FILES.FILE.NOT_READY`, 409, before that). `GET /v1/files/{fileId}` returns the metadata.
+5. `DELETE /v1/files/{fileId}` removes the row and publishes `FilesEvent.FileDeleted` in one transaction, then deletes the bytes.
+
+- `FILES_STORAGE` picks the storage: `s3` (the only value allowed in `dev`, `staging` and `prod`; the bucket comes from `files_access` in service-base) or `memory` (needs `FILES_LINK_SECRET`, at least 32 characters, and `FILES_PUBLIC_BASE_URL`).
+- `files` follows the tenant directory and tenant moves like every service: the rows move with the tenant. The bytes stay in the bucket of the source region; copying them in a cross-region move is planned.
+- Planned, not built: the storage event as a second trigger of step 3, checksum verification, malware scan, multipart upload, quotas from the tenant's plan, a job that expires abandoned upload intents, erasure of a user's files and retention rules.
 
 **Scheduled jobs**
 

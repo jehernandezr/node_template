@@ -13,6 +13,7 @@ export class IdentityTestEnvironment {
     tasks: 'http://tasks.test',
     reports: 'http://reports.test',
     sagas: 'http://sagas.test',
+    files: 'http://files.test',
   } as const;
 
   /**

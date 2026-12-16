@@ -21,6 +21,7 @@ import { CrashingSagaStore, ProcessDied } from '@apps/sagas/test-utils';
 import { SagaEngineKit } from '@apps/sagas/test-utils';
 import { RecordingParticipants } from '@apps/sagas/test-utils';
 import { SagasRpc } from '@contracts/sagas';
+import { FilesRpc } from '@contracts/files';
 import type { TenantOnboardingState } from '../tenant-onboarding.saga.ts';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
 
@@ -28,8 +29,8 @@ const ids = new SequentialIdGenerator();
 const TENANT_ID = ids.next().toString();
 
 const LEASE_EXPIRED_MS = 30_001;
-/** Index of the step that opens the account: it comes after creating the tenant and placing it in the four directories. */
-const OPEN_ACCOUNT_STEP = 5;
+/** Index of the step that opens the account: it comes after creating the tenant and placing it in every service directory. */
+const OPEN_ACCOUNT_STEP = 6;
 const SAGA_ID = ids.next().toString();
 const STATE: TenantOnboardingState = {
   tenantId: TENANT_ID,
@@ -55,9 +56,11 @@ const PLACEMENTS = [
   ReportsRpc.TenantDirectoryPlace,
   BillingRpc.TenantDirectoryPlace,
   SagasRpc.TenantDirectoryPlace,
+  FilesRpc.TenantDirectoryPlace,
 ];
 /** Their reversals, in the order in which compensation runs them. */
 const REMOVALS = [
+  FilesRpc.TenantDirectoryRemove,
   SagasRpc.TenantDirectoryRemove,
   BillingRpc.TenantDirectoryRemove,
   ReportsRpc.TenantDirectoryRemove,

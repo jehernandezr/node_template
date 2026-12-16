@@ -1,0 +1,121 @@
+import type { FileLink } from '@contracts/files';
+import type { UserRef } from '@contracts/platform';
+import {
+  InMemoryFileStorage,
+  ServedLinks,
+  type SignedUrl,
+} from '@platform/files';
+import { ServedLinkFollower } from '@platform/files/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { RecordingMessageBus } from '@platform/messaging/test-utils';
+import {
+  Redactor,
+  RequestContextStore,
+  TenantContext,
+  Tracing,
+} from '@platform/observability';
+import { CompleteUploadUseCase } from '../../application/complete-upload.use-case.ts';
+import { CreateUploadIntentUseCase } from '../../application/create-upload-intent.use-case.ts';
+import { DeleteFileUseCase } from '../../application/delete-file.use-case.ts';
+import { GetDownloadLinkUseCase } from '../../application/get-download-link.use-case.ts';
+import { GetFileUseCase } from '../../application/get-file.use-case.ts';
+import { InMemoryFileRecordRepository } from './doubles/in-memory-file-record.repository.ts';
+
+/** The files use cases over in-memory records and storage, with a fixed clock and sequential ids. */
+export class FilesHarness {
+  private static readonly ids = new SequentialIdGenerator();
+  static readonly TENANT = FilesHarness.ids.next().toString();
+  static readonly OTHER_TENANT = FilesHarness.ids.next().toString();
+  static readonly ANA: UserRef = {
+    userId: FilesHarness.ids.next().toString(),
+    homeTenantId: FilesHarness.TENANT,
+  };
+
+  readonly clock = new FixedClock();
+  readonly transactions = new InMemoryTransactionManager();
+  readonly bus = new RecordingMessageBus(this.transactions);
+  private readonly context = new RequestContextStore(
+    new Tracing(new Redactor()),
+  );
+  private readonly tenants = new TenantContext(this.context);
+  readonly records = new InMemoryFileRecordRepository(this.context);
+  readonly links = new ServedLinks(
+    'l'.repeat(32),
+    'http://files.local',
+    this.clock,
+  );
+  readonly storage = new InMemoryFileStorage(this.links, this.clock);
+  /** Follows the signed links as a client would. */
+  readonly client = new ServedLinkFollower(this.links, this.storage);
+  private readonly ids = new SequentialIdGenerator();
+
+  readonly createIntent = new CreateUploadIntentUseCase(
+    this.records,
+    this.storage,
+    this.transactions,
+    this.ids,
+    this.clock,
+  );
+  readonly complete = new CompleteUploadUseCase(
+    this.records,
+    this.storage,
+    this.bus,
+    this.transactions,
+    this.clock,
+  );
+  readonly get = new GetFileUseCase(this.records);
+  readonly downloadLink = new GetDownloadLinkUseCase(
+    this.records,
+    this.storage,
+  );
+  readonly remove = new DeleteFileUseCase(
+    this.records,
+    this.storage,
+    this.bus,
+    this.transactions,
+    this.clock,
+  );
+
+  /**
+   * Runs work with a tenant in the request context, as the entries do.
+   * @param tenantId Tenant of the work.
+   * @param fn Work to run.
+   * @returns What `fn` returns.
+   */
+  inTenant<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
+    return this.tenants.run({ tenantId }, fn);
+  }
+
+  /**
+   * The command of Ana on a file of the main tenant.
+   * @param fileId Id of the file.
+   * @returns The command.
+   */
+  command(fileId: string): {
+    tenantId: string;
+    actor: UserRef;
+    fileId: string;
+  } {
+    return { tenantId: FilesHarness.TENANT, actor: FilesHarness.ANA, fileId };
+  }
+
+  /**
+   * The storage link a contract link came from, for following it as a client.
+   * @param link Link of the contract.
+   * @returns The same link with headers as a map and its expiry as a date.
+   */
+  static signed(link: FileLink): SignedUrl {
+    return {
+      url: link.url,
+      method: link.method,
+      headers: Object.fromEntries(
+        link.headers.map((header) => [header.name, header.value]),
+      ),
+      expiresAt: new Date(link.expiresAt),
+    };
+  }
+}

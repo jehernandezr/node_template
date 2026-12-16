@@ -167,6 +167,7 @@ const depConstraints = [
     'billing',
     'backoffice-api',
     'sagas',
+    'files',
   ].map((service) => ({
     sourceTag: `scope:${service}`,
     onlyDependOnLibsWithTags: [

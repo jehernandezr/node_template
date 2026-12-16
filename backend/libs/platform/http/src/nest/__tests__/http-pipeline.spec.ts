@@ -20,6 +20,7 @@ import {
   DemoErrorCode,
   DemoResource,
   ListItemsRoute,
+  RawEchoController,
   StartedHttpTestApp,
 } from './utils/index.ts';
 
@@ -34,6 +35,7 @@ describe('HTTP pipeline', () => {
     app = await HttpTestApp.start({
       controllers: CONTROLLERS,
       contract: demoContract,
+      rawBodyPaths: [RawEchoController.PATH],
     });
   });
 
@@ -311,6 +313,17 @@ describe('HTTP pipeline', () => {
       expect(response.body).toMatchObject({
         code: 'PLATFORM.HTTP.UNSUPPORTED_MEDIA_TYPE',
       });
+    });
+
+    it('leaves the body of a raw body path to its handler, whatever its type', async () => {
+      const response = await app.client.put(`/${RawEchoController.PATH}`, {
+        headers: { 'content-type': 'image/png' },
+        rawBody: 'hello',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ bytes: 5 });
+      expect(response.headers.get('x-trace-id')).not.toBeNull();
     });
   });
 

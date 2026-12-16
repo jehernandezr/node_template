@@ -22,7 +22,9 @@ enum Permission {
   identityInvitationsManage('identity:invitations:manage'),
   identityServiceAccountsManage('identity:service-accounts:manage'),
   identityApiKeysManage('identity:api-keys:manage'),
-  identityTenantManage('identity:tenant:manage');
+  identityTenantManage('identity:tenant:manage'),
+  filesRead('files:read'),
+  filesWrite('files:write');
 
   const Permission(this.wireCode);
 

@@ -1,5 +1,6 @@
 import type { Abstract, OnModuleInit, Type } from '@nestjs/common';
 import type { ModuleRef } from '@nestjs/core';
+import { FileStorage, InMemoryFileStorage } from '@platform/files';
 import {
   BloomFilterFactory,
   InMemoryBloomFilterFactory,
@@ -63,6 +64,7 @@ export class LocalOnlyAdapters implements OnModuleInit {
     { port: RealtimeStream, adapters: [InMemoryRealtimeStream] },
     { port: PresenceTracker, adapters: [InMemoryPresenceTracker] },
     { port: FlagStore, adapters: [InMemoryFlagStore] },
+    { port: FileStorage, adapters: [InMemoryFileStorage] },
   ];
 
   /**

@@ -1,0 +1,66 @@
+import { Module } from '@nestjs/common';
+import { S3FileStorageFactory } from '@platform/adapters-aws';
+import { FileStorage, ServedLinks } from '@platform/files';
+import { ServedLinksController } from '@platform/files/nest';
+import { Clock } from '@platform/kernel';
+import { PersistenceModule } from '@platform/persistence/nest';
+import { FilesSettings } from '../../files.settings.ts';
+import { FileRecordEntity } from './adapters/entities/file-record.entity.ts';
+import { FileStorageSelector } from './adapters/file-storage-selector.ts';
+import { FilesTenantMoveManifest } from './adapters/files-tenant-move.manifest.ts';
+import { filesModuleShardMigrations } from './adapters/migrations/index.ts';
+import { TypeOrmFileRecordRepository } from './adapters/typeorm-file-record.repository.ts';
+import { CompleteUploadUseCase } from './application/complete-upload.use-case.ts';
+import { CreateUploadIntentUseCase } from './application/create-upload-intent.use-case.ts';
+import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
+import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
+import { GetFileUseCase } from './application/get-file.use-case.ts';
+import { FilesController } from './handlers/files.controller.ts';
+import { FileRecordRepository } from './ports/file-record.repository.ts';
+
+/**
+ * files module: the file records, their use cases and the storage `FILES_STORAGE`
+ * names. With `memory` it also serves its own signed links. `ServedLinksController`
+ * is registered first: otherwise `GET /v1/files/{fileId}` takes `/v1/files/links`.
+ */
+@Module({
+  imports: [PersistenceModule.forFeature({ entities: [FileRecordEntity] })],
+  controllers: [ServedLinksController, FilesController],
+  providers: [
+    FilesSettings,
+    { provide: FileRecordRepository, useClass: TypeOrmFileRecordRepository },
+    {
+      provide: FileStorageSelector,
+      useFactory: (s3: S3FileStorageFactory | undefined, clock: Clock) =>
+        new FileStorageSelector(s3, clock),
+      inject: [{ token: S3FileStorageFactory, optional: true }, Clock],
+    },
+    {
+      provide: ServedLinks,
+      useFactory: (selector: FileStorageSelector, settings: FilesSettings) =>
+        selector.links(settings.values),
+      inject: [FileStorageSelector, FilesSettings],
+    },
+    {
+      provide: FileStorage,
+      useFactory: (
+        selector: FileStorageSelector,
+        settings: FilesSettings,
+        links: ServedLinks | null,
+      ) => selector.select(settings.values, links),
+      inject: [FileStorageSelector, FilesSettings, ServedLinks],
+    },
+    CreateUploadIntentUseCase,
+    CompleteUploadUseCase,
+    GetFileUseCase,
+    GetDownloadLinkUseCase,
+    DeleteFileUseCase,
+  ],
+})
+export class FilesModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = filesModuleShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new FilesTenantMoveManifest();
+}

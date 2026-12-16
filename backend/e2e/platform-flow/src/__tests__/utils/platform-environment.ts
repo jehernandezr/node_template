@@ -61,6 +61,12 @@ export class PlatformEnvironment {
           BILLING_GRACE_DAYS: String(PlatformEnvironment.GRACE_DAYS),
           ...DemoPlanCatalog.environment(),
         };
+      case PlatformService.Files:
+        return {
+          ...shared,
+          FILES_LINK_SECRET: randomBytes(32).toString('base64url'),
+          FILES_PUBLIC_BASE_URL: this.baseUrlOf(PlatformService.Files),
+        };
       default:
         return shared;
     }

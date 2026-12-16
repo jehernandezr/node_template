@@ -13,4 +13,5 @@ export { UnavailableController } from './unavailable.controller.ts';
 export * from './demo-contract.ts';
 export { ClientAddressController } from './client-address.controller.ts';
 export { PaymentsController } from './payments.controller.ts';
+export { RawEchoController } from './raw-echo.controller.ts';
 export { DEMO_CONTROLLERS } from './demo-controllers.ts';

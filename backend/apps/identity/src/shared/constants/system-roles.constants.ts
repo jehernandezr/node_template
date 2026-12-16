@@ -18,6 +18,8 @@ export const SystemRolePermissions: Readonly<
   [TenantRole.Member]: [
     Permission.TasksRead,
     Permission.TasksWrite,
+    Permission.FilesRead,
+    Permission.FilesWrite,
     Permission.IdentityMembersRead,
   ],
   [TenantRole.Billing]: [

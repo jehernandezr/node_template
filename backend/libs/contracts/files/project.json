@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "contracts-files",
+  "sourceRoot": "backend/libs/contracts/files/src",
+  "projectType": "library",
+  "tags": ["type:contracts", "scope:files"],
+  "targets": {
+    "typecheck": {}
+  }
+}

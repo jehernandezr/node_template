@@ -1,0 +1,411 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "files",
+    "version": "2",
+    "description": "Organization files: upload through signed links, metadata, downloads, deletion and the events other services consume."
+  },
+  "paths": {
+    "/v1/files/upload-intents": {
+      "post": {
+        "callId": "files.upload-intent.create",
+        "description": "Registers a file pending its upload and returns a signed link the client uploads the bytes to directly.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UploadIntent" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.VALIDATION.INVALID_INPUT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.VALIDATION.INVALID_INPUT"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadIntentRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["files:write"]
+      }
+    },
+    "/v1/files/{fileId}/complete": {
+      "post": {
+        "callId": "files.file.complete",
+        "description": "Checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StoredFileView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, FILES.FILE.NOT_FOUND, FILES.UPLOAD.MISSING, FILES.UPLOAD.MISMATCH.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "FILES.FILE.NOT_FOUND",
+          "FILES.UPLOAD.MISSING",
+          "FILES.UPLOAD.MISMATCH"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FileRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["files:write"]
+      }
+    },
+    "/v1/files/{fileId}": {
+      "get": {
+        "callId": "files.file.get",
+        "description": "Returns the metadata of a file of the active tenant.",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StoredFileView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, FILES.FILE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "FILES.FILE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["files:read"]
+      },
+      "delete": {
+        "callId": "files.file.delete",
+        "description": "Deletes a file and its bytes.",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, FILES.FILE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "FILES.FILE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["files:write"]
+      }
+    },
+    "/v1/files/{fileId}/download-link": {
+      "get": {
+        "callId": "files.file.download-link",
+        "description": "Returns a short-lived signed link that downloads the file as an attachment with its name.",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FileLink" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, FILES.FILE.NOT_FOUND, FILES.FILE.NOT_READY.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "FILES.FILE.NOT_FOUND",
+          "FILES.FILE.NOT_READY"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["files:read"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FileStatus": {
+        "type": "string",
+        "enum": ["pending_upload", "ready", "rejected"],
+        "description": "Lifecycle of a file."
+      },
+      "StoredFileView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\p{Cc}\"\\\\/]+$"
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+          },
+          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+          "status": { "$ref": "#/components/schemas/FileStatus" },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "readyAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "createdBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "contentType",
+          "size",
+          "status",
+          "createdAt",
+          "createdBy"
+        ],
+        "description": "Metadata of a file of the organization."
+      },
+      "CreateUploadIntentRequest": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\p{Cc}\"\\\\/]+$"
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+          },
+          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 }
+        },
+        "required": ["fileName", "contentType", "size"],
+        "additionalProperties": false,
+        "description": "Name, lowercase media type and exact size of the file to upload."
+      },
+      "FileLinkHeader": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "value": { "type": "string", "maxLength": 255 }
+        },
+        "required": ["name", "value"],
+        "description": "A header the client sends with a link, with its exact value."
+      },
+      "FileLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 8192,
+            "pattern": "^https?:\\/\\/"
+          },
+          "method": { "type": "string", "enum": ["GET", "PUT"] },
+          "headers": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileLinkHeader" }
+          },
+          "expiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["url", "method", "headers", "expiresAt"],
+        "description": "Signed link for one upload or download, with the headers to send."
+      },
+      "UploadIntent": {
+        "type": "object",
+        "properties": {
+          "file": { "$ref": "#/components/schemas/StoredFileView" },
+          "upload": { "$ref": "#/components/schemas/FileLink" }
+        },
+        "required": ["file", "upload"],
+        "description": "The new file, pending its upload, and the link to upload it to."
+      },
+      "FileRequest": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["fileId"],
+        "additionalProperties": false,
+        "description": "File addressed by its id."
+      },
+      "FileReadyPayload": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "contentType": { "type": "string", "maxLength": 255 },
+          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+          "createdBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          },
+          "readyAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "tenantId",
+          "fileId",
+          "contentType",
+          "size",
+          "createdBy",
+          "readyAt"
+        ],
+        "description": "A file upload was accepted."
+      },
+      "FileDeletedPayload": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "deletedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["tenantId", "fileId", "deletedAt"],
+        "description": "A file was deleted."
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

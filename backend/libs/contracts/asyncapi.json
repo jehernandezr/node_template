@@ -53,6 +53,18 @@
         }
       }
     },
+    "files-events": {
+      "address": "files-events",
+      "description": "Topic of files. Files events: accepted uploads and deletions. Each service subscribes its own queue.",
+      "messages": {
+        "files.file.ready.v1": {
+          "$ref": "#/components/messages/files.file.ready.v1"
+        },
+        "files.file.deleted.v1": {
+          "$ref": "#/components/messages/files.file.deleted.v1"
+        }
+      }
+    },
     "identity-events": {
       "address": "identity-events",
       "description": "Topic of identity. Identity events: users, devices, tenants, memberships, API keys, sessions and alerts. Each service subscribes its own queue.",
@@ -325,6 +337,16 @@
         }
       ],
       "x-consumer": "billing"
+    },
+    "files-events.publish": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/files-events" },
+      "summary": "files publishes its events.",
+      "messages": [
+        { "$ref": "#/channels/files-events/messages/files.file.ready.v1" },
+        { "$ref": "#/channels/files-events/messages/files.file.deleted.v1" }
+      ],
+      "x-producers": ["files"]
     },
     "identity-events.publish": {
       "action": "send",
@@ -675,6 +697,30 @@
         "x-kind": "command",
         "x-version": 1,
         "x-owner": "billing"
+      },
+      "files.file.ready.v1": {
+        "name": "files.file.ready.v1",
+        "title": "files.file.ready.v1",
+        "summary": "A file upload was accepted and its bytes can be read.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "files/export/contract.json#/schemas/FileReadyPayload"
+        },
+        "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "files"
+      },
+      "files.file.deleted.v1": {
+        "name": "files.file.deleted.v1",
+        "title": "files.file.deleted.v1",
+        "summary": "A file and its bytes were deleted.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "files/export/contract.json#/schemas/FileDeletedPayload"
+        },
+        "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "files"
       },
       "identity.session.revoked.v1": {
         "name": "identity.session.revoked.v1",
