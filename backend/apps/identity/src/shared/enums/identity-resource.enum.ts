@@ -13,4 +13,5 @@ export enum IdentityResource {
   Invitations = 'invitations',
   ApiKeys = 'api-keys',
   Customers = 'customers',
+  CustomerAccess = 'customer-access',
 }

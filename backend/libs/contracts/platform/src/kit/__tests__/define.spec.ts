@@ -37,6 +37,16 @@ describe('Access', () => {
       mfaMaxAgeMinutes: 10,
     });
   });
+
+  it('builds a customer requirement with the permissions the business must have given', () => {
+    expect(Access.customer({ permissions: [] })).toEqual({
+      kind: AccessKind.Customer,
+    });
+    expect(Access.customer({ permissions: ['orders:place'] })).toEqual({
+      kind: AccessKind.Customer,
+      permissions: ['orders:place'],
+    });
+  });
 });
 
 describe('Access (features and flags)', () => {

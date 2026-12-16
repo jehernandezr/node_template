@@ -4,8 +4,10 @@ import {
   AccessOutcome,
   AccessResolver,
   ActorGuards,
+  CustomerAccessResolver,
   type AccessGrant,
   type Actor,
+  type CustomerGrant,
 } from '@platform/auth';
 import type { Clock } from '@platform/kernel';
 import { HttpProblemError } from './http-problem.error.ts';
@@ -14,12 +16,14 @@ import { HttpProblemError } from './http-problem.error.ts';
 export class EndpointAuthorizer {
   constructor(
     private readonly resolver: AccessResolver,
+    private readonly customers: CustomerAccessResolver,
     private readonly evaluator: AccessEvaluator,
     private readonly clock: Clock,
   ) {}
 
   /**
-   * Checks the actor's permissions, plan features and recent MFA against the route.
+   * Checks the actor's permissions, plan features and recent MFA against the route; a customer's permissions come
+   * from its business.
    * @param route Route definition.
    * @param actor Actor of the request.
    * @throws HttpProblemError (`PLATFORM.AUTH.FORBIDDEN`, `PLATFORM.ACCESS.FEATURE_NOT_INCLUDED`,
@@ -30,10 +34,12 @@ export class EndpointAuthorizer {
       return;
     }
     const grant = await this.grantFor(route, actor);
+    const customerGrant = await this.customerGrantFor(route, actor);
     const decision = this.evaluator.evaluate({
       requirement: route.access,
       actor,
       grant,
+      ...(customerGrant === null ? {} : { customerGrant }),
       now: this.clock.now(),
     });
     switch (decision.outcome) {
@@ -81,6 +87,20 @@ export class EndpointAuthorizer {
       };
     }
     return EndpointAuthorizer.emptyGrant('0.0');
+  }
+
+  /** A customer brings the permissions its business gave it only if the route requires some. */
+  private async customerGrantFor(
+    route: RouteDefinition,
+    actor: Actor,
+  ): Promise<CustomerGrant | null> {
+    if (
+      !ActorGuards.isCustomer(actor) ||
+      (route.access.permissions?.length ?? 0) === 0
+    ) {
+      return null;
+    }
+    return this.customers.resolve(actor.tenantId, actor.customerId);
   }
 
   private static emptyGrant(permissionVersion: string): AccessGrant {

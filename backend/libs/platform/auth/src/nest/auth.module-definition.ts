@@ -25,6 +25,7 @@ export const { ConfigurableModuleClass: AuthModuleClass } =
         source: undefined,
         feed: undefined,
         accessGrants: undefined,
+        customerGrants: undefined,
         apiKeyResolver: undefined,
         jwks: undefined,
       },

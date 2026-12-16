@@ -14,3 +14,4 @@ export * from './event.schema.ts';
 export * from './access-token.schema.ts';
 export * from './orchestration.schema.ts';
 export * from './customer.schema.ts';
+export * from './customer-access.schema.ts';

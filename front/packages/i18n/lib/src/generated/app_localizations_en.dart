@@ -467,6 +467,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'This business is not accepting new customer accounts.';
 
   @override
+  String get error_identity_customer_access_permission_unknown =>
+      'That permission is not in this business\'s customer permission catalog.';
+
+  @override
+  String get error_identity_customer_access_permission_in_use =>
+      'A rule set or a grant still uses this permission.';
+
+  @override
+  String get error_identity_customer_access_grant_invalid =>
+      'A grant must give exactly one rule set or one permission.';
+
+  @override
+  String get error_identity_customer_access_expiry_in_past =>
+      'The expiry date must be in the future.';
+
+  @override
+  String get error_identity_customer_access_limit_reached =>
+      'This business has reached the limit for this kind of entry.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Your plan does not include this feature.';
 

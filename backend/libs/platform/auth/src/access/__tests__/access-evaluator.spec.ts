@@ -131,6 +131,47 @@ describe('AccessEvaluator', () => {
       });
     });
 
+    it('allows a customer whose business gave every permission of the route', () => {
+      const decision = evaluator.evaluate({
+        requirement: Access.customer({ permissions: ['orders:place'] }),
+        actor: Fixtures.customer(),
+        grant: empty,
+        customerGrant: { permissions: ['orders:place', 'orders:read'] },
+        now: NOW,
+      });
+
+      expect(decision).toEqual({ outcome: AccessOutcome.Allowed });
+    });
+
+    it('forbids a customer missing a permission of the route with the exact missing list', () => {
+      const decision = evaluator.evaluate({
+        requirement: Access.customer({
+          permissions: ['orders:place', 'orders:refund'],
+        }),
+        actor: Fixtures.customer(),
+        grant: Fixtures.grant(),
+        customerGrant: { permissions: ['orders:place'] },
+        now: NOW,
+      });
+
+      expect(decision).toEqual({
+        outcome: AccessOutcome.Forbidden,
+        missing: ['orders:refund'],
+      });
+    });
+
+    it('forbids a customer on a route with permissions when none were resolved', () => {
+      expect(
+        decide(
+          Access.customer({ permissions: ['orders:place'] }),
+          Fixtures.customer(),
+        ),
+      ).toEqual({
+        outcome: AccessOutcome.Forbidden,
+        missing: ['orders:place'],
+      });
+    });
+
     it('forbids a customer on a staff route, even one without permissions', () => {
       expect(
         decide(Access.authenticated(), Fixtures.customer(), empty),

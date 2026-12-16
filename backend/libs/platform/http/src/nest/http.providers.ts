@@ -3,6 +3,7 @@ import { ProblemDetailsFactory } from '@contracts/platform';
 import {
   AccessEvaluator,
   AccessResolver,
+  CustomerAccessResolver,
   AccessTokenVerifier,
   ApiKeyAuthenticator,
 } from '@platform/auth';
@@ -92,10 +93,16 @@ export class HttpProviders {
         provide: EndpointAuthorizer,
         useFactory: (
           resolver: AccessResolver,
+          customers: CustomerAccessResolver,
           evaluator: AccessEvaluator,
           clock: Clock,
-        ) => new EndpointAuthorizer(resolver, evaluator, clock),
-        inject: [AccessResolver, AccessEvaluator, Clock],
+        ) => new EndpointAuthorizer(resolver, customers, evaluator, clock),
+        inject: [
+          AccessResolver,
+          CustomerAccessResolver,
+          AccessEvaluator,
+          Clock,
+        ],
       },
       {
         provide: RateLimitGate,

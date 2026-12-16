@@ -12,6 +12,12 @@ export interface AuthenticatedAccessOptions {
   readonly flags?: readonly string[];
 }
 
+/** Options of a route of a business's customers. */
+export interface CustomerAccessOptions {
+  /** Permissions the business must have given the customer (all of them), from its own catalog. */
+  readonly permissions?: readonly string[];
+}
+
 /** Builders of `AccessRequirement`. */
 export const Access = {
   /** Route without a session. */
@@ -45,8 +51,14 @@ export const Access = {
     }
     return Object.freeze(requirement);
   },
-  /** Route of a business's customer, with a customer access token of that tenant. */
-  customer(): AccessRequirement {
-    return Object.freeze({ kind: AccessKind.Customer });
+  /** Route of a business's customer, with a customer access token of that tenant and, optionally, permissions. */
+  customer(options: CustomerAccessOptions = {}): AccessRequirement {
+    if (!options.permissions?.length) {
+      return Object.freeze({ kind: AccessKind.Customer });
+    }
+    return Object.freeze({
+      kind: AccessKind.Customer,
+      permissions: Object.freeze([...options.permissions]),
+    });
   },
 } as const;

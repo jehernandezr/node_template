@@ -24,12 +24,17 @@ import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { EphemeralEmailProofStore } from '../../../users/__tests__/utils/index.ts';
 import { ConfirmCustomerEmailUseCase } from '../../application/confirm-customer-email.use-case.ts';
+import { CustomerPermissions } from '../../application/customer-permissions.ts';
 import { CustomerProfiles } from '../../application/customer-profiles.ts';
+import { ManageCustomerCatalogUseCase } from '../../application/manage-customer-catalog.use-case.ts';
+import { ManageCustomerGrantsUseCase } from '../../application/manage-customer-grants.use-case.ts';
+import { ManageCustomerGroupsUseCase } from '../../application/manage-customer-groups.use-case.ts';
 import { SignInCustomerUseCase } from '../../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../../application/sign-up-customer.use-case.ts';
+import { InMemoryCustomerAccessRepository } from './in-memory-customer-access.repository.ts';
 import { InMemoryCustomerAccountRepository } from './in-memory-customer-account.repository.ts';
 
-/** The customers use cases over in-memory doubles, with an open business, a closed one and a suspended one. */
+/** The customers use cases over in-memory doubles, with two open businesses, a closed one and a suspended one. */
 export class CustomersHarness {
   private static readonly ids = new SequentialIdGenerator();
   /** Business that takes customer sign-ups. */
@@ -121,6 +126,26 @@ export class CustomersHarness {
     this.accounts,
     new IdCursor(new CursorCodec()),
   );
+  readonly rules = new InMemoryCustomerAccessRepository();
+  readonly catalog = new ManageCustomerCatalogUseCase(this.rules, this.ids);
+  readonly groups = new ManageCustomerGroupsUseCase(
+    this.rules,
+    this.accounts,
+    new IdCursor(new CursorCodec()),
+    this.clock,
+    this.ids,
+  );
+  readonly grants = new ManageCustomerGrantsUseCase(
+    this.rules,
+    this.accounts,
+    this.clock,
+    this.ids,
+  );
+  readonly permissions = new CustomerPermissions(
+    this.rules,
+    this.accounts,
+    this.clock,
+  );
 
   /**
    * A sign-up request at a business.
@@ -146,6 +171,26 @@ export class CustomersHarness {
   async verifiedCustomer(slug: string, email: string): Promise<void> {
     await this.signUp.execute(CustomersHarness.request(slug, email));
     await this.confirm.execute(this.tokenSentTo(email));
+  }
+
+  /**
+   * Signs a customer up at a business, confirms the email and returns the account id.
+   * @param slug Slug of the business.
+   * @param email Email of the customer.
+   * @returns The customer id.
+   */
+  async customerId(slug: string, email: string): Promise<string> {
+    await this.verifiedCustomer(slug, email);
+    const business = [CustomersHarness.OPEN, CustomersHarness.OTHER].find(
+      (candidate) => candidate.slug === slug,
+    );
+    const account = await this.accounts
+      .forTenant(business?.id ?? '')
+      .findByEmail(email);
+    if (account === null) {
+      throw new Error(`No customer ${email} at ${slug}`);
+    }
+    return account.id;
   }
 
   /**

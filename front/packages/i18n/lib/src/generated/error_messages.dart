@@ -158,6 +158,16 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_identity_service_account_disabled,
     'IDENTITY.CUSTOMER.SIGN_UP_CLOSED' =>
       l10n.error_identity_customer_sign_up_closed,
+    'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN' =>
+      l10n.error_identity_customer_access_permission_unknown,
+    'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE' =>
+      l10n.error_identity_customer_access_permission_in_use,
+    'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID' =>
+      l10n.error_identity_customer_access_grant_invalid,
+    'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST' =>
+      l10n.error_identity_customer_access_expiry_in_past,
+    'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED' =>
+      l10n.error_identity_customer_access_limit_reached,
     'NOTIFICATIONS.INBOX.NOT_FOUND' => l10n.error_notifications_inbox_not_found,
     'NOTIFICATIONS.PREFERENCES.INVALID_QUIET_HOURS' =>
       l10n.error_notifications_preferences_invalid_quiet_hours,

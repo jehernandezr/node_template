@@ -41,4 +41,5 @@ export const AdministrativePermissions: readonly Permission[] = [
   Permission.IdentityInvitationsManage,
   Permission.IdentityServiceAccountsManage,
   Permission.IdentityApiKeysManage,
+  Permission.IdentityCustomerAccessManage,
 ];

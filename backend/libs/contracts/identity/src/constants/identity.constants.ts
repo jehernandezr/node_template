@@ -57,6 +57,14 @@ export const IdentityLimits = {
   clientIpMaxLength: 64,
   jwkFieldMaxLength: 256,
   maxJwks: 10,
+  customerPermissionKeyMaxLength: 64,
+  customerPermissionDescriptionMaxLength: 200,
+  /** Permissions a business can define for its customers. */
+  maxCustomerPermissions: 200,
+  maxCustomerRuleSets: 100,
+  maxCustomerGroups: 100,
+  /** Grants given to one group or one customer. */
+  maxCustomerGrantsPerSubject: 100,
 } as const;
 
 /** Second factor rules. */

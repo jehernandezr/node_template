@@ -9,3 +9,9 @@ export enum CustomerStatus {
   PendingVerification = 'pending_verification',
   Active = 'active',
 }
+
+/** Who a customer grant is given to: a group of customers or one customer. */
+export enum CustomerGrantSubject {
+  Group = 'group',
+  Customer = 'customer',
+}

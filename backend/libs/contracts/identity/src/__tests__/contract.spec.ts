@@ -61,6 +61,7 @@ describe('identity access enums', () => {
       'files:read',
       'files:write',
       'identity:customers:read',
+      'identity:customer-access:manage',
     ]);
     expect(Object.values(PlatformRole)).toEqual([
       'super_admin',

@@ -2,9 +2,11 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   AccessResolver,
   AccessEvaluator,
+  CachedCustomerAccessResolver,
   type AccessGrant,
   type Actor,
 } from '@platform/auth';
+import { FakeCustomerGrantSource } from '@platform/auth/test-utils';
 import { ActorType } from '@platform/observability';
 import {
   AuthMethodReference,
@@ -78,14 +80,21 @@ function routeWith(access: RouteDefinition['access']): RouteDefinition {
 describe('EndpointAuthorizer', () => {
   const evaluator = new AccessEvaluator();
   const clock = new FixedClock();
+  const customerGrants = new FakeCustomerGrantSource();
+  const customers = new CachedCustomerAccessResolver(customerGrants, clock, {
+    ttlMs: 0,
+    maxEntries: 10,
+  });
 
   it('lets a public route through without looking up the grant', async () => {
     const resolver = new CountingResolver(grant());
 
-    await new EndpointAuthorizer(resolver, evaluator, clock).authorize(
-      routeWith(Access.public()),
-      user,
-    );
+    await new EndpointAuthorizer(
+      resolver,
+      customers,
+      evaluator,
+      clock,
+    ).authorize(routeWith(Access.public()), user);
 
     expect(resolver.calls).toBe(0);
   });
@@ -93,10 +102,12 @@ describe('EndpointAuthorizer', () => {
   it('looks up the grant only when the route asks for permissions', async () => {
     const resolver = new CountingResolver(grant());
 
-    await new EndpointAuthorizer(resolver, evaluator, clock).authorize(
-      routeWith(Access.authenticated()),
-      user,
-    );
+    await new EndpointAuthorizer(
+      resolver,
+      customers,
+      evaluator,
+      clock,
+    ).authorize(routeWith(Access.authenticated()), user);
 
     expect(resolver.calls).toBe(0);
   });
@@ -108,7 +119,10 @@ describe('EndpointAuthorizer', () => {
     );
 
     await expect(
-      new EndpointAuthorizer(resolver, evaluator, clock).authorize(route, user),
+      new EndpointAuthorizer(resolver, customers, evaluator, clock).authorize(
+        route,
+        user,
+      ),
     ).rejects.toMatchObject({
       code: 'PLATFORM.AUTH.FORBIDDEN',
       details: { missing: [Permission.TasksRead] },
@@ -123,7 +137,10 @@ describe('EndpointAuthorizer', () => {
     );
 
     await expect(
-      new EndpointAuthorizer(resolver, evaluator, clock).authorize(route, user),
+      new EndpointAuthorizer(resolver, customers, evaluator, clock).authorize(
+        route,
+        user,
+      ),
     ).resolves.toBeUndefined();
   });
 
@@ -135,6 +152,7 @@ describe('EndpointAuthorizer', () => {
     await expect(
       new EndpointAuthorizer(
         new CountingResolver(grant()),
+        customers,
         evaluator,
         clock,
       ).authorize(route, user),
@@ -152,6 +170,7 @@ describe('EndpointAuthorizer', () => {
     await expect(
       new EndpointAuthorizer(
         new CountingResolver(grant()),
+        customers,
         evaluator,
         clock,
       ).authorize(route, user),
@@ -167,7 +186,10 @@ describe('EndpointAuthorizer', () => {
     );
 
     await expect(
-      new EndpointAuthorizer(resolver, evaluator, clock).authorize(route, user),
+      new EndpointAuthorizer(resolver, customers, evaluator, clock).authorize(
+        route,
+        user,
+      ),
     ).resolves.toBeUndefined();
   });
 
@@ -177,6 +199,7 @@ describe('EndpointAuthorizer', () => {
     await expect(
       new EndpointAuthorizer(
         new CountingResolver(grant()),
+        customers,
         evaluator,
         clock,
       ).authorize(route, user),
@@ -198,6 +221,7 @@ describe('EndpointAuthorizer', () => {
     await expect(
       new EndpointAuthorizer(
         new CountingResolver(grant()),
+        customers,
         evaluator,
         clock,
       ).authorize(route, serviceAccount),
@@ -210,6 +234,7 @@ describe('EndpointAuthorizer', () => {
     await expect(
       new EndpointAuthorizer(
         new CountingResolver(grant()),
+        customers,
         evaluator,
         clock,
       ).authorize(
@@ -221,26 +246,66 @@ describe('EndpointAuthorizer', () => {
     ).rejects.toMatchObject({ code: 'PLATFORM.AUTH.FORBIDDEN' });
   });
 
-  it('lets a customer through a customer route without looking up a staff grant', async () => {
-    const resolver = new CountingResolver(grant());
-    const customer: Actor = {
-      kind: ActorType.Customer,
-      customerId: 'customer',
-      tenantId: 'tenant',
-      sessionId: 'session',
-      authMethods: [AuthMethodReference.Password],
-      authTime: NOW_SECONDS,
-      permissionVersion: '0.0',
-      region: 'us',
-      sessionExpiresAt: NOW_SECONDS + 3600,
-      tokenId: 'token',
-    };
+  const customer: Actor = {
+    kind: ActorType.Customer,
+    customerId: 'customer',
+    tenantId: 'tenant',
+    sessionId: 'session',
+    authMethods: [AuthMethodReference.Password],
+    authTime: NOW_SECONDS,
+    permissionVersion: '0.0',
+    region: 'us',
+    sessionExpiresAt: NOW_SECONDS + 3600,
+    tokenId: 'token',
+  };
 
-    await new EndpointAuthorizer(resolver, evaluator, clock).authorize(
-      routeWith(Access.customer()),
-      customer,
-    );
+  it('lets a customer through a customer route without looking up a staff grant or its permissions', async () => {
+    const resolver = new CountingResolver(grant());
+    const before = customerGrants.fetchCount;
+
+    await new EndpointAuthorizer(
+      resolver,
+      customers,
+      evaluator,
+      clock,
+    ).authorize(routeWith(Access.customer()), customer);
 
     expect(resolver.calls).toBe(0);
+    expect(customerGrants.fetchCount).toBe(before);
+  });
+
+  it('lets a customer through a route whose permissions its business gave it', async () => {
+    customerGrants.set('tenant', 'customer', ['orders:place']);
+
+    await expect(
+      new EndpointAuthorizer(
+        new CountingResolver(grant()),
+        customers,
+        evaluator,
+        clock,
+      ).authorize(
+        routeWith(Access.customer({ permissions: ['orders:place'] })),
+        customer,
+      ),
+    ).resolves.toBeUndefined();
+  });
+
+  it('forbids a customer a route whose permission its business did not give', async () => {
+    customerGrants.set('tenant', 'customer', []);
+
+    await expect(
+      new EndpointAuthorizer(
+        new CountingResolver(grant()),
+        customers,
+        evaluator,
+        clock,
+      ).authorize(
+        routeWith(Access.customer({ permissions: ['orders:place'] })),
+        customer,
+      ),
+    ).rejects.toMatchObject({
+      code: 'PLATFORM.AUTH.FORBIDDEN',
+      details: { missing: ['orders:place'] },
+    });
   });
 });

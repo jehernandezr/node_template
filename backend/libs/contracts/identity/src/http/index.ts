@@ -15,3 +15,4 @@ export * from './invitation.routes.ts';
 export * from './api-key.routes.ts';
 export * from './lifecycle.routes.ts';
 export * from './customer.routes.ts';
+export * from './customer-access.routes.ts';

@@ -3555,6 +3555,891 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["identity:customers:read"]
       }
+    },
+    "/v1/customer/me/access": {
+      "get": {
+        "callId": "identity.customer.me.access",
+        "description": "Returns the effective permissions of the signed-in customer.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPermissionSet"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customers/{customerId}/access": {
+      "get": {
+        "callId": "identity.customers.access",
+        "description": "Returns the effective permissions of a customer of the business and where each one comes from.",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerAccess" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      }
+    },
+    "/v1/customer-access/permissions": {
+      "get": {
+        "callId": "identity.customer-access.permissions.list",
+        "description": "Lists the permissions the business defined for its customers.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPermissionList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      }
+    },
+    "/v1/customer-access/permissions/{key}": {
+      "put": {
+        "callId": "identity.customer-access.permissions.define",
+        "description": "Adds a permission to the business catalog, or changes the description of one it has.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPermissionDefinition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefineCustomerPermissionRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      },
+      "delete": {
+        "callId": "identity.customer-access.permissions.delete",
+        "description": "Removes a permission from the business catalog. A permission still in a rule set or a grant is not removed.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/rule-sets": {
+      "get": {
+        "callId": "identity.customer-access.rule-sets.list",
+        "description": "Lists the rule sets of the business with their permissions.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerRuleSetList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      },
+      "post": {
+        "callId": "identity.customer-access.rule-sets.create",
+        "description": "Creates a named set of customer permissions from the business catalog.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerRuleSet" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.ACCESS.NAME_TAKEN, IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN, IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.ACCESS.NAME_TAKEN",
+          "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+          "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerRuleSetRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/rule-sets/{ruleSetId}": {
+      "put": {
+        "callId": "identity.customer-access.rule-sets.update",
+        "description": "Replaces the name and permissions of a rule set; every grant of the set changes with it.",
+        "parameters": [
+          {
+            "name": "ruleSetId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerRuleSet" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.ACCESS.NAME_TAKEN, IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.ACCESS.NAME_TAKEN",
+          "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerRuleSetRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      },
+      "delete": {
+        "callId": "identity.customer-access.rule-sets.delete",
+        "description": "Deletes a rule set of the business and takes back every grant of it.",
+        "parameters": [
+          {
+            "name": "ruleSetId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/groups": {
+      "get": {
+        "callId": "identity.customer-access.groups.list",
+        "description": "Lists the customer groups of the business.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGroupList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      },
+      "post": {
+        "callId": "identity.customer-access.groups.create",
+        "description": "Creates a customer group; a group for every customer holds all customers without adding them.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGroup" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.ACCESS.NAME_TAKEN, IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.ACCESS.NAME_TAKEN",
+          "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerGroupRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/groups/{groupId}": {
+      "put": {
+        "callId": "identity.customer-access.groups.update",
+        "description": "Replaces the name of a customer group and whether it holds every customer.",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGroup" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.ACCESS.NAME_TAKEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.ACCESS.NAME_TAKEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerGroupRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      },
+      "delete": {
+        "callId": "identity.customer-access.groups.delete",
+        "description": "Deletes a customer group, its members and its grants.",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/groups/{groupId}/members": {
+      "get": {
+        "callId": "identity.customer-access.group-members.list",
+        "description": "Lists the customers added to a group, a page at a time.",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerGroupMemberPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.VALIDATION.INVALID_INPUT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.VALIDATION.INVALID_INPUT"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      }
+    },
+    "/v1/customer-access/groups/{groupId}/members/{customerId}": {
+      "put": {
+        "callId": "identity.customer-access.group-members.add",
+        "description": "Adds a customer to a group, or changes the expiry of a member.",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCustomerGroupMemberRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      },
+      "delete": {
+        "callId": "identity.customer-access.group-members.remove",
+        "description": "Takes a customer out of a group.",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/grants": {
+      "get": {
+        "callId": "identity.customer-access.grants.list",
+        "description": "Lists the grants given to one group or one customer, expired ones included.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "subjectId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGrantList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.VALIDATION.INVALID_INPUT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.VALIDATION.INVALID_INPUT"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      },
+      "post": {
+        "callId": "identity.customer-access.grants.create",
+        "description": "Gives a rule set or one permission of the catalog to a group or a customer, optionally until an expiry.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGrant" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID, IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST, IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN, IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID",
+          "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST",
+          "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+          "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerGrantRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
+    },
+    "/v1/customer-access/grants/{grantId}": {
+      "delete": {
+        "callId": "identity.customer-access.grants.revoke",
+        "description": "Takes back a grant given to a group or a customer.",
+        "parameters": [
+          {
+            "name": "grantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customer-access:manage"]
+      }
     }
   },
   "components": {
@@ -3579,7 +4464,8 @@
           "identity:tenant:manage",
           "files:read",
           "files:write",
-          "identity:customers:read"
+          "identity:customers:read",
+          "identity:customer-access:manage"
         ],
         "description": "Permission within a tenant."
       },
@@ -5288,7 +6174,8 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
-                "identity:customers:read"
+                "identity:customers:read",
+                "identity:customer-access:manage"
               ]
             }
           }
@@ -5343,7 +6230,8 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
-                "identity:customers:read"
+                "identity:customers:read",
+                "identity:customer-access:manage"
               ]
             }
           }
@@ -5382,7 +6270,8 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
-                "identity:customers:read"
+                "identity:customers:read",
+                "identity:customer-access:manage"
               ]
             }
           }
@@ -6226,7 +7115,8 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
-              "identity:customers:read"
+              "identity:customers:read",
+              "identity:customer-access:manage"
             ]
           },
           "limit": {
@@ -6436,6 +7326,467 @@
         },
         "required": ["items", "nextCursor"],
         "description": "Page of the customers of a business."
+      },
+      "CustomerGrantSubject": {
+        "type": "string",
+        "enum": ["group", "customer"],
+        "description": "Who a customer grant is given to."
+      },
+      "CustomerPermissionDefinition": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          },
+          "description": { "type": "string", "maxLength": 200 }
+        },
+        "required": ["key", "description"],
+        "description": "A permission the business defines for its customers."
+      },
+      "CustomerPermissionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerPermissionDefinition"
+            }
+          }
+        },
+        "required": ["items"],
+        "description": "The business catalog of customer permissions."
+      },
+      "DefineCustomerPermissionRequest": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          },
+          "description": { "type": "string", "maxLength": 200 }
+        },
+        "required": ["key", "description"],
+        "additionalProperties": false,
+        "description": "Definition of a customer permission, or a new description for it."
+      },
+      "DeleteCustomerPermissionRequest": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        },
+        "required": ["key"],
+        "additionalProperties": false,
+        "description": "Customer permission to remove from the catalog."
+      },
+      "CustomerRuleSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "permissions": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+              "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+            }
+          }
+        },
+        "required": ["id", "name", "permissions"],
+        "description": "A named set of customer permissions, granted as a whole."
+      },
+      "CustomerRuleSetList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerRuleSet" }
+          }
+        },
+        "required": ["items"],
+        "description": "The rule sets of the business."
+      },
+      "CreateCustomerRuleSetRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "permissions": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+              "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+            }
+          }
+        },
+        "required": ["name", "permissions"],
+        "additionalProperties": false,
+        "description": "Creation of a rule set."
+      },
+      "UpdateCustomerRuleSetRequest": {
+        "type": "object",
+        "properties": {
+          "ruleSetId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "permissions": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+              "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+            }
+          }
+        },
+        "required": ["ruleSetId", "name", "permissions"],
+        "additionalProperties": false,
+        "description": "New name and permissions of a rule set."
+      },
+      "DeleteCustomerRuleSetRequest": {
+        "type": "object",
+        "properties": {
+          "ruleSetId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["ruleSetId"],
+        "additionalProperties": false,
+        "description": "Rule set to delete, with its grants."
+      },
+      "CustomerGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "everyCustomer": { "type": "boolean" }
+        },
+        "required": ["id", "name", "everyCustomer"],
+        "description": "A group of customers; a group for every customer holds all of them."
+      },
+      "CustomerGroupList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerGroup" }
+          }
+        },
+        "required": ["items"],
+        "description": "The customer groups of the business."
+      },
+      "CreateCustomerGroupRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "everyCustomer": { "type": "boolean" }
+        },
+        "required": ["name", "everyCustomer"],
+        "additionalProperties": false,
+        "description": "Creation of a customer group."
+      },
+      "UpdateCustomerGroupRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "everyCustomer": { "type": "boolean" }
+        },
+        "required": ["groupId", "name", "everyCustomer"],
+        "additionalProperties": false,
+        "description": "New name of a customer group and whether it holds every customer."
+      },
+      "DeleteCustomerGroupRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["groupId"],
+        "additionalProperties": false,
+        "description": "Customer group to delete, with its members and grants."
+      },
+      "CustomerGroupMember": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "addedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "expiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["customerId", "addedAt"],
+        "description": "A customer in a group, until the expiry if it has one."
+      },
+      "CustomerGroupMemberPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerGroupMember" }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Cursor"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "description": "Page of the members of a customer group."
+      },
+      "ListCustomerGroupMembersRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "limit": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/PageLimit"
+          },
+          "after": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Cursor"
+          }
+        },
+        "required": ["groupId"],
+        "additionalProperties": false,
+        "description": "The members of a customer group, a page at a time."
+      },
+      "AddCustomerGroupMemberRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "expiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["groupId", "customerId"],
+        "additionalProperties": false,
+        "description": "A customer to add to a group, or a new expiry for a member."
+      },
+      "RemoveCustomerGroupMemberRequest": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["groupId", "customerId"],
+        "additionalProperties": false,
+        "description": "Customer to take out of a group."
+      },
+      "CustomerGrant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "subject": { "$ref": "#/components/schemas/CustomerGrantSubject" },
+          "subjectId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "ruleSetId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "permission": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          },
+          "expiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["id", "subject", "subjectId", "createdAt"],
+        "description": "A rule set or a single permission given to a group or a customer."
+      },
+      "CustomerGrantList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerGrant" }
+          }
+        },
+        "required": ["items"],
+        "description": "The grants given to one group or one customer."
+      },
+      "ListCustomerGrantsRequest": {
+        "type": "object",
+        "properties": {
+          "subject": { "$ref": "#/components/schemas/CustomerGrantSubject" },
+          "subjectId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["subject", "subjectId"],
+        "additionalProperties": false,
+        "description": "Group or customer whose grants are listed."
+      },
+      "CreateCustomerGrantRequest": {
+        "type": "object",
+        "properties": {
+          "subject": { "$ref": "#/components/schemas/CustomerGrantSubject" },
+          "subjectId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "ruleSetId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "permission": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          },
+          "expiresAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["subject", "subjectId"],
+        "additionalProperties": false,
+        "description": "A rule set or a single permission to give to a group or a customer; exactly one of the two."
+      },
+      "RevokeCustomerGrantRequest": {
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["grantId"],
+        "additionalProperties": false,
+        "description": "Grant to take back."
+      },
+      "GetCustomerAccessRequest": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["customerId"],
+        "additionalProperties": false,
+        "description": "Customer whose access is read."
+      },
+      "CustomerAccess": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "permissions": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+              "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+            }
+          },
+          "groupIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+            }
+          },
+          "grants": {
+            "maxItems": 10100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerGrant" }
+          }
+        },
+        "required": ["customerId", "permissions", "groupIds", "grants"],
+        "description": "Effective permissions of a customer, with the groups and grants they come from."
+      },
+      "CustomerPermissionSet": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+              "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+            }
+          }
+        },
+        "required": ["permissions"],
+        "description": "Effective permissions of a customer at its business."
+      },
+      "GetCustomerPermissionsInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId", "customerId"],
+        "additionalProperties": false,
+        "description": "Customer of a business whose permissions are read."
       }
     },
     "securitySchemes": {

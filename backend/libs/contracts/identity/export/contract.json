@@ -33,7 +33,11 @@
         { "name": "IdentityTenantManage", "value": "identity:tenant:manage" },
         { "name": "FilesRead", "value": "files:read" },
         { "name": "FilesWrite", "value": "files:write" },
-        { "name": "IdentityCustomersRead", "value": "identity:customers:read" }
+        { "name": "IdentityCustomersRead", "value": "identity:customers:read" },
+        {
+          "name": "IdentityCustomerAccessManage",
+          "value": "identity:customer-access:manage"
+        }
       ]
     },
     "PlatformRole": {
@@ -211,6 +215,12 @@
         { "name": "Active", "value": "active" }
       ]
     },
+    "CustomerGrantSubject": {
+      "values": [
+        { "name": "Group", "value": "group" },
+        { "name": "Customer", "value": "customer" }
+      ]
+    },
     "IdentityErrorCode": {
       "values": [
         {
@@ -332,6 +342,26 @@
         {
           "name": "CustomerSignUpClosed",
           "value": "IDENTITY.CUSTOMER.SIGN_UP_CLOSED"
+        },
+        {
+          "name": "CustomerAccessPermissionUnknown",
+          "value": "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN"
+        },
+        {
+          "name": "CustomerAccessPermissionInUse",
+          "value": "IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE"
+        },
+        {
+          "name": "CustomerAccessGrantInvalid",
+          "value": "IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID"
+        },
+        {
+          "name": "CustomerAccessExpiryInPast",
+          "value": "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST"
+        },
+        {
+          "name": "CustomerAccessLimitReached",
+          "value": "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
         }
       ]
     },
@@ -498,7 +528,80 @@
         },
         { "name": "CustomerSignIn", "value": "identity.customer.sign-in" },
         { "name": "GetCustomerProfile", "value": "identity.customer.me.get" },
-        { "name": "ListCustomers", "value": "identity.customers.list" }
+        { "name": "ListCustomers", "value": "identity.customers.list" },
+        {
+          "name": "GetCustomerOwnAccess",
+          "value": "identity.customer.me.access"
+        },
+        { "name": "GetCustomerAccess", "value": "identity.customers.access" },
+        {
+          "name": "ListCustomerPermissions",
+          "value": "identity.customer-access.permissions.list"
+        },
+        {
+          "name": "DefineCustomerPermission",
+          "value": "identity.customer-access.permissions.define"
+        },
+        {
+          "name": "DeleteCustomerPermission",
+          "value": "identity.customer-access.permissions.delete"
+        },
+        {
+          "name": "ListCustomerRuleSets",
+          "value": "identity.customer-access.rule-sets.list"
+        },
+        {
+          "name": "CreateCustomerRuleSet",
+          "value": "identity.customer-access.rule-sets.create"
+        },
+        {
+          "name": "UpdateCustomerRuleSet",
+          "value": "identity.customer-access.rule-sets.update"
+        },
+        {
+          "name": "DeleteCustomerRuleSet",
+          "value": "identity.customer-access.rule-sets.delete"
+        },
+        {
+          "name": "ListCustomerGroups",
+          "value": "identity.customer-access.groups.list"
+        },
+        {
+          "name": "CreateCustomerGroup",
+          "value": "identity.customer-access.groups.create"
+        },
+        {
+          "name": "UpdateCustomerGroup",
+          "value": "identity.customer-access.groups.update"
+        },
+        {
+          "name": "DeleteCustomerGroup",
+          "value": "identity.customer-access.groups.delete"
+        },
+        {
+          "name": "ListCustomerGroupMembers",
+          "value": "identity.customer-access.group-members.list"
+        },
+        {
+          "name": "AddCustomerGroupMember",
+          "value": "identity.customer-access.group-members.add"
+        },
+        {
+          "name": "RemoveCustomerGroupMember",
+          "value": "identity.customer-access.group-members.remove"
+        },
+        {
+          "name": "ListCustomerGrants",
+          "value": "identity.customer-access.grants.list"
+        },
+        {
+          "name": "CreateCustomerGrant",
+          "value": "identity.customer-access.grants.create"
+        },
+        {
+          "name": "RevokeCustomerGrant",
+          "value": "identity.customer-access.grants.revoke"
+        }
       ]
     },
     "IdentityRpc": {
@@ -508,6 +611,10 @@
           "value": "identity.sessions.revoke-for-user.v1"
         },
         { "name": "GetUserAccess", "value": "identity.users.get-access.v1" },
+        {
+          "name": "GetCustomerPermissions",
+          "value": "identity.customers.get-permissions.v1"
+        },
         { "name": "SuspendUser", "value": "identity.users.suspend.v1" },
         { "name": "ReactivateUser", "value": "identity.users.reactivate.v1" },
         { "name": "GetUserProfile", "value": "identity.users.get-profile.v1" },
@@ -690,7 +797,13 @@
       "pinnedApiVersionMaxLength": 16,
       "clientIpMaxLength": 64,
       "jwkFieldMaxLength": 256,
-      "maxJwks": 10
+      "maxJwks": 10,
+      "customerPermissionKeyMaxLength": 64,
+      "customerPermissionDescriptionMaxLength": 200,
+      "maxCustomerPermissions": 200,
+      "maxCustomerRuleSets": 100,
+      "maxCustomerGroups": 100,
+      "maxCustomerGrantsPerSubject": 100
     },
     "MfaRules": {
       "deviceCodeLength": 8,
@@ -725,7 +838,8 @@
         "identity:tenant:manage",
         "files:read",
         "files:write",
-        "identity:customers:read"
+        "identity:customers:read",
+        "identity:customer-access:manage"
       ],
       "description": "Permission within a tenant."
     },
@@ -2324,7 +2438,8 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
-              "identity:customers:read"
+              "identity:customers:read",
+              "identity:customer-access:manage"
             ]
           }
         }
@@ -2377,7 +2492,8 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
-              "identity:customers:read"
+              "identity:customers:read",
+              "identity:customer-access:manage"
             ]
           }
         }
@@ -2414,7 +2530,8 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
-              "identity:customers:read"
+              "identity:customers:read",
+              "identity:customer-access:manage"
             ]
           }
         }
@@ -3208,7 +3325,8 @@
             "identity:tenant:manage",
             "files:read",
             "files:write",
-            "identity:customers:read"
+            "identity:customers:read",
+            "identity:customer-access:manage"
           ]
         },
         "limit": {
@@ -3406,6 +3524,451 @@
       },
       "required": ["items", "nextCursor"],
       "description": "Page of the customers of a business."
+    },
+    "CustomerGrantSubject": {
+      "type": "string",
+      "enum": ["group", "customer"],
+      "description": "Who a customer grant is given to."
+    },
+    "CustomerPermissionDefinition": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+          "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+        },
+        "description": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["key", "description"],
+      "description": "A permission the business defines for its customers."
+    },
+    "CustomerPermissionList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 200,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerPermissionDefinition" }
+        }
+      },
+      "required": ["items"],
+      "description": "The business catalog of customer permissions."
+    },
+    "DefineCustomerPermissionRequest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+          "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+        },
+        "description": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["key", "description"],
+      "additionalProperties": false,
+      "description": "Definition of a customer permission, or a new description for it."
+    },
+    "DeleteCustomerPermissionRequest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+          "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+        }
+      },
+      "required": ["key"],
+      "additionalProperties": false,
+      "description": "Customer permission to remove from the catalog."
+    },
+    "CustomerRuleSet": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "permissions": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        }
+      },
+      "required": ["id", "name", "permissions"],
+      "description": "A named set of customer permissions, granted as a whole."
+    },
+    "CustomerRuleSetList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerRuleSet" }
+        }
+      },
+      "required": ["items"],
+      "description": "The rule sets of the business."
+    },
+    "CreateCustomerRuleSetRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "permissions": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        }
+      },
+      "required": ["name", "permissions"],
+      "additionalProperties": false,
+      "description": "Creation of a rule set."
+    },
+    "UpdateCustomerRuleSetRequest": {
+      "type": "object",
+      "properties": {
+        "ruleSetId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "permissions": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        }
+      },
+      "required": ["ruleSetId", "name", "permissions"],
+      "additionalProperties": false,
+      "description": "New name and permissions of a rule set."
+    },
+    "DeleteCustomerRuleSetRequest": {
+      "type": "object",
+      "properties": {
+        "ruleSetId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["ruleSetId"],
+      "additionalProperties": false,
+      "description": "Rule set to delete, with its grants."
+    },
+    "CustomerGroup": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "everyCustomer": { "type": "boolean" }
+      },
+      "required": ["id", "name", "everyCustomer"],
+      "description": "A group of customers; a group for every customer holds all of them."
+    },
+    "CustomerGroupList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerGroup" }
+        }
+      },
+      "required": ["items"],
+      "description": "The customer groups of the business."
+    },
+    "CreateCustomerGroupRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "everyCustomer": { "type": "boolean" }
+      },
+      "required": ["name", "everyCustomer"],
+      "additionalProperties": false,
+      "description": "Creation of a customer group."
+    },
+    "UpdateCustomerGroupRequest": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "everyCustomer": { "type": "boolean" }
+      },
+      "required": ["groupId", "name", "everyCustomer"],
+      "additionalProperties": false,
+      "description": "New name of a customer group and whether it holds every customer."
+    },
+    "DeleteCustomerGroupRequest": {
+      "type": "object",
+      "properties": {
+        "groupId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["groupId"],
+      "additionalProperties": false,
+      "description": "Customer group to delete, with its members and grants."
+    },
+    "CustomerGroupMember": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "addedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "expiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["customerId", "addedAt"],
+      "description": "A customer in a group, until the expiry if it has one."
+    },
+    "CustomerGroupMemberPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerGroupMember" }
+        },
+        "nextCursor": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Cursor" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["items", "nextCursor"],
+      "description": "Page of the members of a customer group."
+    },
+    "ListCustomerGroupMembersRequest": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "limit": {
+          "$ref": "../../platform/export/contract.json#/schemas/PageLimit"
+        },
+        "after": {
+          "$ref": "../../platform/export/contract.json#/schemas/Cursor"
+        }
+      },
+      "required": ["groupId"],
+      "additionalProperties": false,
+      "description": "The members of a customer group, a page at a time."
+    },
+    "AddCustomerGroupMemberRequest": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "expiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["groupId", "customerId"],
+      "additionalProperties": false,
+      "description": "A customer to add to a group, or a new expiry for a member."
+    },
+    "RemoveCustomerGroupMemberRequest": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["groupId", "customerId"],
+      "additionalProperties": false,
+      "description": "Customer to take out of a group."
+    },
+    "CustomerGrant": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "subject": { "$ref": "#/schemas/CustomerGrantSubject" },
+        "subjectId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "ruleSetId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "permission": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+          "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+        },
+        "expiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "createdAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["id", "subject", "subjectId", "createdAt"],
+      "description": "A rule set or a single permission given to a group or a customer."
+    },
+    "CustomerGrantList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerGrant" }
+        }
+      },
+      "required": ["items"],
+      "description": "The grants given to one group or one customer."
+    },
+    "ListCustomerGrantsRequest": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/schemas/CustomerGrantSubject" },
+        "subjectId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["subject", "subjectId"],
+      "additionalProperties": false,
+      "description": "Group or customer whose grants are listed."
+    },
+    "CreateCustomerGrantRequest": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/schemas/CustomerGrantSubject" },
+        "subjectId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "ruleSetId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "permission": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+          "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+        },
+        "expiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["subject", "subjectId"],
+      "additionalProperties": false,
+      "description": "A rule set or a single permission to give to a group or a customer; exactly one of the two."
+    },
+    "RevokeCustomerGrantRequest": {
+      "type": "object",
+      "properties": {
+        "grantId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["grantId"],
+      "additionalProperties": false,
+      "description": "Grant to take back."
+    },
+    "GetCustomerAccessRequest": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["customerId"],
+      "additionalProperties": false,
+      "description": "Customer whose access is read."
+    },
+    "CustomerAccess": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "permissions": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        },
+        "groupIds": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+        },
+        "grants": {
+          "maxItems": 10100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerGrant" }
+        }
+      },
+      "required": ["customerId", "permissions", "groupIds", "grants"],
+      "description": "Effective permissions of a customer, with the groups and grants they come from."
+    },
+    "CustomerPermissionSet": {
+      "type": "object",
+      "properties": {
+        "permissions": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){1,3}$",
+            "description": "Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`."
+          }
+        }
+      },
+      "required": ["permissions"],
+      "description": "Effective permissions of a customer at its business."
+    },
+    "GetCustomerPermissionsInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["tenantId", "customerId"],
+      "additionalProperties": false,
+      "description": "Customer of a business whose permissions are read."
     }
   },
   "routes": [
@@ -5472,6 +6035,557 @@
         "permissions": ["identity:customers:read"]
       },
       "description": "Lists the customers of the business, a page at a time."
+    },
+    {
+      "name": "getCustomerOwnAccess",
+      "id": "identity.customer.me.access",
+      "method": "GET",
+      "path": "/v1/customer/me/access",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerPermissionSet" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Returns the effective permissions of the signed-in customer."
+    },
+    {
+      "name": "getCustomerAccess",
+      "id": "identity.customers.access",
+      "method": "GET",
+      "path": "/v1/customers/{customerId}/access",
+      "version": 1,
+      "pathParams": ["customerId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/GetCustomerAccessRequest" },
+      "response": { "$ref": "#/schemas/CustomerAccess" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Returns the effective permissions of a customer of the business and where each one comes from."
+    },
+    {
+      "name": "listCustomerPermissions",
+      "id": "identity.customer-access.permissions.list",
+      "method": "GET",
+      "path": "/v1/customer-access/permissions",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerPermissionList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the permissions the business defined for its customers."
+    },
+    {
+      "name": "defineCustomerPermission",
+      "id": "identity.customer-access.permissions.define",
+      "method": "PUT",
+      "path": "/v1/customer-access/permissions/{key}",
+      "version": 1,
+      "pathParams": ["key"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DefineCustomerPermissionRequest" },
+      "response": { "$ref": "#/schemas/CustomerPermissionDefinition" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Adds a permission to the business catalog, or changes the description of one it has."
+    },
+    {
+      "name": "deleteCustomerPermission",
+      "id": "identity.customer-access.permissions.delete",
+      "method": "DELETE",
+      "path": "/v1/customer-access/permissions/{key}",
+      "version": 1,
+      "pathParams": ["key"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DeleteCustomerPermissionRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Removes a permission from the business catalog. A permission still in a rule set or a grant is not removed."
+    },
+    {
+      "name": "listCustomerRuleSets",
+      "id": "identity.customer-access.rule-sets.list",
+      "method": "GET",
+      "path": "/v1/customer-access/rule-sets",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerRuleSetList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the rule sets of the business with their permissions."
+    },
+    {
+      "name": "createCustomerRuleSet",
+      "id": "identity.customer-access.rule-sets.create",
+      "method": "POST",
+      "path": "/v1/customer-access/rule-sets",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CreateCustomerRuleSetRequest" },
+      "response": { "$ref": "#/schemas/CustomerRuleSet" },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.ACCESS.NAME_TAKEN",
+        "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+        "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Creates a named set of customer permissions from the business catalog."
+    },
+    {
+      "name": "updateCustomerRuleSet",
+      "id": "identity.customer-access.rule-sets.update",
+      "method": "PUT",
+      "path": "/v1/customer-access/rule-sets/{ruleSetId}",
+      "version": 1,
+      "pathParams": ["ruleSetId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/UpdateCustomerRuleSetRequest" },
+      "response": { "$ref": "#/schemas/CustomerRuleSet" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.ACCESS.NAME_TAKEN",
+        "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Replaces the name and permissions of a rule set; every grant of the set changes with it."
+    },
+    {
+      "name": "deleteCustomerRuleSet",
+      "id": "identity.customer-access.rule-sets.delete",
+      "method": "DELETE",
+      "path": "/v1/customer-access/rule-sets/{ruleSetId}",
+      "version": 1,
+      "pathParams": ["ruleSetId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DeleteCustomerRuleSetRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Deletes a rule set of the business and takes back every grant of it."
+    },
+    {
+      "name": "listCustomerGroups",
+      "id": "identity.customer-access.groups.list",
+      "method": "GET",
+      "path": "/v1/customer-access/groups",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerGroupList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the customer groups of the business."
+    },
+    {
+      "name": "createCustomerGroup",
+      "id": "identity.customer-access.groups.create",
+      "method": "POST",
+      "path": "/v1/customer-access/groups",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CreateCustomerGroupRequest" },
+      "response": { "$ref": "#/schemas/CustomerGroup" },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.ACCESS.NAME_TAKEN",
+        "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Creates a customer group; a group for every customer holds all customers without adding them."
+    },
+    {
+      "name": "updateCustomerGroup",
+      "id": "identity.customer-access.groups.update",
+      "method": "PUT",
+      "path": "/v1/customer-access/groups/{groupId}",
+      "version": 1,
+      "pathParams": ["groupId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/UpdateCustomerGroupRequest" },
+      "response": { "$ref": "#/schemas/CustomerGroup" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.ACCESS.NAME_TAKEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Replaces the name of a customer group and whether it holds every customer."
+    },
+    {
+      "name": "deleteCustomerGroup",
+      "id": "identity.customer-access.groups.delete",
+      "method": "DELETE",
+      "path": "/v1/customer-access/groups/{groupId}",
+      "version": 1,
+      "pathParams": ["groupId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DeleteCustomerGroupRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Deletes a customer group, its members and its grants."
+    },
+    {
+      "name": "listCustomerGroupMembers",
+      "id": "identity.customer-access.group-members.list",
+      "method": "GET",
+      "path": "/v1/customer-access/groups/{groupId}/members",
+      "version": 1,
+      "pathParams": ["groupId"],
+      "requestLocation": "query",
+      "queryParams": [
+        { "name": "limit", "kind": "number", "list": false },
+        { "name": "after", "kind": "string", "list": false }
+      ],
+      "request": { "$ref": "#/schemas/ListCustomerGroupMembersRequest" },
+      "response": { "$ref": "#/schemas/CustomerGroupMemberPage" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.VALIDATION.INVALID_INPUT"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the customers added to a group, a page at a time."
+    },
+    {
+      "name": "addCustomerGroupMember",
+      "id": "identity.customer-access.group-members.add",
+      "method": "PUT",
+      "path": "/v1/customer-access/groups/{groupId}/members/{customerId}",
+      "version": 1,
+      "pathParams": ["groupId", "customerId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/AddCustomerGroupMemberRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Adds a customer to a group, or changes the expiry of a member."
+    },
+    {
+      "name": "removeCustomerGroupMember",
+      "id": "identity.customer-access.group-members.remove",
+      "method": "DELETE",
+      "path": "/v1/customer-access/groups/{groupId}/members/{customerId}",
+      "version": 1,
+      "pathParams": ["groupId", "customerId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RemoveCustomerGroupMemberRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Takes a customer out of a group."
+    },
+    {
+      "name": "listCustomerGrants",
+      "id": "identity.customer-access.grants.list",
+      "method": "GET",
+      "path": "/v1/customer-access/grants",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [
+        { "name": "subject", "kind": "string", "list": false },
+        { "name": "subjectId", "kind": "string", "list": false }
+      ],
+      "request": { "$ref": "#/schemas/ListCustomerGrantsRequest" },
+      "response": { "$ref": "#/schemas/CustomerGrantList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.VALIDATION.INVALID_INPUT"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the grants given to one group or one customer, expired ones included."
+    },
+    {
+      "name": "createCustomerGrant",
+      "id": "identity.customer-access.grants.create",
+      "method": "POST",
+      "path": "/v1/customer-access/grants",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CreateCustomerGrantRequest" },
+      "response": { "$ref": "#/schemas/CustomerGrant" },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID",
+        "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST",
+        "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+        "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Gives a rule set or one permission of the catalog to a group or a customer, optionally until an expiry."
+    },
+    {
+      "name": "revokeCustomerGrant",
+      "id": "identity.customer-access.grants.revoke",
+      "method": "DELETE",
+      "path": "/v1/customer-access/grants/{grantId}",
+      "version": 1,
+      "pathParams": ["grantId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RevokeCustomerGrantRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customer-access:manage"]
+      },
+      "description": "Takes back a grant given to a group or a customer."
     }
   ],
   "calls": [
@@ -5499,6 +6613,18 @@
       "mutating": false,
       "errors": ["IDENTITY.USER.NOT_FOUND"],
       "description": "Returns permissions, roles, features and flags of a user in a tenant."
+    },
+    {
+      "name": "getCustomerPermissions",
+      "id": "identity.customers.get-permissions.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/GetCustomerPermissionsInput" },
+      "output": { "$ref": "#/schemas/CustomerPermissionSet" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Returns the effective permissions of a customer of a business, for the services that check them."
     },
     {
       "name": "suspendUser",
@@ -6454,6 +7580,51 @@
         "audience": "public",
         "messageKey": "error_identity_customer_sign_up_closed",
         "description": "This business does not take customer sign-ups."
+      },
+      {
+        "name": "CustomerAccessPermissionUnknown",
+        "code": "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_access_permission_unknown",
+        "description": "A permission is not defined in the business catalog."
+      },
+      {
+        "name": "CustomerAccessPermissionInUse",
+        "code": "IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_access_permission_in_use",
+        "description": "A rule set or a grant still uses this permission."
+      },
+      {
+        "name": "CustomerAccessGrantInvalid",
+        "code": "IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_access_grant_invalid",
+        "description": "A grant gives exactly one rule set or one permission."
+      },
+      {
+        "name": "CustomerAccessExpiryInPast",
+        "code": "IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_access_expiry_in_past",
+        "description": "The expiry must be in the future."
+      },
+      {
+        "name": "CustomerAccessLimitReached",
+        "code": "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_access_limit_reached",
+        "description": "The business has reached the limit for this kind of entry."
       }
     ]
   }

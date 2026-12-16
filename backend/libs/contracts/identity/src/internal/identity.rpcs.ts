@@ -6,6 +6,10 @@ import {
   RevokeUserSessionsInputSchema,
   UserAccessSchema,
 } from '../schemas/session.schema.ts';
+import {
+  CustomerPermissionSetSchema,
+  GetCustomerPermissionsInputSchema,
+} from '../schemas/customer-access.schema.ts';
 
 /** Revokes all of a user's sessions. Used by backoffice and the security sagas. */
 export const RevokeUserSessionsRpc = defineRpc({
@@ -31,4 +35,17 @@ export const GetUserAccessRpc = defineRpc({
   errors: [IdentityErrorCode.UserNotFound],
   description:
     'Returns permissions, roles, features and flags of a user in a tenant.',
+});
+
+/** Reads the effective permissions of a customer at its business; an unknown or inactive customer has none. */
+export const GetCustomerPermissionsRpc = defineRpc({
+  id: IdentityRpc.GetCustomerPermissions,
+  input: GetCustomerPermissionsInputSchema,
+  output: CustomerPermissionSetSchema,
+  idempotent: true,
+  mutating: false,
+  errors: [],
+  timeoutMs: 3000,
+  description:
+    'Returns the effective permissions of a customer of a business, for the services that check them.',
 });

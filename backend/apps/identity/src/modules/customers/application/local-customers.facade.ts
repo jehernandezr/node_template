@@ -3,12 +3,16 @@ import { IdentityErrorCode } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { CustomerRef } from '../domain/customer-ref.ts';
 import { CustomerAccountRepository } from '../ports/customer-account.repository.ts';
+import { CustomerPermissions } from './customer-permissions.ts';
 import { CustomersFacade } from './customers.facade.ts';
 
 /** What other modules of the service may ask of customers, answered in the same process. */
 @Injectable()
 export class LocalCustomersFacade extends CustomersFacade {
-  constructor(private readonly accounts: CustomerAccountRepository) {
+  constructor(
+    private readonly accounts: CustomerAccountRepository,
+    private readonly permissions: CustomerPermissions,
+  ) {
     super();
   }
 
@@ -19,5 +23,9 @@ export class LocalCustomersFacade extends CustomersFacade {
     if (account === null || !account.isActive()) {
       throw new IdentityError(IdentityErrorCode.SessionRevoked);
     }
+  }
+
+  override permissionsOf(ref: CustomerRef): Promise<readonly string[]> {
+    return this.permissions.of(ref);
   }
 }

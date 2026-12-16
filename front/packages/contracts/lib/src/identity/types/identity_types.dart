@@ -7474,3 +7474,1355 @@ final class CustomerPage {
   @override
   int get hashCode => contractHash([items, nextCursor]);
 }
+
+/// A permission the business defines for its customers.
+@immutable
+final class CustomerPermissionDefinition {
+  const CustomerPermissionDefinition({
+    required this.key,
+    required this.description,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerPermissionDefinition.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerPermissionDefinition(
+        key: json['key'] as String,
+        description: json['description'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerPermissionDefinition: $error',
+        json,
+      );
+    }
+  }
+
+  /// Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`.
+  final String key;
+
+  final String description;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'key': key,
+    'description': description,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerPermissionDefinition value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerPermissionDefinition &&
+          contractEquals(key, other.key) &&
+          contractEquals(description, other.description);
+
+  @override
+  int get hashCode => contractHash([key, description]);
+}
+
+/// The business catalog of customer permissions.
+@immutable
+final class CustomerPermissionList {
+  const CustomerPermissionList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerPermissionList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerPermissionList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerPermissionDefinition.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerPermissionList: $error', json);
+    }
+  }
+
+  final List<CustomerPermissionDefinition> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerPermissionList value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerPermissionList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
+/// Definition of a customer permission, or a new description for it.
+@immutable
+final class DefineCustomerPermissionRequest {
+  const DefineCustomerPermissionRequest({
+    required this.key,
+    required this.description,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DefineCustomerPermissionRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DefineCustomerPermissionRequest(
+        key: json['key'] as String,
+        description: json['description'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid DefineCustomerPermissionRequest: $error',
+        json,
+      );
+    }
+  }
+
+  /// Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`.
+  final String key;
+
+  final String description;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'key': key,
+    'description': description,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DefineCustomerPermissionRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DefineCustomerPermissionRequest &&
+          contractEquals(key, other.key) &&
+          contractEquals(description, other.description);
+
+  @override
+  int get hashCode => contractHash([key, description]);
+}
+
+/// Customer permission to remove from the catalog.
+@immutable
+final class DeleteCustomerPermissionRequest {
+  const DeleteCustomerPermissionRequest({required this.key});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeleteCustomerPermissionRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeleteCustomerPermissionRequest(key: json['key'] as String);
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid DeleteCustomerPermissionRequest: $error',
+        json,
+      );
+    }
+  }
+
+  /// Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`.
+  final String key;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'key': key};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeleteCustomerPermissionRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteCustomerPermissionRequest &&
+          contractEquals(key, other.key);
+
+  @override
+  int get hashCode => contractHash([key]);
+}
+
+/// A named set of customer permissions, granted as a whole.
+@immutable
+final class CustomerRuleSet {
+  const CustomerRuleSet({
+    required this.id,
+    required this.name,
+    required this.permissions,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerRuleSet.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerRuleSet(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        permissions: [
+          for (final e0 in json['permissions'] as List<dynamic>) e0 as String,
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerRuleSet: $error', json);
+    }
+  }
+
+  final String id;
+
+  final String name;
+
+  final List<String> permissions;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'name': name,
+    'permissions': permissions,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerRuleSet value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerRuleSet &&
+          contractEquals(id, other.id) &&
+          contractEquals(name, other.name) &&
+          contractEquals(permissions, other.permissions);
+
+  @override
+  int get hashCode => contractHash([id, name, permissions]);
+}
+
+/// The rule sets of the business.
+@immutable
+final class CustomerRuleSetList {
+  const CustomerRuleSetList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerRuleSetList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerRuleSetList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerRuleSet.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerRuleSetList: $error', json);
+    }
+  }
+
+  final List<CustomerRuleSet> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerRuleSetList value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerRuleSetList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
+/// Creation of a rule set.
+@immutable
+final class CreateCustomerRuleSetRequest {
+  const CreateCustomerRuleSetRequest({
+    required this.name,
+    required this.permissions,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CreateCustomerRuleSetRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CreateCustomerRuleSetRequest(
+        name: json['name'] as String,
+        permissions: [
+          for (final e0 in json['permissions'] as List<dynamic>) e0 as String,
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CreateCustomerRuleSetRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String name;
+
+  final List<String> permissions;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'name': name,
+    'permissions': permissions,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CreateCustomerRuleSetRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateCustomerRuleSetRequest &&
+          contractEquals(name, other.name) &&
+          contractEquals(permissions, other.permissions);
+
+  @override
+  int get hashCode => contractHash([name, permissions]);
+}
+
+/// New name and permissions of a rule set.
+@immutable
+final class UpdateCustomerRuleSetRequest {
+  const UpdateCustomerRuleSetRequest({
+    required this.ruleSetId,
+    required this.name,
+    required this.permissions,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory UpdateCustomerRuleSetRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return UpdateCustomerRuleSetRequest(
+        ruleSetId: json['ruleSetId'] as String,
+        name: json['name'] as String,
+        permissions: [
+          for (final e0 in json['permissions'] as List<dynamic>) e0 as String,
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid UpdateCustomerRuleSetRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String ruleSetId;
+
+  final String name;
+
+  final List<String> permissions;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'ruleSetId': ruleSetId,
+    'name': name,
+    'permissions': permissions,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(UpdateCustomerRuleSetRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpdateCustomerRuleSetRequest &&
+          contractEquals(ruleSetId, other.ruleSetId) &&
+          contractEquals(name, other.name) &&
+          contractEquals(permissions, other.permissions);
+
+  @override
+  int get hashCode => contractHash([ruleSetId, name, permissions]);
+}
+
+/// Rule set to delete, with its grants.
+@immutable
+final class DeleteCustomerRuleSetRequest {
+  const DeleteCustomerRuleSetRequest({required this.ruleSetId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeleteCustomerRuleSetRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeleteCustomerRuleSetRequest(
+        ruleSetId: json['ruleSetId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid DeleteCustomerRuleSetRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String ruleSetId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'ruleSetId': ruleSetId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeleteCustomerRuleSetRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteCustomerRuleSetRequest &&
+          contractEquals(ruleSetId, other.ruleSetId);
+
+  @override
+  int get hashCode => contractHash([ruleSetId]);
+}
+
+/// A group of customers; a group for every customer holds all of them.
+@immutable
+final class CustomerGroup {
+  const CustomerGroup({
+    required this.id,
+    required this.name,
+    required this.everyCustomer,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGroup.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGroup(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        everyCustomer: json['everyCustomer'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGroup: $error', json);
+    }
+  }
+
+  final String id;
+
+  final String name;
+
+  final bool everyCustomer;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'name': name,
+    'everyCustomer': everyCustomer,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGroup value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGroup &&
+          contractEquals(id, other.id) &&
+          contractEquals(name, other.name) &&
+          contractEquals(everyCustomer, other.everyCustomer);
+
+  @override
+  int get hashCode => contractHash([id, name, everyCustomer]);
+}
+
+/// The customer groups of the business.
+@immutable
+final class CustomerGroupList {
+  const CustomerGroupList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGroupList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGroupList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerGroup.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGroupList: $error', json);
+    }
+  }
+
+  final List<CustomerGroup> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGroupList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGroupList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
+/// Creation of a customer group.
+@immutable
+final class CreateCustomerGroupRequest {
+  const CreateCustomerGroupRequest({
+    required this.name,
+    required this.everyCustomer,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CreateCustomerGroupRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CreateCustomerGroupRequest(
+        name: json['name'] as String,
+        everyCustomer: json['everyCustomer'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CreateCustomerGroupRequest: $error', json);
+    }
+  }
+
+  final String name;
+
+  final bool everyCustomer;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'name': name,
+    'everyCustomer': everyCustomer,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CreateCustomerGroupRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateCustomerGroupRequest &&
+          contractEquals(name, other.name) &&
+          contractEquals(everyCustomer, other.everyCustomer);
+
+  @override
+  int get hashCode => contractHash([name, everyCustomer]);
+}
+
+/// New name of a customer group and whether it holds every customer.
+@immutable
+final class UpdateCustomerGroupRequest {
+  const UpdateCustomerGroupRequest({
+    required this.groupId,
+    required this.name,
+    required this.everyCustomer,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory UpdateCustomerGroupRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return UpdateCustomerGroupRequest(
+        groupId: json['groupId'] as String,
+        name: json['name'] as String,
+        everyCustomer: json['everyCustomer'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid UpdateCustomerGroupRequest: $error', json);
+    }
+  }
+
+  final String groupId;
+
+  final String name;
+
+  final bool everyCustomer;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'groupId': groupId,
+    'name': name,
+    'everyCustomer': everyCustomer,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(UpdateCustomerGroupRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpdateCustomerGroupRequest &&
+          contractEquals(groupId, other.groupId) &&
+          contractEquals(name, other.name) &&
+          contractEquals(everyCustomer, other.everyCustomer);
+
+  @override
+  int get hashCode => contractHash([groupId, name, everyCustomer]);
+}
+
+/// Customer group to delete, with its members and grants.
+@immutable
+final class DeleteCustomerGroupRequest {
+  const DeleteCustomerGroupRequest({required this.groupId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeleteCustomerGroupRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeleteCustomerGroupRequest(groupId: json['groupId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeleteCustomerGroupRequest: $error', json);
+    }
+  }
+
+  final String groupId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'groupId': groupId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeleteCustomerGroupRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteCustomerGroupRequest &&
+          contractEquals(groupId, other.groupId);
+
+  @override
+  int get hashCode => contractHash([groupId]);
+}
+
+/// A customer in a group, until the expiry if it has one.
+@immutable
+final class CustomerGroupMember {
+  const CustomerGroupMember({
+    required this.customerId,
+    required this.addedAt,
+    this.expiresAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGroupMember.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGroupMember(
+        customerId: json['customerId'] as String,
+        addedAt: DateTime.parse(json['addedAt'] as String),
+        expiresAt: json['expiresAt'] == null
+            ? null
+            : DateTime.parse(json['expiresAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGroupMember: $error', json);
+    }
+  }
+
+  final String customerId;
+
+  final DateTime addedAt;
+
+  final DateTime? expiresAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'customerId': customerId,
+    'addedAt': addedAt.toUtc().toIso8601String(),
+    if (expiresAt case final value?)
+      'expiresAt': value.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGroupMember value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGroupMember &&
+          contractEquals(customerId, other.customerId) &&
+          contractEquals(addedAt, other.addedAt) &&
+          contractEquals(expiresAt, other.expiresAt);
+
+  @override
+  int get hashCode => contractHash([customerId, addedAt, expiresAt]);
+}
+
+/// Page of the members of a customer group.
+@immutable
+final class CustomerGroupMemberPage {
+  const CustomerGroupMemberPage({
+    required this.items,
+    required this.nextCursor,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGroupMemberPage.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGroupMemberPage(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerGroupMember.fromJson(e0 as Map<String, dynamic>),
+        ],
+        nextCursor: json['nextCursor'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGroupMemberPage: $error', json);
+    }
+  }
+
+  final List<CustomerGroupMember> items;
+
+  final String? nextCursor;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+    'nextCursor': nextCursor,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGroupMemberPage value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGroupMemberPage &&
+          contractEquals(items, other.items) &&
+          contractEquals(nextCursor, other.nextCursor);
+
+  @override
+  int get hashCode => contractHash([items, nextCursor]);
+}
+
+/// The members of a customer group, a page at a time.
+@immutable
+final class ListCustomerGroupMembersRequest {
+  const ListCustomerGroupMembersRequest({
+    required this.groupId,
+    this.limit,
+    this.after,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ListCustomerGroupMembersRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ListCustomerGroupMembersRequest(
+        groupId: json['groupId'] as String,
+        limit: json['limit'] == null ? null : (json['limit'] as num).toInt(),
+        after: json['after'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid ListCustomerGroupMembersRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String groupId;
+
+  final int? limit;
+
+  final String? after;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'groupId': groupId,
+    'limit': ?limit,
+    'after': ?after,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ListCustomerGroupMembersRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListCustomerGroupMembersRequest &&
+          contractEquals(groupId, other.groupId) &&
+          contractEquals(limit, other.limit) &&
+          contractEquals(after, other.after);
+
+  @override
+  int get hashCode => contractHash([groupId, limit, after]);
+}
+
+/// A customer to add to a group, or a new expiry for a member.
+@immutable
+final class AddCustomerGroupMemberRequest {
+  const AddCustomerGroupMemberRequest({
+    required this.groupId,
+    required this.customerId,
+    this.expiresAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AddCustomerGroupMemberRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return AddCustomerGroupMemberRequest(
+        groupId: json['groupId'] as String,
+        customerId: json['customerId'] as String,
+        expiresAt: json['expiresAt'] == null
+            ? null
+            : DateTime.parse(json['expiresAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid AddCustomerGroupMemberRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String groupId;
+
+  final String customerId;
+
+  final DateTime? expiresAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'groupId': groupId,
+    'customerId': customerId,
+    if (expiresAt case final value?)
+      'expiresAt': value.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AddCustomerGroupMemberRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AddCustomerGroupMemberRequest &&
+          contractEquals(groupId, other.groupId) &&
+          contractEquals(customerId, other.customerId) &&
+          contractEquals(expiresAt, other.expiresAt);
+
+  @override
+  int get hashCode => contractHash([groupId, customerId, expiresAt]);
+}
+
+/// Customer to take out of a group.
+@immutable
+final class RemoveCustomerGroupMemberRequest {
+  const RemoveCustomerGroupMemberRequest({
+    required this.groupId,
+    required this.customerId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RemoveCustomerGroupMemberRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return RemoveCustomerGroupMemberRequest(
+        groupId: json['groupId'] as String,
+        customerId: json['customerId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid RemoveCustomerGroupMemberRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String groupId;
+
+  final String customerId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'groupId': groupId,
+    'customerId': customerId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RemoveCustomerGroupMemberRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoveCustomerGroupMemberRequest &&
+          contractEquals(groupId, other.groupId) &&
+          contractEquals(customerId, other.customerId);
+
+  @override
+  int get hashCode => contractHash([groupId, customerId]);
+}
+
+/// A rule set or a single permission given to a group or a customer.
+@immutable
+final class CustomerGrant {
+  const CustomerGrant({
+    required this.id,
+    required this.subject,
+    required this.subjectId,
+    this.ruleSetId,
+    this.permission,
+    this.expiresAt,
+    required this.createdAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGrant.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGrant(
+        id: json['id'] as String,
+        subject: decodeEnum(
+          json['subject'],
+          CustomerGrantSubject.tryParse,
+          'CustomerGrantSubject',
+        ),
+        subjectId: json['subjectId'] as String,
+        ruleSetId: json['ruleSetId'] as String?,
+        permission: json['permission'] as String?,
+        expiresAt: json['expiresAt'] == null
+            ? null
+            : DateTime.parse(json['expiresAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGrant: $error', json);
+    }
+  }
+
+  final String id;
+
+  final CustomerGrantSubject subject;
+
+  final String subjectId;
+
+  final String? ruleSetId;
+
+  /// Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`.
+  final String? permission;
+
+  final DateTime? expiresAt;
+
+  final DateTime createdAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'subject': subject.wireCode,
+    'subjectId': subjectId,
+    'ruleSetId': ?ruleSetId,
+    'permission': ?permission,
+    if (expiresAt case final value?)
+      'expiresAt': value.toUtc().toIso8601String(),
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGrant value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGrant &&
+          contractEquals(id, other.id) &&
+          contractEquals(subject, other.subject) &&
+          contractEquals(subjectId, other.subjectId) &&
+          contractEquals(ruleSetId, other.ruleSetId) &&
+          contractEquals(permission, other.permission) &&
+          contractEquals(expiresAt, other.expiresAt) &&
+          contractEquals(createdAt, other.createdAt);
+
+  @override
+  int get hashCode => contractHash([
+    id,
+    subject,
+    subjectId,
+    ruleSetId,
+    permission,
+    expiresAt,
+    createdAt,
+  ]);
+}
+
+/// The grants given to one group or one customer.
+@immutable
+final class CustomerGrantList {
+  const CustomerGrantList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGrantList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGrantList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerGrant.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGrantList: $error', json);
+    }
+  }
+
+  final List<CustomerGrant> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGrantList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGrantList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
+/// Group or customer whose grants are listed.
+@immutable
+final class ListCustomerGrantsRequest {
+  const ListCustomerGrantsRequest({
+    required this.subject,
+    required this.subjectId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ListCustomerGrantsRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ListCustomerGrantsRequest(
+        subject: decodeEnum(
+          json['subject'],
+          CustomerGrantSubject.tryParse,
+          'CustomerGrantSubject',
+        ),
+        subjectId: json['subjectId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ListCustomerGrantsRequest: $error', json);
+    }
+  }
+
+  final CustomerGrantSubject subject;
+
+  final String subjectId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'subject': subject.wireCode,
+    'subjectId': subjectId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ListCustomerGrantsRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListCustomerGrantsRequest &&
+          contractEquals(subject, other.subject) &&
+          contractEquals(subjectId, other.subjectId);
+
+  @override
+  int get hashCode => contractHash([subject, subjectId]);
+}
+
+/// A rule set or a single permission to give to a group or a customer; exactly one of the two.
+@immutable
+final class CreateCustomerGrantRequest {
+  const CreateCustomerGrantRequest({
+    required this.subject,
+    required this.subjectId,
+    this.ruleSetId,
+    this.permission,
+    this.expiresAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CreateCustomerGrantRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CreateCustomerGrantRequest(
+        subject: decodeEnum(
+          json['subject'],
+          CustomerGrantSubject.tryParse,
+          'CustomerGrantSubject',
+        ),
+        subjectId: json['subjectId'] as String,
+        ruleSetId: json['ruleSetId'] as String?,
+        permission: json['permission'] as String?,
+        expiresAt: json['expiresAt'] == null
+            ? null
+            : DateTime.parse(json['expiresAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CreateCustomerGrantRequest: $error', json);
+    }
+  }
+
+  final CustomerGrantSubject subject;
+
+  final String subjectId;
+
+  final String? ruleSetId;
+
+  /// Key of a customer permission: two to four lowercase parts joined by colons, such as `orders:place`.
+  final String? permission;
+
+  final DateTime? expiresAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'subject': subject.wireCode,
+    'subjectId': subjectId,
+    'ruleSetId': ?ruleSetId,
+    'permission': ?permission,
+    if (expiresAt case final value?)
+      'expiresAt': value.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CreateCustomerGrantRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateCustomerGrantRequest &&
+          contractEquals(subject, other.subject) &&
+          contractEquals(subjectId, other.subjectId) &&
+          contractEquals(ruleSetId, other.ruleSetId) &&
+          contractEquals(permission, other.permission) &&
+          contractEquals(expiresAt, other.expiresAt);
+
+  @override
+  int get hashCode =>
+      contractHash([subject, subjectId, ruleSetId, permission, expiresAt]);
+}
+
+/// Grant to take back.
+@immutable
+final class RevokeCustomerGrantRequest {
+  const RevokeCustomerGrantRequest({required this.grantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RevokeCustomerGrantRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return RevokeCustomerGrantRequest(grantId: json['grantId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RevokeCustomerGrantRequest: $error', json);
+    }
+  }
+
+  final String grantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'grantId': grantId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RevokeCustomerGrantRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RevokeCustomerGrantRequest &&
+          contractEquals(grantId, other.grantId);
+
+  @override
+  int get hashCode => contractHash([grantId]);
+}
+
+/// Customer whose access is read.
+@immutable
+final class GetCustomerAccessRequest {
+  const GetCustomerAccessRequest({required this.customerId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory GetCustomerAccessRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return GetCustomerAccessRequest(customerId: json['customerId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid GetCustomerAccessRequest: $error', json);
+    }
+  }
+
+  final String customerId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'customerId': customerId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(GetCustomerAccessRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GetCustomerAccessRequest &&
+          contractEquals(customerId, other.customerId);
+
+  @override
+  int get hashCode => contractHash([customerId]);
+}
+
+/// Effective permissions of a customer, with the groups and grants they come from.
+@immutable
+final class CustomerAccess {
+  const CustomerAccess({
+    required this.customerId,
+    required this.permissions,
+    required this.groupIds,
+    required this.grants,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerAccess.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerAccess(
+        customerId: json['customerId'] as String,
+        permissions: [
+          for (final e0 in json['permissions'] as List<dynamic>) e0 as String,
+        ],
+        groupIds: [
+          for (final e0 in json['groupIds'] as List<dynamic>) e0 as String,
+        ],
+        grants: [
+          for (final e0 in json['grants'] as List<dynamic>)
+            CustomerGrant.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerAccess: $error', json);
+    }
+  }
+
+  final String customerId;
+
+  final List<String> permissions;
+
+  final List<String> groupIds;
+
+  final List<CustomerGrant> grants;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'customerId': customerId,
+    'permissions': permissions,
+    'groupIds': groupIds,
+    'grants': [for (final e0 in grants) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerAccess value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerAccess &&
+          contractEquals(customerId, other.customerId) &&
+          contractEquals(permissions, other.permissions) &&
+          contractEquals(groupIds, other.groupIds) &&
+          contractEquals(grants, other.grants);
+
+  @override
+  int get hashCode => contractHash([customerId, permissions, groupIds, grants]);
+}
+
+/// Effective permissions of a customer at its business.
+@immutable
+final class CustomerPermissionSet {
+  const CustomerPermissionSet({required this.permissions});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerPermissionSet.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerPermissionSet(
+        permissions: [
+          for (final e0 in json['permissions'] as List<dynamic>) e0 as String,
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerPermissionSet: $error', json);
+    }
+  }
+
+  final List<String> permissions;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'permissions': permissions,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerPermissionSet value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerPermissionSet &&
+          contractEquals(permissions, other.permissions);
+
+  @override
+  int get hashCode => contractHash([permissions]);
+}
+
+/// Customer of a business whose permissions are read.
+@immutable
+final class GetCustomerPermissionsInput {
+  const GetCustomerPermissionsInput({
+    required this.tenantId,
+    required this.customerId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory GetCustomerPermissionsInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return GetCustomerPermissionsInput(
+        tenantId: json['tenantId'] as String,
+        customerId: json['customerId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid GetCustomerPermissionsInput: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  final String customerId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'customerId': customerId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(GetCustomerPermissionsInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GetCustomerPermissionsInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(customerId, other.customerId);
+
+  @override
+  int get hashCode => contractHash([tenantId, customerId]);
+}

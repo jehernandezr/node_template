@@ -843,6 +843,36 @@ abstract class AppLocalizations {
   /// **'Este negocio no está aceptando nuevas cuentas de clientes.'**
   String get error_identity_customer_sign_up_closed;
 
+  /// No description provided for @error_identity_customer_access_permission_unknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese permiso no está en el catálogo de permisos de clientes de este negocio.'**
+  String get error_identity_customer_access_permission_unknown;
+
+  /// No description provided for @error_identity_customer_access_permission_in_use.
+  ///
+  /// In es, this message translates to:
+  /// **'Un conjunto de reglas o una concesión todavía usa este permiso.'**
+  String get error_identity_customer_access_permission_in_use;
+
+  /// No description provided for @error_identity_customer_access_grant_invalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Una concesión debe dar exactamente un conjunto de reglas o un permiso.'**
+  String get error_identity_customer_access_grant_invalid;
+
+  /// No description provided for @error_identity_customer_access_expiry_in_past.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha de vencimiento debe estar en el futuro.'**
+  String get error_identity_customer_access_expiry_in_past;
+
+  /// No description provided for @error_identity_customer_access_limit_reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Este negocio alcanzó el límite para este tipo de elemento.'**
+  String get error_identity_customer_access_limit_reached;
+
   /// No description provided for @error_platform_access_feature_not_included.
   ///
   /// In es, this message translates to:

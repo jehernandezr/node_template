@@ -25,7 +25,8 @@ enum Permission {
   identityTenantManage('identity:tenant:manage'),
   filesRead('files:read'),
   filesWrite('files:write'),
-  identityCustomersRead('identity:customers:read');
+  identityCustomersRead('identity:customers:read'),
+  identityCustomerAccessManage('identity:customer-access:manage');
 
   const Permission(this.wireCode);
 
@@ -588,6 +589,28 @@ enum CustomerStatus {
   }
 }
 
+/// Who a customer grant is given to.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum CustomerGrantSubject {
+  group('group'),
+  customer('customer');
+
+  const CustomerGrantSubject(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static CustomerGrantSubject? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Public error codes of the `identity` contract.
 ///
 /// Only includes codes with `public` audience: internal ones never
@@ -911,6 +934,46 @@ enum IdentityErrorCode {
     httpStatus: 403,
     retryable: false,
     messageKey: 'error_identity_customer_sign_up_closed',
+  ),
+
+  /// A permission is not defined in the business catalog.
+  customerAccessPermissionUnknown(
+    'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_access_permission_unknown',
+  ),
+
+  /// A rule set or a grant still uses this permission.
+  customerAccessPermissionInUse(
+    'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_access_permission_in_use',
+  ),
+
+  /// A grant gives exactly one rule set or one permission.
+  customerAccessGrantInvalid(
+    'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_access_grant_invalid',
+  ),
+
+  /// The expiry must be in the future.
+  customerAccessExpiryInPast(
+    'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_access_expiry_in_past',
+  ),
+
+  /// The business has reached the limit for this kind of entry.
+  customerAccessLimitReached(
+    'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_access_limit_reached',
   );
 
   const IdentityErrorCode(
@@ -1032,7 +1095,26 @@ enum IdentityRoute {
   customerConfirmEmail('identity.customer.email-verifications.confirm'),
   customerSignIn('identity.customer.sign-in'),
   getCustomerProfile('identity.customer.me.get'),
-  listCustomers('identity.customers.list');
+  listCustomers('identity.customers.list'),
+  getCustomerOwnAccess('identity.customer.me.access'),
+  getCustomerAccess('identity.customers.access'),
+  listCustomerPermissions('identity.customer-access.permissions.list'),
+  defineCustomerPermission('identity.customer-access.permissions.define'),
+  deleteCustomerPermission('identity.customer-access.permissions.delete'),
+  listCustomerRuleSets('identity.customer-access.rule-sets.list'),
+  createCustomerRuleSet('identity.customer-access.rule-sets.create'),
+  updateCustomerRuleSet('identity.customer-access.rule-sets.update'),
+  deleteCustomerRuleSet('identity.customer-access.rule-sets.delete'),
+  listCustomerGroups('identity.customer-access.groups.list'),
+  createCustomerGroup('identity.customer-access.groups.create'),
+  updateCustomerGroup('identity.customer-access.groups.update'),
+  deleteCustomerGroup('identity.customer-access.groups.delete'),
+  listCustomerGroupMembers('identity.customer-access.group-members.list'),
+  addCustomerGroupMember('identity.customer-access.group-members.add'),
+  removeCustomerGroupMember('identity.customer-access.group-members.remove'),
+  listCustomerGrants('identity.customer-access.grants.list'),
+  createCustomerGrant('identity.customer-access.grants.create'),
+  revokeCustomerGrant('identity.customer-access.grants.revoke');
 
   const IdentityRoute(this.wireCode);
 
@@ -1055,6 +1137,7 @@ enum IdentityRoute {
 enum IdentityRpc {
   revokeUserSessions('identity.sessions.revoke-for-user.v1'),
   getUserAccess('identity.users.get-access.v1'),
+  getCustomerPermissions('identity.customers.get-permissions.v1'),
   suspendUser('identity.users.suspend.v1'),
   reactivateUser('identity.users.reactivate.v1'),
   getUserProfile('identity.users.get-profile.v1'),
