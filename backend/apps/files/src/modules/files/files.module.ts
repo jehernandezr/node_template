@@ -20,11 +20,12 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
 
 /**
  * files module: the file records, their use cases and the storage `FILES_STORAGE`
- * names. With `memory` it also serves its own signed links.
+ * names. With `memory` it also serves its own signed links. `ServedLinksController`
+ * is registered first: otherwise `GET /v1/files/{fileId}` takes `/v1/files/links`.
  */
 @Module({
   imports: [PersistenceModule.forFeature({ entities: [FileRecordEntity] })],
-  controllers: [FilesController, ServedLinksController],
+  controllers: [ServedLinksController, FilesController],
   providers: [
     FilesSettings,
     { provide: FileRecordRepository, useClass: TypeOrmFileRecordRepository },
