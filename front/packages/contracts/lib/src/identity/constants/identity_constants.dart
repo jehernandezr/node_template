@@ -65,6 +65,7 @@ abstract final class IdentityLimits {
   static const int maxCustomerRuleSets = 100;
   static const int maxCustomerGroups = 100;
   static const int maxCustomerGrantsPerSubject = 100;
+  static const int maxCustomerLoginAccounts = 20;
 }
 
 /// `MfaRules` constants of the `identity` contract.

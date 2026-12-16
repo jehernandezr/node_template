@@ -7,14 +7,17 @@ import { CustomerAccountEntity } from './adapters/entities/customer-account.enti
 import { CustomerGrantEntity } from './adapters/entities/customer-grant.entity.ts';
 import { CustomerGroupMemberEntity } from './adapters/entities/customer-group-member.entity.ts';
 import { CustomerGroupEntity } from './adapters/entities/customer-group.entity.ts';
+import { CustomerLoginAccountEntity } from './adapters/entities/customer-login-account.entity.ts';
 import { CustomerPermissionEntity } from './adapters/entities/customer-permission.entity.ts';
 import { CustomerRuleSetEntity } from './adapters/entities/customer-rule-set.entity.ts';
 import { TypeOrmCustomerAccessRepository } from './adapters/typeorm-customer-access.repository.ts';
 import { TypeOrmCustomerAccountRepository } from './adapters/typeorm-customer-account.repository.ts';
+import { TypeOrmCustomerLoginDirectory } from './adapters/typeorm-customer-login-directory.ts';
 import { CustomerAccessRepository } from './ports/customer-access.repository.ts';
 import { CustomerAccountRepository } from './ports/customer-account.repository.ts';
+import { CustomerLoginDirectory } from './ports/customer-login-directory.ts';
 
-/** The part of `customers` other modules depend on: its facade, and the repositories and permissions its entry module also uses. */
+/** The part of `customers` other modules depend on: its facade, and the repositories, login directory and permissions its entry module also uses. */
 @Module({
   imports: [
     PersistenceModule.forFeature({
@@ -27,6 +30,10 @@ import { CustomerAccountRepository } from './ports/customer-account.repository.t
         CustomerGrantEntity,
       ],
     }),
+    PersistenceModule.forFeature({
+      entities: [CustomerLoginAccountEntity],
+      catalog: true,
+    }),
   ],
   providers: [
     {
@@ -37,12 +44,17 @@ import { CustomerAccountRepository } from './ports/customer-account.repository.t
       provide: CustomerAccessRepository,
       useClass: TypeOrmCustomerAccessRepository,
     },
+    {
+      provide: CustomerLoginDirectory,
+      useClass: TypeOrmCustomerLoginDirectory,
+    },
     CustomerPermissions,
     { provide: CustomersFacade, useClass: LocalCustomersFacade },
   ],
   exports: [
     CustomerAccountRepository,
     CustomerAccessRepository,
+    CustomerLoginDirectory,
     CustomerPermissions,
     CustomersFacade,
   ],

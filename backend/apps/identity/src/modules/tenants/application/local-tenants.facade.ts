@@ -29,6 +29,10 @@ export class LocalTenantsFacade extends TenantsFacade {
     return this.reader.get(tenantId);
   }
 
+  override find(tenantId: string): Promise<TenantSnapshot | null> {
+    return this.reader.find(tenantId);
+  }
+
   override async findBySlug(slug: string): Promise<TenantSnapshot | null> {
     const tenantId = await this.directory.tenantOf(slug);
     return tenantId === null ? null : this.reader.find(tenantId);

@@ -23,16 +23,20 @@ import { InMemoryPasswordsFacade } from '../../../passwords/__tests__/utils/inde
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { EphemeralEmailProofStore } from '../../../users/__tests__/utils/index.ts';
+import { ChangeCustomerPasswordUseCase } from '../../application/change-customer-password.use-case.ts';
 import { ConfirmCustomerEmailUseCase } from '../../application/confirm-customer-email.use-case.ts';
+import { CustomerLogins } from '../../application/customer-logins.ts';
 import { CustomerPermissions } from '../../application/customer-permissions.ts';
 import { CustomerProfiles } from '../../application/customer-profiles.ts';
 import { ManageCustomerCatalogUseCase } from '../../application/manage-customer-catalog.use-case.ts';
 import { ManageCustomerGrantsUseCase } from '../../application/manage-customer-grants.use-case.ts';
 import { ManageCustomerGroupsUseCase } from '../../application/manage-customer-groups.use-case.ts';
+import { LinkCustomerAccountUseCase } from '../../application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from '../../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../../application/sign-up-customer.use-case.ts';
 import { InMemoryCustomerAccessRepository } from './in-memory-customer-access.repository.ts';
 import { InMemoryCustomerAccountRepository } from './in-memory-customer-account.repository.ts';
+import { InMemoryCustomerLoginDirectory } from './in-memory-customer-login.directory.ts';
 
 /** The customers use cases over in-memory doubles, with two open businesses, a closed one and a suspended one. */
 export class CustomersHarness {
@@ -147,17 +151,51 @@ export class CustomersHarness {
     this.clock,
   );
 
+  readonly directory = new InMemoryCustomerLoginDirectory();
+  readonly logins = new CustomerLogins(
+    this.directory,
+    this.accounts,
+    this.tenants,
+    this.sessions,
+  );
+  readonly link = new LinkCustomerAccountUseCase(
+    this.accounts,
+    this.directory,
+    this.logins,
+    this.tenants,
+    this.passwords,
+    this.sessions,
+    this.lockout.lockout,
+    this.lockout.keys,
+    this.ids,
+    this.clock,
+  );
+  readonly changePassword = new ChangeCustomerPasswordUseCase(
+    this.accounts,
+    this.logins,
+    this.tenants,
+    this.passwords,
+    this.sessions,
+    this.lockout.lockout,
+    this.lockout.keys,
+  );
+
   /**
    * A sign-up request at a business.
    * @param slug Slug of the business.
    * @param email Email of the customer.
+   * @param password Password of the account.
    * @returns The request.
    */
-  static request(slug: string, email: string): CustomerSignUpRequest {
+  static request(
+    slug: string,
+    email: string,
+    password = CustomersHarness.PASSWORD,
+  ): CustomerSignUpRequest {
     return {
       tenant: slug,
       email,
-      password: CustomersHarness.PASSWORD,
+      password,
       displayName: 'Carla',
       locale: 'es-CO',
     };
@@ -167,9 +205,14 @@ export class CustomersHarness {
    * Signs a customer up and confirms the emailed token.
    * @param slug Slug of the business.
    * @param email Email of the customer.
+   * @param password Password of the account.
    */
-  async verifiedCustomer(slug: string, email: string): Promise<void> {
-    await this.signUp.execute(CustomersHarness.request(slug, email));
+  async verifiedCustomer(
+    slug: string,
+    email: string,
+    password = CustomersHarness.PASSWORD,
+  ): Promise<void> {
+    await this.signUp.execute(CustomersHarness.request(slug, email, password));
     await this.confirm.execute(this.tokenSentTo(email));
   }
 
@@ -177,10 +220,15 @@ export class CustomersHarness {
    * Signs a customer up at a business, confirms the email and returns the account id.
    * @param slug Slug of the business.
    * @param email Email of the customer.
+   * @param password Password of the account.
    * @returns The customer id.
    */
-  async customerId(slug: string, email: string): Promise<string> {
-    await this.verifiedCustomer(slug, email);
+  async customerId(
+    slug: string,
+    email: string,
+    password = CustomersHarness.PASSWORD,
+  ): Promise<string> {
+    await this.verifiedCustomer(slug, email, password);
     const business = [CustomersHarness.OPEN, CustomersHarness.OTHER].find(
       (candidate) => candidate.slug === slug,
     );

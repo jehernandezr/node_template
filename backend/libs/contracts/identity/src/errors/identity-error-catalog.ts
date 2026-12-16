@@ -319,4 +319,29 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'The business has reached the limit for this kind of entry.',
   },
+  [C.CustomerLoginSameBusiness]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'The account to link belongs to the business of the session.',
+  },
+  [C.CustomerLoginAlreadyJoined]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description:
+      'The account at that business is already joined to another login; unlink it there first.',
+  },
+  [C.CustomerLoginNotLinked]: {
+    httpStatus: 404,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'No account at that business is joined to this login.',
+  },
+  [C.CustomerLoginLimitReached]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'The login already joins the most accounts it can.',
+  },
 });

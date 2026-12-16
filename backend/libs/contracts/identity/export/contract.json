@@ -362,6 +362,22 @@
         {
           "name": "CustomerAccessLimitReached",
           "value": "IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED"
+        },
+        {
+          "name": "CustomerLoginSameBusiness",
+          "value": "IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS"
+        },
+        {
+          "name": "CustomerLoginAlreadyJoined",
+          "value": "IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED"
+        },
+        {
+          "name": "CustomerLoginNotLinked",
+          "value": "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED"
+        },
+        {
+          "name": "CustomerLoginLimitReached",
+          "value": "IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED"
         }
       ]
     },
@@ -601,6 +617,26 @@
         {
           "name": "RevokeCustomerGrant",
           "value": "identity.customer-access.grants.revoke"
+        },
+        {
+          "name": "ListCustomerLinks",
+          "value": "identity.customer.links.list"
+        },
+        {
+          "name": "LinkCustomerAccount",
+          "value": "identity.customer.links.create"
+        },
+        {
+          "name": "UnlinkCustomerAccount",
+          "value": "identity.customer.links.delete"
+        },
+        {
+          "name": "SwitchCustomerBusiness",
+          "value": "identity.customer.switch"
+        },
+        {
+          "name": "ChangeCustomerPassword",
+          "value": "identity.customer.me.password"
         }
       ]
     },
@@ -803,7 +839,8 @@
       "maxCustomerPermissions": 200,
       "maxCustomerRuleSets": 100,
       "maxCustomerGroups": 100,
-      "maxCustomerGrantsPerSubject": 100
+      "maxCustomerGrantsPerSubject": 100,
+      "maxCustomerLoginAccounts": 20
     },
     "MfaRules": {
       "deviceCodeLength": 8,
@@ -3969,6 +4006,76 @@
       "required": ["tenantId", "customerId"],
       "additionalProperties": false,
       "description": "Customer of a business whose permissions are read."
+    },
+    "CustomerLinkedAccount": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "tenantSlug": { "$ref": "#/schemas/TenantSlug" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "linkedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "current": { "type": "boolean" }
+      },
+      "required": [
+        "tenantId",
+        "tenantSlug",
+        "tenantName",
+        "customerId",
+        "linkedAt",
+        "current"
+      ],
+      "description": "A customer account at one business, joined to the login."
+    },
+    "CustomerLinkList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 20,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerLinkedAccount" }
+        }
+      },
+      "required": ["items"],
+      "description": "The accounts joined under the login; empty while the account stands alone."
+    },
+    "LinkCustomerAccountRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "password": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["tenant", "password"],
+      "additionalProperties": false,
+      "description": "The business, by slug, whose account with the same email joins the login, and that account password."
+    },
+    "UnlinkCustomerAccountRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["tenantId"],
+      "additionalProperties": false,
+      "description": "Business whose account leaves the login."
+    },
+    "SwitchCustomerBusinessRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["tenantId"],
+      "additionalProperties": false,
+      "description": "Business of the login where the customer opens a session."
     }
   },
   "routes": [
@@ -6586,6 +6693,135 @@
         "permissions": ["identity:customer-access:manage"]
       },
       "description": "Takes back a grant given to a group or a customer."
+    },
+    {
+      "name": "listCustomerLinks",
+      "id": "identity.customer.links.list",
+      "method": "GET",
+      "path": "/v1/customer/links",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerLinkList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Lists the accounts at other businesses joined under the login of the signed-in customer."
+    },
+    {
+      "name": "linkCustomerAccount",
+      "id": "identity.customer.links.create",
+      "method": "POST",
+      "path": "/v1/customer/links",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/LinkCustomerAccountRequest" },
+      "response": { "$ref": "#/schemas/CustomerLinkList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.AUTH.INVALID_CREDENTIALS",
+        "IDENTITY.AUTH.EMAIL_NOT_VERIFIED",
+        "IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS",
+        "IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED",
+        "IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Joins the account with the same email at another business, proved with its password, under one login."
+    },
+    {
+      "name": "unlinkCustomerAccount",
+      "id": "identity.customer.links.delete",
+      "method": "DELETE",
+      "path": "/v1/customer/links/{tenantId}",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/UnlinkCustomerAccountRequest" },
+      "response": { "$ref": "#/schemas/CustomerLinkList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Takes the account at a business out of the login; it keeps the password it has now."
+    },
+    {
+      "name": "switchCustomerBusiness",
+      "id": "identity.customer.switch",
+      "method": "POST",
+      "path": "/v1/customer/switch",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/SwitchCustomerBusinessRequest" },
+      "response": { "$ref": "#/schemas/SessionTokens" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED",
+        "IDENTITY.AUTH.EMAIL_NOT_VERIFIED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Opens a customer session at another business joined to the login, with the sign-in of the current session."
+    },
+    {
+      "name": "changeCustomerPassword",
+      "id": "identity.customer.me.password",
+      "method": "POST",
+      "path": "/v1/customer/me/password",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ChangePasswordRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.PASSWORD.CURRENT_INVALID",
+        "IDENTITY.PASSWORD.POLICY_VIOLATION",
+        "IDENTITY.PASSWORD.BREACHED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Changes the password of the customer on every account joined to the login and closes the other sessions."
     }
   ],
   "calls": [
@@ -7625,6 +7861,42 @@
         "audience": "public",
         "messageKey": "error_identity_customer_access_limit_reached",
         "description": "The business has reached the limit for this kind of entry."
+      },
+      {
+        "name": "CustomerLoginSameBusiness",
+        "code": "IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_login_same_business",
+        "description": "The account to link belongs to the business of the session."
+      },
+      {
+        "name": "CustomerLoginAlreadyJoined",
+        "code": "IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_login_already_joined",
+        "description": "The account at that business is already joined to another login; unlink it there first."
+      },
+      {
+        "name": "CustomerLoginNotLinked",
+        "code": "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED",
+        "httpStatus": 404,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_login_not_linked",
+        "description": "No account at that business is joined to this login."
+      },
+      {
+        "name": "CustomerLoginLimitReached",
+        "code": "IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_login_limit_reached",
+        "description": "The login already joins the most accounts it can."
       }
     ]
   }

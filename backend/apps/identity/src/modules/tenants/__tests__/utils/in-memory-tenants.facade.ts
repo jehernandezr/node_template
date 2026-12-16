@@ -25,6 +25,10 @@ export class InMemoryTenantsFacade extends TenantsFacade {
     return tenant;
   }
 
+  override async find(tenantId: string): Promise<TenantSnapshot | null> {
+    return this.tenants.get(tenantId) ?? null;
+  }
+
   override async findBySlug(slug: string): Promise<TenantSnapshot | null> {
     return (
       [...this.tenants.values()].find((tenant) => tenant.slug === slug) ?? null

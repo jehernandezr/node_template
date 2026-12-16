@@ -65,6 +65,8 @@ export const IdentityLimits = {
   maxCustomerGroups: 100,
   /** Grants given to one group or one customer. */
   maxCustomerGrantsPerSubject: 100,
+  /** Customer accounts, one per business, joined under one login. */
+  maxCustomerLoginAccounts: 20,
 } as const;
 
 /** Second factor rules. */

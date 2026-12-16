@@ -55,6 +55,7 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
         ...TenantsModule.catalogMigrations,
         ...ApiKeysModule.catalogMigrations,
         ...TenantMovesModule.catalogMigrations,
+        ...CustomersModule.catalogMigrations,
       ],
     },
     shard: {

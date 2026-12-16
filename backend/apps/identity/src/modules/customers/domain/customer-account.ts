@@ -92,4 +92,17 @@ export class CustomerAccount {
   rehash(passwordHash: string): void {
     this.state = { ...this.state, passwordHash };
   }
+
+  /**
+   * Replaces the password with the hash of another one, such as a new password or the one of a joined login.
+   * @param passwordHash Hash of the new password.
+   * @returns Whether it changed.
+   */
+  setPassword(passwordHash: string): boolean {
+    if (this.state.passwordHash === passwordHash) {
+      return false;
+    }
+    this.state = { ...this.state, passwordHash };
+    return true;
+  }
 }

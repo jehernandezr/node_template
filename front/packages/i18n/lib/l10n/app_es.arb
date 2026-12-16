@@ -138,6 +138,10 @@
   "error_identity_customer_access_grant_invalid": "Una concesión debe dar exactamente un conjunto de reglas o un permiso.",
   "error_identity_customer_access_expiry_in_past": "La fecha de vencimiento debe estar en el futuro.",
   "error_identity_customer_access_limit_reached": "Este negocio alcanzó el límite para este tipo de elemento.",
+  "error_identity_customer_login_same_business": "Esa cuenta es del negocio en el que ya iniciaste sesión.",
+  "error_identity_customer_login_already_joined": "Esa cuenta ya está unida a otro inicio de sesión. Desvincúlala allí primero.",
+  "error_identity_customer_login_not_linked": "Ninguna cuenta de ese negocio está unida a tu inicio de sesión.",
+  "error_identity_customer_login_limit_reached": "Tu inicio de sesión ya une el máximo de cuentas posible.",
 
   "error_platform_access_feature_not_included": "Tu plan no incluye esta función.",
   "error_platform_access_flag_disabled": "Esta función todavía no está disponible para ti.",

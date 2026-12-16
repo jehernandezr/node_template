@@ -9,26 +9,39 @@ import {
 } from '@platform/http/nest';
 import type { PageQuery } from '@contracts/platform';
 import {
+  ChangeCustomerPasswordRoute,
   CustomerConfirmEmailRoute,
   CustomerSignInRoute,
   CustomerSignUpRoute,
   GetCustomerProfileRoute,
+  LinkCustomerAccountRoute,
+  ListCustomerLinksRoute,
   ListCustomersRoute,
+  SwitchCustomerBusinessRoute,
+  UnlinkCustomerAccountRoute,
+  type ChangePasswordRequest,
+  type CustomerLinkList,
   type CustomerPage,
   type CustomerProfile,
   type CustomerSignInRequest,
   type CustomerSignUpRequest,
   type EmailVerificationConfirmRequest,
+  type LinkCustomerAccountRequest,
   type SessionTokens,
+  type SwitchCustomerBusinessRequest,
+  type UnlinkCustomerAccountRequest,
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
+import { ChangeCustomerPasswordUseCase } from '../application/change-customer-password.use-case.ts';
 import { ConfirmCustomerEmailUseCase } from '../application/confirm-customer-email.use-case.ts';
+import { CustomerLogins } from '../application/customer-logins.ts';
 import { CustomerProfiles } from '../application/customer-profiles.ts';
+import { LinkCustomerAccountUseCase } from '../application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from '../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../application/sign-up-customer.use-case.ts';
 
-/** HTTP routes of a business's customers and of the staff that reads them. */
+/** HTTP routes of a business's customers, their joined login, and of the staff that reads them. */
 @Resource(IdentityResource.Customers)
 export class CustomersController {
   constructor(
@@ -36,6 +49,9 @@ export class CustomersController {
     private readonly confirmEmail: ConfirmCustomerEmailUseCase,
     private readonly signInCustomer: SignInCustomerUseCase,
     private readonly profiles: CustomerProfiles,
+    private readonly logins: CustomerLogins,
+    private readonly linkAccount: LinkCustomerAccountUseCase,
+    private readonly changePassword: ChangeCustomerPasswordUseCase,
     private readonly delivery: SessionDelivery,
   ) {}
 
@@ -105,5 +121,105 @@ export class CustomersController {
     @CurrentActor() actor: Actor | null,
   ): Promise<CustomerPage> {
     return this.profiles.page(ActingMember.of(actor).tenantId, input);
+  }
+
+  /**
+   * Lists the accounts joined under the signed-in customer's login.
+   * @param actor The customer.
+   * @returns The joined accounts.
+   */
+  @Endpoint(ListCustomerLinksRoute)
+  listLinks(@CurrentActor() actor: Actor | null): Promise<CustomerLinkList> {
+    const customer = ActingCustomer.of(actor);
+    return this.logins.list({
+      customerId: customer.customerId,
+      tenantId: customer.tenantId,
+    });
+  }
+
+  /**
+   * Joins the customer's account at another business, proved with its password, under the login.
+   * @param input Business slug and the password of the account there.
+   * @param actor The customer.
+   * @param http Request and response of the exchange.
+   * @returns The joined accounts.
+   */
+  @Endpoint(LinkCustomerAccountRoute)
+  link(
+    @Input() input: LinkCustomerAccountRequest,
+    @CurrentActor() actor: Actor | null,
+    @Exchange() http: HttpExchange,
+  ): Promise<CustomerLinkList> {
+    const customer = ActingCustomer.of(actor);
+    return this.linkAccount.execute({
+      customer: {
+        customerId: customer.customerId,
+        tenantId: customer.tenantId,
+      },
+      request: input,
+      client: http.client,
+    });
+  }
+
+  /**
+   * Takes the account at a business out of the login.
+   * @param input Business whose account leaves.
+   * @param actor The customer.
+   * @returns The accounts left in the login.
+   */
+  @Endpoint(UnlinkCustomerAccountRoute)
+  unlink(
+    @Input() input: UnlinkCustomerAccountRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerLinkList> {
+    const customer = ActingCustomer.of(actor);
+    return this.logins.unlink(
+      { customerId: customer.customerId, tenantId: customer.tenantId },
+      input.tenantId,
+    );
+  }
+
+  /**
+   * Opens a session at another business of the login and sets it on the channel the client uses.
+   * @param input Business to open the session at.
+   * @param actor The customer.
+   * @param http Request and response of the exchange.
+   * @returns The tokens of the new customer session.
+   */
+  @Endpoint(SwitchCustomerBusinessRoute, {
+    sessionCookie: SessionCookieMode.Issue,
+  })
+  async switchBusiness(
+    @Input() input: SwitchCustomerBusinessRequest,
+    @CurrentActor() actor: Actor | null,
+    @Exchange() http: HttpExchange,
+  ): Promise<SessionTokens> {
+    return this.delivery.deliverTokens(
+      await this.logins.switchTo(
+        ActingCustomer.of(actor),
+        input.tenantId,
+        http.client,
+      ),
+      http,
+    );
+  }
+
+  /**
+   * Changes the customer's password on every account of the login.
+   * @param input Current and new password.
+   * @param actor The customer.
+   * @param http Request and response of the exchange.
+   */
+  @Endpoint(ChangeCustomerPasswordRoute)
+  async changeCustomerPassword(
+    @Input() input: ChangePasswordRequest,
+    @CurrentActor() actor: Actor | null,
+    @Exchange() http: HttpExchange,
+  ): Promise<void> {
+    await this.changePassword.execute({
+      actor: ActingCustomer.of(actor),
+      request: input,
+      client: http.client,
+    });
   }
 }

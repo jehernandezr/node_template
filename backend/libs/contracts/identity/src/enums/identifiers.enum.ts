@@ -50,6 +50,10 @@ export enum IdentityErrorCode {
   CustomerAccessGrantInvalid = 'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
   CustomerAccessExpiryInPast = 'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST',
   CustomerAccessLimitReached = 'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+  CustomerLoginSameBusiness = 'IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS',
+  CustomerLoginAlreadyJoined = 'IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED',
+  CustomerLoginNotLinked = 'IDENTITY.CUSTOMER_LOGIN.NOT_LINKED',
+  CustomerLoginLimitReached = 'IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED',
 }
 
 /** Ids of the public routes of identity. */
@@ -154,6 +158,11 @@ export enum IdentityRoute {
   ListCustomerGrants = 'identity.customer-access.grants.list',
   CreateCustomerGrant = 'identity.customer-access.grants.create',
   RevokeCustomerGrant = 'identity.customer-access.grants.revoke',
+  ListCustomerLinks = 'identity.customer.links.list',
+  LinkCustomerAccount = 'identity.customer.links.create',
+  UnlinkCustomerAccount = 'identity.customer.links.delete',
+  SwitchCustomerBusiness = 'identity.customer.switch',
+  ChangeCustomerPassword = 'identity.customer.me.password',
 }
 
 /** Ids of the internal RPCs of identity. */

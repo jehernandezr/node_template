@@ -8826,3 +8826,236 @@ final class GetCustomerPermissionsInput {
   @override
   int get hashCode => contractHash([tenantId, customerId]);
 }
+
+/// A customer account at one business, joined to the login.
+@immutable
+final class CustomerLinkedAccount {
+  const CustomerLinkedAccount({
+    required this.tenantId,
+    required this.tenantSlug,
+    required this.tenantName,
+    required this.customerId,
+    required this.linkedAt,
+    required this.current,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerLinkedAccount.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerLinkedAccount(
+        tenantId: json['tenantId'] as String,
+        tenantSlug: json['tenantSlug'] as String,
+        tenantName: json['tenantName'] as String,
+        customerId: json['customerId'] as String,
+        linkedAt: DateTime.parse(json['linkedAt'] as String),
+        current: json['current'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerLinkedAccount: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String tenantSlug;
+
+  final String tenantName;
+
+  final String customerId;
+
+  final DateTime linkedAt;
+
+  final bool current;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'tenantSlug': tenantSlug,
+    'tenantName': tenantName,
+    'customerId': customerId,
+    'linkedAt': linkedAt.toUtc().toIso8601String(),
+    'current': current,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerLinkedAccount value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerLinkedAccount &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(tenantSlug, other.tenantSlug) &&
+          contractEquals(tenantName, other.tenantName) &&
+          contractEquals(customerId, other.customerId) &&
+          contractEquals(linkedAt, other.linkedAt) &&
+          contractEquals(current, other.current);
+
+  @override
+  int get hashCode => contractHash([
+    tenantId,
+    tenantSlug,
+    tenantName,
+    customerId,
+    linkedAt,
+    current,
+  ]);
+}
+
+/// The accounts joined under the login; empty while the account stands alone.
+@immutable
+final class CustomerLinkList {
+  const CustomerLinkList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerLinkList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerLinkList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerLinkedAccount.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerLinkList: $error', json);
+    }
+  }
+
+  final List<CustomerLinkedAccount> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerLinkList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerLinkList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
+/// The business, by slug, whose account with the same email joins the login, and that account password.
+@immutable
+final class LinkCustomerAccountRequest {
+  const LinkCustomerAccountRequest({
+    required this.tenant,
+    required this.password,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory LinkCustomerAccountRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return LinkCustomerAccountRequest(
+        tenant: json['tenant'] as String,
+        password: json['password'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid LinkCustomerAccountRequest: $error', json);
+    }
+  }
+
+  final String tenant;
+
+  final String password;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenant': tenant,
+    'password': password,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(LinkCustomerAccountRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkCustomerAccountRequest &&
+          contractEquals(tenant, other.tenant) &&
+          contractEquals(password, other.password);
+
+  @override
+  int get hashCode => contractHash([tenant, password]);
+}
+
+/// Business whose account leaves the login.
+@immutable
+final class UnlinkCustomerAccountRequest {
+  const UnlinkCustomerAccountRequest({required this.tenantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory UnlinkCustomerAccountRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return UnlinkCustomerAccountRequest(tenantId: json['tenantId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid UnlinkCustomerAccountRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'tenantId': tenantId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(UnlinkCustomerAccountRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnlinkCustomerAccountRequest &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([tenantId]);
+}
+
+/// Business of the login where the customer opens a session.
+@immutable
+final class SwitchCustomerBusinessRequest {
+  const SwitchCustomerBusinessRequest({required this.tenantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SwitchCustomerBusinessRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return SwitchCustomerBusinessRequest(
+        tenantId: json['tenantId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid SwitchCustomerBusinessRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'tenantId': tenantId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SwitchCustomerBusinessRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SwitchCustomerBusinessRequest &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([tenantId]);
+}
