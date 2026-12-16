@@ -1,8 +1,10 @@
 import {
   ActivateTenantRpc,
   CreateTenantRpc,
+  CustomerGrantSubject,
   CustomerSignUpMode,
   CustomerStatus,
+  GetCustomerPermissionsRpc,
   IdentityErrorCode,
   TenantKind,
   TokenAudience,
@@ -263,5 +265,129 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
       items: [{ email: 'dora.customer@example.com', tenantId: florist.id }],
       nextCursor: expect.any(String),
     });
+  });
+
+  it('lets the staff give customers permissions from a catalog, rule sets and groups', async () => {
+    const owner = await ownerOf(bakery.id);
+    const tokens = await signIn(bakery.slug);
+    const carla = String(
+      AccessTokenClaimsReader.read(tokens.accessToken)['sub'],
+    );
+    const asCarla = app
+      .client()
+      .withHeaders({ Authorization: `Bearer ${tokens.accessToken}` });
+    for (const key of ['orders:place', 'orders:read', 'catering:order']) {
+      IdentityJourney.expectStatus(
+        await owner.put(`/v1/customer-access/permissions/${key}`, {
+          body: { description: key },
+        }),
+        200,
+      );
+    }
+    const shopper = await owner.post('/v1/customer-access/rule-sets', {
+      body: { name: 'Shopper', permissions: ['orders:read', 'orders:place'] },
+    });
+    const everyone = await owner.post('/v1/customer-access/groups', {
+      body: { name: 'Everyone', everyCustomer: true },
+    });
+    const vip = await owner.post('/v1/customer-access/groups', {
+      body: { name: 'VIP', everyCustomer: false },
+    });
+    const vipId = (vip.body as { id: string }).id;
+    await owner.post('/v1/customer-access/grants', {
+      body: {
+        subject: CustomerGrantSubject.Group,
+        subjectId: (everyone.body as { id: string }).id,
+        ruleSetId: (shopper.body as { id: string }).id,
+      },
+    });
+    await owner.post('/v1/customer-access/grants', {
+      body: {
+        subject: CustomerGrantSubject.Group,
+        subjectId: vipId,
+        permission: 'catering:order',
+      },
+    });
+    const before = await asCarla.get('/v1/customer/me/access');
+    const added = await owner.put(
+      `/v1/customer-access/groups/${vipId}/members/${carla}`,
+      { body: { expiresAt: '2099-01-01T00:00:00.000Z' } },
+    );
+    const after = await asCarla.get('/v1/customer/me/access');
+    const explained = await owner.get(`/v1/customers/${carla}/access`);
+
+    expect(shopper.status).toBe(201);
+    expect(before.body).toEqual({
+      permissions: ['orders:place', 'orders:read'],
+    });
+    expect(added.status).toBe(204);
+    expect(after.body).toEqual({
+      permissions: ['catering:order', 'orders:place', 'orders:read'],
+    });
+    expect(explained.body).toMatchObject({
+      customerId: carla,
+      groupIds: expect.arrayContaining([vipId]),
+    });
+    expect((explained.body as { grants: unknown[] }).grants).toHaveLength(2);
+  });
+
+  it('answers other services with the permissions of a customer through the internal API', async () => {
+    const tokens = await signIn(bakery.slug);
+    const carla = String(
+      AccessTokenClaimsReader.read(tokens.accessToken)['sub'],
+    );
+
+    const atBakery = await app
+      .internal()
+      .invoke(GetCustomerPermissionsRpc, {
+        tenantId: bakery.id,
+        customerId: carla,
+      });
+    const atFlorist = await app
+      .internal()
+      .invoke(GetCustomerPermissionsRpc, {
+        tenantId: florist.id,
+        customerId: carla,
+      });
+
+    expect(atBakery).toMatchObject({
+      value: { permissions: ['catering:order', 'orders:place', 'orders:read'] },
+    });
+    expect(atFlorist).toMatchObject({ value: { permissions: [] } });
+  });
+
+  it('keeps a permission that is still used and takes back the grants of a deleted rule set', async () => {
+    const owner = await ownerOf(bakery.id);
+    const rules = await owner.get('/v1/customer-access/rule-sets');
+    const shopperId = (rules.body as { items: { id: string }[] }).items[0]?.id;
+
+    const inUse = await owner.delete(
+      '/v1/customer-access/permissions/orders:read',
+    );
+    const deleted = await owner.delete(
+      `/v1/customer-access/rule-sets/${shopperId}`,
+    );
+    const removed = await owner.delete(
+      '/v1/customer-access/permissions/orders:read',
+    );
+    const tokens = await signIn(bakery.slug);
+    const access = await app
+      .client()
+      .withHeaders({ Authorization: `Bearer ${tokens.accessToken}` })
+      .get('/v1/customer/me/access');
+
+    expect(inUse.body).toMatchObject({
+      code: IdentityErrorCode.CustomerAccessPermissionInUse,
+    });
+    expect([deleted.status, removed.status]).toEqual([204, 204]);
+    expect(access.body).toEqual({ permissions: ['catering:order'] });
+  });
+
+  it('keeps the customer access rules of a business out of reach of the other business staff', async () => {
+    const atFlorist = await (
+      await ownerOf(florist.id)
+    ).get('/v1/customer-access/groups');
+
+    expect(atFlorist.body).toEqual({ items: [] });
   });
 });

@@ -59,6 +59,12 @@ abstract final class IdentityLimits {
   static const int clientIpMaxLength = 64;
   static const int jwkFieldMaxLength = 256;
   static const int maxJwks = 10;
+  static const int customerPermissionKeyMaxLength = 64;
+  static const int customerPermissionDescriptionMaxLength = 200;
+  static const int maxCustomerPermissions = 200;
+  static const int maxCustomerRuleSets = 100;
+  static const int maxCustomerGroups = 100;
+  static const int maxCustomerGrantsPerSubject = 100;
 }
 
 /// `MfaRules` constants of the `identity` contract.

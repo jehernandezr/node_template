@@ -2315,4 +2315,591 @@ abstract final class IdentityRoutes {
     validateResponse: CustomerPageSchema.validateIncoming,
     decodeResponse: CustomerPage.fromJson,
   );
+
+  /// Returns the effective permissions of the signed-in customer.
+  ///
+  /// `GET /v1/customer/me/access`
+  static const getCustomerOwnAccess =
+      RouteDescriptor<Empty, CustomerPermissionSet>(
+        id: 'identity.customer.me.access',
+        method: HttpMethod.get,
+        path: '/v1/customer/me/access',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: CustomerPermissionSetSchema.validateIncoming,
+        decodeResponse: CustomerPermissionSet.fromJson,
+      );
+
+  /// Returns the effective permissions of a customer of the business and where each one comes from.
+  ///
+  /// `GET /v1/customers/{customerId}/access`
+  static const getCustomerAccess =
+      RouteDescriptor<GetCustomerAccessRequest, CustomerAccess>(
+        id: 'identity.customers.access',
+        method: HttpMethod.get,
+        path: '/v1/customers/{customerId}/access',
+        version: 1,
+        pathParams: <String>['customerId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customers:read'],
+        platformRoles: <String>[],
+        encodeRequest: GetCustomerAccessRequest.encode,
+        validateRequest: GetCustomerAccessRequestSchema.validate,
+        validateResponse: CustomerAccessSchema.validateIncoming,
+        decodeResponse: CustomerAccess.fromJson,
+      );
+
+  /// Lists the permissions the business defined for its customers.
+  ///
+  /// `GET /v1/customer-access/permissions`
+  static const listCustomerPermissions =
+      RouteDescriptor<Empty, CustomerPermissionList>(
+        id: 'identity.customer-access.permissions.list',
+        method: HttpMethod.get,
+        path: '/v1/customer-access/permissions',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customers:read'],
+        platformRoles: <String>[],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: CustomerPermissionListSchema.validateIncoming,
+        decodeResponse: CustomerPermissionList.fromJson,
+      );
+
+  /// Adds a permission to the business catalog, or changes the description of one it has.
+  ///
+  /// `PUT /v1/customer-access/permissions/{key}`
+  static const defineCustomerPermission =
+      RouteDescriptor<
+        DefineCustomerPermissionRequest,
+        CustomerPermissionDefinition
+      >(
+        id: 'identity.customer-access.permissions.define',
+        method: HttpMethod.put,
+        path: '/v1/customer-access/permissions/{key}',
+        version: 1,
+        pathParams: <String>['key'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: DefineCustomerPermissionRequest.encode,
+        validateRequest: DefineCustomerPermissionRequestSchema.validate,
+        validateResponse: CustomerPermissionDefinitionSchema.validateIncoming,
+        decodeResponse: CustomerPermissionDefinition.fromJson,
+      );
+
+  /// Removes a permission from the business catalog. A permission still in a rule set or a grant is not removed.
+  ///
+  /// `DELETE /v1/customer-access/permissions/{key}`
+  static const deleteCustomerPermission =
+      RouteDescriptor<DeleteCustomerPermissionRequest, void>(
+        id: 'identity.customer-access.permissions.delete',
+        method: HttpMethod.delete,
+        path: '/v1/customer-access/permissions/{key}',
+        version: 1,
+        pathParams: <String>['key'],
+        requestLocation: RequestLocation.query,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: DeleteCustomerPermissionRequest.encode,
+        validateRequest: DeleteCustomerPermissionRequestSchema.validate,
+      );
+
+  /// Lists the rule sets of the business with their permissions.
+  ///
+  /// `GET /v1/customer-access/rule-sets`
+  static const listCustomerRuleSets =
+      RouteDescriptor<Empty, CustomerRuleSetList>(
+        id: 'identity.customer-access.rule-sets.list',
+        method: HttpMethod.get,
+        path: '/v1/customer-access/rule-sets',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customers:read'],
+        platformRoles: <String>[],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: CustomerRuleSetListSchema.validateIncoming,
+        decodeResponse: CustomerRuleSetList.fromJson,
+      );
+
+  /// Creates a named set of customer permissions from the business catalog.
+  ///
+  /// `POST /v1/customer-access/rule-sets`
+  static const createCustomerRuleSet =
+      RouteDescriptor<CreateCustomerRuleSetRequest, CustomerRuleSet>(
+        id: 'identity.customer-access.rule-sets.create',
+        method: HttpMethod.post,
+        path: '/v1/customer-access/rule-sets',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 201,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.ACCESS.NAME_TAKEN',
+          'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
+          'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: CreateCustomerRuleSetRequest.encode,
+        validateRequest: CreateCustomerRuleSetRequestSchema.validate,
+        validateResponse: CustomerRuleSetSchema.validateIncoming,
+        decodeResponse: CustomerRuleSet.fromJson,
+      );
+
+  /// Replaces the name and permissions of a rule set; every grant of the set changes with it.
+  ///
+  /// `PUT /v1/customer-access/rule-sets/{ruleSetId}`
+  static const updateCustomerRuleSet =
+      RouteDescriptor<UpdateCustomerRuleSetRequest, CustomerRuleSet>(
+        id: 'identity.customer-access.rule-sets.update',
+        method: HttpMethod.put,
+        path: '/v1/customer-access/rule-sets/{ruleSetId}',
+        version: 1,
+        pathParams: <String>['ruleSetId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.ACCESS.NAME_TAKEN',
+          'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: UpdateCustomerRuleSetRequest.encode,
+        validateRequest: UpdateCustomerRuleSetRequestSchema.validate,
+        validateResponse: CustomerRuleSetSchema.validateIncoming,
+        decodeResponse: CustomerRuleSet.fromJson,
+      );
+
+  /// Deletes a rule set of the business and takes back every grant of it.
+  ///
+  /// `DELETE /v1/customer-access/rule-sets/{ruleSetId}`
+  static const deleteCustomerRuleSet =
+      RouteDescriptor<DeleteCustomerRuleSetRequest, void>(
+        id: 'identity.customer-access.rule-sets.delete',
+        method: HttpMethod.delete,
+        path: '/v1/customer-access/rule-sets/{ruleSetId}',
+        version: 1,
+        pathParams: <String>['ruleSetId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: DeleteCustomerRuleSetRequest.encode,
+        validateRequest: DeleteCustomerRuleSetRequestSchema.validate,
+      );
+
+  /// Lists the customer groups of the business.
+  ///
+  /// `GET /v1/customer-access/groups`
+  static const listCustomerGroups = RouteDescriptor<Empty, CustomerGroupList>(
+    id: 'identity.customer-access.groups.list',
+    method: HttpMethod.get,
+    path: '/v1/customer-access/groups',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+    ],
+    requiresAuth: true,
+    permissions: <String>['identity:customers:read'],
+    platformRoles: <String>[],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: CustomerGroupListSchema.validateIncoming,
+    decodeResponse: CustomerGroupList.fromJson,
+  );
+
+  /// Creates a customer group; a group for every customer holds all customers without adding them.
+  ///
+  /// `POST /v1/customer-access/groups`
+  static const createCustomerGroup =
+      RouteDescriptor<CreateCustomerGroupRequest, CustomerGroup>(
+        id: 'identity.customer-access.groups.create',
+        method: HttpMethod.post,
+        path: '/v1/customer-access/groups',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 201,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.ACCESS.NAME_TAKEN',
+          'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: CreateCustomerGroupRequest.encode,
+        validateRequest: CreateCustomerGroupRequestSchema.validate,
+        validateResponse: CustomerGroupSchema.validateIncoming,
+        decodeResponse: CustomerGroup.fromJson,
+      );
+
+  /// Replaces the name of a customer group and whether it holds every customer.
+  ///
+  /// `PUT /v1/customer-access/groups/{groupId}`
+  static const updateCustomerGroup =
+      RouteDescriptor<UpdateCustomerGroupRequest, CustomerGroup>(
+        id: 'identity.customer-access.groups.update',
+        method: HttpMethod.put,
+        path: '/v1/customer-access/groups/{groupId}',
+        version: 1,
+        pathParams: <String>['groupId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.ACCESS.NAME_TAKEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: UpdateCustomerGroupRequest.encode,
+        validateRequest: UpdateCustomerGroupRequestSchema.validate,
+        validateResponse: CustomerGroupSchema.validateIncoming,
+        decodeResponse: CustomerGroup.fromJson,
+      );
+
+  /// Deletes a customer group, its members and its grants.
+  ///
+  /// `DELETE /v1/customer-access/groups/{groupId}`
+  static const deleteCustomerGroup =
+      RouteDescriptor<DeleteCustomerGroupRequest, void>(
+        id: 'identity.customer-access.groups.delete',
+        method: HttpMethod.delete,
+        path: '/v1/customer-access/groups/{groupId}',
+        version: 1,
+        pathParams: <String>['groupId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: DeleteCustomerGroupRequest.encode,
+        validateRequest: DeleteCustomerGroupRequestSchema.validate,
+      );
+
+  /// Lists the customers added to a group, a page at a time.
+  ///
+  /// `GET /v1/customer-access/groups/{groupId}/members`
+  static const listCustomerGroupMembers =
+      RouteDescriptor<ListCustomerGroupMembersRequest, CustomerGroupMemberPage>(
+        id: 'identity.customer-access.group-members.list',
+        method: HttpMethod.get,
+        path: '/v1/customer-access/groups/{groupId}/members',
+        version: 1,
+        pathParams: <String>['groupId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.VALIDATION.INVALID_INPUT',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customers:read'],
+        platformRoles: <String>[],
+        encodeRequest: ListCustomerGroupMembersRequest.encode,
+        validateRequest: ListCustomerGroupMembersRequestSchema.validate,
+        validateResponse: CustomerGroupMemberPageSchema.validateIncoming,
+        decodeResponse: CustomerGroupMemberPage.fromJson,
+      );
+
+  /// Adds a customer to a group, or changes the expiry of a member.
+  ///
+  /// `PUT /v1/customer-access/groups/{groupId}/members/{customerId}`
+  static const addCustomerGroupMember =
+      RouteDescriptor<AddCustomerGroupMemberRequest, void>(
+        id: 'identity.customer-access.group-members.add',
+        method: HttpMethod.put,
+        path: '/v1/customer-access/groups/{groupId}/members/{customerId}',
+        version: 1,
+        pathParams: <String>['groupId', 'customerId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: AddCustomerGroupMemberRequest.encode,
+        validateRequest: AddCustomerGroupMemberRequestSchema.validate,
+      );
+
+  /// Takes a customer out of a group.
+  ///
+  /// `DELETE /v1/customer-access/groups/{groupId}/members/{customerId}`
+  static const removeCustomerGroupMember =
+      RouteDescriptor<RemoveCustomerGroupMemberRequest, void>(
+        id: 'identity.customer-access.group-members.remove',
+        method: HttpMethod.delete,
+        path: '/v1/customer-access/groups/{groupId}/members/{customerId}',
+        version: 1,
+        pathParams: <String>['groupId', 'customerId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: RemoveCustomerGroupMemberRequest.encode,
+        validateRequest: RemoveCustomerGroupMemberRequestSchema.validate,
+      );
+
+  /// Lists the grants given to one group or one customer, expired ones included.
+  ///
+  /// `GET /v1/customer-access/grants`
+  static const listCustomerGrants =
+      RouteDescriptor<ListCustomerGrantsRequest, CustomerGrantList>(
+        id: 'identity.customer-access.grants.list',
+        method: HttpMethod.get,
+        path: '/v1/customer-access/grants',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.VALIDATION.INVALID_INPUT',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customers:read'],
+        platformRoles: <String>[],
+        encodeRequest: ListCustomerGrantsRequest.encode,
+        validateRequest: ListCustomerGrantsRequestSchema.validate,
+        validateResponse: CustomerGrantListSchema.validateIncoming,
+        decodeResponse: CustomerGrantList.fromJson,
+      );
+
+  /// Gives a rule set or one permission of the catalog to a group or a customer, optionally until an expiry.
+  ///
+  /// `POST /v1/customer-access/grants`
+  static const createCustomerGrant =
+      RouteDescriptor<CreateCustomerGrantRequest, CustomerGrant>(
+        id: 'identity.customer-access.grants.create',
+        method: HttpMethod.post,
+        path: '/v1/customer-access/grants',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 201,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
+          'IDENTITY.CUSTOMER_ACCESS.EXPIRY_IN_PAST',
+          'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
+          'IDENTITY.CUSTOMER_ACCESS.LIMIT_REACHED',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: CreateCustomerGrantRequest.encode,
+        validateRequest: CreateCustomerGrantRequestSchema.validate,
+        validateResponse: CustomerGrantSchema.validateIncoming,
+        decodeResponse: CustomerGrant.fromJson,
+      );
+
+  /// Takes back a grant given to a group or a customer.
+  ///
+  /// `DELETE /v1/customer-access/grants/{grantId}`
+  static const revokeCustomerGrant =
+      RouteDescriptor<RevokeCustomerGrantRequest, void>(
+        id: 'identity.customer-access.grants.revoke',
+        method: HttpMethod.delete,
+        path: '/v1/customer-access/grants/{grantId}',
+        version: 1,
+        pathParams: <String>['grantId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>['identity:customer-access:manage'],
+        platformRoles: <String>[],
+        encodeRequest: RevokeCustomerGrantRequest.encode,
+        validateRequest: RevokeCustomerGrantRequestSchema.validate,
+      );
 }

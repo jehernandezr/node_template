@@ -21,6 +21,7 @@ import {
 import { AccessController } from '../modules/access/handlers/access.controller.ts';
 import { ApiKeysController } from '../modules/api-keys/handlers/api-keys.controller.ts';
 import { AuthenticationController } from '../modules/authentication/handlers/authentication.controller.ts';
+import { CustomerAccessController } from '../modules/customers/handlers/customer-access.controller.ts';
 import { CustomersController } from '../modules/customers/handlers/customers.controller.ts';
 import { DevicesController } from '../modules/devices/handlers/devices.controller.ts';
 import { InvitationsController } from '../modules/invitations/handlers/invitations.controller.ts';
@@ -48,6 +49,7 @@ const CONTROLLERS: readonly ControllerClass[] = [
   InvitationsController,
   ApiKeysController,
   CustomersController,
+  CustomerAccessController,
 ];
 
 interface StubEndpoint {

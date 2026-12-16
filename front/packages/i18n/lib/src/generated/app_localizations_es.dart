@@ -470,6 +470,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este negocio no está aceptando nuevas cuentas de clientes.';
 
   @override
+  String get error_identity_customer_access_permission_unknown =>
+      'Ese permiso no está en el catálogo de permisos de clientes de este negocio.';
+
+  @override
+  String get error_identity_customer_access_permission_in_use =>
+      'Un conjunto de reglas o una concesión todavía usa este permiso.';
+
+  @override
+  String get error_identity_customer_access_grant_invalid =>
+      'Una concesión debe dar exactamente un conjunto de reglas o un permiso.';
+
+  @override
+  String get error_identity_customer_access_expiry_in_past =>
+      'La fecha de vencimiento debe estar en el futuro.';
+
+  @override
+  String get error_identity_customer_access_limit_reached =>
+      'Este negocio alcanzó el límite para este tipo de elemento.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Tu plan no incluye esta función.';
 

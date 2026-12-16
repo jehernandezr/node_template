@@ -7,16 +7,22 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import { ConfirmCustomerEmailUseCase } from './application/confirm-customer-email.use-case.ts';
 import { CustomerProfiles } from './application/customer-profiles.ts';
+import { ManageCustomerCatalogUseCase } from './application/manage-customer-catalog.use-case.ts';
+import { ManageCustomerGrantsUseCase } from './application/manage-customer-grants.use-case.ts';
+import { ManageCustomerGroupsUseCase } from './application/manage-customer-groups.use-case.ts';
 import { SignInCustomerUseCase } from './application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from './application/sign-up-customer.use-case.ts';
 import { CustomersTenantMoveManifest } from './adapters/customers-tenant-move.manifest.ts';
 import { customersModuleShardMigrations } from './adapters/migrations/index.ts';
 import { CustomersCoreModule } from './customers-core.module.ts';
+import { CustomerAccessController } from './handlers/customer-access.controller.ts';
 import { CustomersController } from './handlers/customers.controller.ts';
+import { CustomersInternalHandler } from './handlers/customers.internal.ts';
 
 /**
  * The customers of each tenant's business: their accounts, separate per business, sign-up when the business takes
- * it, email verification, sign-in into customer sessions and the staff's list of customers.
+ * it, email verification, sign-in into customer sessions, the staff's list of customers and the access rules the
+ * business gives its customers: a permission catalog, rule sets, groups and grants.
  */
 @Module({
   imports: [
@@ -28,12 +34,16 @@ import { CustomersController } from './handlers/customers.controller.ts';
     TenantsCoreModule,
     UsersCoreModule,
   ],
-  controllers: [CustomersController],
+  controllers: [CustomersController, CustomerAccessController],
   providers: [
     SignUpCustomerUseCase,
     ConfirmCustomerEmailUseCase,
     SignInCustomerUseCase,
     CustomerProfiles,
+    ManageCustomerCatalogUseCase,
+    ManageCustomerGroupsUseCase,
+    ManageCustomerGrantsUseCase,
+    CustomersInternalHandler,
   ],
 })
 export class CustomersModule {
