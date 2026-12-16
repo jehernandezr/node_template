@@ -1,6 +1,7 @@
 import { ActorType } from '@platform/observability';
 import type {
   Actor,
+  CustomerActor,
   ServiceAccountActor,
   SystemActor,
   UserActor,
@@ -33,5 +34,14 @@ export class ActorGuards {
    */
   static isSystem(actor: Actor): actor is SystemActor {
     return actor.kind === ActorType.System;
+  }
+
+  /**
+   * Tells whether the actor is a customer of a tenant's business.
+   * @param actor Actor to check.
+   * @returns `true` for a customer.
+   */
+  static isCustomer(actor: Actor): actor is CustomerActor {
+    return actor.kind === ActorType.Customer;
   }
 }

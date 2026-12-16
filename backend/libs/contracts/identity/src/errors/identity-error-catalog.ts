@@ -283,4 +283,10 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'The service account is disabled.',
   },
+  [C.CustomerSignUpClosed]: {
+    httpStatus: 403,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'This business does not take customer sign-ups.',
+  },
 });

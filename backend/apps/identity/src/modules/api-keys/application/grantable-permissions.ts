@@ -26,7 +26,11 @@ export class GrantablePermissions {
   }
 
   private async grantedTo(actor: Actor | null): Promise<readonly Permission[]> {
-    if (actor === null || ActorGuards.isSystem(actor)) {
+    if (
+      actor === null ||
+      ActorGuards.isSystem(actor) ||
+      ActorGuards.isCustomer(actor)
+    ) {
       return [];
     }
     if (ActorGuards.isServiceAccount(actor)) {

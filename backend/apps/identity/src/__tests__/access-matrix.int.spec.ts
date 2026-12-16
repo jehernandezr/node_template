@@ -34,6 +34,10 @@ const ROUTES: readonly RouteDefinition[] = Object.values(
 const AUTHENTICATED = ROUTES.filter(
   (route) => route.access.kind === AccessKind.Authenticated,
 );
+/** Routes only a customer of a business reaches. */
+const CUSTOMER_ONLY = ROUTES.filter(
+  (route) => route.access.kind === AccessKind.Customer,
+);
 /** Routes that ask for a permission a member of the shared tenant does not have. */
 const BEYOND_MEMBER = AUTHENTICATED.filter((route) =>
   (route.access.permissions ?? []).some(
@@ -133,6 +137,23 @@ runtime.describeIfAvailable('identity access matrix', () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toMatchObject({
+        code: PlatformErrorCode.AuthUnauthenticated,
+      });
+    },
+  );
+
+  it.each(CUSTOMER_ONLY.map((route) => [route.id, route]))(
+    '%s rejects a request without a token and a staff token',
+    async (_, route) => {
+      const anonymous = await send(app.ids, member.web(), route);
+      const staff = await send(
+        app.ids,
+        member.bearer(withMfa.accessToken),
+        route,
+      );
+
+      expect([anonymous.status, staff.status]).toEqual([401, 401]);
+      expect(staff.body).toMatchObject({
         code: PlatformErrorCode.AuthUnauthenticated,
       });
     },

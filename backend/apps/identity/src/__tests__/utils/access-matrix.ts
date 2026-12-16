@@ -12,8 +12,9 @@ import { IdentityRoute, TenantRole } from '@contracts/identity';
  */
 export class AccessMatrix {
   /**
-   * Approved public routes: sign in, sign up, account recovery, the JWKS and requests signed by a
-   * device. A new public route has to be added here on purpose.
+   * Approved public routes: sign in, sign up, account recovery, the JWKS, requests signed by a device and the
+   * sign-up, email verification and sign-in of a business's customers. A new public route has to be added here on
+   * purpose.
    */
   static readonly APPROVED_PUBLIC_ROUTES: readonly string[] = [
     IdentityRoute.SignIn,
@@ -35,7 +36,17 @@ export class AccessMatrix {
     IdentityRoute.PasskeySignInVerify,
     IdentityRoute.PasskeyMfaOptions,
     IdentityRoute.PasskeyMfaVerify,
+    IdentityRoute.CustomerSignUp,
+    IdentityRoute.CustomerConfirmEmail,
+    IdentityRoute.CustomerSignIn,
   ];
+
+  private static readonly ACCESS_LABELS: Readonly<Record<AccessKind, string>> =
+    {
+      [AccessKind.Public]: 'public',
+      [AccessKind.Authenticated]: 'session',
+      [AccessKind.Customer]: 'customer',
+    };
 
   /** Prettier never leaves a column narrower than the `---` separator. */
   private static readonly MIN_COLUMN_WIDTH = 3;
@@ -91,7 +102,7 @@ export class AccessMatrix {
       '',
       'Generated from `@contracts/identity` by `src/__tests__/access-matrix.spec.ts`; do not edit by hand. To regenerate it: `UPDATE_ACCESS_MATRIX=true pnpm nx test identity --testPathPatterns=access-matrix.spec`.',
       '',
-      '- **Access**: `public` requires no token; `session` requires a valid access token for the active tenant.',
+      "- **Access**: `public` requires no token; `session` requires a valid staff access token for the active tenant; `customer` requires a valid access token of a customer of the tenant's business.",
       '- **Platform roles**: the route requires any one of them; no tenant role reaches it.',
       '- **Recent MFA**: maximum minutes since the last second factor (step-up); with no value, it is not required.',
       "- **Roles**: `yes` when the system role has all the route's permissions. A tenant's own role reaches the route if it adds up to those permissions.",
@@ -113,7 +124,7 @@ export class AccessMatrix {
     return [
       `\`${route.method} ${route.path}\``,
       `\`${route.id}\``,
-      authenticated ? 'session' : 'public',
+      AccessMatrix.ACCESS_LABELS[access.kind],
       (access.permissions ?? []).map((p) => `\`${p}\``).join(', '),
       (access.platformRoles ?? []).map((role) => `\`${role}\``).join(', '),
       access.mfaMaxAgeMinutes === undefined

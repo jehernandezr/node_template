@@ -3358,6 +3358,203 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/customer/sign-up": {
+      "post": {
+        "callId": "identity.customer.sign-up",
+        "description": "Registers a customer of the business and sends the verification email. Responds accepted without revealing whether the email already exists.",
+        "parameters": [],
+        "responses": {
+          "202": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.CUSTOMER.SIGN_UP_CLOSED, IDENTITY.PASSWORD.POLICY_VIOLATION, IDENTITY.PASSWORD.BREACHED, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.CUSTOMER.SIGN_UP_CLOSED",
+          "IDENTITY.PASSWORD.POLICY_VIOLATION",
+          "IDENTITY.PASSWORD.BREACHED",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerSignUpRequest" }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/email-verifications/confirm": {
+      "post": {
+        "callId": "identity.customer.email-verifications.confirm",
+        "description": "Marks the customer email as verified with the received token and activates the account.",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.USER.EMAIL_VERIFICATION_INVALID, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.USER.EMAIL_VERIFICATION_INVALID",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationConfirmRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/sign-in": {
+      "post": {
+        "callId": "identity.customer.sign-in",
+        "description": "Signs a customer in at the business with email and password. Responds with a customer session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SessionTokens" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.AUTH.INVALID_CREDENTIALS, IDENTITY.AUTH.EMAIL_NOT_VERIFIED, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.AUTH.INVALID_CREDENTIALS",
+          "IDENTITY.AUTH.EMAIL_NOT_VERIFIED",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerSignInRequest" }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/me": {
+      "get": {
+        "callId": "identity.customer.me.get",
+        "description": "Returns the account of the signed-in customer.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerProfile" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customers": {
+      "get": {
+        "callId": "identity.customers.list",
+        "description": "Lists the customers of the business, a page at a time.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerPage" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.VALIDATION.INVALID_INPUT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.VALIDATION.INVALID_INPUT"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["identity:customers:read"]
+      }
     }
   },
   "components": {
@@ -3381,7 +3578,8 @@
           "identity:api-keys:manage",
           "identity:tenant:manage",
           "files:read",
-          "files:write"
+          "files:write",
+          "identity:customers:read"
         ],
         "description": "Permission within a tenant."
       },
@@ -3445,7 +3643,7 @@
       },
       "TokenAudience": {
         "type": "string",
-        "enum": ["api", "backoffice"],
+        "enum": ["api", "backoffice", "customer"],
         "description": "Audience of an access token."
       },
       "AccessTokenClaims": {
@@ -4661,9 +4859,20 @@
           "name": { "type": "string", "minLength": 1, "maxLength": 120 },
           "region": { "type": "string", "minLength": 1, "maxLength": 32 },
           "kind": { "$ref": "#/components/schemas/TenantKind" },
-          "status": { "$ref": "#/components/schemas/TenantLifecycle" }
+          "status": { "$ref": "#/components/schemas/TenantLifecycle" },
+          "customerSignUp": {
+            "$ref": "#/components/schemas/CustomerSignUpMode"
+          }
         },
-        "required": ["id", "slug", "name", "region", "kind", "status"],
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "region",
+          "kind",
+          "status",
+          "customerSignUp"
+        ],
         "description": "Tenant visible to its members."
       },
       "TenantListItem": {
@@ -4677,6 +4886,9 @@
           "region": { "type": "string", "minLength": 1, "maxLength": 32 },
           "kind": { "$ref": "#/components/schemas/TenantKind" },
           "status": { "$ref": "#/components/schemas/TenantLifecycle" },
+          "customerSignUp": {
+            "$ref": "#/components/schemas/CustomerSignUpMode"
+          },
           "createdAt": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
           }
@@ -4688,6 +4900,7 @@
           "region",
           "kind",
           "status",
+          "customerSignUp",
           "createdAt"
         ],
         "description": "Tenant in the list of tenants of the platform."
@@ -4742,7 +4955,10 @@
       "UpdateTenantRequest": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "minLength": 1, "maxLength": 120 }
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "customerSignUp": {
+            "$ref": "#/components/schemas/CustomerSignUpMode"
+          }
         },
         "additionalProperties": false,
         "description": "Partial changes of the current tenant."
@@ -5071,7 +5287,8 @@
                 "identity:api-keys:manage",
                 "identity:tenant:manage",
                 "files:read",
-                "files:write"
+                "files:write",
+                "identity:customers:read"
               ]
             }
           }
@@ -5125,7 +5342,8 @@
                 "identity:api-keys:manage",
                 "identity:tenant:manage",
                 "files:read",
-                "files:write"
+                "files:write",
+                "identity:customers:read"
               ]
             }
           }
@@ -5163,7 +5381,8 @@
                 "identity:api-keys:manage",
                 "identity:tenant:manage",
                 "files:read",
-                "files:write"
+                "files:write",
+                "identity:customers:read"
               ]
             }
           }
@@ -6006,7 +6225,8 @@
               "identity:api-keys:manage",
               "identity:tenant:manage",
               "files:read",
-              "files:write"
+              "files:write",
+              "identity:customers:read"
             ]
           },
           "limit": {
@@ -6106,6 +6326,116 @@
         },
         "required": ["targets"],
         "description": "The shard groups a tenant can move to."
+      },
+      "CustomerSignUpMode": {
+        "type": "string",
+        "enum": ["closed", "open"],
+        "description": "Whether people can sign up by themselves as customers of the business."
+      },
+      "CustomerStatus": {
+        "type": "string",
+        "enum": ["pending_verification", "active"],
+        "description": "Status of a customer account of a business."
+      },
+      "CustomerSignUpRequest": {
+        "type": "object",
+        "properties": {
+          "tenant": { "$ref": "#/components/schemas/TenantSlug" },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        },
+        "required": ["tenant", "email", "password", "displayName", "locale"],
+        "additionalProperties": false,
+        "description": "Sign-up of a customer at the business of the tenant named by its slug."
+      },
+      "CustomerSignInRequest": {
+        "type": "object",
+        "properties": {
+          "tenant": { "$ref": "#/components/schemas/TenantSlug" },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "required": ["tenant", "email", "password"],
+        "additionalProperties": false,
+        "description": "Sign-in of a customer at the business of the tenant named by its slug."
+      },
+      "CustomerProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "status": { "$ref": "#/components/schemas/CustomerStatus" },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "emailVerifiedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "email",
+          "displayName",
+          "locale",
+          "status",
+          "createdAt"
+        ],
+        "description": "A customer account of a business."
+      },
+      "CustomerPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerProfile" }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Cursor"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "description": "Page of the customers of a business."
       }
     },
     "securitySchemes": {

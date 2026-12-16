@@ -20,6 +20,18 @@ export class LockoutKeys {
   }
 
   /**
+   * The account of a customer at a business, apart from any staff account with the same email.
+   * @param tenantSlug Slug of the business.
+   * @param email Email of the customer.
+   * @returns The account key.
+   */
+  customer(tenantSlug: string, email: string): string {
+    return this.hasher.digest(
+      `customer:${tenantSlug}:${normalizeEmail(email)}`,
+    );
+  }
+
+  /**
    * The origin of an attempt: the account, or the API key, from an IP.
    * @param subject Account or API key key.
    * @param ip IP of the attempt.

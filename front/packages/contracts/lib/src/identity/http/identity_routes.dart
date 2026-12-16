@@ -2184,4 +2184,135 @@ abstract final class IdentityRoutes {
         validateResponse: AccountDeletionStartedSchema.validateIncoming,
         decodeResponse: AccountDeletionStarted.fromJson,
       );
+
+  /// Registers a customer of the business and sends the verification email. Responds accepted without revealing whether the email already exists.
+  ///
+  /// `POST /v1/customer/sign-up`
+  static const customerSignUp = RouteDescriptor<CustomerSignUpRequest, void>(
+    id: 'identity.customer.sign-up',
+    method: HttpMethod.post,
+    path: '/v1/customer/sign-up',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.body,
+    successStatus: 202,
+    errors: <String>[
+      'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
+      'IDENTITY.PASSWORD.POLICY_VIOLATION',
+      'IDENTITY.PASSWORD.BREACHED',
+      'PLATFORM.RATE_LIMIT.EXCEEDED',
+    ],
+    requiresAuth: false,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: CustomerSignUpRequest.encode,
+    validateRequest: CustomerSignUpRequestSchema.validate,
+  );
+
+  /// Marks the customer email as verified with the received token and activates the account.
+  ///
+  /// `POST /v1/customer/email-verifications/confirm`
+  static const customerConfirmEmail =
+      RouteDescriptor<EmailVerificationConfirmRequest, void>(
+        id: 'identity.customer.email-verifications.confirm',
+        method: HttpMethod.post,
+        path: '/v1/customer/email-verifications/confirm',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.USER.EMAIL_VERIFICATION_INVALID',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: EmailVerificationConfirmRequest.encode,
+        validateRequest: EmailVerificationConfirmRequestSchema.validate,
+      );
+
+  /// Signs a customer in at the business with email and password. Responds with a customer session.
+  ///
+  /// `POST /v1/customer/sign-in`
+  static const customerSignIn =
+      RouteDescriptor<CustomerSignInRequest, SessionTokens>(
+        id: 'identity.customer.sign-in',
+        method: HttpMethod.post,
+        path: '/v1/customer/sign-in',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.AUTH.INVALID_CREDENTIALS',
+          'IDENTITY.AUTH.EMAIL_NOT_VERIFIED',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerSignInRequest.encode,
+        validateRequest: CustomerSignInRequestSchema.validate,
+        validateResponse: SessionTokensSchema.validateIncoming,
+        decodeResponse: SessionTokens.fromJson,
+      );
+
+  /// Returns the account of the signed-in customer.
+  ///
+  /// `GET /v1/customer/me`
+  static const getCustomerProfile = RouteDescriptor<Empty, CustomerProfile>(
+    id: 'identity.customer.me.get',
+    method: HttpMethod.get,
+    path: '/v1/customer/me',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: CustomerProfileSchema.validateIncoming,
+    decodeResponse: CustomerProfile.fromJson,
+  );
+
+  /// Lists the customers of the business, a page at a time.
+  ///
+  /// `GET /v1/customers`
+  static const listCustomers = RouteDescriptor<PageQuery, CustomerPage>(
+    id: 'identity.customers.list',
+    method: HttpMethod.get,
+    path: '/v1/customers',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+      'PLATFORM.VALIDATION.INVALID_INPUT',
+    ],
+    requiresAuth: true,
+    permissions: <String>['identity:customers:read'],
+    platformRoles: <String>[],
+    encodeRequest: PageQuery.encode,
+    validateRequest: PageQuerySchema.validate,
+    validateResponse: CustomerPageSchema.validateIncoming,
+    decodeResponse: CustomerPage.fromJson,
+  );
 }

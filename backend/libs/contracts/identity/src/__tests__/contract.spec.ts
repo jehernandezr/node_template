@@ -41,7 +41,7 @@ import { SessionRevokedEvent } from '../events/identity.events.ts';
 import { RevokeUserSessionsRpc } from '../internal/identity.rpcs.ts';
 
 describe('identity access enums', () => {
-  it('keep the wire values the front already uses and add the identity and files ones', () => {
+  it('keep the wire values the front already uses and add the identity, files and customers ones', () => {
     expect(Object.values(Permission)).toEqual([
       'tasks:read',
       'tasks:write',
@@ -60,6 +60,7 @@ describe('identity access enums', () => {
       'identity:tenant:manage',
       'files:read',
       'files:write',
+      'identity:customers:read',
     ]);
     expect(Object.values(PlatformRole)).toEqual([
       'super_admin',

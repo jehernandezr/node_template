@@ -17,6 +17,7 @@ export enum Permission {
   IdentityTenantManage = 'identity:tenant:manage',
   FilesRead = 'files:read',
   FilesWrite = 'files:write',
+  IdentityCustomersRead = 'identity:customers:read',
 }
 
 /** Platform roles, outside any tenant. */

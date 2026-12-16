@@ -40,15 +40,18 @@ export class EndpointDecorator {
    * @param route Route definition.
    * @param options Tier and access options.
    * @returns The decorator.
-   * @throws Error if a public route declares `auth`: detected when the class loads.
+   * @throws Error if a public or customer route declares `auth`: detected when the class loads.
    */
   static apply(
     route: RouteDefinition,
     options: EndpointOptions = {},
   ): MethodDecorator {
-    if (route.access.kind === AccessKind.Public && options.auth !== undefined) {
+    if (
+      route.access.kind !== AccessKind.Authenticated &&
+      options.auth !== undefined
+    ) {
       throw new Error(
-        `Public route ${route.id} cannot declare auth in @Endpoint`,
+        `Route ${route.id} with ${route.access.kind} access cannot declare auth in @Endpoint`,
       );
     }
     EndpointDecorator.assertIdempotency(route, options);

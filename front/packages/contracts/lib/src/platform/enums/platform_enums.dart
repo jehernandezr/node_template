@@ -439,7 +439,8 @@ enum HttpMethod {
 /// so a new backend value is ignored instead of breaking.
 enum AccessKind {
   public('public'),
-  authenticated('authenticated');
+  authenticated('authenticated'),
+  customer('customer');
 
   const AccessKind(this.wireCode);
 

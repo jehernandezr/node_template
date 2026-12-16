@@ -1,13 +1,19 @@
-import { TenantLifecycle } from '@contracts/identity';
+import { CustomerSignUpMode, TenantLifecycle } from '@contracts/identity';
 import { TenantsFacade } from '../../application/tenants.facade.ts';
 import type { TenantSnapshot } from '../../domain/tenant-snapshot.ts';
 
-/** In-memory tenants. */
+/** In-memory tenants; one added without a customer sign-up mode keeps it closed, like a new tenant. */
 export class InMemoryTenantsFacade extends TenantsFacade {
   private readonly tenants = new Map<string, TenantSnapshot>();
 
-  add(tenant: TenantSnapshot): this {
-    this.tenants.set(tenant.id, tenant);
+  add(
+    tenant: Omit<TenantSnapshot, 'customerSignUp'> &
+      Partial<Pick<TenantSnapshot, 'customerSignUp'>>,
+  ): this {
+    this.tenants.set(tenant.id, {
+      customerSignUp: CustomerSignUpMode.Closed,
+      ...tenant,
+    });
     return this;
   }
 
@@ -17,6 +23,12 @@ export class InMemoryTenantsFacade extends TenantsFacade {
       throw new Error('Tenant not found');
     }
     return tenant;
+  }
+
+  override async findBySlug(slug: string): Promise<TenantSnapshot | null> {
+    return (
+      [...this.tenants.values()].find((tenant) => tenant.slug === slug) ?? null
+    );
   }
 
   override async assertActive(tenantId: string): Promise<void> {

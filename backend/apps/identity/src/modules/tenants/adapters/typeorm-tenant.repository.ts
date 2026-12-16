@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  CustomerSignUpMode,
   PlanFeature,
   TenantKind,
   TenantLifecycle,
@@ -49,6 +50,7 @@ export class TypeOrmTenantRepository
       kind: row.kind as TenantKind,
       status: row.status as TenantLifecycle,
       statusReason: row.statusReason,
+      customerSignUp: row.customerSignUp as CustomerSignUpMode,
       ...(row.pinnedApiVersion === null
         ? {}
         : { pinnedApiVersion: row.pinnedApiVersion }),
@@ -73,6 +75,7 @@ export class TypeOrmTenantRepository
     row.kind = state.kind;
     row.status = state.status;
     row.statusReason = state.statusReason;
+    row.customerSignUp = state.customerSignUp;
     row.pinnedApiVersion = state.pinnedApiVersion ?? null;
     row.planFeatures =
       state.planFeatures === undefined ? null : [...state.planFeatures];

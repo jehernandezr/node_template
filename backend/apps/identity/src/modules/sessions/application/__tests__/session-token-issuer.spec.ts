@@ -3,12 +3,16 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { AuthMethodReference, ClientPlatform } from '@contracts/identity';
+import {
+  AuthMethodReference,
+  ClientPlatform,
+  TokenAudience,
+} from '@contracts/identity';
 import { DurationMs } from '@platform/kernel';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.ts';
-import { Session } from '../../domain/session.ts';
+import { Session, type SessionAudience } from '../../domain/session.ts';
 import { SessionToken } from '../../domain/session-token.ts';
 import { SessionTokenIssuer } from '../session-token-issuer.ts';
 
@@ -18,18 +22,20 @@ const HOME_TENANT_ID = ids.next().toString();
 const START = new FixedClock().now();
 
 class IssuerHarness {
+  readonly tokens = new InMemoryTokensFacade();
   readonly issuer = new SessionTokenIssuer(
-    new InMemoryTokensFacade(),
+    this.tokens,
     new SecretGenerator(new FixedRandomSource()),
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
   );
 
-  aSession(): Session {
+  aSession(audience: SessionAudience = TokenAudience.Api): Session {
     return Session.open({
       id: ids.next().toString(),
       userId: ids.next().toString(),
       homeTenantId: HOME_TENANT_ID,
       activeTenantId: HOME_TENANT_ID,
+      audience,
       deviceName: 'web',
       platform: ClientPlatform.Web,
       tokenSalt: this.issuer.newSalt(),
@@ -84,6 +90,42 @@ describe('SessionTokenIssuer', () => {
         false,
       );
       expect(harness.issuer.matches(session, 1, other.secret)).toBe(false);
+    });
+  });
+
+  describe('when it signs the access token', () => {
+    it('signs a staff token for a staff session', async () => {
+      const harness = new IssuerHarness();
+      const session = harness.aSession();
+
+      await harness.issuer.accessToken(session);
+
+      expect(harness.tokens.issued).toEqual([
+        expect.objectContaining({
+          userId: session.snapshot().userId,
+          tenantId: HOME_TENANT_ID,
+        }),
+      ]);
+      expect(harness.tokens.issuedToCustomers).toEqual([]);
+    });
+
+    it('signs a customer token for a customer session, with its business as tenant', async () => {
+      const harness = new IssuerHarness();
+      const session = harness.aSession(TokenAudience.Customer);
+
+      await harness.issuer.accessToken(session);
+
+      expect(harness.tokens.issuedToCustomers).toEqual([
+        {
+          customerId: session.snapshot().userId,
+          tenantId: HOME_TENANT_ID,
+          sessionId: session.id,
+          authMethods: [AuthMethodReference.Password],
+          authTime: START,
+          sessionExpiresAt: session.snapshot().absoluteExpiresAt,
+        },
+      ]);
+      expect(harness.tokens.issued).toEqual([]);
     });
   });
 });

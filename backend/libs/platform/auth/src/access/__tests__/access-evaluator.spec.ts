@@ -12,6 +12,7 @@ import {
 import { ActorType } from '@platform/observability';
 import type {
   Actor,
+  CustomerActor,
   ServiceAccountActor,
   SystemActor,
   UserActor,
@@ -61,6 +62,21 @@ class Fixtures {
     };
   }
 
+  static customer(): CustomerActor {
+    return {
+      kind: ActorType.Customer,
+      customerId: ids.next().toString(),
+      tenantId: AccessTokenBuilder.TENANT_ID,
+      sessionId: AccessTokenBuilder.SESSION_ID,
+      authMethods: [AuthMethodReference.Password],
+      authTime: NOW_SECONDS,
+      permissionVersion: '0.0',
+      region: 'us',
+      sessionExpiresAt: NOW_SECONDS + 3600,
+      tokenId: JTI,
+    };
+  }
+
   static system(): SystemActor {
     return { kind: ActorType.System, name: 'scheduler' };
   }
@@ -92,6 +108,33 @@ describe('AccessEvaluator', () => {
       expect(decide(Access.public(), Fixtures.system())).toEqual({
         outcome: AccessOutcome.Allowed,
       });
+    });
+  });
+
+  describe('customer routes', () => {
+    const empty = Fixtures.grant({ permissions: [] });
+
+    it('allows a customer of the business on a customer route', () => {
+      expect(decide(Access.customer(), Fixtures.customer(), empty)).toEqual({
+        outcome: AccessOutcome.Allowed,
+      });
+    });
+
+    it.each<[string, Actor]>([
+      ['a staff user', Fixtures.user()],
+      ['a service account', Fixtures.serviceAccount()],
+      ['the system', Fixtures.system()],
+    ])('forbids %s on a customer route', (_name, actor) => {
+      expect(decide(Access.customer(), actor)).toEqual({
+        outcome: AccessOutcome.Forbidden,
+        missing: [],
+      });
+    });
+
+    it('forbids a customer on a staff route, even one without permissions', () => {
+      expect(
+        decide(Access.authenticated(), Fixtures.customer(), empty),
+      ).toEqual({ outcome: AccessOutcome.Forbidden, missing: [] });
     });
   });
 

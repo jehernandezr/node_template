@@ -29,6 +29,7 @@ import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.ts
 import { TenantsModule } from './modules/tenants/tenants.module.ts';
 import { UsersModule } from './modules/users/users.module.ts';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.ts';
+import { CustomersModule } from './modules/customers/customers.module.ts';
 // generated:modules:imports
 
 /** Identity definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
@@ -70,6 +71,7 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
         ...AccessModule.shardMigrations,
         ...InvitationsModule.shardMigrations,
         ...ApiKeysModule.shardMigrations,
+        ...CustomersModule.shardMigrations,
         // generated:modules
       ],
     },

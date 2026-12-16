@@ -44,6 +44,7 @@ export enum IdentityErrorCode {
   ApiKeyIpNotAllowed = 'IDENTITY.API_KEY.IP_NOT_ALLOWED',
   ApiKeyPermissionNotGrantable = 'IDENTITY.API_KEY.PERMISSION_NOT_GRANTABLE',
   ServiceAccountDisabled = 'IDENTITY.SERVICE_ACCOUNT.DISABLED',
+  CustomerSignUpClosed = 'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
 }
 
 /** Ids of the public routes of identity. */
@@ -124,6 +125,11 @@ export enum IdentityRoute {
   RotateApiKey = 'identity.api-keys.rotate',
   RevokeApiKey = 'identity.api-keys.revoke',
   StartAccountDeletion = 'identity.me.deletion',
+  CustomerSignUp = 'identity.customer.sign-up',
+  CustomerConfirmEmail = 'identity.customer.email-verifications.confirm',
+  CustomerSignIn = 'identity.customer.sign-in',
+  GetCustomerProfile = 'identity.customer.me.get',
+  ListCustomers = 'identity.customers.list',
 }
 
 /** Ids of the internal RPCs of identity. */

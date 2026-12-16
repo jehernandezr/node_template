@@ -165,6 +165,14 @@ export class EndpointContextInterceptor implements NestInterceptor {
         actorType: ActorType.ServiceAccount,
       };
     }
+    if (ActorGuards.isCustomer(actor)) {
+      return {
+        tenantId: actor.tenantId,
+        actorId: actor.customerId,
+        actorType: ActorType.Customer,
+        region: actor.region,
+      };
+    }
     return { actorId: actor.name, actorType: ActorType.System };
   }
 }

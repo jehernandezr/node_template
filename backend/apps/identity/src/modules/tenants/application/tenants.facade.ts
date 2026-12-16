@@ -10,6 +10,12 @@ export abstract class TenantsFacade {
    */
   abstract get(tenantId: string): Promise<TenantSnapshot>;
   /**
+   * Reads the tenant that holds a slug, if this region serves it.
+   * @param slug Slug of the tenant.
+   * @returns The tenant, or `null` when no tenant holds the slug or it lives in another region.
+   */
+  abstract findBySlug(slug: string): Promise<TenantSnapshot | null>;
+  /**
    * Checks that the tenant is active.
    * @param tenantId Tenant to check.
    * @throws DomainError `IDENTITY.TENANT.SUSPENDED` if the tenant is not active.

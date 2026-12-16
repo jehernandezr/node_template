@@ -74,7 +74,22 @@ describe('RateLimitGate', () => {
       permissions: [],
     };
     const system: Actor = { kind: ActorType.System, name: 'job' };
+    const customer: Actor = {
+      kind: ActorType.Customer,
+      customerId: 'customer',
+      tenantId: 'tenant',
+      sessionId: 's',
+      authMethods: [],
+      authTime: 0,
+      permissionVersion: '0.0',
+      region: 'us',
+      sessionExpiresAt: 0,
+      tokenId: 't',
+    };
 
+    expect(RateLimitGate.keyFor(RateLimitTier.Standard, client, customer)).toBe(
+      'actor:tenant:customer',
+    );
     expect(RateLimitGate.keyFor(RateLimitTier.Standard, client, user)).toBe(
       'actor:tenant:user',
     );

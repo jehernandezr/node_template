@@ -1,6 +1,7 @@
 export * from './actor/actor.ts';
 export * from './actor/actor-guards.ts';
 export * from './actor/acting-member.ts';
+export * from './actor/acting-customer.ts';
 export * from './actor/acting-user.ts';
 export * from './errors/auth-error-code.enum.ts';
 export * from './errors/auth-error-catalog.ts';

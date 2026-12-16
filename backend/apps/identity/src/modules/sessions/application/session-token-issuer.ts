@@ -52,7 +52,8 @@ export class SessionTokenIssuer {
   }
 
   /**
-   * The session's access token with its active tenant, its methods and its absolute cap.
+   * The session's access token with its active tenant, its methods and its absolute cap: a customer token for a
+   * customer session, a staff token otherwise.
    * @param session Session to sign.
    * @returns The access token and its expiry.
    */
@@ -60,6 +61,16 @@ export class SessionTokenIssuer {
     session: Session,
   ): Promise<Pick<SessionTokens, 'accessToken'> & { accessExpiresAt: Date }> {
     const state = session.snapshot();
+    if (session.isCustomer()) {
+      return this.tokens.issueCustomer({
+        customerId: state.userId,
+        tenantId: state.homeTenantId,
+        sessionId: state.id,
+        authMethods: state.amr,
+        authTime: state.authTime,
+        sessionExpiresAt: state.absoluteExpiresAt,
+      });
+    }
     return this.tokens.issue({
       userId: state.userId,
       tenantId: state.activeTenantId,

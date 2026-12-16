@@ -68,6 +68,9 @@ export class EndpointAuthorizer {
       }
       return this.resolver.resolve(actor.tenantId, actor.userId);
     }
+    if (ActorGuards.isCustomer(actor)) {
+      return EndpointAuthorizer.emptyGrant(actor.permissionVersion);
+    }
     if (ActorGuards.isServiceAccount(actor)) {
       return {
         permissions: actor.permissions,

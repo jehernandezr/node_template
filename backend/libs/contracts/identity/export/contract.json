@@ -32,7 +32,8 @@
         },
         { "name": "IdentityTenantManage", "value": "identity:tenant:manage" },
         { "name": "FilesRead", "value": "files:read" },
-        { "name": "FilesWrite", "value": "files:write" }
+        { "name": "FilesWrite", "value": "files:write" },
+        { "name": "IdentityCustomersRead", "value": "identity:customers:read" }
       ]
     },
     "PlatformRole": {
@@ -108,7 +109,8 @@
     "TokenAudience": {
       "values": [
         { "name": "Api", "value": "api" },
-        { "name": "Backoffice", "value": "backoffice" }
+        { "name": "Backoffice", "value": "backoffice" },
+        { "name": "Customer", "value": "customer" }
       ]
     },
     "TenantRole": {
@@ -195,6 +197,18 @@
       "values": [
         { "name": "Active", "value": "active" },
         { "name": "Disabled", "value": "disabled" }
+      ]
+    },
+    "CustomerSignUpMode": {
+      "values": [
+        { "name": "Closed", "value": "closed" },
+        { "name": "Open", "value": "open" }
+      ]
+    },
+    "CustomerStatus": {
+      "values": [
+        { "name": "PendingVerification", "value": "pending_verification" },
+        { "name": "Active", "value": "active" }
       ]
     },
     "IdentityErrorCode": {
@@ -314,6 +328,10 @@
         {
           "name": "ServiceAccountDisabled",
           "value": "IDENTITY.SERVICE_ACCOUNT.DISABLED"
+        },
+        {
+          "name": "CustomerSignUpClosed",
+          "value": "IDENTITY.CUSTOMER.SIGN_UP_CLOSED"
         }
       ]
     },
@@ -472,7 +490,15 @@
         { "name": "CreateApiKey", "value": "identity.api-keys.create" },
         { "name": "RotateApiKey", "value": "identity.api-keys.rotate" },
         { "name": "RevokeApiKey", "value": "identity.api-keys.revoke" },
-        { "name": "StartAccountDeletion", "value": "identity.me.deletion" }
+        { "name": "StartAccountDeletion", "value": "identity.me.deletion" },
+        { "name": "CustomerSignUp", "value": "identity.customer.sign-up" },
+        {
+          "name": "CustomerConfirmEmail",
+          "value": "identity.customer.email-verifications.confirm"
+        },
+        { "name": "CustomerSignIn", "value": "identity.customer.sign-in" },
+        { "name": "GetCustomerProfile", "value": "identity.customer.me.get" },
+        { "name": "ListCustomers", "value": "identity.customers.list" }
       ]
     },
     "IdentityRpc": {
@@ -698,7 +724,8 @@
         "identity:api-keys:manage",
         "identity:tenant:manage",
         "files:read",
-        "files:write"
+        "files:write",
+        "identity:customers:read"
       ],
       "description": "Permission within a tenant."
     },
@@ -762,7 +789,7 @@
     },
     "TokenAudience": {
       "type": "string",
-      "enum": ["api", "backoffice"],
+      "enum": ["api", "backoffice", "customer"],
       "description": "Audience of an access token."
     },
     "AccessTokenClaims": {
@@ -1916,9 +1943,18 @@
         "name": { "type": "string", "minLength": 1, "maxLength": 120 },
         "region": { "type": "string", "minLength": 1, "maxLength": 32 },
         "kind": { "$ref": "#/schemas/TenantKind" },
-        "status": { "$ref": "#/schemas/TenantLifecycle" }
+        "status": { "$ref": "#/schemas/TenantLifecycle" },
+        "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" }
       },
-      "required": ["id", "slug", "name", "region", "kind", "status"],
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "region",
+        "kind",
+        "status",
+        "customerSignUp"
+      ],
       "description": "Tenant visible to its members."
     },
     "TenantListItem": {
@@ -1930,6 +1966,7 @@
         "region": { "type": "string", "minLength": 1, "maxLength": 32 },
         "kind": { "$ref": "#/schemas/TenantKind" },
         "status": { "$ref": "#/schemas/TenantLifecycle" },
+        "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" },
         "createdAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         }
@@ -1941,6 +1978,7 @@
         "region",
         "kind",
         "status",
+        "customerSignUp",
         "createdAt"
       ],
       "description": "Tenant in the list of tenants of the platform."
@@ -1993,7 +2031,8 @@
     "UpdateTenantRequest": {
       "type": "object",
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 120 }
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" }
       },
       "additionalProperties": false,
       "description": "Partial changes of the current tenant."
@@ -2284,7 +2323,8 @@
               "identity:api-keys:manage",
               "identity:tenant:manage",
               "files:read",
-              "files:write"
+              "files:write",
+              "identity:customers:read"
             ]
           }
         }
@@ -2336,7 +2376,8 @@
               "identity:api-keys:manage",
               "identity:tenant:manage",
               "files:read",
-              "files:write"
+              "files:write",
+              "identity:customers:read"
             ]
           }
         }
@@ -2372,7 +2413,8 @@
               "identity:api-keys:manage",
               "identity:tenant:manage",
               "files:read",
-              "files:write"
+              "files:write",
+              "identity:customers:read"
             ]
           }
         }
@@ -3165,7 +3207,8 @@
             "identity:api-keys:manage",
             "identity:tenant:manage",
             "files:read",
-            "files:write"
+            "files:write",
+            "identity:customers:read"
           ]
         },
         "limit": {
@@ -3257,6 +3300,112 @@
       },
       "required": ["targets"],
       "description": "The shard groups a tenant can move to."
+    },
+    "CustomerSignUpMode": {
+      "type": "string",
+      "enum": ["closed", "open"],
+      "description": "Whether people can sign up by themselves as customers of the business."
+    },
+    "CustomerStatus": {
+      "type": "string",
+      "enum": ["pending_verification", "active"],
+      "description": "Status of a customer account of a business."
+    },
+    "CustomerSignUpRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "password": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        }
+      },
+      "required": ["tenant", "email", "password", "displayName", "locale"],
+      "additionalProperties": false,
+      "description": "Sign-up of a customer at the business of the tenant named by its slug."
+    },
+    "CustomerSignInRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "password": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["tenant", "email", "password"],
+      "additionalProperties": false,
+      "description": "Sign-in of a customer at the business of the tenant named by its slug."
+    },
+    "CustomerProfile": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "status": { "$ref": "#/schemas/CustomerStatus" },
+        "createdAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "emailVerifiedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "email",
+        "displayName",
+        "locale",
+        "status",
+        "createdAt"
+      ],
+      "description": "A customer account of a business."
+    },
+    "CustomerPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerProfile" }
+        },
+        "nextCursor": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Cursor" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["items", "nextCursor"],
+      "description": "Page of the customers of a business."
     }
   },
   "routes": [
@@ -5205,6 +5354,124 @@
       ],
       "access": { "kind": "authenticated", "mfaMaxAgeMinutes": 10 },
       "description": "Starts the deletion of the account of the authenticated user, unless they are the last owner of a tenant with other members. The saga is read with its id."
+    },
+    {
+      "name": "customerSignUp",
+      "id": "identity.customer.sign-up",
+      "method": "POST",
+      "path": "/v1/customer/sign-up",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSignUpRequest" },
+      "response": null,
+      "successStatus": 202,
+      "errors": [
+        "IDENTITY.CUSTOMER.SIGN_UP_CLOSED",
+        "IDENTITY.PASSWORD.POLICY_VIOLATION",
+        "IDENTITY.PASSWORD.BREACHED",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "public" },
+      "description": "Registers a customer of the business and sends the verification email. Responds accepted without revealing whether the email already exists."
+    },
+    {
+      "name": "customerConfirmEmail",
+      "id": "identity.customer.email-verifications.confirm",
+      "method": "POST",
+      "path": "/v1/customer/email-verifications/confirm",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/EmailVerificationConfirmRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.USER.EMAIL_VERIFICATION_INVALID",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "public" },
+      "description": "Marks the customer email as verified with the received token and activates the account."
+    },
+    {
+      "name": "customerSignIn",
+      "id": "identity.customer.sign-in",
+      "method": "POST",
+      "path": "/v1/customer/sign-in",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSignInRequest" },
+      "response": { "$ref": "#/schemas/SessionTokens" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.AUTH.INVALID_CREDENTIALS",
+        "IDENTITY.AUTH.EMAIL_NOT_VERIFIED",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "public" },
+      "description": "Signs a customer in at the business with email and password. Responds with a customer session."
+    },
+    {
+      "name": "getCustomerProfile",
+      "id": "identity.customer.me.get",
+      "method": "GET",
+      "path": "/v1/customer/me",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerProfile" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Returns the account of the signed-in customer."
+    },
+    {
+      "name": "listCustomers",
+      "id": "identity.customers.list",
+      "method": "GET",
+      "path": "/v1/customers",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [
+        { "name": "limit", "kind": "number", "list": false },
+        { "name": "after", "kind": "string", "list": false }
+      ],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/PageQuery"
+      },
+      "response": { "$ref": "#/schemas/CustomerPage" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.VALIDATION.INVALID_INPUT"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["identity:customers:read"]
+      },
+      "description": "Lists the customers of the business, a page at a time."
     }
   ],
   "calls": [
@@ -6178,6 +6445,15 @@
         "audience": "public",
         "messageKey": "error_identity_service_account_disabled",
         "description": "The service account is disabled."
+      },
+      {
+        "name": "CustomerSignUpClosed",
+        "code": "IDENTITY.CUSTOMER.SIGN_UP_CLOSED",
+        "httpStatus": 403,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_sign_up_closed",
+        "description": "This business does not take customer sign-ups."
       }
     ]
   }

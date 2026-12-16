@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { TokenAudience } from '@contracts/identity';
 import { Clock, IdGenerator, UseCase } from '@platform/kernel';
 import {
   deviceNameFrom,
@@ -16,7 +17,8 @@ import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /**
  * Opens a session in the requested tenant, in the last one the user used if they are still a member, or in their
- * default tenant. The row is written in the user's shard; the access token is signed afterwards.
+ * default tenant. The row is written in the user's shard; the access token is signed afterwards. A customer session
+ * opens in the customer's business and does not touch the staff user's last tenant.
  */
 @Injectable()
 export class CreateSessionUseCase implements UseCase<
@@ -35,7 +37,11 @@ export class CreateSessionUseCase implements UseCase<
   ) {}
 
   async execute(input: CreateSessionInput): Promise<IssuedSession> {
-    const tenantId = await this.tenantFor(input);
+    const audience = input.audience ?? TokenAudience.Api;
+    const customer = audience === TokenAudience.Customer;
+    const tenantId = customer
+      ? input.user.homeTenantId
+      : await this.tenantFor(input);
     await this.tenants.assertActive(tenantId);
     const now = this.clock.now();
     const absoluteExpiresAt = new Date(
@@ -46,6 +52,7 @@ export class CreateSessionUseCase implements UseCase<
       userId: input.user.userId,
       homeTenantId: input.user.homeTenantId,
       activeTenantId: tenantId,
+      audience,
       ...(input.deviceId === undefined ? {} : { deviceId: input.deviceId }),
       deviceName: deviceNameFrom(input.client.userAgent),
       platform: platformFromUserAgent(input.client.userAgent),
@@ -70,7 +77,9 @@ export class CreateSessionUseCase implements UseCase<
         : { userAgent: input.client.userAgent }),
     });
     await this.sessions.forUser(input.user).insert(session);
-    await this.users.setLastTenant(input.user, tenantId);
+    if (!customer) {
+      await this.users.setLastTenant(input.user, tenantId);
+    }
     const access = await this.issuer.accessToken(session);
     return {
       sessionId: session.id,

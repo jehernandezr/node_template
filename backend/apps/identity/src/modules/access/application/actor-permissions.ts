@@ -11,10 +11,14 @@ export class ActorPermissions {
   /**
    * Reads the effective permissions of an actor in its tenant: a member's or a service account's.
    * @param actor Actor of the request; none for an anonymous one.
-   * @returns Its permissions, empty without an actor.
+   * @returns Its permissions, empty without an actor and for a business's customer, who holds no staff permission.
    */
   async of(actor: Actor | null): Promise<readonly Permission[]> {
-    if (actor === null || ActorGuards.isSystem(actor)) {
+    if (
+      actor === null ||
+      ActorGuards.isSystem(actor) ||
+      ActorGuards.isCustomer(actor)
+    ) {
       return [];
     }
     if (ActorGuards.isServiceAccount(actor)) {

@@ -181,7 +181,8 @@
     "AccessKind": {
       "values": [
         { "name": "Public", "value": "public" },
-        { "name": "Authenticated", "value": "authenticated" }
+        { "name": "Authenticated", "value": "authenticated" },
+        { "name": "Customer", "value": "customer" }
       ]
     },
     "MessageKind": {

@@ -466,6 +466,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La cuenta de servicio está deshabilitada.';
 
   @override
+  String get error_identity_customer_sign_up_closed =>
+      'Este negocio no está aceptando nuevas cuentas de clientes.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Tu plan no incluye esta función.';
 

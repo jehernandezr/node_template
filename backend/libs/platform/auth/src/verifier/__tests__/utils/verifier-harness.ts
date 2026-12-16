@@ -3,9 +3,10 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import { AccessTokenBuilder } from '../../../__tests__/utils/access-token-builder.ts';
 import { InMemoryAuthState } from '../../../__tests__/utils/in-memory-auth-state.ts';
 import { TestKeyPair } from '../../../__tests__/utils/test-key-pair.ts';
-import type { UserActor } from '../../../actor/actor.ts';
+import type { CustomerActor, UserActor } from '../../../actor/actor.ts';
 import type { JwksKeySource } from '../../../jwks/jwks-key-source.ts';
 import { AccessTokenVerifier } from '../../access-token-verifier.ts';
+import type { StaffTokenAudience } from '../../verify-options.ts';
 import { FailingAuthStateReader } from './failing-auth-state-reader.ts';
 import { StubAccessResolver } from './stub-access-resolver.ts';
 
@@ -77,8 +78,12 @@ export class VerifierHarness {
 
   verify(
     token: string,
-    audience: TokenAudience = TokenAudience.Api,
+    audience: StaffTokenAudience = TokenAudience.Api,
   ): Promise<UserActor> {
     return this.verifier.verify(token, { audience });
+  }
+
+  verifyCustomer(token: string): Promise<CustomerActor> {
+    return this.verifier.verifyCustomer(token);
   }
 }

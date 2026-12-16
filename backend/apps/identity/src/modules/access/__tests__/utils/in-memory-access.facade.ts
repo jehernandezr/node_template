@@ -101,7 +101,9 @@ export class InMemoryAccessFacade extends AccessFacade {
     groupIds: readonly string[],
   ): Promise<void> {
     const granted =
-      actor === null || ActorGuards.isSystem(actor)
+      actor === null ||
+      ActorGuards.isSystem(actor) ||
+      ActorGuards.isCustomer(actor)
         ? []
         : ActorGuards.isServiceAccount(actor)
           ? actor.permissions

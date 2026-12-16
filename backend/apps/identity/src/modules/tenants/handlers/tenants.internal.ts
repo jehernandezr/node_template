@@ -22,6 +22,7 @@ import {
 } from '@contracts/identity';
 import { ListTenantsUseCase } from '../application/list-tenants.use-case.ts';
 import { TenantReader } from '../application/tenant-reader.ts';
+import { TenantSummaryView } from '../application/tenant-summary-view.ts';
 import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.ts';
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
 
@@ -150,14 +151,7 @@ export class TenantsInternalHandler {
   ): Promise<HandlerResult<TenantSummary>> {
     const tenant = await this.reader.get(input.tenantId);
     return {
-      outcome: RpcOutcome.success({
-        id: tenant.id,
-        slug: tenant.slug,
-        name: tenant.name,
-        region: tenant.region,
-        kind: tenant.kind,
-        status: tenant.status,
-      }),
+      outcome: RpcOutcome.success(TenantSummaryView.summary(tenant)),
     };
   }
 }

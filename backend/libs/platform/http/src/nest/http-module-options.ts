@@ -1,5 +1,5 @@
 import type { ErrorCatalogEntry, ServiceContract } from '@contracts/platform';
-import type { TokenAudience } from '@contracts/identity';
+import type { StaffTokenAudience } from '@platform/auth';
 
 /** Options of `HttpModule.forRoot`. */
 export interface HttpModuleOptions {
@@ -14,7 +14,7 @@ export interface HttpModuleOptions {
    */
   readonly catalogs?: readonly (readonly ErrorCatalogEntry[])[];
   /** Audience the `aud` claim of an access token must name. Defaults to `TokenAudience.Api`. */
-  readonly audience?: TokenAudience;
+  readonly audience?: StaffTokenAudience;
   /**
    * Overrides what `ContractOutputInterceptor` does with a response that breaks its schema: `true` fails it, `false`
    * skips the check. Without a value, it fails outside `DEPLOY_ENVIRONMENT=prod` and is logged and counted in `prod`.

@@ -11,6 +11,7 @@ import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { CustomersFacade } from '../../customers/index.ts';
 import { TenantsFacade } from '../../tenants/index.ts';
 import { UsersFacade } from '../../users/index.ts';
 import { GenerationMatch, Session } from '../domain/session.ts';
@@ -32,7 +33,8 @@ interface RefreshOutcome {
  * the new generation, and its retry would revoke the session as theft. A token of the previous generation
  * within the grace receives the current session token without rotating again (two tabs, or a retry after a
  * lost answer); outside of it, it revokes the session. A generation whose secret does not verify answers as
- * an unknown token and does not touch the session, and so does a home tenant the directory does not know.
+ * an unknown token and does not touch the session, and so does a home tenant the directory does not know. A
+ * customer session checks the customer account instead of a staff user.
  */
 @Injectable()
 export class RefreshSessionUseCase implements UseCase<
@@ -49,6 +51,7 @@ export class RefreshSessionUseCase implements UseCase<
     private readonly issuer: SessionTokenIssuer,
     private readonly revoker: SessionRevoker,
     private readonly users: UsersFacade,
+    private readonly customers: CustomersFacade,
     private readonly tenants: TenantsFacade,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
@@ -62,7 +65,8 @@ export class RefreshSessionUseCase implements UseCase<
    * @throws AuthenticationError `PLATFORM.AUTH.UNAUTHENTICATED` for an unknown or malformed token.
    * @throws IdentityError `IDENTITY.SESSION.REUSED` if a rotated token comes back after the grace.
    * @throws IdentityError `IDENTITY.SESSION.REVOKED`, `IDENTITY.SESSION.EXPIRED`, `IDENTITY.USER.SUSPENDED`
-   *   or `IDENTITY.TENANT.SUSPENDED` when the session can no longer be used.
+   *   or `IDENTITY.TENANT.SUSPENDED` when the session can no longer be used; `IDENTITY.SESSION.REVOKED` too when
+   *   the customer of a customer session no longer has an active account.
    */
   async execute(text: string | null): Promise<SessionTokens> {
     const token = text === null ? null : SessionToken.parse(text);
@@ -103,6 +107,18 @@ export class RefreshSessionUseCase implements UseCase<
   }
 
   private async assertUsable(ref: UserRef, session: Session): Promise<void> {
+    if (session.isCustomer()) {
+      await this.customers.assertActive({
+        customerId: ref.userId,
+        tenantId: ref.homeTenantId,
+      });
+    } else {
+      await this.assertUserUsable(ref);
+    }
+    await this.tenants.assertActive(session.snapshot().activeTenantId);
+  }
+
+  private async assertUserUsable(ref: UserRef): Promise<void> {
     const user = await this.users.getByRef(ref);
     if (user.status === UserStatus.Suspended) {
       throw new IdentityError(IdentityErrorCode.UserSuspended);
@@ -110,7 +126,6 @@ export class RefreshSessionUseCase implements UseCase<
     if (user.status === UserStatus.Deleted) {
       throw new IdentityError(IdentityErrorCode.SessionRevoked);
     }
-    await this.tenants.assertActive(session.snapshot().activeTenantId);
   }
 
   private async rotate(

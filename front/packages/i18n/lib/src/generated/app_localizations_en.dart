@@ -463,6 +463,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The service account is disabled.';
 
   @override
+  String get error_identity_customer_sign_up_closed =>
+      'This business is not accepting new customer accounts.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Your plan does not include this feature.';
 

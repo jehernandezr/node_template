@@ -1,4 +1,5 @@
 import type {
+  CustomerSignUpMode,
   PlanFeature,
   TenantKind,
   TenantLifecycle,
@@ -12,6 +13,7 @@ export interface TenantSnapshot {
   readonly region: string;
   readonly kind: TenantKind;
   readonly status: TenantLifecycle;
+  readonly customerSignUp: CustomerSignUpMode;
   readonly pinnedApiVersion?: string;
   readonly planFeatures?: readonly PlanFeature[];
 }

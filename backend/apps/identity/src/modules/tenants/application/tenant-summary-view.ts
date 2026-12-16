@@ -17,6 +17,7 @@ export class TenantSummaryView {
       region: state.region,
       kind: state.kind,
       status: state.status,
+      customerSignUp: state.customerSignUp,
       ...(state.pinnedApiVersion === undefined
         ? {}
         : { pinnedApiVersion: state.pinnedApiVersion }),
@@ -39,6 +40,7 @@ export class TenantSummaryView {
       region: state.region,
       kind: state.kind,
       status: state.status,
+      customerSignUp: state.customerSignUp,
     };
   }
 }

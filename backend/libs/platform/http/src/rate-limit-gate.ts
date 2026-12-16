@@ -48,6 +48,9 @@ export class RateLimitGate {
     if (ActorGuards.isServiceAccount(actor)) {
       return `actor:${actor.tenantId}:${actor.serviceAccountId}`;
     }
+    if (ActorGuards.isCustomer(actor)) {
+      return `actor:${actor.tenantId}:${actor.customerId}`;
+    }
     return `system:${actor.name}`;
   }
 }

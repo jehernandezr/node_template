@@ -45,4 +45,8 @@ export const Access = {
     }
     return Object.freeze(requirement);
   },
+  /** Route of a business's customer, with a customer access token of that tenant. */
+  customer(): AccessRequirement {
+    return Object.freeze({ kind: AccessKind.Customer });
+  },
 } as const;

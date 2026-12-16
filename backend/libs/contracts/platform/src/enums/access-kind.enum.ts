@@ -4,4 +4,6 @@ export enum AccessKind {
   Public = 'public',
   /** Requires a valid access token. */
   Authenticated = 'authenticated',
+  /** Requires a customer access token of the tenant's business, never a staff one. */
+  Customer = 'customer',
 }

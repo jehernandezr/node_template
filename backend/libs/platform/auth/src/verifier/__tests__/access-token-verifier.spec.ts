@@ -117,6 +117,60 @@ describe('AccessTokenVerifier', () => {
     });
   });
 
+  describe('a customer token', () => {
+    const customerToken = (harness: VerifierHarness): string =>
+      harness.token(
+        AccessTokenBuilder.aToken(harness.nowSeconds).withClaims({
+          aud: TokenAudience.Customer,
+          htid: TENANT_ID,
+          pv: '0.0',
+        }),
+      );
+
+    it('returns the customer of the business, without checking staff permission versions', async () => {
+      const harness = await VerifierHarness.create();
+
+      const actor = await harness.verifyCustomer(customerToken(harness));
+
+      expect(actor).toEqual({
+        kind: ActorType.Customer,
+        customerId: USER_ID,
+        tenantId: TENANT_ID,
+        sessionId: SESSION_ID,
+        authMethods: ['pwd'],
+        authTime: harness.nowSeconds,
+        permissionVersion: '0.0',
+        region: 'us',
+        sessionExpiresAt: harness.nowSeconds + 28_800,
+        tokenId: JTI,
+      });
+    });
+
+    it('rejects a staff token as a customer token and a customer token as a staff one', async () => {
+      const harness = await VerifierHarness.create();
+
+      await expect(
+        harness.verifyCustomer(harness.token()),
+      ).rejects.toMatchObject({ code: UNAUTHENTICATED });
+      await expect(
+        harness.verify(customerToken(harness)),
+      ).rejects.toMatchObject({ code: UNAUTHENTICATED });
+    });
+
+    it('rejects a customer token of a revoked session', async () => {
+      const harness = await VerifierHarness.create();
+      await harness.state.revokeSession(
+        SESSION_ID,
+        60_000,
+        RevocationReason.Logout,
+      );
+
+      await expect(
+        harness.verifyCustomer(customerToken(harness)),
+      ).rejects.toMatchObject({ code: IdentityErrorCode.SessionRevoked });
+    });
+  });
+
   describe('tokens rejected as UNAUTHENTICATED', () => {
     it.each<[string, (harness: VerifierHarness) => string]>([
       [

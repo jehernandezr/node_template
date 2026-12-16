@@ -13,8 +13,6 @@ import { StartAccountDeletionUseCase } from './application/start-account-deletio
 import { SweepReservedLookupsJob } from './handlers/sweep-reserved-lookups.job.ts';
 import { SweepReservedLookupsUseCase } from './application/sweep-reserved-lookups.use-case.ts';
 import { UpdateMyProfileUseCase } from './application/update-my-profile.use-case.ts';
-import { EmailProofStore } from './ports/email-proof-store.ts';
-import { EphemeralEmailProofStore } from './adapters/ephemeral-email-proof-store.ts';
 import { UsersController } from './handlers/users.controller.ts';
 import { UsersInternalHandler } from './handlers/users.internal.ts';
 
@@ -52,7 +50,6 @@ import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
   ],
   controllers: [UsersController],
   providers: [
-    { provide: EmailProofStore, useClass: EphemeralEmailProofStore },
     RegisterUserUseCase,
     ConfirmEmailVerificationUseCase,
     ResendEmailVerificationUseCase,

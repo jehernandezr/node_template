@@ -112,6 +112,13 @@ export class IdempotencyInterceptor implements NestInterceptor {
         tenantId: actor.tenantId,
       };
     }
+    if (ActorGuards.isCustomer(actor)) {
+      return {
+        routeId: call.route.id,
+        actorId: actor.customerId,
+        tenantId: actor.tenantId,
+      };
+    }
     return { routeId: call.route.id, actorId: actor.name };
   }
 }

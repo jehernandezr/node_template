@@ -25,6 +25,7 @@ import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.ts
 import { TenantsModule } from './modules/tenants/tenants.module.ts';
 import { TokensModule } from './modules/tokens/tokens.module.ts';
 import { UsersModule } from './modules/users/users.module.ts';
+import { CustomersModule } from './modules/customers/customers.module.ts';
 // generated:modules:imports
 
 /** Root module of identity: users, credentials, sessions, tenants, access and their internal RPCs over the platform runtime. */
@@ -59,6 +60,7 @@ import { UsersModule } from './modules/users/users.module.ts';
     ApiKeysModule,
     AlertsModule,
     TenantMovesModule,
+    CustomersModule,
     // generated:modules
   ],
 })
