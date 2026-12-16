@@ -1,3 +1,4 @@
+import { filesContract } from '@contracts/files';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
@@ -35,6 +36,7 @@ export const sagasService: ServiceDefinition<SagasConfig> = {
     notificationsContract,
     reportsContract,
     billingContract,
+    filesContract,
   ],
   migrations: {
     catalog: {

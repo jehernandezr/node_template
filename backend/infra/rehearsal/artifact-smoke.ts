@@ -103,6 +103,7 @@ export class SmokeEnvironment {
     'IDENTITY_DEVICE_ID_KEY',
     'IDENTITY_DATA_KEY',
     'NOTIFICATIONS_EMAIL_PEPPER',
+    'FILES_LINK_SECRET',
   ];
 
   /**
