@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { TransactionManager } from '@platform/kernel';
+import type { PasswordCheck } from '../domain/password-check.ts';
 import { PasswordCredentialRepository } from '../ports/password-credential.repository.ts';
 import { PasswordAcceptance } from './password-acceptance.ts';
 import { PasswordVerifier } from './password-verifier.ts';
@@ -46,5 +47,18 @@ export class LocalPasswordsFacade extends PasswordsFacade {
     await this.transactions.runInTransaction(() =>
       this.credentials.forUser(ref).delete(ref.userId),
     );
+  }
+
+  /** {@inheritDoc PasswordsFacade.hash} */
+  override hash(password: string): Promise<string> {
+    return this.verifier.hash(password);
+  }
+
+  /** {@inheritDoc PasswordsFacade.check} */
+  override check(
+    password: string,
+    hash: string | undefined,
+  ): Promise<PasswordCheck> {
+    return this.verifier.check(password, hash);
   }
 }

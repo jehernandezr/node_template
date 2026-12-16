@@ -4,6 +4,8 @@ import type { PendingEmailProof } from '../domain/pending-email-proof.ts';
 export enum EmailProofPurpose {
   Verification = 'verification',
   Change = 'change',
+  /** Verification of the email of a business's customer: the proof names the customer and the business's tenant. */
+  CustomerVerification = 'customer-verification',
 }
 
 /** Single-use tokens that prove the user controls an email. They live 24 hours. */

@@ -17,11 +17,11 @@ export class HttpRouteRegistry {
       throw new Error(`Route ${key} has more than one handler`);
     }
     if (
-      entry.route.access.kind === AccessKind.Public &&
+      entry.route.access.kind !== AccessKind.Authenticated &&
       entry.options.auth !== undefined
     ) {
       throw new Error(
-        `Public route ${entry.route.id} cannot declare auth in @Endpoint`,
+        `Route ${entry.route.id} with ${entry.route.access.kind} access cannot declare auth in @Endpoint`,
       );
     }
     this.byRoute.set(key, entry);

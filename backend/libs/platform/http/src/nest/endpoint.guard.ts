@@ -55,6 +55,7 @@ export class EndpointGuard implements CanActivate {
       : await this.authenticator.authenticate(
           request.headers[HttpHeader.Authorization],
           options.auth ?? [AuthMethod.Jwt],
+          route.access.kind === AccessKind.Customer,
         );
     if (
       found.resource.options.tenantScoped &&

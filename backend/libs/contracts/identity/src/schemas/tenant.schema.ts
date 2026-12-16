@@ -7,6 +7,7 @@ import {
   TimestampSchema,
 } from '@contracts/platform';
 import { IdentityLimits } from '../constants/identity.constants.ts';
+import { CustomerSignUpMode } from '../enums/customer.enum.ts';
 import {
   MembershipChangeKind,
   TenantKind,
@@ -48,6 +49,12 @@ export const MembershipChangeKindSchema = z
     'What changed in the membership of a user.',
   ) satisfies z.ZodType<MembershipChangeKind>;
 
+export const CustomerSignUpModeSchema = z
+  .enum(CustomerSignUpMode)
+  .describe(
+    'Whether people can sign up by themselves as customers of the business.',
+  ) satisfies z.ZodType<CustomerSignUpMode>;
+
 /** Human-readable tenant identifier: lowercase letters, digits and inner hyphens. */
 export const TenantSlugSchema = z
   .string()
@@ -76,6 +83,7 @@ export const TenantSummarySchema = z
     region: TenantRegionFieldSchema,
     kind: TenantKindSchema,
     status: TenantLifecycleSchema,
+    customerSignUp: CustomerSignUpModeSchema,
   })
   .describe(
     'Tenant visible to its members.',
@@ -119,7 +127,10 @@ export const CreateTenantRequestSchema = z
   ) satisfies z.ZodType<CreateTenantRequest>;
 
 export const UpdateTenantRequestSchema = z
-  .strictObject({ name: TenantNameFieldSchema.optional() })
+  .strictObject({
+    name: TenantNameFieldSchema.optional(),
+    customerSignUp: CustomerSignUpModeSchema.optional(),
+  })
   .describe(
     'Partial changes of the current tenant.',
   ) satisfies z.ZodType<UpdateTenantRequest>;

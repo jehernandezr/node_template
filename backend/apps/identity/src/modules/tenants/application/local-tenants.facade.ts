@@ -2,16 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, TenantLifecycle } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { RelocateTenantUseCase } from './relocate-tenant.use-case.ts';
 import { TenantReader } from './tenant-reader.ts';
 import { TenantsFacade } from './tenants.facade.ts';
 
-/** Lets sessions, sign-in and tenant moves read a tenant, check that it is active and relocate it to another region. */
+/**
+ * Lets sessions, sign-in, customers and tenant moves read a tenant, check that it is active and relocate it to
+ * another region.
+ */
 @Injectable()
 export class LocalTenantsFacade extends TenantsFacade {
   constructor(
     private readonly reader: TenantReader,
     private readonly relocation: RelocateTenantUseCase,
+    private readonly directory: TenantDirectory,
   ) {
     super();
   }
@@ -22,6 +27,11 @@ export class LocalTenantsFacade extends TenantsFacade {
 
   override get(tenantId: string): Promise<TenantSnapshot> {
     return this.reader.get(tenantId);
+  }
+
+  override async findBySlug(slug: string): Promise<TenantSnapshot | null> {
+    const tenantId = await this.directory.tenantOf(slug);
+    return tenantId === null ? null : this.reader.find(tenantId);
   }
 
   override async assertActive(tenantId: string): Promise<void> {

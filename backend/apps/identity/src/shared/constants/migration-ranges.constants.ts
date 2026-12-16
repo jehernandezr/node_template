@@ -16,5 +16,6 @@ export enum MigrationRange {
   ApiKeys = 1_795_001_100_000,
   Sagas = 1_795_001_200_000,
   TenantMoves = 1_795_001_300_000,
+  Customers = 1_795_001_400_000,
   // generated:modules
 }

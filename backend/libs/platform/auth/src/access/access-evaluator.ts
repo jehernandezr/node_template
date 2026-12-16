@@ -31,6 +31,12 @@ export class AccessEvaluator {
     if (requirement.kind === AccessKind.Public) {
       return { outcome: AccessOutcome.Allowed };
     }
+    if (
+      (requirement.kind === AccessKind.Customer) !==
+      ActorGuards.isCustomer(actor)
+    ) {
+      return { outcome: AccessOutcome.Forbidden, missing: [] };
+    }
     if (ActorGuards.isSystem(actor)) {
       return {
         outcome: AccessOutcome.Forbidden,

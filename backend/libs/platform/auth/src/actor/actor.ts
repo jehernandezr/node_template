@@ -37,10 +37,30 @@ export interface ServiceAccountActor {
   readonly permissions: readonly Permission[];
 }
 
+/**
+ * Customer of a tenant's business, authenticated with a customer access token. It is never staff: it does not
+ * satisfy a route that requires an authenticated staff user, and staff tokens do not satisfy customer routes.
+ */
+export interface CustomerActor {
+  readonly kind: ActorType.Customer;
+  readonly customerId: string;
+  /** The business the customer belongs to. */
+  readonly tenantId: string;
+  readonly sessionId: string;
+  readonly authMethods: readonly AuthMethodReference[];
+  readonly authTime: number;
+  /** `<tenant version>.<customer version>` as it comes in the token. */
+  readonly permissionVersion: string;
+  readonly region: string;
+  readonly sessionExpiresAt: number;
+  readonly tokenId: string;
+}
+
 /** The system itself: jobs and internal RPCs. It does not satisfy any access requirement of a route. */
 export interface SystemActor {
   readonly kind: ActorType.System;
   readonly name: string;
 }
 
-export type Actor = UserActor | ServiceAccountActor | SystemActor;
+export type Actor =
+  UserActor | ServiceAccountActor | SystemActor | CustomerActor;

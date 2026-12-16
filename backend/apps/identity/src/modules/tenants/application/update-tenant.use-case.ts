@@ -9,7 +9,7 @@ import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import { TenantRepository } from '../ports/tenant.repository.ts';
 import { TenantSummaryView } from './tenant-summary-view.ts';
 
-/** Changes the name of the active tenant. */
+/** Changes the name of the active tenant and whether its business's customers may sign up. */
 @Injectable()
 export class UpdateTenantUseCase {
   constructor(
@@ -18,9 +18,9 @@ export class UpdateTenantUseCase {
   ) {}
 
   /**
-   * Renames a tenant.
+   * Applies the requested changes to a tenant; a field left out keeps its value.
    * @param tenantId Tenant to change.
-   * @param changes New name.
+   * @param changes New name and customer sign-up mode.
    * @returns The changed tenant.
    */
   async execute(
@@ -34,6 +34,11 @@ export class UpdateTenantUseCase {
       }
       if (changes.name !== undefined) {
         found.rename(changes.name);
+      }
+      if (changes.customerSignUp !== undefined) {
+        found.changeCustomerSignUp(changes.customerSignUp);
+      }
+      if (changes.name !== undefined || changes.customerSignUp !== undefined) {
         await this.tenants.update(found);
       }
       return found;

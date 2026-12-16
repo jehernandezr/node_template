@@ -3,7 +3,12 @@ import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.t
 import { AuthMethodReference, TokenAudience } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
-import type { ServiceAccountActor, UserActor } from '../actor.ts';
+import type {
+  CustomerActor,
+  ServiceAccountActor,
+  UserActor,
+} from '../actor.ts';
+import { ActingCustomer } from '../acting-customer.ts';
 import { ActingMember } from '../acting-member.ts';
 import { ActingUser } from '../acting-user.ts';
 
@@ -39,6 +44,19 @@ const serviceAccount: ServiceAccountActor = {
   permissions: [],
 };
 
+const customer: CustomerActor = {
+  kind: ActorType.Customer,
+  customerId: ids.next().toString(),
+  tenantId: ACTIVE_TENANT,
+  sessionId: AccessTokenBuilder.SESSION_ID,
+  authMethods: [AuthMethodReference.Password],
+  authTime: 1_700_000_000,
+  permissionVersion: '1.1',
+  region: 'us',
+  sessionExpiresAt: 1_700_028_800,
+  tokenId: AccessTokenBuilder.TOKEN_ID,
+};
+
 const unauthenticated = { code: PlatformErrorCode.AuthUnauthenticated };
 
 describe('ActingMember', () => {
@@ -60,6 +78,12 @@ describe('ActingMember', () => {
       ref: { userId: SERVICE_ACCOUNT_ID, homeTenantId: ACTIVE_TENANT },
       person: false,
     });
+  });
+
+  it('rejects a customer of the business, who is not staff', () => {
+    expect(() => ActingMember.of(customer)).toThrow(
+      expect.objectContaining(unauthenticated),
+    );
   });
 
   it('rejects the system as unauthenticated', () => {
@@ -95,6 +119,27 @@ describe('ActingUser', () => {
 
   it('rejects a route without an actor', () => {
     expect(() => ActingUser.of(null)).toThrow(
+      expect.objectContaining(unauthenticated),
+    );
+  });
+});
+
+describe('ActingCustomer', () => {
+  it('returns the customer actor of a customer session', () => {
+    expect(ActingCustomer.of(customer)).toBe(customer);
+  });
+
+  it('rejects a staff user and a service account', () => {
+    expect(() => ActingCustomer.of(user)).toThrow(
+      expect.objectContaining(unauthenticated),
+    );
+    expect(() => ActingCustomer.of(serviceAccount)).toThrow(
+      expect.objectContaining(unauthenticated),
+    );
+  });
+
+  it('rejects a route without an actor', () => {
+    expect(() => ActingCustomer.of(null)).toThrow(
       expect.objectContaining(unauthenticated),
     );
   });

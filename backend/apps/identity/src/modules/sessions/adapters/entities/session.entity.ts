@@ -16,6 +16,15 @@ export class SessionEntity extends VersionedEntity {
   @Column({ type: 'uuid', name: 'active_tenant_id', nullable: false })
   activeTenantId!: string;
 
+  @Column({
+    type: 'varchar',
+    length: 16,
+    name: 'audience',
+    nullable: false,
+    default: 'api',
+  })
+  audience!: string;
+
   @Column({ type: 'uuid', name: 'device_id', nullable: true })
   deviceId!: string | null;
 

@@ -1,4 +1,5 @@
 import {
+  CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
   type TenantListItem,
@@ -38,6 +39,7 @@ function tenant(slug: string): TenantListItem {
     region: 'eu',
     kind: TenantKind.Organization,
     status: TenantLifecycle.Active,
+    customerSignUp: CustomerSignUpMode.Closed,
     createdAt: '2026-12-01T00:00:00.000Z',
   };
 }

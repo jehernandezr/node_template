@@ -156,6 +156,8 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_identity_api_key_permission_not_grantable,
     'IDENTITY.SERVICE_ACCOUNT.DISABLED' =>
       l10n.error_identity_service_account_disabled,
+    'IDENTITY.CUSTOMER.SIGN_UP_CLOSED' =>
+      l10n.error_identity_customer_sign_up_closed,
     'NOTIFICATIONS.INBOX.NOT_FOUND' => l10n.error_notifications_inbox_not_found,
     'NOTIFICATIONS.PREFERENCES.INVALID_QUIET_HOURS' =>
       l10n.error_notifications_preferences_invalid_quiet_hours,

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { PasswordCheck } from '../domain/password-check.ts';
 import { PasswordCredentialRepository } from '../ports/password-credential.repository.ts';
 import { PasswordHasher } from '../ports/password-hasher.ts';
 
@@ -44,6 +45,37 @@ export class PasswordVerifier {
       });
     }
     return ok;
+  }
+
+  /**
+   * Checks a password against a hash kept by another module, against the dummy hash when there is none.
+   * @param password Presented password.
+   * @param hash Stored hash, or `undefined`.
+   * @returns Whether it matches and, for a hash with old parameters, its replacement.
+   */
+  async check(
+    password: string,
+    hash: string | undefined,
+  ): Promise<PasswordCheck> {
+    if (hash === undefined) {
+      await this.hasher.verify(password, await this.decoyHash());
+      return { matches: false };
+    }
+    if (!(await this.hasher.verify(password, hash))) {
+      return { matches: false };
+    }
+    return this.hasher.needsRehash(hash)
+      ? { matches: true, rehashed: await this.hasher.hash(password) }
+      : { matches: true };
+  }
+
+  /**
+   * Hashes a password with the current parameters.
+   * @param password Password to hash.
+   * @returns The hash.
+   */
+  hash(password: string): Promise<string> {
+    return this.hasher.hash(password);
   }
 
   /**

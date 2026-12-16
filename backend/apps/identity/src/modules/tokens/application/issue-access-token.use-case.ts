@@ -8,6 +8,7 @@ import { AccessTokenFormat, JwtCodec, AuthStateWriter } from '@platform/auth';
 import { Clock, IdGenerator, UseCase, DurationMs } from '@platform/kernel';
 import { AccessFacade } from '../../access/index.ts';
 import { AccessTokenInput } from '../domain/access-token-input.ts';
+import type { CustomerTokenInput } from '../domain/customer-token-input.ts';
 import { SigningKeyProvider } from './signing-key-provider.ts';
 import { IdentitySettings } from '../../../identity.settings.ts';
 
@@ -17,15 +18,22 @@ export interface IssuedAccessToken {
   readonly accessExpiresAt: Date;
 }
 
+/** The claims every access token carries that the issuer fills in: issuer, region, lifetime and token id. */
+type IssuerClaims = 'iss' | 'rgn' | 'iat' | 'exp' | 'jti';
+
 /**
  * Signs an access token with the user's current access in the active tenant. Before signing it stores the
- * `AccessGrant` in `auth:access:*`, so the other services do not have to ask identity for it.
+ * `AccessGrant` in `auth:access:*`, so the other services do not have to ask identity for it. It also signs the
+ * tokens of a business's customers, which carry no staff roles.
  */
 @Injectable()
 export class IssueAccessTokenUseCase implements UseCase<
   AccessTokenInput,
   IssuedAccessToken
 > {
+  /** `pv` of a customer token: customers hold no staff grant, so their version never moves. */
+  private static readonly CUSTOMER_PERMISSION_VERSION = '0.0';
+
   constructor(
     private readonly keys: SigningKeyProvider,
     private readonly access: AccessFacade,
@@ -44,14 +52,49 @@ export class IssueAccessTokenUseCase implements UseCase<
       flags: access.flags,
       permissionVersion: access.permissionVersion,
     });
+    return this.sign(this.claimsFor(input, access));
+  }
+
+  /**
+   * Signs the access token of a business's customer: audience `customer`, the customer as subject and the business
+   * as active and home tenant, without roles.
+   * @param input Session, customer, business and methods.
+   * @returns The token and its expiry.
+   */
+  issueForCustomer(input: CustomerTokenInput): IssuedAccessToken {
+    return this.sign({
+      aud: TokenAudience.Customer,
+      sub: input.customerId,
+      tid: input.tenantId,
+      htid: input.tenantId,
+      sid: input.sessionId,
+      amr: [...input.authMethods],
+      auth_time: this.seconds(input.authTime.getTime()),
+      roles: [],
+      proles: [],
+      pv: IssueAccessTokenUseCase.CUSTOMER_PERMISSION_VERSION,
+      sxp: this.seconds(input.sessionExpiresAt.getTime()),
+    });
+  }
+
+  private sign(
+    claims: Omit<AccessTokenClaims, IssuerClaims>,
+  ): IssuedAccessToken {
     const now = this.clock.now().getTime();
     const expiresAt = now + this.settings.values.ACCESS_TOKEN_TTL;
     const key = this.keys.ring().active();
-    const claims = this.claimsFor(input, access, now, expiresAt);
+    const full: AccessTokenClaims = {
+      iss: this.settings.values.AUTH_ISSUER,
+      ...claims,
+      rgn: this.settings.values.SERVICE_REGION,
+      iat: this.seconds(now),
+      exp: this.seconds(expiresAt),
+      jti: this.ids.next().toString(),
+    };
     return {
       accessToken: JwtCodec.sign(
         { alg: 'ES256', typ: AccessTokenFormat.TYPE, kid: key.kid },
-        claims,
+        full,
         key.privateKey,
       ),
       accessExpiresAt: new Date(expiresAt),
@@ -61,11 +104,8 @@ export class IssueAccessTokenUseCase implements UseCase<
   private claimsFor(
     input: AccessTokenInput,
     access: UserAccess,
-    now: number,
-    expiresAt: number,
-  ): AccessTokenClaims {
+  ): Omit<AccessTokenClaims, IssuerClaims> {
     return {
-      iss: this.settings.values.AUTH_ISSUER,
       aud: input.audience ?? TokenAudience.Api,
       sub: input.userId,
       tid: input.tenantId,
@@ -77,11 +117,7 @@ export class IssueAccessTokenUseCase implements UseCase<
       roles: [...access.roles],
       proles: [...access.platformRoles],
       pv: access.permissionVersion,
-      rgn: this.settings.values.SERVICE_REGION,
       sxp: this.seconds(input.sessionExpiresAt.getTime()),
-      iat: this.seconds(now),
-      exp: this.seconds(expiresAt),
-      jti: this.ids.next().toString(),
     };
   }
 

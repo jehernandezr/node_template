@@ -1,12 +1,13 @@
 import type { KeyObject } from 'node:crypto';
 import {
   AccessTokenClaimsSchema,
+  TokenAudience,
   type AccessTokenClaims,
 } from '@contracts/identity';
 import { ActorType } from '@platform/observability';
 import type { Clock } from '@platform/kernel';
 import { AuthenticationError } from '../errors/authentication.error.ts';
-import type { UserActor } from '../actor/actor.ts';
+import type { CustomerActor, UserActor } from '../actor/actor.ts';
 import type { AccessResolver } from '../access/access-resolver.ts';
 import { AccessTokenFormat } from '../jwt/access-token-format.ts';
 import { JwtAlgorithm } from '../jwt/jwt-algorithm.enum.ts';
@@ -41,6 +42,10 @@ import type { VerifyOptions } from './verify-options.ts';
  *
  * Any failure of `AuthStateReader`, `AccessResolver` or `JwksKeySource` that is not
  * an `AuthenticationError` is translated to `AuthenticationError.stateUnavailable`.
+ *
+ * A customer token of a business goes through steps 1 to 8 with `verifyCustomer`: its `sub` is the customer and
+ * its `tid` and `htid` are the business. Step 9 does not apply to it: a customer's grant does not come from staff
+ * memberships.
  */
 export class AccessTokenVerifier {
   constructor(
@@ -59,14 +64,44 @@ export class AccessTokenVerifier {
    * @throws AuthenticationError with the code of the step that failed.
    */
   async verify(token: string, options: VerifyOptions): Promise<UserActor> {
+    const claims = await this.verifiedClaims(token, options.audience);
+    await this.checkPermissionVersion(claims);
+    return this.toActor(claims);
+  }
+
+  /**
+   * Verifies a customer access token of a business with steps 1 to 8 of `verify`.
+   * @param token Compact JWT.
+   * @returns The customer actor.
+   * @throws AuthenticationError with the code of the step that failed.
+   */
+  async verifyCustomer(token: string): Promise<CustomerActor> {
+    const claims = await this.verifiedClaims(token, TokenAudience.Customer);
+    return {
+      kind: ActorType.Customer,
+      customerId: claims.sub,
+      tenantId: claims.tid,
+      sessionId: claims.sid,
+      authMethods: claims.amr,
+      authTime: claims.auth_time,
+      permissionVersion: claims.pv,
+      region: claims.rgn,
+      sessionExpiresAt: claims.sxp,
+      tokenId: claims.jti,
+    };
+  }
+
+  private async verifiedClaims(
+    token: string,
+    audience: TokenAudience,
+  ): Promise<AccessTokenClaims> {
     const parsed = this.parseToken(token);
     await this.checkSignature(parsed);
-    const claims = this.readClaims(parsed, options);
+    const claims = this.readClaims(parsed, audience);
     this.checkLifetime(claims);
     await this.checkSession(claims);
     await this.checkEpochs(claims);
-    await this.checkPermissionVersion(claims);
-    return this.toActor(claims);
+    return claims;
   }
 
   /** Step 1: size, compact format and header. */
@@ -114,7 +149,7 @@ export class AccessTokenVerifier {
   /** Step 3: claims shape, issuer and audience. */
   private readClaims(
     parsed: ParsedJwt,
-    options: VerifyOptions,
+    audience: TokenAudience,
   ): AccessTokenClaims {
     const result = AccessTokenClaimsSchema.safeParse(parsed.claims);
     if (!result.success) {
@@ -124,7 +159,7 @@ export class AccessTokenVerifier {
     if (claims.iss !== this.issuer) {
       throw AuthenticationError.unauthenticated('unexpected issuer');
     }
-    if (claims.aud !== options.audience) {
+    if (claims.aud !== audience) {
       throw AuthenticationError.unauthenticated('unexpected audience');
     }
     return claims;

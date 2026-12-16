@@ -28,6 +28,7 @@ import {
   ApiKeyStatus,
   ServiceAccountStatus,
 } from './enums/api-key.enum.ts';
+import { CustomerSignUpMode, CustomerStatus } from './enums/customer.enum.ts';
 import {
   IdentityCommand,
   IdentityErrorCode,
@@ -140,6 +141,11 @@ import {
   SignOutRoute,
   SignUpRoute,
   StartAccountDeletionRoute,
+  CustomerSignUpRoute,
+  CustomerConfirmEmailRoute,
+  CustomerSignInRoute,
+  GetCustomerProfileRoute,
+  ListCustomersRoute,
   StartMfaRecoveryRoute,
   StartStepUpRoute,
   StartTotpEnrollmentRoute,
@@ -214,6 +220,8 @@ export const identityContract = defineServiceContract({
     ApiKeyEnvironment,
     ApiKeyStatus,
     ServiceAccountStatus,
+    CustomerSignUpMode,
+    CustomerStatus,
     IdentityErrorCode,
     IdentityRoute,
     IdentityRpc,
@@ -390,6 +398,12 @@ export const identityContract = defineServiceContract({
     TenantMoveLaunch: schemas.TenantMoveLaunchSchema,
     TenantMoveTargetOption: schemas.TenantMoveTargetOptionSchema,
     TenantMoveTargetList: schemas.TenantMoveTargetListSchema,
+    CustomerSignUpMode: schemas.CustomerSignUpModeSchema,
+    CustomerStatus: schemas.CustomerStatusSchema,
+    CustomerSignUpRequest: schemas.CustomerSignUpRequestSchema,
+    CustomerSignInRequest: schemas.CustomerSignInRequestSchema,
+    CustomerProfile: schemas.CustomerProfileSchema,
+    CustomerPage: schemas.CustomerPageSchema,
   },
   routes: {
     signIn: SignInRoute,
@@ -468,6 +482,11 @@ export const identityContract = defineServiceContract({
     rotateApiKey: RotateApiKeyRoute,
     revokeApiKey: RevokeApiKeyRoute,
     startAccountDeletion: StartAccountDeletionRoute,
+    customerSignUp: CustomerSignUpRoute,
+    customerConfirmEmail: CustomerConfirmEmailRoute,
+    customerSignIn: CustomerSignInRoute,
+    getCustomerProfile: GetCustomerProfileRoute,
+    listCustomers: ListCustomersRoute,
   },
   rpcs: {
     revokeUserSessions: RevokeUserSessionsRpc,

@@ -132,6 +132,7 @@
   "error_identity_api_key_ip_not_allowed": "The API key cannot be used from this IP address.",
   "error_identity_api_key_permission_not_grantable": "You cannot grant permissions your account does not have.",
   "error_identity_service_account_disabled": "The service account is disabled.",
+  "error_identity_customer_sign_up_closed": "This business is not accepting new customer accounts.",
 
   "error_platform_access_feature_not_included": "Your plan does not include this feature.",
   "error_platform_access_flag_disabled": "This feature is not available to you yet.",

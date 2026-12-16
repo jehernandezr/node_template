@@ -1031,7 +1031,11 @@ void _checkKeys(String where, Json json, Set<String> known) {
         : classOf(route['response'], name);
     final access = route['access'] as Json;
     _checkKeys('$service.$name.access', access, _accessKeys);
-    if (access['kind'] != 'public' && access['kind'] != 'authenticated') {
+    if (!const {
+      'public',
+      'authenticated',
+      'customer',
+    }.contains(access['kind'])) {
       throw GeneratorException(
         '$service.$name.access: unknown kind ${access['kind']}',
       );

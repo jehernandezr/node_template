@@ -21,6 +21,7 @@ import { SessionsInternalHandler } from './handlers/sessions.internal.ts';
 import { SessionRevocationsConsumer } from './handlers/session-revocations.consumer.ts';
 
 import { AccessCoreModule } from '../access/access-core.module.ts';
+import { CustomersCoreModule } from '../customers/customers-core.module.ts';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { TokensModule } from '../tokens/tokens.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
@@ -31,6 +32,7 @@ import { SessionsTenantMoveManifest } from './adapters/sessions-tenant-move.mani
 @Module({
   imports: [
     AccessCoreModule,
+    CustomersCoreModule,
     TenantsCoreModule,
     TokensModule,
     UsersCoreModule,

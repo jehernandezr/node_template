@@ -6,9 +6,11 @@ import { UserReader } from './application/user-reader.ts';
 import { UserRegistrar } from './application/user-registrar.ts';
 import { UsersFacade } from './application/users.facade.ts';
 import { EmailFingerprinter } from './ports/email-fingerprinter.ts';
+import { EmailProofStore } from './ports/email-proof-store.ts';
 import { UserDirectory } from './ports/user-directory.ts';
 import { UserRepository } from './ports/user.repository.ts';
 import { HmacEmailFingerprinter } from './adapters/hmac-email-fingerprinter.ts';
+import { EphemeralEmailProofStore } from './adapters/ephemeral-email-proof-store.ts';
 import { IdentityLookupEntity } from './adapters/entities/identity-lookup.entity.ts';
 import { UserEntity } from './adapters/entities/user.entity.ts';
 import { TypeOrmUserDirectory } from './adapters/typeorm-user-directory.ts';
@@ -33,6 +35,7 @@ import { PasswordsCoreModule } from '../passwords/passwords-core.module.ts';
     { provide: UserRepository, useClass: TypeOrmUserRepository },
     { provide: UserDirectory, useClass: TypeOrmUserDirectory },
     { provide: EmailFingerprinter, useClass: HmacEmailFingerprinter },
+    { provide: EmailProofStore, useClass: EphemeralEmailProofStore },
     UserReader,
     UserRegistrar,
     SetLastTenantUseCase,
@@ -42,6 +45,7 @@ import { PasswordsCoreModule } from '../passwords/passwords-core.module.ts';
     UserRepository,
     UserDirectory,
     EmailFingerprinter,
+    EmailProofStore,
     UserReader,
     UserRegistrar,
     SetLastTenantUseCase,

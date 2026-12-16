@@ -1,4 +1,5 @@
 import type { Page } from '@contracts/platform';
+import type { CustomerSignUpMode } from '../enums/customer.enum.ts';
 import type { TenantKind, TenantLifecycle } from '../enums/tenant.enum.ts';
 
 /**
@@ -14,6 +15,8 @@ export interface TenantSummary {
   region: string;
   kind: TenantKind;
   status: TenantLifecycle;
+  /** Whether people can sign up by themselves as customers of its business. */
+  customerSignUp: CustomerSignUpMode;
 }
 
 /** Creation of a tenant. The server sets the region if the client does not provide it. */
@@ -26,6 +29,7 @@ export interface CreateTenantRequest {
 /** Partial changes to the current tenant. */
 export interface UpdateTenantRequest {
   name?: string;
+  customerSignUp?: CustomerSignUpMode;
 }
 
 /** Tenant of the user, with the date the user joined. */

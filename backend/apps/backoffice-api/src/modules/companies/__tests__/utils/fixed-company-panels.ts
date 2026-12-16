@@ -1,5 +1,9 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { TenantKind, TenantLifecycle } from '@contracts/identity';
+import {
+  CustomerSignUpMode,
+  TenantKind,
+  TenantLifecycle,
+} from '@contracts/identity';
 import type {
   CompanyBilling,
   CompanyPage,
@@ -31,6 +35,7 @@ export class FixedCompanyPanels extends CompanyPanels {
       region: 'eu-west-1',
       kind: TenantKind.Organization,
       status: TenantLifecycle.Active,
+      customerSignUp: CustomerSignUpMode.Closed,
     },
   };
 

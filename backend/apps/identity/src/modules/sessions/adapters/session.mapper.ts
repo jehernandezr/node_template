@@ -3,7 +3,7 @@ import type {
   ClientPlatform,
   RevocationReason,
 } from '@contracts/identity';
-import { Session } from '../domain/session.ts';
+import { Session, type SessionAudience } from '../domain/session.ts';
 import { SessionEntity } from './entities/session.entity.ts';
 
 /** Converts between `Session` and its row. */
@@ -19,6 +19,7 @@ export class SessionMapper {
       userId: row.userId,
       homeTenantId: row.homeTenantId,
       activeTenantId: row.activeTenantId,
+      audience: row.audience as SessionAudience,
       ...(row.deviceId === null ? {} : { deviceId: row.deviceId }),
       deviceName: row.deviceName,
       platform: row.platform as ClientPlatform,
@@ -57,6 +58,7 @@ export class SessionMapper {
     row.userId = state.userId;
     row.homeTenantId = state.homeTenantId;
     row.activeTenantId = state.activeTenantId;
+    row.audience = state.audience;
     row.deviceId = state.deviceId ?? null;
     row.deviceName = state.deviceName;
     row.platform = state.platform;

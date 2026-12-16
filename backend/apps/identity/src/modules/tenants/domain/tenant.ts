@@ -1,4 +1,5 @@
 import {
+  CustomerSignUpMode,
   TenantLifecycle,
   type PlanFeature,
   type TenantKind,
@@ -14,6 +15,8 @@ export interface TenantState {
   readonly status: TenantLifecycle;
   /** Why its status last changed, as the operator gave it, or `null`. */
   readonly statusReason: string | null;
+  /** Whether the business's customers may create their own accounts. */
+  readonly customerSignUp: CustomerSignUpMode;
   readonly pinnedApiVersion?: string;
   /** Features of the current plan according to billing; when empty, those of the tenant type. */
   readonly planFeatures?: readonly PlanFeature[];
@@ -27,17 +30,21 @@ export class Tenant {
   private constructor(private state: TenantState) {}
 
   /**
-   * Newly created tenant, in provisioning until it is activated.
+   * Newly created tenant, in provisioning until it is activated, with customer sign-up closed.
    * @param state Tenant data.
    * @returns The tenant.
    */
   static provision(
-    state: Omit<TenantState, 'status' | 'statusReason' | 'version'>,
+    state: Omit<
+      TenantState,
+      'status' | 'statusReason' | 'customerSignUp' | 'version'
+    >,
   ): Tenant {
     return new Tenant({
       ...state,
       status: TenantLifecycle.Provisioning,
       statusReason: null,
+      customerSignUp: CustomerSignUpMode.Closed,
     });
   }
 
@@ -143,6 +150,14 @@ export class Tenant {
    */
   rename(name: string): void {
     this.state = { ...this.state, name };
+  }
+
+  /**
+   * Opens or closes the sign-up of the business's customers.
+   * @param mode New sign-up mode.
+   */
+  changeCustomerSignUp(mode: CustomerSignUpMode): void {
+    this.state = { ...this.state, customerSignUp: mode };
   }
 
   private move(

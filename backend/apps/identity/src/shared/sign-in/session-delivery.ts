@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SignInResponse } from '@contracts/identity';
+import type { SessionTokens, SignInResponse } from '@contracts/identity';
 import { ClientChannel, type HttpExchange } from '@platform/http';
 import { IdentitySettings } from '../../identity.settings.ts';
 
@@ -19,24 +19,31 @@ export class SessionDelivery {
    * @returns The response to send.
    */
   deliver(response: SignInResponse, exchange: HttpExchange): SignInResponse {
-    const sessionToken = response.tokens?.sessionToken;
+    return response.tokens === undefined
+      ? response
+      : { ...response, tokens: this.deliverTokens(response.tokens, exchange) };
+  }
+
+  /**
+   * Returns the tokens to send, moving the session token to the cookie on the web channel.
+   * @param tokens Tokens of the opened session.
+   * @param exchange Request and response of the exchange.
+   * @returns The tokens to send.
+   */
+  deliverTokens(tokens: SessionTokens, exchange: HttpExchange): SessionTokens {
     if (
       exchange.client.channel !== ClientChannel.Web ||
-      response.tokens === undefined ||
-      sessionToken === undefined
+      tokens.sessionToken === undefined
     ) {
-      return response;
+      return tokens;
     }
     exchange.setSessionCookie(
-      sessionToken,
+      tokens.sessionToken,
       this.settings.values.SESSION_IDLE_TTL,
     );
     return {
-      ...response,
-      tokens: {
-        accessToken: response.tokens.accessToken,
-        accessExpiresAt: response.tokens.accessExpiresAt,
-      },
+      accessToken: tokens.accessToken,
+      accessExpiresAt: tokens.accessExpiresAt,
     };
   }
 }

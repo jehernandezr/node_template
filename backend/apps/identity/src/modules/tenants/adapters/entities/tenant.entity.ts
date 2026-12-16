@@ -30,6 +30,15 @@ export class TenantEntity extends AuditedEntity {
   @Column({
     type: 'varchar',
     length: 16,
+    name: 'customer_sign_up',
+    nullable: false,
+    default: 'closed',
+  })
+  customerSignUp!: string;
+
+  @Column({
+    type: 'varchar',
+    length: 16,
     name: 'pinned_api_version',
     nullable: true,
   })

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AccessTokenInput } from '../domain/access-token-input.ts';
+import type { CustomerTokenInput } from '../domain/customer-token-input.ts';
 import {
   IssueAccessTokenUseCase,
   IssuedAccessToken,
@@ -15,5 +16,11 @@ export class LocalTokensFacade extends TokensFacade {
 
   override issue(input: AccessTokenInput): Promise<IssuedAccessToken> {
     return this.issueToken.execute(input);
+  }
+
+  override async issueCustomer(
+    input: CustomerTokenInput,
+  ): Promise<IssuedAccessToken> {
+    return this.issueToken.issueForCustomer(input);
   }
 }

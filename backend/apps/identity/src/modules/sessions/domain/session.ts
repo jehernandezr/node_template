@@ -1,15 +1,22 @@
-import type {
-  AuthMethodReference,
-  ClientPlatform,
-  RevocationReason,
+import {
+  TokenAudience,
+  type AuthMethodReference,
+  type ClientPlatform,
+  type RevocationReason,
 } from '@contracts/identity';
+
+/** Who a session belongs to: staff of the platform (`api`) or a customer of a tenant's business (`customer`). */
+export type SessionAudience = TokenAudience.Api | TokenAudience.Customer;
 
 /** Full state of a session, as stored. */
 export interface SessionState {
   readonly id: string;
+  /** The staff user or, in a customer session, the customer. */
   readonly userId: string;
+  /** In a customer session, the business: home and active tenant never differ. */
   readonly homeTenantId: string;
   readonly activeTenantId: string;
+  readonly audience: SessionAudience;
   readonly deviceId?: string;
   readonly deviceName: string;
   readonly platform: ClientPlatform;
@@ -78,6 +85,14 @@ export class Session {
    */
   snapshot(): SessionState {
     return this.state;
+  }
+
+  /**
+   * Tells whether the session belongs to a customer of a business rather than to staff.
+   * @returns `true` for a customer session.
+   */
+  isCustomer(): boolean {
+    return this.state.audience === TokenAudience.Customer;
   }
 
   /**

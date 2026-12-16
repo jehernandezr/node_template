@@ -55,4 +55,5 @@ export enum AuthMethodReference {
 export enum TokenAudience {
   Api = 'api',
   Backoffice = 'backoffice',
+  Customer = 'customer',
 }

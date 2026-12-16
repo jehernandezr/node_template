@@ -4,4 +4,5 @@ export enum ActorType {
   ServiceAccount = 'service_account',
   ApiKey = 'api_key',
   System = 'system',
+  Customer = 'customer',
 }

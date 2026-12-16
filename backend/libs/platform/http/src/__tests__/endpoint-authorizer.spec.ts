@@ -220,4 +220,27 @@ describe('EndpointAuthorizer', () => {
       ),
     ).rejects.toMatchObject({ code: 'PLATFORM.AUTH.FORBIDDEN' });
   });
+
+  it('lets a customer through a customer route without looking up a staff grant', async () => {
+    const resolver = new CountingResolver(grant());
+    const customer: Actor = {
+      kind: ActorType.Customer,
+      customerId: 'customer',
+      tenantId: 'tenant',
+      sessionId: 'session',
+      authMethods: [AuthMethodReference.Password],
+      authTime: NOW_SECONDS,
+      permissionVersion: '0.0',
+      region: 'us',
+      sessionExpiresAt: NOW_SECONDS + 3600,
+      tokenId: 'token',
+    };
+
+    await new EndpointAuthorizer(resolver, evaluator, clock).authorize(
+      routeWith(Access.customer()),
+      customer,
+    );
+
+    expect(resolver.calls).toBe(0);
+  });
 });

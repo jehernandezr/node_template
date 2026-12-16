@@ -35,6 +35,13 @@ export abstract class TenantDirectory {
   abstract slugOf(tenantId: string): Promise<string | null>;
 
   /**
+   * The tenant that holds a slug.
+   * @param slug Slug to resolve.
+   * @returns The tenant id, or `null` when no tenant holds it.
+   */
+  abstract tenantOf(slug: string): Promise<string | null>;
+
+  /**
    * Points the tenant's slug to its new region after a move.
    * @param tenantId Moved tenant.
    * @param region New region.

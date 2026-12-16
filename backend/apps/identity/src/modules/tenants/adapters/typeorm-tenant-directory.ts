@@ -50,6 +50,13 @@ export class TypeOrmTenantDirectory extends TenantDirectory {
     return row?.slug ?? null;
   }
 
+  override async tenantOf(slug: string): Promise<string | null> {
+    const row = await this.catalog.read((manager) =>
+      manager.findOneBy(TenantLookupEntity, { slug }),
+    );
+    return row?.tenantId ?? null;
+  }
+
   override async relocate(tenantId: string, region: string): Promise<void> {
     await this.catalog.write((manager) =>
       manager.update(TenantLookupEntity, { tenantId }, { region }),

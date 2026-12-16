@@ -4,6 +4,7 @@ import {
   AuthMethodReference,
   ClientPlatform,
   RevocationReason,
+  TokenAudience,
 } from '@contracts/identity';
 import { GenerationMatch, Session, type SessionState } from '../session.ts';
 import { SessionToken } from '../session-token.ts';
@@ -23,6 +24,7 @@ function aSession(overrides: Partial<SessionState> = {}): Session {
     userId: USER_ID,
     homeTenantId: HOME_TENANT_ID,
     activeTenantId: HOME_TENANT_ID,
+    audience: TokenAudience.Api,
     deviceName: 'web',
     platform: ClientPlatform.Web,
     tokenSalt: 'session-salt',

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
   TenantListItem,
@@ -95,6 +96,7 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
       region: row.region,
       kind: row.kind as TenantKind,
       status: row.status as TenantLifecycle,
+      customerSignUp: row.customerSignUp as CustomerSignUpMode,
       createdAt: (row.createdAt ?? new Date(0)).toISOString(),
     };
   }

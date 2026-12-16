@@ -5,6 +5,7 @@ import {
   SessionRevokedEvent,
   TenantKind,
   TenantLifecycle,
+  TokenAudience,
   UserStatus,
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
@@ -22,11 +23,12 @@ import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
 import { IdentitySettings } from '../../../../identity.settings.ts';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { InMemoryCustomersFacade } from '../../../customers/__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.ts';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
 import { InMemorySessionRepository } from '../../__tests__/utils/index.ts';
-import { Session } from '../../domain/session.ts';
+import { Session, type SessionAudience } from '../../domain/session.ts';
 import { RefreshSessionUseCase } from '../refresh-session.use-case.ts';
 import { SessionRevoker } from '../session-revoker.ts';
 import { SessionTokenIssuer } from '../session-token-issuer.ts';
@@ -36,6 +38,10 @@ const testIds = new SequentialIdGenerator();
 const ANA = {
   userId: testIds.next().toString(),
   homeTenantId: testIds.next().toString(),
+};
+const ANA_AS_CUSTOMER = {
+  customerId: ANA.userId,
+  tenantId: ANA.homeTenantId,
 };
 const SESSION = testIds.next().toString();
 const START = new FixedClock().now();
@@ -61,6 +67,7 @@ class RefreshHarness {
   readonly sessions = new RoutedSessions(this.transactions);
   readonly bus = new RecordingMessageBus(this.transactions);
   readonly users = new InMemoryUsersFacade();
+  readonly customers = new InMemoryCustomersFacade();
   readonly tenants = new InMemoryTenantsFacade().add({
     id: ANA.homeTenantId,
     slug: 'acme',
@@ -87,6 +94,7 @@ class RefreshHarness {
       this.settings,
     ),
     this.users,
+    this.customers,
     this.tenants,
     this.transactions,
     this.clock,
@@ -102,11 +110,21 @@ class RefreshHarness {
       displayName: 'Ana',
       locale: 'es',
     });
+    return this.opened(TokenAudience.Api);
+  }
+
+  async signedInAsCustomer(): Promise<string> {
+    this.customers.add(ANA_AS_CUSTOMER);
+    return this.opened(TokenAudience.Customer);
+  }
+
+  private async opened(audience: SessionAudience): Promise<string> {
     const session = Session.open({
       id: SESSION,
       userId: ANA.userId,
       homeTenantId: ANA.homeTenantId,
       activeTenantId: ANA.homeTenantId,
+      audience,
       deviceName: 'web',
       platform: ClientPlatform.Web,
       tokenSalt: this.issuer.newSalt(),
@@ -128,6 +146,29 @@ class RefreshHarness {
 }
 
 describe('RefreshSession', () => {
+  it('rotates a customer session while the customer keeps an active account, without a staff user', async () => {
+    const harness = new RefreshHarness();
+    const token = await harness.signedInAsCustomer();
+
+    const refreshed = await harness.refresh.execute(token);
+
+    expect(refreshed.accessToken).toBe(`customer-token-for-${SESSION}`);
+    expect(refreshed.sessionToken).not.toBe(token);
+  });
+
+  it('refuses a customer session whose account is no longer active', async () => {
+    const harness = new RefreshHarness();
+    const token = await harness.signedInAsCustomer();
+    harness.customers.remove(ANA_AS_CUSTOMER);
+
+    await expect(harness.refresh.execute(token)).rejects.toMatchObject({
+      code: IdentityErrorCode.SessionRevoked,
+    });
+    expect((await harness.stored())?.snapshot().generation).toBe(
+      Session.FIRST_GENERATION,
+    );
+  });
+
   it('answers a token whose route parts are not ids like an unknown token', async () => {
     const harness = new RefreshHarness();
     const token = await harness.signedIn();

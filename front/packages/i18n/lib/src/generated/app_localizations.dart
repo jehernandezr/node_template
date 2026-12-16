@@ -837,6 +837,12 @@ abstract class AppLocalizations {
   /// **'La cuenta de servicio está deshabilitada.'**
   String get error_identity_service_account_disabled;
 
+  /// No description provided for @error_identity_customer_sign_up_closed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este negocio no está aceptando nuevas cuentas de clientes.'**
+  String get error_identity_customer_sign_up_closed;
+
   /// No description provided for @error_platform_access_feature_not_included.
   ///
   /// In es, this message translates to:

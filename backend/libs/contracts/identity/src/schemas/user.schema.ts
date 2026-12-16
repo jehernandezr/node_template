@@ -47,12 +47,14 @@ export const ActionTokenFieldSchema = z
   .min(1)
   .max(IdentityLimits.actionTokenMaxLength);
 
-const DisplayNameFieldSchema = z
+/** Display name of a person, as the contract bounds it. */
+export const DisplayNameFieldSchema = z
   .string()
   .min(1)
   .max(IdentityLimits.displayNameMaxLength);
 
-const LocaleFieldSchema = z
+/** BCP 47 language tag, as the contract bounds it. */
+export const LocaleFieldSchema = z
   .string()
   .min(IdentityLimits.localeMinLength)
   .max(IdentityLimits.localeMaxLength)

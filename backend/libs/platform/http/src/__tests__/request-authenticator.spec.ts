@@ -114,4 +114,48 @@ describe('RequestAuthenticator', () => {
       authenticator.authenticate(`Bearer ${token.sign(keys)}`, jwtOnly),
     ).rejects.toMatchObject({ code: 'PLATFORM.AUTH.UNAUTHENTICATED' });
   });
+
+  describe("on a route of a business's customers", () => {
+    const tokenFor = (audience: TokenAudience): string =>
+      AccessTokenBuilder.aToken(
+        Math.floor(new FixedClock().now().getTime() / 1000),
+      )
+        .withClaims({ aud: audience })
+        .sign(keys);
+
+    it('authenticates a customer access token as the customer', async () => {
+      const actor = await authenticator.authenticate(
+        `Bearer ${tokenFor(TokenAudience.Customer)}`,
+        jwtOnly,
+        true,
+      );
+
+      expect(actor).toMatchObject({
+        kind: ActorType.Customer,
+        customerId: AccessTokenBuilder.USER_ID,
+      });
+    });
+
+    it('rejects a staff access token', async () => {
+      await expect(
+        authenticator.authenticate(
+          `Bearer ${tokenFor(TokenAudience.Api)}`,
+          jwtOnly,
+          true,
+        ),
+      ).rejects.toMatchObject({ code: 'PLATFORM.AUTH.UNAUTHENTICATED' });
+    });
+
+    it('rejects an API key even if the route listed it', async () => {
+      await expect(
+        authenticator.authenticate(
+          'Bearer sk_test_abc',
+          [AuthMethod.Jwt, AuthMethod.ApiKey],
+          true,
+        ),
+      ).rejects.toMatchObject({
+        message: 'Unauthenticated: api key not accepted',
+      });
+    });
+  });
 });

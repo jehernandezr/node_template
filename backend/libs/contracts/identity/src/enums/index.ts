@@ -4,3 +4,4 @@ export * from './auth.enum.ts';
 export * from './identifiers.enum.ts';
 export * from './tenant.enum.ts';
 export * from './user.enum.ts';
+export * from './customer.enum.ts';

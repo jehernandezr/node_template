@@ -24,7 +24,8 @@ enum Permission {
   identityApiKeysManage('identity:api-keys:manage'),
   identityTenantManage('identity:tenant:manage'),
   filesRead('files:read'),
-  filesWrite('files:write');
+  filesWrite('files:write'),
+  identityCustomersRead('identity:customers:read');
 
   const Permission(this.wireCode);
 
@@ -262,7 +263,8 @@ enum AuthMethodReference {
 /// so a new backend value is ignored instead of breaking.
 enum TokenAudience {
   api('api'),
-  backoffice('backoffice');
+  backoffice('backoffice'),
+  customer('customer');
 
   const TokenAudience(this.wireCode);
 
@@ -535,6 +537,50 @@ enum ServiceAccountStatus {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static ServiceAccountStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Whether people can sign up by themselves as customers of the business.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum CustomerSignUpMode {
+  closed('closed'),
+  open('open');
+
+  const CustomerSignUpMode(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static CustomerSignUpMode? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Status of a customer account of a business.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum CustomerStatus {
+  pendingVerification('pending_verification'),
+  active('active');
+
+  const CustomerStatus(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static CustomerStatus? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }
@@ -857,6 +903,14 @@ enum IdentityErrorCode {
     httpStatus: 403,
     retryable: false,
     messageKey: 'error_identity_service_account_disabled',
+  ),
+
+  /// This business does not take customer sign-ups.
+  customerSignUpClosed(
+    'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
+    httpStatus: 403,
+    retryable: false,
+    messageKey: 'error_identity_customer_sign_up_closed',
   );
 
   const IdentityErrorCode(
@@ -973,7 +1027,12 @@ enum IdentityRoute {
   createApiKey('identity.api-keys.create'),
   rotateApiKey('identity.api-keys.rotate'),
   revokeApiKey('identity.api-keys.revoke'),
-  startAccountDeletion('identity.me.deletion');
+  startAccountDeletion('identity.me.deletion'),
+  customerSignUp('identity.customer.sign-up'),
+  customerConfirmEmail('identity.customer.email-verifications.confirm'),
+  customerSignIn('identity.customer.sign-in'),
+  getCustomerProfile('identity.customer.me.get'),
+  listCustomers('identity.customers.list');
 
   const IdentityRoute(this.wireCode);
 

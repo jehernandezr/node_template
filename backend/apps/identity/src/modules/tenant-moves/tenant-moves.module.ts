@@ -42,6 +42,7 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import { tenantMovesCatalogMigrations } from './adapters/migrations/index.ts';
 import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
+import { CustomersModule } from '../customers/customers.module.ts';
 // generated:modules:imports
 
 /** The manifests of identity's modules in copy order: `users` first, because the tables of its users hang off it. */
@@ -57,6 +58,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
   AccessModule.tenantMoveManifest,
   InvitationsModule.tenantMoveManifest,
   ApiKeysModule.tenantMoveManifest,
+  CustomersModule.tenantMoveManifest,
   // generated:modules:manifests
 ];
 

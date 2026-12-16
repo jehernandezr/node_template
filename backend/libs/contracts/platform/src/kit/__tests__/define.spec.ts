@@ -24,6 +24,7 @@ describe('Access', () => {
   it('builds public and authenticated requirements', () => {
     expect(Access.public()).toEqual({ kind: AccessKind.Public });
     expect(Access.authenticated()).toEqual({ kind: AccessKind.Authenticated });
+    expect(Access.customer()).toEqual({ kind: AccessKind.Customer });
     expect(
       Access.authenticated({
         permissions: ['tasks:read'],
