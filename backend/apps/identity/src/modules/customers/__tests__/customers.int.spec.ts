@@ -337,18 +337,14 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
       AccessTokenClaimsReader.read(tokens.accessToken)['sub'],
     );
 
-    const atBakery = await app
-      .internal()
-      .invoke(GetCustomerPermissionsRpc, {
-        tenantId: bakery.id,
-        customerId: carla,
-      });
-    const atFlorist = await app
-      .internal()
-      .invoke(GetCustomerPermissionsRpc, {
-        tenantId: florist.id,
-        customerId: carla,
-      });
+    const atBakery = await app.internal().invoke(GetCustomerPermissionsRpc, {
+      tenantId: bakery.id,
+      customerId: carla,
+    });
+    const atFlorist = await app.internal().invoke(GetCustomerPermissionsRpc, {
+      tenantId: florist.id,
+      customerId: carla,
+    });
 
     expect(atBakery).toMatchObject({
       value: { permissions: ['catering:order', 'orders:place', 'orders:read'] },

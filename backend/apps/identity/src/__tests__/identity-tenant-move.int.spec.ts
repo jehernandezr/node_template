@@ -19,6 +19,9 @@ runtime.describeIfAvailable('identity tenant move over its migrations', () => {
       ...identityService.migrations.shard.migrations,
     ],
     batchSize: 1,
+    fixedColumns: {
+      customer_grants: { group_id: () => null, permission: () => null },
+    },
   });
 
   rehearsal.describeServiceMove({
