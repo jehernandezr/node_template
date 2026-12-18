@@ -15,3 +15,4 @@ export * from './access-token.schema.ts';
 export * from './orchestration.schema.ts';
 export * from './customer.schema.ts';
 export * from './customer-access.schema.ts';
+export * from './customer-login.schema.ts';

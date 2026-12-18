@@ -10,6 +10,12 @@ export abstract class TenantsFacade {
    */
   abstract get(tenantId: string): Promise<TenantSnapshot>;
   /**
+   * Reads a tenant that may not exist, or no longer live in this region.
+   * @param tenantId Tenant to read.
+   * @returns The tenant, or `null`.
+   */
+  abstract find(tenantId: string): Promise<TenantSnapshot | null>;
+  /**
    * Reads the tenant that holds a slug, if this region serves it.
    * @param slug Slug of the tenant.
    * @returns The tenant, or `null` when no tenant holds the slug or it lives in another region.

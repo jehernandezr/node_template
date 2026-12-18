@@ -974,6 +974,38 @@ enum IdentityErrorCode {
     httpStatus: 409,
     retryable: false,
     messageKey: 'error_identity_customer_access_limit_reached',
+  ),
+
+  /// The account to link belongs to the business of the session.
+  customerLoginSameBusiness(
+    'IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_login_same_business',
+  ),
+
+  /// The account at that business is already joined to another login; unlink it there first.
+  customerLoginAlreadyJoined(
+    'IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_login_already_joined',
+  ),
+
+  /// No account at that business is joined to this login.
+  customerLoginNotLinked(
+    'IDENTITY.CUSTOMER_LOGIN.NOT_LINKED',
+    httpStatus: 404,
+    retryable: false,
+    messageKey: 'error_identity_customer_login_not_linked',
+  ),
+
+  /// The login already joins the most accounts it can.
+  customerLoginLimitReached(
+    'IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_login_limit_reached',
   );
 
   const IdentityErrorCode(
@@ -1114,7 +1146,12 @@ enum IdentityRoute {
   removeCustomerGroupMember('identity.customer-access.group-members.remove'),
   listCustomerGrants('identity.customer-access.grants.list'),
   createCustomerGrant('identity.customer-access.grants.create'),
-  revokeCustomerGrant('identity.customer-access.grants.revoke');
+  revokeCustomerGrant('identity.customer-access.grants.revoke'),
+  listCustomerLinks('identity.customer.links.list'),
+  linkCustomerAccount('identity.customer.links.create'),
+  unlinkCustomerAccount('identity.customer.links.delete'),
+  switchCustomerBusiness('identity.customer.switch'),
+  changeCustomerPassword('identity.customer.me.password');
 
   const IdentityRoute(this.wireCode);
 

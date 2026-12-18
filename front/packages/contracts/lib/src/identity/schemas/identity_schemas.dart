@@ -22962,3 +22962,567 @@ extension GetCustomerPermissionsInputValidation on GetCustomerPermissionsInput {
   List<FieldError> validate() =>
       GetCustomerPermissionsInputSchema.validate(toJson());
 }
+
+/// Validator for [CustomerLinkedAccount] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class CustomerLinkedAccountSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value619 = json['tenantId'];
+      if (value619 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value619)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('tenantSlug')) {
+      final value620 = json['tenantSlug'];
+      if (value620 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantSlug'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value620.length < 3) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantSlug'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value620.length > 63) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantSlug'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        if (!_pattern10.hasMatch(value620)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantSlug'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantSlug'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('tenantName')) {
+      final value621 = json['tenantName'];
+      if (value621 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantName'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value621.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantName'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value621.length > 120) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantName'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantName'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('customerId')) {
+      final value622 = json['customerId'];
+      if (value622 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'customerId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value622)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'customerId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'customerId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('linkedAt')) {
+      final value623 = json['linkedAt'];
+      if (value623 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'linkedAt'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value623)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'linkedAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'linkedAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('current')) {
+      final value624 = json['current'];
+      if (value624 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'current'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'current'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [CustomerLinkedAccount] against its contract.
+extension CustomerLinkedAccountValidation on CustomerLinkedAccount {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => CustomerLinkedAccountSchema.validate(toJson());
+}
+
+/// Validator for [CustomerLinkList] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class CustomerLinkListSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('items')) {
+      final value625 = json['items'];
+      if (value625 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'items'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value625.length > 20) {
+          addFieldError(
+            errors,
+            joinPath(path, 'items'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i626 = 0; i626 < value625.length; i626++) {
+          final item627 = value625[i626];
+          CustomerLinkedAccountSchema.check(
+            item627,
+            joinPath(joinPath(path, 'items'), '$i626'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'items'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [CustomerLinkList] against its contract.
+extension CustomerLinkListValidation on CustomerLinkList {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => CustomerLinkListSchema.validate(toJson());
+}
+
+/// Validator for [LinkCustomerAccountRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class LinkCustomerAccountRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenant')) {
+      final value628 = json['tenant'];
+      if (value628 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenant'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value628.length < 3) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenant'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value628.length > 63) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenant'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        if (!_pattern10.hasMatch(value628)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenant'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenant'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('password')) {
+      final value629 = json['password'];
+      if (value629 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'password'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value629.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'password'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value629.length > 128) {
+          addFieldError(
+            errors,
+            joinPath(path, 'password'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'password'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenant', 'password'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [LinkCustomerAccountRequest] against its contract.
+extension LinkCustomerAccountRequestValidation on LinkCustomerAccountRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      LinkCustomerAccountRequestSchema.validate(toJson());
+}
+
+/// Validator for [UnlinkCustomerAccountRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class UnlinkCustomerAccountRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value630 = json['tenantId'];
+      if (value630 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value630)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenantId'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [UnlinkCustomerAccountRequest] against its contract.
+extension UnlinkCustomerAccountRequestValidation
+    on UnlinkCustomerAccountRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      UnlinkCustomerAccountRequestSchema.validate(toJson());
+}
+
+/// Validator for [SwitchCustomerBusinessRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class SwitchCustomerBusinessRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value631 = json['tenantId'];
+      if (value631 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value631)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenantId'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [SwitchCustomerBusinessRequest] against its contract.
+extension SwitchCustomerBusinessRequestValidation
+    on SwitchCustomerBusinessRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      SwitchCustomerBusinessRequestSchema.validate(toJson());
+}

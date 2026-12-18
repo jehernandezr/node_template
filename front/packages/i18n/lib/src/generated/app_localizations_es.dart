@@ -490,6 +490,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este negocio alcanzó el límite para este tipo de elemento.';
 
   @override
+  String get error_identity_customer_login_same_business =>
+      'Esa cuenta es del negocio en el que ya iniciaste sesión.';
+
+  @override
+  String get error_identity_customer_login_already_joined =>
+      'Esa cuenta ya está unida a otro inicio de sesión. Desvincúlala allí primero.';
+
+  @override
+  String get error_identity_customer_login_not_linked =>
+      'Ninguna cuenta de ese negocio está unida a tu inicio de sesión.';
+
+  @override
+  String get error_identity_customer_login_limit_reached =>
+      'Tu inicio de sesión ya une el máximo de cuentas posible.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Tu plan no incluye esta función.';
 

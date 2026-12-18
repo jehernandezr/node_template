@@ -487,6 +487,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This business has reached the limit for this kind of entry.';
 
   @override
+  String get error_identity_customer_login_same_business =>
+      'That account belongs to the business you are signed in to.';
+
+  @override
+  String get error_identity_customer_login_already_joined =>
+      'That account is already joined to another login. Unlink it there first.';
+
+  @override
+  String get error_identity_customer_login_not_linked =>
+      'No account at that business is joined to your login.';
+
+  @override
+  String get error_identity_customer_login_limit_reached =>
+      'Your login already joins the most accounts it can.';
+
+  @override
   String get error_platform_access_feature_not_included =>
       'Your plan does not include this feature.';
 

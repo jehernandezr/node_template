@@ -2902,4 +2902,158 @@ abstract final class IdentityRoutes {
         encodeRequest: RevokeCustomerGrantRequest.encode,
         validateRequest: RevokeCustomerGrantRequestSchema.validate,
       );
+
+  /// Lists the accounts at other businesses joined under the login of the signed-in customer.
+  ///
+  /// `GET /v1/customer/links`
+  static const listCustomerLinks = RouteDescriptor<Empty, CustomerLinkList>(
+    id: 'identity.customer.links.list',
+    method: HttpMethod.get,
+    path: '/v1/customer/links',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: CustomerLinkListSchema.validateIncoming,
+    decodeResponse: CustomerLinkList.fromJson,
+  );
+
+  /// Joins the account with the same email at another business, proved with its password, under one login.
+  ///
+  /// `POST /v1/customer/links`
+  static const linkCustomerAccount =
+      RouteDescriptor<LinkCustomerAccountRequest, CustomerLinkList>(
+        id: 'identity.customer.links.create',
+        method: HttpMethod.post,
+        path: '/v1/customer/links',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.AUTH.INVALID_CREDENTIALS',
+          'IDENTITY.AUTH.EMAIL_NOT_VERIFIED',
+          'IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS',
+          'IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED',
+          'IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: LinkCustomerAccountRequest.encode,
+        validateRequest: LinkCustomerAccountRequestSchema.validate,
+        validateResponse: CustomerLinkListSchema.validateIncoming,
+        decodeResponse: CustomerLinkList.fromJson,
+      );
+
+  /// Takes the account at a business out of the login; it keeps the password it has now.
+  ///
+  /// `DELETE /v1/customer/links/{tenantId}`
+  static const unlinkCustomerAccount =
+      RouteDescriptor<UnlinkCustomerAccountRequest, CustomerLinkList>(
+        id: 'identity.customer.links.delete',
+        method: HttpMethod.delete,
+        path: '/v1/customer/links/{tenantId}',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.CUSTOMER_LOGIN.NOT_LINKED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: UnlinkCustomerAccountRequest.encode,
+        validateRequest: UnlinkCustomerAccountRequestSchema.validate,
+        validateResponse: CustomerLinkListSchema.validateIncoming,
+        decodeResponse: CustomerLinkList.fromJson,
+      );
+
+  /// Opens a customer session at another business joined to the login, with the sign-in of the current session.
+  ///
+  /// `POST /v1/customer/switch`
+  static const switchCustomerBusiness =
+      RouteDescriptor<SwitchCustomerBusinessRequest, SessionTokens>(
+        id: 'identity.customer.switch',
+        method: HttpMethod.post,
+        path: '/v1/customer/switch',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.CUSTOMER_LOGIN.NOT_LINKED',
+          'IDENTITY.AUTH.EMAIL_NOT_VERIFIED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: SwitchCustomerBusinessRequest.encode,
+        validateRequest: SwitchCustomerBusinessRequestSchema.validate,
+        validateResponse: SessionTokensSchema.validateIncoming,
+        decodeResponse: SessionTokens.fromJson,
+      );
+
+  /// Changes the password of the customer on every account joined to the login and closes the other sessions.
+  ///
+  /// `POST /v1/customer/me/password`
+  static const changeCustomerPassword =
+      RouteDescriptor<ChangePasswordRequest, void>(
+        id: 'identity.customer.me.password',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/password',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.PASSWORD.CURRENT_INVALID',
+          'IDENTITY.PASSWORD.POLICY_VIOLATION',
+          'IDENTITY.PASSWORD.BREACHED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: ChangePasswordRequest.encode,
+        validateRequest: ChangePasswordRequestSchema.validate,
+      );
 }

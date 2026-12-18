@@ -873,6 +873,30 @@ abstract class AppLocalizations {
   /// **'Este negocio alcanzó el límite para este tipo de elemento.'**
   String get error_identity_customer_access_limit_reached;
 
+  /// No description provided for @error_identity_customer_login_same_business.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa cuenta es del negocio en el que ya iniciaste sesión.'**
+  String get error_identity_customer_login_same_business;
+
+  /// No description provided for @error_identity_customer_login_already_joined.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa cuenta ya está unida a otro inicio de sesión. Desvincúlala allí primero.'**
+  String get error_identity_customer_login_already_joined;
+
+  /// No description provided for @error_identity_customer_login_not_linked.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna cuenta de ese negocio está unida a tu inicio de sesión.'**
+  String get error_identity_customer_login_not_linked;
+
+  /// No description provided for @error_identity_customer_login_limit_reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu inicio de sesión ya une el máximo de cuentas posible.'**
+  String get error_identity_customer_login_limit_reached;
+
   /// No description provided for @error_platform_access_feature_not_included.
   ///
   /// In es, this message translates to:

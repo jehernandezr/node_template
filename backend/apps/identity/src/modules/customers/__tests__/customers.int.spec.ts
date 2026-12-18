@@ -11,7 +11,7 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
@@ -19,6 +19,8 @@ import {
   type SessionTokensBody,
 } from '../../../__tests__/utils/index.ts';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { CustomerLoginJoin } from '../domain/customer-login-join.ts';
+import { CustomerLoginDirectory } from '../ports/customer-login-directory.ts';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -88,9 +90,10 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
   const signIn = async (
     slug: string,
     email = CARLA,
+    password = PASSWORD,
   ): Promise<SessionTokensBody> => {
     const response = await customerClient().post('/v1/customer/sign-in', {
-      body: { tenant: slug, email, password: PASSWORD },
+      body: { tenant: slug, email, password },
     });
     IdentityJourney.expectStatus(response, 200);
     return response.body as SessionTokensBody;
@@ -385,5 +388,97 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
     ).get('/v1/customer-access/groups');
 
     expect(atFlorist.body).toEqual({ items: [] });
+  });
+
+  it('joins the customer accounts at two businesses under one login and switches between them', async () => {
+    const atBakery = await signIn(bakery.slug);
+    const customer = app.client().withHeaders({
+      Authorization: `Bearer ${atBakery.accessToken}`,
+    });
+
+    const wrong = await customer.post('/v1/customer/links', {
+      body: { tenant: florist.slug, password: 'not-the-password' },
+    });
+    const linked = await customer.post('/v1/customer/links', {
+      body: { tenant: florist.slug, password: PASSWORD },
+    });
+    const listed = await customer.get('/v1/customer/links');
+    const switched = await customer.post('/v1/customer/switch', {
+      body: { tenantId: florist.id },
+    });
+
+    expect(wrong.body).toMatchObject({
+      code: IdentityErrorCode.AuthInvalidCredentials,
+    });
+    expect(linked.status).toBe(200);
+    expect(listed.body).toEqual(linked.body);
+    expect(listed.body).toMatchObject({
+      items: [
+        { tenantId: bakery.id, tenantSlug: bakery.slug, current: true },
+        { tenantId: florist.id, tenantSlug: florist.slug, current: false },
+      ],
+    });
+    IdentityJourney.expectStatus(switched, 200);
+    expect(
+      AccessTokenClaimsReader.read(
+        (switched.body as SessionTokensBody).accessToken,
+      ),
+    ).toMatchObject({ aud: TokenAudience.Customer, tid: florist.id });
+  });
+
+  it('changes the password on every account of the login', async () => {
+    const newPassword = ['Joined', 'login', 'phrase', '2027'].join('-');
+    const atFlorist = await signIn(florist.slug);
+
+    const changed = await app
+      .client()
+      .withHeaders({ Authorization: `Bearer ${atFlorist.accessToken}` })
+      .post('/v1/customer/me/password', {
+        body: { currentPassword: PASSWORD, newPassword },
+      });
+
+    expect(changed.status).toBe(204);
+    await expect(
+      signIn(bakery.slug, CARLA, newPassword),
+    ).resolves.toMatchObject({ accessToken: expect.any(String) });
+    await expect(
+      signIn(florist.slug, CARLA, newPassword),
+    ).resolves.toMatchObject({ accessToken: expect.any(String) });
+
+    const unlinked = await app
+      .client()
+      .withHeaders({ Authorization: `Bearer ${atFlorist.accessToken}` })
+      .delete(`/v1/customer/links/${bakery.id}`);
+    expect(unlinked.body).toEqual({ items: [] });
+  });
+
+  it('serializes joins to one login in the catalog and holds its cap', async () => {
+    const directory = app.get(CustomerLoginDirectory);
+    const ref = () => ({
+      customerId: app.ids.next().toString(),
+      tenantId: bakery.id,
+    });
+    const holder = ref();
+    const joiners = [ref(), ref(), ref()];
+    const at = new FixedClock().now();
+
+    const outcomes = await Promise.all(
+      joiners.map((joiner) =>
+        directory.join({
+          newLoginId: app.ids.next().toString(),
+          holder,
+          joiner,
+          at,
+          maxAccounts: 3,
+        }),
+      ),
+    );
+    const loginId = await directory.loginOf(holder.customerId);
+
+    expect(outcomes.filter((o) => o === CustomerLoginJoin.Joined)).toHaveLength(
+      2,
+    );
+    expect(outcomes).toContain(CustomerLoginJoin.Full);
+    expect(await directory.members(loginId ?? '')).toHaveLength(3);
   });
 });

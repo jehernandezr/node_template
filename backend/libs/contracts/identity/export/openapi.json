@@ -4440,6 +4440,229 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["identity:customer-access:manage"]
       }
+    },
+    "/v1/customer/links": {
+      "get": {
+        "callId": "identity.customer.links.list",
+        "description": "Lists the accounts at other businesses joined under the login of the signed-in customer.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerLinkList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      },
+      "post": {
+        "callId": "identity.customer.links.create",
+        "description": "Joins the account with the same email at another business, proved with its password, under one login.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerLinkList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.AUTH.INVALID_CREDENTIALS, IDENTITY.AUTH.EMAIL_NOT_VERIFIED, IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS, IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED, IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.AUTH.INVALID_CREDENTIALS",
+          "IDENTITY.AUTH.EMAIL_NOT_VERIFIED",
+          "IDENTITY.CUSTOMER_LOGIN.SAME_BUSINESS",
+          "IDENTITY.CUSTOMER_LOGIN.ALREADY_JOINED",
+          "IDENTITY.CUSTOMER_LOGIN.LIMIT_REACHED",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkCustomerAccountRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customer/links/{tenantId}": {
+      "delete": {
+        "callId": "identity.customer.links.delete",
+        "description": "Takes the account at a business out of the login; it keeps the password it has now.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerLinkList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.CUSTOMER_LOGIN.NOT_LINKED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customer/switch": {
+      "post": {
+        "callId": "identity.customer.switch",
+        "description": "Opens a customer session at another business joined to the login, with the sign-in of the current session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SessionTokens" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.CUSTOMER_LOGIN.NOT_LINKED, IDENTITY.AUTH.EMAIL_NOT_VERIFIED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.CUSTOMER_LOGIN.NOT_LINKED",
+          "IDENTITY.AUTH.EMAIL_NOT_VERIFIED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchCustomerBusinessRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customer/me/password": {
+      "post": {
+        "callId": "identity.customer.me.password",
+        "description": "Changes the password of the customer on every account joined to the login and closes the other sessions.",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.PASSWORD.CURRENT_INVALID, IDENTITY.PASSWORD.POLICY_VIOLATION, IDENTITY.PASSWORD.BREACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.PASSWORD.CURRENT_INVALID",
+          "IDENTITY.PASSWORD.POLICY_VIOLATION",
+          "IDENTITY.PASSWORD.BREACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -7787,6 +8010,76 @@
         "required": ["tenantId", "customerId"],
         "additionalProperties": false,
         "description": "Customer of a business whose permissions are read."
+      },
+      "CustomerLinkedAccount": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "tenantSlug": { "$ref": "#/components/schemas/TenantSlug" },
+          "tenantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "linkedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "current": { "type": "boolean" }
+        },
+        "required": [
+          "tenantId",
+          "tenantSlug",
+          "tenantName",
+          "customerId",
+          "linkedAt",
+          "current"
+        ],
+        "description": "A customer account at one business, joined to the login."
+      },
+      "CustomerLinkList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerLinkedAccount" }
+          }
+        },
+        "required": ["items"],
+        "description": "The accounts joined under the login; empty while the account stands alone."
+      },
+      "LinkCustomerAccountRequest": {
+        "type": "object",
+        "properties": {
+          "tenant": { "$ref": "#/components/schemas/TenantSlug" },
+          "password": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "required": ["tenant", "password"],
+        "additionalProperties": false,
+        "description": "The business, by slug, whose account with the same email joins the login, and that account password."
+      },
+      "UnlinkCustomerAccountRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Business whose account leaves the login."
+      },
+      "SwitchCustomerBusinessRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Business of the login where the customer opens a session."
       }
     },
     "securitySchemes": {
