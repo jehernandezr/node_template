@@ -3718,6 +3718,186 @@
         }
       }
     },
+    "/v1/customer/social-sign-in": {
+      "post": {
+        "callId": "identity.customer.social-sign-in",
+        "description": "Signs a customer in at the business with an ID token of an OpenID Connect provider. Responds with a customer session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SessionTokens" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.AUTH.INVALID_CREDENTIALS, IDENTITY.CUSTOMER.SIGN_UP_CLOSED, IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.AUTH.INVALID_CREDENTIALS",
+          "IDENTITY.CUSTOMER.SIGN_UP_CLOSED",
+          "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerSocialSignInRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/me/social-identities": {
+      "get": {
+        "callId": "identity.customer.me.social-identities.list",
+        "description": "Lists the provider accounts that sign in to the customer's account.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSocialIdentityList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      },
+      "post": {
+        "callId": "identity.customer.me.social-identities.create",
+        "description": "Adds a provider account, proved with its ID token, as a way to sign in. Responds with the provider accounts of the customer.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSocialIdentityList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.AUTH.INVALID_CREDENTIALS, IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE, IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.AUTH.INVALID_CREDENTIALS",
+          "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE",
+          "IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerSocialLinkRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/customer/me/social-identities/{provider}": {
+      "delete": {
+        "callId": "identity.customer.me.social-identities.delete",
+        "description": "Removes a provider account from the ways to sign in. Responds with the provider accounts left.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSocialIdentityList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/customer/me": {
       "get": {
         "callId": "identity.customer.me.get",
@@ -5000,7 +5180,8 @@
           "totp",
           "recovery_code",
           "guest",
-          "sms"
+          "sms",
+          "social"
         ],
         "description": "Method with which the session was authenticated (amr)."
       },
@@ -7734,6 +7915,98 @@
         "type": "string",
         "enum": ["pending_verification", "active", "guest", "claimed"],
         "description": "Status of a customer account of a business."
+      },
+      "SocialProvider": {
+        "type": "string",
+        "enum": ["google", "apple"],
+        "description": "OpenID Connect provider a customer may sign in with."
+      },
+      "CustomerSocialSignInRequest": {
+        "type": "object",
+        "properties": {
+          "tenant": { "$ref": "#/components/schemas/TenantSlug" },
+          "provider": { "$ref": "#/components/schemas/SocialProvider" },
+          "idToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "ID token the provider issued to the client."
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "description": "Single-use value the client generated for the ID token."
+          },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        },
+        "required": ["tenant", "provider", "idToken", "nonce", "locale"],
+        "additionalProperties": false,
+        "description": "Sign-in of a customer at the business named by its slug with an ID token of an OpenID Connect provider."
+      },
+      "CustomerSocialLinkRequest": {
+        "type": "object",
+        "properties": {
+          "provider": { "$ref": "#/components/schemas/SocialProvider" },
+          "idToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "ID token the provider issued to the client."
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "description": "Single-use value the client generated for the ID token."
+          }
+        },
+        "required": ["provider", "idToken", "nonce"],
+        "additionalProperties": false,
+        "description": "A provider account the signed-in customer adds as a way to sign in."
+      },
+      "CustomerSocialUnlinkRequest": {
+        "type": "object",
+        "properties": {
+          "provider": { "$ref": "#/components/schemas/SocialProvider" }
+        },
+        "required": ["provider"],
+        "additionalProperties": false,
+        "description": "The provider account the customer removes from the ways to sign in."
+      },
+      "CustomerSocialIdentity": {
+        "type": "object",
+        "properties": {
+          "provider": { "$ref": "#/components/schemas/SocialProvider" },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "linkedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["provider", "linkedAt"],
+        "description": "A provider account that signs in to the customer's account."
+      },
+      "CustomerSocialIdentityList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomerSocialIdentity" }
+          }
+        },
+        "required": ["items"],
+        "description": "The provider accounts that sign in to the customer's account."
       },
       "CustomerSignUpRequest": {
         "type": "object",

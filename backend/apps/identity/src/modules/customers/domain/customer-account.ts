@@ -73,6 +73,28 @@ export class CustomerAccount {
   }
 
   /**
+   * A new active account whose email an OpenID Connect provider verified: it has no password and signs in through
+   * the provider.
+   * @param state Account data.
+   * @param at Instant of the verification.
+   * @returns The account.
+   */
+  static registerVerified(
+    state: Pick<
+      CustomerAccountState,
+      'id' | 'tenantId' | 'email' | 'displayName' | 'locale' | 'createdAt'
+    >,
+    at: Date,
+  ): CustomerAccount {
+    return new CustomerAccount({
+      ...state,
+      status: CustomerStatus.Active,
+      passwordHash: null,
+      emailVerifiedAt: at,
+    });
+  }
+
+  /**
    * Rebuilds an account from its state.
    * @param state Stored account.
    * @returns The account.
@@ -142,6 +164,29 @@ export class CustomerAccount {
     }
     this.state = { ...this.state, phone, phoneVerifiedAt: at };
     return true;
+  }
+
+  /**
+   * Activates an account waiting for its email when an OpenID Connect provider verifies that email, and drops the
+   * password: whoever set it never proved the email, so it must not open the account. Returns `false` if the account
+   * was not waiting.
+   * @param at Instant of the verification.
+   * @returns Whether it changed.
+   */
+  verifyEmailThroughProvider(at: Date): boolean {
+    if (!this.verifyEmail(at)) {
+      return false;
+    }
+    this.state = { ...this.state, passwordHash: null };
+    return true;
+  }
+
+  /**
+   * Tells whether the account can sign in with a password.
+   * @returns `true` when it has one.
+   */
+  hasPassword(): boolean {
+    return this.state.passwordHash !== null;
   }
 
   /**

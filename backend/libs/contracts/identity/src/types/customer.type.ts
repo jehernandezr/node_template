@@ -1,5 +1,5 @@
 import type { Page } from '@contracts/platform';
-import type { CustomerStatus } from '../enums/customer.enum.ts';
+import type { CustomerStatus, SocialProvider } from '../enums/customer.enum.ts';
 
 /** Sign-up of a customer at the business of the tenant named by its slug. */
 export interface CustomerSignUpRequest {
@@ -46,6 +46,43 @@ export interface CustomerCodeSignInRequest {
   tenant: string;
   phone: string;
   code: string;
+}
+
+/**
+ * Sign-in of a customer at the business named by its slug with an ID token of an OpenID Connect provider. `nonce` is
+ * the value the client generated for that token; a new account takes `displayName` and `locale`.
+ */
+export interface CustomerSocialSignInRequest {
+  tenant: string;
+  provider: SocialProvider;
+  idToken: string;
+  nonce: string;
+  displayName?: string;
+  locale: string;
+}
+
+/** A provider account the signed-in customer adds as a way to sign in. */
+export interface CustomerSocialLinkRequest {
+  provider: SocialProvider;
+  idToken: string;
+  nonce: string;
+}
+
+/** The provider account the customer removes from the ways to sign in. */
+export interface CustomerSocialUnlinkRequest {
+  provider: SocialProvider;
+}
+
+/** A provider account that signs in to the customer's account. */
+export interface CustomerSocialIdentity {
+  provider: SocialProvider;
+  email?: string;
+  linkedAt: string;
+}
+
+/** The provider accounts that sign in to the customer's account. */
+export interface CustomerSocialIdentityList {
+  items: CustomerSocialIdentity[];
 }
 
 /** The guests a customer took into their account: the guests that bought with the account's email. */

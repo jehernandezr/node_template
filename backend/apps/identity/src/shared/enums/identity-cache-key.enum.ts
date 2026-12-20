@@ -20,4 +20,5 @@ export enum IdentityCacheKey {
   TotpEnrollment = 'totp-enrollment',
   CustomerPhoneCode = 'customer-phone-code',
   CustomerPhoneCodeRate = 'customer-phone-code-rate',
+  SocialNonce = 'social-nonce',
 }

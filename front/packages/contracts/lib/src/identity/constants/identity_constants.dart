@@ -7,6 +7,7 @@
 abstract final class IdentityLimits {
   static const int emailMaxLength = 254;
   static const int phoneCodeLength = 6;
+  static const int idTokenMaxLength = 8192;
   static const int passwordMaxLength = 128;
   static const int deviceIdMaxLength = 512;
   static const int deviceNameMaxLength = 120;

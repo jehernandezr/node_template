@@ -1,7 +1,9 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
 import { JwksUnavailableError } from '../../errors/jwks-unavailable.error.ts';
 import { TestKeyPair } from '../../__tests__/utils/test-key-pair.ts';
+import { JwkCodec } from '../jwk-codec.ts';
 import { RemoteJwksKeySource } from '../remote-jwks-key-source.ts';
 import { ScriptedJwksFetcher } from './utils/scripted-jwks-fetcher.ts';
 
@@ -13,6 +15,23 @@ const startAt = (): FixedClock => new FixedClock();
 describe('RemoteJwksKeySource', () => {
   const pair = TestKeyPair.generate('k1');
   const other = TestKeyPair.generate('k2');
+
+  it('reads the keys with the decoder it is given', async () => {
+    const rsa = {
+      ...generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({
+        format: 'jwk',
+      }),
+      kid: 'r1',
+    };
+    const source = new RemoteJwksKeySource(
+      new ScriptedJwksFetcher({ keys: [rsa, pair.jwk()] }),
+      startAt(),
+      (jwk) => JwkCodec.publicKeyFromRsaJwk(jwk),
+    );
+
+    expect((await source.keyFor('r1'))?.asymmetricKeyType).toBe('rsa');
+    await expect(source.keyFor('k1')).resolves.toBeNull();
+  });
 
   describe('caching', () => {
     it('downloads once and returns the key on the first call', async () => {

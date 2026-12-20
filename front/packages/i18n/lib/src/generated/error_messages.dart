@@ -163,6 +163,12 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'IDENTITY.CUSTOMER.PHONE_CODE_INVALID' =>
       l10n.error_identity_customer_phone_code_invalid,
     'IDENTITY.CUSTOMER.PHONE_TAKEN' => l10n.error_identity_customer_phone_taken,
+    'IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE' =>
+      l10n.error_identity_customer_social_provider_unavailable,
+    'IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN' =>
+      l10n.error_identity_customer_social_identity_taken,
+    'IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD' =>
+      l10n.error_identity_customer_last_sign_in_method,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN' =>
       l10n.error_identity_customer_access_permission_unknown,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE' =>

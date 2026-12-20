@@ -35,6 +35,7 @@ import { ConfirmCustomerEmailUseCase } from '../../application/confirm-customer-
 import { CustomerGuests } from '../../application/customer-guests.ts';
 import { CustomerLogins } from '../../application/customer-logins.ts';
 import { CustomerPhones } from '../../application/customer-phones.ts';
+import { CustomerSocialIdentities } from '../../application/customer-social-identities.ts';
 import { EphemeralCustomerPhoneCodes } from '../../adapters/ephemeral-customer-phone-codes.ts';
 import { CustomerPermissions } from '../../application/customer-permissions.ts';
 import { LocalCustomersFacade } from '../../application/local-customers.facade.ts';
@@ -48,6 +49,8 @@ import { SignUpCustomerUseCase } from '../../application/sign-up-customer.use-ca
 import { InMemoryCustomerAccessRepository } from './in-memory-customer-access.repository.ts';
 import { InMemoryCustomerAccountRepository } from './in-memory-customer-account.repository.ts';
 import { InMemoryCustomerLoginDirectory } from './in-memory-customer-login.directory.ts';
+import { InMemoryCustomerSocialLinkRepository } from './in-memory-customer-social-link.repository.ts';
+import { ScriptedSocialTokenVerifier } from './scripted-social-token-verifier.ts';
 
 /**
  * The customers use cases over in-memory doubles, with two businesses open to sign-ups and guests, a closed one and
@@ -154,6 +157,19 @@ export class CustomersHarness {
   readonly profiles = new CustomerProfiles(
     this.accounts,
     new IdCursor(new CursorCodec()),
+  );
+  readonly socialLinks = new InMemoryCustomerSocialLinkRepository();
+  readonly socialTokens = new ScriptedSocialTokenVerifier();
+  readonly social = new CustomerSocialIdentities(
+    this.accounts,
+    this.socialLinks,
+    this.socialTokens,
+    this.tenants,
+    this.sessions,
+    this.guests,
+    new InMemoryTransactionManager(),
+    this.ids,
+    this.clock,
   );
   readonly sms = new MemoryIdentitySmsSender();
   readonly phoneCodes = new EphemeralCustomerPhoneCodes(

@@ -307,6 +307,26 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'Another account of this business already uses this phone.',
   },
+  [C.CustomerSocialProviderUnavailable]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'Sign-in with this provider is not available.',
+  },
+  [C.CustomerSocialIdentityTaken]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description:
+      'This provider account already signs in to another account of this business.',
+  },
+  [C.CustomerLastSignInMethod]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description:
+      'This is the only way left to sign in to the account. Add another one first.',
+  },
   [C.CustomerAccessPermissionUnknown]: {
     httpStatus: 400,
     retryable: false,

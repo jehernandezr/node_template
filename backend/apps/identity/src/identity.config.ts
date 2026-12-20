@@ -72,6 +72,14 @@ export const identityConfigSchema = serviceConfigSchema
     IDENTITY_MAILER: z
       .enum(IdentityMailerKind)
       .default(IdentityMailerKind.Memory),
+    /** OAuth client ids of the apps that sign customers in with Google; empty turns Google sign-in off. */
+    IDENTITY_SOCIAL_GOOGLE_CLIENT_IDS: envList()
+      .pipe(z.array(z.string().min(1)))
+      .default([]),
+    /** Services ids and bundle ids that sign customers in with Apple; empty turns Apple sign-in off. */
+    IDENTITY_SOCIAL_APPLE_CLIENT_IDS: envList()
+      .pipe(z.array(z.string().min(1)))
+      .default([]),
   })
   .superRefine((config, ctx) => {
     const refused =

@@ -17,14 +17,18 @@ import {
   CustomerSignUpRoute,
   GetCustomerProfileRoute,
   LinkCustomerAccountRoute,
+  LinkCustomerSocialIdentityRoute,
+  ListCustomerSocialIdentitiesRoute,
   ListCustomerLinksRoute,
   ListCustomersRoute,
   RequestCustomerSignInCodeRoute,
   SignInCustomerWithCodeRoute,
+  SignInCustomerWithSocialRoute,
   StartCustomerGuestSessionRoute,
   StartCustomerPhoneVerificationRoute,
   SwitchCustomerBusinessRoute,
   UnlinkCustomerAccountRoute,
+  UnlinkCustomerSocialIdentityRoute,
   type ChangePasswordRequest,
   type CustomerCodeSignInRequest,
   type CustomerGuestClaims,
@@ -37,6 +41,10 @@ import {
   type CustomerSignInCodeRequest,
   type CustomerSignInRequest,
   type CustomerSignUpRequest,
+  type CustomerSocialIdentityList,
+  type CustomerSocialLinkRequest,
+  type CustomerSocialSignInRequest,
+  type CustomerSocialUnlinkRequest,
   type EmailVerificationConfirmRequest,
   type LinkCustomerAccountRequest,
   type SessionTokens,
@@ -51,11 +59,12 @@ import { CustomerGuests } from '../application/customer-guests.ts';
 import { CustomerLogins } from '../application/customer-logins.ts';
 import { CustomerPhones } from '../application/customer-phones.ts';
 import { CustomerProfiles } from '../application/customer-profiles.ts';
+import { CustomerSocialIdentities } from '../application/customer-social-identities.ts';
 import { LinkCustomerAccountUseCase } from '../application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from '../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../application/sign-up-customer.use-case.ts';
 
-/** HTTP routes of a business's customers, their phones, guests and joined login, and of the staff that reads them. */
+/** HTTP routes of a business's customers, their phones, provider accounts, guests and joined login, and of the staff that reads them. */
 @Resource(IdentityResource.Customers)
 export class CustomersController {
   constructor(
@@ -66,6 +75,7 @@ export class CustomersController {
     private readonly logins: CustomerLogins,
     private readonly guests: CustomerGuests,
     private readonly phones: CustomerPhones,
+    private readonly social: CustomerSocialIdentities,
     private readonly linkAccount: LinkCustomerAccountUseCase,
     private readonly changePassword: ChangeCustomerPasswordUseCase,
     private readonly delivery: SessionDelivery,
@@ -138,6 +148,77 @@ export class CustomersController {
     return this.delivery.deliverTokens(
       await this.phones.signIn({ request: input, client: http.client }),
       http,
+    );
+  }
+
+  /**
+   * Signs a customer in with a Google or Apple ID token and sets the session on the channel the client uses.
+   * @param input Business slug, provider, ID token, nonce, and the name and locale of a new account.
+   * @param http Request and response of the exchange.
+   * @returns The tokens of the customer session.
+   */
+  @Endpoint(SignInCustomerWithSocialRoute, {
+    sessionCookie: SessionCookieMode.Issue,
+  })
+  async signInWithSocial(
+    @Input() input: CustomerSocialSignInRequest,
+    @Exchange() http: HttpExchange,
+  ): Promise<SessionTokens> {
+    return this.delivery.deliverTokens(
+      await this.social.signIn({ request: input, client: http.client }),
+      http,
+    );
+  }
+
+  /**
+   * Lists the provider accounts that sign in to the signed-in customer's account.
+   * @param actor The customer.
+   * @returns The provider accounts.
+   */
+  @Endpoint(ListCustomerSocialIdentitiesRoute)
+  listSocialIdentities(
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerSocialIdentityList> {
+    const customer = ActingCustomer.of(actor);
+    return this.social.list({
+      customerId: customer.customerId,
+      tenantId: customer.tenantId,
+    });
+  }
+
+  /**
+   * Adds a provider account as a way to sign in to the signed-in customer's account.
+   * @param input Provider, ID token and nonce.
+   * @param actor The customer.
+   * @returns The provider accounts.
+   */
+  @Endpoint(LinkCustomerSocialIdentityRoute)
+  linkSocialIdentity(
+    @Input() input: CustomerSocialLinkRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerSocialIdentityList> {
+    const customer = ActingCustomer.of(actor);
+    return this.social.link(
+      { customerId: customer.customerId, tenantId: customer.tenantId },
+      input,
+    );
+  }
+
+  /**
+   * Removes a provider account from the ways to sign in to the signed-in customer's account.
+   * @param input The provider.
+   * @param actor The customer.
+   * @returns The provider accounts left.
+   */
+  @Endpoint(UnlinkCustomerSocialIdentityRoute)
+  unlinkSocialIdentity(
+    @Input() input: CustomerSocialUnlinkRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerSocialIdentityList> {
+    const customer = ActingCustomer.of(actor);
+    return this.social.unlink(
+      { customerId: customer.customerId, tenantId: customer.tenantId },
+      input.provider,
     );
   }
 

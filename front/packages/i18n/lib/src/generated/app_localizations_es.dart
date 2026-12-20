@@ -482,6 +482,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Otra cuenta de este negocio ya usa este teléfono.';
 
   @override
+  String get error_identity_customer_social_provider_unavailable =>
+      'El inicio de sesión con este proveedor no está disponible aquí.';
+
+  @override
+  String get error_identity_customer_social_identity_taken =>
+      'Esta cuenta ya inicia sesión en otra cuenta de este negocio.';
+
+  @override
+  String get error_identity_customer_last_sign_in_method =>
+      'Es la única forma que queda para iniciar sesión. Agrega primero una contraseña, un teléfono u otra cuenta.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'Ese permiso no está en el catálogo de permisos de clientes de este negocio.';
 

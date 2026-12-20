@@ -8,6 +8,7 @@ import {
   GetCustomerPermissionsRpc,
   IdentityErrorCode,
   IdentityEvent,
+  SocialProvider,
   TenantKind,
   TokenAudience,
 } from '@contracts/identity';
@@ -682,6 +683,40 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
       expect(taken.body).toMatchObject({
         code: IdentityErrorCode.CustomerPhoneTaken,
       });
+    });
+  });
+
+  describe('social sign-in', () => {
+    it('answers that a provider without client ids is unavailable', async () => {
+      const response = await customerClient().post(
+        '/v1/customer/social-sign-in',
+        {
+          body: {
+            tenant: bakery.slug,
+            provider: SocialProvider.Google,
+            idToken: 'header.claims.signature',
+            nonce: 'n'.repeat(32),
+            locale: 'es-CO',
+          },
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({
+        code: IdentityErrorCode.CustomerSocialProviderUnavailable,
+      });
+    });
+
+    it('lists no provider accounts for a customer that never linked one', async () => {
+      const session = await signIn(bakery.slug, 'pia.phone@example.com');
+
+      const listed = await app
+        .client()
+        .withHeaders({ Authorization: `Bearer ${session.accessToken}` })
+        .get('/v1/customer/me/social-identities');
+
+      expect(listed.status).toBe(200);
+      expect(listed.body).toEqual({ items: [] });
     });
   });
 });

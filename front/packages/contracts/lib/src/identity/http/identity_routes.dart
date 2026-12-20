@@ -2417,6 +2417,125 @@ abstract final class IdentityRoutes {
         decodeResponse: SessionTokens.fromJson,
       );
 
+  /// Signs a customer in at the business with an ID token of an OpenID Connect provider. Responds with a customer session.
+  ///
+  /// `POST /v1/customer/social-sign-in`
+  static const signInCustomerWithSocial =
+      RouteDescriptor<CustomerSocialSignInRequest, SessionTokens>(
+        id: 'identity.customer.social-sign-in',
+        method: HttpMethod.post,
+        path: '/v1/customer/social-sign-in',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.AUTH.INVALID_CREDENTIALS',
+          'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
+          'IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerSocialSignInRequest.encode,
+        validateRequest: CustomerSocialSignInRequestSchema.validate,
+        validateResponse: SessionTokensSchema.validateIncoming,
+        decodeResponse: SessionTokens.fromJson,
+      );
+
+  /// Lists the provider accounts that sign in to the customer's account.
+  ///
+  /// `GET /v1/customer/me/social-identities`
+  static const listCustomerSocialIdentities =
+      RouteDescriptor<Empty, CustomerSocialIdentityList>(
+        id: 'identity.customer.me.social-identities.list',
+        method: HttpMethod.get,
+        path: '/v1/customer/me/social-identities',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: CustomerSocialIdentityListSchema.validateIncoming,
+        decodeResponse: CustomerSocialIdentityList.fromJson,
+      );
+
+  /// Adds a provider account, proved with its ID token, as a way to sign in. Responds with the provider accounts of the customer.
+  ///
+  /// `POST /v1/customer/me/social-identities`
+  static const linkCustomerSocialIdentity =
+      RouteDescriptor<CustomerSocialLinkRequest, CustomerSocialIdentityList>(
+        id: 'identity.customer.me.social-identities.create',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/social-identities',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.AUTH.INVALID_CREDENTIALS',
+          'IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE',
+          'IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerSocialLinkRequest.encode,
+        validateRequest: CustomerSocialLinkRequestSchema.validate,
+        validateResponse: CustomerSocialIdentityListSchema.validateIncoming,
+        decodeResponse: CustomerSocialIdentityList.fromJson,
+      );
+
+  /// Removes a provider account from the ways to sign in. Responds with the provider accounts left.
+  ///
+  /// `DELETE /v1/customer/me/social-identities/{provider}`
+  static const unlinkCustomerSocialIdentity =
+      RouteDescriptor<CustomerSocialUnlinkRequest, CustomerSocialIdentityList>(
+        id: 'identity.customer.me.social-identities.delete',
+        method: HttpMethod.delete,
+        path: '/v1/customer/me/social-identities/{provider}',
+        version: 1,
+        pathParams: <String>['provider'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerSocialUnlinkRequest.encode,
+        validateRequest: CustomerSocialUnlinkRequestSchema.validate,
+        validateResponse: CustomerSocialIdentityListSchema.validateIncoming,
+        decodeResponse: CustomerSocialIdentityList.fromJson,
+      );
+
   /// Returns the account of the signed-in customer.
   ///
   /// `GET /v1/customer/me`

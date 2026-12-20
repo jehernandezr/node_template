@@ -861,6 +861,24 @@ abstract class AppLocalizations {
   /// **'Otra cuenta de este negocio ya usa este teléfono.'**
   String get error_identity_customer_phone_taken;
 
+  /// No description provided for @error_identity_customer_social_provider_unavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El inicio de sesión con este proveedor no está disponible aquí.'**
+  String get error_identity_customer_social_provider_unavailable;
+
+  /// No description provided for @error_identity_customer_social_identity_taken.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta ya inicia sesión en otra cuenta de este negocio.'**
+  String get error_identity_customer_social_identity_taken;
+
+  /// No description provided for @error_identity_customer_last_sign_in_method.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la única forma que queda para iniciar sesión. Agrega primero una contraseña, un teléfono u otra cuenta.'**
+  String get error_identity_customer_last_sign_in_method;
+
   /// No description provided for @error_identity_customer_access_permission_unknown.
   ///
   /// In es, this message translates to:

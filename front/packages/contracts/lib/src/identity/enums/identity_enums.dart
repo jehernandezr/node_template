@@ -245,7 +245,8 @@ enum AuthMethodReference {
   totp('totp'),
   recoveryCode('recovery_code'),
   guest('guest'),
-  sms('sms');
+  sms('sms'),
+  social('social');
 
   const AuthMethodReference(this.wireCode);
 
@@ -587,6 +588,28 @@ enum CustomerStatus {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static CustomerStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// OpenID Connect provider a customer may sign in with.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum SocialProvider {
+  google('google'),
+  apple('apple');
+
+  const SocialProvider(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static SocialProvider? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }
@@ -965,6 +988,30 @@ enum IdentityErrorCode {
     messageKey: 'error_identity_customer_phone_taken',
   ),
 
+  /// Sign-in with this provider is not available.
+  customerSocialProviderUnavailable(
+    'IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_social_provider_unavailable',
+  ),
+
+  /// This provider account already signs in to another account of this business.
+  customerSocialIdentityTaken(
+    'IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_social_identity_taken',
+  ),
+
+  /// This is the only way left to sign in to the account. Add another one first.
+  customerLastSignInMethod(
+    'IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_last_sign_in_method',
+  ),
+
   /// A permission is not defined in the business catalog.
   customerAccessPermissionUnknown(
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
@@ -1188,7 +1235,11 @@ enum IdentityRoute {
   ),
   confirmCustomerPhone('identity.customer.me.phone-verifications.confirm'),
   requestCustomerSignInCode('identity.customer.sign-in-codes.create'),
-  signInCustomerWithCode('identity.customer.sign-in-codes.verify');
+  signInCustomerWithCode('identity.customer.sign-in-codes.verify'),
+  signInCustomerWithSocial('identity.customer.social-sign-in'),
+  listCustomerSocialIdentities('identity.customer.me.social-identities.list'),
+  linkCustomerSocialIdentity('identity.customer.me.social-identities.create'),
+  unlinkCustomerSocialIdentity('identity.customer.me.social-identities.delete');
 
   const IdentityRoute(this.wireCode);
 

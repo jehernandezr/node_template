@@ -17,6 +17,10 @@ import {
   CustomerPhoneVerificationRequestSchema,
   CustomerProfileSchema,
   CustomerSignInCodeRequestSchema,
+  CustomerSocialIdentityListSchema,
+  CustomerSocialLinkRequestSchema,
+  CustomerSocialSignInRequestSchema,
+  CustomerSocialUnlinkRequestSchema,
   CustomerSignInRequestSchema,
   CustomerSignUpRequestSchema,
 } from '../schemas/customer.schema.ts';
@@ -209,4 +213,73 @@ export const SignInCustomerWithCodeRoute = defineRoute({
   access: Access.public(),
   description:
     'Signs a customer in at the business with the code sent by SMS to their verified phone. Responds with a customer session.',
+});
+
+/**
+ * `POST /v1/customer/social-sign-in`: a customer signs in at a business with an ID token of Google or Apple. The
+ * first time, the provider account joins the account with its verified email, or a new active account when the
+ * business takes sign-ups. Refreshed and closed like any customer session.
+ */
+export const SignInCustomerWithSocialRoute = defineRoute({
+  id: IdentityRoute.SignInCustomerWithSocial,
+  method: HttpMethod.Post,
+  path: '/v1/customer/social-sign-in',
+  request: CustomerSocialSignInRequestSchema,
+  response: SessionTokensSchema,
+  errors: [
+    IdentityErrorCode.AuthInvalidCredentials,
+    IdentityErrorCode.CustomerSignUpClosed,
+    IdentityErrorCode.CustomerSocialProviderUnavailable,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.public(),
+  description:
+    'Signs a customer in at the business with an ID token of an OpenID Connect provider. Responds with a customer session.',
+});
+
+/** `GET /v1/customer/me/social-identities`: the provider accounts that sign in to the customer's account. */
+export const ListCustomerSocialIdentitiesRoute = defineRoute({
+  id: IdentityRoute.ListCustomerSocialIdentities,
+  method: HttpMethod.Get,
+  path: '/v1/customer/me/social-identities',
+  response: CustomerSocialIdentityListSchema,
+  errors: SessionGuardErrors,
+  access: Access.customer(),
+  description:
+    "Lists the provider accounts that sign in to the customer's account.",
+});
+
+/** `POST /v1/customer/me/social-identities`: the signed-in customer adds a provider account as a way to sign in. */
+export const LinkCustomerSocialIdentityRoute = defineRoute({
+  id: IdentityRoute.LinkCustomerSocialIdentity,
+  method: HttpMethod.Post,
+  path: '/v1/customer/me/social-identities',
+  request: CustomerSocialLinkRequestSchema,
+  response: CustomerSocialIdentityListSchema,
+  errors: [
+    ...SessionGuardErrors,
+    IdentityErrorCode.AuthInvalidCredentials,
+    IdentityErrorCode.CustomerSocialProviderUnavailable,
+    IdentityErrorCode.CustomerSocialIdentityTaken,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.customer(),
+  description:
+    'Adds a provider account, proved with its ID token, as a way to sign in. Responds with the provider accounts of the customer.',
+});
+
+/**
+ * `DELETE /v1/customer/me/social-identities/{provider}`: the customer removes a provider account. The last way to
+ * sign in (no password, no verified phone, no other provider) stays.
+ */
+export const UnlinkCustomerSocialIdentityRoute = defineRoute({
+  id: IdentityRoute.UnlinkCustomerSocialIdentity,
+  method: HttpMethod.Delete,
+  path: '/v1/customer/me/social-identities/{provider}',
+  request: CustomerSocialUnlinkRequestSchema,
+  response: CustomerSocialIdentityListSchema,
+  errors: [...SessionGuardErrors, IdentityErrorCode.CustomerLastSignInMethod],
+  access: Access.customer(),
+  description:
+    'Removes a provider account from the ways to sign in. Responds with the provider accounts left.',
 });

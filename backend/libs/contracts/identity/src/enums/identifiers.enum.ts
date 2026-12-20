@@ -48,6 +48,9 @@ export enum IdentityErrorCode {
   CustomerGuestsClosed = 'IDENTITY.CUSTOMER.GUESTS_CLOSED',
   CustomerPhoneCodeInvalid = 'IDENTITY.CUSTOMER.PHONE_CODE_INVALID',
   CustomerPhoneTaken = 'IDENTITY.CUSTOMER.PHONE_TAKEN',
+  CustomerSocialProviderUnavailable = 'IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE',
+  CustomerSocialIdentityTaken = 'IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN',
+  CustomerLastSignInMethod = 'IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD',
   CustomerAccessPermissionUnknown = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
   CustomerAccessPermissionInUse = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
   CustomerAccessGrantInvalid = 'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
@@ -172,6 +175,10 @@ export enum IdentityRoute {
   ConfirmCustomerPhone = 'identity.customer.me.phone-verifications.confirm',
   RequestCustomerSignInCode = 'identity.customer.sign-in-codes.create',
   SignInCustomerWithCode = 'identity.customer.sign-in-codes.verify',
+  SignInCustomerWithSocial = 'identity.customer.social-sign-in',
+  ListCustomerSocialIdentities = 'identity.customer.me.social-identities.list',
+  LinkCustomerSocialIdentity = 'identity.customer.me.social-identities.create',
+  UnlinkCustomerSocialIdentity = 'identity.customer.me.social-identities.delete',
 }
 
 /** Ids of the internal RPCs of identity. */
