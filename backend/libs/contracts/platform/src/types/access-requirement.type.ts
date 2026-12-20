@@ -19,4 +19,6 @@ export interface AccessRequirement {
    * `FeatureFlag`. A flag that is off responds like a nonexistent route.
    */
   readonly flags?: readonly string[];
+  /** On a customer route, whether a guest's session passes too; without it only customers with an account pass. */
+  readonly guests?: boolean;
 }

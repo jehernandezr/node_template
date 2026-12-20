@@ -65,6 +65,19 @@ export class TestActors {
     };
   }
 
+  /**
+   * A guest of a business: a customer session opened to buy without an account.
+   * @param tenantId The business.
+   * @param guestId The guest; a new id when absent.
+   * @returns The guest's customer actor.
+   */
+  static guest(tenantId: string, guestId = TestActors.nextId()): CustomerActor {
+    return {
+      ...TestActors.customer(tenantId, guestId),
+      authMethods: [AuthMethodReference.Guest],
+    };
+  }
+
   private static nextId(): string {
     return TestActors.ids.next().toString();
   }

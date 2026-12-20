@@ -32,6 +32,7 @@ export enum RevocationReason {
   PasswordChanged = 'password_changed',
   AdminAction = 'admin_action',
   Compromised = 'compromised',
+  GuestClaimed = 'guest_claimed',
 }
 
 /** Scope of a token revocation. */
@@ -49,6 +50,7 @@ export enum AuthMethodReference {
   EmailOtp = 'email_otp',
   Totp = 'totp',
   RecoveryCode = 'recovery_code',
+  Guest = 'guest',
 }
 
 /** Recipient of an access token: values of the `aud` claim. */

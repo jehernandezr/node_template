@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { CustomerStatus } from '@contracts/identity';
+import { In } from 'typeorm';
+import { CustomerStatus } from '@contracts/identity';
 import {
   PostgresFailureClassifier,
   PostgresSqlState,
@@ -16,6 +17,11 @@ export class TypeOrmCustomerAccountRepository
   extends TenantIsolatedRepository
   implements CustomerAccountRepository
 {
+  private static readonly REGISTERED: readonly CustomerStatus[] = [
+    CustomerStatus.PendingVerification,
+    CustomerStatus.Active,
+  ];
+
   constructor(kit: RepositoryKit) {
     super(kit);
   }
@@ -31,9 +37,24 @@ export class TypeOrmCustomerAccountRepository
   async findByEmail(email: string): Promise<CustomerAccount | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
-      manager.findOneBy(CustomerAccountEntity, { email, tenantId }),
+      manager.findOneBy(CustomerAccountEntity, {
+        email,
+        tenantId,
+        status: In(TypeOrmCustomerAccountRepository.REGISTERED),
+      }),
     );
     return row === null ? null : TypeOrmCustomerAccountRepository.toDomain(row);
+  }
+
+  async findGuests(email: string): Promise<readonly CustomerAccount[]> {
+    const tenantId = this.tenantId();
+    const rows = await this.readPrimary((manager) =>
+      manager.find(CustomerAccountEntity, {
+        where: { email, tenantId, status: CustomerStatus.Guest },
+        order: { id: 'ASC' },
+      }),
+    );
+    return rows.map((row) => TypeOrmCustomerAccountRepository.toDomain(row));
   }
 
   async insert(account: CustomerAccount): Promise<boolean> {
@@ -85,6 +106,8 @@ export class TypeOrmCustomerAccountRepository
       ...(row.emailVerifiedAt === null
         ? {}
         : { emailVerifiedAt: row.emailVerifiedAt }),
+      ...(row.claimedBy === null ? {} : { claimedBy: row.claimedBy }),
+      ...(row.claimedAt === null ? {} : { claimedAt: row.claimedAt }),
       createdAt: row.createdAt ?? new Date(0),
       ...(row.version === undefined ? {} : { version: row.version }),
     });
@@ -101,6 +124,8 @@ export class TypeOrmCustomerAccountRepository
     row.status = state.status;
     row.passwordHash = state.passwordHash;
     row.emailVerifiedAt = state.emailVerifiedAt ?? null;
+    row.claimedBy = state.claimedBy ?? null;
+    row.claimedAt = state.claimedAt ?? null;
     row.createdAt = state.createdAt;
     if (state.version !== undefined) {
       row.version = state.version;

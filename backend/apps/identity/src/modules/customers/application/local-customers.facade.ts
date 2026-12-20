@@ -20,7 +20,7 @@ export class LocalCustomersFacade extends CustomersFacade {
     const account = await this.accounts
       .forTenant(ref.tenantId)
       .find(ref.customerId);
-    if (account === null || !account.isActive()) {
+    if (account === null || !(account.isActive() || account.isGuest())) {
       throw new IdentityError(IdentityErrorCode.SessionRevoked);
     }
   }

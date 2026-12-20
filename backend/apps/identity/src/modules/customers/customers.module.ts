@@ -7,6 +7,7 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import { ChangeCustomerPasswordUseCase } from './application/change-customer-password.use-case.ts';
 import { ConfirmCustomerEmailUseCase } from './application/confirm-customer-email.use-case.ts';
+import { CustomerGuests } from './application/customer-guests.ts';
 import { CustomerLogins } from './application/customer-logins.ts';
 import { CustomerProfiles } from './application/customer-profiles.ts';
 import { ManageCustomerCatalogUseCase } from './application/manage-customer-catalog.use-case.ts';
@@ -27,7 +28,8 @@ import { CustomersInternalHandler } from './handlers/customers.internal.ts';
 
 /**
  * The customers of each tenant's business: their accounts, separate per business, sign-up when the business takes
- * it, email verification, sign-in into customer sessions, logins joined across businesses, the staff's list of
+ * it, email verification, sign-in into customer sessions, guests who buy without an account and their claim,
+ * logins joined across businesses, the staff's list of
  * customers and the access rules the business gives its customers: a permission catalog, rule sets, groups and
  * grants.
  */
@@ -48,6 +50,7 @@ import { CustomersInternalHandler } from './handlers/customers.internal.ts';
     SignInCustomerUseCase,
     CustomerProfiles,
     CustomerLogins,
+    CustomerGuests,
     LinkCustomerAccountUseCase,
     ChangeCustomerPasswordUseCase,
     ManageCustomerCatalogUseCase,

@@ -4,12 +4,14 @@ import { CreateTenantLookup1795000800001 } from './1795000800001-CreateTenantLoo
 import { EnableTenantsTenantIsolation1795000800002 } from './1795000800002-EnableTenantsTenantIsolation.ts';
 import { AddTenantPlanFeatures1795000800003 } from './1795000800003-AddTenantPlanFeatures.ts';
 import { AddTenantCustomerSignUp1795000800004 } from './1795000800004-AddTenantCustomerSignUp.ts';
+import { AddTenantCustomerGuests1795000800005 } from './1795000800005-AddTenantCustomerGuests.ts';
 
 export const tenantsShardMigrations: readonly MigrationClass[] = [
   CreateTenants1795000800000,
   EnableTenantsTenantIsolation1795000800002,
   AddTenantPlanFeatures1795000800003,
   AddTenantCustomerSignUp1795000800004,
+  AddTenantCustomerGuests1795000800005,
 ];
 export const tenantsCatalogMigrations: readonly MigrationClass[] = [
   CreateTenantLookup1795000800001,

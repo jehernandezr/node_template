@@ -41,4 +41,48 @@ describe('CustomerAccount', () => {
 
     expect(account.snapshot().passwordHash).toBe('hash-2');
   });
+
+  it('opens a guest without a password that is neither active nor verifiable', () => {
+    const guest = CustomerAccount.guest({
+      id: ids.next().toString(),
+      tenantId: ids.next().toString(),
+      email: 'carla@example.com',
+      displayName: 'Carla',
+      locale: 'es-CO',
+      createdAt: clock.now(),
+    });
+
+    expect(guest.snapshot()).toMatchObject({
+      status: CustomerStatus.Guest,
+      passwordHash: null,
+    });
+    expect(guest.isGuest()).toBe(true);
+    expect(guest.isActive()).toBe(false);
+    expect(guest.verifyEmail(clock.now())).toBe(false);
+  });
+
+  it('gives a guest to one account only, once', () => {
+    const guest = CustomerAccount.guest({
+      id: ids.next().toString(),
+      tenantId: ids.next().toString(),
+      email: 'carla@example.com',
+      displayName: 'Carla',
+      locale: 'es-CO',
+      createdAt: clock.now(),
+    });
+    const at = clock.now();
+
+    expect(guest.claimBy('customer-1', at)).toBe(true);
+    expect(guest.claimBy('customer-2', at)).toBe(false);
+    expect(guest.snapshot()).toMatchObject({
+      status: CustomerStatus.Claimed,
+      claimedBy: 'customer-1',
+      claimedAt: at,
+    });
+    expect(guest.isGuest()).toBe(false);
+  });
+
+  it('never treats a registered account as a guest to claim', () => {
+    expect(aNewAccount().claimBy('customer-1', clock.now())).toBe(false);
+  });
 });

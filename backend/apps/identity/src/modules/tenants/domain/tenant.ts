@@ -1,4 +1,5 @@
 import {
+  CustomerGuestMode,
   CustomerSignUpMode,
   TenantLifecycle,
   type PlanFeature,
@@ -17,6 +18,8 @@ export interface TenantState {
   readonly statusReason: string | null;
   /** Whether the business's customers may create their own accounts. */
   readonly customerSignUp: CustomerSignUpMode;
+  /** Whether people may buy from the business as guests, without an account. */
+  readonly customerGuests: CustomerGuestMode;
   readonly pinnedApiVersion?: string;
   /** Features of the current plan according to billing; when empty, those of the tenant type. */
   readonly planFeatures?: readonly PlanFeature[];
@@ -30,14 +33,18 @@ export class Tenant {
   private constructor(private state: TenantState) {}
 
   /**
-   * Newly created tenant, in provisioning until it is activated, with customer sign-up closed.
+   * Newly created tenant, in provisioning until it is activated, with customer sign-up and guests closed.
    * @param state Tenant data.
    * @returns The tenant.
    */
   static provision(
     state: Omit<
       TenantState,
-      'status' | 'statusReason' | 'customerSignUp' | 'version'
+      | 'status'
+      | 'statusReason'
+      | 'customerSignUp'
+      | 'customerGuests'
+      | 'version'
     >,
   ): Tenant {
     return new Tenant({
@@ -45,6 +52,7 @@ export class Tenant {
       status: TenantLifecycle.Provisioning,
       statusReason: null,
       customerSignUp: CustomerSignUpMode.Closed,
+      customerGuests: CustomerGuestMode.Closed,
     });
   }
 
@@ -158,6 +166,14 @@ export class Tenant {
    */
   changeCustomerSignUp(mode: CustomerSignUpMode): void {
     this.state = { ...this.state, customerSignUp: mode };
+  }
+
+  /**
+   * Opens or closes the business to guests, who buy without an account.
+   * @param mode New guest mode.
+   */
+  changeCustomerGuests(mode: CustomerGuestMode): void {
+    this.state = { ...this.state, customerGuests: mode };
   }
 
   private move(

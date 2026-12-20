@@ -1,8 +1,14 @@
+import { CustomerStatus } from '@contracts/identity';
 import { CustomerAccount } from '../../domain/customer-account.ts';
 import { CustomerAccountRepository } from '../../ports/customer-account.repository.ts';
 
 /** Customer accounts in memory, shared by every business and filtered by the pinned one, like the shard with RLS. */
 export class InMemoryCustomerAccountRepository extends CustomerAccountRepository {
+  private static readonly REGISTERED: ReadonlySet<CustomerStatus> = new Set([
+    CustomerStatus.PendingVerification,
+    CustomerStatus.Active,
+  ]);
+
   constructor(
     private readonly rows: Map<string, CustomerAccount> = new Map(),
     private readonly tenantId: string | null = null,
@@ -20,12 +26,36 @@ export class InMemoryCustomerAccountRepository extends CustomerAccountRepository
 
   override async findByEmail(email: string): Promise<CustomerAccount | null> {
     return this.copy(
-      this.owned().find((account) => account.snapshot().email === email),
+      this.owned().find(
+        (account) =>
+          account.snapshot().email === email &&
+          InMemoryCustomerAccountRepository.REGISTERED.has(
+            account.snapshot().status,
+          ),
+      ),
     );
   }
 
+  override async findGuests(
+    email: string,
+  ): Promise<readonly CustomerAccount[]> {
+    return this.owned()
+      .filter(
+        (account) =>
+          account.snapshot().email === email &&
+          account.snapshot().status === CustomerStatus.Guest,
+      )
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((account) => CustomerAccount.rehydrate(account.snapshot()));
+  }
+
   override async insert(account: CustomerAccount): Promise<boolean> {
-    if ((await this.findByEmail(account.snapshot().email)) !== null) {
+    if (
+      InMemoryCustomerAccountRepository.REGISTERED.has(
+        account.snapshot().status,
+      ) &&
+      (await this.findByEmail(account.snapshot().email)) !== null
+    ) {
       return false;
     }
     this.rows.set(account.id, this.stamped(account, 1));

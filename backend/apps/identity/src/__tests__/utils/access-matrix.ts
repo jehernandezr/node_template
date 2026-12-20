@@ -13,8 +13,8 @@ import { IdentityRoute, TenantRole } from '@contracts/identity';
 export class AccessMatrix {
   /**
    * Approved public routes: sign in, sign up, account recovery, the JWKS, requests signed by a device and the
-   * sign-up, email verification and sign-in of a business's customers. A new public route has to be added here on
-   * purpose.
+   * sign-up, email verification and sign-in of a business's customers and the start of a guest session. A new public
+   * route has to be added here on purpose.
    */
   static readonly APPROVED_PUBLIC_ROUTES: readonly string[] = [
     IdentityRoute.SignIn,
@@ -39,6 +39,7 @@ export class AccessMatrix {
     IdentityRoute.CustomerSignUp,
     IdentityRoute.CustomerConfirmEmail,
     IdentityRoute.CustomerSignIn,
+    IdentityRoute.StartCustomerGuestSession,
   ];
 
   private static readonly ACCESS_LABELS: Readonly<Record<AccessKind, string>> =

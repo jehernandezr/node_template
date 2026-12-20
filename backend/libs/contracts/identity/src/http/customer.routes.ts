@@ -9,6 +9,8 @@ import { Permission } from '../enums/access.enum.ts';
 import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import { SessionTokensSchema } from '../schemas/auth.schema.ts';
 import {
+  CustomerGuestClaimsSchema,
+  CustomerGuestSessionRequestSchema,
   CustomerPageSchema,
   CustomerProfileSchema,
   CustomerSignInRequestSchema,
@@ -101,4 +103,40 @@ export const ListCustomersRoute = defineRoute({
     permissions: [Permission.IdentityCustomersRead],
   }),
   description: 'Lists the customers of the business, a page at a time.',
+});
+
+/**
+ * `POST /v1/customer/guest-sessions`: a person buys from a business as a guest, without an account. Each call opens
+ * a new guest with its own customer session, which passes only the customer routes open to guests. A business that
+ * does not sell to guests, is not active or does not exist answers `IDENTITY.CUSTOMER.GUESTS_CLOSED`.
+ */
+export const StartCustomerGuestSessionRoute = defineRoute({
+  id: IdentityRoute.StartCustomerGuestSession,
+  method: HttpMethod.Post,
+  path: '/v1/customer/guest-sessions',
+  request: CustomerGuestSessionRequestSchema,
+  response: SessionTokensSchema,
+  errors: [
+    IdentityErrorCode.CustomerGuestsClosed,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.public(),
+  description:
+    'Opens a guest session at the business, to buy without an account. Responds with a customer session for the new guest.',
+});
+
+/**
+ * `POST /v1/customer/me/guest-claims`: the customer takes into their account the guests that bought at the business
+ * with the account's email, which the account already verified. Services move what each guest owns on
+ * `identity.customer.guest-claimed.v1`.
+ */
+export const ClaimCustomerGuestsRoute = defineRoute({
+  id: IdentityRoute.ClaimCustomerGuests,
+  method: HttpMethod.Post,
+  path: '/v1/customer/me/guest-claims',
+  response: CustomerGuestClaimsSchema,
+  errors: SessionGuardErrors,
+  access: Access.customer(),
+  description:
+    'Takes into the account the guests that bought with its email at the business and closes their sessions.',
 });

@@ -16,6 +16,8 @@ export interface AuthenticatedAccessOptions {
 export interface CustomerAccessOptions {
   /** Permissions the business must have given the customer (all of them), from its own catalog. */
   readonly permissions?: readonly string[];
+  /** Whether a guest's session passes too, as on the routes of a purchase; a guest has no permissions. */
+  readonly guests?: boolean;
 }
 
 /** Builders of `AccessRequirement`. */
@@ -51,14 +53,22 @@ export const Access = {
     }
     return Object.freeze(requirement);
   },
-  /** Route of a business's customer, with a customer access token of that tenant and, optionally, permissions. */
+  /**
+   * Route of a business's customer, with a customer access token of that tenant and, optionally, permissions. A
+   * guest's session passes only when `guests` is set.
+   */
   customer(options: CustomerAccessOptions = {}): AccessRequirement {
-    if (!options.permissions?.length) {
-      return Object.freeze({ kind: AccessKind.Customer });
+    const requirement: {
+      kind: AccessKind;
+      permissions?: readonly string[];
+      guests?: boolean;
+    } = { kind: AccessKind.Customer };
+    if (options.permissions?.length) {
+      requirement.permissions = Object.freeze([...options.permissions]);
     }
-    return Object.freeze({
-      kind: AccessKind.Customer,
-      permissions: Object.freeze([...options.permissions]),
-    });
+    if (options.guests === true) {
+      requirement.guests = true;
+    }
+    return Object.freeze(requirement);
   },
 } as const;

@@ -2258,6 +2258,60 @@ abstract final class IdentityRoutes {
         decodeResponse: SessionTokens.fromJson,
       );
 
+  /// Opens a guest session at the business, to buy without an account. Responds with a customer session for the new guest.
+  ///
+  /// `POST /v1/customer/guest-sessions`
+  static const startCustomerGuestSession =
+      RouteDescriptor<CustomerGuestSessionRequest, SessionTokens>(
+        id: 'identity.customer.guest-sessions.create',
+        method: HttpMethod.post,
+        path: '/v1/customer/guest-sessions',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.CUSTOMER.GUESTS_CLOSED',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerGuestSessionRequest.encode,
+        validateRequest: CustomerGuestSessionRequestSchema.validate,
+        validateResponse: SessionTokensSchema.validateIncoming,
+        decodeResponse: SessionTokens.fromJson,
+      );
+
+  /// Takes into the account the guests that bought with its email at the business and closes their sessions.
+  ///
+  /// `POST /v1/customer/me/guest-claims`
+  static const claimCustomerGuests =
+      RouteDescriptor<Empty, CustomerGuestClaims>(
+        id: 'identity.customer.me.guest-claims',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/guest-claims',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: CustomerGuestClaimsSchema.validateIncoming,
+        decodeResponse: CustomerGuestClaims.fromJson,
+      );
+
   /// Returns the account of the signed-in customer.
   ///
   /// `GET /v1/customer/me`

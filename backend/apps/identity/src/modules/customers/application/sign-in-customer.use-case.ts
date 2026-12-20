@@ -65,7 +65,7 @@ export class SignInCustomerUseCase implements UseCase<
     const account = await this.accountOf(request);
     const check = await this.passwords.check(
       request.password,
-      account?.snapshot().passwordHash,
+      account?.snapshot().passwordHash ?? undefined,
     );
     if (account === null || !check.matches) {
       return this.fail(key, client.ip);

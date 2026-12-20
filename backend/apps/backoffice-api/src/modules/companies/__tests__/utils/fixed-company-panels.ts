@@ -1,5 +1,6 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
+  CustomerGuestMode,
   CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
@@ -36,6 +37,7 @@ export class FixedCompanyPanels extends CompanyPanels {
       kind: TenantKind.Organization,
       status: TenantLifecycle.Active,
       customerSignUp: CustomerSignUpMode.Closed,
+      customerGuests: CustomerGuestMode.Closed,
     },
   };
 

@@ -1,4 +1,5 @@
 import {
+  CustomerGuestMode,
   CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
@@ -40,6 +41,7 @@ function tenant(slug: string): TenantListItem {
     kind: TenantKind.Organization,
     status: TenantLifecycle.Active,
     customerSignUp: CustomerSignUpMode.Closed,
+    customerGuests: CustomerGuestMode.Closed,
     createdAt: '2026-12-01T00:00:00.000Z',
   };
 }

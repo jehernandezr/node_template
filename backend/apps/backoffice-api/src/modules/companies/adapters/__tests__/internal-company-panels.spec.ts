@@ -4,6 +4,7 @@ import {
   SummarizeUsageRpc,
 } from '@contracts/billing';
 import {
+  CustomerGuestMode,
   CustomerSignUpMode,
   GetTenantRpc,
   IdentityErrorCode,
@@ -112,6 +113,7 @@ class OneTenant extends RpcHandler<typeof ListTenantsRpc> {
             kind: TenantKind.Organization,
             status: TenantLifecycle.Active,
             customerSignUp: CustomerSignUpMode.Closed,
+            customerGuests: CustomerGuestMode.Closed,
             createdAt: '2026-12-01T00:00:00.000Z',
           },
         ],
@@ -164,6 +166,7 @@ class OneCompany extends RpcHandler<typeof GetTenantRpc> {
             kind: TenantKind.Organization,
             status: TenantLifecycle.Active,
             customerSignUp: CustomerSignUpMode.Closed,
+            customerGuests: CustomerGuestMode.Closed,
           })
         : RpcOutcome.businessError(IdentityErrorCode.TenantNotFound),
     };

@@ -5,21 +5,25 @@ export interface CustomerAccountState {
   readonly id: string;
   /** The business the account belongs to. */
   readonly tenantId: string;
-  /** Normalized email, unique within the business. */
+  /** Normalized email, unique within the business among registered accounts; guests may repeat it. */
   readonly email: string;
   readonly displayName: string;
   readonly locale: string;
   readonly status: CustomerStatus;
-  /** Argon2id hash of the password. */
-  readonly passwordHash: string;
+  /** Argon2id hash of the password; `null` for a guest, who has none. */
+  readonly passwordHash: string | null;
   readonly emailVerifiedAt?: Date;
+  /** The account that took this guest, once claimed. */
+  readonly claimedBy?: string;
+  readonly claimedAt?: Date;
   readonly createdAt: Date;
   readonly version?: number;
 }
 
 /**
  * The account of a customer at one business. The same person may hold accounts at several businesses with the same
- * email: each one is separate, in its business's shard.
+ * email: each one is separate, in its business's shard. A guest is a row for one purchase without an account: it has
+ * no password, never signs in and is later claimed by the account that verifies the same email.
  */
 export class CustomerAccount {
   private constructor(private state: CustomerAccountState) {}
@@ -30,11 +34,32 @@ export class CustomerAccount {
    * @returns The account.
    */
   static register(
-    state: Omit<CustomerAccountState, 'status' | 'emailVerifiedAt' | 'version'>,
+    state: Omit<
+      CustomerAccountState,
+      'status' | 'emailVerifiedAt' | 'claimedBy' | 'claimedAt' | 'version'
+    > & { readonly passwordHash: string },
   ): CustomerAccount {
     return new CustomerAccount({
       ...state,
       status: CustomerStatus.PendingVerification,
+    });
+  }
+
+  /**
+   * A guest that buys without an account, with the email the business sends the purchase to.
+   * @param state Guest data.
+   * @returns The guest.
+   */
+  static guest(
+    state: Pick<
+      CustomerAccountState,
+      'id' | 'tenantId' | 'email' | 'displayName' | 'locale' | 'createdAt'
+    >,
+  ): CustomerAccount {
+    return new CustomerAccount({
+      ...state,
+      status: CustomerStatus.Guest,
+      passwordHash: null,
     });
   }
 
@@ -66,6 +91,33 @@ export class CustomerAccount {
    */
   isActive(): boolean {
     return this.state.status === CustomerStatus.Active;
+  }
+
+  /**
+   * Tells whether this is a guest not yet claimed, whose session may keep buying.
+   * @returns `true` for an unclaimed guest.
+   */
+  isGuest(): boolean {
+    return this.state.status === CustomerStatus.Guest;
+  }
+
+  /**
+   * Gives the guest to the account that verified the same email. Returns `false` if it is not an unclaimed guest.
+   * @param customerId The account that takes the guest.
+   * @param at Instant of the claim.
+   * @returns Whether it changed.
+   */
+  claimBy(customerId: string, at: Date): boolean {
+    if (!this.isGuest()) {
+      return false;
+    }
+    this.state = {
+      ...this.state,
+      status: CustomerStatus.Claimed,
+      claimedBy: customerId,
+      claimedAt: at,
+    };
+    return true;
   }
 
   /**

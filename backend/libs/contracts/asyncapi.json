@@ -67,7 +67,7 @@
     },
     "identity-events": {
       "address": "identity-events",
-      "description": "Topic of identity. Identity events: users, devices, tenants, memberships, API keys, sessions and alerts. Each service subscribes its own queue.",
+      "description": "Topic of identity. Identity events: users, devices, tenants, memberships, API keys, sessions, alerts and claimed guests. Each service subscribes its own queue.",
       "messages": {
         "identity.session.revoked.v1": {
           "$ref": "#/components/messages/identity.session.revoked.v1"
@@ -119,6 +119,9 @@
         },
         "identity.user.erased.v1": {
           "$ref": "#/components/messages/identity.user.erased.v1"
+        },
+        "identity.customer.guest-claimed.v1": {
+          "$ref": "#/components/messages/identity.customer.guest-claimed.v1"
         }
       }
     },
@@ -403,6 +406,9 @@
         },
         {
           "$ref": "#/channels/identity-events/messages/identity.user.erased.v1"
+        },
+        {
+          "$ref": "#/channels/identity-events/messages/identity.customer.guest-claimed.v1"
         }
       ],
       "x-producers": ["identity"]
@@ -921,6 +927,18 @@
         "contentType": "application/json",
         "payload": {
           "$ref": "identity/export/contract.json#/schemas/UserErasedPayload"
+        },
+        "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "identity"
+      },
+      "identity.customer.guest-claimed.v1": {
+        "name": "identity.customer.guest-claimed.v1",
+        "title": "identity.customer.guest-claimed.v1",
+        "summary": "A customer took a guest of the same email into their account; services move what the guest owns to the customer.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "identity/export/contract.json#/schemas/CustomerGuestClaimedPayload"
         },
         "x-kind": "event",
         "x-version": 1,

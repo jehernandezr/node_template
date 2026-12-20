@@ -17,16 +17,23 @@ export abstract class CustomerAccountRepository {
   abstract find(customerId: string): Promise<CustomerAccount | null>;
 
   /**
-   * Reads the account of an email at the business.
+   * Reads the account a person registered with an email at the business; guests are left out.
    * @param email Normalized email.
    * @returns The account, or `null`.
    */
   abstract findByEmail(email: string): Promise<CustomerAccount | null>;
 
   /**
+   * Reads the unclaimed guests that bought with an email at the business.
+   * @param email Normalized email.
+   * @returns The guests, oldest first.
+   */
+  abstract findGuests(email: string): Promise<readonly CustomerAccount[]>;
+
+  /**
    * Stores a new account.
    * @param account Account to store.
-   * @returns `false` when the business already has an account with that email.
+   * @returns `false` when the business already has a registered account with that email; a guest never conflicts.
    */
   abstract insert(account: CustomerAccount): Promise<boolean>;
 

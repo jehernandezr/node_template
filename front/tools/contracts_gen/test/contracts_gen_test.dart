@@ -451,6 +451,17 @@ void main() {
       expect(routes, contains('validateRequest: ItemSchema.validate,'));
     });
 
+    test('emit allowsGuests only for a customer route that takes guests', () {
+      final guests = gen(
+        routed(access: const {'kind': 'customer', 'guests': true}),
+      )['sample/http/sample_routes.dart']!;
+      final plain = gen(
+        routed(access: const {'kind': 'customer'}),
+      )['sample/http/sample_routes.dart']!;
+      expect(guests, contains('allowsGuests: true,'));
+      expect(plain, isNot(contains('allowsGuests')));
+    });
+
     test('generate the events of each service with their payload', () {
       final messages = gen(routed())['sample/messages/sample_messages.dart']!;
       expect(messages, contains('abstract final class SampleEvents {'));

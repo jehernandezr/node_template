@@ -1,6 +1,7 @@
 import { defineEvent } from '@contracts/platform';
 import { IdentityEvent } from '../enums/identifiers.enum.ts';
 import {
+  CustomerGuestClaimedPayloadSchema,
   TenantCreatedPayloadSchema,
   TenantReactivatedPayloadSchema,
   TenantSuspendedPayloadSchema,
@@ -22,4 +23,11 @@ export const TenantReactivatedEvent = defineEvent({
   type: IdentityEvent.TenantReactivated,
   payload: TenantReactivatedPayloadSchema,
   description: 'A suspended tenant was reactivated.',
+});
+
+export const CustomerGuestClaimedEvent = defineEvent({
+  type: IdentityEvent.CustomerGuestClaimed,
+  payload: CustomerGuestClaimedPayloadSchema,
+  description:
+    'A customer took a guest of the same email into their account; services move what the guest owns to the customer.',
 });
