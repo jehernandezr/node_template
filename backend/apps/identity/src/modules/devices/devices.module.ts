@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DeviceApprovalsUseCase } from './application/device-approvals.use-case.ts';
-import { ListPushTargetsUseCase } from './application/list-push-targets.use-case.ts';
+import { PushTargetsUseCase } from './application/push-targets.use-case.ts';
 import { ManageMyDevicesUseCase } from './application/manage-my-devices.use-case.ts';
 import { DevicesController } from './handlers/devices.controller.ts';
 import { DevicesInternalHandler } from './handlers/devices.internal.ts';
@@ -28,7 +28,7 @@ import { DevicesTenantMoveManifest } from './adapters/devices-tenant-move.manife
   providers: [
     ManageMyDevicesUseCase,
     DeviceApprovalsUseCase,
-    ListPushTargetsUseCase,
+    PushTargetsUseCase,
     DevicesInternalHandler,
   ],
 })

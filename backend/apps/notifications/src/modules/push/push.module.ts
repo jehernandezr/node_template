@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { Clock } from '@platform/kernel';
 import { NotificationsSettings } from '../../notifications.settings.ts';
 import { DeliverPushUseCase } from './application/deliver-push.use-case.ts';
 import { PushFacade } from './application/push.facade.ts';
@@ -8,17 +9,17 @@ import { IdentityPushTargetDirectory } from './adapters/identity-push-target-dir
 import { PushSenderSelector } from './adapters/push-sender-selector.ts';
 
 /**
- * Push to the user's devices through the sender of `NOTIFICATIONS_PUSH_SENDER`, `memory` or `none`: the real providers
- * require their own accounts and come in as another `PushSender` without changing the rest.
+ * Push to the user's devices through the sender of `NOTIFICATIONS_PUSH_SENDER`: `memory`, `none`, or `providers`,
+ * which sends through APNs, FCM and Web Push and drops in identity the tokens they no longer accept.
  */
 @Module({
   providers: [
     NotificationsSettings,
     {
       provide: PushSender,
-      useFactory: (settings: NotificationsSettings) =>
-        new PushSenderSelector().select(settings.values),
-      inject: [NotificationsSettings],
+      useFactory: (settings: NotificationsSettings, clock: Clock) =>
+        new PushSenderSelector().select(settings.values, clock),
+      inject: [NotificationsSettings, Clock],
     },
     { provide: PushTargetDirectory, useClass: IdentityPushTargetDirectory },
     DeliverPushUseCase,

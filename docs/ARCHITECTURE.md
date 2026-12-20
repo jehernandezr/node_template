@@ -276,7 +276,7 @@ Each external capability is a port in the platform library that uses it (for exa
 | Scheduled jobs                                 | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process                                                |
 | Cache and short-lived data                     | `CachePort`, `RateLimiter`, `JobLock`           | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; in memory in `local`                                 |
 | Email                                          | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
-| Push (planned, not built)                      | `PushSender`                                    | APNs, FCM and Web Push directly                              | In memory; `none` in deployed environments today                       |
+| Push                                           | `PushSender`                                    | APNs, FCM and Web Push directly (`providers`)                | In memory; `none` until the provider accounts exist                    |
 | Secrets                                        | `SecretSource`                                  | Secrets Manager                                              | Environment variables                                                  |
 | Feature flags                                  | `FlagStore`, `FlagEvaluator`                    | Rules from `FEATURE_FLAGS`                                   | In memory; planned: database with Valkey cache, OpenFeature            |
 | Real time                                      | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
@@ -1454,12 +1454,15 @@ The `notifications` service handles every channel with a single entry point: `no
 
 Each record stores tenant, user, template and version, recipient, provider id, `traceId` and the dates of each event. When an email is closed is outside what an email client reports. Retention is configurable.
 
-**Push from our own server** (planned, not built: today only the in-memory `PushSender` exists, and deployed environments use the `none` sender)
+**Push from our own server**
 
-- Direct connection to APNs (iOS, `.p8` token), FCM HTTP v1 (Android) and Web Push with VAPID (browsers). No intermediaries such as OneSignal.
+- Direct connection to APNs (iOS and macOS, `.p8` token over HTTP/2), FCM HTTP v1 (Android, a service account) and Web Push with VAPID and `aes128gcm` encryption (browsers). No intermediaries such as OneSignal. `NOTIFICATIONS_PUSH_SENDER=providers` routes each device by its platform; a provider without its keys, and Windows or Linux, is skipped.
 - On mobile, the operating system requires going through APNs or FCM. With the app open, WebSocket is used.
-- Push tokens tied to `devices`, cleaned up when the provider reports them invalid.
-- Record of send, delivery and open (the app reports the open).
+- Push tokens tied to `devices`. When the provider answers that a token is no longer registered, notifications calls `identity.devices.drop-push-token.v1`, which removes it only if the device still holds it.
+- A provider failure fails the delivery so the retry job sends it again; the providers collapse the repeated push by the notification id (`apns-collapse-id`, the Android tag).
+- A Web Push token is the browser's subscription as JSON; only the browsers' push services are called (`webPushHosts`), and a subscription pointing elsewhere is dropped.
+- Keys: `NOTIFICATIONS_APNS_KEY`, `_KEY_ID`, `_TEAM_ID`, `_TOPIC` and `_URL` (the sandbox for development builds); `NOTIFICATIONS_FCM_SERVICE_ACCOUNT`; `NOTIFICATIONS_WEB_PUSH_VAPID_KEY` (the public key derives from it) and `_SUBJECT`. The secrets are created outside the stack and mapped in the `secrets` of the notifications tfvars; until then the deployed environments keep `none`.
+- Not built yet: the apps registering their tokens, identity's device-approval wake through notifications, and the record of delivery and open.
 - The MFA push opens the verifier app on the code screen.
 
 **Real time: Socket.IO and SSE**

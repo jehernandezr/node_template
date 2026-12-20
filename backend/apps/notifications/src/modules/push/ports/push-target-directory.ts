@@ -9,4 +9,11 @@ export abstract class PushTargetDirectory {
    * @returns Its push targets.
    */
   abstract targetsOf(user: UserRef): Promise<readonly PushTarget[]>;
+
+  /**
+   * Drops a device token the provider no longer accepts, unless the device registered another one since.
+   * @param user Owner of the device.
+   * @param target Device and the rejected token.
+   */
+  abstract forget(user: UserRef, target: PushTarget): Promise<void>;
 }

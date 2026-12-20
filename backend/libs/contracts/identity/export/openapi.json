@@ -7754,6 +7754,27 @@
         "required": ["targets"],
         "description": "Push devices of a user."
       },
+      "DropPushTokenInput": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          },
+          "deviceId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "pushToken": { "type": "string", "minLength": 1, "maxLength": 512 }
+        },
+        "required": ["user", "deviceId", "pushToken"],
+        "additionalProperties": false,
+        "description": "Device token a push provider rejected as no longer valid."
+      },
+      "DropPushTokenResult": {
+        "type": "object",
+        "properties": { "dropped": { "type": "boolean" } },
+        "required": ["dropped"],
+        "description": "Whether the device still held the token."
+      },
       "ListMembersByPermissionInput": {
         "type": "object",
         "properties": {

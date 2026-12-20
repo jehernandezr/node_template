@@ -347,13 +347,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
 | `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_APNS_KEY` | optional | schema default | - | - |
+| `NOTIFICATIONS_APNS_KEY_ID` | optional | schema default | - | - |
+| `NOTIFICATIONS_APNS_TEAM_ID` | optional | schema default | - | - |
+| `NOTIFICATIONS_APNS_TOPIC` | optional | schema default | - | - |
+| `NOTIFICATIONS_APNS_URL` | optional | schema default | - | - |
 | `NOTIFICATIONS_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `NOTIFICATIONS_EMAIL_SENDER` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
+| `NOTIFICATIONS_FCM_SERVICE_ACCOUNT` | optional | schema default | - | - |
 | `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_INBOX_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_PUSH_SENDER` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_SMS_SENDER` | optional | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_WEB_PUSH_SUBJECT` | optional | schema default | - | - |
+| `NOTIFICATIONS_WEB_PUSH_VAPID_KEY` | optional | schema default | - | - |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |

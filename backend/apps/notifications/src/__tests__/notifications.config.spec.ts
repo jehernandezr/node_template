@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.ts';
 import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.ts';
@@ -105,4 +105,53 @@ describe('notificationsConfigSchema', () => {
       ).toEqual(['NOTIFICATIONS_SMS_SENDER']);
     },
   );
+
+  describe('push providers', () => {
+    const webPush = {
+      NOTIFICATIONS_WEB_PUSH_VAPID_KEY: randomBytes(32).toString('base64url'),
+      NOTIFICATIONS_WEB_PUSH_SUBJECT: 'mailto:ops@notifications.test',
+    };
+    const apns = {
+      NOTIFICATIONS_APNS_KEY: generateKeyPairSync('ec', {
+        namedCurve: 'P-256',
+      })
+        .privateKey.export({ type: 'pkcs8', format: 'pem' })
+        .toString(),
+      NOTIFICATIONS_APNS_KEY_ID: 'ABCDE12345',
+      NOTIFICATIONS_APNS_TEAM_ID: 'TEAM123456',
+      NOTIFICATIONS_APNS_TOPIC: 'com.example.app',
+    };
+
+    it.each([
+      DeployEnvironment.Dev,
+      DeployEnvironment.Staging,
+      DeployEnvironment.Prod,
+    ])('sends through the providers in %s', (deployEnvironment) => {
+      expect(
+        issues(
+          deployed(deployEnvironment, {
+            NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Providers,
+            ...webPush,
+            ...apns,
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('needs the keys of at least one provider', () => {
+      expect(
+        issues({ NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Providers }),
+      ).toEqual(['NOTIFICATIONS_PUSH_SENDER']);
+    });
+
+    it('refuses a provider configured in part', () => {
+      expect(
+        issues({
+          NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Providers,
+          ...webPush,
+          NOTIFICATIONS_APNS_KEY: apns.NOTIFICATIONS_APNS_KEY,
+        }),
+      ).toEqual(['NOTIFICATIONS_APNS_KEY_ID']);
+    });
+  });
 });
