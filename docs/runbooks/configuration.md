@@ -351,6 +351,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_INBOX_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_PUSH_SENDER` | optional | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_SMS_SENDER` | optional | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |

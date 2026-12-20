@@ -134,6 +134,8 @@
   "error_identity_service_account_disabled": "The service account is disabled.",
   "error_identity_customer_sign_up_closed": "This business is not accepting new customer accounts.",
   "error_identity_customer_guests_closed": "This business does not sell to guests. Sign in or create an account to buy.",
+  "error_identity_customer_phone_code_invalid": "The code is wrong or expired. Ask for a new one.",
+  "error_identity_customer_phone_taken": "Another account of this business already uses this phone.",
   "error_identity_customer_access_permission_unknown": "That permission is not in this business's customer permission catalog.",
   "error_identity_customer_access_permission_in_use": "A rule set or a grant still uses this permission.",
   "error_identity_customer_access_grant_invalid": "A grant must give exactly one rule set or one permission.",

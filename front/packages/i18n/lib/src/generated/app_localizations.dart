@@ -849,6 +849,18 @@ abstract class AppLocalizations {
   /// **'Este negocio no vende a invitados. Inicia sesión o crea una cuenta para comprar.'**
   String get error_identity_customer_guests_closed;
 
+  /// No description provided for @error_identity_customer_phone_code_invalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código es incorrecto o venció. Pide uno nuevo.'**
+  String get error_identity_customer_phone_code_invalid;
+
+  /// No description provided for @error_identity_customer_phone_taken.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra cuenta de este negocio ya usa este teléfono.'**
+  String get error_identity_customer_phone_taken;
+
   /// No description provided for @error_identity_customer_access_permission_unknown.
   ///
   /// In es, this message translates to:

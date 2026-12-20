@@ -1,6 +1,8 @@
 /** Limits of the identity fields. Every text in the contract is bounded by one of these values. */
 export const IdentityLimits = {
   emailMaxLength: 254,
+  /** Digits of a one-time code sent by SMS. */
+  phoneCodeLength: 6,
   passwordMaxLength: 128,
   deviceIdMaxLength: 512,
   deviceNameMaxLength: 120,

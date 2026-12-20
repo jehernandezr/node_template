@@ -21,7 +21,10 @@ import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-t
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
 import type { ClientInfo } from '../../../../shared/types/client-info.type.ts';
-import { MemoryIdentityMailer } from '../../../alerts/index.ts';
+import {
+  MemoryIdentityMailer,
+  MemoryIdentitySmsSender,
+} from '../../../alerts/index.ts';
 import { TestLoginLockout } from '../../../authentication/__tests__/utils/index.ts';
 import { InMemoryPasswordsFacade } from '../../../passwords/__tests__/utils/index.ts';
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';
@@ -31,6 +34,8 @@ import { ChangeCustomerPasswordUseCase } from '../../application/change-customer
 import { ConfirmCustomerEmailUseCase } from '../../application/confirm-customer-email.use-case.ts';
 import { CustomerGuests } from '../../application/customer-guests.ts';
 import { CustomerLogins } from '../../application/customer-logins.ts';
+import { CustomerPhones } from '../../application/customer-phones.ts';
+import { EphemeralCustomerPhoneCodes } from '../../adapters/ephemeral-customer-phone-codes.ts';
 import { CustomerPermissions } from '../../application/customer-permissions.ts';
 import { LocalCustomersFacade } from '../../application/local-customers.facade.ts';
 import { CustomerProfiles } from '../../application/customer-profiles.ts';
@@ -149,6 +154,24 @@ export class CustomersHarness {
   readonly profiles = new CustomerProfiles(
     this.accounts,
     new IdCursor(new CursorCodec()),
+  );
+  readonly sms = new MemoryIdentitySmsSender();
+  readonly phoneCodes = new EphemeralCustomerPhoneCodes(
+    new InMemoryEphemeralStore(this.clock),
+  );
+  readonly phones = new CustomerPhones(
+    this.accounts,
+    this.phoneCodes,
+    this.profiles,
+    this.tenants,
+    this.sessions,
+    this.sms,
+    this.lockout.lockout,
+    this.lockout.keys,
+    new SecretGenerator(new SequentialRandomSource()),
+    new HmacSecretHasher(['test', 'phone', 'key'].join('-')),
+    new InMemoryTransactionManager(),
+    this.clock,
   );
   readonly rules = new InMemoryCustomerAccessRepository();
   readonly catalog = new ManageCustomerCatalogUseCase(this.rules, this.ids);
@@ -283,6 +306,19 @@ export class CustomersHarness {
       throw new Error(`No verification email was sent to ${email}`);
     }
     return token;
+  }
+
+  /**
+   * The code last sent by SMS to a phone.
+   * @param phone Phone in E.164.
+   * @returns The code.
+   */
+  codeSentTo(phone: string): string {
+    const code = this.sms.lastTo(phone)?.code;
+    if (code === undefined) {
+      throw new Error(`No SMS was sent to ${phone}`);
+    }
+    return code;
   }
 
   private static tenant(

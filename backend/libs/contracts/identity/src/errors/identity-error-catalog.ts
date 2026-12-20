@@ -295,6 +295,18 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'This business does not sell to guests.',
   },
+  [C.CustomerPhoneCodeInvalid]: {
+    httpStatus: 400,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'The code is wrong, expired or used up. Ask for a new one.',
+  },
+  [C.CustomerPhoneTaken]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'Another account of this business already uses this phone.',
+  },
   [C.CustomerAccessPermissionUnknown]: {
     httpStatus: 400,
     retryable: false,

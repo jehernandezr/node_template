@@ -11,6 +11,7 @@ import type { PageQuery } from '@contracts/platform';
 import {
   ChangeCustomerPasswordRoute,
   ClaimCustomerGuestsRoute,
+  ConfirmCustomerPhoneRoute,
   CustomerConfirmEmailRoute,
   CustomerSignInRoute,
   CustomerSignUpRoute,
@@ -18,15 +19,22 @@ import {
   LinkCustomerAccountRoute,
   ListCustomerLinksRoute,
   ListCustomersRoute,
+  RequestCustomerSignInCodeRoute,
+  SignInCustomerWithCodeRoute,
   StartCustomerGuestSessionRoute,
+  StartCustomerPhoneVerificationRoute,
   SwitchCustomerBusinessRoute,
   UnlinkCustomerAccountRoute,
   type ChangePasswordRequest,
+  type CustomerCodeSignInRequest,
   type CustomerGuestClaims,
   type CustomerGuestSessionRequest,
   type CustomerLinkList,
   type CustomerPage,
+  type CustomerPhoneCodeRequest,
+  type CustomerPhoneVerificationRequest,
   type CustomerProfile,
+  type CustomerSignInCodeRequest,
   type CustomerSignInRequest,
   type CustomerSignUpRequest,
   type EmailVerificationConfirmRequest,
@@ -41,12 +49,13 @@ import { ChangeCustomerPasswordUseCase } from '../application/change-customer-pa
 import { ConfirmCustomerEmailUseCase } from '../application/confirm-customer-email.use-case.ts';
 import { CustomerGuests } from '../application/customer-guests.ts';
 import { CustomerLogins } from '../application/customer-logins.ts';
+import { CustomerPhones } from '../application/customer-phones.ts';
 import { CustomerProfiles } from '../application/customer-profiles.ts';
 import { LinkCustomerAccountUseCase } from '../application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from '../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../application/sign-up-customer.use-case.ts';
 
-/** HTTP routes of a business's customers, their guests and joined login, and of the staff that reads them. */
+/** HTTP routes of a business's customers, their phones, guests and joined login, and of the staff that reads them. */
 @Resource(IdentityResource.Customers)
 export class CustomersController {
   constructor(
@@ -56,6 +65,7 @@ export class CustomersController {
     private readonly profiles: CustomerProfiles,
     private readonly logins: CustomerLogins,
     private readonly guests: CustomerGuests,
+    private readonly phones: CustomerPhones,
     private readonly linkAccount: LinkCustomerAccountUseCase,
     private readonly changePassword: ChangeCustomerPasswordUseCase,
     private readonly delivery: SessionDelivery,
@@ -98,6 +108,71 @@ export class CustomersController {
         client: http.client,
       }),
       http,
+    );
+  }
+
+  /**
+   * Sends a sign-in code by SMS to a verified phone; the answer is the same whether the phone has an account or not.
+   * @param input Business slug and phone.
+   */
+  @Endpoint(RequestCustomerSignInCodeRoute)
+  async requestSignInCode(
+    @Input() input: CustomerSignInCodeRequest,
+  ): Promise<void> {
+    await this.phones.requestSignIn(input);
+  }
+
+  /**
+   * Signs a customer in with the code sent to their phone and sets the session on the channel the client uses.
+   * @param input Business slug, phone and code.
+   * @param http Request and response of the exchange.
+   * @returns The tokens of the customer session.
+   */
+  @Endpoint(SignInCustomerWithCodeRoute, {
+    sessionCookie: SessionCookieMode.Issue,
+  })
+  async signInWithCode(
+    @Input() input: CustomerCodeSignInRequest,
+    @Exchange() http: HttpExchange,
+  ): Promise<SessionTokens> {
+    return this.delivery.deliverTokens(
+      await this.phones.signIn({ request: input, client: http.client }),
+      http,
+    );
+  }
+
+  /**
+   * Sends a code by SMS to the phone the signed-in customer wants to add.
+   * @param input The phone.
+   * @param actor The customer.
+   */
+  @Endpoint(StartCustomerPhoneVerificationRoute)
+  async startPhoneVerification(
+    @Input() input: CustomerPhoneVerificationRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<void> {
+    const customer = ActingCustomer.of(actor);
+    await this.phones.startVerification(
+      { customerId: customer.customerId, tenantId: customer.tenantId },
+      input.phone,
+    );
+  }
+
+  /**
+   * Confirms the code sent by SMS and stores the phone as the customer's.
+   * @param input The code.
+   * @param actor The customer.
+   * @returns The account with its phone.
+   */
+  @Endpoint(ConfirmCustomerPhoneRoute)
+  confirmPhone(
+    @Input() input: CustomerPhoneCodeRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerProfile> {
+    const customer = ActingCustomer.of(actor);
+    return this.phones.confirm(
+      { customerId: customer.customerId, tenantId: customer.tenantId },
+      input.code,
     );
   }
 

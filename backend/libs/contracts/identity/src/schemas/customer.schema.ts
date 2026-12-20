@@ -1,12 +1,21 @@
 import { z } from 'zod';
-import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
+import {
+  IdSchema,
+  pageOf,
+  PhoneNumberSchema,
+  TimestampSchema,
+} from '@contracts/platform';
 import { IdentityLimits } from '../constants/identity.constants.ts';
 import { CustomerStatus } from '../enums/customer.enum.ts';
 import type {
+  CustomerCodeSignInRequest,
   CustomerGuestClaims,
   CustomerGuestSessionRequest,
   CustomerPage,
+  CustomerPhoneCodeRequest,
+  CustomerPhoneVerificationRequest,
   CustomerProfile,
+  CustomerSignInCodeRequest,
   CustomerSignInRequest,
   CustomerSignUpRequest,
 } from '../types/customer.type.ts';
@@ -46,6 +55,39 @@ export const CustomerSignInRequestSchema = z
     'Sign-in of a customer at the business of the tenant named by its slug.',
   ) satisfies z.ZodType<CustomerSignInRequest>;
 
+const PhoneCodeSchema = z
+  .string()
+  .regex(new RegExp(`^\\d{${IdentityLimits.phoneCodeLength}}$`))
+  .describe('One-time code received by SMS.');
+
+export const CustomerPhoneVerificationRequestSchema = z
+  .strictObject({ phone: PhoneNumberSchema })
+  .describe(
+    'A phone the signed-in customer wants to verify, in E.164.',
+  ) satisfies z.ZodType<CustomerPhoneVerificationRequest>;
+
+export const CustomerPhoneCodeRequestSchema = z
+  .strictObject({ code: PhoneCodeSchema })
+  .describe(
+    'The code the customer received by SMS.',
+  ) satisfies z.ZodType<CustomerPhoneCodeRequest>;
+
+export const CustomerSignInCodeRequestSchema = z
+  .strictObject({ tenant: TenantSlugSchema, phone: PhoneNumberSchema })
+  .describe(
+    'Request of a sign-in code by SMS to the verified phone of a customer of the business named by its slug.',
+  ) satisfies z.ZodType<CustomerSignInCodeRequest>;
+
+export const CustomerCodeSignInRequestSchema = z
+  .strictObject({
+    tenant: TenantSlugSchema,
+    phone: PhoneNumberSchema,
+    code: PhoneCodeSchema,
+  })
+  .describe(
+    'Sign-in of a customer with the code sent by SMS to their verified phone.',
+  ) satisfies z.ZodType<CustomerCodeSignInRequest>;
+
 export const CustomerGuestSessionRequestSchema = z
   .strictObject({
     tenant: TenantSlugSchema,
@@ -75,6 +117,8 @@ export const CustomerProfileSchema = z
     status: CustomerStatusSchema,
     createdAt: TimestampSchema,
     emailVerifiedAt: TimestampSchema.optional(),
+    phone: PhoneNumberSchema.optional(),
+    phoneVerifiedAt: TimestampSchema.optional(),
   })
   .describe(
     'A customer account of a business.',

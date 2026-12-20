@@ -21,6 +21,7 @@ import {
   type SessionTokensBody,
 } from '../../../__tests__/utils/index.ts';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { MemoryIdentitySmsSender } from '../../alerts/index.ts';
 import { CustomerLoginJoin } from '../domain/customer-login-join.ts';
 import { CustomerLoginDirectory } from '../ports/customer-login-directory.ts';
 
@@ -581,6 +582,106 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
         .post('/v1/customer/me/guest-claims');
       expect(again.status).toBe(200);
       expect(again.body).toEqual({ guestIds: [] });
+    });
+  });
+
+  describe('phones', () => {
+    const PIA = 'pia.phone@example.com';
+    const PHONE = '+573001234567';
+
+    const codeSentTo = (phone: string): string =>
+      app.get(MemoryIdentitySmsSender).lastTo(phone)?.code ?? '';
+
+    it('verifies a phone of a signed-in customer, then signs in with a code sent to it', async () => {
+      await verified(bakery.slug, PIA);
+      const session = await signIn(bakery.slug, PIA);
+      const asPia = app
+        .client()
+        .withHeaders({ Authorization: `Bearer ${session.accessToken}` });
+
+      const started = await asPia.post('/v1/customer/me/phone-verifications', {
+        body: { phone: PHONE },
+      });
+      const wrong = await asPia.post(
+        '/v1/customer/me/phone-verifications/confirm',
+        {
+          body: { code: codeSentTo(PHONE) === '000000' ? '111111' : '000000' },
+        },
+      );
+      const confirmed = await asPia.post(
+        '/v1/customer/me/phone-verifications/confirm',
+        { body: { code: codeSentTo(PHONE) } },
+      );
+      const unknown = await customerClient().post(
+        '/v1/customer/sign-in-codes',
+        {
+          body: { tenant: bakery.slug, phone: '+573009999999' },
+        },
+      );
+      const requested = await customerClient().post(
+        '/v1/customer/sign-in-codes',
+        { body: { tenant: bakery.slug, phone: PHONE } },
+      );
+      const signedIn = await customerClient().post(
+        '/v1/customer/sign-in-codes/verify',
+        {
+          body: { tenant: bakery.slug, phone: PHONE, code: codeSentTo(PHONE) },
+        },
+      );
+
+      expect(started.status).toBe(202);
+      expect(wrong.status).toBe(400);
+      expect(wrong.body).toMatchObject({
+        code: IdentityErrorCode.CustomerPhoneCodeInvalid,
+      });
+      expect(confirmed.status).toBe(200);
+      expect(confirmed.body).toMatchObject({ email: PIA, phone: PHONE });
+      expect(unknown.status).toBe(202);
+      expect(requested.status).toBe(202);
+      expect(signedIn.status).toBe(200);
+      expect(
+        AccessTokenClaimsReader.read(
+          (signedIn.body as SessionTokensBody).accessToken,
+        ),
+      ).toMatchObject({
+        aud: TokenAudience.Customer,
+        tid: bakery.id,
+        amr: ['sms'],
+      });
+    });
+
+    it('refuses a sign-in code that was never sent as invalid credentials', async () => {
+      const response = await customerClient().post(
+        '/v1/customer/sign-in-codes/verify',
+        { body: { tenant: bakery.slug, phone: PHONE, code: '123456' } },
+      );
+
+      expect(response.status).toBe(401);
+      expect(response.body).toMatchObject({
+        code: IdentityErrorCode.AuthInvalidCredentials,
+      });
+    });
+
+    it('keeps the phone to one account of the business', async () => {
+      const other = 'otto.phone@example.com';
+      await verified(bakery.slug, other);
+      const session = await signIn(bakery.slug, other);
+      const asOtto = app
+        .client()
+        .withHeaders({ Authorization: `Bearer ${session.accessToken}` });
+
+      await asOtto.post('/v1/customer/me/phone-verifications', {
+        body: { phone: PHONE },
+      });
+      const taken = await asOtto.post(
+        '/v1/customer/me/phone-verifications/confirm',
+        { body: { code: codeSentTo(PHONE) } },
+      );
+
+      expect(taken.status).toBe(409);
+      expect(taken.body).toMatchObject({
+        code: IdentityErrorCode.CustomerPhoneTaken,
+      });
     });
   });
 });

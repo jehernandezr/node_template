@@ -51,6 +51,8 @@ export enum AuthMethodReference {
   Totp = 'totp',
   RecoveryCode = 'recovery_code',
   Guest = 'guest',
+  /** A one-time code sent by SMS to a verified phone (RFC 8176). */
+  Sms = 'sms',
 }
 
 /** Recipient of an access token: values of the `aud` claim. */

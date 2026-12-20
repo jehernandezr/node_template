@@ -9,10 +9,14 @@ import { Permission } from '../enums/access.enum.ts';
 import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import { SessionTokensSchema } from '../schemas/auth.schema.ts';
 import {
+  CustomerCodeSignInRequestSchema,
   CustomerGuestClaimsSchema,
   CustomerGuestSessionRequestSchema,
   CustomerPageSchema,
+  CustomerPhoneCodeRequestSchema,
+  CustomerPhoneVerificationRequestSchema,
   CustomerProfileSchema,
+  CustomerSignInCodeRequestSchema,
   CustomerSignInRequestSchema,
   CustomerSignUpRequestSchema,
 } from '../schemas/customer.schema.ts';
@@ -139,4 +143,70 @@ export const ClaimCustomerGuestsRoute = defineRoute({
   access: Access.customer(),
   description:
     'Takes into the account the guests that bought with its email at the business and closes their sessions.',
+});
+
+/**
+ * `POST /v1/customer/me/phone-verifications`: the signed-in customer asks for a code by SMS to a phone they want to
+ * add. The phone is only stored once the code is confirmed. A guest cannot add a phone.
+ */
+export const StartCustomerPhoneVerificationRoute = defineRoute({
+  id: IdentityRoute.StartCustomerPhoneVerification,
+  method: HttpMethod.Post,
+  path: '/v1/customer/me/phone-verifications',
+  request: CustomerPhoneVerificationRequestSchema,
+  successStatus: 202,
+  errors: [...SessionGuardErrors, PlatformErrorCode.RateLimitExceeded],
+  access: Access.customer(),
+  description:
+    'Sends a code by SMS to the phone the customer wants to add. Responds accepted; a few codes per hour at most.',
+});
+
+/** `POST /v1/customer/me/phone-verifications/confirm`: the customer confirms the code and the phone becomes theirs. */
+export const ConfirmCustomerPhoneRoute = defineRoute({
+  id: IdentityRoute.ConfirmCustomerPhone,
+  method: HttpMethod.Post,
+  path: '/v1/customer/me/phone-verifications/confirm',
+  request: CustomerPhoneCodeRequestSchema,
+  response: CustomerProfileSchema,
+  errors: [
+    ...SessionGuardErrors,
+    IdentityErrorCode.CustomerPhoneCodeInvalid,
+    IdentityErrorCode.CustomerPhoneTaken,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.customer(),
+  description:
+    'Confirms the code sent by SMS and stores the phone as verified. Responds with the account.',
+});
+
+/**
+ * `POST /v1/customer/sign-in-codes`: a customer asks for a sign-in code by SMS to their verified phone. It always
+ * answers accepted, so it does not reveal whether the phone has an account at the business.
+ */
+export const RequestCustomerSignInCodeRoute = defineRoute({
+  id: IdentityRoute.RequestCustomerSignInCode,
+  method: HttpMethod.Post,
+  path: '/v1/customer/sign-in-codes',
+  request: CustomerSignInCodeRequestSchema,
+  successStatus: 202,
+  errors: [PlatformErrorCode.RateLimitExceeded],
+  access: Access.public(),
+  description:
+    'Sends a sign-in code by SMS to the verified phone of a customer of the business. Responds accepted without revealing whether the phone has an account.',
+});
+
+/** `POST /v1/customer/sign-in-codes/verify`: a customer signs in with the code sent by SMS. */
+export const SignInCustomerWithCodeRoute = defineRoute({
+  id: IdentityRoute.SignInCustomerWithCode,
+  method: HttpMethod.Post,
+  path: '/v1/customer/sign-in-codes/verify',
+  request: CustomerCodeSignInRequestSchema,
+  response: SessionTokensSchema,
+  errors: [
+    IdentityErrorCode.AuthInvalidCredentials,
+    PlatformErrorCode.RateLimitExceeded,
+  ],
+  access: Access.public(),
+  description:
+    'Signs a customer in at the business with the code sent by SMS to their verified phone. Responds with a customer session.',
 });

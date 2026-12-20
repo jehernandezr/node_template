@@ -25,6 +25,29 @@ export interface CustomerGuestSessionRequest {
   locale: string;
 }
 
+/** A phone the signed-in customer wants to verify, in E.164. */
+export interface CustomerPhoneVerificationRequest {
+  phone: string;
+}
+
+/** The code the customer received by SMS. */
+export interface CustomerPhoneCodeRequest {
+  code: string;
+}
+
+/** Request of a sign-in code by SMS to the verified phone of a customer of the business named by its slug. */
+export interface CustomerSignInCodeRequest {
+  tenant: string;
+  phone: string;
+}
+
+/** Sign-in of a customer with the code sent by SMS to their verified phone. */
+export interface CustomerCodeSignInRequest {
+  tenant: string;
+  phone: string;
+  code: string;
+}
+
 /** The guests a customer took into their account: the guests that bought with the account's email. */
 export interface CustomerGuestClaims {
   guestIds: string[];
@@ -40,6 +63,9 @@ export interface CustomerProfile {
   status: CustomerStatus;
   createdAt: string;
   emailVerifiedAt?: string;
+  /** Verified phone in E.164; a phone is only stored once its code is confirmed. */
+  phone?: string;
+  phoneVerifiedAt?: string;
 }
 
 /** Page of the customers of a business. */

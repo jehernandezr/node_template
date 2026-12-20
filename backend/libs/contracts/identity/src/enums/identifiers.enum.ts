@@ -46,6 +46,8 @@ export enum IdentityErrorCode {
   ServiceAccountDisabled = 'IDENTITY.SERVICE_ACCOUNT.DISABLED',
   CustomerSignUpClosed = 'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
   CustomerGuestsClosed = 'IDENTITY.CUSTOMER.GUESTS_CLOSED',
+  CustomerPhoneCodeInvalid = 'IDENTITY.CUSTOMER.PHONE_CODE_INVALID',
+  CustomerPhoneTaken = 'IDENTITY.CUSTOMER.PHONE_TAKEN',
   CustomerAccessPermissionUnknown = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
   CustomerAccessPermissionInUse = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
   CustomerAccessGrantInvalid = 'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
@@ -166,6 +168,10 @@ export enum IdentityRoute {
   ChangeCustomerPassword = 'identity.customer.me.password',
   StartCustomerGuestSession = 'identity.customer.guest-sessions.create',
   ClaimCustomerGuests = 'identity.customer.me.guest-claims',
+  StartCustomerPhoneVerification = 'identity.customer.me.phone-verifications.create',
+  ConfirmCustomerPhone = 'identity.customer.me.phone-verifications.confirm',
+  RequestCustomerSignInCode = 'identity.customer.sign-in-codes.create',
+  SignInCustomerWithCode = 'identity.customer.sign-in-codes.verify',
 }
 
 /** Ids of the internal RPCs of identity. */

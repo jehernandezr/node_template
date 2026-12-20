@@ -529,6 +529,89 @@ final class SendEmailResult {
   int get hashCode => contractHash([messageId]);
 }
 
+/// Text message with a one-time code to send to a phone number.
+@immutable
+final class SendSmsInput {
+  const SendSmsInput({
+    required this.template,
+    required this.to,
+    this.locale,
+    required this.code,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SendSmsInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return SendSmsInput(
+        template: decodeEnum(
+          json['template'],
+          SmsTemplate.tryParse,
+          'SmsTemplate',
+        ),
+        to: json['to'] as String,
+        locale: json['locale'] as String?,
+        code: json['code'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SendSmsInput: $error', json);
+    }
+  }
+
+  final SmsTemplate template;
+
+  /// Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits.
+  final String to;
+
+  final String? locale;
+
+  final String code;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'template': template.wireCode,
+    'to': to,
+    'locale': ?locale,
+    'code': code,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SendSmsInput value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SendSmsInput &&
+          contractEquals(template, other.template) &&
+          contractEquals(to, other.to) &&
+          contractEquals(locale, other.locale) &&
+          contractEquals(code, other.code);
+
+  @override
+  int get hashCode => contractHash([template, to, locale, code]);
+}
+
+/// Text message handed to the provider.
+@immutable
+final class SendSmsResult {
+  const SendSmsResult();
+
+  /// Reads the object from JSON. It has no fields.
+  factory SendSmsResult.fromJson(Map<String, dynamic> json) =>
+      const SendSmsResult();
+
+  /// JSON of the object: always empty.
+  Map<String, dynamic> toJson() => <String, dynamic>{};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SendSmsResult value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) => other is SendSmsResult;
+
+  @override
+  int get hashCode => contractHash(const []);
+}
+
 /// Notification to deliver to a user through their channels.
 @immutable
 final class NotifyUserInput {

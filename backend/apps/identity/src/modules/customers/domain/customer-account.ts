@@ -13,6 +13,9 @@ export interface CustomerAccountState {
   /** Argon2id hash of the password; `null` for a guest, who has none. */
   readonly passwordHash: string | null;
   readonly emailVerifiedAt?: Date;
+  /** Verified phone in E.164, unique within the business among registered accounts. */
+  readonly phone?: string;
+  readonly phoneVerifiedAt?: Date;
   /** The account that took this guest, once claimed. */
   readonly claimedBy?: string;
   readonly claimedAt?: Date;
@@ -36,7 +39,13 @@ export class CustomerAccount {
   static register(
     state: Omit<
       CustomerAccountState,
-      'status' | 'emailVerifiedAt' | 'claimedBy' | 'claimedAt' | 'version'
+      | 'status'
+      | 'emailVerifiedAt'
+      | 'phone'
+      | 'phoneVerifiedAt'
+      | 'claimedBy'
+      | 'claimedAt'
+      | 'version'
     > & { readonly passwordHash: string },
   ): CustomerAccount {
     return new CustomerAccount({
@@ -117,6 +126,21 @@ export class CustomerAccount {
       claimedBy: customerId,
       claimedAt: at,
     };
+    return true;
+  }
+
+  /**
+   * Stores a phone whose SMS code the customer confirmed, replacing the previous one. Returns `false` if the account
+   * is not active.
+   * @param phone Phone in E.164.
+   * @param at Instant of the confirmation.
+   * @returns Whether it changed.
+   */
+  verifyPhone(phone: string, at: Date): boolean {
+    if (!this.isActive()) {
+      return false;
+    }
+    this.state = { ...this.state, phone, phoneVerifiedAt: at };
     return true;
   }
 

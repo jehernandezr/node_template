@@ -70,6 +70,10 @@ export class CustomerProfiles {
       ...(state.emailVerifiedAt === undefined
         ? {}
         : { emailVerifiedAt: state.emailVerifiedAt.toISOString() }),
+      ...(state.phone === undefined ? {} : { phone: state.phone }),
+      ...(state.phoneVerifiedAt === undefined
+        ? {}
+        : { phoneVerifiedAt: state.phoneVerifiedAt.toISOString() }),
     };
   }
 }

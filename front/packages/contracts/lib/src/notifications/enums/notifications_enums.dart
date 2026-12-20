@@ -221,6 +221,7 @@ enum NotificationsRoute {
 /// so a new backend value is ignored instead of breaking.
 enum NotificationsRpc {
   sendMessage('notifications.messages.send.v1'),
+  sendSms('notifications.sms.send.v1'),
   notifyUser('notifications.users.notify.v1'),
   withdrawNotification('notifications.users.withdraw-notification.v1'),
   eraseUserData('notifications.user-data.erase.v1'),
@@ -307,6 +308,28 @@ enum NotificationsQueue {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static NotificationsQueue? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Text message template, each with a one-time code.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum SmsTemplate {
+  signInCode('sign_in_code'),
+  phoneVerification('phone_verification');
+
+  const SmsTemplate(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static SmsTemplate? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

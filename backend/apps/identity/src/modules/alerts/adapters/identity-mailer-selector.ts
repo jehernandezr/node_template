@@ -1,20 +1,19 @@
 import { IdentityMailerKind } from '../../../shared/enums/identity-mailer-kind.enum.ts';
-import type { IdentityMailer } from '../ports/identity-mailer.ts';
 
-/** Picks the mailer that `IDENTITY_MAILER` asks for among the ones the module built. */
-export class IdentityMailerSelector {
+/** Picks the mailer, or the SMS sender, that `IDENTITY_MAILER` asks for among the ones the module built. */
+export class IdentityMailerSelector<T> {
   constructor(
-    private readonly memory: IdentityMailer,
-    private readonly console: IdentityMailer,
-    private readonly notifications: IdentityMailer,
+    private readonly memory: T,
+    private readonly console: T,
+    private readonly notifications: T,
   ) {}
 
   /**
-   * The mailer of the configured kind.
+   * The adapter of the configured kind.
    * @param kind Configured mailer kind.
-   * @returns The mailer to inject.
+   * @returns The adapter to inject.
    */
-  select(kind: IdentityMailerKind): IdentityMailer {
+  select(kind: IdentityMailerKind): T {
     switch (kind) {
       case IdentityMailerKind.Memory:
         return this.memory;

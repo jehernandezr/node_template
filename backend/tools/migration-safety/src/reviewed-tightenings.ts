@@ -21,6 +21,10 @@ export class ReviewedTightenings {
       'AddCustomerGuests1795001400003',
       'the new unique email key covers only the registered statuses, a subset of the rows the key it replaces already kept unique, so every row the previous release writes passes',
     ],
+    [
+      'AddCustomerPhones1795001400004',
+      'the unique phone key covers only rows with a phone, a column the same migration adds and the previous release never writes, so every row it writes passes',
+    ],
   ]);
 
   /**
