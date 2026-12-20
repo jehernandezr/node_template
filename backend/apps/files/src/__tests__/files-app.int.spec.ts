@@ -9,7 +9,7 @@ import {
   type StoredFileView,
   type UploadIntent,
 } from '@contracts/files';
-import type { SignedUrl } from '@platform/files';
+import { FileKeys, type SignedUrl } from '@platform/files';
 import { Clock, DurationMs, IdGenerator } from '@platform/kernel';
 import {
   ContainerRuntime,
@@ -144,6 +144,42 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(
         shardRows(0, `SELECT id FROM files WHERE id = '${inB.id}'`),
       ).resolves.toEqual([]);
+    });
+
+    it('checks the checksum an intent gives on the served upload and shows it on the file', async () => {
+      const sha256 = FileKeys.sha256Of(CONTENT);
+      const client = await app.clientOf({
+        userId: ANA,
+        tenantId: FilesTestApp.TENANT_A,
+      });
+      const created = await client.post('/v1/files/upload-intents', {
+        body: {
+          fileName: 'statement.pdf',
+          contentType: PDF,
+          size: CONTENT.byteLength,
+          sha256,
+        },
+      });
+      const intent = created.body as UploadIntent;
+
+      const wrong = await app
+        .links()
+        .follow(
+          signed(intent.upload),
+          new TextEncoder().encode('QUARTERLY STATEMENT'),
+        );
+      const put = await app.links().follow(signed(intent.upload), CONTENT);
+      const completed = await client.post(
+        `/v1/files/${intent.file.id}/complete`,
+      );
+
+      expect(created.status).toBe(201);
+      expect(wrong.status).toBeGreaterThanOrEqual(400);
+      expect(put.status).toBe(204);
+      expect(completed.body).toMatchObject({
+        status: FileStatus.Ready,
+        sha256,
+      });
     });
 
     it('refuses a download link before the upload is complete and a completion without bytes', async () => {

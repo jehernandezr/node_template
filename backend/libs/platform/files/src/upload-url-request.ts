@@ -6,4 +6,6 @@ export interface UploadUrlRequest {
   readonly size: number;
   /** Lifetime of the link in milliseconds, at most `FileKeys.MAX_URL_TTL_MS`. */
   readonly expiresInMs: number;
+  /** Base64 SHA-256 of the bytes, which the client sends in `x-amz-checksum-sha256` and the storage checks. */
+  readonly sha256?: string;
 }

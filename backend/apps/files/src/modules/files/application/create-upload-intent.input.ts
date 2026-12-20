@@ -7,4 +7,6 @@ export interface CreateUploadIntentInput {
   readonly fileName: string;
   readonly contentType: string;
   readonly size: number;
+  /** Base64 SHA-256 the upload must match. */
+  readonly sha256?: string;
 }

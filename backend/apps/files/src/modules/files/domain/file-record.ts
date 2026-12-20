@@ -9,6 +9,7 @@ export interface NewFileRecord {
   readonly fileName: string;
   readonly contentType: string;
   readonly size: number;
+  readonly sha256?: string;
   readonly createdBy: UserRef;
   readonly now: Date;
 }
@@ -32,6 +33,7 @@ export class FileRecord {
       fileName: file.fileName,
       contentType: file.contentType,
       size: file.size,
+      ...(file.sha256 === undefined ? {} : { sha256: file.sha256 }),
       status: FileStatus.PendingUpload,
       createdBy: file.createdBy,
       createdAt: file.now,
@@ -87,7 +89,7 @@ export class FileRecord {
   /**
    * Accepts or rejects a pending upload by what the storage holds. A record
    * already accepted or rejected does not change.
-   * @param uploaded Size and type of the stored object.
+   * @param uploaded Size, type and checksum of the stored object; a record with a checksum needs the same one.
    * @param now Time of the check.
    * @returns `true` when the status changed.
    */
@@ -97,7 +99,9 @@ export class FileRecord {
     }
     const matches =
       uploaded.size === this.state.size &&
-      uploaded.contentType === this.state.contentType;
+      uploaded.contentType === this.state.contentType &&
+      (this.state.sha256 === undefined ||
+        uploaded.sha256 === this.state.sha256);
     this.state = matches
       ? { ...this.state, status: FileStatus.Ready, readyAt: now }
       : { ...this.state, status: FileStatus.Rejected };

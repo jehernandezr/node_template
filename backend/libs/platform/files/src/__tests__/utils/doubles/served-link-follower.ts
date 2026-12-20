@@ -1,6 +1,7 @@
+import { FileKeys } from '../../../file-keys.ts';
 import type { FileStorage } from '../../../file-storage.ts';
 import { ServedLinkPurpose } from '../../../served-link-purpose.enum.ts';
-import type { ServedLinks } from '../../../served-links.ts';
+import { ServedLinks } from '../../../served-links.ts';
 import type { SignedUrl } from '../../../signed-url.ts';
 import type { LinkFollower } from '../file-storage-contract.ts';
 import type { LinkResponse } from '../link-response.ts';
@@ -36,7 +37,19 @@ export class ServedLinkFollower implements LinkFollower {
       ) {
         return ServedLinkFollower.status(403);
       }
-      await this.storage.put(claims.key, body, claims.contentType);
+      if (
+        claims.sha256 !== undefined &&
+        (sent[ServedLinks.CHECKSUM_HEADER] !== claims.sha256 ||
+          FileKeys.sha256Of(body) !== claims.sha256)
+      ) {
+        return ServedLinkFollower.status(400);
+      }
+      await this.storage.put(
+        claims.key,
+        body,
+        claims.contentType,
+        claims.sha256,
+      );
       return ServedLinkFollower.status(200);
     }
     const stored = await this.storage.get(claims.key);

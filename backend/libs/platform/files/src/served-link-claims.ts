@@ -12,6 +12,8 @@ export interface ServedLinkClaims {
   readonly contentType?: string;
   /** Exact size an upload must send. */
   readonly size?: number;
+  /** Base64 SHA-256 an upload's bytes must have. */
+  readonly sha256?: string;
   /** `Content-Disposition` of a download. */
   readonly contentDisposition?: string;
 }

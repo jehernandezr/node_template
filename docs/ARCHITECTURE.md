@@ -1381,7 +1381,7 @@ Simple flows, with no need to undo, remain as event choreography.
 
 ## Shared capabilities
 
-**Files** (the storage and the `files` service are built; malware scan, multipart upload, checksums and plan quotas are planned, not built)
+**Files** (the storage and the `files` service are built; malware scan, multipart upload and plan quotas are planned, not built)
 
 `@platform/files` holds the `FileStorage` port: `put`, `get` (a stream), `head`, `delete`, `createUploadUrl` and `createDownloadUrl`. `FileKeys` checks every key (S3's safe characters, no empty, `.` or `..` segments, at most 1024 characters), media type, size and link lifetime (one second to seven days) before the provider is called; provider failures become `PLATFORM.FILES.STORAGE_FAILED`, retryable when S3 or the network failed. Adapters:
 
@@ -1392,7 +1392,7 @@ One contract suite (`runFileStorageContract`) runs on both, on S3 against LocalS
 
 The `files` service stores the metadata (`files` table: tenant, owner, name, type, size, status, `ready_at`) and exposes the flow. Permissions `files:read` and `files:write`; the member role has both.
 
-1. `POST /v1/files/upload-intents` with name, type and size (at most 100 MiB). Responds 201 with the file in `pending_upload` and the upload link (`url`, `method`, `headers`, `expiresAt`, 15 minutes). `Idempotency-Key` is optional.
+1. `POST /v1/files/upload-intents` with name, type and size (at most 100 MiB). Responds 201 with the file in `pending_upload` and the upload link (`url`, `method`, `headers`, `expiresAt`, 15 minutes). `Idempotency-Key` is optional. An optional `sha256` (standard base64) binds the link to those bytes: the client sends it in `x-amz-checksum-sha256`, S3 or the served link refuses other bytes, completion requires the storage to report the same digest, and the file shows it.
 2. The client uploads directly to the link. The object key is `<tenantId>/<fileId>`.
 3. `POST /v1/files/{fileId}/complete` reads the object with `head`. No object: `FILES.UPLOAD.MISSING` (409). Another size or type: the bytes are deleted, the file becomes `rejected` and the call answers `FILES.UPLOAD.MISMATCH` (422). Otherwise the file becomes `ready` and `FilesEvent.FileReady` is published through the outbox. Completing a ready file again returns it unchanged.
 4. `GET /v1/files/{fileId}/download-link` returns a five-minute link for a ready file (`FILES.FILE.NOT_READY`, 409, before that). `GET /v1/files/{fileId}` returns the metadata.
@@ -1402,7 +1402,7 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 
 - `FILES_STORAGE` picks the storage: `s3` (the only value allowed in `dev`, `staging` and `prod`; the bucket comes from `files_access` in service-base) or `memory` (needs `FILES_LINK_SECRET`, at least 32 characters, and `FILES_PUBLIC_BASE_URL`).
 - `files` follows the tenant directory and tenant moves like every service: the rows move with the tenant. The bytes stay in the bucket of the source region; copying them in a cross-region move is planned.
-- Planned, not built: the storage event as a second trigger of step 3, checksum verification, malware scan, multipart upload, quotas from the tenant's plan and retention rules.
+- Planned, not built: the storage event as a second trigger of step 3, malware scan, multipart upload, quotas from the tenant's plan and retention rules.
 
 **Scheduled jobs**
 

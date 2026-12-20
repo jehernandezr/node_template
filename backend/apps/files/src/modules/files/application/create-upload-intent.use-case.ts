@@ -36,6 +36,7 @@ export class CreateUploadIntentUseCase {
           fileName: input.fileName,
           contentType: input.contentType,
           size: input.size,
+          ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
           createdBy: input.actor,
           now: this.clock.now(),
         }),
@@ -47,6 +48,7 @@ export class CreateUploadIntentUseCase {
         contentType: input.contentType,
         size: input.size,
         expiresInMs: FilesLimits.uploadLinkSeconds * DurationMs.Second,
+        ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
       },
     );
     return { file: FileViews.of(record), upload: FileViews.link(upload) };

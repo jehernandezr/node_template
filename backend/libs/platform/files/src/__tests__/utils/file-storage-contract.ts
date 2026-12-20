@@ -1,6 +1,7 @@
 import { DurationMs } from '@platform/kernel';
 import { InvalidFileKeyError } from '../../errors/invalid-file-key.error.ts';
 import { InvalidFileRequestError } from '../../errors/invalid-file-request.error.ts';
+import { FileKeys } from '../../file-keys.ts';
 import type { FileStorage } from '../../file-storage.ts';
 import type { SignedUrl } from '../../signed-url.ts';
 import type { LinkResponse } from './link-response.ts';
@@ -127,6 +128,51 @@ export function runFileStorageContract(
         size: bytes.length,
         contentType: 'text/plain',
       });
+    });
+
+    it('keeps the checksum an upload link signed and gives it back on head', async () => {
+      const sha256 = FileKeys.sha256Of(bytes);
+      const link = await subject.storage.createUploadUrl('t1/sum.txt', {
+        contentType: 'text/plain',
+        size: bytes.length,
+        expiresInMs: DurationMs.Minute,
+        sha256,
+      });
+
+      const response = await subject.links.follow(link, bytes);
+
+      expect(response.status).toBeLessThan(300);
+      await expect(subject.storage.head('t1/sum.txt')).resolves.toEqual({
+        key: 't1/sum.txt',
+        size: bytes.length,
+        contentType: 'text/plain',
+        sha256,
+      });
+    });
+
+    it('refuses an upload whose bytes do not match the signed checksum', async () => {
+      const link = await subject.storage.createUploadUrl('t1/sum.txt', {
+        contentType: 'text/plain',
+        size: bytes.length,
+        expiresInMs: DurationMs.Minute,
+        sha256: FileKeys.sha256Of(new TextEncoder().encode('another one')),
+      });
+
+      const response = await subject.links.follow(link, bytes);
+
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      await expect(subject.storage.head('t1/sum.txt')).resolves.toBeNull();
+    });
+
+    it('rejects an upload link with a malformed checksum', async () => {
+      await expect(
+        subject.storage.createUploadUrl('t1/a', {
+          contentType: 'text/plain',
+          size: 1,
+          expiresInMs: DurationMs.Minute,
+          sha256: 'not-a-digest',
+        }),
+      ).rejects.toBeInstanceOf(InvalidFileRequestError);
     });
 
     it('refuses an upload with another content type', async () => {

@@ -32,6 +32,11 @@ const ContentTypeSchema = z
 
 const SizeSchema = z.int().min(1).max(FilesLimits.maxFileBytes);
 
+const Sha256Schema = z
+  .string()
+  .regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/)
+  .describe('Standard base64 of a SHA-256 digest.');
+
 export const StoredFileViewSchema = z
   .object({
     id: IdSchema,
@@ -42,6 +47,7 @@ export const StoredFileViewSchema = z
     createdAt: TimestampSchema,
     readyAt: TimestampSchema.optional(),
     createdBy: UserRefSchema,
+    sha256: Sha256Schema.optional(),
   })
   .describe(
     'Metadata of a file of the organization.',
@@ -52,9 +58,10 @@ export const CreateUploadIntentRequestSchema = z
     fileName: FileNameSchema,
     contentType: ContentTypeSchema,
     size: SizeSchema,
+    sha256: Sha256Schema.optional(),
   })
   .describe(
-    'Name, lowercase media type and exact size of the file to upload.',
+    'Name, lowercase media type, exact size and optional SHA-256 of the file to upload.',
   ) satisfies z.ZodType<CreateUploadIntentRequest>;
 
 export const FileLinkHeaderSchema = z

@@ -13,6 +13,8 @@ export interface StoredFileView {
   /** When the upload was accepted; absent until then. */
   readyAt?: string;
   createdBy: UserRef;
+  /** Base64 SHA-256 the storage checked on upload, when the intent gave one. */
+  sha256?: string;
 }
 
 /** Request to upload a file: what the client will send. */
@@ -20,6 +22,8 @@ export interface CreateUploadIntentRequest {
   fileName: string;
   contentType: string;
   size: number;
+  /** Base64 SHA-256 of the bytes; the upload must then send it in `x-amz-checksum-sha256` and match it. */
+  sha256?: string;
 }
 
 /** A header the client sends with a link. */
