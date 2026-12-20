@@ -1,4 +1,5 @@
 import type { RequestContextStore } from '@platform/observability';
+import { FileStatus } from '@contracts/files';
 import { OptimisticLockError } from '@platform/persistence';
 import { FileRecord } from '../../../domain/file-record.ts';
 import type { FileRecordState } from '../../../domain/file-record-state.ts';
@@ -40,6 +41,23 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
 
   override async remove(record: FileRecord): Promise<void> {
     this.rows.delete(this.current(record.snapshot()).id);
+  }
+
+  /**
+   * Deletes the pending records of every tenant created before a moment, as the maintenance pass does.
+   * @param before Records created before this moment are deleted.
+   * @returns The storage key of each deleted record.
+   */
+  expirePending(before: Date): string[] {
+    const expired = [...this.rows.values()].filter(
+      (row) =>
+        row.status === FileStatus.PendingUpload &&
+        row.createdAt.getTime() < before.getTime(),
+    );
+    for (const row of expired) {
+      this.rows.delete(row.id);
+    }
+    return expired.map((row) => FileRecord.storageKeyOf(row.tenantId, row.id));
   }
 
   private current(

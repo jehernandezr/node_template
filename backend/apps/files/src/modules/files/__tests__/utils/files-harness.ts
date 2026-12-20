@@ -23,6 +23,8 @@ import { CreateUploadIntentUseCase } from '../../application/create-upload-inten
 import { DeleteFileUseCase } from '../../application/delete-file.use-case.ts';
 import { GetDownloadLinkUseCase } from '../../application/get-download-link.use-case.ts';
 import { GetFileUseCase } from '../../application/get-file.use-case.ts';
+import { ExpireAbandonedUploadsUseCase } from '../../application/expire-abandoned-uploads.use-case.ts';
+import { InMemoryAbandonedUploads } from './doubles/in-memory-abandoned-uploads.ts';
 import { InMemoryFileRecordRepository } from './doubles/in-memory-file-record.repository.ts';
 
 /** The files use cases over in-memory records and storage, with a fixed clock and sequential ids. */
@@ -77,6 +79,11 @@ export class FilesHarness {
     this.storage,
     this.bus,
     this.transactions,
+    this.clock,
+  );
+  readonly expireAbandoned = new ExpireAbandonedUploadsUseCase(
+    new InMemoryAbandonedUploads(this.records),
+    this.storage,
     this.clock,
   );
 
