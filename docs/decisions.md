@@ -48,6 +48,8 @@ The owner's decisions for this repository, newest first, and the pending work in
 - The least-privilege deploy role: `global` creates the deploy policy limited to the environment prefix, the boundary binds every role the deploy creates and limits `iam:PassRole`, and `publish` and `web` are pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
 - A real AWS deploy, optional: today the emulator is the only deployed environment.
 
+18. Bun 1.5 in place of Node and pnpm (2026-12-20), left pending by the owner. Proposed first step: a trial on `identity` (`bun install`, unit tests, container tests, start-up, and its Lambda on a custom `provided.al2023` runtime in the emulator) timed against today's setup, then a choice between Bun as package manager and test runner with Node in production, or Bun everywhere. The costs found: AWS Lambda has no managed Bun runtime and `service-lambda` accepts only `nodejs24.x`; 51 Jest configs with `@swc/jest` and the coverage floors would move to `bun test` or keep Jest on Bun; Testcontainers on Bun is unproven here; the Fargate images, the app bundler, the `.nvmrc` guard and CI change too.
+
 ## Working agreements
 
 - Develop everything, deploy nothing: no `terraform apply`, no real AWS deploy.
