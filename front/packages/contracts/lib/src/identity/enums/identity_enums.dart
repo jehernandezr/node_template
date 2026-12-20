@@ -193,7 +193,8 @@ enum RevocationReason {
   userAction('user_action'),
   passwordChanged('password_changed'),
   adminAction('admin_action'),
-  compromised('compromised');
+  compromised('compromised'),
+  guestClaimed('guest_claimed');
 
   const RevocationReason(this.wireCode);
 
@@ -242,7 +243,8 @@ enum AuthMethodReference {
   device('device'),
   emailOtp('email_otp'),
   totp('totp'),
-  recoveryCode('recovery_code');
+  recoveryCode('recovery_code'),
+  guest('guest');
 
   const AuthMethodReference(this.wireCode);
 
@@ -573,7 +575,9 @@ enum CustomerSignUpMode {
 /// so a new backend value is ignored instead of breaking.
 enum CustomerStatus {
   pendingVerification('pending_verification'),
-  active('active');
+  active('active'),
+  guest('guest'),
+  claimed('claimed');
 
   const CustomerStatus(this.wireCode);
 
@@ -936,6 +940,14 @@ enum IdentityErrorCode {
     messageKey: 'error_identity_customer_sign_up_closed',
   ),
 
+  /// This business does not sell to guests.
+  customerGuestsClosed(
+    'IDENTITY.CUSTOMER.GUESTS_CLOSED',
+    httpStatus: 403,
+    retryable: false,
+    messageKey: 'error_identity_customer_guests_closed',
+  ),
+
   /// A permission is not defined in the business catalog.
   customerAccessPermissionUnknown(
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
@@ -1151,7 +1163,9 @@ enum IdentityRoute {
   linkCustomerAccount('identity.customer.links.create'),
   unlinkCustomerAccount('identity.customer.links.delete'),
   switchCustomerBusiness('identity.customer.switch'),
-  changeCustomerPassword('identity.customer.me.password');
+  changeCustomerPassword('identity.customer.me.password'),
+  startCustomerGuestSession('identity.customer.guest-sessions.create'),
+  claimCustomerGuests('identity.customer.me.guest-claims');
 
   const IdentityRoute(this.wireCode);
 
@@ -1238,7 +1252,8 @@ enum IdentityEvent {
   apiKeyCreated('identity.api-key.created.v1'),
   apiKeyRevoked('identity.api-key.revoked.v1'),
   securityAlertRaised('identity.security-alert.raised.v1'),
-  userErased('identity.user.erased.v1');
+  userErased('identity.user.erased.v1'),
+  customerGuestClaimed('identity.customer.guest-claimed.v1');
 
   const IdentityEvent(this.wireCode);
 
@@ -1313,6 +1328,28 @@ enum IdentityQueue {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static IdentityQueue? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Whether people can buy from the business as guests, without an account.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum CustomerGuestMode {
+  closed('closed'),
+  open('open');
+
+  const CustomerGuestMode(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static CustomerGuestMode? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

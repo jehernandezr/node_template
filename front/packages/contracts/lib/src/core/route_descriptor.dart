@@ -61,6 +61,7 @@ final class RouteDescriptor<Req, Res> {
     this.features = const [],
     this.flags = const [],
     this.mfaMaxAgeMinutes,
+    this.allowsGuests = false,
     this.deprecated,
     this.validateResponse,
     this.decodeResponse,
@@ -110,6 +111,10 @@ final class RouteDescriptor<Req, Res> {
 
   /// Maximum age in minutes of the last second factor (step-up), or null.
   final int? mfaMaxAgeMinutes;
+
+  /// Whether a guest's customer session passes this customer route, as on
+  /// the routes of a purchase without an account.
+  final bool allowsGuests;
 
   /// Present when the route is deprecated.
   final RouteDeprecation? deprecated;

@@ -17,6 +17,10 @@ export class ReviewedTightenings {
       'ReservePaymentAttempts1796200500001',
       'the unique key covers attempt, a column the same migration adds, and the defaults it drops from attempt and requested_at would fail the inserts of a release that does not write them; it shipped before any environment was deployed',
     ],
+    [
+      'AddCustomerGuests1795001400003',
+      'the new unique email key covers only the registered statuses, a subset of the rows the key it replaces already kept unique, so every row the previous release writes passes',
+    ],
   ]);
 
   /**

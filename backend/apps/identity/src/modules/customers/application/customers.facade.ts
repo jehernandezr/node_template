@@ -6,14 +6,14 @@ import type { CustomerRef } from '../domain/customer-ref.ts';
  */
 export abstract class CustomersFacade {
   /**
-   * Checks that the customer still has an active account at their business.
+   * Checks that the customer still has an active account, or is a guest not yet claimed, at their business.
    * @param ref Customer and business.
-   * @throws IdentityError `IDENTITY.SESSION.REVOKED` if the account does not exist or is not active.
+   * @throws IdentityError `IDENTITY.SESSION.REVOKED` if the account does not exist, is unverified or was claimed.
    */
   abstract assertActive(ref: CustomerRef): Promise<void>;
 
   /**
-   * The permissions a customer has now at their business; an unknown or inactive customer has none.
+   * The permissions a customer has now at their business; an unknown or inactive customer, or a guest, has none.
    * @param ref Customer and business.
    * @returns The permissions, sorted.
    */

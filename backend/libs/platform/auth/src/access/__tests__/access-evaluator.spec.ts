@@ -77,6 +77,13 @@ class Fixtures {
     };
   }
 
+  static guest(): CustomerActor {
+    return {
+      ...Fixtures.customer(),
+      authMethods: [AuthMethodReference.Guest],
+    };
+  }
+
   static system(): SystemActor {
     return { kind: ActorType.System, name: 'scheduler' };
   }
@@ -128,6 +135,41 @@ describe('AccessEvaluator', () => {
       expect(decide(Access.customer(), actor)).toEqual({
         outcome: AccessOutcome.Forbidden,
         missing: [],
+      });
+    });
+
+    it('forbids a guest on a customer route that does not take guests', () => {
+      expect(decide(Access.customer(), Fixtures.guest(), empty)).toEqual({
+        outcome: AccessOutcome.Forbidden,
+        missing: [],
+      });
+    });
+
+    it('allows a guest and a customer with an account on a route that takes guests', () => {
+      const route = Access.customer({ guests: true });
+      expect(decide(route, Fixtures.guest(), empty)).toEqual({
+        outcome: AccessOutcome.Allowed,
+      });
+      expect(decide(route, Fixtures.customer(), empty)).toEqual({
+        outcome: AccessOutcome.Allowed,
+      });
+    });
+
+    it('forbids a guest on a route that takes guests but asks for a permission a guest never has', () => {
+      expect(
+        evaluator.evaluate({
+          requirement: Access.customer({
+            guests: true,
+            permissions: ['orders:place'],
+          }),
+          actor: Fixtures.guest(),
+          grant: empty,
+          customerGrant: { permissions: [] },
+          now: NOW,
+        }),
+      ).toEqual({
+        outcome: AccessOutcome.Forbidden,
+        missing: ['orders:place'],
       });
     });
 

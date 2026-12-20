@@ -21,7 +21,7 @@
       "fifo": false,
       "owner": "identity",
       "producers": ["identity"],
-      "description": "Identity events: users, devices, tenants, memberships, API keys, sessions and alerts. Each service subscribes its own queue."
+      "description": "Identity events: users, devices, tenants, memberships, API keys, sessions, alerts and claimed guests. Each service subscribes its own queue."
     },
     {
       "name": "notifications-events",
@@ -379,6 +379,13 @@
     },
     {
       "type": "identity.api-key.revoked.v1",
+      "kind": "event",
+      "target": "identity-events",
+      "targetKind": "topic",
+      "owner": "identity"
+    },
+    {
+      "type": "identity.customer.guest-claimed.v1",
       "kind": "event",
       "target": "identity-events",
       "targetKind": "topic",

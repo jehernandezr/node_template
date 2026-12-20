@@ -91,7 +91,7 @@ export class LinkCustomerAccountUseCase implements UseCase<
             .findByEmail(holder.snapshot().email);
     const check = await this.passwords.check(
       request.password,
-      joiner?.snapshot().passwordHash,
+      joiner?.snapshot().passwordHash ?? undefined,
     );
     if (joiner === null || !check.matches) {
       return this.fail(key, client.ip);
@@ -132,7 +132,8 @@ export class LinkCustomerAccountUseCase implements UseCase<
     holder: CustomerAccount,
   ): Promise<void> {
     const tenantId = joiner.snapshot().tenantId;
-    if (joiner.setPassword(holder.snapshot().passwordHash)) {
+    const passwordHash = holder.snapshot().passwordHash;
+    if (passwordHash !== null && joiner.setPassword(passwordHash)) {
       await this.accounts.forTenant(tenantId).update(joiner);
     }
     await this.sessions.revokeUserSessions(

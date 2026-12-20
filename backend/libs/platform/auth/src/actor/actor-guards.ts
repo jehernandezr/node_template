@@ -1,3 +1,4 @@
+import { AuthMethodReference } from '@contracts/identity';
 import { ActorType } from '@platform/observability';
 import type {
   Actor,
@@ -43,5 +44,17 @@ export class ActorGuards {
    */
   static isCustomer(actor: Actor): actor is CustomerActor {
     return actor.kind === ActorType.Customer;
+  }
+
+  /**
+   * Tells whether the actor is a guest: a customer session opened to buy without an account.
+   * @param actor Actor to check.
+   * @returns `true` for a guest.
+   */
+  static isGuest(actor: Actor): actor is CustomerActor {
+    return (
+      ActorGuards.isCustomer(actor) &&
+      actor.authMethods.includes(AuthMethodReference.Guest)
+    );
   }
 }

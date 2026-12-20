@@ -1,4 +1,5 @@
 import {
+  CustomerGuestMode,
   CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
@@ -12,7 +13,10 @@ import {
   SequentialIdGenerator,
   SequentialRandomSource,
 } from '@platform/kernel/test-utils';
-import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.ts';
+import {
+  InMemoryEphemeralStore,
+  RecordingMessageBus,
+} from '../../../../__tests__/utils/index.ts';
 import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
 import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
@@ -25,8 +29,10 @@ import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts
 import { EphemeralEmailProofStore } from '../../../users/__tests__/utils/index.ts';
 import { ChangeCustomerPasswordUseCase } from '../../application/change-customer-password.use-case.ts';
 import { ConfirmCustomerEmailUseCase } from '../../application/confirm-customer-email.use-case.ts';
+import { CustomerGuests } from '../../application/customer-guests.ts';
 import { CustomerLogins } from '../../application/customer-logins.ts';
 import { CustomerPermissions } from '../../application/customer-permissions.ts';
+import { LocalCustomersFacade } from '../../application/local-customers.facade.ts';
 import { CustomerProfiles } from '../../application/customer-profiles.ts';
 import { ManageCustomerCatalogUseCase } from '../../application/manage-customer-catalog.use-case.ts';
 import { ManageCustomerGrantsUseCase } from '../../application/manage-customer-grants.use-case.ts';
@@ -38,25 +44,28 @@ import { InMemoryCustomerAccessRepository } from './in-memory-customer-access.re
 import { InMemoryCustomerAccountRepository } from './in-memory-customer-account.repository.ts';
 import { InMemoryCustomerLoginDirectory } from './in-memory-customer-login.directory.ts';
 
-/** The customers use cases over in-memory doubles, with two open businesses, a closed one and a suspended one. */
+/**
+ * The customers use cases over in-memory doubles, with two businesses open to sign-ups and guests, a closed one and
+ * a suspended one.
+ */
 export class CustomersHarness {
   private static readonly ids = new SequentialIdGenerator();
-  /** Business that takes customer sign-ups. */
+  /** Business that takes customer sign-ups and guests. */
   static readonly OPEN = {
     id: CustomersHarness.ids.next().toString(),
     slug: 'open-shop',
   };
-  /** Another business that takes customer sign-ups. */
+  /** Another business that takes customer sign-ups and guests. */
   static readonly OTHER = {
     id: CustomersHarness.ids.next().toString(),
     slug: 'other-shop',
   };
-  /** Business with customer sign-up closed. */
+  /** Business with customer sign-up and guests closed. */
   static readonly CLOSED = {
     id: CustomersHarness.ids.next().toString(),
     slug: 'closed-shop',
   };
-  /** Business that takes sign-ups but is suspended. */
+  /** Business that takes sign-ups and guests but is suspended. */
   static readonly SUSPENDED = {
     id: CustomersHarness.ids.next().toString(),
     slug: 'suspended-shop',
@@ -111,10 +120,21 @@ export class CustomersHarness {
     this.ids,
     this.clock,
   );
+  readonly bus = new RecordingMessageBus();
+  readonly guests = new CustomerGuests(
+    this.accounts,
+    this.tenants,
+    this.sessions,
+    new InMemoryTransactionManager(),
+    this.bus,
+    this.ids,
+    this.clock,
+  );
   readonly confirm = new ConfirmCustomerEmailUseCase(
     this.proofs,
     this.accounts,
     new InMemoryTransactionManager(),
+    this.guests,
     this.clock,
   );
   readonly signIn = new SignInCustomerUseCase(
@@ -179,6 +199,14 @@ export class CustomersHarness {
     this.lockout.lockout,
     this.lockout.keys,
   );
+
+  /**
+   * The facade other modules use, over the harness's accounts and permissions.
+   * @returns The facade.
+   */
+  facade(): LocalCustomersFacade {
+    return new LocalCustomersFacade(this.accounts, this.permissions);
+  }
 
   /**
    * A sign-up request at a business.
@@ -269,6 +297,10 @@ export class CustomersHarness {
       kind: TenantKind.Organization,
       status: TenantLifecycle.Active,
       customerSignUp,
+      customerGuests:
+        customerSignUp === CustomerSignUpMode.Open
+          ? CustomerGuestMode.Open
+          : CustomerGuestMode.Closed,
     };
   }
 }

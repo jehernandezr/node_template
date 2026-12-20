@@ -10,6 +10,7 @@ import {
 import type { PageQuery } from '@contracts/platform';
 import {
   ChangeCustomerPasswordRoute,
+  ClaimCustomerGuestsRoute,
   CustomerConfirmEmailRoute,
   CustomerSignInRoute,
   CustomerSignUpRoute,
@@ -17,9 +18,12 @@ import {
   LinkCustomerAccountRoute,
   ListCustomerLinksRoute,
   ListCustomersRoute,
+  StartCustomerGuestSessionRoute,
   SwitchCustomerBusinessRoute,
   UnlinkCustomerAccountRoute,
   type ChangePasswordRequest,
+  type CustomerGuestClaims,
+  type CustomerGuestSessionRequest,
   type CustomerLinkList,
   type CustomerPage,
   type CustomerProfile,
@@ -35,13 +39,14 @@ import { IdentityResource } from '../../../shared/enums/identity-resource.enum.t
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
 import { ChangeCustomerPasswordUseCase } from '../application/change-customer-password.use-case.ts';
 import { ConfirmCustomerEmailUseCase } from '../application/confirm-customer-email.use-case.ts';
+import { CustomerGuests } from '../application/customer-guests.ts';
 import { CustomerLogins } from '../application/customer-logins.ts';
 import { CustomerProfiles } from '../application/customer-profiles.ts';
 import { LinkCustomerAccountUseCase } from '../application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from '../application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from '../application/sign-up-customer.use-case.ts';
 
-/** HTTP routes of a business's customers, their joined login, and of the staff that reads them. */
+/** HTTP routes of a business's customers, their guests and joined login, and of the staff that reads them. */
 @Resource(IdentityResource.Customers)
 export class CustomersController {
   constructor(
@@ -50,6 +55,7 @@ export class CustomersController {
     private readonly signInCustomer: SignInCustomerUseCase,
     private readonly profiles: CustomerProfiles,
     private readonly logins: CustomerLogins,
+    private readonly guests: CustomerGuests,
     private readonly linkAccount: LinkCustomerAccountUseCase,
     private readonly changePassword: ChangeCustomerPasswordUseCase,
     private readonly delivery: SessionDelivery,
@@ -93,6 +99,41 @@ export class CustomersController {
       }),
       http,
     );
+  }
+
+  /**
+   * Opens a guest at a business and sets its session on the channel the client uses.
+   * @param input Business slug, email, name and locale.
+   * @param http Request and response of the exchange.
+   * @returns The tokens of the guest's customer session.
+   */
+  @Endpoint(StartCustomerGuestSessionRoute, {
+    sessionCookie: SessionCookieMode.Issue,
+  })
+  async startGuestSession(
+    @Input() input: CustomerGuestSessionRequest,
+    @Exchange() http: HttpExchange,
+  ): Promise<SessionTokens> {
+    return this.delivery.deliverTokens(
+      await this.guests.start({ request: input, client: http.client }),
+      http,
+    );
+  }
+
+  /**
+   * Takes into the signed-in customer's account the guests that bought with its email.
+   * @param actor The customer.
+   * @returns The guests it took.
+   */
+  @Endpoint(ClaimCustomerGuestsRoute)
+  claimGuests(
+    @CurrentActor() actor: Actor | null,
+  ): Promise<CustomerGuestClaims> {
+    const customer = ActingCustomer.of(actor);
+    return this.guests.claim({
+      customerId: customer.customerId,
+      tenantId: customer.tenantId,
+    });
   }
 
   /**

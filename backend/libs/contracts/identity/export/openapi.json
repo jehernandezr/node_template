@@ -3467,6 +3467,94 @@
         }
       }
     },
+    "/v1/customer/guest-sessions": {
+      "post": {
+        "callId": "identity.customer.guest-sessions.create",
+        "description": "Opens a guest session at the business, to buy without an account. Responds with a customer session for the new guest.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SessionTokens" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.CUSTOMER.GUESTS_CLOSED, PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.CUSTOMER.GUESTS_CLOSED",
+          "PLATFORM.RATE_LIMIT.EXCEEDED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerGuestSessionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customer/me/guest-claims": {
+      "post": {
+        "callId": "identity.customer.me.guest-claims",
+        "description": "Takes into the account the guests that bought with its email at the business and closes their sessions.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerGuestClaims" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/customer/me": {
       "get": {
         "callId": "identity.customer.me.get",
@@ -4729,7 +4817,8 @@
           "user_action",
           "password_changed",
           "admin_action",
-          "compromised"
+          "compromised",
+          "guest_claimed"
         ],
         "description": "Reason for a revocation."
       },
@@ -4746,7 +4835,8 @@
           "device",
           "email_otp",
           "totp",
-          "recovery_code"
+          "recovery_code",
+          "guest"
         ],
         "description": "Method with which the session was authenticated (amr)."
       },
@@ -5971,7 +6061,8 @@
           "status": { "$ref": "#/components/schemas/TenantLifecycle" },
           "customerSignUp": {
             "$ref": "#/components/schemas/CustomerSignUpMode"
-          }
+          },
+          "customerGuests": { "$ref": "#/components/schemas/CustomerGuestMode" }
         },
         "required": [
           "id",
@@ -5980,7 +6071,8 @@
           "region",
           "kind",
           "status",
-          "customerSignUp"
+          "customerSignUp",
+          "customerGuests"
         ],
         "description": "Tenant visible to its members."
       },
@@ -5998,6 +6090,9 @@
           "customerSignUp": {
             "$ref": "#/components/schemas/CustomerSignUpMode"
           },
+          "customerGuests": {
+            "$ref": "#/components/schemas/CustomerGuestMode"
+          },
           "createdAt": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
           }
@@ -6010,6 +6105,7 @@
           "kind",
           "status",
           "customerSignUp",
+          "customerGuests",
           "createdAt"
         ],
         "description": "Tenant in the list of tenants of the platform."
@@ -6067,7 +6163,8 @@
           "name": { "type": "string", "minLength": 1, "maxLength": 120 },
           "customerSignUp": {
             "$ref": "#/components/schemas/CustomerSignUpMode"
-          }
+          },
+          "customerGuests": { "$ref": "#/components/schemas/CustomerGuestMode" }
         },
         "additionalProperties": false,
         "description": "Partial changes of the current tenant."
@@ -7391,6 +7488,25 @@
         "required": ["userId", "homeTenantId", "erasedAt"],
         "description": "A user was erased."
       },
+      "CustomerGuestClaimedPayload": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "guestId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "customerId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "claimedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["tenantId", "guestId", "customerId", "claimedAt"],
+        "description": "A customer took a guest of the same email into their account: what the guest bought now belongs to the customer."
+      },
       "StartTenantMoveInput": {
         "type": "object",
         "properties": {
@@ -7445,9 +7561,14 @@
         "enum": ["closed", "open"],
         "description": "Whether people can sign up by themselves as customers of the business."
       },
+      "CustomerGuestMode": {
+        "type": "string",
+        "enum": ["closed", "open"],
+        "description": "Whether people can buy from the business as guests, without an account."
+      },
       "CustomerStatus": {
         "type": "string",
-        "enum": ["pending_verification", "active"],
+        "enum": ["pending_verification", "active", "guest", "claimed"],
         "description": "Status of a customer account of a business."
       },
       "CustomerSignUpRequest": {
@@ -7488,6 +7609,41 @@
         "required": ["tenant", "email", "password"],
         "additionalProperties": false,
         "description": "Sign-in of a customer at the business of the tenant named by its slug."
+      },
+      "CustomerGuestSessionRequest": {
+        "type": "object",
+        "properties": {
+          "tenant": { "$ref": "#/components/schemas/TenantSlug" },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          }
+        },
+        "required": ["tenant", "email", "displayName", "locale"],
+        "additionalProperties": false,
+        "description": "Start of a guest session at the business of the tenant named by its slug, to buy without an account."
+      },
+      "CustomerGuestClaims": {
+        "type": "object",
+        "properties": {
+          "guestIds": {
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+            }
+          }
+        },
+        "required": ["guestIds"],
+        "description": "The guests taken into the account: those that bought with its email at the business."
       },
       "CustomerProfile": {
         "type": "object",

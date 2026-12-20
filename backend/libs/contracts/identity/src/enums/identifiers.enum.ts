@@ -45,6 +45,7 @@ export enum IdentityErrorCode {
   ApiKeyPermissionNotGrantable = 'IDENTITY.API_KEY.PERMISSION_NOT_GRANTABLE',
   ServiceAccountDisabled = 'IDENTITY.SERVICE_ACCOUNT.DISABLED',
   CustomerSignUpClosed = 'IDENTITY.CUSTOMER.SIGN_UP_CLOSED',
+  CustomerGuestsClosed = 'IDENTITY.CUSTOMER.GUESTS_CLOSED',
   CustomerAccessPermissionUnknown = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
   CustomerAccessPermissionInUse = 'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE',
   CustomerAccessGrantInvalid = 'IDENTITY.CUSTOMER_ACCESS.GRANT_INVALID',
@@ -163,6 +164,8 @@ export enum IdentityRoute {
   UnlinkCustomerAccount = 'identity.customer.links.delete',
   SwitchCustomerBusiness = 'identity.customer.switch',
   ChangeCustomerPassword = 'identity.customer.me.password',
+  StartCustomerGuestSession = 'identity.customer.guest-sessions.create',
+  ClaimCustomerGuests = 'identity.customer.me.guest-claims',
 }
 
 /** Ids of the internal RPCs of identity. */
@@ -218,6 +221,7 @@ export enum IdentityEvent {
   ApiKeyRevoked = 'identity.api-key.revoked.v1',
   SecurityAlertRaised = 'identity.security-alert.raised.v1',
   UserErased = 'identity.user.erased.v1',
+  CustomerGuestClaimed = 'identity.customer.guest-claimed.v1',
 }
 
 /** CloudEvents types of the commands identity sends to itself. */

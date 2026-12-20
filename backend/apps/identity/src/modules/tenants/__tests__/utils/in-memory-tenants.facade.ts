@@ -1,17 +1,22 @@
-import { CustomerSignUpMode, TenantLifecycle } from '@contracts/identity';
+import {
+  CustomerGuestMode,
+  CustomerSignUpMode,
+  TenantLifecycle,
+} from '@contracts/identity';
 import { TenantsFacade } from '../../application/tenants.facade.ts';
 import type { TenantSnapshot } from '../../domain/tenant-snapshot.ts';
 
-/** In-memory tenants; one added without a customer sign-up mode keeps it closed, like a new tenant. */
+/** In-memory tenants; one added without a customer sign-up or guest mode keeps it closed, like a new tenant. */
 export class InMemoryTenantsFacade extends TenantsFacade {
   private readonly tenants = new Map<string, TenantSnapshot>();
 
   add(
-    tenant: Omit<TenantSnapshot, 'customerSignUp'> &
-      Partial<Pick<TenantSnapshot, 'customerSignUp'>>,
+    tenant: Omit<TenantSnapshot, 'customerSignUp' | 'customerGuests'> &
+      Partial<Pick<TenantSnapshot, 'customerSignUp' | 'customerGuests'>>,
   ): this {
     this.tenants.set(tenant.id, {
       customerSignUp: CustomerSignUpMode.Closed,
+      customerGuests: CustomerGuestMode.Closed,
       ...tenant,
     });
     return this;

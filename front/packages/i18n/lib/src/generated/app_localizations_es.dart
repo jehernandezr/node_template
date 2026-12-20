@@ -470,6 +470,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este negocio no está aceptando nuevas cuentas de clientes.';
 
   @override
+  String get error_identity_customer_guests_closed =>
+      'Este negocio no vende a invitados. Inicia sesión o crea una cuenta para comprar.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'Ese permiso no está en el catálogo de permisos de clientes de este negocio.';
 

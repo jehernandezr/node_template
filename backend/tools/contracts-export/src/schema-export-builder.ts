@@ -173,6 +173,9 @@ export class SchemaExportBuilder {
     if (route.access.mfaMaxAgeMinutes !== undefined) {
       access['mfaMaxAgeMinutes'] = route.access.mfaMaxAgeMinutes;
     }
+    if (route.access.guests === true) {
+      access['guests'] = true;
+    }
     return access;
   }
 

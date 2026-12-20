@@ -843,6 +843,12 @@ abstract class AppLocalizations {
   /// **'Este negocio no está aceptando nuevas cuentas de clientes.'**
   String get error_identity_customer_sign_up_closed;
 
+  /// No description provided for @error_identity_customer_guests_closed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este negocio no vende a invitados. Inicia sesión o crea una cuenta para comprar.'**
+  String get error_identity_customer_guests_closed;
+
   /// No description provided for @error_identity_customer_access_permission_unknown.
   ///
   /// In es, this message translates to:

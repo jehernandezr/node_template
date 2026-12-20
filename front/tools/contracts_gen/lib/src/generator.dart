@@ -974,6 +974,7 @@ const _accessKeys = {
   'features',
   'flags',
   'mfaMaxAgeMinutes',
+  'guests',
 };
 
 /// Fields of `deprecated` the generator understands.
@@ -1092,6 +1093,9 @@ void _checkKeys(String where, Json json, Set<String> known) {
     }
     if (mfaMaxAge != null) {
       out.writeln('    mfaMaxAgeMinutes: ${mfaMaxAge as int},');
+    }
+    if (access['guests'] == true) {
+      out.writeln('    allowsGuests: true,');
     }
     if (deprecated != null) {
       final replacement = deprecated['replacement'] as String?;

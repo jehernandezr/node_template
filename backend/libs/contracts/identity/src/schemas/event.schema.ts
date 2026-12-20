@@ -16,6 +16,7 @@ import type {
   MembershipChangedPayload,
   PermissionsChangedPayload,
 } from '../types/access.type.ts';
+import type { CustomerGuestClaimedPayload } from '../types/customer.type.ts';
 import type { SecurityAlertRaisedPayload } from '../types/security.type.ts';
 import type {
   TenantCreatedPayload,
@@ -189,3 +190,14 @@ export const SecurityAlertRaisedPayloadSchema = z
   .describe(
     'A security alert was raised on an account.',
   ) satisfies z.ZodType<SecurityAlertRaisedPayload>;
+
+export const CustomerGuestClaimedPayloadSchema = z
+  .object({
+    tenantId: IdSchema,
+    guestId: IdSchema,
+    customerId: IdSchema,
+    claimedAt: TimestampSchema,
+  })
+  .describe(
+    'A customer took a guest of the same email into their account: what the guest bought now belongs to the customer.',
+  ) satisfies z.ZodType<CustomerGuestClaimedPayload>;

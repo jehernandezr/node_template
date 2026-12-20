@@ -199,6 +199,18 @@ abstract final class IdentityEvents {
     decodePayload: UserErasedPayload.fromJson,
   );
 
+  /// A customer took a guest of the same email into their account; services move what the guest owns to the customer.
+  ///
+  /// `identity.customer.guest-claimed.v1`
+  static const customerGuestClaimed =
+      MessageDescriptor<CustomerGuestClaimedPayload>(
+        type: 'identity.customer.guest-claimed.v1',
+        kind: MessageKind.event,
+        version: 1,
+        validatePayload: CustomerGuestClaimedPayloadSchema.validateIncoming,
+        decodePayload: CustomerGuestClaimedPayload.fromJson,
+      );
+
   /// All descriptors, in contract order.
   static const all = <MessageDescriptor<Object?>>[
     sessionRevoked,
@@ -218,6 +230,7 @@ abstract final class IdentityEvents {
     apiKeyRevoked,
     securityAlertRaised,
     userErased,
+    customerGuestClaimed,
   ];
 
   /// Descriptor with [type], or null if this client does not know it.

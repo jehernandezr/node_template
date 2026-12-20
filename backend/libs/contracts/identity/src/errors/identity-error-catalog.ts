@@ -289,6 +289,12 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     audience: ErrorAudience.Public,
     description: 'This business does not take customer sign-ups.',
   },
+  [C.CustomerGuestsClosed]: {
+    httpStatus: 403,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description: 'This business does not sell to guests.',
+  },
   [C.CustomerAccessPermissionUnknown]: {
     httpStatus: 400,
     retryable: false,

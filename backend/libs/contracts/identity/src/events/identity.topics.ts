@@ -9,6 +9,7 @@ import {
 import { SecurityAlertRaisedEvent } from './security.events.ts';
 import { SessionRevokedEvent, TokensRevokedEvent } from './identity.events.ts';
 import {
+  CustomerGuestClaimedEvent,
   TenantCreatedEvent,
   TenantReactivatedEvent,
   TenantSuspendedEvent,
@@ -42,7 +43,8 @@ export const IdentityEventsTopic = defineTopic({
     ApiKeyRevokedEvent,
     SecurityAlertRaisedEvent,
     UserErasedEvent,
+    CustomerGuestClaimedEvent,
   ],
   description:
-    'Identity events: users, devices, tenants, memberships, API keys, sessions and alerts. Each service subscribes its own queue.',
+    'Identity events: users, devices, tenants, memberships, API keys, sessions, alerts and claimed guests. Each service subscribes its own queue.',
 });

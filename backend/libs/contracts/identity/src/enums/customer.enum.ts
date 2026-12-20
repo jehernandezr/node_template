@@ -4,10 +4,21 @@ export enum CustomerSignUpMode {
   Open = 'open',
 }
 
-/** Status of a customer account of a business. */
+/** Whether people can buy from a tenant's business as guests, without an account. */
+export enum CustomerGuestMode {
+  Closed = 'closed',
+  Open = 'open',
+}
+
+/**
+ * Status of a customer account of a business. A guest bought without an account; a claimed guest was taken into
+ * the account that verified the same email.
+ */
 export enum CustomerStatus {
   PendingVerification = 'pending_verification',
   Active = 'active',
+  Guest = 'guest',
+  Claimed = 'claimed',
 }
 
 /** Who a customer grant is given to: a group of customers or one customer. */

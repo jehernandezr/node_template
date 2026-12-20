@@ -2,10 +2,12 @@ import {
   ActivateTenantRpc,
   CreateTenantRpc,
   CustomerGrantSubject,
+  CustomerGuestMode,
   CustomerSignUpMode,
   CustomerStatus,
   GetCustomerPermissionsRpc,
   IdentityErrorCode,
+  IdentityEvent,
   TenantKind,
   TokenAudience,
 } from '@contracts/identity';
@@ -480,5 +482,105 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
     );
     expect(outcomes).toContain(CustomerLoginJoin.Full);
     expect(await directory.members(loginId ?? '')).toHaveLength(3);
+  });
+
+  describe('guests', () => {
+    const GINA = 'gina.guest@example.com';
+
+    const startGuest = (slug: string) =>
+      customerClient().post('/v1/customer/guest-sessions', {
+        body: {
+          tenant: slug,
+          email: GINA,
+          displayName: 'Gina',
+          locale: 'es-CO',
+        },
+      });
+
+    const refresh = (sessionToken: string) =>
+      customerClient().post('/v1/auth/refresh', { body: { sessionToken } });
+
+    it('refuses a guest until the business opens guests, and the owner opens them', async () => {
+      const refused = await startGuest(bakery.slug);
+      const owner = await ownerOf(bakery.id);
+
+      const opened = await owner.patch('/v1/tenant', {
+        body: { customerGuests: CustomerGuestMode.Open },
+      });
+
+      expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({
+        code: IdentityErrorCode.CustomerGuestsClosed,
+      });
+      expect(opened.status).toBe(200);
+      expect(opened.body).toMatchObject({
+        customerGuests: CustomerGuestMode.Open,
+      });
+    });
+
+    it('opens a guest session that passes no customer route meant for accounts, then hands the guests to the account that verifies the email', async () => {
+      const first = await startGuest(bakery.slug);
+      const second = await startGuest(bakery.slug);
+      IdentityJourney.expectStatus(first, 200);
+      IdentityJourney.expectStatus(second, 200);
+      const guest = first.body as SessionTokensBody;
+      const claims = AccessTokenClaimsReader.read(guest.accessToken);
+      const guestIds = [first, second].map(
+        (response) =>
+          AccessTokenClaimsReader.read(
+            (response.body as SessionTokensBody).accessToken,
+          ).sub,
+      );
+      const asGuest = app
+        .client()
+        .withHeaders({ Authorization: `Bearer ${guest.accessToken}` });
+
+      const profile = await asGuest.get('/v1/customer/me');
+      const claim = await asGuest.post('/v1/customer/me/guest-claims');
+      const refreshed = await refresh(guest.sessionToken ?? '');
+
+      expect(claims).toMatchObject({
+        aud: TokenAudience.Customer,
+        tid: bakery.id,
+        amr: ['guest'],
+      });
+      expect(new Set(guestIds).size).toBe(2);
+      expect(profile.status).toBe(403);
+      expect(claim.status).toBe(403);
+      IdentityJourney.expectStatus(refreshed, 200);
+
+      await verified(bakery.slug, GINA);
+
+      for (const guestId of guestIds) {
+        await expect(
+          app
+            .shards()
+            .shardsWith(
+              `SELECT 1 FROM outbox WHERE envelope->>'type' = '${IdentityEvent.CustomerGuestClaimed}' AND envelope->'data'->>'guestId' = '${guestId}'`,
+            ),
+        ).resolves.toHaveLength(1);
+        await expect(
+          app
+            .shards()
+            .shardsWith(
+              `SELECT 1 FROM customer_accounts WHERE id = '${guestId}' AND status = '${CustomerStatus.Claimed}' AND claimed_by IS NOT NULL`,
+            ),
+        ).resolves.toHaveLength(1);
+      }
+      const afterClaim = await refresh(
+        (refreshed.body as SessionTokensBody).sessionToken ?? '',
+      );
+      expect(afterClaim.body).toMatchObject({
+        code: IdentityErrorCode.SessionRevoked,
+      });
+
+      const account = await signIn(bakery.slug, GINA);
+      const again = await app
+        .client()
+        .withHeaders({ Authorization: `Bearer ${account.accessToken}` })
+        .post('/v1/customer/me/guest-claims');
+      expect(again.status).toBe(200);
+      expect(again.body).toEqual({ guestIds: [] });
+    });
   });
 });

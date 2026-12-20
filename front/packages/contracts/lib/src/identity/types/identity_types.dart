@@ -3163,6 +3163,7 @@ final class TenantSummary {
     required this.kind,
     required this.status,
     required this.customerSignUp,
+    required this.customerGuests,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -3184,6 +3185,11 @@ final class TenantSummary {
           CustomerSignUpMode.tryParse,
           'CustomerSignUpMode',
         ),
+        customerGuests: decodeEnum(
+          json['customerGuests'],
+          CustomerGuestMode.tryParse,
+          'CustomerGuestMode',
+        ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid TenantSummary: $error', json);
@@ -3204,6 +3210,8 @@ final class TenantSummary {
 
   final CustomerSignUpMode customerSignUp;
 
+  final CustomerGuestMode customerGuests;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -3213,6 +3221,7 @@ final class TenantSummary {
     'kind': kind.wireCode,
     'status': status.wireCode,
     'customerSignUp': customerSignUp.wireCode,
+    'customerGuests': customerGuests.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -3228,11 +3237,20 @@ final class TenantSummary {
           contractEquals(region, other.region) &&
           contractEquals(kind, other.kind) &&
           contractEquals(status, other.status) &&
-          contractEquals(customerSignUp, other.customerSignUp);
+          contractEquals(customerSignUp, other.customerSignUp) &&
+          contractEquals(customerGuests, other.customerGuests);
 
   @override
-  int get hashCode =>
-      contractHash([id, slug, name, region, kind, status, customerSignUp]);
+  int get hashCode => contractHash([
+    id,
+    slug,
+    name,
+    region,
+    kind,
+    status,
+    customerSignUp,
+    customerGuests,
+  ]);
 }
 
 /// Tenant in the list of tenants of the platform.
@@ -3246,6 +3264,7 @@ final class TenantListItem {
     required this.kind,
     required this.status,
     required this.customerSignUp,
+    required this.customerGuests,
     required this.createdAt,
   });
 
@@ -3268,6 +3287,11 @@ final class TenantListItem {
           CustomerSignUpMode.tryParse,
           'CustomerSignUpMode',
         ),
+        customerGuests: decodeEnum(
+          json['customerGuests'],
+          CustomerGuestMode.tryParse,
+          'CustomerGuestMode',
+        ),
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
     } on TypeError catch (error) {
@@ -3289,6 +3313,8 @@ final class TenantListItem {
 
   final CustomerSignUpMode customerSignUp;
 
+  final CustomerGuestMode customerGuests;
+
   final DateTime createdAt;
 
   /// JSON of the object; omits null optional fields.
@@ -3300,6 +3326,7 @@ final class TenantListItem {
     'kind': kind.wireCode,
     'status': status.wireCode,
     'customerSignUp': customerSignUp.wireCode,
+    'customerGuests': customerGuests.wireCode,
     'createdAt': createdAt.toUtc().toIso8601String(),
   };
 
@@ -3317,6 +3344,7 @@ final class TenantListItem {
           contractEquals(kind, other.kind) &&
           contractEquals(status, other.status) &&
           contractEquals(customerSignUp, other.customerSignUp) &&
+          contractEquals(customerGuests, other.customerGuests) &&
           contractEquals(createdAt, other.createdAt);
 
   @override
@@ -3328,6 +3356,7 @@ final class TenantListItem {
     kind,
     status,
     customerSignUp,
+    customerGuests,
     createdAt,
   ]);
 }
@@ -3496,7 +3525,11 @@ final class CreateTenantRequest {
 /// Partial changes of the current tenant.
 @immutable
 final class UpdateTenantRequest {
-  const UpdateTenantRequest({this.name, this.customerSignUp});
+  const UpdateTenantRequest({
+    this.name,
+    this.customerSignUp,
+    this.customerGuests,
+  });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory UpdateTenantRequest.fromJson(Map<String, dynamic> json) {
@@ -3510,6 +3543,13 @@ final class UpdateTenantRequest {
                 CustomerSignUpMode.tryParse,
                 'CustomerSignUpMode',
               ),
+        customerGuests: json['customerGuests'] == null
+            ? null
+            : decodeEnum(
+                json['customerGuests'],
+                CustomerGuestMode.tryParse,
+                'CustomerGuestMode',
+              ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid UpdateTenantRequest: $error', json);
@@ -3520,10 +3560,13 @@ final class UpdateTenantRequest {
 
   final CustomerSignUpMode? customerSignUp;
 
+  final CustomerGuestMode? customerGuests;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'name': ?name,
     if (customerSignUp case final value?) 'customerSignUp': value.wireCode,
+    if (customerGuests case final value?) 'customerGuests': value.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -3535,10 +3578,11 @@ final class UpdateTenantRequest {
       identical(this, other) ||
       other is UpdateTenantRequest &&
           contractEquals(name, other.name) &&
-          contractEquals(customerSignUp, other.customerSignUp);
+          contractEquals(customerSignUp, other.customerSignUp) &&
+          contractEquals(customerGuests, other.customerGuests);
 
   @override
-  int get hashCode => contractHash([name, customerSignUp]);
+  int get hashCode => contractHash([name, customerSignUp, customerGuests]);
 }
 
 /// Tenant of the user with the date they joined.
@@ -7040,6 +7084,66 @@ final class UserErasedPayload {
   int get hashCode => contractHash([userId, homeTenantId, erasedAt]);
 }
 
+/// A customer took a guest of the same email into their account: what the guest bought now belongs to the customer.
+@immutable
+final class CustomerGuestClaimedPayload {
+  const CustomerGuestClaimedPayload({
+    required this.tenantId,
+    required this.guestId,
+    required this.customerId,
+    required this.claimedAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGuestClaimedPayload.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGuestClaimedPayload(
+        tenantId: json['tenantId'] as String,
+        guestId: json['guestId'] as String,
+        customerId: json['customerId'] as String,
+        claimedAt: DateTime.parse(json['claimedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerGuestClaimedPayload: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  final String guestId;
+
+  final String customerId;
+
+  final DateTime claimedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'guestId': guestId,
+    'customerId': customerId,
+    'claimedAt': claimedAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGuestClaimedPayload value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGuestClaimedPayload &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(guestId, other.guestId) &&
+          contractEquals(customerId, other.customerId) &&
+          contractEquals(claimedAt, other.claimedAt);
+
+  @override
+  int get hashCode => contractHash([tenantId, guestId, customerId, claimedAt]);
+}
+
 /// Starts the move of a tenant to another shard group for an operator.
 @immutable
 final class StartTenantMoveInput {
@@ -7333,6 +7437,102 @@ final class CustomerSignInRequest {
 
   @override
   int get hashCode => contractHash([tenant, email, password]);
+}
+
+/// Start of a guest session at the business of the tenant named by its slug, to buy without an account.
+@immutable
+final class CustomerGuestSessionRequest {
+  const CustomerGuestSessionRequest({
+    required this.tenant,
+    required this.email,
+    required this.displayName,
+    required this.locale,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGuestSessionRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGuestSessionRequest(
+        tenant: json['tenant'] as String,
+        email: json['email'] as String,
+        displayName: json['displayName'] as String,
+        locale: json['locale'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerGuestSessionRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenant;
+
+  final String email;
+
+  final String displayName;
+
+  final String locale;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenant': tenant,
+    'email': email,
+    'displayName': displayName,
+    'locale': locale,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGuestSessionRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGuestSessionRequest &&
+          contractEquals(tenant, other.tenant) &&
+          contractEquals(email, other.email) &&
+          contractEquals(displayName, other.displayName) &&
+          contractEquals(locale, other.locale);
+
+  @override
+  int get hashCode => contractHash([tenant, email, displayName, locale]);
+}
+
+/// The guests taken into the account: those that bought with its email at the business.
+@immutable
+final class CustomerGuestClaims {
+  const CustomerGuestClaims({required this.guestIds});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerGuestClaims.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerGuestClaims(
+        guestIds: [
+          for (final e0 in json['guestIds'] as List<dynamic>) e0 as String,
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerGuestClaims: $error', json);
+    }
+  }
+
+  final List<String> guestIds;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'guestIds': guestIds};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerGuestClaims value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerGuestClaims && contractEquals(guestIds, other.guestIds);
+
+  @override
+  int get hashCode => contractHash([guestIds]);
 }
 
 /// A customer account of a business.

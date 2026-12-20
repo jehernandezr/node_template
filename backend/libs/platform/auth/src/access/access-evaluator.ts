@@ -12,7 +12,8 @@ import { AccessOutcome } from './access-outcome.enum.ts';
  *
  * - Public route: `Allowed`.
  * - `SystemActor`: `Forbidden` on any authenticated route.
- * - Customer route: only a customer actor passes, and its `customerGrant` has all the route's `permissions`.
+ * - Customer route: only a customer actor passes, a guest only where the route takes `guests`, and its
+ *   `customerGrant` has all the route's `permissions`.
  * - `flags`: the grant has all of them on; otherwise, `FlagDisabled`. It is evaluated first because a disabled flag
  *   makes the route not exist for the user, whether or not they have permissions.
  * - `permissions`: the grant has all of them (`missing` lists the missing ones).
@@ -39,6 +40,9 @@ export class AccessEvaluator {
       return { outcome: AccessOutcome.Forbidden, missing: [] };
     }
     if (requirement.kind === AccessKind.Customer) {
+      if (ActorGuards.isGuest(actor) && requirement.guests !== true) {
+        return { outcome: AccessOutcome.Forbidden, missing: [] };
+      }
       const missing = AccessEvaluator.lacking(
         requirement.permissions,
         evaluation.customerGrant?.permissions ?? [],

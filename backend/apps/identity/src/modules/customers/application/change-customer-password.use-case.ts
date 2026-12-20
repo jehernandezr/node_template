@@ -70,7 +70,7 @@ export class ChangeCustomerPasswordUseCase implements UseCase<
     }
     const check = await this.passwords.check(
       request.currentPassword,
-      account.snapshot().passwordHash,
+      account.snapshot().passwordHash ?? undefined,
     );
     if (!check.matches) {
       const outcome = await this.lockout.recordFailure(key, client.ip);
