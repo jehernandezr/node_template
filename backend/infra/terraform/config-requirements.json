@@ -140,6 +140,7 @@
       "DB_USER": "required",
       "DEPLOY_ENVIRONMENT": "optional",
       "FILES_BUCKET": "optional",
+      "FILES_ERASURE_GRACE_DAYS": "optional",
       "FILES_LINK_SECRET": "optional",
       "FILES_PUBLIC_BASE_URL": "optional",
       "FILES_STORAGE": "optional",

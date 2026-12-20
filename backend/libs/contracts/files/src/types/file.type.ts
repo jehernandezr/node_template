@@ -47,3 +47,25 @@ export interface UploadIntent {
 export interface FileRequest {
   fileId: string;
 }
+
+/** Input of the RPC that hides a user as the uploader of the files. */
+export interface EraseFilesUserInput {
+  user: UserRef;
+}
+
+/** Result of erasing the user in the files: since when the user is hidden until the purge anonymizes it. */
+export interface EraseFilesUserResult {
+  userId: string;
+  erasedAt: string;
+}
+
+/** Input of the RPC that shows an erased user again before the purge. */
+export interface RestoreFilesUserInput {
+  user: UserRef;
+}
+
+/** Result of showing an erased user again: whether it was still hidden. */
+export interface RestoreFilesUserResult {
+  userId: string;
+  restored: boolean;
+}

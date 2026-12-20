@@ -3,6 +3,7 @@ import {
   OptimisticLockError,
   RepositoryKit,
   TenantIsolatedRepository,
+  UserErasures,
 } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
 import type { FileRecord } from '../domain/file-record.ts';
@@ -16,16 +17,28 @@ export class TypeOrmFileRecordRepository
   extends TenantIsolatedRepository
   implements FileRecordRepository
 {
-  constructor(kit: RepositoryKit) {
+  constructor(
+    kit: RepositoryKit,
+    private readonly erasures: UserErasures,
+  ) {
     super(kit);
   }
 
   async find(fileId: string): Promise<FileRecord | null> {
     const tenantId = this.tenantId();
-    const row = await this.readPrimary((manager) =>
-      manager.findOneBy(FileRecordEntity, { id: fileId, tenantId }),
-    );
-    return row === null ? null : FileRecordMapper.toDomain(row);
+    return this.readPrimary(async (manager) => {
+      const row = await manager.findOneBy(FileRecordEntity, {
+        id: fileId,
+        tenantId,
+      });
+      if (row === null) {
+        return null;
+      }
+      const erased = await this.erasures.erasedAmong(manager, [
+        row.createdBy ?? '',
+      ]);
+      return FileRecordMapper.toDomain(row, erased.size > 0);
+    });
   }
 
   async insert(record: FileRecord): Promise<FileRecord> {

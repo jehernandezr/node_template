@@ -2,10 +2,12 @@ import { z } from 'zod';
 import {
   DeployEnvironment,
   EnvironmentAllowance,
+  envNumber,
   secret,
   serviceConfigSchema,
 } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
+import { FilesDefaults } from './shared/constants/files-defaults.constants.ts';
 import { FileStorageKind } from './shared/enums/file-storage-kind.enum.ts';
 
 /** Outside `local`, the bytes live in the region's bucket only; `memory` keeps them in one process. */
@@ -26,6 +28,10 @@ export const filesConfigSchema = serviceConfigSchema
     FILES_LINK_SECRET: secret({ minLength: 32 }).optional(),
     /** Public base URL of this service, where `memory` links point. */
     FILES_PUBLIC_BASE_URL: z.url().default('http://localhost:3007'),
+    /** Days an erased user stays hidden, and restorable, before the purge anonymizes it in the files. */
+    FILES_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
+      FilesDefaults.erasureGraceDays,
+    ),
   })
   .superRefine((config, ctx) => {
     STORAGE.check(config.DEPLOY_ENVIRONMENT, config.FILES_STORAGE, ctx);

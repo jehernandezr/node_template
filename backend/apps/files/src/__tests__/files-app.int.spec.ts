@@ -1,5 +1,7 @@
 import {
+  EraseFilesUserDataRpc,
   FileStatus,
+  RestoreFilesUserDataRpc,
   FilesErrorCode,
   FilesEvent,
   FilesTenantDirectoryRpcs,
@@ -8,16 +10,19 @@ import {
   type UploadIntent,
 } from '@contracts/files';
 import type { SignedUrl } from '@platform/files';
-import { IdGenerator } from '@platform/kernel';
+import { Clock, DurationMs, IdGenerator } from '@platform/kernel';
 import {
   ContainerRuntime,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
+import { UserErasures } from '@platform/persistence';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { FileRecord } from '../modules/files/domain/file-record.ts';
-import { AbandonedUploads } from '../modules/files/ports/abandoned-uploads.ts';
+import { PurgeErasedUploadersJob } from '../modules/files/handlers/purge-erased-uploaders.job.ts';
+import { FilesDefaults } from '../shared/constants/files-defaults.constants.ts';
+import { FileMaintenance } from '../modules/files/ports/file-maintenance.ts';
 import { FilesTestApp } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
@@ -206,7 +211,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const ready = await uploadedIn(FilesTestApp.TENANT_A, ANA);
       const cutoff = new Date(Date.parse(ready.createdAt) + 1);
 
-      const keys = await app.get(AbandonedUploads).expire(cutoff);
+      const keys = await app.get(FileMaintenance).expireAbandoned(cutoff);
 
       expect(keys).toEqual(
         expect.arrayContaining([
@@ -227,6 +232,64 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(clientA.get(`/v1/files/${ready.id}`)).resolves.toMatchObject(
         { status: 200 },
       );
+    });
+
+    it('hides an erased uploader until the purge, shows it again on restore and anonymizes it after the grace period', async () => {
+      const erased = ids.next().toString();
+      const user = { userId: erased, homeTenantId: FilesTestApp.TENANT_A };
+      const file = await uploadedIn(FilesTestApp.TENANT_A, erased);
+      const client = await app.clientOf({
+        userId: ANA,
+        tenantId: FilesTestApp.TENANT_A,
+      });
+
+      const first = await app
+        .internal()
+        .invoke(EraseFilesUserDataRpc, { user });
+      const again = await app
+        .internal()
+        .invoke(EraseFilesUserDataRpc, { user });
+      const hidden = (await client.get(`/v1/files/${file.id}`)).body;
+      const restored = await app
+        .internal()
+        .invoke(RestoreFilesUserDataRpc, { user });
+      const shown = (await client.get(`/v1/files/${file.id}`)).body;
+
+      expect(first).toMatchObject({
+        kind: RpcOutcomeKind.Success,
+        value: { userId: erased },
+      });
+      expect(again).toEqual(first);
+      expect(hidden).toMatchObject({ createdBy: FilesDefaults.erasedUploader });
+      expect(restored).toMatchObject({ value: { restored: true } });
+      expect(shown).toMatchObject({ createdBy: user });
+
+      await app
+        .get(UserErasures)
+        .mark(
+          user,
+          new Date(app.get(Clock).now().getTime() - 365 * DurationMs.Day),
+        );
+      await app.get(PurgeErasedUploadersJob).run();
+
+      await expect(
+        shardRows(
+          0,
+          `SELECT created_by, created_by_home_tenant_id, updated_by FROM files WHERE id = '${file.id}'`,
+        ),
+      ).resolves.toEqual([
+        {
+          created_by: FilesDefaults.erasedUploader.userId,
+          created_by_home_tenant_id: FilesDefaults.erasedUploader.homeTenantId,
+          updated_by: FilesDefaults.erasedUploader.userId,
+        },
+      ]);
+      await expect(
+        shardRows(
+          0,
+          `SELECT user_id FROM user_erasures WHERE user_id = '${erased}'`,
+        ),
+      ).resolves.toEqual([]);
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

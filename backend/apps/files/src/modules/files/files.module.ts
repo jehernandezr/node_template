@@ -9,17 +9,20 @@ import { FileRecordEntity } from './adapters/entities/file-record.entity.ts';
 import { FileStorageSelector } from './adapters/file-storage-selector.ts';
 import { FilesTenantMoveManifest } from './adapters/files-tenant-move.manifest.ts';
 import { filesModuleShardMigrations } from './adapters/migrations/index.ts';
-import { TypeOrmAbandonedUploads } from './adapters/typeorm-abandoned-uploads.ts';
+import { TypeOrmFileMaintenance } from './adapters/typeorm-file-maintenance.ts';
 import { TypeOrmFileRecordRepository } from './adapters/typeorm-file-record.repository.ts';
 import { CompleteUploadUseCase } from './application/complete-upload.use-case.ts';
 import { CreateUploadIntentUseCase } from './application/create-upload-intent.use-case.ts';
 import { ExpireAbandonedUploadsUseCase } from './application/expire-abandoned-uploads.use-case.ts';
+import { PurgeErasedUploadersUseCase } from './application/purge-erased-uploaders.use-case.ts';
 import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
 import { GetFileUseCase } from './application/get-file.use-case.ts';
 import { ExpireAbandonedUploadsJob } from './handlers/expire-abandoned-uploads.job.ts';
+import { FilesInternalHandler } from './handlers/files.internal.ts';
+import { PurgeErasedUploadersJob } from './handlers/purge-erased-uploaders.job.ts';
 import { FilesController } from './handlers/files.controller.ts';
-import { AbandonedUploads } from './ports/abandoned-uploads.ts';
+import { FileMaintenance } from './ports/file-maintenance.ts';
 import { FileRecordRepository } from './ports/file-record.repository.ts';
 
 /**
@@ -33,7 +36,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
   providers: [
     FilesSettings,
     { provide: FileRecordRepository, useClass: TypeOrmFileRecordRepository },
-    { provide: AbandonedUploads, useClass: TypeOrmAbandonedUploads },
+    { provide: FileMaintenance, useClass: TypeOrmFileMaintenance },
     {
       provide: FileStorageSelector,
       useFactory: (s3: S3FileStorageFactory | undefined, clock: Clock) =>
@@ -62,6 +65,9 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     DeleteFileUseCase,
     ExpireAbandonedUploadsUseCase,
     ExpireAbandonedUploadsJob,
+    PurgeErasedUploadersUseCase,
+    PurgeErasedUploadersJob,
+    FilesInternalHandler,
   ],
 })
 export class FilesModule {

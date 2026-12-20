@@ -398,6 +398,52 @@
         },
         "required": ["tenantId", "fileId", "deletedAt"],
         "description": "A file was deleted."
+      },
+      "EraseFilesUserInput": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          }
+        },
+        "required": ["user"],
+        "additionalProperties": false,
+        "description": "User whose trace is anonymized in the files."
+      },
+      "EraseFilesUserResult": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "erasedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": ["userId", "erasedAt"],
+        "description": "Since when the user is hidden in the files, until the purge anonymizes it."
+      },
+      "RestoreFilesUserInput": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          }
+        },
+        "required": ["user"],
+        "additionalProperties": false,
+        "description": "Erased user to show again in the files before the purge."
+      },
+      "RestoreFilesUserResult": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "restored": { "type": "boolean" }
+        },
+        "required": ["userId", "restored"],
+        "description": "Whether the user was still hidden in the files."
       }
     },
     "securitySchemes": {

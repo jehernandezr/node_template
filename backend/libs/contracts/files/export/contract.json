@@ -58,7 +58,9 @@
         {
           "name": "TenantDirectoryDescribe",
           "value": "files.tenant-directory.describe.v1"
-        }
+        },
+        { "name": "EraseUserData", "value": "files.user-data.erase.v1" },
+        { "name": "RestoreUserData", "value": "files.user-data.restore.v1" }
       ]
     },
     "FilesEvent": {
@@ -229,6 +231,48 @@
       },
       "required": ["tenantId", "fileId", "deletedAt"],
       "description": "A file was deleted."
+    },
+    "EraseFilesUserInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        }
+      },
+      "required": ["user"],
+      "additionalProperties": false,
+      "description": "User whose trace is anonymized in the files."
+    },
+    "EraseFilesUserResult": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "erasedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["userId", "erasedAt"],
+      "description": "Since when the user is hidden in the files, until the purge anonymizes it."
+    },
+    "RestoreFilesUserInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        }
+      },
+      "required": ["user"],
+      "additionalProperties": false,
+      "description": "Erased user to show again in the files before the purge."
+    },
+    "RestoreFilesUserResult": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "restored": { "type": "boolean" }
+      },
+      "required": ["userId", "restored"],
+      "description": "Whether the user was still hidden in the files."
     }
   },
   "routes": [
@@ -530,6 +574,33 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where files routes a tenant."
+    },
+    {
+      "name": "eraseUserData",
+      "id": "files.user-data.erase.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/EraseFilesUserInput" },
+      "output": { "$ref": "#/schemas/EraseFilesUserResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "files.user-data.restore.v1",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Hides the user as uploader of the files until the purge anonymizes it. The files are kept."
+    },
+    {
+      "name": "restoreUserData",
+      "id": "files.user-data.restore.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/RestoreFilesUserInput" },
+      "output": { "$ref": "#/schemas/RestoreFilesUserResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the erase: it shows the user again and there is nothing left to undo.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Shows again the uploader the erase hid, before the purge."
     }
   ],
   "events": [

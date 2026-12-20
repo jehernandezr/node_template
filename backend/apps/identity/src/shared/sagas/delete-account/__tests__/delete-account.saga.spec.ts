@@ -1,4 +1,5 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FilesRpc } from '@contracts/files';
 import { IdentityErrorCode, IdentityRpc } from '@contracts/identity';
 import { NotificationsRpc } from '@contracts/notifications';
 import { ReportsRpc } from '@contracts/reports';
@@ -52,6 +53,7 @@ describe('DeleteAccountSaga', () => {
       TasksRpc.EraseUserData,
       NotificationsRpc.EraseUserData,
       ReportsRpc.EraseUserData,
+      FilesRpc.EraseUserData,
       IdentityRpc.EraseUser,
     ]);
     expect(participants.inputOf(TasksRpc.EraseUserData)).toEqual({
@@ -81,7 +83,7 @@ describe('DeleteAccountSaga', () => {
   it('restores the user in every service and reactivates it when a service refuses to erase', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      ReportsRpc.EraseUserData,
+      FilesRpc.EraseUserData,
       RpcOutcome.businessError(IdentityErrorCode.UserNotFound),
     );
 
@@ -96,6 +98,8 @@ describe('DeleteAccountSaga', () => {
       TasksRpc.EraseUserData,
       NotificationsRpc.EraseUserData,
       ReportsRpc.EraseUserData,
+      FilesRpc.EraseUserData,
+      ReportsRpc.RestoreUserData,
       NotificationsRpc.RestoreUserData,
       TasksRpc.RestoreUserData,
       IdentityRpc.ReactivateUser,

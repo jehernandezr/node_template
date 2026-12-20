@@ -11,5 +11,7 @@ export interface FileRecordState {
   readonly createdBy: UserRef;
   readonly createdAt: Date;
   readonly readyAt?: Date;
+  /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */
+  readonly uploaderErased?: boolean;
   readonly version?: number;
 }
