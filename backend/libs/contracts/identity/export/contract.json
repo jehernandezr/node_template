@@ -380,6 +380,14 @@
           "value": "IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD"
         },
         {
+          "name": "CustomerPasswordAlreadySet",
+          "value": "IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET"
+        },
+        {
+          "name": "CustomerRecentSignInRequired",
+          "value": "IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED"
+        },
+        {
           "name": "CustomerAccessPermissionUnknown",
           "value": "IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN"
         },
@@ -675,6 +683,10 @@
           "value": "identity.customer.me.password"
         },
         {
+          "name": "SetCustomerFirstPassword",
+          "value": "identity.customer.me.first-password"
+        },
+        {
           "name": "StartCustomerGuestSession",
           "value": "identity.customer.guest-sessions.create"
         },
@@ -866,6 +878,7 @@
     "IdentityLimits": {
       "emailMaxLength": 254,
       "phoneCodeLength": 6,
+      "firstPasswordSignInMaxAgeMinutes": 10,
       "idTokenMaxLength": 8192,
       "passwordMaxLength": 128,
       "deviceIdMaxLength": 512,
@@ -1778,6 +1791,15 @@
       "required": ["currentPassword", "newPassword"],
       "additionalProperties": false,
       "description": "Password change with the current password."
+    },
+    "SetFirstPasswordRequest": {
+      "type": "object",
+      "properties": {
+        "newPassword": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["newPassword"],
+      "additionalProperties": false,
+      "description": "First password of an account that has none."
     },
     "PasswordResetRequest": {
       "type": "object",
@@ -7378,6 +7400,33 @@
       ],
       "access": { "kind": "customer" },
       "description": "Changes the password of the customer on every account joined to the login and closes the other sessions."
+    },
+    {
+      "name": "setCustomerFirstPassword",
+      "id": "identity.customer.me.first-password",
+      "method": "POST",
+      "path": "/v1/customer/me/first-password",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/SetFirstPasswordRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET",
+        "IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED",
+        "IDENTITY.PASSWORD.POLICY_VIOLATION",
+        "IDENTITY.PASSWORD.BREACHED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Sets the first password of a customer account that signs in only with a provider or an SMS code."
     }
   ],
   "calls": [
@@ -8448,6 +8497,24 @@
         "audience": "public",
         "messageKey": "error_identity_customer_last_sign_in_method",
         "description": "This is the only way left to sign in to the account. Add another one first."
+      },
+      {
+        "name": "CustomerPasswordAlreadySet",
+        "code": "IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_password_already_set",
+        "description": "The account already has a password. Change it with the current one."
+      },
+      {
+        "name": "CustomerRecentSignInRequired",
+        "code": "IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED",
+        "httpStatus": 403,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_recent_sign_in_required",
+        "description": "Sign in again with the provider or an SMS code, then set the password right after."
       },
       {
         "name": "CustomerAccessPermissionUnknown",

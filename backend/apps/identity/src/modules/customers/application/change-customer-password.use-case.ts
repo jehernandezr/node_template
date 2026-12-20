@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
+  AuthMethodReference,
   IdentityErrorCode,
+  IdentityLimits,
   RevocationReason,
   type ChangePasswordRequest,
 } from '@contracts/identity';
 import type { CustomerActor } from '@platform/auth';
-import { UseCase } from '@platform/kernel';
+import { Clock, UseCase } from '@platform/kernel';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
 import { LockoutKeys, LoginLockout } from '../../authentication/index.ts';
@@ -42,7 +44,45 @@ export class ChangeCustomerPasswordUseCase implements UseCase<
     private readonly sessions: SessionsFacade,
     private readonly lockout: LoginLockout,
     private readonly keys: LockoutKeys,
+    private readonly clock: Clock,
   ) {}
+
+  /**
+   * Gives a first password to an account opened with Google, Apple or an SMS code. Only a session from such a sign-in
+   * in the last minutes may do it, so an old or stolen session cannot add a way in. The other sessions stay open.
+   * @param actor The customer of the session.
+   * @param newPassword The password to set.
+   * @throws IdentityError `IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET` if the account has a password.
+   * @throws IdentityError `IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED` if the session did not just sign in with a
+   *   provider or an SMS code.
+   * @throws IdentityError `IDENTITY.PASSWORD.POLICY_VIOLATION` or `IDENTITY.PASSWORD.BREACHED` for a weak password.
+   */
+  async setFirst(actor: CustomerActor, newPassword: string): Promise<void> {
+    const accounts = this.accounts.forTenant(actor.tenantId);
+    const account = await accounts.find(actor.customerId);
+    if (account === null) {
+      throw new IdentityError(IdentityErrorCode.SessionRevoked);
+    }
+    if (account.hasPassword()) {
+      throw new IdentityError(IdentityErrorCode.CustomerPasswordAlreadySet);
+    }
+    const passwordless = actor.authMethods.some(
+      (method) =>
+        method === AuthMethodReference.Social ||
+        method === AuthMethodReference.Sms,
+    );
+    const ageSeconds = this.clock.now().getTime() / 1000 - actor.authTime;
+    if (
+      !passwordless ||
+      ageSeconds > IdentityLimits.firstPasswordSignInMaxAgeMinutes * 60
+    ) {
+      throw new IdentityError(IdentityErrorCode.CustomerRecentSignInRequired);
+    }
+    const { email } = account.snapshot();
+    await this.passwords.assertAcceptable(newPassword, email);
+    account.setPassword(await this.passwords.hash(newPassword));
+    await accounts.update(account);
+  }
 
   /**
    * Checks the current password and writes the new one on every account of the login.

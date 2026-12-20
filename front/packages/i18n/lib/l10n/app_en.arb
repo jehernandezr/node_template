@@ -139,6 +139,8 @@
   "error_identity_customer_social_provider_unavailable": "Sign-in with this provider is not available here.",
   "error_identity_customer_social_identity_taken": "This account already signs in to another account of this business.",
   "error_identity_customer_last_sign_in_method": "This is the only way left to sign in. Add a password, a phone or another account first.",
+  "error_identity_customer_password_already_set": "This account already has a password. Change it with the current one.",
+  "error_identity_customer_recent_sign_in_required": "Sign in again with your provider or an SMS code, then set the password.",
   "error_identity_customer_access_permission_unknown": "That permission is not in this business's customer permission catalog.",
   "error_identity_customer_access_permission_in_use": "A rule set or a grant still uses this permission.",
   "error_identity_customer_access_grant_invalid": "A grant must give exactly one rule set or one permission.",

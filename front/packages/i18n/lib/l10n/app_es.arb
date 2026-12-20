@@ -139,6 +139,8 @@
   "error_identity_customer_social_provider_unavailable": "El inicio de sesión con este proveedor no está disponible aquí.",
   "error_identity_customer_social_identity_taken": "Esta cuenta ya inicia sesión en otra cuenta de este negocio.",
   "error_identity_customer_last_sign_in_method": "Es la única forma que queda para iniciar sesión. Agrega primero una contraseña, un teléfono u otra cuenta.",
+  "error_identity_customer_password_already_set": "Esta cuenta ya tiene contraseña. Cámbiala con la actual.",
+  "error_identity_customer_recent_sign_in_required": "Vuelve a iniciar sesión con tu proveedor o un código por SMS y luego crea la contraseña.",
   "error_identity_customer_access_permission_unknown": "Ese permiso no está en el catálogo de permisos de clientes de este negocio.",
   "error_identity_customer_access_permission_in_use": "Un conjunto de reglas o una concesión todavía usa este permiso.",
   "error_identity_customer_access_grant_invalid": "Una concesión debe dar exactamente un conjunto de reglas o un permiso.",

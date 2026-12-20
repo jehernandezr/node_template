@@ -3,6 +3,8 @@ export const IdentityLimits = {
   emailMaxLength: 254,
   /** Digits of a one-time code sent by SMS. */
   phoneCodeLength: 6,
+  /** Minutes after a provider or SMS sign-in in which the account may set its first password. */
+  firstPasswordSignInMaxAgeMinutes: 10,
   /** Longest ID token of an OpenID Connect provider accepted. */
   idTokenMaxLength: 8192,
   passwordMaxLength: 128,

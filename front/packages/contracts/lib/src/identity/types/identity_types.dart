@@ -2006,6 +2006,43 @@ final class ChangePasswordRequest {
   int get hashCode => contractHash([currentPassword, newPassword]);
 }
 
+/// First password of an account that has none.
+@immutable
+final class SetFirstPasswordRequest {
+  const SetFirstPasswordRequest({required this.newPassword});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SetFirstPasswordRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return SetFirstPasswordRequest(
+        newPassword: json['newPassword'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SetFirstPasswordRequest: $error', json);
+    }
+  }
+
+  final String newPassword;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'newPassword': newPassword,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SetFirstPasswordRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SetFirstPasswordRequest &&
+          contractEquals(newPassword, other.newPassword);
+
+  @override
+  int get hashCode => contractHash([newPassword]);
+}
+
 /// Request for a password reset email.
 @immutable
 final class PasswordResetRequest {

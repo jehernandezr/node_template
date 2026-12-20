@@ -1012,6 +1012,22 @@ enum IdentityErrorCode {
     messageKey: 'error_identity_customer_last_sign_in_method',
   ),
 
+  /// The account already has a password. Change it with the current one.
+  customerPasswordAlreadySet(
+    'IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_password_already_set',
+  ),
+
+  /// Sign in again with the provider or an SMS code, then set the password right after.
+  customerRecentSignInRequired(
+    'IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED',
+    httpStatus: 403,
+    retryable: false,
+    messageKey: 'error_identity_customer_recent_sign_in_required',
+  ),
+
   /// A permission is not defined in the business catalog.
   customerAccessPermissionUnknown(
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
@@ -1228,6 +1244,7 @@ enum IdentityRoute {
   unlinkCustomerAccount('identity.customer.links.delete'),
   switchCustomerBusiness('identity.customer.switch'),
   changeCustomerPassword('identity.customer.me.password'),
+  setCustomerFirstPassword('identity.customer.me.first-password'),
   startCustomerGuestSession('identity.customer.guest-sessions.create'),
   claimCustomerGuests('identity.customer.me.guest-claims'),
   startCustomerPhoneVerification(

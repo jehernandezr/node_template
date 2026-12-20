@@ -169,6 +169,10 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_identity_customer_social_identity_taken,
     'IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD' =>
       l10n.error_identity_customer_last_sign_in_method,
+    'IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET' =>
+      l10n.error_identity_customer_password_already_set,
+    'IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED' =>
+      l10n.error_identity_customer_recent_sign_in_required,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN' =>
       l10n.error_identity_customer_access_permission_unknown,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE' =>

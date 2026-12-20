@@ -327,6 +327,20 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     description:
       'This is the only way left to sign in to the account. Add another one first.',
   },
+  [C.CustomerPasswordAlreadySet]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description:
+      'The account already has a password. Change it with the current one.',
+  },
+  [C.CustomerRecentSignInRequired]: {
+    httpStatus: 403,
+    retryable: false,
+    audience: ErrorAudience.Public,
+    description:
+      'Sign in again with the provider or an SMS code, then set the password right after.',
+  },
   [C.CustomerAccessPermissionUnknown]: {
     httpStatus: 400,
     retryable: false,

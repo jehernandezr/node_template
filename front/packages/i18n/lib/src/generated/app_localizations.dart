@@ -879,6 +879,18 @@ abstract class AppLocalizations {
   /// **'Es la única forma que queda para iniciar sesión. Agrega primero una contraseña, un teléfono u otra cuenta.'**
   String get error_identity_customer_last_sign_in_method;
 
+  /// No description provided for @error_identity_customer_password_already_set.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta ya tiene contraseña. Cámbiala con la actual.'**
+  String get error_identity_customer_password_already_set;
+
+  /// No description provided for @error_identity_customer_recent_sign_in_required.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a iniciar sesión con tu proveedor o un código por SMS y luego crea la contraseña.'**
+  String get error_identity_customer_recent_sign_in_required;
+
   /// No description provided for @error_identity_customer_access_permission_unknown.
   ///
   /// In es, this message translates to:

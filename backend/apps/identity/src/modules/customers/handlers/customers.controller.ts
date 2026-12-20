@@ -10,6 +10,7 @@ import {
 import type { PageQuery } from '@contracts/platform';
 import {
   ChangeCustomerPasswordRoute,
+  SetCustomerFirstPasswordRoute,
   ClaimCustomerGuestsRoute,
   ConfirmCustomerPhoneRoute,
   CustomerConfirmEmailRoute,
@@ -30,6 +31,7 @@ import {
   UnlinkCustomerAccountRoute,
   UnlinkCustomerSocialIdentityRoute,
   type ChangePasswordRequest,
+  type SetFirstPasswordRequest,
   type CustomerCodeSignInRequest,
   type CustomerGuestClaims,
   type CustomerGuestSessionRequest,
@@ -418,5 +420,21 @@ export class CustomersController {
       request: input,
       client: http.client,
     });
+  }
+
+  /**
+   * Sets the first password of an account opened with a provider or an SMS code.
+   * @param input The new password.
+   * @param actor The customer.
+   */
+  @Endpoint(SetCustomerFirstPasswordRoute)
+  async setCustomerFirstPassword(
+    @Input() input: SetFirstPasswordRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<void> {
+    await this.changePassword.setFirst(
+      ActingCustomer.of(actor),
+      input.newPassword,
+    );
   }
 }
