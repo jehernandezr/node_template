@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityLimits, type PushTargets } from '@contracts/identity';
-import { Clock } from '@platform/kernel';
+import { Clock, TransactionManager } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { DeviceRepository } from '../ports/device.repository.ts';
 
@@ -9,9 +9,10 @@ import { DeviceRepository } from '../ports/device.repository.ts';
  * no longer approves sign-ins, so it does not receive account alerts either.
  */
 @Injectable()
-export class ListPushTargetsUseCase {
+export class PushTargetsUseCase {
   constructor(
     private readonly devices: DeviceRepository,
+    private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
 
@@ -20,7 +21,7 @@ export class ListPushTargetsUseCase {
    * @param ref User to read.
    * @returns Its push targets.
    */
-  async execute(ref: UserRef): Promise<PushTargets> {
+  async list(ref: UserRef): Promise<PushTargets> {
     const devices = await this.devices.forUser(ref).listActive(ref.userId);
     const now = this.clock.now();
     const targets = devices
@@ -39,5 +40,24 @@ export class ListPushTargetsUseCase {
       )
       .slice(0, IdentityLimits.maxPushTargets);
     return { targets };
+  }
+
+  /**
+   * Removes a token the push provider no longer accepts, unless the device registered another one since.
+   * @param ref Owner of the device.
+   * @param deviceId Device of the token.
+   * @param pushToken Token the provider rejected.
+   * @returns Whether the device still held the token.
+   */
+  drop(ref: UserRef, deviceId: string, pushToken: string): Promise<boolean> {
+    return this.transactions.runInTransaction(async () => {
+      const devices = this.devices.forUser(ref);
+      const device = await devices.find(ref.userId, deviceId);
+      if (device === null || !device.dropPushToken(pushToken)) {
+        return false;
+      }
+      await devices.update(device);
+      return true;
+    });
   }
 }

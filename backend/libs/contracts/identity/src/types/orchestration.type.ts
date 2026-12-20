@@ -51,6 +51,18 @@ export interface PushTargets {
   targets: PushTarget[];
 }
 
+/** Device token a push provider no longer accepts. */
+export interface DropPushTokenInput {
+  user: UserRef;
+  deviceId: string;
+  pushToken: string;
+}
+
+/** Whether the device still held that token and lost it. */
+export interface DropPushTokenResult {
+  dropped: boolean;
+}
+
 /** Members of a tenant that have a permission. */
 export interface ListMembersByPermissionInput {
   tenantId: string;

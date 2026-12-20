@@ -13,6 +13,8 @@ import { Permission } from '../enums/access.enum.ts';
 import { ClientPlatform } from '../enums/auth.enum.ts';
 import type {
   AccountDeletionStarted,
+  DropPushTokenInput,
+  DropPushTokenResult,
   EraseUserInput,
   EraseUserResult,
   RestoreUserInput,
@@ -83,6 +85,22 @@ export const PushTargetsSchema = z
     targets: z.array(PushTargetSchema).max(IdentityLimits.maxPushTargets),
   })
   .describe('Push devices of a user.') satisfies z.ZodType<PushTargets>;
+
+export const DropPushTokenInputSchema = z
+  .strictObject({
+    user: UserRefSchema,
+    deviceId: IdSchema,
+    pushToken: z.string().min(1).max(IdentityLimits.devicePushTokenMaxLength),
+  })
+  .describe(
+    'Device token a push provider rejected as no longer valid.',
+  ) satisfies z.ZodType<DropPushTokenInput>;
+
+export const DropPushTokenResultSchema = z
+  .object({ dropped: z.boolean() })
+  .describe(
+    'Whether the device still held the token.',
+  ) satisfies z.ZodType<DropPushTokenResult>;
 
 export const ListMembersByPermissionInputSchema = z
   .strictObject({

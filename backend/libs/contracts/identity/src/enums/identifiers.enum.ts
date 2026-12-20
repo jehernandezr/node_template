@@ -201,6 +201,7 @@ export enum IdentityRpc {
   EraseUser = 'identity.users.erase.v1',
   RestoreUser = 'identity.users.restore.v1',
   ListPushTargets = 'identity.devices.list-push-targets.v1',
+  DropPushToken = 'identity.devices.drop-push-token.v1',
   ListMembersByPermission = 'identity.members.list-by-permission.v1',
   TenantMoveSync = 'identity.tenant-move.sync.v1',
   TenantMoveFinalize = 'identity.tenant-move.finalize.v1',

@@ -1,5 +1,6 @@
 import {
   IdentityCommand,
+  DropPushTokenRpc,
   ListPushTargetsRpc,
   IdentityErrorCode,
 } from '@contracts/identity';
@@ -237,6 +238,32 @@ runtime.describeIfAvailable('account security over HTTP', () => {
     expect(forged.body).toMatchObject({
       code: IdentityErrorCode.DeviceSignatureInvalid,
     });
+  });
+
+  it('drops a push token the provider rejected, but not a newer one', async () => {
+    const claims = AccessTokenClaimsReader.read(session.accessToken);
+    const user = { userId: claims['sub'], homeTenantId: claims['htid'] };
+    const deviceId = claims['did'];
+    const newer = `${PUSH_DESTINATION}-newer`;
+    await me.put('/v1/me/devices/current/push-token', {
+      body: { pushToken: newer },
+    });
+
+    const stale = await app.internal().invoke(DropPushTokenRpc, {
+      user,
+      deviceId,
+      pushToken: PUSH_DESTINATION,
+    });
+    const dropped = await app.internal().invoke(DropPushTokenRpc, {
+      user,
+      deviceId,
+      pushToken: newer,
+    });
+    const targets = await app.internal().invoke(ListPushTargetsRpc, { user });
+
+    expect(stale).toMatchObject({ value: { dropped: false } });
+    expect(dropped).toMatchObject({ value: { dropped: true } });
+    expect(targets).toMatchObject({ value: { targets: [] } });
   });
 
   it('lists the devices, saves the push token and removes the trust', async () => {

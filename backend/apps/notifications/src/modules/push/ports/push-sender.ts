@@ -1,5 +1,6 @@
 import type { PushTarget } from '@contracts/identity';
 import type { PushMessage } from '../domain/push-message.ts';
+import type { PushReceipt } from '../domain/push-receipt.ts';
 
 /** Push provider for a platform (APNs, FCM, Web Push). */
 export abstract class PushSender {
@@ -7,10 +8,8 @@ export abstract class PushSender {
    * Sends the push to one device.
    * @param target Device token and platform.
    * @param message Push title and body.
-   * @returns The id the provider assigns to the send, or `null` if the sender delivers nothing.
+   * @returns What the provider answered: sent with its id, skipped, or the token is no longer registered.
+   * @throws Error if the provider fails or refuses the request for another reason: the delivery is retried.
    */
-  abstract send(
-    target: PushTarget,
-    message: PushMessage,
-  ): Promise<string | null>;
+  abstract send(target: PushTarget, message: PushMessage): Promise<PushReceipt>;
 }

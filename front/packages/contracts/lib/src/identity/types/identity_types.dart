@@ -6930,6 +6930,89 @@ final class PushTargets {
   int get hashCode => contractHash([targets]);
 }
 
+/// Device token a push provider rejected as no longer valid.
+@immutable
+final class DropPushTokenInput {
+  const DropPushTokenInput({
+    required this.user,
+    required this.deviceId,
+    required this.pushToken,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DropPushTokenInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return DropPushTokenInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+        deviceId: json['deviceId'] as String,
+        pushToken: json['pushToken'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DropPushTokenInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  final String deviceId;
+
+  final String pushToken;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'user': user.toJson(),
+    'deviceId': deviceId,
+    'pushToken': pushToken,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DropPushTokenInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DropPushTokenInput &&
+          contractEquals(user, other.user) &&
+          contractEquals(deviceId, other.deviceId) &&
+          contractEquals(pushToken, other.pushToken);
+
+  @override
+  int get hashCode => contractHash([user, deviceId, pushToken]);
+}
+
+/// Whether the device still held the token.
+@immutable
+final class DropPushTokenResult {
+  const DropPushTokenResult({required this.dropped});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DropPushTokenResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return DropPushTokenResult(dropped: json['dropped'] as bool);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DropPushTokenResult: $error', json);
+    }
+  }
+
+  final bool dropped;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'dropped': dropped};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DropPushTokenResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DropPushTokenResult && contractEquals(dropped, other.dropped);
+
+  @override
+  int get hashCode => contractHash([dropped]);
+}
+
 /// Members of a tenant that have a permission.
 @immutable
 final class ListMembersByPermissionInput {

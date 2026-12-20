@@ -755,6 +755,10 @@
           "value": "identity.devices.list-push-targets.v1"
         },
         {
+          "name": "DropPushToken",
+          "value": "identity.devices.drop-push-token.v1"
+        },
+        {
           "name": "ListMembersByPermission",
           "value": "identity.members.list-by-permission.v1"
         },
@@ -3426,6 +3430,27 @@
       },
       "required": ["targets"],
       "description": "Push devices of a user."
+    },
+    "DropPushTokenInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        },
+        "deviceId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "pushToken": { "type": "string", "minLength": 1, "maxLength": 512 }
+      },
+      "required": ["user", "deviceId", "pushToken"],
+      "additionalProperties": false,
+      "description": "Device token a push provider rejected as no longer valid."
+    },
+    "DropPushTokenResult": {
+      "type": "object",
+      "properties": { "dropped": { "type": "boolean" } },
+      "required": ["dropped"],
+      "description": "Whether the device still held the token."
     },
     "ListMembersByPermissionInput": {
       "type": "object",
@@ -7591,6 +7616,20 @@
       "errors": ["IDENTITY.USER.NOT_FOUND"],
       "timeoutMs": 3000,
       "description": "Returns the devices of a user with a push token."
+    },
+    {
+      "name": "dropPushToken",
+      "id": "identity.devices.drop-push-token.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/DropPushTokenInput" },
+      "output": { "$ref": "#/schemas/DropPushTokenResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "The provider already rejected the token: the app registers a new one when it opens.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes a push token the provider no longer accepts."
     },
     {
       "name": "listMembersByPermission",

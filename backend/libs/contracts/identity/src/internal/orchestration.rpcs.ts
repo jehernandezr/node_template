@@ -11,6 +11,8 @@ import {
   RestoreUserInputSchema,
   RestoreUserResultSchema,
   ListMembersByPermissionInputSchema,
+  DropPushTokenInputSchema,
+  DropPushTokenResultSchema,
   ListPushTargetsInputSchema,
   PushTargetsSchema,
   StartTenantMoveInputSchema,
@@ -92,6 +94,23 @@ export const ListPushTargetsRpc = defineRpc({
   errors: [IdentityErrorCode.UserNotFound],
   timeoutMs: 3000,
   description: 'Returns the devices of a user with a push token.',
+});
+
+/**
+ * Removes a push token the provider answered as unregistered. The token is removed only if the device still holds it,
+ * so a token the app registered since then stays. Used by notifications after a push.
+ */
+export const DropPushTokenRpc = defineRpc({
+  id: IdentityRpc.DropPushToken,
+  input: DropPushTokenInputSchema,
+  output: DropPushTokenResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'The provider already rejected the token: the app registers a new one when it opens.',
+  errors: [],
+  timeoutMs: 3000,
+  description: 'Removes a push token the provider no longer accepts.',
 });
 
 /** Lists the members of a tenant that have a permission. Used by notifications to choose recipients. */

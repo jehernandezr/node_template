@@ -112,6 +112,19 @@ export class Device {
     this.state = { ...this.state, pushToken: token };
   }
 
+  /**
+   * Removes the push token if the device still holds it.
+   * @param token Token the provider rejected.
+   * @returns Whether the device held it.
+   */
+  dropPushToken(token: string): boolean {
+    if (this.state.pushToken !== token) {
+      return false;
+    }
+    this.state = { ...this.state, pushToken: undefined };
+    return true;
+  }
+
   /** Stops the device from approving sign-ins of other devices. */
   retireVerifier(): void {
     this.state = { ...this.state, verifier: false };

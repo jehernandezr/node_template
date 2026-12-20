@@ -22,15 +22,40 @@ const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
   },
 );
 
-/** `dev` may still keep pushes in memory; `staging` and `prod` skip them until a real provider lands. */
+/**
+ * `dev` may still keep pushes in memory; every environment sends through APNs, FCM and Web Push once their accounts
+ * exist, and skips pushes with `none` until then.
+ */
 const PUSH_SENDER = new EnvironmentAllowance<PushSenderKind>(
   'NOTIFICATIONS_PUSH_SENDER',
   {
-    [DeployEnvironment.Dev]: [PushSenderKind.Memory, PushSenderKind.None],
-    [DeployEnvironment.Staging]: [PushSenderKind.None],
-    [DeployEnvironment.Prod]: [PushSenderKind.None],
+    [DeployEnvironment.Dev]: [
+      PushSenderKind.Memory,
+      PushSenderKind.None,
+      PushSenderKind.Providers,
+    ],
+    [DeployEnvironment.Staging]: [
+      PushSenderKind.None,
+      PushSenderKind.Providers,
+    ],
+    [DeployEnvironment.Prod]: [PushSenderKind.None, PushSenderKind.Providers],
   },
 );
+
+/** Keys that only work together: each provider is configured whole or not at all. */
+const PUSH_PROVIDER_KEYS = {
+  APNs: [
+    'NOTIFICATIONS_APNS_KEY',
+    'NOTIFICATIONS_APNS_KEY_ID',
+    'NOTIFICATIONS_APNS_TEAM_ID',
+    'NOTIFICATIONS_APNS_TOPIC',
+  ],
+  FCM: ['NOTIFICATIONS_FCM_SERVICE_ACCOUNT'],
+  'Web Push': [
+    'NOTIFICATIONS_WEB_PUSH_VAPID_KEY',
+    'NOTIFICATIONS_WEB_PUSH_SUBJECT',
+  ],
+} as const;
 
 /** `dev` may keep SMS in memory to spare the cost; `staging` and `prod` send them through SNS. */
 const SMS_SENDER = new EnvironmentAllowance<SmsSenderKind>(
@@ -55,6 +80,26 @@ export const notificationsConfigSchema = serviceConfigSchema
     NOTIFICATIONS_PUSH_SENDER: z
       .enum(PushSenderKind)
       .default(PushSenderKind.Memory),
+    /** APNs token key (`.p8`, PEM) that signs the provider tokens of iOS and macOS pushes. */
+    NOTIFICATIONS_APNS_KEY: secret({ minLength: 64 }).optional(),
+    NOTIFICATIONS_APNS_KEY_ID: z.string().length(10).optional(),
+    NOTIFICATIONS_APNS_TEAM_ID: z.string().length(10).optional(),
+    /** Bundle id of the app the pushes go to. */
+    NOTIFICATIONS_APNS_TOPIC: z.string().min(1).optional(),
+    /** `https://api.sandbox.push.apple.com` for development builds of the app. */
+    NOTIFICATIONS_APNS_URL: z.url().default(NotificationsDefaults.apnsUrl),
+    /** Firebase service account JSON with `project_id`, `client_email` and `private_key`, for Android pushes. */
+    NOTIFICATIONS_FCM_SERVICE_ACCOUNT: secret({ minLength: 64 }).optional(),
+    /** VAPID private key: the P-256 scalar in base64url (43 characters). The public key derives from it. */
+    NOTIFICATIONS_WEB_PUSH_VAPID_KEY: secret({
+      minLength: 43,
+      maxLength: 43,
+    }).optional(),
+    /** Contact the push services may use, `mailto:` or `https:`. */
+    NOTIFICATIONS_WEB_PUSH_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:)/)
+      .optional(),
     NOTIFICATIONS_SMS_SENDER: z
       .enum(SmsSenderKind)
       .default(SmsSenderKind.Memory),
@@ -82,6 +127,29 @@ export const notificationsConfigSchema = serviceConfigSchema
       config.NOTIFICATIONS_SMS_SENDER,
       ctx,
     );
+    const providers = Object.entries(PUSH_PROVIDER_KEYS).filter(
+      ([provider, keys]) => {
+        const missing = keys.filter((key) => config[key] === undefined);
+        if (missing.length > 0 && missing.length < keys.length) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [missing[0] as string],
+            message: `${provider} needs ${keys.join(', ')} together`,
+          });
+        }
+        return missing.length === 0;
+      },
+    );
+    if (
+      config.NOTIFICATIONS_PUSH_SENDER === PushSenderKind.Providers &&
+      providers.length === 0
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['NOTIFICATIONS_PUSH_SENDER'],
+        message: 'providers needs the keys of APNs, FCM or Web Push',
+      });
+    }
   });
 
 export type NotificationsConfig = z.output<typeof notificationsConfigSchema>;

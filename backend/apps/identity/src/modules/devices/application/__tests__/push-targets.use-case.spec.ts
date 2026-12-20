@@ -1,11 +1,17 @@
 import { ClientPlatform, IdentityLimits } from '@contracts/identity';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  FixedClock,
+  InMemoryTransactionManager,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
 import { DeviceRepository } from '../../ports/device.repository.ts';
 import { Device, type DeviceState } from '../../domain/device.ts';
-import { ListPushTargetsUseCase } from '../list-push-targets.use-case.ts';
+import { PushTargetsUseCase } from '../push-targets.use-case.ts';
 
-/** Returns the devices it receives; writes are not used. */
+/** Holds the devices it receives and records the ones it updates. */
 class ListedDevices extends DeviceRepository {
+  readonly updated: Device[] = [];
+
   override forUser(): this {
     return this;
   }
@@ -20,18 +26,24 @@ class ListedDevices extends DeviceRepository {
   override insert(): never {
     throw new Error('not used');
   }
-  override find(): never {
-    throw new Error('not used');
+  override find(userId: string, deviceId: string): Promise<Device | null> {
+    return Promise.resolve(
+      this.devices.find(
+        (device) =>
+          device.id === deviceId && device.snapshot().userId === userId,
+      ) ?? null,
+    );
   }
-  override update(): never {
-    throw new Error('not used');
+  override update(device: Device): Promise<void> {
+    this.updated.push(device);
+    return Promise.resolve();
   }
 }
 
 /** Test push target, built so it does not look like a credential. */
 const destination = (name: string): string => ['destination', name].join('-');
 
-describe('ListPushTargets', () => {
+describe('PushTargetsUseCase', () => {
   const ids = new SequentialIdGenerator();
   const now = new FixedClock().now();
   const ref = {
@@ -51,8 +63,14 @@ describe('ListPushTargets', () => {
       verifier: true,
       ...overrides,
     });
-  const useCase = (devices: readonly Device[]): ListPushTargetsUseCase =>
-    new ListPushTargetsUseCase(new ListedDevices(devices), new FixedClock(now));
+  const useCase = (
+    devices: readonly Device[] | ListedDevices,
+  ): PushTargetsUseCase =>
+    new PushTargetsUseCase(
+      devices instanceof ListedDevices ? devices : new ListedDevices(devices),
+      new InMemoryTransactionManager(),
+      new FixedClock(now),
+    );
 
   it('returns the trusted devices that saved a push destination', async () => {
     const phone = device({ pushToken: destination('ios') });
@@ -64,7 +82,7 @@ describe('ListPushTargets', () => {
     const removed = device({ pushToken: destination('removed') });
     removed.remove(now);
 
-    const result = await useCase([phone, laptop, lapsed, removed]).execute(ref);
+    const result = await useCase([phone, laptop, lapsed, removed]).list(ref);
 
     expect(result).toEqual({
       targets: [
@@ -83,8 +101,46 @@ describe('ListPushTargets', () => {
       (_, index) => device({ pushToken: destination(String(index)) }),
     );
 
-    const result = await useCase(devices).execute(ref);
+    const result = await useCase(devices).list(ref);
 
     expect(result.targets).toHaveLength(IdentityLimits.maxPushTargets);
+  });
+
+  it('drops the token the provider rejected', async () => {
+    const phone = device({ pushToken: destination('ios') });
+    const devices = new ListedDevices([phone]);
+
+    const dropped = await useCase(devices).drop(
+      ref,
+      phone.id,
+      destination('ios'),
+    );
+
+    expect(dropped).toBe(true);
+    expect(devices.updated).toEqual([phone]);
+    await expect(useCase(devices).list(ref)).resolves.toEqual({
+      targets: [],
+    });
+  });
+
+  it('keeps a token the device registered after the rejected one', async () => {
+    const phone = device({ pushToken: destination('fresh') });
+    const devices = new ListedDevices([phone]);
+
+    const dropped = await useCase(devices).drop(
+      ref,
+      phone.id,
+      destination('stale'),
+    );
+
+    expect(dropped).toBe(false);
+    expect(devices.updated).toEqual([]);
+    expect(phone.snapshot().pushToken).toBe(destination('fresh'));
+  });
+
+  it('drops nothing for an unknown device', async () => {
+    await expect(
+      useCase([]).drop(ref, ids.next().toString(), destination('ios')),
+    ).resolves.toBe(false);
   });
 });
