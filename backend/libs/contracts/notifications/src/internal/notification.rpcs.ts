@@ -14,6 +14,8 @@ import {
   WithdrawNotificationResultSchema,
   SendEmailInputSchema,
   SendEmailResultSchema,
+  SendSmsInputSchema,
+  SendSmsResultSchema,
 } from '../schemas/notification.schema.ts';
 
 /**
@@ -35,6 +37,23 @@ export const SendEmailRpc = defineRpc({
   timeoutMs: 6_000,
   description:
     'Sends a transactional email. The one-time code travels through the internal API and never through the bus.',
+});
+
+/**
+ * Sends a text message with a one-time code. It is not idempotent: a retry could send a second message, so the
+ * caller does not retry it and the person asks for a new code instead.
+ */
+export const SendSmsRpc = defineRpc({
+  id: NotificationsRpc.SendSms,
+  input: SendSmsInputSchema,
+  output: SendSmsResultSchema,
+  idempotent: false,
+  compensatedBy: Compensation.None,
+  compensationReason: 'A text message already sent cannot be withdrawn.',
+  errors: [],
+  timeoutMs: 6_000,
+  description:
+    'Sends a text message with a one-time code. The code travels through the internal API and never through the bus.',
 });
 
 /**

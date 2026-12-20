@@ -9,4 +9,5 @@ export enum AwsOperation {
   ChangeMessageVisibility = 'sqs:ChangeMessageVisibility',
   ChangeMessageVisibilityBatch = 'sqs:ChangeMessageVisibilityBatch',
   SendEmail = 'ses:SendEmail',
+  PublishSms = 'sns:Publish:sms',
 }

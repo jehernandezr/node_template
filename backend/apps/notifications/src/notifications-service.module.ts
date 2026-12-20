@@ -22,11 +22,12 @@ import { InboxModule } from './modules/inbox/inbox.module.ts';
 import { PreferencesModule } from './modules/preferences/preferences.module.ts';
 import { PrivacyModule } from './modules/privacy/privacy.module.ts';
 import { PushModule } from './modules/push/push.module.ts';
+import { SmsModule } from './modules/sms/sms.module.ts';
 import { NotificationsRealtimeModule } from './modules/realtime/notifications-realtime.module.ts';
 import { TriggersModule } from './modules/triggers/triggers.module.ts';
 // generated:modules:imports
 
-/** Root module of notifications: dispatch, email, push, inbox, preferences, real-time fan-out and the event triggers. */
+/** Root module of notifications: dispatch, email, push, SMS, inbox, preferences, real-time fan-out and the event triggers. */
 @Module({
   imports: [
     RemoteIdentityAuthModule,
@@ -44,6 +45,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.ts';
     InboxModule,
     EmailModule,
     PushModule,
+    SmsModule,
     DispatchModule,
     TriggersModule,
     PrivacyModule,

@@ -31,6 +31,12 @@ export enum EmailTemplate {
   MfaRecovery = 'mfa_recovery',
 }
 
+/** Text message templates: each one carries a one-time code. */
+export enum SmsTemplate {
+  SignInCode = 'sign_in_code',
+  PhoneVerification = 'phone_verification',
+}
+
 /** Names of the data that fill a template or the text of a notification. */
 export enum TemplateParameter {
   Code = 'code',

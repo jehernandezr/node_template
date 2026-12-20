@@ -2,15 +2,19 @@ import { z } from 'zod';
 import {
   IdSchema,
   pageOf,
+  PhoneNumberSchema,
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
 import { NotificationsLimits } from '../constants/notifications.constants.ts';
 import {
   EmailTemplate,
+  SmsTemplate,
   TemplateParameter,
 } from '../enums/notifications.enum.ts';
 import type {
+  SendSmsInput,
+  SendSmsResult,
   AppNotification,
   EraseNotificationsUserInput,
   EraseNotificationsUserResult,
@@ -150,6 +154,33 @@ export const SendEmailResultSchema = z
   .describe(
     'Transactional email accepted for sending.',
   ) satisfies z.ZodType<SendEmailResult>;
+
+export const SmsTemplateSchema = z
+  .enum(SmsTemplate)
+  .describe(
+    'Text message template, each with a one-time code.',
+  ) satisfies z.ZodType<SmsTemplate>;
+
+export const SendSmsInputSchema = z
+  .strictObject({
+    template: SmsTemplateSchema,
+    to: PhoneNumberSchema,
+    locale: z
+      .string()
+      .min(2)
+      .max(NotificationsLimits.localeMaxLength)
+      .optional(),
+    code: z.string().regex(/^\d{4,10}$/),
+  })
+  .describe(
+    'Text message with a one-time code to send to a phone number.',
+  ) satisfies z.ZodType<SendSmsInput>;
+
+export const SendSmsResultSchema = z
+  .strictObject({})
+  .describe(
+    'Text message handed to the provider.',
+  ) satisfies z.ZodType<SendSmsResult>;
 
 export const NotifyUserInputSchema = z
   .strictObject({

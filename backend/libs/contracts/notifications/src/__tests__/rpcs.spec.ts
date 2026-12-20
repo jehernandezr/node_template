@@ -14,6 +14,7 @@ import {
   RestoreNotificationsUserDataRpc,
   NotifyUserRpc,
   SendEmailRpc,
+  SendSmsRpc,
   WithdrawNotificationRpc,
 } from '../internal/notification.rpcs.ts';
 import {
@@ -41,12 +42,17 @@ describe('notifications internal RPCs', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(calls.map((op) => [op.id, op] as const))(
-    'makes %s idempotent',
-    (_id, op) => {
-      expect(op.idempotent).toBe(true);
-    },
-  );
+  it.each(
+    calls
+      .filter((op) => op.id !== NotificationsRpc.SendSms)
+      .map((op) => [op.id, op] as const),
+  )('makes %s idempotent', (_id, op) => {
+    expect(op.idempotent).toBe(true);
+  });
+
+  it('never retries an SMS, so a slow provider does not send the same code twice', () => {
+    expect(SendSmsRpc.idempotent).toBe(false);
+  });
 
   it('has only the tenant directory describe as a read call', () => {
     expect(calls.filter((op) => !op.mutating).map((op) => op.id)).toEqual([

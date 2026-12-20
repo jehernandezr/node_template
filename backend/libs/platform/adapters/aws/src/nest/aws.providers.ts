@@ -16,6 +16,7 @@ import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provi
 import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
 import { S3FileStorageFactory } from '../s3/s3-file-storage-factory.ts';
 import { SesEmailClient } from '../ses/ses-email-client.ts';
+import { SnsSmsClient } from '../sns/sns-sms-client.ts';
 import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
 import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
 import type { AwsModuleOptions } from './aws-module-options.ts';
@@ -88,6 +89,12 @@ export class AwsProviders {
         useFactory: (ses: SESv2Client, errors: AwsErrorTranslator) =>
           new SesEmailClient(ses, errors),
         inject: [SES_CLIENT, AwsErrorTranslator],
+      },
+      {
+        provide: SnsSmsClient,
+        useFactory: (sns: SNSClient, errors: AwsErrorTranslator) =>
+          new SnsSmsClient(sns, errors),
+        inject: [SNS_CLIENT, AwsErrorTranslator],
       },
       {
         provide: AwsMessagingNames,
@@ -180,6 +187,7 @@ export class AwsProviders {
       SNS_CLIENT,
       SQS_CLIENT,
       SesEmailClient,
+      SnsSmsClient,
       S3FileStorageFactory,
       LambdaFunctionInvoker,
       AwsErrorTranslator,

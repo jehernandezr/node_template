@@ -17,6 +17,10 @@
       "reason": "email templates the user reads"
     },
     {
+      "pattern": "backend/apps/notifications/src/modules/sms/domain/sms-text.ts",
+      "reason": "text messages the user reads"
+    },
+    {
       "pattern": "backend/apps/notifications/src/modules/dispatch/domain/notification-texts.ts",
       "reason": "notification texts the user reads"
     },

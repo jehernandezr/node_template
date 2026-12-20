@@ -204,15 +204,15 @@ locals {
   # which queue it handles, and its permission on that queue in the service stack, with its event source mapping.
   components = merge(
     var.api == null ? {} : {
-      api = { name = "${local.name}-api", runtime = var.api.runtime, publish = true, queue = null, files = var.api.files_access, ses = var.api.ses_send }
+      api = { name = "${local.name}-api", runtime = var.api.runtime, publish = true, queue = null, files = var.api.files_access, ses = var.api.ses_send, sms = var.api.sms_send }
     },
     var.realtime == null ? {} : {
-      realtime = { name = "${local.name}-rt", runtime = "fargate", publish = var.realtime.publish, queue = null, files = var.realtime.files_access, ses = var.realtime.ses_send }
+      realtime = { name = "${local.name}-rt", runtime = "fargate", publish = var.realtime.publish, queue = null, files = var.realtime.files_access, ses = var.realtime.ses_send, sms = var.realtime.sms_send }
     },
-    { for k, w in var.workers : "worker-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "fargate", publish = true, queue = w.queue, files = w.files_access, ses = w.ses_send } },
-    { for k, c in var.consumers : "consumer-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "lambda", publish = true, queue = c.queue, files = c.files_access, ses = c.ses_send } },
-    { "one-off" = { name = "${local.name}-one-off", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
-    { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
+    { for k, w in var.workers : "worker-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "fargate", publish = true, queue = w.queue, files = w.files_access, ses = w.ses_send, sms = w.sms_send } },
+    { for k, c in var.consumers : "consumer-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "lambda", publish = true, queue = c.queue, files = c.files_access, ses = c.ses_send, sms = c.sms_send } },
+    { "one-off" = { name = "${local.name}-one-off", runtime = "fargate", publish = false, queue = null, files = false, ses = false, sms = false } },
+    { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false, sms = false } },
   )
 
   # The tasks the pipeline registers with the new image and runs once, each with its own role and environment.
@@ -220,6 +220,17 @@ locals {
     "one-off" = local.fargate_environment
     migrate   = local.migrate_environment
   }
+
+  # SMS straight to a phone number has no ARN, so excluding every topic leaves only that: topics stay under PublishTopics.
+  sms_send_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid         = "SendSms"
+      Effect      = "Allow"
+      Action      = ["sns:Publish"]
+      NotResource = ["arn:aws:sns:*:*:*"]
+    }]
+  })
 
   publish_statements = concat(
     length(local.access.publish_topics) == 0 ? [] : [{
@@ -294,6 +305,7 @@ locals {
       key == "one-off" && length(var.task_secrets) > 0 ? { task-secrets = local.task_secrets_policy } : {},
       c.files ? { files = try(local.platform.files_bucket.read_write_policy_json, "") } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
+      c.sms ? { sms-send = local.sms_send_policy } : {},
       local.lattice_invoke_policy,
       local.function_invoke_policy,
       var.task_policies,

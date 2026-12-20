@@ -43,3 +43,4 @@ export * from './ses/outbound-email.ts';
 export * from './ses/ses-email-client.ts';
 export * from './ses/ses-inbox-queue.ts';
 export * from './ses/ses-received-notification.ts';
+export * from './sns/sns-sms-client.ts';

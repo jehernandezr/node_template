@@ -1,5 +1,6 @@
 import { UserRefSchema } from '../user-ref.schema.ts';
 import { CalendarDateSchema } from '../calendar-date.schema.ts';
+import { PhoneNumberSchema } from '../phone-number.schema.ts';
 import {
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
@@ -16,6 +17,25 @@ describe('UserRefSchema', () => {
       UserRefSchema.safeParse({ userId: ID, homeTenantId: OTHER }).success,
     ).toBe(true);
     expect(UserRefSchema.safeParse({ userId: ID }).success).toBe(false);
+  });
+});
+
+describe('PhoneNumberSchema', () => {
+  it.each(['+573001234567', '+14155550123', '+4930123456'])(
+    'accepts %s',
+    (value) => {
+      expect(PhoneNumberSchema.safeParse(value).success).toBe(true);
+    },
+  );
+
+  it.each([
+    '3001234567',
+    '+0573001234567',
+    '+57 300 123 4567',
+    '+1234567890123456',
+    '',
+  ])('rejects %s', (value) => {
+    expect(PhoneNumberSchema.safeParse(value).success).toBe(false);
   });
 });
 
