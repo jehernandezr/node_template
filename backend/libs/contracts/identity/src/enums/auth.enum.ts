@@ -53,6 +53,8 @@ export enum AuthMethodReference {
   Guest = 'guest',
   /** A one-time code sent by SMS to a verified phone (RFC 8176). */
   Sms = 'sms',
+  /** An ID token of an OpenID Connect provider such as Google or Apple. */
+  Social = 'social',
 }
 
 /** Recipient of an access token: values of the `aud` claim. */

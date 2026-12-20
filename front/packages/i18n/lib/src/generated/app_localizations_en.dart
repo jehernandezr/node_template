@@ -479,6 +479,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another account of this business already uses this phone.';
 
   @override
+  String get error_identity_customer_social_provider_unavailable =>
+      'Sign-in with this provider is not available here.';
+
+  @override
+  String get error_identity_customer_social_identity_taken =>
+      'This account already signs in to another account of this business.';
+
+  @override
+  String get error_identity_customer_last_sign_in_method =>
+      'This is the only way left to sign in. Add a password, a phone or another account first.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'That permission is not in this business\'s customer permission catalog.';
 

@@ -3,10 +3,13 @@ import type { KeyObject } from 'node:crypto';
 import { InvalidKeyError } from '../errors/invalid-key.error.ts';
 import type { PublicJwk } from './public-jwk.ts';
 
-/** Converts EC P-256 keys from `node:crypto` to JWK and back. Pure stateless utility. */
+/** Converts EC P-256 keys from `node:crypto` to JWK and back, and reads RSA JWKs. Pure stateless utility. */
 export class JwkCodec {
   /** A P-256 coordinate in base64url is 32 bytes, that is 43 characters. */
   private static readonly COORDINATE = /^[A-Za-z0-9_-]{43}$/;
+
+  /** Shortest RSA modulus accepted. */
+  private static readonly MIN_RSA_BITS = 2048;
 
   /**
    * Returns the public JWK of `key` (public or private) with the given `kid`. It never includes `d`.
@@ -75,6 +78,34 @@ export class JwkCodec {
     } catch (error) {
       throw new InvalidKeyError('invalid coordinates', error);
     }
+  }
+
+  /**
+   * Returns the public key of an RSA JWK of at least 2048 bits, as OpenID Connect providers publish for RS256.
+   * @param jwk JWK to read.
+   * @returns The public key.
+   * @throws InvalidKeyError if it is not an object with `kty: 'RSA'`, string `n` and `e`, or a key under 2048 bits.
+   */
+  static publicKeyFromRsaJwk(jwk: unknown): KeyObject {
+    if (!JwkCodec.isRecord(jwk) || jwk.kty !== 'RSA') {
+      throw new InvalidKeyError('unsupported kty');
+    }
+    const { n, e } = jwk;
+    if (typeof n !== 'string' || typeof e !== 'string') {
+      throw new InvalidKeyError('invalid RSA key');
+    }
+    let key: KeyObject;
+    try {
+      key = createPublicKey({ key: { kty: 'RSA', n, e }, format: 'jwk' });
+    } catch (error) {
+      throw new InvalidKeyError('invalid RSA key', error);
+    }
+    if (
+      (key.asymmetricKeyDetails?.modulusLength ?? 0) < JwkCodec.MIN_RSA_BITS
+    ) {
+      throw new InvalidKeyError('RSA key too short');
+    }
+    return key;
   }
 
   private static isRecord(value: unknown): value is Record<string, unknown> {

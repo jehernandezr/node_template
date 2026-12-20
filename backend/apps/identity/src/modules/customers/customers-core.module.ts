@@ -10,12 +10,15 @@ import { CustomerGroupEntity } from './adapters/entities/customer-group.entity.t
 import { CustomerLoginAccountEntity } from './adapters/entities/customer-login-account.entity.ts';
 import { CustomerPermissionEntity } from './adapters/entities/customer-permission.entity.ts';
 import { CustomerRuleSetEntity } from './adapters/entities/customer-rule-set.entity.ts';
+import { CustomerSocialIdentityEntity } from './adapters/entities/customer-social-identity.entity.ts';
 import { TypeOrmCustomerAccessRepository } from './adapters/typeorm-customer-access.repository.ts';
 import { TypeOrmCustomerAccountRepository } from './adapters/typeorm-customer-account.repository.ts';
 import { TypeOrmCustomerLoginDirectory } from './adapters/typeorm-customer-login-directory.ts';
+import { TypeOrmCustomerSocialLinkRepository } from './adapters/typeorm-customer-social-link.repository.ts';
 import { CustomerAccessRepository } from './ports/customer-access.repository.ts';
 import { CustomerAccountRepository } from './ports/customer-account.repository.ts';
 import { CustomerLoginDirectory } from './ports/customer-login-directory.ts';
+import { CustomerSocialLinkRepository } from './ports/customer-social-link.repository.ts';
 
 /** The part of `customers` other modules depend on: its facade, and the repositories, login directory and permissions its entry module also uses. */
 @Module({
@@ -28,6 +31,7 @@ import { CustomerLoginDirectory } from './ports/customer-login-directory.ts';
         CustomerGroupEntity,
         CustomerGroupMemberEntity,
         CustomerGrantEntity,
+        CustomerSocialIdentityEntity,
       ],
     }),
     PersistenceModule.forFeature({
@@ -48,6 +52,10 @@ import { CustomerLoginDirectory } from './ports/customer-login-directory.ts';
       provide: CustomerLoginDirectory,
       useClass: TypeOrmCustomerLoginDirectory,
     },
+    {
+      provide: CustomerSocialLinkRepository,
+      useClass: TypeOrmCustomerSocialLinkRepository,
+    },
     CustomerPermissions,
     { provide: CustomersFacade, useClass: LocalCustomersFacade },
   ],
@@ -55,6 +63,7 @@ import { CustomerLoginDirectory } from './ports/customer-login-directory.ts';
     CustomerAccountRepository,
     CustomerAccessRepository,
     CustomerLoginDirectory,
+    CustomerSocialLinkRepository,
     CustomerPermissions,
     CustomersFacade,
   ],

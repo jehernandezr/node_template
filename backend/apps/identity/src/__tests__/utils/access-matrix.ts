@@ -42,6 +42,7 @@ export class AccessMatrix {
     IdentityRoute.StartCustomerGuestSession,
     IdentityRoute.RequestCustomerSignInCode,
     IdentityRoute.SignInCustomerWithCode,
+    IdentityRoute.SignInCustomerWithSocial,
   ];
 
   private static readonly ACCESS_LABELS: Readonly<Record<AccessKind, string>> =

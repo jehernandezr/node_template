@@ -110,7 +110,8 @@
         { "name": "Totp", "value": "totp" },
         { "name": "RecoveryCode", "value": "recovery_code" },
         { "name": "Guest", "value": "guest" },
-        { "name": "Sms", "value": "sms" }
+        { "name": "Sms", "value": "sms" },
+        { "name": "Social", "value": "social" }
       ]
     },
     "TokenAudience": {
@@ -218,6 +219,12 @@
         { "name": "Active", "value": "active" },
         { "name": "Guest", "value": "guest" },
         { "name": "Claimed", "value": "claimed" }
+      ]
+    },
+    "SocialProvider": {
+      "values": [
+        { "name": "Google", "value": "google" },
+        { "name": "Apple", "value": "apple" }
       ]
     },
     "CustomerGrantSubject": {
@@ -359,6 +366,18 @@
         {
           "name": "CustomerPhoneTaken",
           "value": "IDENTITY.CUSTOMER.PHONE_TAKEN"
+        },
+        {
+          "name": "CustomerSocialProviderUnavailable",
+          "value": "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE"
+        },
+        {
+          "name": "CustomerSocialIdentityTaken",
+          "value": "IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN"
+        },
+        {
+          "name": "CustomerLastSignInMethod",
+          "value": "IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD"
         },
         {
           "name": "CustomerAccessPermissionUnknown",
@@ -678,6 +697,22 @@
         {
           "name": "SignInCustomerWithCode",
           "value": "identity.customer.sign-in-codes.verify"
+        },
+        {
+          "name": "SignInCustomerWithSocial",
+          "value": "identity.customer.social-sign-in"
+        },
+        {
+          "name": "ListCustomerSocialIdentities",
+          "value": "identity.customer.me.social-identities.list"
+        },
+        {
+          "name": "LinkCustomerSocialIdentity",
+          "value": "identity.customer.me.social-identities.create"
+        },
+        {
+          "name": "UnlinkCustomerSocialIdentity",
+          "value": "identity.customer.me.social-identities.delete"
         }
       ]
     },
@@ -827,6 +862,7 @@
     "IdentityLimits": {
       "emailMaxLength": 254,
       "phoneCodeLength": 6,
+      "idTokenMaxLength": 8192,
       "passwordMaxLength": 128,
       "deviceIdMaxLength": 512,
       "deviceNameMaxLength": 120,
@@ -983,7 +1019,8 @@
         "totp",
         "recovery_code",
         "guest",
-        "sms"
+        "sms",
+        "social"
       ],
       "description": "Method with which the session was authenticated (amr)."
     },
@@ -3543,6 +3580,96 @@
       "type": "string",
       "enum": ["pending_verification", "active", "guest", "claimed"],
       "description": "Status of a customer account of a business."
+    },
+    "SocialProvider": {
+      "type": "string",
+      "enum": ["google", "apple"],
+      "description": "OpenID Connect provider a customer may sign in with."
+    },
+    "CustomerSocialSignInRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "provider": { "$ref": "#/schemas/SocialProvider" },
+        "idToken": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "ID token the provider issued to the client."
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "description": "Single-use value the client generated for the ID token."
+        },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        }
+      },
+      "required": ["tenant", "provider", "idToken", "nonce", "locale"],
+      "additionalProperties": false,
+      "description": "Sign-in of a customer at the business named by its slug with an ID token of an OpenID Connect provider."
+    },
+    "CustomerSocialLinkRequest": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/schemas/SocialProvider" },
+        "idToken": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "ID token the provider issued to the client."
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "description": "Single-use value the client generated for the ID token."
+        }
+      },
+      "required": ["provider", "idToken", "nonce"],
+      "additionalProperties": false,
+      "description": "A provider account the signed-in customer adds as a way to sign in."
+    },
+    "CustomerSocialUnlinkRequest": {
+      "type": "object",
+      "properties": { "provider": { "$ref": "#/schemas/SocialProvider" } },
+      "required": ["provider"],
+      "additionalProperties": false,
+      "description": "The provider account the customer removes from the ways to sign in."
+    },
+    "CustomerSocialIdentity": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/schemas/SocialProvider" },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "linkedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["provider", "linkedAt"],
+      "description": "A provider account that signs in to the customer's account."
+    },
+    "CustomerSocialIdentityList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/schemas/CustomerSocialIdentity" }
+        }
+      },
+      "required": ["items"],
+      "description": "The provider accounts that sign in to the customer's account."
     },
     "CustomerSignUpRequest": {
       "type": "object",
@@ -6393,6 +6520,103 @@
       "description": "Signs a customer in at the business with the code sent by SMS to their verified phone. Responds with a customer session."
     },
     {
+      "name": "signInCustomerWithSocial",
+      "id": "identity.customer.social-sign-in",
+      "method": "POST",
+      "path": "/v1/customer/social-sign-in",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSocialSignInRequest" },
+      "response": { "$ref": "#/schemas/SessionTokens" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.AUTH.INVALID_CREDENTIALS",
+        "IDENTITY.CUSTOMER.SIGN_UP_CLOSED",
+        "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "public" },
+      "description": "Signs a customer in at the business with an ID token of an OpenID Connect provider. Responds with a customer session."
+    },
+    {
+      "name": "listCustomerSocialIdentities",
+      "id": "identity.customer.me.social-identities.list",
+      "method": "GET",
+      "path": "/v1/customer/me/social-identities",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/CustomerSocialIdentityList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Lists the provider accounts that sign in to the customer's account."
+    },
+    {
+      "name": "linkCustomerSocialIdentity",
+      "id": "identity.customer.me.social-identities.create",
+      "method": "POST",
+      "path": "/v1/customer/me/social-identities",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSocialLinkRequest" },
+      "response": { "$ref": "#/schemas/CustomerSocialIdentityList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.AUTH.INVALID_CREDENTIALS",
+        "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE",
+        "IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Adds a provider account, proved with its ID token, as a way to sign in. Responds with the provider accounts of the customer."
+    },
+    {
+      "name": "unlinkCustomerSocialIdentity",
+      "id": "identity.customer.me.social-identities.delete",
+      "method": "DELETE",
+      "path": "/v1/customer/me/social-identities/{provider}",
+      "version": 1,
+      "pathParams": ["provider"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSocialUnlinkRequest" },
+      "response": { "$ref": "#/schemas/CustomerSocialIdentityList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Removes a provider account from the ways to sign in. Responds with the provider accounts left."
+    },
+    {
       "name": "getCustomerProfile",
       "id": "identity.customer.me.get",
       "method": "GET",
@@ -8158,6 +8382,33 @@
         "audience": "public",
         "messageKey": "error_identity_customer_phone_taken",
         "description": "Another account of this business already uses this phone."
+      },
+      {
+        "name": "CustomerSocialProviderUnavailable",
+        "code": "IDENTITY.CUSTOMER.SOCIAL_PROVIDER_UNAVAILABLE",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_social_provider_unavailable",
+        "description": "Sign-in with this provider is not available."
+      },
+      {
+        "name": "CustomerSocialIdentityTaken",
+        "code": "IDENTITY.CUSTOMER.SOCIAL_IDENTITY_TAKEN",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_social_identity_taken",
+        "description": "This provider account already signs in to another account of this business."
+      },
+      {
+        "name": "CustomerLastSignInMethod",
+        "code": "IDENTITY.CUSTOMER.LAST_SIGN_IN_METHOD",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_last_sign_in_method",
+        "description": "This is the only way left to sign in to the account. Add another one first."
       },
       {
         "name": "CustomerAccessPermissionUnknown",

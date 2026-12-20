@@ -6,9 +6,14 @@ import {
   TimestampSchema,
 } from '@contracts/platform';
 import { IdentityLimits } from '../constants/identity.constants.ts';
-import { CustomerStatus } from '../enums/customer.enum.ts';
+import { CustomerStatus, SocialProvider } from '../enums/customer.enum.ts';
 import type {
   CustomerCodeSignInRequest,
+  CustomerSocialIdentity,
+  CustomerSocialIdentityList,
+  CustomerSocialLinkRequest,
+  CustomerSocialSignInRequest,
+  CustomerSocialUnlinkRequest,
   CustomerGuestClaims,
   CustomerGuestSessionRequest,
   CustomerPage,
@@ -87,6 +92,69 @@ export const CustomerCodeSignInRequestSchema = z
   .describe(
     'Sign-in of a customer with the code sent by SMS to their verified phone.',
   ) satisfies z.ZodType<CustomerCodeSignInRequest>;
+
+export const SocialProviderSchema = z
+  .enum(SocialProvider)
+  .describe(
+    'OpenID Connect provider a customer may sign in with.',
+  ) satisfies z.ZodType<SocialProvider>;
+
+const IdTokenSchema = z
+  .string()
+  .min(1)
+  .max(IdentityLimits.idTokenMaxLength)
+  .describe('ID token the provider issued to the client.');
+
+const NonceSchema = z
+  .string()
+  .min(16)
+  .max(128)
+  .describe('Single-use value the client generated for the ID token.');
+
+export const CustomerSocialSignInRequestSchema = z
+  .strictObject({
+    tenant: TenantSlugSchema,
+    provider: SocialProviderSchema,
+    idToken: IdTokenSchema,
+    nonce: NonceSchema,
+    displayName: DisplayNameFieldSchema.optional(),
+    locale: LocaleFieldSchema,
+  })
+  .describe(
+    'Sign-in of a customer at the business named by its slug with an ID token of an OpenID Connect provider.',
+  ) satisfies z.ZodType<CustomerSocialSignInRequest>;
+
+export const CustomerSocialLinkRequestSchema = z
+  .strictObject({
+    provider: SocialProviderSchema,
+    idToken: IdTokenSchema,
+    nonce: NonceSchema,
+  })
+  .describe(
+    'A provider account the signed-in customer adds as a way to sign in.',
+  ) satisfies z.ZodType<CustomerSocialLinkRequest>;
+
+export const CustomerSocialUnlinkRequestSchema = z
+  .strictObject({ provider: SocialProviderSchema })
+  .describe(
+    'The provider account the customer removes from the ways to sign in.',
+  ) satisfies z.ZodType<CustomerSocialUnlinkRequest>;
+
+export const CustomerSocialIdentitySchema = z
+  .object({
+    provider: SocialProviderSchema,
+    email: EmailFieldSchema.optional(),
+    linkedAt: TimestampSchema,
+  })
+  .describe(
+    "A provider account that signs in to the customer's account.",
+  ) satisfies z.ZodType<CustomerSocialIdentity>;
+
+export const CustomerSocialIdentityListSchema = z
+  .object({ items: z.array(CustomerSocialIdentitySchema) })
+  .describe(
+    "The provider accounts that sign in to the customer's account.",
+  ) satisfies z.ZodType<CustomerSocialIdentityList>;
 
 export const CustomerGuestSessionRequestSchema = z
   .strictObject({

@@ -21,6 +21,12 @@ export enum CustomerStatus {
   Claimed = 'claimed',
 }
 
+/** OpenID Connect providers a customer may sign in with. */
+export enum SocialProvider {
+  Google = 'google',
+  Apple = 'apple',
+}
+
 /** Who a customer grant is given to: a group of customers or one customer. */
 export enum CustomerGrantSubject {
   Group = 'group',

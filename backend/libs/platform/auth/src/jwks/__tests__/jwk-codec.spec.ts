@@ -65,4 +65,32 @@ describe('JwkCodec', () => {
       );
     });
   });
+
+  describe('publicKeyFromRsaJwk', () => {
+    const rsaJwk = (bits: number) => ({
+      ...generateKeyPairSync('rsa', { modulusLength: bits }).publicKey.export({
+        format: 'jwk',
+      }),
+      kid: 'r1',
+      alg: 'RS256',
+    });
+
+    it('reads an RSA key of 2048 bits', () => {
+      const key = JwkCodec.publicKeyFromRsaJwk(rsaJwk(2048));
+
+      expect(key.asymmetricKeyType).toBe('rsa');
+      expect(key.asymmetricKeyDetails?.modulusLength).toBe(2048);
+    });
+
+    it.each([
+      ['an EC key', validJwk],
+      ['an RSA key without e', { kty: 'RSA', n: 'AQAB' }],
+      ['an RSA key under 2048 bits', rsaJwk(1024)],
+      ['a string', 'RSA'],
+    ])('rejects %s', (_name, jwk) => {
+      expect(() => JwkCodec.publicKeyFromRsaJwk(jwk)).toThrow(
+        expect.objectContaining({ code: AuthErrorCode.InvalidKey }),
+      );
+    });
+  });
 });

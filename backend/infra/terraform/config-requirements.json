@@ -210,6 +210,8 @@
       "IDENTITY_MAILER": "optional",
       "IDENTITY_PLATFORM_TENANT_ID": "required",
       "IDENTITY_SIGNING_KEYS": "required",
+      "IDENTITY_SOCIAL_APPLE_CLIENT_IDS": "optional",
+      "IDENTITY_SOCIAL_GOOGLE_CLIENT_IDS": "optional",
       "IDENTITY_TOKEN_PEPPER": "required",
       "INTERNAL_API_AUTH": "optional",
       "INTERNAL_API_BASE_URLS": "optional",

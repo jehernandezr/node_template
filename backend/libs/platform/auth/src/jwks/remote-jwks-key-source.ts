@@ -24,9 +24,17 @@ export class RemoteJwksKeySource extends JwksKeySource {
   private lastFailure: Error | null = null;
   private inFlight: Promise<void> | null = null;
 
+  /**
+   * @param fetcher Downloads the JWKS.
+   * @param clock Time of the cache.
+   * @param decode Reads one key of the JWKS; EC P-256 by default, `JwkCodec.publicKeyFromRsaJwk` for an issuer that
+   *   signs with RS256.
+   */
   constructor(
     private readonly fetcher: JwksFetcher,
     private readonly clock: Clock,
+    private readonly decode: (jwk: unknown) => KeyObject = (jwk) =>
+      JwkCodec.publicKeyFromJwk(jwk),
   ) {
     super();
   }
@@ -91,7 +99,7 @@ export class RemoteJwksKeySource extends JwksKeySource {
           continue;
         }
         try {
-          next.set(kid, JwkCodec.publicKeyFromJwk(entry));
+          next.set(kid, this.decode(entry));
         } catch {}
       }
       this.keys = next;

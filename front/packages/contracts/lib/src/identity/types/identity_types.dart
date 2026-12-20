@@ -7324,6 +7324,280 @@ final class TenantMoveTargetList {
   int get hashCode => contractHash([targets]);
 }
 
+/// Sign-in of a customer at the business named by its slug with an ID token of an OpenID Connect provider.
+@immutable
+final class CustomerSocialSignInRequest {
+  const CustomerSocialSignInRequest({
+    required this.tenant,
+    required this.provider,
+    required this.idToken,
+    required this.nonce,
+    this.displayName,
+    required this.locale,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSocialSignInRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSocialSignInRequest(
+        tenant: json['tenant'] as String,
+        provider: decodeEnum(
+          json['provider'],
+          SocialProvider.tryParse,
+          'SocialProvider',
+        ),
+        idToken: json['idToken'] as String,
+        nonce: json['nonce'] as String,
+        displayName: json['displayName'] as String?,
+        locale: json['locale'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerSocialSignInRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenant;
+
+  final SocialProvider provider;
+
+  /// ID token the provider issued to the client.
+  final String idToken;
+
+  /// Single-use value the client generated for the ID token.
+  final String nonce;
+
+  final String? displayName;
+
+  final String locale;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenant': tenant,
+    'provider': provider.wireCode,
+    'idToken': idToken,
+    'nonce': nonce,
+    'displayName': ?displayName,
+    'locale': locale,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSocialSignInRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSocialSignInRequest &&
+          contractEquals(tenant, other.tenant) &&
+          contractEquals(provider, other.provider) &&
+          contractEquals(idToken, other.idToken) &&
+          contractEquals(nonce, other.nonce) &&
+          contractEquals(displayName, other.displayName) &&
+          contractEquals(locale, other.locale);
+
+  @override
+  int get hashCode =>
+      contractHash([tenant, provider, idToken, nonce, displayName, locale]);
+}
+
+/// A provider account the signed-in customer adds as a way to sign in.
+@immutable
+final class CustomerSocialLinkRequest {
+  const CustomerSocialLinkRequest({
+    required this.provider,
+    required this.idToken,
+    required this.nonce,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSocialLinkRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSocialLinkRequest(
+        provider: decodeEnum(
+          json['provider'],
+          SocialProvider.tryParse,
+          'SocialProvider',
+        ),
+        idToken: json['idToken'] as String,
+        nonce: json['nonce'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerSocialLinkRequest: $error', json);
+    }
+  }
+
+  final SocialProvider provider;
+
+  /// ID token the provider issued to the client.
+  final String idToken;
+
+  /// Single-use value the client generated for the ID token.
+  final String nonce;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'provider': provider.wireCode,
+    'idToken': idToken,
+    'nonce': nonce,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSocialLinkRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSocialLinkRequest &&
+          contractEquals(provider, other.provider) &&
+          contractEquals(idToken, other.idToken) &&
+          contractEquals(nonce, other.nonce);
+
+  @override
+  int get hashCode => contractHash([provider, idToken, nonce]);
+}
+
+/// The provider account the customer removes from the ways to sign in.
+@immutable
+final class CustomerSocialUnlinkRequest {
+  const CustomerSocialUnlinkRequest({required this.provider});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSocialUnlinkRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSocialUnlinkRequest(
+        provider: decodeEnum(
+          json['provider'],
+          SocialProvider.tryParse,
+          'SocialProvider',
+        ),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerSocialUnlinkRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final SocialProvider provider;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'provider': provider.wireCode,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSocialUnlinkRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSocialUnlinkRequest &&
+          contractEquals(provider, other.provider);
+
+  @override
+  int get hashCode => contractHash([provider]);
+}
+
+/// A provider account that signs in to the customer's account.
+@immutable
+final class CustomerSocialIdentity {
+  const CustomerSocialIdentity({
+    required this.provider,
+    this.email,
+    required this.linkedAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSocialIdentity.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSocialIdentity(
+        provider: decodeEnum(
+          json['provider'],
+          SocialProvider.tryParse,
+          'SocialProvider',
+        ),
+        email: json['email'] as String?,
+        linkedAt: DateTime.parse(json['linkedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerSocialIdentity: $error', json);
+    }
+  }
+
+  final SocialProvider provider;
+
+  final String? email;
+
+  final DateTime linkedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'provider': provider.wireCode,
+    'email': ?email,
+    'linkedAt': linkedAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSocialIdentity value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSocialIdentity &&
+          contractEquals(provider, other.provider) &&
+          contractEquals(email, other.email) &&
+          contractEquals(linkedAt, other.linkedAt);
+
+  @override
+  int get hashCode => contractHash([provider, email, linkedAt]);
+}
+
+/// The provider accounts that sign in to the customer's account.
+@immutable
+final class CustomerSocialIdentityList {
+  const CustomerSocialIdentityList({required this.items});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSocialIdentityList.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSocialIdentityList(
+        items: [
+          for (final e0 in json['items'] as List<dynamic>)
+            CustomerSocialIdentity.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerSocialIdentityList: $error', json);
+    }
+  }
+
+  final List<CustomerSocialIdentity> items;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'items': [for (final e0 in items) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSocialIdentityList value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSocialIdentityList && contractEquals(items, other.items);
+
+  @override
+  int get hashCode => contractHash([items]);
+}
+
 /// Sign-up of a customer at the business of the tenant named by its slug.
 @immutable
 final class CustomerSignUpRequest {
