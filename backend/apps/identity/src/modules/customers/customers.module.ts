@@ -30,6 +30,10 @@ import { CustomerAccessController } from './handlers/customer-access.controller.
 import { CustomersController } from './handlers/customers.controller.ts';
 import { CustomersInternalHandler } from './handlers/customers.internal.ts';
 import { CustomerPhoneCodes } from './ports/customer-phone-codes.ts';
+import { TypeOrmCustomerGuestRetention } from './adapters/typeorm-customer-guest-retention.ts';
+import { EraseUnclaimedGuestsUseCase } from './application/erase-unclaimed-guests.use-case.ts';
+import { EraseUnclaimedGuestsJob } from './handlers/erase-unclaimed-guests.job.ts';
+import { CustomerGuestRetention } from './ports/customer-guest-retention.ts';
 
 /**
  * The customers of each tenant's business: their accounts, separate per business, sign-up when the business takes
@@ -68,6 +72,12 @@ import { CustomerPhoneCodes } from './ports/customer-phone-codes.ts';
     ManageCustomerGroupsUseCase,
     ManageCustomerGrantsUseCase,
     CustomersInternalHandler,
+    {
+      provide: CustomerGuestRetention,
+      useClass: TypeOrmCustomerGuestRetention,
+    },
+    EraseUnclaimedGuestsUseCase,
+    EraseUnclaimedGuestsJob,
   ],
 })
 export class CustomersModule {

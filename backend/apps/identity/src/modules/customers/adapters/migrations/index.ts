@@ -5,6 +5,7 @@ import { CreateCustomerLogins1795001400002 } from './1795001400002-CreateCustome
 import { AddCustomerGuests1795001400003 } from './1795001400003-AddCustomerGuests.ts';
 import { AddCustomerPhones1795001400004 } from './1795001400004-AddCustomerPhones.ts';
 import { CreateCustomerSocialIdentities1795001400005 } from './1795001400005-CreateCustomerSocialIdentities.ts';
+import { AddCustomerErasedAt1795001400006 } from './1795001400006-AddCustomerErasedAt.ts';
 
 /** Shard migrations of the customers module, in its `MigrationRange.Customers` block. */
 export const customersModuleShardMigrations: readonly MigrationClass[] = [
@@ -13,6 +14,7 @@ export const customersModuleShardMigrations: readonly MigrationClass[] = [
   AddCustomerGuests1795001400003,
   AddCustomerPhones1795001400004,
   CreateCustomerSocialIdentities1795001400005,
+  AddCustomerErasedAt1795001400006,
 ];
 
 /** Catalog migrations of the customers module, in its `MigrationRange.Customers` block. */

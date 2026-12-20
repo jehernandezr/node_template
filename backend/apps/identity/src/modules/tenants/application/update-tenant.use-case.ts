@@ -41,10 +41,14 @@ export class UpdateTenantUseCase {
       if (changes.customerGuests !== undefined) {
         found.changeCustomerGuests(changes.customerGuests);
       }
+      if (changes.customerGuestRetentionDays !== undefined) {
+        found.changeCustomerGuestRetention(changes.customerGuestRetentionDays);
+      }
       if (
         changes.name !== undefined ||
         changes.customerSignUp !== undefined ||
-        changes.customerGuests !== undefined
+        changes.customerGuests !== undefined ||
+        changes.customerGuestRetentionDays !== undefined
       ) {
         await this.tenants.update(found);
       }

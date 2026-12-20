@@ -13,12 +13,15 @@ import {
 import {
   And,
   ILike,
+  IsNull,
   MoreThan,
+  Not,
   type EntityManager,
   type FindOptionsWhere,
 } from 'typeorm';
 import {
   TenantCatalog,
+  type GuestRetention,
   type TenantListing,
   type TenantListingFilter,
 } from '../ports/tenant-catalog.ts';
@@ -50,6 +53,23 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
       .slice(0, filter.limit)
       .map((row) => TypeOrmTenantCatalog.toItem(row));
     return { tenants, partial: outcome.partial };
+  }
+
+  override async guestRetentions(): Promise<readonly GuestRetention[]> {
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.find(TenantEntity, {
+        where: {
+          tenantId: TenantWriteFence.unfencedTenant(),
+          customerGuestRetentionDays: Not(IsNull()),
+        },
+      }),
+    );
+    return outcome.results
+      .flatMap((result) => result.value)
+      .map((row) => ({
+        tenantId: row.id,
+        days: row.customerGuestRetentionDays ?? 0,
+      }));
   }
 
   private static page(
@@ -99,6 +119,7 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
       status: row.status as TenantLifecycle,
       customerSignUp: row.customerSignUp as CustomerSignUpMode,
       customerGuests: row.customerGuests as CustomerGuestMode,
+      customerGuestRetentionDays: row.customerGuestRetentionDays,
       createdAt: (row.createdAt ?? new Date(0)).toISOString(),
     };
   }

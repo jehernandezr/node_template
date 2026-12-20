@@ -14,6 +14,7 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import type { HttpTestClient } from '@platform/http/test-utils';
+import { DurationMs } from '@platform/kernel';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import {
   AccessTokenClaimsReader,
@@ -24,6 +25,7 @@ import {
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
 import { MemoryIdentitySmsSender } from '../../alerts/index.ts';
 import { CustomerLoginJoin } from '../domain/customer-login-join.ts';
+import { CustomerGuestRetention } from '../ports/customer-guest-retention.ts';
 import { CustomerLoginDirectory } from '../ports/customer-login-directory.ts';
 
 const runtime = new ContainerRuntime(process.env);
@@ -583,6 +585,58 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
         .post('/v1/customer/me/guest-claims');
       expect(again.status).toBe(200);
       expect(again.body).toEqual({ guestIds: [] });
+    });
+
+    it('erases the email and name of the guests nobody claimed once the business retention passes', async () => {
+      const owner = await ownerOf(bakery.id);
+      const kept = await owner.patch('/v1/tenant', {
+        body: { customerGuestRetentionDays: 30 },
+      });
+      const started = await customerClient().post(
+        '/v1/customer/guest-sessions',
+        {
+          body: {
+            tenant: bakery.slug,
+            email: 'gus.guest@example.com',
+            displayName: 'Gus',
+            locale: 'es-CO',
+          },
+        },
+      );
+      IdentityJourney.expectStatus(started, 200);
+      const guestId = AccessTokenClaimsReader.read(
+        (started.body as SessionTokensBody).accessToken,
+      ).sub;
+      const retention = app.get(CustomerGuestRetention);
+      const erasedRow = `SELECT 1 FROM customer_accounts WHERE id = '${guestId}' AND email = '${guestId}@erased.invalid' AND display_name = '-' AND erased_at IS NOT NULL`;
+
+      const shard = await app.shards().shardOfTenant(bakery.id);
+      const [row] = await app.shards().rowsIn<{
+        created_at: Date;
+      }>(shard, `SELECT created_at FROM customer_accounts WHERE id = '${guestId}'`);
+      const createdAt = new Date(row?.created_at ?? 0).getTime();
+
+      await retention.eraseUnclaimed(
+        [{ tenantId: bakery.id, days: 30 }],
+        new Date(createdAt + 29 * DurationMs.Day),
+      );
+      const early = await app.shards().shardsWith(erasedRow);
+      await retention.eraseUnclaimed(
+        [{ tenantId: bakery.id, days: 30 }],
+        new Date(createdAt + 31 * DurationMs.Day),
+      );
+      const late = await app.shards().shardsWith(erasedRow);
+      const registered = await app
+        .shards()
+        .shardsWith(
+          `SELECT 1 FROM customer_accounts WHERE email LIKE '%@erased.invalid' AND status <> '${CustomerStatus.Guest}'`,
+        );
+
+      expect(kept.status).toBe(200);
+      expect(kept.body).toMatchObject({ customerGuestRetentionDays: 30 });
+      expect(early).toHaveLength(0);
+      expect(late).toHaveLength(1);
+      expect(registered).toHaveLength(0);
     });
   });
 

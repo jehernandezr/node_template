@@ -3201,6 +3201,7 @@ final class TenantSummary {
     required this.status,
     required this.customerSignUp,
     required this.customerGuests,
+    required this.customerGuestRetentionDays,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -3227,6 +3228,9 @@ final class TenantSummary {
           CustomerGuestMode.tryParse,
           'CustomerGuestMode',
         ),
+        customerGuestRetentionDays: json['customerGuestRetentionDays'] == null
+            ? null
+            : (json['customerGuestRetentionDays'] as num).toInt(),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid TenantSummary: $error', json);
@@ -3249,6 +3253,8 @@ final class TenantSummary {
 
   final CustomerGuestMode customerGuests;
 
+  final int? customerGuestRetentionDays;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -3259,6 +3265,7 @@ final class TenantSummary {
     'status': status.wireCode,
     'customerSignUp': customerSignUp.wireCode,
     'customerGuests': customerGuests.wireCode,
+    'customerGuestRetentionDays': customerGuestRetentionDays,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -3275,7 +3282,11 @@ final class TenantSummary {
           contractEquals(kind, other.kind) &&
           contractEquals(status, other.status) &&
           contractEquals(customerSignUp, other.customerSignUp) &&
-          contractEquals(customerGuests, other.customerGuests);
+          contractEquals(customerGuests, other.customerGuests) &&
+          contractEquals(
+            customerGuestRetentionDays,
+            other.customerGuestRetentionDays,
+          );
 
   @override
   int get hashCode => contractHash([
@@ -3287,6 +3298,7 @@ final class TenantSummary {
     status,
     customerSignUp,
     customerGuests,
+    customerGuestRetentionDays,
   ]);
 }
 
@@ -3302,6 +3314,7 @@ final class TenantListItem {
     required this.status,
     required this.customerSignUp,
     required this.customerGuests,
+    required this.customerGuestRetentionDays,
     required this.createdAt,
   });
 
@@ -3329,6 +3342,9 @@ final class TenantListItem {
           CustomerGuestMode.tryParse,
           'CustomerGuestMode',
         ),
+        customerGuestRetentionDays: json['customerGuestRetentionDays'] == null
+            ? null
+            : (json['customerGuestRetentionDays'] as num).toInt(),
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
     } on TypeError catch (error) {
@@ -3352,6 +3368,8 @@ final class TenantListItem {
 
   final CustomerGuestMode customerGuests;
 
+  final int? customerGuestRetentionDays;
+
   final DateTime createdAt;
 
   /// JSON of the object; omits null optional fields.
@@ -3364,6 +3382,7 @@ final class TenantListItem {
     'status': status.wireCode,
     'customerSignUp': customerSignUp.wireCode,
     'customerGuests': customerGuests.wireCode,
+    'customerGuestRetentionDays': customerGuestRetentionDays,
     'createdAt': createdAt.toUtc().toIso8601String(),
   };
 
@@ -3382,6 +3401,10 @@ final class TenantListItem {
           contractEquals(status, other.status) &&
           contractEquals(customerSignUp, other.customerSignUp) &&
           contractEquals(customerGuests, other.customerGuests) &&
+          contractEquals(
+            customerGuestRetentionDays,
+            other.customerGuestRetentionDays,
+          ) &&
           contractEquals(createdAt, other.createdAt);
 
   @override
@@ -3394,6 +3417,7 @@ final class TenantListItem {
     status,
     customerSignUp,
     customerGuests,
+    customerGuestRetentionDays,
     createdAt,
   ]);
 }
@@ -3566,6 +3590,7 @@ final class UpdateTenantRequest {
     this.name,
     this.customerSignUp,
     this.customerGuests,
+    this.customerGuestRetentionDays,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -3587,6 +3612,9 @@ final class UpdateTenantRequest {
                 CustomerGuestMode.tryParse,
                 'CustomerGuestMode',
               ),
+        customerGuestRetentionDays: json['customerGuestRetentionDays'] == null
+            ? null
+            : (json['customerGuestRetentionDays'] as num).toInt(),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid UpdateTenantRequest: $error', json);
@@ -3599,11 +3627,14 @@ final class UpdateTenantRequest {
 
   final CustomerGuestMode? customerGuests;
 
+  final int? customerGuestRetentionDays;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'name': ?name,
     if (customerSignUp case final value?) 'customerSignUp': value.wireCode,
     if (customerGuests case final value?) 'customerGuests': value.wireCode,
+    'customerGuestRetentionDays': ?customerGuestRetentionDays,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -3616,10 +3647,19 @@ final class UpdateTenantRequest {
       other is UpdateTenantRequest &&
           contractEquals(name, other.name) &&
           contractEquals(customerSignUp, other.customerSignUp) &&
-          contractEquals(customerGuests, other.customerGuests);
+          contractEquals(customerGuests, other.customerGuests) &&
+          contractEquals(
+            customerGuestRetentionDays,
+            other.customerGuestRetentionDays,
+          );
 
   @override
-  int get hashCode => contractHash([name, customerSignUp, customerGuests]);
+  int get hashCode => contractHash([
+    name,
+    customerSignUp,
+    customerGuests,
+    customerGuestRetentionDays,
+  ]);
 }
 
 /// Tenant of the user with the date they joined.

@@ -114,6 +114,7 @@ class OneTenant extends RpcHandler<typeof ListTenantsRpc> {
             status: TenantLifecycle.Active,
             customerSignUp: CustomerSignUpMode.Closed,
             customerGuests: CustomerGuestMode.Closed,
+            customerGuestRetentionDays: null,
             createdAt: '2026-12-01T00:00:00.000Z',
           },
         ],
@@ -167,6 +168,7 @@ class OneCompany extends RpcHandler<typeof GetTenantRpc> {
             status: TenantLifecycle.Active,
             customerSignUp: CustomerSignUpMode.Closed,
             customerGuests: CustomerGuestMode.Closed,
+            customerGuestRetentionDays: null,
           })
         : RpcOutcome.businessError(IdentityErrorCode.TenantNotFound),
     };

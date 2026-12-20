@@ -1,3 +1,4 @@
+import type { GuestRetention } from '../../ports/tenant-catalog.ts';
 import {
   CustomerGuestMode,
   CustomerSignUpMode,
@@ -8,15 +9,32 @@ import type { TenantSnapshot } from '../../domain/tenant-snapshot.ts';
 
 /** In-memory tenants; one added without a customer sign-up or guest mode keeps it closed, like a new tenant. */
 export class InMemoryTenantsFacade extends TenantsFacade {
+  override async guestRetentions(): Promise<readonly GuestRetention[]> {
+    return [...this.tenants.values()].flatMap((tenant) =>
+      tenant.customerGuestRetentionDays === null
+        ? []
+        : [{ tenantId: tenant.id, days: tenant.customerGuestRetentionDays }],
+    );
+  }
+
   private readonly tenants = new Map<string, TenantSnapshot>();
 
   add(
-    tenant: Omit<TenantSnapshot, 'customerSignUp' | 'customerGuests'> &
-      Partial<Pick<TenantSnapshot, 'customerSignUp' | 'customerGuests'>>,
+    tenant: Omit<
+      TenantSnapshot,
+      'customerSignUp' | 'customerGuests' | 'customerGuestRetentionDays'
+    > &
+      Partial<
+        Pick<
+          TenantSnapshot,
+          'customerSignUp' | 'customerGuests' | 'customerGuestRetentionDays'
+        >
+      >,
   ): this {
     this.tenants.set(tenant.id, {
       customerSignUp: CustomerSignUpMode.Closed,
       customerGuests: CustomerGuestMode.Closed,
+      customerGuestRetentionDays: null,
       ...tenant,
     });
     return this;

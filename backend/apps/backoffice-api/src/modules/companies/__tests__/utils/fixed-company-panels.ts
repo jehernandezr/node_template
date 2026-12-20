@@ -38,6 +38,7 @@ export class FixedCompanyPanels extends CompanyPanels {
       status: TenantLifecycle.Active,
       customerSignUp: CustomerSignUpMode.Closed,
       customerGuests: CustomerGuestMode.Closed,
+      customerGuestRetentionDays: null,
     },
   };
 

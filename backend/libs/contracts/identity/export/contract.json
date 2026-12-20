@@ -878,6 +878,7 @@
     "IdentityLimits": {
       "emailMaxLength": 254,
       "phoneCodeLength": 6,
+      "customerGuestRetentionMaxDays": 3650,
       "firstPasswordSignInMaxAgeMinutes": 10,
       "idTokenMaxLength": 8192,
       "passwordMaxLength": 128,
@@ -2208,7 +2209,13 @@
         "kind": { "$ref": "#/schemas/TenantKind" },
         "status": { "$ref": "#/schemas/TenantLifecycle" },
         "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" },
-        "customerGuests": { "$ref": "#/schemas/CustomerGuestMode" }
+        "customerGuests": { "$ref": "#/schemas/CustomerGuestMode" },
+        "customerGuestRetentionDays": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 3650 },
+            { "type": "null" }
+          ]
+        }
       },
       "required": [
         "id",
@@ -2218,7 +2225,8 @@
         "kind",
         "status",
         "customerSignUp",
-        "customerGuests"
+        "customerGuests",
+        "customerGuestRetentionDays"
       ],
       "description": "Tenant visible to its members."
     },
@@ -2233,6 +2241,12 @@
         "status": { "$ref": "#/schemas/TenantLifecycle" },
         "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" },
         "customerGuests": { "$ref": "#/schemas/CustomerGuestMode" },
+        "customerGuestRetentionDays": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 3650 },
+            { "type": "null" }
+          ]
+        },
         "createdAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         }
@@ -2246,6 +2260,7 @@
         "status",
         "customerSignUp",
         "customerGuests",
+        "customerGuestRetentionDays",
         "createdAt"
       ],
       "description": "Tenant in the list of tenants of the platform."
@@ -2300,7 +2315,13 @@
       "properties": {
         "name": { "type": "string", "minLength": 1, "maxLength": 120 },
         "customerSignUp": { "$ref": "#/schemas/CustomerSignUpMode" },
-        "customerGuests": { "$ref": "#/schemas/CustomerGuestMode" }
+        "customerGuests": { "$ref": "#/schemas/CustomerGuestMode" },
+        "customerGuestRetentionDays": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 3650 },
+            { "type": "null" }
+          ]
+        }
       },
       "additionalProperties": false,
       "description": "Partial changes of the current tenant."

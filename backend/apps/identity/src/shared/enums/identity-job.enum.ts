@@ -12,4 +12,6 @@ export enum IdentityJob {
   CleanUpTenantMoves = 'identity.clean-up-tenant-moves',
   /** Deletes the personal data of the users erased more than `IDENTITY_ERASURE_GRACE_DAYS` ago. */
   PurgeErasedUsers = 'identity.purge-erased-users',
+  /** Erases the email and name of the unclaimed guests past their business's retention. */
+  EraseUnclaimedGuests = 'identity.erase-unclaimed-guests',
 }

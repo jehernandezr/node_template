@@ -6460,7 +6460,15 @@
           "customerSignUp": {
             "$ref": "#/components/schemas/CustomerSignUpMode"
           },
-          "customerGuests": { "$ref": "#/components/schemas/CustomerGuestMode" }
+          "customerGuests": {
+            "$ref": "#/components/schemas/CustomerGuestMode"
+          },
+          "customerGuestRetentionDays": {
+            "anyOf": [
+              { "type": "integer", "minimum": 1, "maximum": 3650 },
+              { "type": "null" }
+            ]
+          }
         },
         "required": [
           "id",
@@ -6470,7 +6478,8 @@
           "kind",
           "status",
           "customerSignUp",
-          "customerGuests"
+          "customerGuests",
+          "customerGuestRetentionDays"
         ],
         "description": "Tenant visible to its members."
       },
@@ -6491,6 +6500,12 @@
           "customerGuests": {
             "$ref": "#/components/schemas/CustomerGuestMode"
           },
+          "customerGuestRetentionDays": {
+            "anyOf": [
+              { "type": "integer", "minimum": 1, "maximum": 3650 },
+              { "type": "null" }
+            ]
+          },
           "createdAt": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
           }
@@ -6504,6 +6519,7 @@
           "status",
           "customerSignUp",
           "customerGuests",
+          "customerGuestRetentionDays",
           "createdAt"
         ],
         "description": "Tenant in the list of tenants of the platform."
@@ -6562,7 +6578,15 @@
           "customerSignUp": {
             "$ref": "#/components/schemas/CustomerSignUpMode"
           },
-          "customerGuests": { "$ref": "#/components/schemas/CustomerGuestMode" }
+          "customerGuests": {
+            "$ref": "#/components/schemas/CustomerGuestMode"
+          },
+          "customerGuestRetentionDays": {
+            "anyOf": [
+              { "type": "integer", "minimum": 1, "maximum": 3650 },
+              { "type": "null" }
+            ]
+          }
         },
         "additionalProperties": false,
         "description": "Partial changes of the current tenant."

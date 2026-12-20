@@ -14,6 +14,10 @@ import {
 import { ListTenantsUseCase } from '../list-tenants.use-case.ts';
 
 class FixedTenantCatalog extends TenantCatalog {
+  override guestRetentions(): never {
+    throw new Error('not used');
+  }
+
   readonly filters: TenantListingFilter[] = [];
 
   constructor(
@@ -42,6 +46,7 @@ function tenant(slug: string): TenantListItem {
     status: TenantLifecycle.Active,
     customerSignUp: CustomerSignUpMode.Closed,
     customerGuests: CustomerGuestMode.Closed,
+    customerGuestRetentionDays: null,
     createdAt: '2026-12-01T00:00:00.000Z',
   };
 }

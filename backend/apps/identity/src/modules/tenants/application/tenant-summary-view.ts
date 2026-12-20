@@ -19,6 +19,7 @@ export class TenantSummaryView {
       status: state.status,
       customerSignUp: state.customerSignUp,
       customerGuests: state.customerGuests,
+      customerGuestRetentionDays: state.customerGuestRetentionDays,
       ...(state.pinnedApiVersion === undefined
         ? {}
         : { pinnedApiVersion: state.pinnedApiVersion }),
@@ -43,6 +44,7 @@ export class TenantSummaryView {
       status: state.status,
       customerSignUp: state.customerSignUp,
       customerGuests: state.customerGuests,
+      customerGuestRetentionDays: state.customerGuestRetentionDays,
     };
   }
 }
