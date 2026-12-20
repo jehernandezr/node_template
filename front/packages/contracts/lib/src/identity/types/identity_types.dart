@@ -7535,6 +7535,172 @@ final class CustomerGuestClaims {
   int get hashCode => contractHash([guestIds]);
 }
 
+/// A phone the signed-in customer wants to verify, in E.164.
+@immutable
+final class CustomerPhoneVerificationRequest {
+  const CustomerPhoneVerificationRequest({required this.phone});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerPhoneVerificationRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerPhoneVerificationRequest(phone: json['phone'] as String);
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CustomerPhoneVerificationRequest: $error',
+        json,
+      );
+    }
+  }
+
+  /// Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits.
+  final String phone;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'phone': phone};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerPhoneVerificationRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerPhoneVerificationRequest &&
+          contractEquals(phone, other.phone);
+
+  @override
+  int get hashCode => contractHash([phone]);
+}
+
+/// The code the customer received by SMS.
+@immutable
+final class CustomerPhoneCodeRequest {
+  const CustomerPhoneCodeRequest({required this.code});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerPhoneCodeRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerPhoneCodeRequest(code: json['code'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerPhoneCodeRequest: $error', json);
+    }
+  }
+
+  /// One-time code received by SMS.
+  final String code;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'code': code};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerPhoneCodeRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerPhoneCodeRequest && contractEquals(code, other.code);
+
+  @override
+  int get hashCode => contractHash([code]);
+}
+
+/// Request of a sign-in code by SMS to the verified phone of a customer of the business named by its slug.
+@immutable
+final class CustomerSignInCodeRequest {
+  const CustomerSignInCodeRequest({required this.tenant, required this.phone});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerSignInCodeRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerSignInCodeRequest(
+        tenant: json['tenant'] as String,
+        phone: json['phone'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerSignInCodeRequest: $error', json);
+    }
+  }
+
+  final String tenant;
+
+  /// Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits.
+  final String phone;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenant': tenant,
+    'phone': phone,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerSignInCodeRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerSignInCodeRequest &&
+          contractEquals(tenant, other.tenant) &&
+          contractEquals(phone, other.phone);
+
+  @override
+  int get hashCode => contractHash([tenant, phone]);
+}
+
+/// Sign-in of a customer with the code sent by SMS to their verified phone.
+@immutable
+final class CustomerCodeSignInRequest {
+  const CustomerCodeSignInRequest({
+    required this.tenant,
+    required this.phone,
+    required this.code,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CustomerCodeSignInRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CustomerCodeSignInRequest(
+        tenant: json['tenant'] as String,
+        phone: json['phone'] as String,
+        code: json['code'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid CustomerCodeSignInRequest: $error', json);
+    }
+  }
+
+  final String tenant;
+
+  /// Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits.
+  final String phone;
+
+  /// One-time code received by SMS.
+  final String code;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenant': tenant,
+    'phone': phone,
+    'code': code,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CustomerCodeSignInRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomerCodeSignInRequest &&
+          contractEquals(tenant, other.tenant) &&
+          contractEquals(phone, other.phone) &&
+          contractEquals(code, other.code);
+
+  @override
+  int get hashCode => contractHash([tenant, phone, code]);
+}
+
 /// A customer account of a business.
 @immutable
 final class CustomerProfile {
@@ -7547,6 +7713,8 @@ final class CustomerProfile {
     required this.status,
     required this.createdAt,
     this.emailVerifiedAt,
+    this.phone,
+    this.phoneVerifiedAt,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -7567,6 +7735,10 @@ final class CustomerProfile {
         emailVerifiedAt: json['emailVerifiedAt'] == null
             ? null
             : DateTime.parse(json['emailVerifiedAt'] as String),
+        phone: json['phone'] as String?,
+        phoneVerifiedAt: json['phoneVerifiedAt'] == null
+            ? null
+            : DateTime.parse(json['phoneVerifiedAt'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid CustomerProfile: $error', json);
@@ -7589,6 +7761,11 @@ final class CustomerProfile {
 
   final DateTime? emailVerifiedAt;
 
+  /// Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits.
+  final String? phone;
+
+  final DateTime? phoneVerifiedAt;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -7600,6 +7777,9 @@ final class CustomerProfile {
     'createdAt': createdAt.toUtc().toIso8601String(),
     if (emailVerifiedAt case final value?)
       'emailVerifiedAt': value.toUtc().toIso8601String(),
+    'phone': ?phone,
+    if (phoneVerifiedAt case final value?)
+      'phoneVerifiedAt': value.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -7616,7 +7796,9 @@ final class CustomerProfile {
           contractEquals(locale, other.locale) &&
           contractEquals(status, other.status) &&
           contractEquals(createdAt, other.createdAt) &&
-          contractEquals(emailVerifiedAt, other.emailVerifiedAt);
+          contractEquals(emailVerifiedAt, other.emailVerifiedAt) &&
+          contractEquals(phone, other.phone) &&
+          contractEquals(phoneVerifiedAt, other.phoneVerifiedAt);
 
   @override
   int get hashCode => contractHash([
@@ -7628,6 +7810,8 @@ final class CustomerProfile {
     status,
     createdAt,
     emailVerifiedAt,
+    phone,
+    phoneVerifiedAt,
   ]);
 }
 

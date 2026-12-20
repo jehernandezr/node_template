@@ -3,6 +3,7 @@ import type {
   EmailTemplate,
   NotificationChannel,
   NotificationType,
+  SmsTemplate,
   TemplateParameter,
 } from '../enums/notifications.enum.ts';
 
@@ -59,6 +60,18 @@ export interface SendEmailInput {
   locale?: string;
   parameters: TemplateParameterValue[];
 }
+
+/** Text message with a one-time code to send to a phone number. */
+export interface SendSmsInput {
+  template: SmsTemplate;
+  /** Number in E.164. */
+  to: string;
+  locale?: string;
+  code: string;
+}
+
+/** Result of sending a text message: the message was handed to the provider. */
+export type SendSmsResult = Record<string, never>;
 
 /** Result of sending a transactional email. */
 export interface SendEmailResult {

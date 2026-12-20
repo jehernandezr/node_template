@@ -9,6 +9,7 @@ import { ChangeCustomerPasswordUseCase } from './application/change-customer-pas
 import { ConfirmCustomerEmailUseCase } from './application/confirm-customer-email.use-case.ts';
 import { CustomerGuests } from './application/customer-guests.ts';
 import { CustomerLogins } from './application/customer-logins.ts';
+import { CustomerPhones } from './application/customer-phones.ts';
 import { CustomerProfiles } from './application/customer-profiles.ts';
 import { ManageCustomerCatalogUseCase } from './application/manage-customer-catalog.use-case.ts';
 import { ManageCustomerGrantsUseCase } from './application/manage-customer-grants.use-case.ts';
@@ -16,6 +17,7 @@ import { ManageCustomerGroupsUseCase } from './application/manage-customer-group
 import { LinkCustomerAccountUseCase } from './application/link-customer-account.use-case.ts';
 import { SignInCustomerUseCase } from './application/sign-in-customer.use-case.ts';
 import { SignUpCustomerUseCase } from './application/sign-up-customer.use-case.ts';
+import { EphemeralCustomerPhoneCodes } from './adapters/ephemeral-customer-phone-codes.ts';
 import { CustomersTenantMoveManifest } from './adapters/customers-tenant-move.manifest.ts';
 import {
   customersModuleCatalogMigrations,
@@ -25,10 +27,12 @@ import { CustomersCoreModule } from './customers-core.module.ts';
 import { CustomerAccessController } from './handlers/customer-access.controller.ts';
 import { CustomersController } from './handlers/customers.controller.ts';
 import { CustomersInternalHandler } from './handlers/customers.internal.ts';
+import { CustomerPhoneCodes } from './ports/customer-phone-codes.ts';
 
 /**
  * The customers of each tenant's business: their accounts, separate per business, sign-up when the business takes
- * it, email verification, sign-in into customer sessions, guests who buy without an account and their claim,
+ * it, email verification, sign-in into customer sessions with a password or an SMS code to a verified phone, guests
+ * who buy without an account and their claim,
  * logins joined across businesses, the staff's list of
  * customers and the access rules the business gives its customers: a permission catalog, rule sets, groups and
  * grants.
@@ -51,6 +55,8 @@ import { CustomersInternalHandler } from './handlers/customers.internal.ts';
     CustomerProfiles,
     CustomerLogins,
     CustomerGuests,
+    CustomerPhones,
+    { provide: CustomerPhoneCodes, useClass: EphemeralCustomerPhoneCodes },
     LinkCustomerAccountUseCase,
     ChangeCustomerPasswordUseCase,
     ManageCustomerCatalogUseCase,

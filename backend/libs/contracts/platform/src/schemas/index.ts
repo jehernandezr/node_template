@@ -3,6 +3,7 @@ export * from './empty.schema.ts';
 export * from './id.schema.ts';
 export * from './money.schema.ts';
 export * from './pagination.schema.ts';
+export * from './phone-number.schema.ts';
 export * from './problem-details.schema.ts';
 export * from './tenant-directory.schema.ts';
 export * from './tenant-move.schema.ts';

@@ -471,6 +471,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This business does not sell to guests. Sign in or create an account to buy.';
 
   @override
+  String get error_identity_customer_phone_code_invalid =>
+      'The code is wrong or expired. Ask for a new one.';
+
+  @override
+  String get error_identity_customer_phone_taken =>
+      'Another account of this business already uses this phone.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'That permission is not in this business\'s customer permission catalog.';
 

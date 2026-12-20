@@ -10,6 +10,7 @@ import { internalHttpConfigSchema } from '@platform/service';
 import { NotificationsDefaults } from './shared/constants/notifications-defaults.constants.ts';
 import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.ts';
 import { PushSenderKind } from './shared/enums/push-sender-kind.enum.ts';
+import { SmsSenderKind } from './shared/enums/sms-sender-kind.enum.ts';
 
 /** Outside `local`, email goes out through SES only; `memory` keeps it in the process. */
 const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
@@ -31,6 +32,16 @@ const PUSH_SENDER = new EnvironmentAllowance<PushSenderKind>(
   },
 );
 
+/** `dev` may keep SMS in memory to spare the cost; `staging` and `prod` send them through SNS. */
+const SMS_SENDER = new EnvironmentAllowance<SmsSenderKind>(
+  'NOTIFICATIONS_SMS_SENDER',
+  {
+    [DeployEnvironment.Dev]: [SmsSenderKind.Memory, SmsSenderKind.Sns],
+    [DeployEnvironment.Staging]: [SmsSenderKind.Sns],
+    [DeployEnvironment.Prod]: [SmsSenderKind.Sns],
+  },
+);
+
 /** Notifications configuration. The libraries read their own (database, Valkey, auth, real time) through their section. */
 export const notificationsConfigSchema = serviceConfigSchema
   .extend({
@@ -44,6 +55,9 @@ export const notificationsConfigSchema = serviceConfigSchema
     NOTIFICATIONS_PUSH_SENDER: z
       .enum(PushSenderKind)
       .default(PushSenderKind.Memory),
+    NOTIFICATIONS_SMS_SENDER: z
+      .enum(SmsSenderKind)
+      .default(SmsSenderKind.Memory),
     NOTIFICATIONS_INBOX_RETENTION_DAYS: envNumber({ min: 1 }).default(
       NotificationsDefaults.inboxRetentionDays,
     ),
@@ -61,6 +75,11 @@ export const notificationsConfigSchema = serviceConfigSchema
     PUSH_SENDER.check(
       config.DEPLOY_ENVIRONMENT,
       config.NOTIFICATIONS_PUSH_SENDER,
+      ctx,
+    );
+    SMS_SENDER.check(
+      config.DEPLOY_ENVIRONMENT,
+      config.NOTIFICATIONS_SMS_SENDER,
       ctx,
     );
   });

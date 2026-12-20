@@ -368,6 +368,25 @@ run "files_only_where_asked" {
   }
 }
 
+run "sms_only_where_asked_and_never_to_a_topic" {
+  command = plan
+
+  variables {
+    api     = { runtime = "fargate", sms_send = true }
+    workers = { commands = { queue = "identity-commands" } }
+  }
+
+  assert {
+    condition     = contains(keys(local.policies["api"]), "sms-send") && !contains(keys(local.policies["worker-commands"]), "sms-send") && !contains(keys(local.policies["migrate"]), "sms-send")
+    error_message = "Only the component that asks for SMS may send them."
+  }
+
+  assert {
+    condition     = jsondecode(local.policies["api"]["sms-send"]).Statement[0].NotResource == ["arn:aws:sns:*:*:*"] && jsondecode(local.policies["api"]["sms-send"]).Statement[0].Action == ["sns:Publish"]
+    error_message = "The SMS policy publishes to phone numbers only, never to a topic."
+  }
+}
+
 run "the_connect_timeout_reaches_every_component" {
   command = plan
 

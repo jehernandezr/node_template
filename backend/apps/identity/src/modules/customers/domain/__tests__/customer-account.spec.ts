@@ -34,6 +34,20 @@ describe('CustomerAccount', () => {
     expect(account.snapshot().emailVerifiedAt).toEqual(at);
   });
 
+  it('stores a verified phone only on an active account, replacing the previous one', () => {
+    const account = aNewAccount();
+    const at = clock.now();
+
+    expect(account.verifyPhone('+573001234567', at)).toBe(false);
+    account.verifyEmail(at);
+    expect(account.verifyPhone('+573001234567', at)).toBe(true);
+    expect(account.verifyPhone('+573005550000', at)).toBe(true);
+    expect(account.snapshot()).toMatchObject({
+      phone: '+573005550000',
+      phoneVerifiedAt: at,
+    });
+  });
+
   it('keeps a new hash of the same password', () => {
     const account = aNewAccount();
 

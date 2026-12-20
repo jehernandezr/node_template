@@ -2312,6 +2312,111 @@ abstract final class IdentityRoutes {
         decodeResponse: CustomerGuestClaims.fromJson,
       );
 
+  /// Sends a code by SMS to the phone the customer wants to add. Responds accepted; a few codes per hour at most.
+  ///
+  /// `POST /v1/customer/me/phone-verifications`
+  static const startCustomerPhoneVerification =
+      RouteDescriptor<CustomerPhoneVerificationRequest, void>(
+        id: 'identity.customer.me.phone-verifications.create',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/phone-verifications',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 202,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerPhoneVerificationRequest.encode,
+        validateRequest: CustomerPhoneVerificationRequestSchema.validate,
+      );
+
+  /// Confirms the code sent by SMS and stores the phone as verified. Responds with the account.
+  ///
+  /// `POST /v1/customer/me/phone-verifications/confirm`
+  static const confirmCustomerPhone =
+      RouteDescriptor<CustomerPhoneCodeRequest, CustomerProfile>(
+        id: 'identity.customer.me.phone-verifications.confirm',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/phone-verifications/confirm',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.CUSTOMER.PHONE_CODE_INVALID',
+          'IDENTITY.CUSTOMER.PHONE_TAKEN',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerPhoneCodeRequest.encode,
+        validateRequest: CustomerPhoneCodeRequestSchema.validate,
+        validateResponse: CustomerProfileSchema.validateIncoming,
+        decodeResponse: CustomerProfile.fromJson,
+      );
+
+  /// Sends a sign-in code by SMS to the verified phone of a customer of the business. Responds accepted without revealing whether the phone has an account.
+  ///
+  /// `POST /v1/customer/sign-in-codes`
+  static const requestCustomerSignInCode =
+      RouteDescriptor<CustomerSignInCodeRequest, void>(
+        id: 'identity.customer.sign-in-codes.create',
+        method: HttpMethod.post,
+        path: '/v1/customer/sign-in-codes',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 202,
+        errors: <String>['PLATFORM.RATE_LIMIT.EXCEEDED'],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerSignInCodeRequest.encode,
+        validateRequest: CustomerSignInCodeRequestSchema.validate,
+      );
+
+  /// Signs a customer in at the business with the code sent by SMS to their verified phone. Responds with a customer session.
+  ///
+  /// `POST /v1/customer/sign-in-codes/verify`
+  static const signInCustomerWithCode =
+      RouteDescriptor<CustomerCodeSignInRequest, SessionTokens>(
+        id: 'identity.customer.sign-in-codes.verify',
+        method: HttpMethod.post,
+        path: '/v1/customer/sign-in-codes/verify',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.AUTH.INVALID_CREDENTIALS',
+          'PLATFORM.RATE_LIMIT.EXCEEDED',
+        ],
+        requiresAuth: false,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: CustomerCodeSignInRequest.encode,
+        validateRequest: CustomerCodeSignInRequestSchema.validate,
+        validateResponse: SessionTokensSchema.validateIncoming,
+        decodeResponse: SessionTokens.fromJson,
+      );
+
   /// Returns the account of the signed-in customer.
   ///
   /// `GET /v1/customer/me`

@@ -4,7 +4,7 @@ state_bucket = "node-template-prod-tfstate"
 service_name = "notifications"
 
 # API runtime and what it may use. The service stack runs it with the routes and sizes of its own tfvars.
-api = { runtime = "fargate", ses_send = true }
+api = { runtime = "fargate", ses_send = true, sms_send = true }
 
 # Realtime runs on Fargate; it neither publishes nor consumes.
 realtime = {}
@@ -20,6 +20,7 @@ workers = {
 environment_variables = {
   NOTIFICATIONS_EMAIL_SENDER         = "ses"
   NOTIFICATIONS_PUSH_SENDER          = "none"
+  NOTIFICATIONS_SMS_SENDER           = "sns"
   NOTIFICATIONS_FROM_ADDRESS         = "no-reply@example.com"
   NOTIFICATIONS_INBOX_RETENTION_DAYS = "90"
   REALTIME_TRANSPORTS                = "sse,socketio"

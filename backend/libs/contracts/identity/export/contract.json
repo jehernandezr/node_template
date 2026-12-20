@@ -109,7 +109,8 @@
         { "name": "EmailOtp", "value": "email_otp" },
         { "name": "Totp", "value": "totp" },
         { "name": "RecoveryCode", "value": "recovery_code" },
-        { "name": "Guest", "value": "guest" }
+        { "name": "Guest", "value": "guest" },
+        { "name": "Sms", "value": "sms" }
       ]
     },
     "TokenAudience": {
@@ -350,6 +351,14 @@
         {
           "name": "CustomerGuestsClosed",
           "value": "IDENTITY.CUSTOMER.GUESTS_CLOSED"
+        },
+        {
+          "name": "CustomerPhoneCodeInvalid",
+          "value": "IDENTITY.CUSTOMER.PHONE_CODE_INVALID"
+        },
+        {
+          "name": "CustomerPhoneTaken",
+          "value": "IDENTITY.CUSTOMER.PHONE_TAKEN"
         },
         {
           "name": "CustomerAccessPermissionUnknown",
@@ -653,6 +662,22 @@
         {
           "name": "ClaimCustomerGuests",
           "value": "identity.customer.me.guest-claims"
+        },
+        {
+          "name": "StartCustomerPhoneVerification",
+          "value": "identity.customer.me.phone-verifications.create"
+        },
+        {
+          "name": "ConfirmCustomerPhone",
+          "value": "identity.customer.me.phone-verifications.confirm"
+        },
+        {
+          "name": "RequestCustomerSignInCode",
+          "value": "identity.customer.sign-in-codes.create"
+        },
+        {
+          "name": "SignInCustomerWithCode",
+          "value": "identity.customer.sign-in-codes.verify"
         }
       ]
     },
@@ -801,6 +826,7 @@
   "constants": {
     "IdentityLimits": {
       "emailMaxLength": 254,
+      "phoneCodeLength": 6,
       "passwordMaxLength": 128,
       "deviceIdMaxLength": 512,
       "deviceNameMaxLength": 120,
@@ -956,7 +982,8 @@
         "email_otp",
         "totp",
         "recovery_code",
-        "guest"
+        "guest",
+        "sms"
       ],
       "description": "Method with which the session was authenticated (amr)."
     },
@@ -3589,6 +3616,65 @@
       "required": ["guestIds"],
       "description": "The guests taken into the account: those that bought with its email at the business."
     },
+    "CustomerPhoneVerificationRequest": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{6,14}$",
+          "description": "Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits."
+        }
+      },
+      "required": ["phone"],
+      "additionalProperties": false,
+      "description": "A phone the signed-in customer wants to verify, in E.164."
+    },
+    "CustomerPhoneCodeRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$",
+          "description": "One-time code received by SMS."
+        }
+      },
+      "required": ["code"],
+      "additionalProperties": false,
+      "description": "The code the customer received by SMS."
+    },
+    "CustomerSignInCodeRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{6,14}$",
+          "description": "Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits."
+        }
+      },
+      "required": ["tenant", "phone"],
+      "additionalProperties": false,
+      "description": "Request of a sign-in code by SMS to the verified phone of a customer of the business named by its slug."
+    },
+    "CustomerCodeSignInRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": { "$ref": "#/schemas/TenantSlug" },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{6,14}$",
+          "description": "Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$",
+          "description": "One-time code received by SMS."
+        }
+      },
+      "required": ["tenant", "phone", "code"],
+      "additionalProperties": false,
+      "description": "Sign-in of a customer with the code sent by SMS to their verified phone."
+    },
     "CustomerProfile": {
       "type": "object",
       "properties": {
@@ -3614,6 +3700,14 @@
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         },
         "emailVerifiedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{6,14}$",
+          "description": "Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits."
+        },
+        "phoneVerifiedAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         }
       },
@@ -6214,6 +6308,91 @@
       "description": "Takes into the account the guests that bought with its email at the business and closes their sessions."
     },
     {
+      "name": "startCustomerPhoneVerification",
+      "id": "identity.customer.me.phone-verifications.create",
+      "method": "POST",
+      "path": "/v1/customer/me/phone-verifications",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerPhoneVerificationRequest" },
+      "response": null,
+      "successStatus": 202,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Sends a code by SMS to the phone the customer wants to add. Responds accepted; a few codes per hour at most."
+    },
+    {
+      "name": "confirmCustomerPhone",
+      "id": "identity.customer.me.phone-verifications.confirm",
+      "method": "POST",
+      "path": "/v1/customer/me/phone-verifications/confirm",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerPhoneCodeRequest" },
+      "response": { "$ref": "#/schemas/CustomerProfile" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "IDENTITY.CUSTOMER.PHONE_CODE_INVALID",
+        "IDENTITY.CUSTOMER.PHONE_TAKEN",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "customer" },
+      "description": "Confirms the code sent by SMS and stores the phone as verified. Responds with the account."
+    },
+    {
+      "name": "requestCustomerSignInCode",
+      "id": "identity.customer.sign-in-codes.create",
+      "method": "POST",
+      "path": "/v1/customer/sign-in-codes",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerSignInCodeRequest" },
+      "response": null,
+      "successStatus": 202,
+      "errors": ["PLATFORM.RATE_LIMIT.EXCEEDED"],
+      "access": { "kind": "public" },
+      "description": "Sends a sign-in code by SMS to the verified phone of a customer of the business. Responds accepted without revealing whether the phone has an account."
+    },
+    {
+      "name": "signInCustomerWithCode",
+      "id": "identity.customer.sign-in-codes.verify",
+      "method": "POST",
+      "path": "/v1/customer/sign-in-codes/verify",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CustomerCodeSignInRequest" },
+      "response": { "$ref": "#/schemas/SessionTokens" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.AUTH.INVALID_CREDENTIALS",
+        "PLATFORM.RATE_LIMIT.EXCEEDED"
+      ],
+      "access": { "kind": "public" },
+      "description": "Signs a customer in at the business with the code sent by SMS to their verified phone. Responds with a customer session."
+    },
+    {
       "name": "getCustomerProfile",
       "id": "identity.customer.me.get",
       "method": "GET",
@@ -7961,6 +8140,24 @@
         "audience": "public",
         "messageKey": "error_identity_customer_guests_closed",
         "description": "This business does not sell to guests."
+      },
+      {
+        "name": "CustomerPhoneCodeInvalid",
+        "code": "IDENTITY.CUSTOMER.PHONE_CODE_INVALID",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_phone_code_invalid",
+        "description": "The code is wrong, expired or used up. Ask for a new one."
+      },
+      {
+        "name": "CustomerPhoneTaken",
+        "code": "IDENTITY.CUSTOMER.PHONE_TAKEN",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_identity_customer_phone_taken",
+        "description": "Another account of this business already uses this phone."
       },
       {
         "name": "CustomerAccessPermissionUnknown",

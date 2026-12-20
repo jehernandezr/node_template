@@ -134,6 +134,8 @@
   "error_identity_service_account_disabled": "La cuenta de servicio está deshabilitada.",
   "error_identity_customer_sign_up_closed": "Este negocio no está aceptando nuevas cuentas de clientes.",
   "error_identity_customer_guests_closed": "Este negocio no vende a invitados. Inicia sesión o crea una cuenta para comprar.",
+  "error_identity_customer_phone_code_invalid": "El código es incorrecto o venció. Pide uno nuevo.",
+  "error_identity_customer_phone_taken": "Otra cuenta de este negocio ya usa este teléfono.",
   "error_identity_customer_access_permission_unknown": "Ese permiso no está en el catálogo de permisos de clientes de este negocio.",
   "error_identity_customer_access_permission_in_use": "Un conjunto de reglas o una concesión todavía usa este permiso.",
   "error_identity_customer_access_grant_invalid": "Una concesión debe dar exactamente un conjunto de reglas o un permiso.",

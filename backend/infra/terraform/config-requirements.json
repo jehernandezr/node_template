@@ -297,6 +297,7 @@
       "NOTIFICATIONS_FROM_ADDRESS": "required",
       "NOTIFICATIONS_INBOX_RETENTION_DAYS": "optional",
       "NOTIFICATIONS_PUSH_SENDER": "optional",
+      "NOTIFICATIONS_SMS_SENDER": "optional",
       "OTEL_METRIC_EXPORT_INTERVAL": "optional",
       "OTEL_SDK_DISABLED": "optional",
       "OTEL_TRACES_SAMPLER_ARG": "optional",

@@ -244,7 +244,8 @@ enum AuthMethodReference {
   emailOtp('email_otp'),
   totp('totp'),
   recoveryCode('recovery_code'),
-  guest('guest');
+  guest('guest'),
+  sms('sms');
 
   const AuthMethodReference(this.wireCode);
 
@@ -948,6 +949,22 @@ enum IdentityErrorCode {
     messageKey: 'error_identity_customer_guests_closed',
   ),
 
+  /// The code is wrong, expired or used up. Ask for a new one.
+  customerPhoneCodeInvalid(
+    'IDENTITY.CUSTOMER.PHONE_CODE_INVALID',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_identity_customer_phone_code_invalid',
+  ),
+
+  /// Another account of this business already uses this phone.
+  customerPhoneTaken(
+    'IDENTITY.CUSTOMER.PHONE_TAKEN',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_identity_customer_phone_taken',
+  ),
+
   /// A permission is not defined in the business catalog.
   customerAccessPermissionUnknown(
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN',
@@ -1165,7 +1182,13 @@ enum IdentityRoute {
   switchCustomerBusiness('identity.customer.switch'),
   changeCustomerPassword('identity.customer.me.password'),
   startCustomerGuestSession('identity.customer.guest-sessions.create'),
-  claimCustomerGuests('identity.customer.me.guest-claims');
+  claimCustomerGuests('identity.customer.me.guest-claims'),
+  startCustomerPhoneVerification(
+    'identity.customer.me.phone-verifications.create',
+  ),
+  confirmCustomerPhone('identity.customer.me.phone-verifications.confirm'),
+  requestCustomerSignInCode('identity.customer.sign-in-codes.create'),
+  signInCustomerWithCode('identity.customer.sign-in-codes.verify');
 
   const IdentityRoute(this.wireCode);
 

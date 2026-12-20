@@ -18,6 +18,7 @@ variable "api" {
     runtime      = string
     files_access = optional(bool, false)
     ses_send     = optional(bool, false)
+    sms_send     = optional(bool, false)
   })
   default = null
 
@@ -33,6 +34,7 @@ variable "realtime" {
     publish      = optional(bool, false)
     files_access = optional(bool, false)
     ses_send     = optional(bool, false)
+    sms_send     = optional(bool, false)
   })
   default = null
 }
@@ -43,6 +45,7 @@ variable "workers" {
     queue        = optional(string)
     files_access = optional(bool, false)
     ses_send     = optional(bool, false)
+    sms_send     = optional(bool, false)
   }))
   default = {}
 }
@@ -53,6 +56,7 @@ variable "consumers" {
     queue        = string
     files_access = optional(bool, false)
     ses_send     = optional(bool, false)
+    sms_send     = optional(bool, false)
   }))
   default = {}
 }

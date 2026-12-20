@@ -7,6 +7,10 @@ import { Column, Entity, Index } from 'typeorm';
   unique: true,
   where: `"status" IN ('pending_verification', 'active')`,
 })
+@Index('customer_accounts_tenant_registered_phone_key', ['tenantId', 'phone'], {
+  unique: true,
+  where: `"phone" IS NOT NULL AND "status" IN ('pending_verification', 'active')`,
+})
 @Index('customer_accounts_tenant_guest_email_idx', ['tenantId', 'email'], {
   where: `"status" = 'guest'`,
 })
@@ -33,6 +37,12 @@ export class CustomerAccountEntity extends AuditedEntity {
 
   @TimestampColumn.optional('email_verified_at')
   emailVerifiedAt!: Date | null;
+
+  @Column({ type: 'varchar', length: 16, name: 'phone', nullable: true })
+  phone!: string | null;
+
+  @TimestampColumn.optional('phone_verified_at')
+  phoneVerifiedAt!: Date | null;
 
   @Column({ type: 'uuid', name: 'claimed_by', nullable: true })
   claimedBy!: string | null;

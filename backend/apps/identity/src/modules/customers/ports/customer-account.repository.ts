@@ -24,6 +24,13 @@ export abstract class CustomerAccountRepository {
   abstract findByEmail(email: string): Promise<CustomerAccount | null>;
 
   /**
+   * Reads the active account that verified a phone at the business.
+   * @param phone Phone in E.164.
+   * @returns The account, or `null`.
+   */
+  abstract findByPhone(phone: string): Promise<CustomerAccount | null>;
+
+  /**
    * Reads the unclaimed guests that bought with an email at the business.
    * @param email Normalized email.
    * @returns The guests, oldest first.

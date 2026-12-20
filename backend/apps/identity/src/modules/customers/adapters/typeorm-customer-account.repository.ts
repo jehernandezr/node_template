@@ -46,6 +46,18 @@ export class TypeOrmCustomerAccountRepository
     return row === null ? null : TypeOrmCustomerAccountRepository.toDomain(row);
   }
 
+  async findByPhone(phone: string): Promise<CustomerAccount | null> {
+    const tenantId = this.tenantId();
+    const row = await this.readPrimary((manager) =>
+      manager.findOneBy(CustomerAccountEntity, {
+        phone,
+        tenantId,
+        status: CustomerStatus.Active,
+      }),
+    );
+    return row === null ? null : TypeOrmCustomerAccountRepository.toDomain(row);
+  }
+
   async findGuests(email: string): Promise<readonly CustomerAccount[]> {
     const tenantId = this.tenantId();
     const rows = await this.readPrimary((manager) =>
@@ -106,6 +118,10 @@ export class TypeOrmCustomerAccountRepository
       ...(row.emailVerifiedAt === null
         ? {}
         : { emailVerifiedAt: row.emailVerifiedAt }),
+      ...(row.phone === null ? {} : { phone: row.phone }),
+      ...(row.phoneVerifiedAt === null
+        ? {}
+        : { phoneVerifiedAt: row.phoneVerifiedAt }),
       ...(row.claimedBy === null ? {} : { claimedBy: row.claimedBy }),
       ...(row.claimedAt === null ? {} : { claimedAt: row.claimedAt }),
       createdAt: row.createdAt ?? new Date(0),
@@ -124,6 +140,8 @@ export class TypeOrmCustomerAccountRepository
     row.status = state.status;
     row.passwordHash = state.passwordHash;
     row.emailVerifiedAt = state.emailVerifiedAt ?? null;
+    row.phone = state.phone ?? null;
+    row.phoneVerifiedAt = state.phoneVerifiedAt ?? null;
     row.claimedBy = state.claimedBy ?? null;
     row.claimedAt = state.claimedAt ?? null;
     row.createdAt = state.createdAt;

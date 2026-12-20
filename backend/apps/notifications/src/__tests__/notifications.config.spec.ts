@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.ts';
 import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.ts';
+import { SmsSenderKind } from '../shared/enums/sms-sender-kind.enum.ts';
 import { notificationsConfigSchema } from '../notifications.config.ts';
 
 const environment = (values: ConfigEnv): ConfigEnv => ({
@@ -26,6 +27,7 @@ const deployed = (
   DEPLOY_ENVIRONMENT: deployEnvironment,
   NOTIFICATIONS_EMAIL_SENDER: EmailSenderKind.Ses,
   NOTIFICATIONS_PUSH_SENDER: PushSenderKind.None,
+  NOTIFICATIONS_SMS_SENDER: SmsSenderKind.Sns,
   ...values,
 });
 
@@ -78,6 +80,29 @@ describe('notificationsConfigSchema', () => {
           }),
         ),
       ).toEqual(['NOTIFICATIONS_PUSH_SENDER']);
+    },
+  );
+
+  it('keeps SMS in memory or sends them through SNS in dev', () => {
+    for (const sender of Object.values(SmsSenderKind)) {
+      expect(
+        issues(
+          deployed(DeployEnvironment.Dev, { NOTIFICATIONS_SMS_SENDER: sender }),
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it.each([DeployEnvironment.Staging, DeployEnvironment.Prod])(
+    'sends SMS only through SNS in %s',
+    (deployEnvironment) => {
+      expect(
+        issues(
+          deployed(deployEnvironment, {
+            NOTIFICATIONS_SMS_SENDER: SmsSenderKind.Memory,
+          }),
+        ),
+      ).toEqual(['NOTIFICATIONS_SMS_SENDER']);
     },
   );
 });

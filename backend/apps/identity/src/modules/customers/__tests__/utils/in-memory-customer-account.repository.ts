@@ -36,6 +36,16 @@ export class InMemoryCustomerAccountRepository extends CustomerAccountRepository
     );
   }
 
+  override async findByPhone(phone: string): Promise<CustomerAccount | null> {
+    return this.copy(
+      this.owned().find(
+        (account) =>
+          account.snapshot().phone === phone &&
+          account.snapshot().status === CustomerStatus.Active,
+      ),
+    );
+  }
+
   override async findGuests(
     email: string,
   ): Promise<readonly CustomerAccount[]> {

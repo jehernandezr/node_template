@@ -421,6 +421,11 @@
         ],
         "description": "Transactional email template."
       },
+      "SmsTemplate": {
+        "type": "string",
+        "enum": ["sign_in_code", "phone_verification"],
+        "description": "Text message template, each with a one-time code."
+      },
       "TemplateParameter": {
         "type": "string",
         "enum": [
@@ -476,6 +481,28 @@
         },
         "required": ["messageId"],
         "description": "Transactional email accepted for sending."
+      },
+      "SendSmsInput": {
+        "type": "object",
+        "properties": {
+          "template": { "$ref": "#/components/schemas/SmsTemplate" },
+          "to": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{6,14}$",
+            "description": "Phone number in E.164: a plus sign, the country code and the number, up to fifteen digits."
+          },
+          "locale": { "type": "string", "minLength": 2, "maxLength": 35 },
+          "code": { "type": "string", "pattern": "^\\d{4,10}$" }
+        },
+        "required": ["template", "to", "code"],
+        "additionalProperties": false,
+        "description": "Text message with a one-time code to send to a phone number."
+      },
+      "SendSmsResult": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Text message handed to the provider."
       },
       "NotifyUserInput": {
         "type": "object",

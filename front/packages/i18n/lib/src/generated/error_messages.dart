@@ -160,6 +160,9 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_identity_customer_sign_up_closed,
     'IDENTITY.CUSTOMER.GUESTS_CLOSED' =>
       l10n.error_identity_customer_guests_closed,
+    'IDENTITY.CUSTOMER.PHONE_CODE_INVALID' =>
+      l10n.error_identity_customer_phone_code_invalid,
+    'IDENTITY.CUSTOMER.PHONE_TAKEN' => l10n.error_identity_customer_phone_taken,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_UNKNOWN' =>
       l10n.error_identity_customer_access_permission_unknown,
     'IDENTITY.CUSTOMER_ACCESS.PERMISSION_IN_USE' =>
