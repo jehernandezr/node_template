@@ -1278,6 +1278,7 @@ enum IdentityRpc {
   eraseUser('identity.users.erase.v1'),
   restoreUser('identity.users.restore.v1'),
   listPushTargets('identity.devices.list-push-targets.v1'),
+  dropPushToken('identity.devices.drop-push-token.v1'),
   listMembersByPermission('identity.members.list-by-permission.v1'),
   tenantMoveSync('identity.tenant-move.sync.v1'),
   tenantMoveFinalize('identity.tenant-move.finalize.v1'),
