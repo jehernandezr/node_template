@@ -80,7 +80,7 @@
       },
       "subscriptions": [],
       "consumer": "billing",
-      "producers": ["identity", "notifications", "reports", "tasks"],
+      "producers": ["files", "identity", "notifications", "reports", "tasks"],
       "description": "Usage batches sent by the metering services."
     },
     {
@@ -354,7 +354,7 @@
       "target": "billing-usage",
       "targetKind": "queue",
       "owner": "billing",
-      "producers": ["identity", "notifications", "reports", "tasks"]
+      "producers": ["files", "identity", "notifications", "reports", "tasks"]
     },
     {
       "type": "files.file.deleted.v1",
@@ -558,7 +558,7 @@
       "tasks"
     ],
     "billing": ["identity"],
-    "files": ["identity"],
+    "files": ["billing", "identity"],
     "identity": [
       "billing",
       "files",

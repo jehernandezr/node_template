@@ -328,7 +328,7 @@
       "messages": [
         { "$ref": "#/channels/billing-usage/messages/billing.usage.record.v1" }
       ],
-      "x-producers": ["identity", "notifications", "reports", "tasks"]
+      "x-producers": ["files", "identity", "notifications", "reports", "tasks"]
     },
     "billing-identity.receive": {
       "action": "receive",

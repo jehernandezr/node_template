@@ -5,6 +5,7 @@ import {
   FilesLimits,
   type UploadIntent,
 } from '@contracts/files';
+import { BillingErrorCode, UsageMetric } from '@contracts/billing';
 import { FileKeys } from '@platform/files';
 import { DurationMs } from '@platform/kernel';
 import { FilesHarness } from '../../__tests__/utils/index.ts';
@@ -227,5 +228,51 @@ describe('file flow', () => {
         harness.complete.execute(harness.command(bypassed.file.id)),
       ),
     ).rejects.toMatchObject({ code: FilesErrorCode.UploadMismatch });
+  });
+
+  it('refuses an intent that does not fit in the storage of the plan, counting the pending ones', async () => {
+    const harness = new FilesHarness();
+    harness.quotas.set(FilesHarness.TENANT, UsageMetric.StorageGb, 1, 0);
+    const large = (size: number) =>
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.createIntent.execute({
+          tenantId: FilesHarness.TENANT,
+          actor: FilesHarness.ANA,
+          fileName: 'archive.zip',
+          contentType: 'application/zip',
+          size,
+        }),
+      );
+
+    await large(600_000_000);
+
+    await expect(large(400_000_001)).rejects.toMatchObject({
+      code: BillingErrorCode.QuotaExceeded,
+      details: { metric: UsageMetric.StorageGb, limit: 1, used: 1 },
+    });
+    await expect(large(400_000_000)).resolves.toMatchObject({
+      file: { status: FileStatus.PendingUpload },
+    });
+  });
+
+  it('reports the storage of the ready files of each tenant in whole gigabytes', async () => {
+    const harness = new FilesHarness();
+    const created = await intent(harness);
+    await harness.client.follow(FilesHarness.signed(created.upload), bytes);
+    await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.complete.execute(harness.command(created.file.id)),
+    );
+    await intent(harness);
+
+    const reported = await harness.reportStorage.execute();
+
+    expect(reported).toBe(1);
+    expect(harness.usage.recorded).toEqual([
+      {
+        tenantId: FilesHarness.TENANT,
+        metric: UsageMetric.StorageGb,
+        quantity: 1,
+      },
+    ]);
   });
 });

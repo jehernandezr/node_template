@@ -1,3 +1,4 @@
+import { BillingErrorCode, UsageMetric } from '@contracts/billing';
 import {
   EraseFilesUserDataRpc,
   FileStatus,
@@ -15,11 +16,13 @@ import {
   ContainerRuntime,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
+import { UsageCounterStore } from '@platform/metering';
 import { UserErasures } from '@platform/persistence';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { FileRecord } from '../modules/files/domain/file-record.ts';
+import { ReportStorageUsageJob } from '../modules/files/handlers/report-storage-usage.job.ts';
 import { PurgeErasedUploadersJob } from '../modules/files/handlers/purge-erased-uploaders.job.ts';
 import { FilesDefaults } from '../shared/constants/files-defaults.constants.ts';
 import { FileMaintenance } from '../modules/files/ports/file-maintenance.ts';
@@ -48,6 +51,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     const app = new FilesTestApp();
 
     beforeAll(async () => {
+      app.billing.limit(FilesTestApp.TENANT_B, UsageMetric.StorageGb, 1);
       await app.start();
     });
 
@@ -326,6 +330,45 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT user_id FROM user_erasures WHERE user_id = '${erased}'`,
         ),
       ).resolves.toEqual([]);
+    });
+
+    it('refuses an intent past the storage of the plan and reports the storage of each tenant', async () => {
+      const client = await app.clientOf({
+        userId: BEA,
+        tenantId: FilesTestApp.TENANT_B,
+      });
+      const intentOf = (size: number) =>
+        client.post('/v1/files/upload-intents', {
+          body: {
+            fileName: 'archive.zip',
+            contentType: 'application/zip',
+            size,
+          },
+        });
+      const hundredMib = 100 * 1024 * 1024;
+      for (let i = 0; i < 9; i += 1) {
+        expect((await intentOf(hundredMib)).status).toBe(201);
+      }
+
+      const refused = await intentOf(hundredMib);
+      await app.get(ReportStorageUsageJob).run();
+      const windows = await app
+        .get(UsageCounterStore)
+        .pending(new Date(app.get(Clock).now().getTime() + DurationMs.Hour));
+
+      expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({
+        code: BillingErrorCode.QuotaExceeded,
+      });
+      expect(windows.flatMap((window) => window.counts)).toEqual(
+        expect.arrayContaining([
+          {
+            tenantId: FilesTestApp.TENANT_A,
+            metric: UsageMetric.StorageGb,
+            quantity: 1,
+          },
+        ]),
+      );
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

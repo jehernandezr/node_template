@@ -44,6 +44,30 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
     this.rows.delete(this.current(record.snapshot()).id);
   }
 
+  override async storedBytes(): Promise<number> {
+    const tenantId = this.tenant();
+    return [...this.rows.values()]
+      .filter(
+        (row) =>
+          row.tenantId === tenantId && row.status !== FileStatus.Rejected,
+      )
+      .reduce((total, row) => total + row.size, 0);
+  }
+
+  /**
+   * Bytes of the ready files of each tenant, as the maintenance pass reads them.
+   * @returns The total of each tenant with ready files.
+   */
+  readyBytesByTenant(): Map<string, number> {
+    const totals = new Map<string, number>();
+    for (const row of this.rows.values()) {
+      if (row.status === FileStatus.Ready) {
+        totals.set(row.tenantId, (totals.get(row.tenantId) ?? 0) + row.size);
+      }
+    }
+    return totals;
+  }
+
   /**
    * Deletes the pending records of every tenant created before a moment, as the maintenance pass does.
    * @param before Records created before this moment are deleted.

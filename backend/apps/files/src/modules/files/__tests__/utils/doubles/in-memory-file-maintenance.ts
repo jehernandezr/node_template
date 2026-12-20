@@ -12,6 +12,10 @@ export class InMemoryFileMaintenance extends FileMaintenance {
     return this.records.expirePending(before);
   }
 
+  override async readyBytesByTenant(): Promise<ReadonlyMap<string, number>> {
+    return this.records.readyBytesByTenant();
+  }
+
   override async replaceUploader(
     userId: string,
     replacement: UserRef,

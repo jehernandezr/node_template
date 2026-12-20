@@ -12,6 +12,7 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
+import { InMemoryQuotaChecker } from '@platform/quotas/test-utils';
 import {
   Redactor,
   RequestContextStore,
@@ -25,6 +26,8 @@ import { GetDownloadLinkUseCase } from '../../application/get-download-link.use-
 import { GetFileUseCase } from '../../application/get-file.use-case.ts';
 import { ExpireAbandonedUploadsUseCase } from '../../application/expire-abandoned-uploads.use-case.ts';
 import { InMemoryFileMaintenance } from './doubles/in-memory-file-maintenance.ts';
+import { ReportStorageUsageUseCase } from '../../application/report-storage-usage.use-case.ts';
+import { RecordingUsageRecorder } from './doubles/recording-usage-recorder.ts';
 import { InMemoryFileRecordRepository } from './doubles/in-memory-file-record.repository.ts';
 
 /** The files use cases over in-memory records and storage, with a fixed clock and sequential ids. */
@@ -38,6 +41,8 @@ export class FilesHarness {
   };
 
   readonly clock = new FixedClock();
+  readonly quotas = new InMemoryQuotaChecker();
+  readonly usage = new RecordingUsageRecorder();
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
   private readonly context = new RequestContextStore(
@@ -61,6 +66,7 @@ export class FilesHarness {
     this.transactions,
     this.ids,
     this.clock,
+    this.quotas,
   );
   readonly complete = new CompleteUploadUseCase(
     this.records,
@@ -81,10 +87,15 @@ export class FilesHarness {
     this.transactions,
     this.clock,
   );
+  private readonly maintenance = new InMemoryFileMaintenance(this.records);
   readonly expireAbandoned = new ExpireAbandonedUploadsUseCase(
-    new InMemoryFileMaintenance(this.records),
+    this.maintenance,
     this.storage,
     this.clock,
+  );
+  readonly reportStorage = new ReportStorageUsageUseCase(
+    this.maintenance,
+    this.usage,
   );
 
   /**

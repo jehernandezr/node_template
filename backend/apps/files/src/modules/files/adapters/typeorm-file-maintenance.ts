@@ -3,6 +3,7 @@ import { FileStatus } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 import {
   AcrossShards,
+  EntityQueries,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -14,7 +15,8 @@ import { FileRecordEntity } from './entities/file-record.entity.ts';
 /**
  * Walks the shards in maintenance transactions. The pending records are deleted in one statement that returns what it
  * deleted, so a record completed meanwhile is never counted. The rows a moved tenant left behind are skipped, and a
- * down shard is retried on the next run.
+ * down shard is retried on the next run. The bytes of a tenant are the largest total any shard holds for it, so the
+ * copy a tenant move leaves on both shards until its clean-up is not counted twice.
  */
 @Injectable()
 export class TypeOrmFileMaintenance extends FileMaintenance {
@@ -39,6 +41,25 @@ export class TypeOrmFileMaintenance extends FileMaintenance {
       return rows.map((row) => FileRecord.storageKeyOf(row.tenant_id, row.id));
     });
     return outcome.results.flatMap((shard) => shard.value);
+  }
+
+  override async readyBytesByTenant(): Promise<ReadonlyMap<string, number>> {
+    const outcome = await this.maintenance.everyShard((manager) =>
+      EntityQueries.aggregate(manager, FileRecordEntity, {
+        where: { status: FileStatus.Ready },
+        groupBy: ['tenantId'],
+        sum: { bytes: 'size' },
+      }),
+    );
+    const totals = new Map<string, number>();
+    for (const row of outcome.results.flatMap((shard) => shard.value)) {
+      const tenantId = String(row['tenantId']);
+      totals.set(
+        tenantId,
+        Math.max(totals.get(tenantId) ?? 0, Number(row['bytes'])),
+      );
+    }
+    return totals;
   }
 
   override async replaceUploader(

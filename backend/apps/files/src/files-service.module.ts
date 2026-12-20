@@ -6,7 +6,11 @@ import {
   filesContract,
 } from '@contracts/files';
 import { ServedLinks } from '@platform/files';
+import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
+import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import { HttpModule } from '@platform/http/nest';
+import { MeteringModule } from '@platform/metering/nest';
+import { QuotasModule } from '@platform/quotas/nest';
 import { RemoteIdentityAuthModule } from '@platform/service/nest';
 import {
   TenantDirectoryDescribeModule,
@@ -26,6 +30,12 @@ import { FilesModule } from './modules/files/files.module.ts';
       catalogs: FILES_ERROR_CATALOGS,
       rawBodyPaths: [ServedLinks.PATH],
     }),
+    ValkeyMeteringModule,
+    MeteringModule.forRoot({
+      service: filesContract.service,
+      counters: ValkeyUsageCounterStore,
+    }),
+    QuotasModule,
     TenantMoveModule.forFeature({
       rpcs: FilesTenantMoveRpcs,
       manifests: [
