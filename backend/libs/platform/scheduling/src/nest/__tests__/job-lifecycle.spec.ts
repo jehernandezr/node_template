@@ -7,7 +7,9 @@ import {
   FixedRandomSource,
 } from '@platform/kernel/test-utils';
 import { InProcessJobLock } from '../../locks/in-process-job-lock.ts';
+import { InMemoryOneOffJobs } from '../../in-memory-one-off-jobs.ts';
 import { JobRunner } from '../../job-runner.ts';
+import { OneOffJobDispatcher } from '../../one-off-job-dispatcher.ts';
 import { SchedulingMode } from '../../scheduling-mode.enum.ts';
 import { SchedulingMetric } from '../../scheduling-metric.enum.ts';
 import { JobLifecycle } from '../job-lifecycle.ts';
@@ -15,6 +17,7 @@ import type { SchedulingModuleOptions } from '../scheduling-module-options.ts';
 import {
   RecordingJob,
   RecordingJobBehavior,
+  RecordingOneOffHandler,
 } from '../../__tests__/utils/index.ts';
 import {
   InMemoryMetrics,
@@ -39,6 +42,8 @@ describe('JobLifecycle', () => {
   let logger: RecordingLogger;
   let metrics: InMemoryMetrics;
   let runner: JobRunner;
+  let oneOffJobs: InMemoryOneOffJobs;
+  let dispatcher: OneOffJobDispatcher;
 
   beforeEach(() => {
     clock = new FixedClock(START);
@@ -52,6 +57,8 @@ describe('JobLifecycle', () => {
       logger,
       metrics,
     );
+    oneOffJobs = new InMemoryOneOffJobs(random);
+    dispatcher = new OneOffJobDispatcher(oneOffJobs, clock, logger);
   });
 
   afterEach(async () => {
@@ -63,8 +70,30 @@ describe('JobLifecycle', () => {
     options: Partial<SchedulingModuleOptions> = {},
   ): JobLifecycle => {
     const discovery = new FakeDiscovery([{ job }, {}, undefined, job]);
-    return new JobLifecycle(discovery, runner, options);
+    return new JobLifecycle(discovery, runner, dispatcher, options);
   };
+
+  describe('when a module declares a one-off job handler', () => {
+    it('hands it the due jobs of its kind', async () => {
+      const handler = new RecordingOneOffHandler('reminder');
+      new JobLifecycle(new FakeDiscovery([handler]), runner, dispatcher, {
+        mode: SchedulingMode.External,
+      }).onApplicationBootstrap();
+      await oneOffJobs.scheduleOnce({
+        kind: 'reminder',
+        at: START,
+        payload: { userId: 'u-1' },
+      });
+
+      await dispatcher.run({
+        signal: new AbortController().signal,
+        startedAt: START,
+        runId: 'run-1',
+      });
+
+      expect(handler.payloads).toEqual([{ userId: 'u-1' }]);
+    });
+  });
 
   describe('when the mode is External', () => {
     it('registers the job once without starting timers', async () => {
@@ -72,6 +101,7 @@ describe('JobLifecycle', () => {
       const lifecycle = new JobLifecycle(
         new FakeDiscovery([job, {}, undefined, job]),
         runner,
+        dispatcher,
         { mode: SchedulingMode.External },
       );
       lifecycle.onApplicationBootstrap();

@@ -8,6 +8,9 @@ import {
 } from '@platform/observability';
 import { InMemoryJobRunLog } from '../in-memory-job-run-log.ts';
 import { JobRunLog } from '../job-run-log.ts';
+import { InMemoryOneOffJobs } from '../in-memory-one-off-jobs.ts';
+import { OneOffJobDispatcher } from '../one-off-job-dispatcher.ts';
+import { OneOffJobs } from '../one-off-jobs.ts';
 import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
 import { JobRunner } from '../job-runner.ts';
 import { JobLifecycle } from './job-lifecycle.ts';
@@ -21,8 +24,8 @@ import type {
 } from './scheduling-module-options.ts';
 
 /**
- * Provides `JobRunner` and `JobLock`, and registers the `ScheduledJob`s that other
- * modules declare. It is global because it is registered once at the root and the libraries
+ * Provides `JobRunner`, `JobLock`, `JobRunLog` and `OneOffJobs`, registers the `ScheduledJob`s and `OneOffJobHandler`s
+ * that other modules declare, and runs the `OneOffJobDispatcher`. It is global because it is registered once at the root and the libraries
  * inject `JobRunner` without importing this module.
  */
 @Module({})
@@ -70,10 +73,24 @@ export class SchedulingModule {
         extras.runLog === undefined
           ? { provide: JobRunLog, useValue: new InMemoryJobRunLog() }
           : { provide: JobRunLog, useExisting: extras.runLog },
+        extras.oneOffJobs === undefined
+          ? {
+              provide: OneOffJobs,
+              useFactory: (random: RandomSource) =>
+                new InMemoryOneOffJobs(random),
+              inject: [RandomSource],
+            }
+          : { provide: OneOffJobs, useExisting: extras.oneOffJobs },
+        {
+          provide: OneOffJobDispatcher,
+          useFactory: (jobs: OneOffJobs, clock: Clock, logger: LoggerPort) =>
+            new OneOffJobDispatcher(jobs, clock, logger),
+          inject: [OneOffJobs, Clock, extras.logger],
+        },
         SchedulingModule.runnerProvider(extras.logger, extras.metrics),
         JobLifecycle,
       ],
-      exports: [JobRunner, JobLock, JobRunLog],
+      exports: [JobRunner, JobLock, JobRunLog, OneOffJobs],
     };
   }
 

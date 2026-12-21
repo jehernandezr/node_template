@@ -3,13 +3,16 @@ import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { ScheduledJob } from '@platform/kernel';
 import { JobRunner } from '../job-runner.ts';
+import { OneOffJobDispatcher } from '../one-off-job-dispatcher.ts';
+import { OneOffJobHandler } from '../one-off-job-handler.ts';
 import { SchedulingMode } from '../scheduling-mode.enum.ts';
 import { SCHEDULING_OPTIONS } from './scheduling.module-definition.ts';
 import type { SchedulingModuleOptions } from './scheduling-module-options.ts';
 
 /**
- * Registers in the `JobRunner` all the providers that are `ScheduledJob`, without
- * their module importing the scheduling one, and starts or stops it with the app.
+ * Registers in the `JobRunner` all the providers that are `ScheduledJob`, and in the `OneOffJobDispatcher` those that
+ * are `OneOffJobHandler`, without their module importing the scheduling one, and starts or stops the runner with the
+ * app.
  *
  * It stops in `onModuleDestroy` and not in `beforeApplicationShutdown` because Nest
  * calls all the `onModuleDestroy` hooks first: a running job would still find
@@ -26,6 +29,7 @@ export class JobLifecycle implements OnApplicationBootstrap, OnModuleDestroy {
   constructor(
     private readonly discovery: DiscoveryService,
     private readonly runner: JobRunner,
+    private readonly dispatcher: OneOffJobDispatcher,
     @Inject(SCHEDULING_OPTIONS)
     private readonly options: SchedulingModuleOptions,
   ) {}
@@ -36,6 +40,9 @@ export class JobLifecycle implements OnApplicationBootstrap, OnModuleDestroy {
       if (instance instanceof ScheduledJob && !this.registered.has(instance)) {
         this.registered.add(instance);
         this.runner.register(instance);
+      }
+      if (instance instanceof OneOffJobHandler) {
+        this.dispatcher.register(instance);
       }
     }
     if (

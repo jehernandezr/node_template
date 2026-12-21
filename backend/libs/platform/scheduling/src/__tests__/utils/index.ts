@@ -1,2 +1,3 @@
 export { InMemoryTestLock } from './in-memory-test-lock.ts';
 export { RecordingJob, RecordingJobBehavior } from './recording-job.ts';
+export { RecordingOneOffHandler } from './recording-one-off-handler.ts';

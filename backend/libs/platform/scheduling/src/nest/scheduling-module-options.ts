@@ -2,6 +2,7 @@ import type { Abstract, Type } from '@nestjs/common';
 import type { JobLock } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
 import type { JobRunLog } from '../job-run-log.ts';
+import type { OneOffJobs } from '../one-off-jobs.ts';
 import type { SchedulingMode } from '../scheduling-mode.enum.ts';
 
 /**
@@ -28,4 +29,6 @@ export interface SchedulingModuleExtras {
   readonly metrics: Type<MetricsPort> | Abstract<MetricsPort>;
   /** History of the runs; in memory when absent. */
   readonly runLog?: Type<JobRunLog> | Abstract<JobRunLog>;
+  /** Store of the one-off jobs; in memory when absent. */
+  readonly oneOffJobs?: Type<OneOffJobs> | Abstract<OneOffJobs>;
 }
