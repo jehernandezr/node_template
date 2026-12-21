@@ -2,4 +2,5 @@
 export enum BackofficeApiResource {
   Companies = 'companies',
   Jobs = 'jobs',
+  Flags = 'flags',
 }

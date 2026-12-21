@@ -11,3 +11,4 @@ export * from './tenant-sagas.schema.ts';
 export * from './timestamp.schema.ts';
 export * from './user-ref.schema.ts';
 export * from './scheduled-jobs.schema.ts';
+export * from './feature-flags.schema.ts';

@@ -1308,6 +1308,9 @@ enum IdentityRpc {
   scheduledJobsList('identity.jobs.list.v1'),
   scheduledJobRuns('identity.jobs.runs.v1'),
   scheduledJobRun('identity.jobs.run.v1'),
+  featureFlagsList('identity.flags.list.v1'),
+  featureFlagPut('identity.flags.put.v1'),
+  featureFlagRemove('identity.flags.remove.v1'),
   finishTenantMove('identity.tenant-moves.finish.v1'),
   startTenantMove('identity.tenant-moves.start.v1'),
   listTenantMoveTargets('identity.tenant-moves.list-targets.v1');

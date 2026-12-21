@@ -3,6 +3,7 @@ import {
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
   defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
@@ -66,6 +67,9 @@ export const BillingTenantMoveRpcs = defineTenantMoveRpcs('billing');
 
 /** The scheduled job RPCs of billing, with their exact type to register and call them. */
 export const BillingScheduledJobRpcs = defineScheduledJobRpcs('billing');
+
+/** The feature flag RPCs of billing, with their exact type to register and call them. */
+export const BillingFeatureFlagRpcs = defineFeatureFlagRpcs('billing');
 
 /** The billing tenant directory describe RPC, with its exact type to register and call it. */
 export const BillingTenantDirectoryDescribeRpc =
@@ -171,6 +175,7 @@ export const billingContract = defineServiceContract({
     tenantMoveReopen: BillingTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: BillingTenantMoveRpcs.tenantMoveCleanup,
     ...BillingScheduledJobRpcs,
+    ...BillingFeatureFlagRpcs,
     tenantDirectoryDescribe: BillingTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: BillingTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove: BillingTenantDirectoryRpcs.tenantDirectoryRemove,

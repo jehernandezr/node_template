@@ -2,6 +2,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryDescribeRpc,
   defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
@@ -234,6 +235,9 @@ export const IdentityTenantMoveRpcs = defineTenantMoveRpcs('identity');
 
 /** The scheduled job RPCs of identity, with their exact type to register and call them. */
 export const IdentityScheduledJobRpcs = defineScheduledJobRpcs('identity');
+
+/** The feature flag RPCs of identity, with their exact type to register and call them. */
+export const IdentityFeatureFlagRpcs = defineFeatureFlagRpcs('identity');
 
 /** The identity tenant directory describe RPC, with its exact type to register and call it. */
 export const IdentityTenantDirectoryDescribeRpc =
@@ -657,6 +661,7 @@ export const identityContract = defineServiceContract({
     tenantMoveReopen: IdentityTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: IdentityTenantMoveRpcs.tenantMoveCleanup,
     ...IdentityScheduledJobRpcs,
+    ...IdentityFeatureFlagRpcs,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeRpc,
     finishTenantMove: FinishTenantMoveRpc,
     startTenantMove: StartTenantMoveRpc,

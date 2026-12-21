@@ -3,6 +3,7 @@ import {
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
   defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { BackofficeApiLimits } from './constants/backoffice-api.constants.ts';
@@ -24,6 +25,11 @@ import {
   ListScheduledJobsRoute,
   RunScheduledJobRoute,
 } from './http/scheduled-jobs.routes.ts';
+import {
+  ListServiceFlagsRoute,
+  PutServiceFlagRoute,
+  RemoveServiceFlagRoute,
+} from './http/feature-flags.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
@@ -33,6 +39,10 @@ export const BackofficeApiTenantMoveRpcs =
 /** The scheduled job RPCs of backoffice-api, with their exact type to register and call them. */
 export const BackofficeApiScheduledJobRpcs =
   defineScheduledJobRpcs('backoffice-api');
+
+/** The feature flag RPCs of backoffice-api, with their exact type to register and call them. */
+export const BackofficeApiFeatureFlagRpcs =
+  defineFeatureFlagRpcs('backoffice-api');
 
 /** The tenant directory RPCs of backoffice-api, with their exact type to register and call them. */
 export const BackofficeApiTenantDirectoryRpcs =
@@ -46,7 +56,7 @@ export const BackofficeApiTenantDirectoryDescribeRpc =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company list and console and changes company status, and lists and runs the scheduled jobs, through the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.',
   enums: { BackofficeApiRpc, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
@@ -67,6 +77,10 @@ export const backofficeApiContract = defineServiceContract({
     ScheduledJobsOverview: schemas.ScheduledJobsOverviewSchema,
     ServiceJobRequest: schemas.ServiceJobRequestSchema,
     RunServiceJobRequest: schemas.RunServiceJobRequestSchema,
+    ServiceFeatureFlags: schemas.ServiceFeatureFlagsSchema,
+    ServiceFlagsRequest: schemas.ServiceFlagsRequestSchema,
+    PutServiceFlagRequest: schemas.PutServiceFlagRequestSchema,
+    RemoveServiceFlagRequest: schemas.RemoveServiceFlagRequestSchema,
   },
   routes: {
     listCompanies: ListCompaniesRoute,
@@ -79,10 +93,14 @@ export const backofficeApiContract = defineServiceContract({
     listScheduledJobs: ListScheduledJobsRoute,
     listScheduledJobRuns: ListScheduledJobRunsRoute,
     runScheduledJob: RunScheduledJobRoute,
+    listServiceFlags: ListServiceFlagsRoute,
+    putServiceFlag: PutServiceFlagRoute,
+    removeServiceFlag: RemoveServiceFlagRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,
     ...BackofficeApiScheduledJobRpcs,
+    ...BackofficeApiFeatureFlagRpcs,
     ...BackofficeApiTenantDirectoryRpcs,
     tenantDirectoryDescribe: BackofficeApiTenantDirectoryDescribeRpc,
   },

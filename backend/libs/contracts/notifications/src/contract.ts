@@ -4,6 +4,7 @@ import {
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
   defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
@@ -43,6 +44,10 @@ export const NotificationsTenantMoveRpcs =
 /** The scheduled job RPCs of notifications, with their exact type to register and call them. */
 export const NotificationsScheduledJobRpcs =
   defineScheduledJobRpcs('notifications');
+
+/** The feature flag RPCs of notifications, with their exact type to register and call them. */
+export const NotificationsFeatureFlagRpcs =
+  defineFeatureFlagRpcs('notifications');
 
 /** The notifications tenant directory describe RPC, with its exact type to register and call it. */
 export const NotificationsTenantDirectoryDescribeRpc =
@@ -122,6 +127,7 @@ export const notificationsContract = defineServiceContract({
     tenantMoveReopen: NotificationsTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: NotificationsTenantMoveRpcs.tenantMoveCleanup,
     ...NotificationsScheduledJobRpcs,
+    ...NotificationsFeatureFlagRpcs,
     tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: NotificationsTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove:

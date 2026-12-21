@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "platform",
-  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, and errors.",
+  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, feature flags, and errors.",
   "enums": {
     "PlatformErrorCode": {
       "values": [
@@ -246,6 +246,21 @@
         { "name": "AlreadyRunning", "value": "already_running" },
         { "name": "UnknownJob", "value": "unknown_job" }
       ]
+    },
+    "FeatureFlagSource": {
+      "values": [
+        { "name": "Configured", "value": "configured" },
+        { "name": "Stored", "value": "stored" }
+      ]
+    },
+    "FeatureFlagChange": {
+      "values": [
+        { "name": "Saved", "value": "saved" },
+        { "name": "Removed", "value": "removed" },
+        { "name": "NotFound", "value": "not_found" },
+        { "name": "ReadOnly", "value": "read_only" },
+        { "name": "LimitReached", "value": "limit_reached" }
+      ]
     }
   },
   "constants": {
@@ -299,6 +314,16 @@
       "errorMaxLength": 1000,
       "readTimeoutMs": 3000,
       "runTimeoutMs": 3000
+    },
+    "FeatureFlagLimits": {
+      "maxRules": 200,
+      "flagMaxLength": 100,
+      "maxTargets": 100,
+      "targetMaxLength": 200,
+      "variantMaxLength": 100,
+      "maxRolloutPercent": 100,
+      "readTimeoutMs": 3000,
+      "writeTimeoutMs": 3000
     }
   },
   "schemas": {
@@ -783,6 +808,142 @@
       "required": ["job", "start"],
       "additionalProperties": false,
       "description": "Whether a manual run of a scheduled job started."
+    },
+    "FeatureFlagRule": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "enabled": { "type": "boolean" },
+        "rolloutPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "users": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "tenants": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "plans": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "groups": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "variant": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 100 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "flag",
+        "enabled",
+        "rolloutPercent",
+        "users",
+        "tenants",
+        "plans",
+        "groups",
+        "variant"
+      ],
+      "additionalProperties": false,
+      "description": "The rule of a feature flag: on or off, rollout, the users, tenants, plans and groups it names, and its variant."
+    },
+    "FeatureFlagSetting": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "enabled": { "type": "boolean" },
+        "rolloutPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "users": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "tenants": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "plans": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "groups": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "variant": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 100 },
+            { "type": "null" }
+          ]
+        },
+        "source": { "type": "string", "enum": ["configured", "stored"] }
+      },
+      "required": [
+        "flag",
+        "enabled",
+        "rolloutPercent",
+        "users",
+        "tenants",
+        "plans",
+        "groups",
+        "variant",
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "A feature flag rule of a service and where it comes from."
+    },
+    "FeatureFlagList": {
+      "type": "object",
+      "properties": {
+        "editable": { "type": "boolean" },
+        "flags": {
+          "maxItems": 400,
+          "type": "array",
+          "items": { "$ref": "#/schemas/FeatureFlagSetting" }
+        }
+      },
+      "required": ["editable", "flags"],
+      "additionalProperties": false,
+      "description": "The feature flag rules of a service, by flag, and whether an operator can change them."
+    },
+    "FeatureFlagRef": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 }
+      },
+      "required": ["flag"],
+      "additionalProperties": false,
+      "description": "A feature flag of a service, by name."
+    },
+    "FeatureFlagChangeResult": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "change": {
+          "type": "string",
+          "enum": [
+            "saved",
+            "removed",
+            "not_found",
+            "read_only",
+            "limit_reached"
+          ]
+        }
+      },
+      "required": ["flag", "change"],
+      "additionalProperties": false,
+      "description": "What storing or removing a feature flag rule did."
     }
   },
   "routes": [],

@@ -69,6 +69,9 @@
         { "name": "ScheduledJobsList", "value": "tasks.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "tasks.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "tasks.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "tasks.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "tasks.flags.put.v1" },
+        { "name": "FeatureFlagRemove", "value": "tasks.flags.remove.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "tasks.tenant-directory.place.v1"
@@ -791,6 +794,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of tasks without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "tasks.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of tasks, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "tasks.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of tasks, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "tasks.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of tasks; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryDescribe",

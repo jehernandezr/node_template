@@ -41,6 +41,9 @@ export enum BillingRpc {
   ScheduledJobsList = 'billing.jobs.list.v1',
   ScheduledJobRuns = 'billing.jobs.runs.v1',
   ScheduledJobRun = 'billing.jobs.run.v1',
+  FeatureFlagsList = 'billing.flags.list.v1',
+  FeatureFlagPut = 'billing.flags.put.v1',
+  FeatureFlagRemove = 'billing.flags.remove.v1',
   TenantDirectoryPlace = 'billing.tenant-directory.place.v1',
   TenantDirectoryRemove = 'billing.tenant-directory.remove.v1',
 }

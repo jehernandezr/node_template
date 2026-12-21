@@ -18,3 +18,4 @@ export * from './query-params-codec.ts';
 export * from './query-params.ts';
 export * from './service-contract-validator.ts';
 export * from './define-scheduled-jobs.ts';
+export * from './define-feature-flags.ts';

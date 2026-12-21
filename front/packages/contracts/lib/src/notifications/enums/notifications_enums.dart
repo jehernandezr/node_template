@@ -237,6 +237,9 @@ enum NotificationsRpc {
   scheduledJobsList('notifications.jobs.list.v1'),
   scheduledJobRuns('notifications.jobs.runs.v1'),
   scheduledJobRun('notifications.jobs.run.v1'),
+  featureFlagsList('notifications.flags.list.v1'),
+  featureFlagPut('notifications.flags.put.v1'),
+  featureFlagRemove('notifications.flags.remove.v1'),
   tenantDirectoryPlace('notifications.tenant-directory.place.v1'),
   tenantDirectoryRemove('notifications.tenant-directory.remove.v1');
 

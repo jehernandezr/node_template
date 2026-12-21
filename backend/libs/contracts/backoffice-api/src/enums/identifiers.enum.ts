@@ -13,6 +13,9 @@ export enum BackofficeApiRpc {
   ScheduledJobsList = 'backoffice-api.jobs.list.v1',
   ScheduledJobRuns = 'backoffice-api.jobs.runs.v1',
   ScheduledJobRun = 'backoffice-api.jobs.run.v1',
+  FeatureFlagsList = 'backoffice-api.flags.list.v1',
+  FeatureFlagPut = 'backoffice-api.flags.put.v1',
+  FeatureFlagRemove = 'backoffice-api.flags.remove.v1',
 }
 
 /** Identifiers of the HTTP routes of backoffice-api. */
@@ -27,4 +30,7 @@ export enum BackofficeApiRoute {
   ListScheduledJobs = 'backoffice-api.job.list',
   ListScheduledJobRuns = 'backoffice-api.job.runs.list',
   RunScheduledJob = 'backoffice-api.job.run',
+  ListServiceFlags = 'backoffice-api.flag.list',
+  PutServiceFlag = 'backoffice-api.flag.put',
+  RemoveServiceFlag = 'backoffice-api.flag.remove',
 }

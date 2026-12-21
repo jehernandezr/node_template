@@ -30,6 +30,9 @@ export enum FilesRpc {
   ScheduledJobsList = 'files.jobs.list.v1',
   ScheduledJobRuns = 'files.jobs.runs.v1',
   ScheduledJobRun = 'files.jobs.run.v1',
+  FeatureFlagsList = 'files.flags.list.v1',
+  FeatureFlagPut = 'files.flags.put.v1',
+  FeatureFlagRemove = 'files.flags.remove.v1',
   EraseUserData = 'files.user-data.erase.v1',
   RestoreUserData = 'files.user-data.restore.v1',
 }

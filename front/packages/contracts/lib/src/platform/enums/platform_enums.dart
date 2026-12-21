@@ -661,3 +661,50 @@ enum ScheduledJobRunStart {
     return null;
   }
 }
+
+/// Enum `FeatureFlagSource` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum FeatureFlagSource {
+  configured('configured'),
+  stored('stored');
+
+  const FeatureFlagSource(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static FeatureFlagSource? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `FeatureFlagChange` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum FeatureFlagChange {
+  saved('saved'),
+  removed('removed'),
+  notFound('not_found'),
+  readOnly('read_only'),
+  limitReached('limit_reached');
+
+  const FeatureFlagChange(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static FeatureFlagChange? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
