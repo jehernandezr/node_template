@@ -6,6 +6,7 @@ import {
   TokenAudience,
   type CustomerSocialSignInRequest,
 } from '@contracts/identity';
+import { TestActors } from '@platform/auth/test-utils';
 import { CustomersHarness } from '../../__tests__/utils/index.ts';
 import type { VerifiedSocialIdentity } from '../../domain/verified-social-identity.ts';
 
@@ -270,5 +271,77 @@ describe('provider accounts of a customer', () => {
     await expect(
       fixture.harness.social.unlink(withPassword, SocialProvider.Google),
     ).resolves.toEqual({ items: [] });
+  });
+});
+
+describe('first password of a social account', () => {
+  const signedInNow = (
+    fixture: SocialFixture,
+    method: AuthMethodReference,
+  ) => ({
+    ...TestActors.customer(OPEN.id, fixture.lastSession()?.user.userId ?? ''),
+    authMethods: [method],
+    authTime: fixture.harness.clock.now().getTime() / 1000,
+  });
+
+  it('sets the first password right after a provider sign-in, and signs in with it', async () => {
+    const fixture = new SocialFixture();
+    await fixture.signIn();
+
+    await fixture.harness.changePassword.setFirst(
+      signedInNow(fixture, AuthMethodReference.Social),
+      'a-new-strong-password',
+    );
+
+    expect((await fixture.account())?.passwordHash).not.toBeNull();
+    await expect(
+      fixture.harness.signIn.execute({
+        request: {
+          tenant: OPEN.slug,
+          email: EMAIL,
+          password: 'a-new-strong-password',
+        },
+        client: CLIENT,
+      }),
+    ).resolves.toMatchObject({ sessionToken: expect.any(String) });
+  });
+
+  it('refuses a session that did not just sign in with a provider or an SMS code', async () => {
+    const fixture = new SocialFixture();
+    await fixture.signIn();
+    const fresh = signedInNow(fixture, AuthMethodReference.Social);
+
+    for (const actor of [
+      { ...fresh, authTime: fresh.authTime - 11 * 60 },
+      { ...fresh, authMethods: [AuthMethodReference.Password] },
+    ]) {
+      await expect(
+        fixture.harness.changePassword.setFirst(actor, 'a-new-strong-password'),
+      ).rejects.toMatchObject({
+        code: IdentityErrorCode.CustomerRecentSignInRequired,
+      });
+    }
+    expect((await fixture.account())?.passwordHash).toBeNull();
+  });
+
+  it('refuses an account that already has a password', async () => {
+    const fixture = new SocialFixture();
+    const customerId = await fixture.harness.customerId(
+      OPEN.slug,
+      'pat@example.com',
+    );
+
+    await expect(
+      fixture.harness.changePassword.setFirst(
+        {
+          ...TestActors.customer(OPEN.id, customerId),
+          authMethods: [AuthMethodReference.Sms],
+          authTime: fixture.harness.clock.now().getTime() / 1000,
+        },
+        'a-new-strong-password',
+      ),
+    ).rejects.toMatchObject({
+      code: IdentityErrorCode.CustomerPasswordAlreadySet,
+    });
   });
 });

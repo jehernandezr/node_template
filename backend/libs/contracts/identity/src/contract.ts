@@ -186,6 +186,7 @@ import {
   UnlinkCustomerAccountRoute,
   SwitchCustomerBusinessRoute,
   ChangeCustomerPasswordRoute,
+  SetCustomerFirstPasswordRoute,
   StartMfaRecoveryRoute,
   StartStepUpRoute,
   StartTotpEnrollmentRoute,
@@ -335,6 +336,7 @@ export const identityContract = defineServiceContract({
     UserRpcResult: schemas.UserRpcResultSchema,
     GetUserProfileInput: schemas.GetUserProfileInputSchema,
     ChangePasswordRequest: schemas.ChangePasswordRequestSchema,
+    SetFirstPasswordRequest: schemas.SetFirstPasswordRequestSchema,
     PasswordResetRequest: schemas.PasswordResetRequestSchema,
     PasswordResetConfirmRequest: schemas.PasswordResetConfirmRequestSchema,
     RemoveDeviceRequest: schemas.RemoveDeviceRequestSchema,
@@ -620,6 +622,7 @@ export const identityContract = defineServiceContract({
     unlinkCustomerAccount: UnlinkCustomerAccountRoute,
     switchCustomerBusiness: SwitchCustomerBusinessRoute,
     changeCustomerPassword: ChangeCustomerPasswordRoute,
+    setCustomerFirstPassword: SetCustomerFirstPasswordRoute,
   },
   rpcs: {
     revokeUserSessions: RevokeUserSessionsRpc,

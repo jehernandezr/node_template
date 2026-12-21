@@ -7,6 +7,11 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+/** First password of an account that signs in only with a provider or an SMS code. */
+export interface SetFirstPasswordRequest {
+  newPassword: string;
+}
+
 /** Request for an email to reset the password. */
 export interface PasswordResetRequest {
   email: string;

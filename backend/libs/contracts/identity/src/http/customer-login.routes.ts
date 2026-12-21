@@ -12,7 +12,10 @@ import {
   SwitchCustomerBusinessRequestSchema,
   UnlinkCustomerAccountRequestSchema,
 } from '../schemas/customer-login.schema.ts';
-import { ChangePasswordRequestSchema } from '../schemas/password.schema.ts';
+import {
+  ChangePasswordRequestSchema,
+  SetFirstPasswordRequestSchema,
+} from '../schemas/password.schema.ts';
 import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `GET /v1/customer/links`: the accounts joined under the signed-in customer's login. */
@@ -100,4 +103,25 @@ export const ChangeCustomerPasswordRoute = defineRoute({
   access: Access.customer(),
   description:
     'Changes the password of the customer on every account joined to the login and closes the other sessions.',
+});
+
+/**
+ * `POST /v1/customer/me/first-password`: gives a password to an account opened with Google, Apple or an SMS code. The
+ * session must come from such a sign-in a few minutes ago, so a stolen old session cannot add a password.
+ */
+export const SetCustomerFirstPasswordRoute = defineRoute({
+  id: IdentityRoute.SetCustomerFirstPassword,
+  method: HttpMethod.Post,
+  path: '/v1/customer/me/first-password',
+  request: SetFirstPasswordRequestSchema,
+  errors: [
+    ...SessionGuardErrors,
+    IdentityErrorCode.CustomerPasswordAlreadySet,
+    IdentityErrorCode.CustomerRecentSignInRequired,
+    IdentityErrorCode.PasswordPolicyViolation,
+    IdentityErrorCode.PasswordBreached,
+  ],
+  access: Access.customer(),
+  description:
+    'Sets the first password of a customer account that signs in only with a provider or an SMS code.',
 });

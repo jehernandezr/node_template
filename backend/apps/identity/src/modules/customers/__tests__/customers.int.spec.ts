@@ -651,6 +651,34 @@ runtime.describeIfAvailable('customers of a business over HTTP', () => {
       });
     });
 
+    it('refuses a first password to an account that has one, even after an SMS sign-in', async () => {
+      const signedIn = await customerClient().post(
+        '/v1/customer/sign-in-codes',
+        { body: { tenant: bakery.slug, phone: PHONE } },
+      );
+      const session = await customerClient().post(
+        '/v1/customer/sign-in-codes/verify',
+        {
+          body: { tenant: bakery.slug, phone: PHONE, code: codeSentTo(PHONE) },
+        },
+      );
+
+      const response = await app
+        .client()
+        .withHeaders({
+          Authorization: `Bearer ${(session.body as SessionTokensBody).accessToken}`,
+        })
+        .post('/v1/customer/me/first-password', {
+          body: { newPassword: 'a-new-strong-password' },
+        });
+
+      expect(signedIn.status).toBe(202);
+      expect(response.status).toBe(409);
+      expect(response.body).toMatchObject({
+        code: IdentityErrorCode.CustomerPasswordAlreadySet,
+      });
+    });
+
     it('refuses a sign-in code that was never sent as invalid credentials', async () => {
       const response = await customerClient().post(
         '/v1/customer/sign-in-codes/verify',

@@ -237,6 +237,7 @@ export class CustomersHarness {
     this.sessions,
     this.lockout.lockout,
     this.lockout.keys,
+    this.clock,
   );
 
   /**

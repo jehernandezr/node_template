@@ -494,6 +494,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es la única forma que queda para iniciar sesión. Agrega primero una contraseña, un teléfono u otra cuenta.';
 
   @override
+  String get error_identity_customer_password_already_set =>
+      'Esta cuenta ya tiene contraseña. Cámbiala con la actual.';
+
+  @override
+  String get error_identity_customer_recent_sign_in_required =>
+      'Vuelve a iniciar sesión con tu proveedor o un código por SMS y luego crea la contraseña.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'Ese permiso no está en el catálogo de permisos de clientes de este negocio.';
 

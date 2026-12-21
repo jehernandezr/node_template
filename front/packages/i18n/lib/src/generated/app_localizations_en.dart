@@ -491,6 +491,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is the only way left to sign in. Add a password, a phone or another account first.';
 
   @override
+  String get error_identity_customer_password_already_set =>
+      'This account already has a password. Change it with the current one.';
+
+  @override
+  String get error_identity_customer_recent_sign_in_required =>
+      'Sign in again with your provider or an SMS code, then set the password.';
+
+  @override
   String get error_identity_customer_access_permission_unknown =>
       'That permission is not in this business\'s customer permission catalog.';
 

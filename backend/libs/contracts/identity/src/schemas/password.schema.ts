@@ -3,6 +3,7 @@ import type {
   ChangePasswordRequest,
   PasswordResetConfirmRequest,
   PasswordResetRequest,
+  SetFirstPasswordRequest,
 } from '../types/password.type.ts';
 import {
   ActionTokenFieldSchema,
@@ -18,6 +19,12 @@ export const ChangePasswordRequestSchema = z
   .describe(
     'Password change with the current password.',
   ) satisfies z.ZodType<ChangePasswordRequest>;
+
+export const SetFirstPasswordRequestSchema = z
+  .strictObject({ newPassword: PasswordFieldSchema })
+  .describe(
+    'First password of an account that has none.',
+  ) satisfies z.ZodType<SetFirstPasswordRequest>;
 
 export const PasswordResetRequestSchema = z
   .strictObject({ email: EmailFieldSchema })

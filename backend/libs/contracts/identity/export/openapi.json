@@ -5094,6 +5094,50 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/customer/me/first-password": {
+      "post": {
+        "callId": "identity.customer.me.first-password",
+        "description": "Sets the first password of a customer account that signs in only with a provider or an SMS code.",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET, IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED, IDENTITY.PASSWORD.POLICY_VIOLATION, IDENTITY.PASSWORD.BREACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET",
+          "IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED",
+          "IDENTITY.PASSWORD.POLICY_VIOLATION",
+          "IDENTITY.PASSWORD.BREACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFirstPasswordRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -5991,6 +6035,15 @@
         "required": ["currentPassword", "newPassword"],
         "additionalProperties": false,
         "description": "Password change with the current password."
+      },
+      "SetFirstPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "newPassword": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "required": ["newPassword"],
+        "additionalProperties": false,
+        "description": "First password of an account that has none."
       },
       "PasswordResetRequest": {
         "type": "object",

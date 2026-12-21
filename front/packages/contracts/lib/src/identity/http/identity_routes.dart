@@ -3334,4 +3334,35 @@ abstract final class IdentityRoutes {
         encodeRequest: ChangePasswordRequest.encode,
         validateRequest: ChangePasswordRequestSchema.validate,
       );
+
+  /// Sets the first password of a customer account that signs in only with a provider or an SMS code.
+  ///
+  /// `POST /v1/customer/me/first-password`
+  static const setCustomerFirstPassword =
+      RouteDescriptor<SetFirstPasswordRequest, void>(
+        id: 'identity.customer.me.first-password',
+        method: HttpMethod.post,
+        path: '/v1/customer/me/first-password',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 204,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'IDENTITY.CUSTOMER.PASSWORD_ALREADY_SET',
+          'IDENTITY.CUSTOMER.RECENT_SIGN_IN_REQUIRED',
+          'IDENTITY.PASSWORD.POLICY_VIOLATION',
+          'IDENTITY.PASSWORD.BREACHED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: SetFirstPasswordRequest.encode,
+        validateRequest: SetFirstPasswordRequestSchema.validate,
+      );
 }
