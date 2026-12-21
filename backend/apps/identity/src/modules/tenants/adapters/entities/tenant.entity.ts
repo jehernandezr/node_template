@@ -46,6 +46,13 @@ export class TenantEntity extends AuditedEntity {
   customerGuests!: string;
 
   @Column({
+    type: 'integer',
+    name: 'customer_guest_retention_days',
+    nullable: true,
+  })
+  customerGuestRetentionDays!: number | null;
+
+  @Column({
     type: 'varchar',
     length: 16,
     name: 'pinned_api_version',

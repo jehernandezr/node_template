@@ -12,6 +12,8 @@ import { TenantLookupEntity } from './adapters/entities/tenant-lookup.entity.ts'
 import { TenantEntity } from './adapters/entities/tenant.entity.ts';
 import { TypeOrmTenantDirectory } from './adapters/typeorm-tenant-directory.ts';
 import { TypeOrmTenantRepository } from './adapters/typeorm-tenant.repository.ts';
+import { TypeOrmTenantCatalog } from './adapters/typeorm-tenant-catalog.ts';
+import { TenantCatalog } from './ports/tenant-catalog.ts';
 
 /**
  * The part of `Tenants` other modules depend on: its facade and what the facade needs, with the repositories and services its entry module also uses.
@@ -32,6 +34,7 @@ import { TypeOrmTenantRepository } from './adapters/typeorm-tenant.repository.ts
     { provide: EntitlementsProvider, useClass: PlanEntitlementsProvider },
     TenantReader,
     RelocateTenantUseCase,
+    { provide: TenantCatalog, useClass: TypeOrmTenantCatalog },
     { provide: TenantsFacade, useClass: LocalTenantsFacade },
   ],
   exports: [
@@ -40,6 +43,7 @@ import { TypeOrmTenantRepository } from './adapters/typeorm-tenant.repository.ts
     EntitlementsProvider,
     TenantReader,
     RelocateTenantUseCase,
+    TenantCatalog,
     TenantsFacade,
   ],
 })

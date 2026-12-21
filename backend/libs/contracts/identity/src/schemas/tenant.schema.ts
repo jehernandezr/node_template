@@ -82,6 +82,12 @@ const TenantRegionFieldSchema = z
   .min(1)
   .max(IdentityLimits.regionMaxLength);
 
+const GuestRetentionDaysSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(IdentityLimits.customerGuestRetentionMaxDays);
+
 const ReasonFieldSchema = z.string().min(1).max(IdentityLimits.reasonMaxLength);
 
 export const TenantSummarySchema = z
@@ -94,6 +100,7 @@ export const TenantSummarySchema = z
     status: TenantLifecycleSchema,
     customerSignUp: CustomerSignUpModeSchema,
     customerGuests: CustomerGuestModeSchema,
+    customerGuestRetentionDays: GuestRetentionDaysSchema.nullable(),
   })
   .describe(
     'Tenant visible to its members.',
@@ -141,6 +148,7 @@ export const UpdateTenantRequestSchema = z
     name: TenantNameFieldSchema.optional(),
     customerSignUp: CustomerSignUpModeSchema.optional(),
     customerGuests: CustomerGuestModeSchema.optional(),
+    customerGuestRetentionDays: GuestRetentionDaysSchema.nullable().optional(),
   })
   .describe(
     'Partial changes of the current tenant.',

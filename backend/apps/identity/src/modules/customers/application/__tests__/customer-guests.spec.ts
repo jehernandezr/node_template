@@ -4,10 +4,19 @@ import {
   IdentityErrorCode,
   IdentityEvent,
   RevocationReason,
+  TenantKind,
+  TenantLifecycle,
   TokenAudience,
   type CustomerGuestSessionRequest,
 } from '@contracts/identity';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { CustomersHarness } from '../../__tests__/utils/index.ts';
+import {
+  CustomerGuestRetention,
+  type GuestRetention,
+} from '../../ports/customer-guest-retention.ts';
+import { EraseUnclaimedGuestsUseCase } from '../erase-unclaimed-guests.use-case.ts';
 
 const { OPEN, OTHER, CLOSED, SUSPENDED, CLIENT } = CustomersHarness;
 const EMAIL = 'carla@example.com';
@@ -223,5 +232,56 @@ describe('guests of a business', () => {
     await expect(facade.assertActive(ref)).rejects.toMatchObject({
       code: IdentityErrorCode.SessionRevoked,
     });
+  });
+});
+
+describe('erasure of unclaimed guests', () => {
+  class RecordingRetention extends CustomerGuestRetention {
+    readonly calls: { retentions: readonly GuestRetention[]; now: Date }[] = [];
+
+    override async eraseUnclaimed(
+      retentions: readonly GuestRetention[],
+      now: Date,
+    ): Promise<number> {
+      this.calls.push({ retentions, now });
+      return retentions.length;
+    }
+  }
+
+  const TENANT_BASE = {
+    name: 'Business',
+    region: 'us-east-1',
+    kind: TenantKind.Organization,
+    status: TenantLifecycle.Active,
+  };
+
+  it('erases at the businesses that set a retention, and skips the pass when none did', async () => {
+    const clock = new FixedClock();
+    const tenants = new InMemoryTenantsFacade()
+      .add({ ...TENANT_BASE, id: 'keeps', slug: 'keeps' })
+      .add({
+        ...TENANT_BASE,
+        id: 'erases',
+        slug: 'erases',
+        customerGuestRetentionDays: 30,
+      });
+    const retention = new RecordingRetention();
+
+    const erased = await new EraseUnclaimedGuestsUseCase(
+      tenants,
+      retention,
+      clock,
+    ).execute();
+    const none = await new EraseUnclaimedGuestsUseCase(
+      new InMemoryTenantsFacade(),
+      retention,
+      clock,
+    ).execute();
+
+    expect(erased).toBe(1);
+    expect(none).toBe(0);
+    expect(retention.calls).toEqual([
+      { retentions: [{ tenantId: 'erases', days: 30 }], now: clock.now() },
+    ]);
   });
 });

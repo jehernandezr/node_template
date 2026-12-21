@@ -354,6 +354,7 @@ export class CustomersHarness {
         customerSignUp === CustomerSignUpMode.Open
           ? CustomerGuestMode.Open
           : CustomerGuestMode.Closed,
+      customerGuestRetentionDays: null,
     };
   }
 }

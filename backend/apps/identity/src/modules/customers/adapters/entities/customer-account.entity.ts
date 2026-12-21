@@ -49,4 +49,7 @@ export class CustomerAccountEntity extends AuditedEntity {
 
   @TimestampColumn.optional('claimed_at')
   claimedAt!: Date | null;
+
+  @TimestampColumn.optional('erased_at')
+  erasedAt!: Date | null;
 }

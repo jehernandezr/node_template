@@ -16,6 +16,7 @@ export interface TenantSnapshot {
   readonly status: TenantLifecycle;
   readonly customerSignUp: CustomerSignUpMode;
   readonly customerGuests: CustomerGuestMode;
+  readonly customerGuestRetentionDays: number | null;
   readonly pinnedApiVersion?: string;
   readonly planFeatures?: readonly PlanFeature[];
 }

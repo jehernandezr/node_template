@@ -1,7 +1,14 @@
+import type { GuestRetention } from '../ports/tenant-catalog.ts';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
 
 /** Reads tenants, checks that one is active and relocates one for the other modules. */
 export abstract class TenantsFacade {
+  /**
+   * The businesses that erase their unclaimed guests after some days.
+   * @returns Each business and its days.
+   */
+  abstract guestRetentions(): Promise<readonly GuestRetention[]>;
+
   /**
    * Reads a tenant that must exist.
    * @param tenantId Tenant to read.

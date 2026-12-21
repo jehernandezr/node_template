@@ -20,6 +20,8 @@ export interface TenantState {
   readonly customerSignUp: CustomerSignUpMode;
   /** Whether people may buy from the business as guests, without an account. */
   readonly customerGuests: CustomerGuestMode;
+  /** Days the email and name of an unclaimed guest are kept, or `null` to keep them. */
+  readonly customerGuestRetentionDays: number | null;
   readonly pinnedApiVersion?: string;
   /** Features of the current plan according to billing; when empty, those of the tenant type. */
   readonly planFeatures?: readonly PlanFeature[];
@@ -44,6 +46,7 @@ export class Tenant {
       | 'statusReason'
       | 'customerSignUp'
       | 'customerGuests'
+      | 'customerGuestRetentionDays'
       | 'version'
     >,
   ): Tenant {
@@ -53,6 +56,7 @@ export class Tenant {
       statusReason: null,
       customerSignUp: CustomerSignUpMode.Closed,
       customerGuests: CustomerGuestMode.Closed,
+      customerGuestRetentionDays: null,
     });
   }
 
@@ -174,6 +178,14 @@ export class Tenant {
    */
   changeCustomerGuests(mode: CustomerGuestMode): void {
     this.state = { ...this.state, customerGuests: mode };
+  }
+
+  /**
+   * Sets how long the email and name of a guest nobody claimed are kept.
+   * @param days Days to keep them, or `null` to keep them for good.
+   */
+  changeCustomerGuestRetention(days: number | null): void {
+    this.state = { ...this.state, customerGuestRetentionDays: days };
   }
 
   private move(

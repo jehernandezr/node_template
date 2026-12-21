@@ -22,6 +22,8 @@ export interface TenantSummary {
   customerSignUp: CustomerSignUpMode;
   /** Whether people can buy from its business as guests, without an account. */
   customerGuests: CustomerGuestMode;
+  /** Days after which the email and name of a guest nobody claimed are erased; `null` keeps them. */
+  customerGuestRetentionDays: number | null;
 }
 
 /** Creation of a tenant. The server sets the region if the client does not provide it. */
@@ -36,6 +38,7 @@ export interface UpdateTenantRequest {
   name?: string;
   customerSignUp?: CustomerSignUpMode;
   customerGuests?: CustomerGuestMode;
+  customerGuestRetentionDays?: number | null;
 }
 
 /** Tenant of the user, with the date the user joined. */

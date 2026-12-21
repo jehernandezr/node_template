@@ -53,6 +53,7 @@ export class TypeOrmTenantRepository
       statusReason: row.statusReason,
       customerSignUp: row.customerSignUp as CustomerSignUpMode,
       customerGuests: row.customerGuests as CustomerGuestMode,
+      customerGuestRetentionDays: row.customerGuestRetentionDays,
       ...(row.pinnedApiVersion === null
         ? {}
         : { pinnedApiVersion: row.pinnedApiVersion }),
@@ -79,6 +80,7 @@ export class TypeOrmTenantRepository
     row.statusReason = state.statusReason;
     row.customerSignUp = state.customerSignUp;
     row.customerGuests = state.customerGuests;
+    row.customerGuestRetentionDays = state.customerGuestRetentionDays;
     row.pinnedApiVersion = state.pinnedApiVersion ?? null;
     row.planFeatures =
       state.planFeatures === undefined ? null : [...state.planFeatures];

@@ -20,8 +20,6 @@ import { TenantDirectoryEntryFactory } from './application/tenant-directory-entr
 import { UpdateTenantUseCase } from './application/update-tenant.use-case.ts';
 import { FollowerDirectories } from './ports/follower-directories.ts';
 import { TenantPlacement } from './ports/tenant-placement.ts';
-import { TenantCatalog } from './ports/tenant-catalog.ts';
-import { TypeOrmTenantCatalog } from './adapters/typeorm-tenant-catalog.ts';
 import { DirectoryTenantPlacement } from './adapters/directory-tenant-placement.ts';
 import { InternalFollowerDirectories } from './adapters/internal-follower-directories.ts';
 import { BillingStandingConsumer } from './handlers/billing-standing.consumer.ts';
@@ -59,7 +57,6 @@ import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
       inject: [TypeOrmDirectoryStore],
     },
     { provide: TenantPlacement, useClass: DirectoryTenantPlacement },
-    { provide: TenantCatalog, useClass: TypeOrmTenantCatalog },
     { provide: FollowerDirectories, useClass: InternalFollowerDirectories },
     {
       provide: TenantShardGroups,

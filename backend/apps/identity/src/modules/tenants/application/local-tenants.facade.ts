@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, TenantLifecycle } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
+import { TenantCatalog, type GuestRetention } from '../ports/tenant-catalog.ts';
 import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { RelocateTenantUseCase } from './relocate-tenant.use-case.ts';
 import { TenantReader } from './tenant-reader.ts';
@@ -17,8 +18,13 @@ export class LocalTenantsFacade extends TenantsFacade {
     private readonly reader: TenantReader,
     private readonly relocation: RelocateTenantUseCase,
     private readonly directory: TenantDirectory,
+    private readonly catalog: TenantCatalog,
   ) {
     super();
+  }
+
+  override guestRetentions(): Promise<readonly GuestRetention[]> {
+    return this.catalog.guestRetentions();
   }
 
   override relocate(tenantId: string, region: string): Promise<void> {
