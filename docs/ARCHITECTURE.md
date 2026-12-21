@@ -1381,7 +1381,7 @@ Simple flows, with no need to undo, remain as event choreography.
 
 ## Shared capabilities
 
-**Files** (the storage and the `files` service are built; malware scan, multipart upload, checksums, plan quotas and the expiry of abandoned uploads are planned, not built)
+**Files** (the storage and the `files` service are built; malware scan, multipart upload, checksums and plan quotas are planned, not built)
 
 `@platform/files` holds the `FileStorage` port: `put`, `get` (a stream), `head`, `delete`, `createUploadUrl` and `createDownloadUrl`. `FileKeys` checks every key (S3's safe characters, no empty, `.` or `..` segments, at most 1024 characters), media type, size and link lifetime (one second to seven days) before the provider is called; provider failures become `PLATFORM.FILES.STORAGE_FAILED`, retryable when S3 or the network failed. Adapters:
 
@@ -1397,10 +1397,11 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 3. `POST /v1/files/{fileId}/complete` reads the object with `head`. No object: `FILES.UPLOAD.MISSING` (409). Another size or type: the bytes are deleted, the file becomes `rejected` and the call answers `FILES.UPLOAD.MISMATCH` (422). Otherwise the file becomes `ready` and `FilesEvent.FileReady` is published through the outbox. Completing a ready file again returns it unchanged.
 4. `GET /v1/files/{fileId}/download-link` returns a five-minute link for a ready file (`FILES.FILE.NOT_READY`, 409, before that). `GET /v1/files/{fileId}` returns the metadata.
 5. `DELETE /v1/files/{fileId}` removes the row and publishes `FilesEvent.FileDeleted` in one transaction, then deletes the bytes.
+6. The hourly `files.expire-abandoned-uploads` job deletes, on every shard, the intents still in `pending_upload` a day after their link expired, then any bytes they got. It publishes nothing: no other service saw a file that never became ready.
 
 - `FILES_STORAGE` picks the storage: `s3` (the only value allowed in `dev`, `staging` and `prod`; the bucket comes from `files_access` in service-base) or `memory` (needs `FILES_LINK_SECRET`, at least 32 characters, and `FILES_PUBLIC_BASE_URL`).
 - `files` follows the tenant directory and tenant moves like every service: the rows move with the tenant. The bytes stay in the bucket of the source region; copying them in a cross-region move is planned.
-- Planned, not built: the storage event as a second trigger of step 3, checksum verification, malware scan, multipart upload, quotas from the tenant's plan, a job that expires abandoned upload intents, erasure of a user's files and retention rules.
+- Planned, not built: the storage event as a second trigger of step 3, checksum verification, malware scan, multipart upload, quotas from the tenant's plan, erasure of a user's files and retention rules.
 
 **Scheduled jobs**
 
@@ -2051,6 +2052,7 @@ Jobs are `ScheduledJob` instances run by `@platform/scheduling` with a lock in V
 | identity      | `identity.clean-up-tenant-moves`                                                                                                       | Deletes the source of moves once the grace period has passed |
 | identity      | `identity.rotate-login-attempt-partitions`                                                                                             | Creates and drops login attempt partitions                   |
 | identity      | `identity.purge-password-resets`, `identity.sweep-reserved-lookups`, `identity.flush-api-key-usage`, `identity.erase-unclaimed-guests` | Identity maintenance                                         |
+| files         | `files.expire-abandoned-uploads`                                                                                                       | Deletes the upload intents nobody completed                  |
 | tasks         | `tasks.purge-deleted`                                                                                                                  | Deletes removed tasks once their retention has passed        |
 | notifications | `notifications.retry-deliveries`                                                                                                       | Retries failed email and push deliveries                     |
 | notifications | `notifications.purge-read`                                                                                                             | Deletes old read notifications                               |

@@ -16,6 +16,8 @@ import {
 import { RpcOutcomeKind } from '@platform/primitives';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
+import { FileRecord } from '../modules/files/domain/file-record.ts';
+import { AbandonedUploads } from '../modules/files/ports/abandoned-uploads.ts';
 import { FilesTestApp } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
@@ -196,6 +198,35 @@ new ContainerRuntime(process.env).describeIfAvailable(
         { type: FilesEvent.FileDeleted },
         { type: FilesEvent.FileReady },
       ]);
+    });
+
+    it('expires the pending intents of every shard older than the cutoff and keeps the completed files', async () => {
+      const pendingA = await intentIn(FilesTestApp.TENANT_A, ANA);
+      const pendingB = await intentIn(FilesTestApp.TENANT_B, BEA);
+      const ready = await uploadedIn(FilesTestApp.TENANT_A, ANA);
+      const cutoff = new Date(Date.parse(ready.createdAt) + 1);
+
+      const keys = await app.get(AbandonedUploads).expire(cutoff);
+
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          FileRecord.storageKeyOf(FilesTestApp.TENANT_A, pendingA.file.id),
+          FileRecord.storageKeyOf(FilesTestApp.TENANT_B, pendingB.file.id),
+        ]),
+      );
+      expect(keys).not.toContain(
+        FileRecord.storageKeyOf(FilesTestApp.TENANT_A, ready.id),
+      );
+      const clientA = await app.clientOf({
+        userId: ANA,
+        tenantId: FilesTestApp.TENANT_A,
+      });
+      await expect(
+        clientA.get(`/v1/files/${pendingA.file.id}`),
+      ).resolves.toMatchObject({ status: 404 });
+      await expect(clientA.get(`/v1/files/${ready.id}`)).resolves.toMatchObject(
+        { status: 200 },
+      );
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

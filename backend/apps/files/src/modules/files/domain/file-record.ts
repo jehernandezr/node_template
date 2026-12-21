@@ -63,7 +63,17 @@ export class FileRecord {
    * @returns The key.
    */
   storageKey(tenantId: string): string {
-    return `${tenantId}/${this.state.id}`;
+    return FileRecord.storageKeyOf(tenantId, this.state.id);
+  }
+
+  /**
+   * Storage key of a file's bytes without its record.
+   * @param tenantId Owning tenant.
+   * @param fileId Id of the file.
+   * @returns The key.
+   */
+  static storageKeyOf(tenantId: string, fileId: string): string {
+    return `${tenantId}/${fileId}`;
   }
 
   /**

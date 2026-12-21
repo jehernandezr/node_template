@@ -2,8 +2,10 @@ import {
   FilesErrorCode,
   FilesEvent,
   FileStatus,
+  FilesLimits,
   type UploadIntent,
 } from '@contracts/files';
+import { DurationMs } from '@platform/kernel';
 import { FilesHarness } from '../../__tests__/utils/index.ts';
 
 describe('file flow', () => {
@@ -148,5 +150,35 @@ describe('file flow', () => {
         harness.get.execute(created.file.id),
       ),
     ).rejects.toMatchObject({ code: FilesErrorCode.FileNotFound });
+  });
+
+  it('expires the intents nobody completed a day after their link, with their bytes, and keeps the rest', async () => {
+    const harness = new FilesHarness();
+    const abandoned = await intent(harness);
+    const abandonedKey = `${FilesHarness.TENANT}/${abandoned.file.id}`;
+    await harness.storage.put(abandonedKey, bytes, 'application/pdf');
+    const ready = await intent(harness);
+    await harness.client.follow(FilesHarness.signed(ready.upload), bytes);
+    await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.complete.execute(harness.command(ready.file.id)),
+    );
+    harness.clock.advance(FilesLimits.uploadLinkSeconds * DurationMs.Second);
+    const recent = await intent(harness);
+
+    harness.clock.advance(DurationMs.Day + DurationMs.Second);
+    const expired = await harness.expireAbandoned.execute();
+
+    expect(expired).toBe(1);
+    await expect(harness.storage.head(abandonedKey)).resolves.toBeNull();
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.get.execute(abandoned.file.id),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.FileNotFound });
+    for (const kept of [ready.file.id, recent.file.id]) {
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () => harness.get.execute(kept)),
+      ).resolves.toMatchObject({ id: kept });
+    }
   });
 });
