@@ -46,14 +46,22 @@ class TenantsScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: AccessGate(
                 rule: BackofficeAccess.operationsRead,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const Key('tenants-open-jobs'),
-                    onPressed: () => context.go(BackofficePaths.jobs),
-                    icon: const Icon(Icons.schedule_outlined),
-                    label: Text(l10n.navJobs),
-                  ),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    TextButton.icon(
+                      key: const Key('tenants-open-jobs'),
+                      onPressed: () => context.go(BackofficePaths.jobs),
+                      icon: const Icon(Icons.schedule_outlined),
+                      label: Text(l10n.navJobs),
+                    ),
+                    TextButton.icon(
+                      key: const Key('tenants-open-flags'),
+                      onPressed: () => context.go(BackofficePaths.flags),
+                      icon: const Icon(Icons.flag_outlined),
+                      label: Text(l10n.navFlags),
+                    ),
+                  ],
                 ),
               ),
             ),

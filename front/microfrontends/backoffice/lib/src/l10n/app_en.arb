@@ -455,5 +455,103 @@
   "jobsRunNow": "Run now",
   "jobsRunStarted": "The run started; reload to see it.",
   "jobsRunAlreadyRunning": "A run of the job is already in progress.",
-  "jobsRunUnknown": "The service no longer has that job."
+  "jobsRunUnknown": "The service no longer has that job.",
+  "navFlags": "Feature flags",
+  "flagsTitle": "Feature flags",
+  "flagsSubtitle": "The rules of each service's flags, from its configuration or stored by an operator.",
+  "flagsServicesLabel": "Services",
+  "flagsSelectService": "Choose a service to see its flags.",
+  "flagsEditable": "This service keeps its rules in its database.",
+  "flagsReadOnly": "This service reads its rules from its configuration.",
+  "flagsEmpty": "The service has no flag rules.",
+  "flagsNew": "New rule",
+  "flagsEdit": "Edit rule",
+  "flagsRemove": "Remove rule",
+  "flagsSaved": "The rule was stored; every instance applies it within a minute.",
+  "flagsRemoved": "The stored rule was removed.",
+  "flagsNotFound": "The flag had no stored rule.",
+  "flagsLimitReached": "The service already keeps the most rules it can.",
+  "flagsOn": "On",
+  "flagsOff": "Off",
+  "flagsRollout": "Rollout: {percent}%",
+  "@flagsRollout": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "flagsStored": "Stored by an operator",
+  "flagsConfigured": "From the configuration",
+  "flagsTenants": "Tenants: {values}",
+  "@flagsTenants": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsUsers": "Users: {values}",
+  "@flagsUsers": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsPlans": "Plans: {values}",
+  "@flagsPlans": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsGroups": "Groups: {values}",
+  "@flagsGroups": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsVariant": "Variant: {variant}",
+  "@flagsVariant": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsFieldName": "Flag",
+  "flagsFieldEnabled": "On",
+  "flagsFieldRollout": "Rollout percentage",
+  "flagsFieldRolloutError": "A whole number from 0 to 100.",
+  "flagsFieldVariant": "Variant (optional)",
+  "flagsFieldTenants": "Tenants, separated by commas",
+  "flagsFieldUsers": "Users, separated by commas",
+  "flagsFieldPlans": "Plans, separated by commas",
+  "flagsFieldGroups": "Groups, separated by commas",
+  "flagsRuleTitle": "{flag} · {state}",
+  "@flagsRuleTitle": {
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsRuleDetail": "{rollout} · {source}",
+  "@flagsRuleDetail": {
+    "placeholders": {
+      "rollout": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  }
 }

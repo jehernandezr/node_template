@@ -26,6 +26,7 @@ class BackofficeSectionNav extends StatelessWidget {
         BackofficeSection.sagas,
         BackofficeSection.dlq,
         BackofficeSection.jobs,
+        BackofficeSection.flags,
       ],
     ];
     return Semantics(
@@ -49,6 +50,7 @@ class BackofficeSectionNav extends StatelessWidget {
 
   static BackofficeSection _currentSection(String location) {
     for (final section in [
+      BackofficeSection.flags,
       BackofficeSection.jobs,
       BackofficeSection.dlq,
       BackofficeSection.sagas,
@@ -66,6 +68,7 @@ class BackofficeSectionNav extends StatelessWidget {
     BackofficeSection.sagas => BackofficePaths.sagas,
     BackofficeSection.dlq => BackofficePaths.dlq,
     BackofficeSection.jobs => BackofficePaths.jobs,
+    BackofficeSection.flags => BackofficePaths.flags,
   };
 
   static String _label(
@@ -77,5 +80,6 @@ class BackofficeSectionNav extends StatelessWidget {
     BackofficeSection.sagas => l10n.navSagas,
     BackofficeSection.dlq => l10n.navDlq,
     BackofficeSection.jobs => l10n.navJobs,
+    BackofficeSection.flags => l10n.navFlags,
   };
 }

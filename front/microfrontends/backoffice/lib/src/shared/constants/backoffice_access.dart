@@ -52,6 +52,11 @@ abstract final class BackofficeAccess {
     PlatformRole.superAdmin,
   ]);
 
+  /// Storing or removing a feature flag rule: only a super admin.
+  static final AccessRule flagChange = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+  ]);
+
   /// Moving a company to another shard group: only a super admin.
   static final AccessRule companyMove = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,
