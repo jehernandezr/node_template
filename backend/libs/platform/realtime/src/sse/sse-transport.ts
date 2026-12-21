@@ -38,6 +38,10 @@ export class SseTransport extends RealtimeTransport {
     request: IncomingMessage,
     response: ServerResponse,
   ): Promise<void> {
+    if (!this.connections.accepting()) {
+      SseTransport.refuse(response, StreamRejection.overloaded());
+      return;
+    }
     const principal = await this.authenticator
       .authenticate({
         authorization: request.headers.authorization,
@@ -60,7 +64,8 @@ export class SseTransport extends RealtimeTransport {
   }
 
   /**
-   * An invalid credential answers 401; a revocation state that cannot be checked answers 503 with `Retry-After`, so
+   * An instance with no room for another connection answers 503 with `Retry-After` before authenticating. An invalid
+   * credential answers 401; a revocation state that cannot be checked answers 503 with `Retry-After`, so
    * the client keeps its session. A failure that is not an authentication one is a server error and goes on its way.
    */
   private static rejected(response: ServerResponse, error: unknown): null {
@@ -68,6 +73,14 @@ export class SseTransport extends RealtimeTransport {
     if (rejection === null) {
       throw error;
     }
+    SseTransport.refuse(response, rejection);
+    return null;
+  }
+
+  private static refuse(
+    response: ServerResponse,
+    rejection: StreamRejection,
+  ): void {
     response.writeHead(rejection.status, {
       'Content-Type': 'application/problem+json',
       'Cache-Control': 'no-store',
@@ -76,6 +89,5 @@ export class SseTransport extends RealtimeTransport {
         : {}),
     });
     response.end(JSON.stringify(rejection.problem()));
-    return null;
   }
 }

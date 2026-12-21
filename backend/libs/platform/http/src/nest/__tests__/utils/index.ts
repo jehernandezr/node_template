@@ -15,3 +15,4 @@ export { ClientAddressController } from './client-address.controller.ts';
 export { PaymentsController } from './payments.controller.ts';
 export { RawEchoController } from './raw-echo.controller.ts';
 export { DEMO_CONTROLLERS } from './demo-controllers.ts';
+export { HeldController } from './held.controller.ts';

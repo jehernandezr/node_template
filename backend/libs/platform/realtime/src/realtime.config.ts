@@ -20,6 +20,11 @@ export const realtimeConfigSchema = z.object({
   REALTIME_STREAM_RETAINED: envNumber({ min: 10 }).default(1000),
   /** Lifetime of a user's stream without new frames: covers a reconnection after hours without network. */
   REALTIME_STREAM_TTL: envDuration().default(24 * DurationMs.Hour),
+  /**
+   * Connections one instance holds open. Past it, a new stream is refused with 503 `PLATFORM.RESILIENCE.OVERLOADED`
+   * and `Retry-After`, and the client reconnects to another instance; `0` turns the limit off.
+   */
+  REALTIME_MAX_CONNECTIONS: envNumber({ min: 0 }).default(10000),
 });
 
 export type RealtimeSettings = z.output<typeof realtimeConfigSchema>;

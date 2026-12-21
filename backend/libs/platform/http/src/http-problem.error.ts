@@ -239,6 +239,19 @@ export class HttpProblemError extends PlatformError {
   }
 
   /**
+   * The instance is serving as many requests as it allows.
+   * @param retryAfterSeconds Seconds to wait.
+   * @returns The error.
+   */
+  static overloaded(retryAfterSeconds: number): HttpProblemError {
+    return new HttpProblemError(
+      'The service is serving too many requests',
+      PlatformErrorCode.ResilienceOverloaded,
+      { retryable: true, retryAfterSeconds },
+    );
+  }
+
+  /**
    * The request exceeded its deadline.
    * @returns The error.
    */

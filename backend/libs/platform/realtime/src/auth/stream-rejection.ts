@@ -1,10 +1,11 @@
+import { PlatformErrorCode } from '@contracts/platform';
 import { AuthenticationError } from '@platform/auth';
 import { StreamRejectionStatus } from './stream-rejection-status.enum.ts';
 
 /**
  * Why a stream was refused, as the transports report it. A credential that is not valid answers 401, so the client
- * signs in again; a revocation state that cannot be checked answers 503, so the client keeps its session and
- * reconnects later.
+ * signs in again; a revocation state that cannot be checked, or an instance with no room for another connection,
+ * answers 503, so the client keeps its session and reconnects later.
  */
 export class StreamRejection {
   /** Seconds a client waits before opening the stream again after a 503. */
@@ -36,6 +37,19 @@ export class StreamRejection {
           error.code,
           'Unauthenticated',
         );
+  }
+
+  /**
+   * The rejection of a stream the instance has no room for: the client keeps its session and reconnects later,
+   * probably to another instance.
+   * @returns A 503 rejection with `PLATFORM.RESILIENCE.OVERLOADED`.
+   */
+  static overloaded(): StreamRejection {
+    return new StreamRejection(
+      StreamRejectionStatus.Unavailable,
+      PlatformErrorCode.ResilienceOverloaded,
+      'Service Unavailable',
+    );
   }
 
   /**
