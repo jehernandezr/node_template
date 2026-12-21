@@ -12,6 +12,7 @@ import { OtlpLogSink } from '../logging/otlp-log-sink.ts';
 import { LogSink } from '../logging/log-sink.ts';
 import { StdoutLogSink } from '../logging/stdout-log-sink.ts';
 import { StructuredLogger } from '../logging/structured-logger.ts';
+import { LogLevelOverride } from '../logging/log-level-override.ts';
 import { AlarmMetricsPort } from '../metrics/alarm-metrics.port.ts';
 import { AlarmMetricsReader } from '../metrics/alarm-metrics-reader.ts';
 import { ErrorMetrics } from '../metrics/error-metrics.ts';
@@ -34,7 +35,7 @@ import { RequestContextMiddleware } from './request-context.middleware.ts';
 import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
 
 /**
- * Observability wiring. Provides `LoggerPort`, `MetricsPort`, `AlarmMetricsPort`, `ErrorMetrics`,
+ * Observability wiring. Provides `LoggerPort`, `LogLevelOverride`, `MetricsPort`, `AlarmMetricsPort`, `ErrorMetrics`,
  * `RequestContextStore`, `Tracing`, `Redactor`, `HealthRegistry`,
  * `TraceContextCodec`, `TraceContextRestorer`, `DebugSampler`, `TELEMETRY`,
  * `RequestContextMiddleware` and `RequestContextInterceptor`, and imports the
@@ -104,6 +105,7 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
         store: RequestContextStore,
         tracing: Tracing,
         clock: Clock,
+        override: LogLevelOverride,
       ) => {
         const logging = config.get(LoggingConfig);
         return new StructuredLogger({
@@ -115,6 +117,7 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
           contextStore: store,
           tracing,
           clock,
+          override,
         });
       },
       inject: [
@@ -124,8 +127,10 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
         RequestContextStore,
         Tracing,
         Clock,
+        LogLevelOverride,
       ],
     },
+    { provide: LogLevelOverride, useFactory: () => new LogLevelOverride() },
     {
       provide: MetricsPort,
       useFactory: (telemetry: TelemetryHandle) => telemetry.metrics,
@@ -152,6 +157,7 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
   ],
   exports: [
     LoggerPort,
+    LogLevelOverride,
     MetricsPort,
     AlarmMetricsPort,
     ErrorMetrics,

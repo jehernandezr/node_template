@@ -42,7 +42,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 - Joined customer logins across regions: a global index and cross-region writes on each password change.
 - Push: the apps do not register their tokens yet (APNs and FCM in Flutter, a service worker with the VAPID public key on the web), identity's device-approval wake still only logs, and delivery and open are not recorded. Turning on `providers` in a deployed environment needs the provider accounts and their secrets.
 - Moving a whole logical shard to another instance (`MoveShard`).
-- Feature flags: an OpenFeature provider and the log level as a flag.
+- Feature flags: an OpenFeature provider.
 - Resilience: load shedding (503 with `Retry-After`) at the HTTP gateway and in real time, and failure tests with Toxiproxy in integration.
 - The `agreements` service: documents a user or a tenant must accept or sign, with versions, audiences, evidence and effects on permissions.
 - The least-privilege deploy role: `global` creates the deploy policy limited to the environment prefix, the boundary binds every role the deploy creates and limits `iam:PassRole`, and `publish` and `web` are pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
