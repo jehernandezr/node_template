@@ -357,5 +357,103 @@
       }
     }
   },
-  "consoleCompanyUnavailable": "identity: sin respuesta"
+  "consoleCompanyUnavailable": "identity: sin respuesta",
+  "navJobs": "Tareas programadas",
+  "jobsTitle": "Tareas programadas",
+  "jobsSubtitle": "El trabajo periódico de cada servicio, sus últimas ejecuciones y una ejecución manual.",
+  "jobsEmpty": "Ningún servicio respondió.",
+  "jobsServiceUnavailable": "{service}: sin respuesta",
+  "@jobsServiceUnavailable": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsServiceEmpty": "{service}: sin tareas",
+  "@jobsServiceEmpty": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsEveryMinutes": "{minutes, plural, =1{Cada minuto} other{Cada {minutes} minutos}}",
+  "@jobsEveryMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "jobsCron": "Cron: {expression} (UTC)",
+  "@jobsCron": {
+    "placeholders": {
+      "expression": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsNeverRan": "Aún no hay ejecuciones guardadas.",
+  "jobsLastSucceeded": "Última ejecución correcta: {at}",
+  "@jobsLastSucceeded": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsLastFailed": "Última ejecución fallida: {at}",
+  "@jobsLastFailed": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsSelectJob": "Elige una tarea para ver sus ejecuciones.",
+  "jobsRunsHeading": "Ejecuciones: {job}",
+  "@jobsRunsHeading": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunsEmpty": "La tarea no tiene ejecuciones guardadas.",
+  "jobsRunSucceeded": "Correcta",
+  "jobsRunFailed": "Fallida",
+  "jobsRunManual": "Manual",
+  "jobsRunScheduled": "Programada",
+  "jobsRunTimes": "Inició {startedAt} · terminó {finishedAt}",
+  "@jobsRunTimes": {
+    "placeholders": {
+      "startedAt": {
+        "type": "String"
+      },
+      "finishedAt": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunFailedItems": "{count, plural, =1{1 elemento queda para la siguiente ejecución} other{{count} elementos quedan para la siguiente ejecución}}",
+  "@jobsRunFailedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobsRunError": "Error: {error}",
+  "@jobsRunError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunNow": "Ejecutar ahora",
+  "jobsRunStarted": "La ejecución empezó; recarga para verla.",
+  "jobsRunAlreadyRunning": "Ya hay una ejecución de la tarea en curso.",
+  "jobsRunUnknown": "El servicio ya no tiene esa tarea."
 }

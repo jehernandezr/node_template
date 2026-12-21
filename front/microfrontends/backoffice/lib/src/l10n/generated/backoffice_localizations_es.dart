@@ -435,4 +435,113 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
 
   @override
   String get consoleCompanyUnavailable => 'identity: sin respuesta';
+
+  @override
+  String get navJobs => 'Tareas programadas';
+
+  @override
+  String get jobsTitle => 'Tareas programadas';
+
+  @override
+  String get jobsSubtitle =>
+      'El trabajo periódico de cada servicio, sus últimas ejecuciones y una ejecución manual.';
+
+  @override
+  String get jobsEmpty => 'Ningún servicio respondió.';
+
+  @override
+  String jobsServiceUnavailable(String service) {
+    return '$service: sin respuesta';
+  }
+
+  @override
+  String jobsServiceEmpty(String service) {
+    return '$service: sin tareas';
+  }
+
+  @override
+  String jobsEveryMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Cada $minutes minutos',
+      one: 'Cada minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jobsCron(String expression) {
+    return 'Cron: $expression (UTC)';
+  }
+
+  @override
+  String get jobsNeverRan => 'Aún no hay ejecuciones guardadas.';
+
+  @override
+  String jobsLastSucceeded(String at) {
+    return 'Última ejecución correcta: $at';
+  }
+
+  @override
+  String jobsLastFailed(String at) {
+    return 'Última ejecución fallida: $at';
+  }
+
+  @override
+  String get jobsSelectJob => 'Elige una tarea para ver sus ejecuciones.';
+
+  @override
+  String jobsRunsHeading(String job) {
+    return 'Ejecuciones: $job';
+  }
+
+  @override
+  String get jobsRunsEmpty => 'La tarea no tiene ejecuciones guardadas.';
+
+  @override
+  String get jobsRunSucceeded => 'Correcta';
+
+  @override
+  String get jobsRunFailed => 'Fallida';
+
+  @override
+  String get jobsRunManual => 'Manual';
+
+  @override
+  String get jobsRunScheduled => 'Programada';
+
+  @override
+  String jobsRunTimes(String startedAt, String finishedAt) {
+    return 'Inició $startedAt · terminó $finishedAt';
+  }
+
+  @override
+  String jobsRunFailedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos quedan para la siguiente ejecución',
+      one: '1 elemento queda para la siguiente ejecución',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jobsRunError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get jobsRunNow => 'Ejecutar ahora';
+
+  @override
+  String get jobsRunStarted => 'La ejecución empezó; recarga para verla.';
+
+  @override
+  String get jobsRunAlreadyRunning =>
+      'Ya hay una ejecución de la tarea en curso.';
+
+  @override
+  String get jobsRunUnknown => 'El servicio ya no tiene esa tarea.';
 }

@@ -778,6 +778,156 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'identity: sin respuesta'**
   String get consoleCompanyUnavailable;
+
+  /// No description provided for @navJobs.
+  ///
+  /// In es, this message translates to:
+  /// **'Tareas programadas'**
+  String get navJobs;
+
+  /// No description provided for @jobsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tareas programadas'**
+  String get jobsTitle;
+
+  /// No description provided for @jobsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo periódico de cada servicio, sus últimas ejecuciones y una ejecución manual.'**
+  String get jobsSubtitle;
+
+  /// No description provided for @jobsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún servicio respondió.'**
+  String get jobsEmpty;
+
+  /// No description provided for @jobsServiceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: sin respuesta'**
+  String jobsServiceUnavailable(String service);
+
+  /// No description provided for @jobsServiceEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: sin tareas'**
+  String jobsServiceEmpty(String service);
+
+  /// No description provided for @jobsEveryMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes, plural, =1{Cada minuto} other{Cada {minutes} minutos}}'**
+  String jobsEveryMinutes(int minutes);
+
+  /// No description provided for @jobsCron.
+  ///
+  /// In es, this message translates to:
+  /// **'Cron: {expression} (UTC)'**
+  String jobsCron(String expression);
+
+  /// No description provided for @jobsNeverRan.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay ejecuciones guardadas.'**
+  String get jobsNeverRan;
+
+  /// No description provided for @jobsLastSucceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Última ejecución correcta: {at}'**
+  String jobsLastSucceeded(String at);
+
+  /// No description provided for @jobsLastFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Última ejecución fallida: {at}'**
+  String jobsLastFailed(String at);
+
+  /// No description provided for @jobsSelectJob.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una tarea para ver sus ejecuciones.'**
+  String get jobsSelectJob;
+
+  /// No description provided for @jobsRunsHeading.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejecuciones: {job}'**
+  String jobsRunsHeading(String job);
+
+  /// No description provided for @jobsRunsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'La tarea no tiene ejecuciones guardadas.'**
+  String get jobsRunsEmpty;
+
+  /// No description provided for @jobsRunSucceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Correcta'**
+  String get jobsRunSucceeded;
+
+  /// No description provided for @jobsRunFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallida'**
+  String get jobsRunFailed;
+
+  /// No description provided for @jobsRunManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get jobsRunManual;
+
+  /// No description provided for @jobsRunScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Programada'**
+  String get jobsRunScheduled;
+
+  /// No description provided for @jobsRunTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'Inició {startedAt} · terminó {finishedAt}'**
+  String jobsRunTimes(String startedAt, String finishedAt);
+
+  /// No description provided for @jobsRunFailedItems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 elemento queda para la siguiente ejecución} other{{count} elementos quedan para la siguiente ejecución}}'**
+  String jobsRunFailedItems(int count);
+
+  /// No description provided for @jobsRunError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {error}'**
+  String jobsRunError(String error);
+
+  /// No description provided for @jobsRunNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejecutar ahora'**
+  String get jobsRunNow;
+
+  /// No description provided for @jobsRunStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'La ejecución empezó; recarga para verla.'**
+  String get jobsRunStarted;
+
+  /// No description provided for @jobsRunAlreadyRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una ejecución de la tarea en curso.'**
+  String get jobsRunAlreadyRunning;
+
+  /// No description provided for @jobsRunUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio ya no tiene esa tarea.'**
+  String get jobsRunUnknown;
 }
 
 class _BackofficeLocalizationsDelegate

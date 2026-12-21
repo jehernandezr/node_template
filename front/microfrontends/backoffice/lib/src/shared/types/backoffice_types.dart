@@ -479,3 +479,80 @@ class CompanyPage {
   /// Whether a shard did not answer and its companies are missing.
   final bool partial;
 }
+
+/// A finished run of a scheduled job.
+final class JobRun {
+  /// Run [runId] started by [trigger].
+  const JobRun({
+    required this.runId,
+    required this.trigger,
+    required this.succeeded,
+    required this.startedAt,
+    required this.finishedAt,
+    required this.failedItems,
+    required this.error,
+  });
+
+  /// Id of the run.
+  final String runId;
+
+  /// What started it.
+  final JobRunTrigger trigger;
+
+  /// Whether it ended without error.
+  final bool succeeded;
+
+  /// When it started.
+  final DateTime startedAt;
+
+  /// When it ended.
+  final DateTime finishedAt;
+
+  /// Items it left for the next run.
+  final int failedItems;
+
+  /// Error of a failed run, null when it succeeded.
+  final String? error;
+}
+
+/// A scheduled job of a service with its schedule and latest run.
+final class ScheduledJobSummary {
+  /// Job [name], planned every [every] or by [cron].
+  const ScheduledJobSummary({
+    required this.name,
+    required this.every,
+    required this.cron,
+    required this.lastRun,
+  });
+
+  /// Name of the job.
+  final String name;
+
+  /// Time between runs of an interval job, null for a cron job.
+  final Duration? every;
+
+  /// UTC cron expression of a cron job, null for an interval job.
+  final String? cron;
+
+  /// Its latest kept run, null when it has none.
+  final JobRun? lastRun;
+}
+
+/// The scheduled jobs of one service, empty when it did not answer.
+final class ServiceJobs {
+  /// Jobs of [service].
+  const ServiceJobs({
+    required this.service,
+    required this.available,
+    required this.jobs,
+  });
+
+  /// Name of the service.
+  final String service;
+
+  /// Whether it answered.
+  final bool available;
+
+  /// Its jobs, by name.
+  final List<ScheduledJobSummary> jobs;
+}

@@ -47,6 +47,11 @@ abstract final class BackofficeAccess {
     backofficeOperatorRoles,
   );
 
+  /// Starting a manual run of a scheduled job: only a super admin.
+  static final AccessRule jobRun = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+  ]);
+
   /// Moving a company to another shard group: only a super admin.
   static final AccessRule companyMove = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,

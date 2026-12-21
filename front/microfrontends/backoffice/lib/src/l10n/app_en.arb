@@ -357,5 +357,103 @@
       }
     }
   },
-  "consoleCompanyUnavailable": "identity: no answer"
+  "consoleCompanyUnavailable": "identity: no answer",
+  "navJobs": "Scheduled jobs",
+  "jobsTitle": "Scheduled jobs",
+  "jobsSubtitle": "The periodic work of every service, its latest runs and a manual run.",
+  "jobsEmpty": "No services answered.",
+  "jobsServiceUnavailable": "{service}: no answer",
+  "@jobsServiceUnavailable": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsServiceEmpty": "{service}: no jobs",
+  "@jobsServiceEmpty": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsEveryMinutes": "{minutes, plural, =1{Every minute} other{Every {minutes} minutes}}",
+  "@jobsEveryMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "jobsCron": "Cron: {expression} (UTC)",
+  "@jobsCron": {
+    "placeholders": {
+      "expression": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsNeverRan": "No runs kept yet.",
+  "jobsLastSucceeded": "Last run succeeded: {at}",
+  "@jobsLastSucceeded": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsLastFailed": "Last run failed: {at}",
+  "@jobsLastFailed": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsSelectJob": "Choose a job to see its runs.",
+  "jobsRunsHeading": "Runs: {job}",
+  "@jobsRunsHeading": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunsEmpty": "The job has no runs kept.",
+  "jobsRunSucceeded": "Succeeded",
+  "jobsRunFailed": "Failed",
+  "jobsRunManual": "Manual",
+  "jobsRunScheduled": "Scheduled",
+  "jobsRunTimes": "Started {startedAt} · finished {finishedAt}",
+  "@jobsRunTimes": {
+    "placeholders": {
+      "startedAt": {
+        "type": "String"
+      },
+      "finishedAt": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunFailedItems": "{count, plural, =1{1 item left for the next run} other{{count} items left for the next run}}",
+  "@jobsRunFailedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobsRunError": "Error: {error}",
+  "@jobsRunError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsRunNow": "Run now",
+  "jobsRunStarted": "The run started; reload to see it.",
+  "jobsRunAlreadyRunning": "A run of the job is already in progress.",
+  "jobsRunUnknown": "The service no longer has that job."
 }

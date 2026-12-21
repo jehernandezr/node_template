@@ -87,6 +87,23 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
             ),
           ],
         ),
+        ScreenRoute.deferred(
+          BackofficePaths.jobsSegment,
+          access: BackofficeAccess.operationsRead,
+          library: screens.loadLibrary,
+          build: (scope, params) => screens.BackofficeScreens.jobs(scope),
+          routes: [
+            ScreenRoute.deferred(
+              ':${BackofficePaths.serviceParam}/:${BackofficePaths.jobParam}',
+              library: screens.loadLibrary,
+              build: (scope, params) => screens.BackofficeScreens.jobs(
+                scope,
+                service: params[BackofficePaths.serviceParam],
+                job: params[BackofficePaths.jobParam],
+              ),
+            ),
+          ],
+        ),
       ],
     ),
   ],
@@ -94,8 +111,9 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
 
 /// Manifest of the live shell: the screens the backoffice API serves, the
 /// company list at `/backoffice` and `/backoffice/tenants`, and each company's
-/// console at `/backoffice/tenants/:id`. The overview, sagas and dead-letter
-/// queues stay in the demo shell until the API publishes them.
+/// console at `/backoffice/tenants/:id`, and the scheduled jobs of every
+/// service at `/backoffice/jobs`. The overview, sagas and dead-letter queues
+/// stay in the demo shell until the API publishes them.
 final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
@@ -120,6 +138,25 @@ final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
               build: (scope, params) => screens.BackofficeScreens.company(
                 scope,
                 params.require(BackofficePaths.idParam),
+              ),
+            ),
+          ],
+        ),
+        ScreenRoute.deferred(
+          BackofficePaths.jobsSegment,
+          access: BackofficeAccess.operationsRead,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.jobs(scope, live: true),
+          routes: [
+            ScreenRoute.deferred(
+              ':${BackofficePaths.serviceParam}/:${BackofficePaths.jobParam}',
+              library: screens.loadLibrary,
+              build: (scope, params) => screens.BackofficeScreens.jobs(
+                scope,
+                service: params[BackofficePaths.serviceParam],
+                job: params[BackofficePaths.jobParam],
+                live: true,
               ),
             ),
           ],
