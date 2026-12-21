@@ -5,6 +5,8 @@ import { FlagStoreKind } from './flag-store-kind.enum.ts';
 
 const MAX_PERCENT = 100;
 
+const VARIANT_MAX_LENGTH = 100;
+
 const IdentifierListSchema = z.array(z.string().trim().min(1)).optional();
 
 export const FlagRuleSchema = z.strictObject({
@@ -15,6 +17,7 @@ export const FlagRuleSchema = z.strictObject({
   tenants: IdentifierListSchema,
   plans: IdentifierListSchema,
   groups: IdentifierListSchema,
+  variant: z.string().trim().min(1).max(VARIANT_MAX_LENGTH).optional(),
 }) satisfies z.ZodType<FlagRule, unknown>;
 
 const FlagRulesSchema = envJson(z.array(FlagRuleSchema)).refine(

@@ -8,3 +8,6 @@ export * from './flags.config.ts';
 export * from './in-memory-flag-store.ts';
 export * from './rollout-bucket.ts';
 export * from './flag-store-selector.ts';
+export * from './database-flag-store.ts';
+export * from './flag-rules.ts';
+export * from './in-memory-flag-rules.ts';

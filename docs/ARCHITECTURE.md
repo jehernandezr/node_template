@@ -269,20 +269,20 @@ The `notifications` lifecycle ships in the initial bundle with the manifest, so 
 
 Each external capability is a port in the platform library that uses it (for example `CachePort` in `@platform/cache` or `RateLimiter` in `@platform/rate-limit`), with one adapter per provider in `backend/libs/platform/adapters/<provider>` (today `aws`, `postgres` and `valkey`). Business code talks to the port; each service's module picks the adapter by configuration. Changing clouds means writing new adapters and different Terraform.
 
-| Capability                                     | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
-| ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Topics (pub/sub)                               | `MessageBus`, `EnvelopePublisher`               | SNS and SQS                                                  | The emulator's SNS and SQS; not built: Kafka, RabbitMQ, Pub/Sub        |
-| Files                                          | `FileStorage`                                   | S3                                                           | In memory with served links; not built: local file system, MinIO       |
-| Scheduled jobs                                 | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process                                                |
-| Cache and short-lived data                     | `CachePort`, `RateLimiter`, `JobLock`           | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; in memory in `local`                                 |
-| Email                                          | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
-| Push                                           | `PushSender`                                    | APNs, FCM and Web Push directly (`providers`)                | In memory; `none` until the provider accounts exist                    |
-| Secrets                                        | `SecretSource`                                  | Secrets Manager                                              | Environment variables                                                  |
-| Feature flags                                  | `FlagStore`, `FlagEvaluator`                    | Rules from `FEATURE_FLAGS`                                   | In memory; planned: database with Valkey cache, OpenFeature            |
-| Real time                                      | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
-| Signatures and encryption (planned, not built) | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                             |
-| Compute entry point                            | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
-| Observability                                  | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
+| Capability                                     | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                                   |
+| ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Topics (pub/sub)                               | `MessageBus`, `EnvelopePublisher`               | SNS and SQS                                                  | The emulator's SNS and SQS; not built: Kafka, RabbitMQ, Pub/Sub                  |
+| Files                                          | `FileStorage`                                   | S3                                                           | In memory with served links; not built: local file system, MinIO                 |
+| Scheduled jobs                                 | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process                                                          |
+| Cache and short-lived data                     | `CachePort`, `RateLimiter`, `JobLock`           | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; in memory in `local`                                           |
+| Email                                          | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                                   |
+| Push                                           | `PushSender`                                    | APNs, FCM and Web Push directly (`providers`)                | In memory; `none` until the provider accounts exist                              |
+| Secrets                                        | `SecretSource`                                  | Secrets Manager                                              | Environment variables                                                            |
+| Feature flags                                  | `FlagStore`, `FlagEvaluator`                    | Rules from `FEATURE_FLAGS`                                   | In memory; `feature_flags` in the catalog behind the cache; planned: OpenFeature |
+| Real time                                      | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                                       |
+| Signatures and encryption (planned, not built) | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                                       |
+| Compute entry point                            | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                                    |
+| Observability                                  | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend           |
 
 The messaging topology, the jobs and the buckets are declared in code in an abstract way (topic, queue, job). The AWS Terraform reads those declarations; another provider would have its own module reading the same ones.
 
@@ -1430,9 +1430,10 @@ export class AdvanceDunningJob extends ScheduledJob {
 
 **Feature flags**
 
-- `@platform/flags`: a `FlagStore` holds rules (`FlagRule`) and `FlagEvaluator` turns them on by tenant, plan, user, group and rollout percentage. `FLAGS_STORE` selects the store: `config` reads the rules from `FEATURE_FLAGS`, `memory` is for `local` and tests.
+- `@platform/flags`: a `FlagStore` holds rules (`FlagRule`) and `FlagEvaluator` turns them on by tenant, plan, user, group and rollout percentage. The platform runtime registers `FlagsModule` in every service. `FLAGS_STORE` selects the store: `config` reads the rules from `FEATURE_FLAGS`, `memory` is for `local` and tests, and `database` reads the `feature_flags` table of the service catalog.
+- With `database`, `DatabaseFlagStore` reads the rules through the `flags` namespace of `CacheAside` (Valkey outside `local`) for a minute at most. `put` and `remove` write `TypeOrmFlagRules` and then invalidate the namespace, so every instance sees the change on its next read; with the cache down it reads the table. A stored rule replaces the `FEATURE_FLAGS` rule of its flag, which stays as the default. A service keeps at most `FlagRules.MAX_RULES` (200) rules.
 - Flags are the `FeatureFlag` enum of the contracts. Identity resolves the user's flags into the access grant, a route requires them with `Access.authenticated({ flags: [FeatureFlag.NewReports] })` and the front reads them from the session to show or hide a microfrontend.
-- **Planned, not built**: rules in the database with a Valkey cache, an OpenFeature provider, and the log level as a flag.
+- **Planned, not built**: an OpenFeature provider, and the log level as a flag.
 
 **Webhooks and signatures**
 

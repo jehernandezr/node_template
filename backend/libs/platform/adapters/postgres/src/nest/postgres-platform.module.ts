@@ -25,6 +25,7 @@ import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
 import { TypeOrmJobRunLog } from '../stores/typeorm-job-run-log.ts';
 import { TypeOrmOneOffJobs } from '../stores/typeorm-one-off-jobs.ts';
+import { TypeOrmFlagRules } from '../stores/typeorm-flag-rules.ts';
 import { ClaimTable } from '../stores/claim-table.ts';
 import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
 import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
@@ -41,7 +42,7 @@ import {
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,
- * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle`, `TypeOrmJobRunLog` and `TypeOrmOneOffJobs`, with the wiring
+ * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle`, `TypeOrmJobRunLog`, `TypeOrmOneOffJobs` and `TypeOrmFlagRules`, with the wiring
  * of `PlatformEntityManagers`. It is global and exports each class: the service passes its type to `MessagingModule`
  * (`outboxStore`, `processedStore`, `relayScopes`), to `ShardingModule` (directory) and to `PersistenceModule`
  * (`shardLister: DirectoryShardLister`). Requires `PersistenceModule` and `ShardingModule`.
@@ -87,6 +88,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         UserErasureCycle,
         TypeOrmJobRunLog,
         TypeOrmOneOffJobs,
+        TypeOrmFlagRules,
       ],
     };
   }
@@ -105,6 +107,12 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         useFactory: (catalog: CatalogEntityManagers, ids: IdGenerator) =>
           new TypeOrmOneOffJobs(catalog, ids),
         inject: [CatalogEntityManagers, IdGenerator],
+      },
+      {
+        provide: TypeOrmFlagRules,
+        useFactory: (catalog: CatalogEntityManagers, clock: Clock) =>
+          new TypeOrmFlagRules(catalog, clock),
+        inject: [CatalogEntityManagers, Clock],
       },
       {
         provide: UserErasures,

@@ -12,4 +12,6 @@ export interface FlagRule {
   readonly tenants?: readonly string[];
   readonly plans?: readonly string[];
   readonly groups?: readonly string[];
+  /** Value of a flag that is more than on or off, such as the level of `log-level`. */
+  readonly variant?: string;
 }

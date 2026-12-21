@@ -12,6 +12,8 @@ import { AddCatalogIdempotencyKeyTenant1794800001103 } from './migrations/catalo
 import { CreateJobRuns1794800001104 } from './migrations/catalog/1794800001104-CreateJobRuns.ts';
 import { CreateOneOffJobs1794800001105 } from './migrations/catalog/1794800001105-CreateOneOffJobs.ts';
 import { OneOffJobEntity } from './entities/one-off-job.entity.ts';
+import { CreateFeatureFlags1794800001106 } from './migrations/catalog/1794800001106-CreateFeatureFlags.ts';
+import { FeatureFlagEntity } from './entities/feature-flag.entity.ts';
 import { JobRunEntity } from './entities/job-run.entity.ts';
 import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';
 import { CreateTenantWriteFences1794800001002 } from './migrations/shard/1794800001002-CreateTenantWriteFences.ts';
@@ -50,6 +52,7 @@ export const platformCatalogEntities: readonly EntityClass[] = [
   IdempotencyKeyEntity,
   JobRunEntity,
   OneOffJobEntity,
+  FeatureFlagEntity,
 ];
 
 /** Migrations of each shard: the functions and `audit_log` of `@platform/persistence` and the platform tables. */
@@ -71,4 +74,5 @@ export const platformCatalogMigrations: readonly MigrationClass[] = [
   AddCatalogIdempotencyKeyTenant1794800001103,
   CreateJobRuns1794800001104,
   CreateOneOffJobs1794800001105,
+  CreateFeatureFlags1794800001106,
 ];
