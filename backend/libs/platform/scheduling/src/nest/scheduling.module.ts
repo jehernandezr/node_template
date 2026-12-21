@@ -6,6 +6,8 @@ import {
   type LoggerPort,
   type MetricsPort,
 } from '@platform/observability';
+import { InMemoryJobRunLog } from '../in-memory-job-run-log.ts';
+import { JobRunLog } from '../job-run-log.ts';
 import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
 import { JobRunner } from '../job-runner.ts';
 import { JobLifecycle } from './job-lifecycle.ts';
@@ -65,10 +67,13 @@ export class SchedulingModule {
       providers: [
         ...(base.providers ?? []),
         SchedulingModule.lockProvider(extras),
+        extras.runLog === undefined
+          ? { provide: JobRunLog, useValue: new InMemoryJobRunLog() }
+          : { provide: JobRunLog, useExisting: extras.runLog },
         SchedulingModule.runnerProvider(extras.logger, extras.metrics),
         JobLifecycle,
       ],
-      exports: [JobRunner, JobLock],
+      exports: [JobRunner, JobLock, JobRunLog],
     };
   }
 
@@ -96,8 +101,18 @@ export class SchedulingModule {
         lock: JobLock,
         logger: LoggerPort,
         metrics: MetricsPort,
-        alarms?: AlarmMetricsPort,
-      ) => new JobRunner(clock, random, lock, logger, metrics, alarms),
+        alarms: AlarmMetricsPort | null,
+        runLog: JobRunLog,
+      ) =>
+        new JobRunner(
+          clock,
+          random,
+          lock,
+          logger,
+          metrics,
+          alarms ?? undefined,
+          runLog,
+        ),
       inject: [
         Clock,
         RandomSource,
@@ -105,6 +120,7 @@ export class SchedulingModule {
         loggerToken,
         metricsToken,
         { token: AlarmMetricsPort, optional: true },
+        JobRunLog,
       ],
     };
   }

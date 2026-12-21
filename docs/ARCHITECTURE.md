@@ -1420,9 +1420,10 @@ export class AdvanceDunningJob extends ScheduledJob {
 
 - A job extends `ScheduledJob` (`@platform/kernel`) with an enum name, a schedule (`Interval` with optional jitter, or `Cron` in UTC) and a timeout. `@platform/scheduling` runs it in the worker, in AWS (always-on Fargate worker) and locally.
 - An `exclusive` job takes the `JobLock` (Valkey in deployed environments, in process locally), so two instances never run it at once.
-- Each run emits metrics and a span with its `traceId`; there is no table of runs.
+- Each run emits metrics and a span with its `traceId`. A run that ran, succeeded or failed, is kept in the `job_runs` table of the service catalog with its trigger (`schedule` or `manual`), result, times, failed items and error; a run skipped for the lock is not kept. `TypeOrmJobRunLog` writes it and drops the runs older than 30 days on each write; writing it never fails the run. Without a database, `InMemoryJobRunLog` keeps the latest 1000.
+- `JobRunner.runManually(name)` starts a run an operator asked for without waiting for it and marks it `manual`; it returns `false` while a run of the job is in progress. `JobRunner.jobs()` lists the registered jobs.
 - Built jobs: billing period close and dunning; identity purges, partition rotation, lookup sweep, API key usage flush and tenant-move clean-up; notification purges and delivery retries; reports expiry, backfill and purge; tasks purges.
-- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`), a `job_runs` history and a manual run from the backoffice.
+- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`), and the internal RPCs and backoffice screen that list the jobs and their runs and start a manual run.
 
 **Feature flags**
 

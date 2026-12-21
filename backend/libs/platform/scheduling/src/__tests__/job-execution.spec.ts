@@ -5,7 +5,9 @@ import {
 } from '@platform/kernel/test-utils';
 import { DeadlineExceededError } from '@platform/primitives';
 import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
+import { InMemoryJobRunLog } from '../in-memory-job-run-log.ts';
 import { JobExecution, type JobExecutionSignals } from '../job-execution.ts';
+import { JobTrigger } from '../job-trigger.enum.ts';
 import {
   JobRunResult,
   SchedulingMetric,
@@ -23,6 +25,12 @@ import {
 import { LogLevel } from '@platform/observability';
 
 const START = new FixedClock().now();
+
+class UnavailableJobRunLog extends InMemoryJobRunLog {
+  override async record(): Promise<void> {
+    throw new Error('history down');
+  }
+}
 const HEX = /^[0-9a-f]+$/;
 
 describe('JobExecution', () => {
@@ -280,6 +288,80 @@ describe('JobExecution', () => {
         }),
       );
       job.release();
+    });
+  });
+
+  describe('the run history', () => {
+    let runLog: InMemoryJobRunLog;
+
+    beforeEach(() => {
+      runLog = new InMemoryJobRunLog();
+      execution = new JobExecution(
+        clock,
+        new FixedRandomSource([0.5], 1),
+        lock,
+        logger,
+        metrics,
+        undefined,
+        runLog,
+      );
+    });
+
+    it('keeps a succeeded run with its trigger and failed items', async () => {
+      const job = new RecordingJob({
+        name: 'job-a',
+        behavior: RecordingJobBehavior.SkipTwoItems,
+      });
+      await execution.execute(job, signals, JobTrigger.Manual);
+      const [run] = await runLog.recent('job-a', 10);
+      expect(run).toEqual(
+        expect.objectContaining({
+          runId: job.contexts[0].runId,
+          trigger: JobTrigger.Manual,
+          result: JobRunResult.Succeeded,
+          startedAt: START,
+          failedItems: 2,
+          error: null,
+        }),
+      );
+    });
+
+    it('keeps a failed run with its error', async () => {
+      const job = new RecordingJob({
+        name: 'job-a',
+        behavior: RecordingJobBehavior.Fail,
+      });
+      await expect(execution.execute(job, signals)).rejects.toThrow();
+      const [run] = await runLog.recent(null, 10);
+      expect(run.result).toBe(JobRunResult.Failed);
+      expect(run.trigger).toBe(JobTrigger.Schedule);
+      expect(run.error).toContain('job failed');
+    });
+
+    it('does not keep a run skipped for the lock', async () => {
+      const job = new RecordingJob({ name: 'job-a', exclusive: true });
+      lock.held = true;
+      await execution.execute(job, signals);
+      await expect(runLog.recent(null, 10)).resolves.toEqual([]);
+    });
+
+    it('still reports the run when the history cannot keep it', async () => {
+      execution = new JobExecution(
+        clock,
+        new FixedRandomSource([0.5], 1),
+        lock,
+        logger,
+        metrics,
+        undefined,
+        new UnavailableJobRunLog(),
+      );
+      const job = new RecordingJob({ name: 'job-a' });
+      await expect(execution.execute(job, signals)).resolves.toBe(
+        JobRunResult.Succeeded,
+      );
+      expect(logger.entries.map((entry) => entry.level)).toContain(
+        LogLevel.Warn,
+      );
     });
   });
 });

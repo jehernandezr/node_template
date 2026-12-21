@@ -15,6 +15,9 @@ import {
 } from '@platform/observability';
 import { Deadline, TimerScheduler } from '@platform/primitives';
 import { JobLeaseLostError } from './errors/job-lease-lost.error.ts';
+import { InMemoryJobRunLog } from './in-memory-job-run-log.ts';
+import type { JobRunLog, JobRunRecord } from './job-run-log.ts';
+import { JobTrigger } from './job-trigger.enum.ts';
 import {
   JobRunResult,
   SchedulingMetric,
@@ -44,6 +47,7 @@ export class JobExecution {
    * @param logger Logs the failures.
    * @param metrics Run counts and durations.
    * @param alarms The failure counter the service alarms on, when the process writes one.
+   * @param runLog History that keeps every run that ran, succeeded or failed.
    */
   constructor(
     private readonly clock: Clock,
@@ -52,6 +56,7 @@ export class JobExecution {
     private readonly logger: LoggerPort,
     private readonly metrics: MetricsPort,
     private readonly alarms?: AlarmMetricsPort,
+    private readonly runLog: JobRunLog = new InMemoryJobRunLog(),
   ) {}
 
   /**
@@ -62,6 +67,7 @@ export class JobExecution {
    * `signals.abandon` aborts, so a job that ignores the abort never overlaps the next run.
    * @param job Job to run.
    * @param signals Shutdown and abandon signals of the runner.
+   * @param trigger What started the run, kept in the history.
    * @returns The outcome of the run.
    * @throws The job error, `DeadlineExceededError` if it exceeded its `timeoutMs`, or `JobLeaseLostError` if
    * its lease was lost.
@@ -69,6 +75,7 @@ export class JobExecution {
   async execute(
     job: ScheduledJob,
     signals: JobExecutionSignals,
+    trigger: JobTrigger = JobTrigger.Schedule,
   ): Promise<JobRunResult> {
     const startedAt = this.clock.now();
     const runId = Buffer.from(this.random.bytes(8)).toString('hex');
@@ -106,13 +113,33 @@ export class JobExecution {
         });
         this.alarm(job);
       }
+      await this.keep({
+        runId,
+        job: job.name,
+        trigger,
+        result: JobRunResult.Succeeded,
+        startedAt,
+        finishedAt: this.clock.now(),
+        failedItems,
+        error: null,
+      });
       return this.finish(job, JobRunResult.Succeeded, startedAt);
     } catch (error) {
-      this.logger.error('Job run failed', {
-        ...fields,
-        error: ErrorDescriptor.describe(error),
-      });
+      const described = ErrorDescriptor.describe(error);
+      this.logger.error('Job run failed', { ...fields, error: described });
       this.alarm(job);
+      await this.keep({
+        runId,
+        job: job.name,
+        trigger,
+        result: JobRunResult.Failed,
+        startedAt,
+        finishedAt: this.clock.now(),
+        failedItems: 0,
+        error: [described.name, described.code, described.message]
+          .filter((part) => part !== undefined)
+          .join(': '),
+      });
       this.finish(job, JobRunResult.Failed, startedAt);
       throw error;
     } finally {
@@ -133,6 +160,18 @@ export class JobExecution {
    * The lease of an exclusive job, or `undefined` when the run must be skipped: another process holds the lock, or
    * the lock store cannot be reached and nobody can tell whether another process runs the job.
    */
+  private async keep(run: JobRunRecord): Promise<void> {
+    try {
+      await this.runLog.record(run);
+    } catch (error) {
+      this.logger.warn('The job run history could not keep a run', {
+        job: run.job,
+        runId: run.runId,
+        error: ErrorDescriptor.describe(error),
+      });
+    }
+  }
+
   private async acquire(
     job: ScheduledJob,
     fields: Record<string, unknown>,

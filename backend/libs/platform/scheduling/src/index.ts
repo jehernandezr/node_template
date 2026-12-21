@@ -10,3 +10,6 @@ export * from './job-runner.ts';
 export * from './locks/in-process-job-lock.ts';
 export * from './scheduling-metric.enum.ts';
 export * from './scheduling-mode.enum.ts';
+export * from './in-memory-job-run-log.ts';
+export * from './job-run-log.ts';
+export * from './job-trigger.enum.ts';

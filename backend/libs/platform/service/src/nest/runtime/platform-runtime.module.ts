@@ -17,6 +17,7 @@ import { ObservabilityModule } from '@platform/observability/nest';
 import { FailureClassifier } from '@platform/primitives';
 import { RateLimitModule } from '@platform/rate-limit/nest';
 import { ResilienceModule } from '@platform/resilience/nest';
+import { TypeOrmJobRunLog } from '@platform/adapters-postgres';
 import { SchedulingMode } from '@platform/scheduling';
 import { SchedulingModule } from '@platform/scheduling/nest';
 import { PlatformFailureClassifier } from '../../failures/platform-failure-classifier.ts';
@@ -119,6 +120,7 @@ export class PlatformRuntimeModule {
           mode: options.schedulingMode ?? SchedulingMode.InProcess,
           logger: LoggerPort,
           metrics: MetricsPort,
+          runLog: TypeOrmJobRunLog,
           ...(adapters.valkey ? { lock: ValkeyJobLock } : {}),
         }),
         ...messaging.consumers(options.env, options.queueConsumption),

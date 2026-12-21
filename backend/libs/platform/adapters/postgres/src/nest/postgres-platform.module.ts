@@ -23,6 +23,7 @@ import { ProcessedMessageEntity } from '../entities/processed-message.entity.ts'
 import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.ts';
 import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
+import { TypeOrmJobRunLog } from '../stores/typeorm-job-run-log.ts';
 import { ClaimTable } from '../stores/claim-table.ts';
 import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
 import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
@@ -39,7 +40,7 @@ import {
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,
- * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures` and `UserErasureCycle`, with the wiring
+ * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle` and `TypeOrmJobRunLog`, with the wiring
  * of `PlatformEntityManagers`. It is global and exports each class: the service passes its type to `MessagingModule`
  * (`outboxStore`, `processedStore`, `relayScopes`), to `ShardingModule` (directory) and to `PersistenceModule`
  * (`shardLister: DirectoryShardLister`). Requires `PersistenceModule` and `ShardingModule`.
@@ -83,6 +84,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         ShardedRelayScopes,
         UserErasures,
         UserErasureCycle,
+        TypeOrmJobRunLog,
       ],
     };
   }
@@ -90,6 +92,12 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
   private static providers(): Provider[] {
     return [
       ShardBinding,
+      {
+        provide: TypeOrmJobRunLog,
+        useFactory: (catalog: CatalogEntityManagers, clock: Clock) =>
+          new TypeOrmJobRunLog(catalog, clock),
+        inject: [CatalogEntityManagers, Clock],
+      },
       {
         provide: UserErasures,
         useFactory: (
