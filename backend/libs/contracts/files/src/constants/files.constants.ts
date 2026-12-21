@@ -8,4 +8,6 @@ export const FilesLimits = {
   uploadLinkSeconds: 900,
   /** Lifetime of a download link, in seconds. */
   downloadLinkSeconds: 300,
+  /** Longest retention an upload intent may give, in days. */
+  retentionMaxDays: 3650,
 } as const;

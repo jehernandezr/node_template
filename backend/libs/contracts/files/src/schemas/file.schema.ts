@@ -48,6 +48,7 @@ export const StoredFileViewSchema = z
     readyAt: TimestampSchema.optional(),
     createdBy: UserRefSchema,
     sha256: Sha256Schema.optional(),
+    deleteAfter: TimestampSchema.optional(),
   })
   .describe(
     'Metadata of a file of the organization.',
@@ -59,9 +60,10 @@ export const CreateUploadIntentRequestSchema = z
     contentType: ContentTypeSchema,
     size: SizeSchema,
     sha256: Sha256Schema.optional(),
+    retentionDays: z.int().min(1).max(FilesLimits.retentionMaxDays).optional(),
   })
   .describe(
-    'Name, lowercase media type, exact size and optional SHA-256 of the file to upload.',
+    'Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload.',
   ) satisfies z.ZodType<CreateUploadIntentRequest>;
 
 export const FileLinkHeaderSchema = z

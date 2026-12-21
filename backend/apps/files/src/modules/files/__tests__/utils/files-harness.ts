@@ -12,6 +12,8 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
+import { RecordingLogger } from '@platform/observability/test-utils';
+import { TenantFanOut } from '@platform/persistence';
 import { InMemoryQuotaChecker } from '@platform/quotas/test-utils';
 import {
   Redactor,
@@ -28,6 +30,7 @@ import { ExpireAbandonedUploadsUseCase } from '../../application/expire-abandone
 import { InMemoryFileMaintenance } from './doubles/in-memory-file-maintenance.ts';
 import { ReportStorageUsageUseCase } from '../../application/report-storage-usage.use-case.ts';
 import { RecordingUsageRecorder } from './doubles/recording-usage-recorder.ts';
+import { DeleteRetainedFilesUseCase } from '../../application/delete-retained-files.use-case.ts';
 import { InMemoryFileRecordRepository } from './doubles/in-memory-file-record.repository.ts';
 
 /** The files use cases over in-memory records and storage, with a fixed clock and sequential ids. */
@@ -96,6 +99,12 @@ export class FilesHarness {
   readonly reportStorage = new ReportStorageUsageUseCase(
     this.maintenance,
     this.usage,
+  );
+  readonly deleteRetained = new DeleteRetainedFilesUseCase(
+    this.maintenance,
+    this.remove,
+    new TenantFanOut(this.tenants, new RecordingLogger()),
+    this.clock,
   );
 
   /**

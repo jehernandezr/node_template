@@ -13,6 +13,8 @@ export interface FileRecordState {
   readonly readyAt?: Date;
   /** Base64 SHA-256 the upload must match. */
   readonly sha256?: string;
+  /** When the retention deletes the file. */
+  readonly deleteAfter?: Date;
   /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */
   readonly uploaderErased?: boolean;
   readonly version?: number;

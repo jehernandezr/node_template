@@ -1400,10 +1400,11 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 6. The hourly `files.expire-abandoned-uploads` job deletes, on every shard, the intents still in `pending_upload` a day after their link expired, then any bytes they got. It publishes nothing: no other service saw a file that never became ready.
 7. Deleting an account (`DeleteAccount`) calls `files.user-data.erase.v1`: the files the user uploaded show the erased uploader, and `files.user-data.restore.v1` undoes it. The daily `files.purge-erased-uploaders` job puts the erased uploader in the rows once `FILES_ERASURE_GRACE_DAYS` (7) passes. The files belong to the tenant and stay.
 8. With a `storage_gb` limit in the tenant's plan (billing's `CheckQuota`), an intent is refused with `BILLING.QUOTA_EXCEEDED` (403) when the ready files, the pending intents and the new size pass it; files sums the bytes itself, since billing's usage lags. The hourly `files.report-storage-usage` job sends billing the `storage_gb` of each tenant's ready files (one GB is 10^9 bytes, rounded up).
+9. An intent may give `retentionDays` (1 to 3650): the file shows `deleteAfter`, and the hourly `files.delete-retained-files` job deletes it once that passes, in its tenant and like a deletion by hand (`FileDeleted`, then the bytes).
 
 - `FILES_STORAGE` picks the storage: `s3` (the only value allowed in `dev`, `staging` and `prod`; the bucket comes from `files_access` in service-base) or `memory` (needs `FILES_LINK_SECRET`, at least 32 characters, and `FILES_PUBLIC_BASE_URL`).
 - `files` follows the tenant directory and tenant moves like every service: the rows move with the tenant. The bytes stay in the bucket of the source region; copying them in a cross-region move is planned.
-- Planned, not built: the storage event as a second trigger of step 3, malware scan, multipart upload and retention rules.
+- Planned, not built: the storage event as a second trigger of step 3, malware scan and multipart upload.
 
 **Scheduled jobs**
 
@@ -2049,19 +2050,19 @@ The 5xx rate of a Fargate API comes from its target group on the internal ALB. A
 
 Jobs are `ScheduledJob` instances run by `@platform/scheduling` with a lock in Valkey, so each one runs on a single task at a time. While Valkey is down every run is skipped and the next occurrence tries again.
 
-| Service       | Job                                                                                                                                    | What it does                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| identity      | `identity.clean-up-tenant-moves`                                                                                                       | Deletes the source of moves once the grace period has passed                          |
-| identity      | `identity.rotate-login-attempt-partitions`                                                                                             | Creates and drops login attempt partitions                                            |
-| identity      | `identity.purge-password-resets`, `identity.sweep-reserved-lookups`, `identity.flush-api-key-usage`, `identity.erase-unclaimed-guests` | Identity maintenance                                                                  |
-| files         | `files.expire-abandoned-uploads`, `files.purge-erased-uploaders`, `files.report-storage-usage`                                         | Expires abandoned intents, anonymizes erased uploaders and reports storage to billing |
-| tasks         | `tasks.purge-deleted`                                                                                                                  | Deletes removed tasks once their retention has passed                                 |
-| notifications | `notifications.retry-deliveries`                                                                                                       | Retries failed email and push deliveries                                              |
-| notifications | `notifications.purge-read`                                                                                                             | Deletes old read notifications                                                        |
-| reports       | `reports.expire-runs`                                                                                                                  | Expires run results                                                                   |
-| reports       | `reports.backfill-projections`                                                                                                         | Backfills projections from tasks and billing changes                                  |
-| billing       | `billing.close-invoice-periods`                                                                                                        | Closes periods and issues invoices                                                    |
-| billing       | `billing.advance-dunning`                                                                                                              | Advances dunning for failed invoices                                                  |
+| Service       | Job                                                                                                                                    | What it does                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| identity      | `identity.clean-up-tenant-moves`                                                                                                       | Deletes the source of moves once the grace period has passed                                  |
+| identity      | `identity.rotate-login-attempt-partitions`                                                                                             | Creates and drops login attempt partitions                                                    |
+| identity      | `identity.purge-password-resets`, `identity.sweep-reserved-lookups`, `identity.flush-api-key-usage`, `identity.erase-unclaimed-guests` | Identity maintenance                                                                          |
+| files         | `files.expire-abandoned-uploads`, `files.purge-erased-uploaders`, `files.report-storage-usage`, `files.delete-retained-files`          | Expires abandoned intents, anonymizes erased uploaders, reports storage and applies retention |
+| tasks         | `tasks.purge-deleted`                                                                                                                  | Deletes removed tasks once their retention has passed                                         |
+| notifications | `notifications.retry-deliveries`                                                                                                       | Retries failed email and push deliveries                                                      |
+| notifications | `notifications.purge-read`                                                                                                             | Deletes old read notifications                                                                |
+| reports       | `reports.expire-runs`                                                                                                                  | Expires run results                                                                           |
+| reports       | `reports.backfill-projections`                                                                                                         | Backfills projections from tasks and billing changes                                          |
+| billing       | `billing.close-invoice-periods`                                                                                                        | Closes periods and issues invoices                                                            |
+| billing       | `billing.advance-dunning`                                                                                                              | Advances dunning for failed invoices                                                          |
 
 Every service also runs the outbox relay, the retention of the outbox and of `processed_messages`, and `SagaRecoveryJob` if it orchestrates sagas. A job that does not run is usually a lock held in Valkey by a dead task: the lock expires on its own with its lease; do not delete it by hand unless the owning task no longer exists.
 

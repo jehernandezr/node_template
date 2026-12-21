@@ -9,4 +9,6 @@ export interface CreateUploadIntentInput {
   readonly size: number;
   /** Base64 SHA-256 the upload must match. */
   readonly sha256?: string;
+  /** Days to keep the file before its retention deletes it. */
+  readonly retentionDays?: number;
 }

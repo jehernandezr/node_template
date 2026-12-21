@@ -27,6 +27,9 @@ export class FileViews {
           ? { ...FilesDefaults.erasedUploader }
           : state.createdBy,
       ...(state.sha256 === undefined ? {} : { sha256: state.sha256 }),
+      ...(state.deleteAfter === undefined
+        ? {}
+        : { deleteAfter: state.deleteAfter.toISOString() }),
     };
   }
 

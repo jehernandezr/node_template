@@ -6,4 +6,6 @@ export enum FilesJob {
   PurgeErasedUploaders = 'files.purge-erased-uploaders',
   /** Reports to billing the `storage_gb` each tenant's ready files take. */
   ReportStorageUsage = 'files.report-storage-usage',
+  /** Deletes the files whose retention ended, with a `FileDeleted` each. */
+  DeleteRetainedFiles = 'files.delete-retained-files',
 }

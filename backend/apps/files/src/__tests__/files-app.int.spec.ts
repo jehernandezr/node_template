@@ -371,6 +371,40 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
     });
 
+    it('lists the files of every shard whose retention ended', async () => {
+      const client = await app.clientOf({
+        userId: BEA,
+        tenantId: FilesTestApp.TENANT_B,
+      });
+      const created = await client.post('/v1/files/upload-intents', {
+        body: {
+          fileName: 'statement.pdf',
+          contentType: PDF,
+          size: CONTENT.byteLength,
+          retentionDays: 1,
+        },
+      });
+      const intent = created.body as UploadIntent;
+      const deleteAfter = Date.parse(intent.file.deleteAfter ?? '');
+
+      const before = await app
+        .get(FileMaintenance)
+        .retainedUntil(new Date(deleteAfter), 100);
+      const after = await app
+        .get(FileMaintenance)
+        .retainedUntil(new Date(deleteAfter + 1), 100);
+
+      expect(created.status).toBe(201);
+      expect(before).not.toContainEqual({
+        tenantId: FilesTestApp.TENANT_B,
+        fileId: intent.file.id,
+      });
+      expect(after).toContainEqual({
+        tenantId: FilesTestApp.TENANT_B,
+        fileId: intent.file.id,
+      });
+    });
+
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
         FilesTenantDirectoryRpcs,

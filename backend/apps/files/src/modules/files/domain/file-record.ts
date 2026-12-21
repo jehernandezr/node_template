@@ -1,4 +1,5 @@
 import { FileStatus } from '@contracts/files';
+import { DurationMs } from '@platform/kernel';
 import type { UserRef } from '@contracts/platform';
 import type { FileRecordState } from './file-record-state.ts';
 import type { UploadedObject } from './uploaded-object.ts';
@@ -10,6 +11,7 @@ export interface NewFileRecord {
   readonly contentType: string;
   readonly size: number;
   readonly sha256?: string;
+  readonly retentionDays?: number;
   readonly createdBy: UserRef;
   readonly now: Date;
 }
@@ -34,6 +36,13 @@ export class FileRecord {
       contentType: file.contentType,
       size: file.size,
       ...(file.sha256 === undefined ? {} : { sha256: file.sha256 }),
+      ...(file.retentionDays === undefined
+        ? {}
+        : {
+            deleteAfter: new Date(
+              file.now.getTime() + file.retentionDays * DurationMs.Day,
+            ),
+          }),
       status: FileStatus.PendingUpload,
       createdBy: file.createdBy,
       createdAt: file.now,

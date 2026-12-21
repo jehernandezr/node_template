@@ -275,4 +275,39 @@ describe('file flow', () => {
       },
     ]);
   });
+
+  it('deletes a file once its retention ends, with FileDeleted and its bytes, and keeps the others', async () => {
+    const harness = new FilesHarness();
+    const retained = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.createIntent.execute({
+        tenantId: FilesHarness.TENANT,
+        actor: FilesHarness.ANA,
+        fileName: 'statement.pdf',
+        contentType: 'application/pdf',
+        size: bytes.length,
+        retentionDays: 30,
+      }),
+    );
+    const kept = await intent(harness);
+    const key = `${FilesHarness.TENANT}/${retained.file.id}`;
+    await harness.storage.put(key, bytes, 'application/pdf');
+
+    harness.clock.advance(29 * DurationMs.Day);
+    const early = await harness.deleteRetained.execute();
+    harness.clock.advance(DurationMs.Day + DurationMs.Second);
+    const due = await harness.deleteRetained.execute();
+
+    expect(retained.file.deleteAfter).toBeDefined();
+    expect([early, due]).toEqual([0, 1]);
+    await expect(harness.storage.head(key)).resolves.toBeNull();
+    expect(harness.bus.messages.at(-1)).toMatchObject({
+      type: FilesEvent.FileDeleted,
+      data: { fileId: retained.file.id },
+    });
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.get.execute(kept.file.id),
+      ),
+    ).resolves.toMatchObject({ id: kept.file.id });
+  });
 });

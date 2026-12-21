@@ -277,6 +277,9 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
             "description": "Standard base64 of a SHA-256 digest."
+          },
+          "deleteAfter": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
           }
         },
         "required": [
@@ -309,11 +312,12 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
             "description": "Standard base64 of a SHA-256 digest."
-          }
+          },
+          "retentionDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
         },
         "required": ["fileName", "contentType", "size"],
         "additionalProperties": false,
-        "description": "Name, lowercase media type, exact size and optional SHA-256 of the file to upload."
+        "description": "Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload."
       },
       "FileLinkHeader": {
         "type": "object",
