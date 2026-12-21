@@ -2,6 +2,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
+  defineScheduledJobRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { BackofficeApiLimits } from './constants/backoffice-api.constants.ts';
@@ -18,11 +19,20 @@ import {
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
 } from './http/company.routes.ts';
+import {
+  ListScheduledJobRunsRoute,
+  ListScheduledJobsRoute,
+  RunScheduledJobRoute,
+} from './http/scheduled-jobs.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
 export const BackofficeApiTenantMoveRpcs =
   defineTenantMoveRpcs('backoffice-api');
+
+/** The scheduled job RPCs of backoffice-api, with their exact type to register and call them. */
+export const BackofficeApiScheduledJobRpcs =
+  defineScheduledJobRpcs('backoffice-api');
 
 /** The tenant directory RPCs of backoffice-api, with their exact type to register and call them. */
 export const BackofficeApiTenantDirectoryRpcs =
@@ -36,7 +46,7 @@ export const BackofficeApiTenantDirectoryDescribeRpc =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console and changes company status, and lists and runs the scheduled jobs, through the internal API of every service for platform staff.',
   enums: { BackofficeApiRpc, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
@@ -53,6 +63,10 @@ export const backofficeApiContract = defineServiceContract({
     CompanyProfile: schemas.CompanyProfileSchema,
     CompanyBilling: schemas.CompanyBillingSchema,
     CompanyConsole: schemas.CompanyConsoleSchema,
+    ServiceScheduledJobs: schemas.ServiceScheduledJobsSchema,
+    ScheduledJobsOverview: schemas.ScheduledJobsOverviewSchema,
+    ServiceJobRequest: schemas.ServiceJobRequestSchema,
+    RunServiceJobRequest: schemas.RunServiceJobRequestSchema,
   },
   routes: {
     listCompanies: ListCompaniesRoute,
@@ -62,9 +76,13 @@ export const backofficeApiContract = defineServiceContract({
     interveneCompanySaga: InterveneCompanySagaRoute,
     moveCompany: MoveCompanyRoute,
     listCompanyMoveTargets: ListCompanyMoveTargetsRoute,
+    listScheduledJobs: ListScheduledJobsRoute,
+    listScheduledJobRuns: ListScheduledJobRunsRoute,
+    runScheduledJob: RunScheduledJobRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,
+    ...BackofficeApiScheduledJobRpcs,
     ...BackofficeApiTenantDirectoryRpcs,
     tenantDirectoryDescribe: BackofficeApiTenantDirectoryDescribeRpc,
   },

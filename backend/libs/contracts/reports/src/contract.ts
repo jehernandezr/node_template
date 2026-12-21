@@ -3,6 +3,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
+  defineScheduledJobRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { ReportsLimits } from './constants/reports.constants.ts';
@@ -46,6 +47,9 @@ import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of reports, with their exact type to register and call them. */
 export const ReportsTenantMoveRpcs = defineTenantMoveRpcs('reports');
+
+/** The scheduled job RPCs of reports, with their exact type to register and call them. */
+export const ReportsScheduledJobRpcs = defineScheduledJobRpcs('reports');
 
 /** The reports tenant directory describe RPC, with its exact type to register and call it. */
 export const ReportsTenantDirectoryDescribeRpc =
@@ -119,6 +123,7 @@ export const reportsContract = defineServiceContract({
     tenantMoveUnpoint: ReportsTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: ReportsTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: ReportsTenantMoveRpcs.tenantMoveCleanup,
+    ...ReportsScheduledJobRpcs,
     tenantDirectoryDescribe: ReportsTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: ReportsTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove: ReportsTenantDirectoryRpcs.tenantDirectoryRemove,

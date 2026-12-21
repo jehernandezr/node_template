@@ -15,6 +15,7 @@ import {
 } from '@platform/tenant-move/nest';
 import { BACKOFFICE_API_ERROR_CATALOGS } from './shared/constants/backoffice-api-error-catalogs.constants.ts';
 import { CompaniesModule } from './modules/companies/companies.module.ts';
+import { JobsModule } from './modules/jobs/jobs.module.ts';
 // generated:modules:imports
 
 /**
@@ -46,6 +47,7 @@ import { CompaniesModule } from './modules/companies/companies.module.ts';
       rpcs: BackofficeApiTenantDirectoryRpcs,
     }),
     CompaniesModule,
+    JobsModule,
     // generated:modules
   ],
 })

@@ -10,6 +10,9 @@ export enum BackofficeApiRpc {
   TenantDirectoryPlace = 'backoffice-api.tenant-directory.place.v1',
   TenantDirectoryRemove = 'backoffice-api.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'backoffice-api.tenant-directory.describe.v1',
+  ScheduledJobsList = 'backoffice-api.jobs.list.v1',
+  ScheduledJobRuns = 'backoffice-api.jobs.runs.v1',
+  ScheduledJobRun = 'backoffice-api.jobs.run.v1',
 }
 
 /** Identifiers of the HTTP routes of backoffice-api. */
@@ -21,4 +24,7 @@ export enum BackofficeApiRoute {
   InterveneCompanySaga = 'backoffice-api.company.saga.intervene',
   MoveCompany = 'backoffice-api.company.move',
   ListCompanyMoveTargets = 'backoffice-api.company.move-targets.list',
+  ListScheduledJobs = 'backoffice-api.job.list',
+  ListScheduledJobRuns = 'backoffice-api.job.runs.list',
+  RunScheduledJob = 'backoffice-api.job.run',
 }

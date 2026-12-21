@@ -54,8 +54,10 @@ describe('notifications internal RPCs', () => {
     expect(SendSmsRpc.idempotent).toBe(false);
   });
 
-  it('has only the tenant directory describe as a read call', () => {
+  it('has only the tenant directory describe and the job reads as read calls', () => {
     expect(calls.filter((op) => !op.mutating).map((op) => op.id)).toEqual([
+      NotificationsRpc.ScheduledJobsList,
+      NotificationsRpc.ScheduledJobRuns,
       NotificationsRpc.TenantDirectoryDescribe,
     ]);
   });

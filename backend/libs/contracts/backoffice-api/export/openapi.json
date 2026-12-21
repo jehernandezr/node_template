@@ -4,7 +4,7 @@
   "info": {
     "title": "backoffice-api",
     "version": "2",
-    "description": "Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff."
+    "description": "Backoffice BFF: reads the company list and console and changes company status, and lists and runs the scheduled jobs, through the internal API of every service for platform staff."
   },
   "paths": {
     "/v1/companies": {
@@ -403,6 +403,164 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/jobs": {
+      "get": {
+        "callId": "backoffice-api.job.list",
+        "description": "Lists the scheduled jobs of every service with their latest run.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledJobsOverview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/jobs/{service}/{job}/runs": {
+      "get": {
+        "callId": "backoffice-api.job.runs.list",
+        "description": "Reads the latest runs of a scheduled job of a service.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "job",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ScheduledJobRuns"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/jobs/{service}/{job}/run": {
+      "post": {
+        "callId": "backoffice-api.job.run",
+        "description": "Starts a manual run of a scheduled job of a service.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "job",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ScheduledJobManualRun"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RunServiceJobRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -632,6 +790,57 @@
         "required": ["tenantId", "company", "placements", "sagas", "billing"],
         "additionalProperties": false,
         "description": "The company console; a panel is null when the platform roles of the operator do not see it."
+      },
+      "ServiceScheduledJobs": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "available": { "type": "boolean" },
+          "jobs": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/ScheduledJob"
+            }
+          }
+        },
+        "required": ["service", "available", "jobs"],
+        "additionalProperties": false,
+        "description": "The scheduled jobs of one service, empty and unavailable when it did not answer."
+      },
+      "ScheduledJobsOverview": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "maxItems": 16,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServiceScheduledJobs" }
+          }
+        },
+        "required": ["services"],
+        "additionalProperties": false,
+        "description": "The scheduled jobs of every service the backoffice reaches."
+      },
+      "ServiceJobRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "job": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["service", "job"],
+        "additionalProperties": false,
+        "description": "A scheduled job of a service."
+      },
+      "RunServiceJobRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "job": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["service", "job", "reason"],
+        "additionalProperties": false,
+        "description": "A manual run of a scheduled job and why the operator asks for it."
       }
     },
     "securitySchemes": {

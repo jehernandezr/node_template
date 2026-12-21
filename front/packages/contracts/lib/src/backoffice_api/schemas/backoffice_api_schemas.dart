@@ -1566,3 +1566,487 @@ extension CompanyConsoleValidation on CompanyConsole {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => CompanyConsoleSchema.validate(toJson());
 }
+
+/// Validator for [ServiceScheduledJobs] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ServiceScheduledJobsSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value43 = json['service'];
+      if (value43 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value43.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value43.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('available')) {
+      final value44 = json['available'];
+      if (value44 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'available'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'available'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('jobs')) {
+      final value45 = json['jobs'];
+      if (value45 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'jobs'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value45.length > 100) {
+          addFieldError(
+            errors,
+            joinPath(path, 'jobs'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i46 = 0; i46 < value45.length; i46++) {
+          final item47 = value45[i46];
+          ScheduledJobSchema.check(
+            item47,
+            joinPath(joinPath(path, 'jobs'), '$i46'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'jobs'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'service', 'available', 'jobs'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ServiceScheduledJobs] against its contract.
+extension ServiceScheduledJobsValidation on ServiceScheduledJobs {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => ServiceScheduledJobsSchema.validate(toJson());
+}
+
+/// Validator for [ScheduledJobsOverview] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ScheduledJobsOverviewSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('services')) {
+      final value48 = json['services'];
+      if (value48 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'services'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value48.length > 16) {
+          addFieldError(
+            errors,
+            joinPath(path, 'services'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i49 = 0; i49 < value48.length; i49++) {
+          final item50 = value48[i49];
+          ServiceScheduledJobsSchema.check(
+            item50,
+            joinPath(joinPath(path, 'services'), '$i49'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'services'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'services'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ScheduledJobsOverview] against its contract.
+extension ScheduledJobsOverviewValidation on ScheduledJobsOverview {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => ScheduledJobsOverviewSchema.validate(toJson());
+}
+
+/// Validator for [ServiceJobRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ServiceJobRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value51 = json['service'];
+      if (value51 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value51.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value51.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('job')) {
+      final value52 = json['job'];
+      if (value52 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'job'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value52.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'job'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value52.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'job'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'job'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'service', 'job'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ServiceJobRequest] against its contract.
+extension ServiceJobRequestValidation on ServiceJobRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => ServiceJobRequestSchema.validate(toJson());
+}
+
+/// Validator for [RunServiceJobRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RunServiceJobRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value53 = json['service'];
+      if (value53 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value53.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value53.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('job')) {
+      final value54 = json['job'];
+      if (value54 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'job'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value54.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'job'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value54.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'job'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'job'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('reason')) {
+      final value55 = json['reason'];
+      if (value55 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'reason'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value55.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value55.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'reason'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'service', 'job', 'reason'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [RunServiceJobRequest] against its contract.
+extension RunServiceJobRequestValidation on RunServiceJobRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => RunServiceJobRequestSchema.validate(toJson());
+}

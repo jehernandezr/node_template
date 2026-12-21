@@ -4,6 +4,7 @@ import { MoneyLimits } from './constants/money.constants.ts';
 import { Pagination } from './constants/pagination.constants.ts';
 import { TenantDirectoryLimits } from './constants/tenant-directory.constants.ts';
 import { TenantMoveLimits } from './constants/tenant-move.constants.ts';
+import { ScheduledJobLimits } from './constants/scheduled-jobs.constants.ts';
 import { TenantSagaLimits } from './constants/tenant-sagas.constants.ts';
 import { ValidationRules } from './constants/validation.constants.ts';
 import { AccessKind } from './enums/access-kind.enum.ts';
@@ -15,6 +16,12 @@ import { QueryValueKind } from './enums/query-value-kind.enum.ts';
 import { TenantPlacementStatus } from './enums/tenant-placement-status.enum.ts';
 import { TenantSagaDirection } from './enums/tenant-saga-direction.enum.ts';
 import { TenantSagaStatus } from './enums/tenant-saga-status.enum.ts';
+import {
+  ScheduledJobRunResult,
+  ScheduledJobRunStart,
+  ScheduledJobScheduleKind,
+  ScheduledJobTrigger,
+} from './enums/scheduled-job.enum.ts';
 import { platformErrorCatalog } from './errors/platform-error-catalog.ts';
 import { defineServiceContract } from './kit/define-service-contract.ts';
 import { CalendarDateSchema } from './schemas/calendar-date.schema.ts';
@@ -56,12 +63,20 @@ import {
   TenantSagasSchema,
 } from './schemas/tenant-sagas.schema.ts';
 import { UserRefSchema } from './schemas/user-ref.schema.ts';
+import {
+  ScheduledJobListSchema,
+  ScheduledJobManualRunSchema,
+  ScheduledJobRefSchema,
+  ScheduledJobRunSchema,
+  ScheduledJobRunsSchema,
+  ScheduledJobSchema,
+} from './schemas/scheduled-jobs.schema.ts';
 
 /** Cross-cutting pieces used by every contract and client. */
 export const platformContract = defineServiceContract({
   service: 'platform',
   description:
-    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, and errors.',
+    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, and errors.',
   enums: {
     PlatformErrorCode,
     ErrorAudience,
@@ -72,6 +87,10 @@ export const platformContract = defineServiceContract({
     TenantPlacementStatus,
     TenantSagaStatus,
     TenantSagaDirection,
+    ScheduledJobScheduleKind,
+    ScheduledJobTrigger,
+    ScheduledJobRunResult,
+    ScheduledJobRunStart,
   },
   constants: {
     Pagination,
@@ -82,6 +101,7 @@ export const platformContract = defineServiceContract({
     TenantMoveLimits,
     TenantDirectoryLimits,
     TenantSagaLimits,
+    ScheduledJobLimits,
   },
   schemas: {
     Id: IdSchema,
@@ -111,6 +131,12 @@ export const platformContract = defineServiceContract({
     TenantDirectoryDescription: TenantDirectoryDescriptionSchema,
     TenantSaga: TenantSagaSchema,
     TenantSagas: TenantSagasSchema,
+    ScheduledJobRun: ScheduledJobRunSchema,
+    ScheduledJob: ScheduledJobSchema,
+    ScheduledJobList: ScheduledJobListSchema,
+    ScheduledJobRef: ScheduledJobRefSchema,
+    ScheduledJobRuns: ScheduledJobRunsSchema,
+    ScheduledJobManualRun: ScheduledJobManualRunSchema,
   },
   errors: { PlatformErrorCode: platformErrorCatalog },
 });

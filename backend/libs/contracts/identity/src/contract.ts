@@ -1,6 +1,7 @@
 import {
   defineServiceContract,
   defineTenantDirectoryDescribeRpc,
+  defineScheduledJobRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
@@ -230,6 +231,9 @@ import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of identity, with their exact type to register and call them. */
 export const IdentityTenantMoveRpcs = defineTenantMoveRpcs('identity');
+
+/** The scheduled job RPCs of identity, with their exact type to register and call them. */
+export const IdentityScheduledJobRpcs = defineScheduledJobRpcs('identity');
 
 /** The identity tenant directory describe RPC, with its exact type to register and call it. */
 export const IdentityTenantDirectoryDescribeRpc =
@@ -652,6 +656,7 @@ export const identityContract = defineServiceContract({
     tenantMoveUnpoint: IdentityTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: IdentityTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: IdentityTenantMoveRpcs.tenantMoveCleanup,
+    ...IdentityScheduledJobRpcs,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeRpc,
     finishTenantMove: FinishTenantMoveRpc,
     startTenantMove: StartTenantMoveRpc,

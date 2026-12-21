@@ -153,6 +153,9 @@ enum TasksRpc {
   tenantMoveReopen('tasks.tenant-move.reopen.v1'),
   tenantMoveCleanup('tasks.tenant-move.cleanup.v1'),
   tenantDirectoryDescribe('tasks.tenant-directory.describe.v1'),
+  scheduledJobsList('tasks.jobs.list.v1'),
+  scheduledJobRuns('tasks.jobs.runs.v1'),
+  scheduledJobRun('tasks.jobs.run.v1'),
   tenantDirectoryPlace('tasks.tenant-directory.place.v1'),
   tenantDirectoryRemove('tasks.tenant-directory.remove.v1');
 

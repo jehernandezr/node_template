@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "platform",
-  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, and errors.",
+  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, and errors.",
   "enums": {
     "PlatformErrorCode": {
       "values": [
@@ -221,6 +221,31 @@
         { "name": "Forward", "value": "forward" },
         { "name": "Compensate", "value": "compensate" }
       ]
+    },
+    "ScheduledJobScheduleKind": {
+      "values": [
+        { "name": "Interval", "value": "interval" },
+        { "name": "Cron", "value": "cron" }
+      ]
+    },
+    "ScheduledJobTrigger": {
+      "values": [
+        { "name": "Schedule", "value": "schedule" },
+        { "name": "Manual", "value": "manual" }
+      ]
+    },
+    "ScheduledJobRunResult": {
+      "values": [
+        { "name": "Succeeded", "value": "succeeded" },
+        { "name": "Failed", "value": "failed" }
+      ]
+    },
+    "ScheduledJobRunStart": {
+      "values": [
+        { "name": "Started", "value": "started" },
+        { "name": "AlreadyRunning", "value": "already_running" },
+        { "name": "UnknownJob", "value": "unknown_job" }
+      ]
     }
   },
   "constants": {
@@ -266,6 +291,14 @@
       "maxListed": 50,
       "fieldMaxLength": 120,
       "listTimeoutMs": 3000
+    },
+    "ScheduledJobLimits": {
+      "maxJobs": 100,
+      "maxRuns": 50,
+      "fieldMaxLength": 200,
+      "errorMaxLength": 1000,
+      "readTimeoutMs": 3000,
+      "runTimeoutMs": 3000
     }
   },
   "schemas": {
@@ -633,6 +666,123 @@
       "required": ["tenantId", "sagas"],
       "additionalProperties": false,
       "description": "The unfinished sagas of a tenant in one service, newest first."
+    },
+    "ScheduledJobRun": {
+      "type": "object",
+      "properties": {
+        "runId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "trigger": { "type": "string", "enum": ["schedule", "manual"] },
+        "result": { "type": "string", "enum": ["succeeded", "failed"] },
+        "startedAt": { "$ref": "#/schemas/Timestamp" },
+        "finishedAt": { "$ref": "#/schemas/Timestamp" },
+        "failedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "error": {
+          "anyOf": [{ "type": "string", "maxLength": 1000 }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "runId",
+        "job",
+        "trigger",
+        "result",
+        "startedAt",
+        "finishedAt",
+        "failedItems",
+        "error"
+      ],
+      "additionalProperties": false,
+      "description": "A finished run of a scheduled job: trigger, result, times, failed items and error."
+    },
+    "ScheduledJob": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "scheduleKind": { "type": "string", "enum": ["interval", "cron"] },
+        "everyMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            { "type": "null" }
+          ]
+        },
+        "cron": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "exclusive": { "type": "boolean" },
+        "lastRun": {
+          "anyOf": [{ "$ref": "#/schemas/ScheduledJobRun" }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "name",
+        "scheduleKind",
+        "everyMs",
+        "cron",
+        "exclusive",
+        "lastRun"
+      ],
+      "additionalProperties": false,
+      "description": "A scheduled job of a service with its schedule and latest run."
+    },
+    "ScheduledJobList": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/ScheduledJob" }
+        }
+      },
+      "required": ["jobs"],
+      "additionalProperties": false,
+      "description": "The scheduled jobs of a service, by name."
+    },
+    "ScheduledJobRef": {
+      "type": "object",
+      "properties": {
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["job"],
+      "additionalProperties": false,
+      "description": "A scheduled job of a service, by name."
+    },
+    "ScheduledJobRuns": {
+      "type": "object",
+      "properties": {
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "runs": {
+          "maxItems": 50,
+          "type": "array",
+          "items": { "$ref": "#/schemas/ScheduledJobRun" }
+        }
+      },
+      "required": ["job", "runs"],
+      "additionalProperties": false,
+      "description": "The latest runs of a scheduled job, newest first."
+    },
+    "ScheduledJobManualRun": {
+      "type": "object",
+      "properties": {
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": {
+          "type": "string",
+          "enum": ["started", "already_running", "unknown_job"]
+        }
+      },
+      "required": ["job", "start"],
+      "additionalProperties": false,
+      "description": "Whether a manual run of a scheduled job started."
     }
   },
   "routes": [],

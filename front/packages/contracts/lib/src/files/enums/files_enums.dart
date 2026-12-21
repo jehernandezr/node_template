@@ -137,6 +137,9 @@ enum FilesRpc {
   tenantDirectoryPlace('files.tenant-directory.place.v1'),
   tenantDirectoryRemove('files.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('files.tenant-directory.describe.v1'),
+  scheduledJobsList('files.jobs.list.v1'),
+  scheduledJobRuns('files.jobs.runs.v1'),
+  scheduledJobRun('files.jobs.run.v1'),
   eraseUserData('files.user-data.erase.v1'),
   restoreUserData('files.user-data.restore.v1');
 
