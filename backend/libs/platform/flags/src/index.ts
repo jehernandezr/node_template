@@ -14,3 +14,4 @@ export * from './in-memory-flag-rules.ts';
 export * from './flags-job.enum.ts';
 export * from './log-level-flag-job.ts';
 export * from './platform-flag.enum.ts';
+export * from './openfeature-flag-provider.ts';
