@@ -45,7 +45,7 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test('the live manifest serves the company pages, the jobs, the long jobs, the flags and the agreements only', () {
+  test('the live manifest serves the company pages, the jobs, the long jobs, the flags, the agreements and the reconciliation only', () {
     expect(backofficeLiveManifest.id, backofficeManifest.id);
     expect(backofficeLiveManifest.modes, {ShellMode.live});
     expect(backofficeLiveManifest.menu.single.path, '/backoffice');
@@ -61,6 +61,7 @@ void main() {
       '/backoffice/flags',
       '/backoffice/flags/:service',
       '/backoffice/agreements',
+      '/backoffice/reconciliation',
     ]);
     final routes = backofficeLiveManifest.buildRoutes(
       harness.loader.page,
@@ -88,6 +89,7 @@ void main() {
       '/backoffice/flags',
       '/backoffice/flags/:service',
       '/backoffice/agreements',
+      '/backoffice/reconciliation',
     ]);
     expect(backofficeManifest.screens, hasLength(1));
   });
@@ -123,6 +125,7 @@ void main() {
     expect(access['/backoffice/flags'], same(BackofficeAccess.operationsRead));
     expect(access['/backoffice/flags/:service'], isNull);
     expect(access['/backoffice/agreements'], isNull);
+    expect(access['/backoffice/reconciliation'], isNull);
   });
 
   test('the MFA window is the step-up window of the contract', () {

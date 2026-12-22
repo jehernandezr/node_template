@@ -8,6 +8,7 @@ import '../l10n/generated/backoffice_localizations.dart';
 import 'company_screen.dart';
 import '../data/agreements_data.dart';
 import '../data/feature_flags_data.dart';
+import '../data/reconciliation_data.dart';
 import '../data/scheduled_jobs_data.dart';
 import 'agreements_screen.dart';
 import 'dlq_screen.dart';
@@ -15,6 +16,7 @@ import 'flags_screen.dart';
 import 'jobs_screen.dart';
 import 'long_jobs_screen.dart';
 import 'overview_screen.dart';
+import 'reconciliation_screen.dart';
 import 'saga_detail_screen.dart';
 import 'sagas_screen.dart';
 import 'tenant_detail_screen.dart';
@@ -137,6 +139,16 @@ abstract final class BackofficeScreens {
         AgreementsScreen(
           showSections: !live,
           repository: scope.repository(AgreementsData.repository),
+        ),
+      );
+
+  /// Open reconciliation exceptions of every service. [live] hides the
+  /// section navigation.
+  static Widget reconciliation(MicrofrontendScope scope, {bool live = false}) =>
+      _localized(
+        ReconciliationScreen(
+          showSections: !live,
+          repository: scope.repository(ReconciliationData.repository),
         ),
       );
 

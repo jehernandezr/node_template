@@ -67,6 +67,13 @@ abstract final class BackofficeAccess {
     PlatformRole.superAdmin,
   ]);
 
+  /// Assigning and resolving a reconciliation exception: a super admin or
+  /// finance.
+  static final AccessRule reconciliationWork = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+    PlatformRole.finance,
+  ]);
+
   /// Moving a company to another shard group: only a super admin.
   static final AccessRule companyMove = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,

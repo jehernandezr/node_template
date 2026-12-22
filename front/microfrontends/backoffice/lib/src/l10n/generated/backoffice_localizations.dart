@@ -1480,6 +1480,150 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'Un número entero de 0 a {max}.'**
   String agreementsFieldGraceError(int max);
+
+  /// No description provided for @navReconciliation.
+  ///
+  /// In es, this message translates to:
+  /// **'Conciliación'**
+  String get navReconciliation;
+
+  /// No description provided for @reconciliationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Conciliación'**
+  String get reconciliationTitle;
+
+  /// No description provided for @reconciliationSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los movimientos que cada servicio no pudo cruzar con los extractos externos, hasta que alguien los explique.'**
+  String get reconciliationSubtitle;
+
+  /// No description provided for @reconciliationService.
+  ///
+  /// In es, this message translates to:
+  /// **'{service}: {count, plural, =0{sin excepciones abiertas} =1{1 excepción abierta} other{{count} excepciones abiertas}}'**
+  String reconciliationService(String service, int count);
+
+  /// No description provided for @reconciliationUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'{service} no respondió.'**
+  String reconciliationUnavailable(String service);
+
+  /// No description provided for @reconciliationEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo cuadró.'**
+  String get reconciliationEmpty;
+
+  /// No description provided for @reconciliationInternal.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro propio'**
+  String get reconciliationInternal;
+
+  /// No description provided for @reconciliationExternal.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea del extracto'**
+  String get reconciliationExternal;
+
+  /// No description provided for @reconciliationHeading.
+  ///
+  /// In es, this message translates to:
+  /// **'{side} · {amount} {currency}'**
+  String reconciliationHeading(String side, String amount, String currency);
+
+  /// No description provided for @reconciliationMovement.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimiento {movementId}'**
+  String reconciliationMovement(String movementId);
+
+  /// No description provided for @reconciliationReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia {reference}'**
+  String reconciliationReference(String reference);
+
+  /// No description provided for @reconciliationDates.
+  ///
+  /// In es, this message translates to:
+  /// **'El {movementDate} · abierta desde {createdAt}'**
+  String reconciliationDates(String movementDate, String createdAt);
+
+  /// No description provided for @reconciliationRun.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrida {run}'**
+  String reconciliationRun(String run);
+
+  /// No description provided for @reconciliationUnassigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie la trabaja aún'**
+  String get reconciliationUnassigned;
+
+  /// No description provided for @reconciliationOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'La trabaja {owner}'**
+  String reconciliationOwner(String owner);
+
+  /// No description provided for @reconciliationAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get reconciliationAssign;
+
+  /// No description provided for @reconciliationAssignHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'La persona que va a averiguar qué explica este movimiento.'**
+  String get reconciliationAssignHelp;
+
+  /// No description provided for @reconciliationOwnerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Responsable'**
+  String get reconciliationOwnerLabel;
+
+  /// No description provided for @reconciliationAssigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Excepción asignada.'**
+  String get reconciliationAssigned;
+
+  /// No description provided for @reconciliationResolve.
+  ///
+  /// In es, this message translates to:
+  /// **'Resolver'**
+  String get reconciliationResolve;
+
+  /// No description provided for @reconciliationResolveHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué explica el movimiento o cómo se corrigió. Queda guardado con la excepción.'**
+  String get reconciliationResolveHelp;
+
+  /// No description provided for @reconciliationResolutionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Resolución'**
+  String get reconciliationResolutionLabel;
+
+  /// No description provided for @reconciliationResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Excepción resuelta.'**
+  String get reconciliationResolved;
+
+  /// No description provided for @reconciliationNoLongerOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'La excepción ya no estaba abierta.'**
+  String get reconciliationNoLongerOpen;
 }
 
 class _BackofficeLocalizationsDelegate

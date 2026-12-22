@@ -141,6 +141,12 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
           library: screens.loadLibrary,
           build: (scope, params) => screens.BackofficeScreens.agreements(scope),
         ),
+        ScreenRoute.deferred(
+          BackofficePaths.reconciliationSegment,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.reconciliation(scope),
+        ),
       ],
     ),
   ],
@@ -151,7 +157,8 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
 /// console at `/backoffice/tenants/:id`, the scheduled jobs of every
 /// service at `/backoffice/jobs`, the long jobs of each service at
 /// `/backoffice/long-jobs`, the feature flags of each service at
-/// `/backoffice/flags` and the agreements at `/backoffice/agreements`. The overview, sagas and dead-letter queues
+/// `/backoffice/flags`, the agreements at `/backoffice/agreements` and the
+/// reconciliation exceptions at `/backoffice/reconciliation`. The overview, sagas and dead-letter queues
 /// stay in the demo shell until the API publishes them.
 final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
   id: backofficeId,
@@ -241,6 +248,12 @@ final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
           library: screens.loadLibrary,
           build: (scope, params) =>
               screens.BackofficeScreens.agreements(scope, live: true),
+        ),
+        ScreenRoute.deferred(
+          BackofficePaths.reconciliationSegment,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.reconciliation(scope, live: true),
         ),
       ],
     ),

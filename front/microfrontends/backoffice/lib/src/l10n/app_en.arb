@@ -729,5 +729,97 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navReconciliation": "Reconciliation",
+  "reconciliationTitle": "Reconciliation",
+  "reconciliationSubtitle": "The movements each service could not match with the statements from outside, until someone explains them.",
+  "reconciliationService": "{service}: {count, plural, =0{no open exceptions} =1{1 open exception} other{{count} open exceptions}}",
+  "@reconciliationService": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reconciliationUnavailable": "{service} did not answer.",
+  "@reconciliationUnavailable": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationEmpty": "Everything matched.",
+  "reconciliationInternal": "Own record",
+  "reconciliationExternal": "Statement line",
+  "reconciliationHeading": "{side} · {amount} {currency}",
+  "@reconciliationHeading": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationMovement": "Movement {movementId}",
+  "@reconciliationMovement": {
+    "placeholders": {
+      "movementId": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationReference": "Reference {reference}",
+  "@reconciliationReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationDates": "On {movementDate} · open since {createdAt}",
+  "@reconciliationDates": {
+    "placeholders": {
+      "movementDate": {
+        "type": "String"
+      },
+      "createdAt": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationRun": "Run {run}",
+  "@reconciliationRun": {
+    "placeholders": {
+      "run": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationUnassigned": "Nobody works it yet",
+  "reconciliationOwner": "Worked by {owner}",
+  "@reconciliationOwner": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "reconciliationAssign": "Assign",
+  "reconciliationAssignHelp": "The person who will find out what explains this movement.",
+  "reconciliationOwnerLabel": "Owner",
+  "reconciliationAssigned": "Exception assigned.",
+  "reconciliationResolve": "Resolve",
+  "reconciliationResolveHelp": "What explains the movement or how it was fixed. It stays with the exception.",
+  "reconciliationResolutionLabel": "Resolution",
+  "reconciliationResolved": "Exception resolved.",
+  "reconciliationNoLongerOpen": "The exception was no longer open."
 }
