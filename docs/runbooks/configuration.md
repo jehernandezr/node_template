@@ -762,5 +762,5 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_URL` | optional | schema default | - | - |
 | `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
-| `WEBHOOKS_DATA_KEY` | required | service-base secret | all | dev, staging, prod |
 | `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+| `WEBHOOKS_DATA_KEY` | required | service-base secret | all | dev, staging, prod |
