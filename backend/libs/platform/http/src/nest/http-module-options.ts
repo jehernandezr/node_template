@@ -1,5 +1,6 @@
 import type { ErrorCatalogEntry, ServiceContract } from '@contracts/platform';
 import type { StaffTokenAudience } from '@platform/auth';
+import type { WebhookSource } from '@platform/webhooks';
 
 /** Options of `HttpModule.forRoot`. */
 export interface HttpModuleOptions {
@@ -25,4 +26,9 @@ export interface HttpModuleOptions {
    * `@platform/files`. `JsonBodyPolicyMiddleware` skips them; every other middleware still runs.
    */
   readonly rawBodyPaths?: readonly string[];
+  /**
+   * Senders of the incoming webhooks this service accepts, one for each `Access.signed(source)` of its contract. With
+   * any sender, the service provides a `ReplayGuard`.
+   */
+  readonly webhookSources?: readonly WebhookSource[];
 }

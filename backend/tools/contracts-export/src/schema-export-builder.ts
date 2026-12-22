@@ -176,6 +176,9 @@ export class SchemaExportBuilder {
     if (route.access.guests === true) {
       access['guests'] = true;
     }
+    if (route.access.source !== undefined) {
+      access['source'] = route.access.source;
+    }
     return access;
   }
 

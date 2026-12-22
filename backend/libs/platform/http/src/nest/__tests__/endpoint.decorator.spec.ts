@@ -21,10 +21,13 @@ describe('Endpoint and idempotencyKey', () => {
     expect(() => Endpoint(route(HttpMethod.Post), idempotent)).not.toThrow();
   });
 
-  it('refuses it on a public route', () => {
+  it('refuses it on a public or signed route, which has no actor', () => {
     expect(() =>
       Endpoint(route(HttpMethod.Post, Access.public()), idempotent),
-    ).toThrow(/Public route/);
+    ).toThrow(/public access cannot declare idempotencyKey/);
+    expect(() =>
+      Endpoint(route(HttpMethod.Post, Access.signed('gateway')), idempotent),
+    ).toThrow(/signed access cannot declare idempotencyKey/);
   });
 
   it('refuses it on a GET route', () => {

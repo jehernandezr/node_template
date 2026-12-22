@@ -17,7 +17,11 @@ interface ExportedRoute {
   readonly response: Json;
   readonly successStatus: number;
   readonly errors: readonly string[];
-  readonly access: { readonly kind: string; readonly permissions?: string[] };
+  readonly access: {
+    readonly kind: string;
+    readonly permissions?: string[];
+    readonly source?: string;
+  };
   readonly description: string;
 }
 
@@ -112,7 +116,9 @@ export class OpenApiBuilder {
         content: { [MediaType.Json]: { schema: this.rewrite(route.request) } },
       };
     }
-    if (route.access.kind !== 'public') {
+    if (route.access.kind === 'signed') {
+      call['x-webhook-source'] = route.access.source ?? '';
+    } else if (route.access.kind !== 'public') {
       call['security'] = [{ [OpenApiBuilder.BEARER]: [] }];
       call['x-permissions'] = [...(route.access.permissions ?? [])];
     }

@@ -15,6 +15,7 @@ import type { ServiceContract, ErrorCatalogEntry } from '@contracts/platform';
 import { HttpModule } from '../../http.module.ts';
 import { AuthDoublesModule } from './auth-doubles.module.ts';
 import { IdempotencyDoublesModule } from './idempotency-doubles.module.ts';
+import { WebhookDoublesModule } from './webhook-doubles.module.ts';
 
 /** Root module of the test app: configuration, observability, auth with doubles and the HTTP entry. */
 @Module({})
@@ -52,8 +53,10 @@ export class HttpTestRootModule {
         }),
         RateLimitModule.forRoot({}),
         IdempotencyDoublesModule,
+        WebhookDoublesModule,
         HttpModule.forRoot({
           contract: params.contract,
+          webhookSources: WebhookDoublesModule.SOURCES,
           catalogs: params.catalogs,
           validateOutput: params.validateOutput,
           rawBodyPaths: params.rawBodyPaths,

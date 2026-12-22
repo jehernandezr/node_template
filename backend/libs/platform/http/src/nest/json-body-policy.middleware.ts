@@ -4,6 +4,7 @@ import { HttpLimits } from '../http-limits.ts';
 import { HttpProblemError } from '../http-problem.error.ts';
 import { JsonBodyReader } from '../json-body-reader.ts';
 import type { HttpResponseView } from '../http-response-view.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
 import type { PipelineRequest } from './pipeline-request.ts';
 
 /** Request with its body as a stream, before reading it. */
@@ -50,7 +51,9 @@ export class JsonBodyPolicyMiddleware implements NestMiddleware {
     if (JsonBodyPolicyMiddleware.mediaType(request) !== 'application/json') {
       throw HttpProblemError.unsupportedMediaType();
     }
-    request.body = await this.reader.read(request);
+    const { bytes, value } = await this.reader.readWithBytes(request);
+    request.body = value;
+    request[HttpRequestKey.RawBody] = bytes;
     next();
   }
 

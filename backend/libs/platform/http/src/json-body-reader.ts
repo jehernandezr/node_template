@@ -13,6 +13,18 @@ export class JsonBodyReader {
    * @throws HttpProblemError (`PLATFORM.HTTP.PAYLOAD_TOO_LARGE` or `PLATFORM.HTTP.MALFORMED_BODY`).
    */
   async read(chunks: AsyncIterable<Uint8Array | string>): Promise<unknown> {
+    return (await this.readWithBytes(chunks)).value;
+  }
+
+  /**
+   * Reads the body like `read` and keeps its raw bytes, which a webhook signature covers.
+   * @param chunks Body chunks.
+   * @returns The raw bytes and the parsed body.
+   * @throws HttpProblemError (`PLATFORM.HTTP.PAYLOAD_TOO_LARGE` or `PLATFORM.HTTP.MALFORMED_BODY`).
+   */
+  async readWithBytes(
+    chunks: AsyncIterable<Uint8Array | string>,
+  ): Promise<{ bytes: Buffer; value: unknown }> {
     const parts: Buffer[] = [];
     let total = 0;
     for await (const chunk of chunks) {
@@ -26,14 +38,13 @@ export class JsonBodyReader {
       }
       parts.push(part);
     }
+    const bytes = Buffer.concat(parts);
     if (total === 0) {
-      return undefined;
+      return { bytes, value: undefined };
     }
     try {
-      const text = new TextDecoder('utf-8', { fatal: true }).decode(
-        Buffer.concat(parts),
-      );
-      return JSON.parse(text);
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      return { bytes, value: JSON.parse(text) as unknown };
     } catch {
       throw HttpProblemError.malformedBody();
     }

@@ -4,8 +4,9 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { AccessKind, type RouteDefinition } from '@contracts/platform';
-import { ActorGuards, type Actor } from '@platform/auth';
+import { ActorGuards, AuthenticationError, type Actor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
+import { SignatureVerdict, SignatureVerifier } from '@platform/webhooks';
 import { ApiVersionPolicy } from '../api-version.policy.ts';
 import type { EndpointCall } from '../endpoint-call.ts';
 import { AuthMethod } from '../auth-method.enum.ts';
@@ -22,8 +23,8 @@ import { HttpRequestKey } from './http-metadata-key.enum.ts';
 import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
- * Authenticates, applies the tenant, the rate limit and access, checks the sunset and the API
- * version, and leaves on the request the `EndpointCall` used by the `@CurrentActor()` decorator and the
+ * Authenticates (by a token, or by a webhook sender's signature on a signed route), applies the tenant, the rate
+ * limit and access, checks the sunset and the API version, and leaves on the request the `EndpointCall` used by the `@CurrentActor()` decorator and the
  * interceptors. Routes without `@Endpoint` pass through untouched.
  */
 @Injectable()
@@ -35,6 +36,7 @@ export class EndpointGuard implements CanActivate {
     private readonly gate: RateLimitGate,
     private readonly versions: ApiVersionPolicy,
     private readonly clock: Clock,
+    private readonly signatures: SignatureVerifier,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -48,7 +50,11 @@ export class EndpointGuard implements CanActivate {
       throw new Error('ClientInfo missing: OriginPolicyMiddleware did not run');
     }
     const { route, options } = found.endpoint;
-    const isPublic = route.access.kind === AccessKind.Public;
+    const isSigned = route.access.kind === AccessKind.Signed;
+    const isPublic = route.access.kind === AccessKind.Public || isSigned;
+    if (isSigned) {
+      await this.verifySignature(route, request);
+    }
 
     const actor = isPublic
       ? null
@@ -66,7 +72,9 @@ export class EndpointGuard implements CanActivate {
 
     const tier =
       options.rateLimit ??
-      (isPublic ? RateLimitTier.Auth : RateLimitTier.Standard);
+      (route.access.kind === AccessKind.Public
+        ? RateLimitTier.Auth
+        : RateLimitTier.Standard);
     await this.gate.check(tier, RateLimitGate.keyFor(tier, client, actor));
 
     if (actor !== null) {
@@ -89,6 +97,19 @@ export class EndpointGuard implements CanActivate {
       actor,
     );
     return true;
+  }
+
+  private async verifySignature(
+    route: RouteDefinition,
+    request: PipelineRequest,
+  ): Promise<void> {
+    const verdict = await this.signatures.verify(route.access.source ?? '', {
+      headers: request.headers,
+      body: request[HttpRequestKey.RawBody] ?? new Uint8Array(),
+    });
+    if (verdict !== SignatureVerdict.Accepted) {
+      throw AuthenticationError.unauthenticated(`webhook ${verdict}`);
+    }
   }
 
   private static hasTenant(actor: Actor | null): boolean {

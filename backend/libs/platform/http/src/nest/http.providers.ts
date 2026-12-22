@@ -10,6 +10,11 @@ import {
 import { TokenAudience } from '@contracts/identity';
 import { Clock, IdempotencyStore } from '@platform/kernel';
 import { RateLimiter } from '@platform/rate-limit';
+import {
+  InMemoryReplayGuard,
+  ReplayGuard,
+  SignatureVerifier,
+} from '@platform/webhooks';
 import { ApiVersionPolicy } from '../api-version.policy.ts';
 import { EndpointAuthorizer } from '../endpoint-authorizer.ts';
 import { ErrorCatalogRegistry } from '../error-catalog-registry.ts';
@@ -71,6 +76,12 @@ export class HttpProviders {
       { provide: HttpRouteRegistry, useFactory: () => new HttpRouteRegistry() },
       { provide: JsonBodyReader, useFactory: () => new JsonBodyReader() },
       {
+        provide: SignatureVerifier,
+        useFactory: (replays: ReplayGuard | null, clock: Clock) =>
+          HttpProviders.signatureVerifier(options, replays ?? null, clock),
+        inject: [{ token: ReplayGuard, optional: true }, Clock],
+      },
+      {
         provide: OriginPolicy,
         useFactory: (settings: HttpSettings) =>
           new OriginPolicy(settings.WEB_ORIGINS),
@@ -118,6 +129,32 @@ export class HttpProviders {
       { provide: APP_INTERCEPTOR, useClass: ContractOutputInterceptor },
       { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     ];
+  }
+
+  /**
+   * Builds the verifier of the service's webhook senders.
+   * @param options Module options with the senders.
+   * @param replays The service's `ReplayGuard`, or `null` when it provides none.
+   * @param clock Source of now.
+   * @returns The verifier.
+   * @throws Error when the service declares senders without a `ReplayGuard`.
+   */
+  static signatureVerifier(
+    options: HttpModuleOptions,
+    replays: ReplayGuard | null,
+    clock: Clock,
+  ): SignatureVerifier {
+    const sources = options.webhookSources ?? [];
+    if (sources.length > 0 && replays === null) {
+      throw new Error(
+        'HttpModule webhookSources need a ReplayGuard provider, such as ValkeyReplayGuard',
+      );
+    }
+    return new SignatureVerifier(
+      sources,
+      replays ?? new InMemoryReplayGuard(clock),
+      clock,
+    );
   }
 
   /**

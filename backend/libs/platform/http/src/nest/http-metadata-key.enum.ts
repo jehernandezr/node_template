@@ -10,4 +10,6 @@ export enum HttpRequestKey {
   ClientInfo = 'platformHttpClientInfo',
   /** `EndpointCall`, written by `EndpointGuard`. */
   Call = 'platformHttpCall',
+  /** The raw bytes of the JSON body, written by `JsonBodyPolicyMiddleware` for the signature of a webhook. */
+  RawBody = 'platformHttpRawBody',
 }
