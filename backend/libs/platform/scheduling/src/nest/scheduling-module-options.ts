@@ -1,6 +1,7 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { JobLock } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
+import type { JobRunLog } from '../job-run-log.ts';
 import type { SchedulingMode } from '../scheduling-mode.enum.ts';
 
 /**
@@ -25,4 +26,6 @@ export interface SchedulingModuleExtras {
   readonly lock?: Type<JobLock> | Abstract<JobLock>;
   /** `MetricsPort` implementation provided by the service observability. */
   readonly metrics: Type<MetricsPort> | Abstract<MetricsPort>;
+  /** History of the runs; in memory when absent. */
+  readonly runLog?: Type<JobRunLog> | Abstract<JobRunLog>;
 }

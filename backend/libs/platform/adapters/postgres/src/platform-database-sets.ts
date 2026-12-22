@@ -9,6 +9,8 @@ import {
 import { CreatePlatformCatalogTables1794800001101 } from './migrations/catalog/1794800001101-CreatePlatformCatalogTables.ts';
 import { CreateCatalogIdempotencyKeys1794800001102 } from './migrations/catalog/1794800001102-CreateCatalogIdempotencyKeys.ts';
 import { AddCatalogIdempotencyKeyTenant1794800001103 } from './migrations/catalog/1794800001103-AddCatalogIdempotencyKeyTenant.ts';
+import { CreateJobRuns1794800001104 } from './migrations/catalog/1794800001104-CreateJobRuns.ts';
+import { JobRunEntity } from './entities/job-run.entity.ts';
 import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';
 import { CreateTenantWriteFences1794800001002 } from './migrations/shard/1794800001002-CreateTenantWriteFences.ts';
 import { CreateTenantMoveCheckpoints1794800001003 } from './migrations/shard/1794800001003-CreateTenantMoveCheckpoints.ts';
@@ -44,6 +46,7 @@ export const platformCatalogEntities: readonly EntityClass[] = [
   ShardLockEntity,
   ShardKeyEntity,
   IdempotencyKeyEntity,
+  JobRunEntity,
 ];
 
 /** Migrations of each shard: the functions and `audit_log` of `@platform/persistence` and the platform tables. */
@@ -63,4 +66,5 @@ export const platformCatalogMigrations: readonly MigrationClass[] = [
   CreatePlatformCatalogTables1794800001101,
   CreateCatalogIdempotencyKeys1794800001102,
   AddCatalogIdempotencyKeyTenant1794800001103,
+  CreateJobRuns1794800001104,
 ];

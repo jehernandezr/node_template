@@ -13,6 +13,8 @@ import { TimerScheduler } from '@platform/primitives';
 import { DuplicateJobError } from './errors/duplicate-job.error.ts';
 import { UnknownJobError } from './errors/unknown-job.error.ts';
 import { JobExecution } from './job-execution.ts';
+import type { JobRunLog } from './job-run-log.ts';
+import { JobTrigger } from './job-trigger.enum.ts';
 import { JobSchedulePlanner } from './job-schedule-planner.ts';
 
 interface JobEntry {
@@ -44,6 +46,7 @@ export class JobRunner {
    * @param logger Logs the failures.
    * @param metrics Run counts and durations.
    * @param alarms The failure counter the service alarms on, when the process writes one.
+   * @param runLog History of the runs.
    */
   constructor(
     clock: Clock,
@@ -52,6 +55,7 @@ export class JobRunner {
     logger: LoggerPort,
     metrics: MetricsPort,
     alarms?: AlarmMetricsPort,
+    runLog?: JobRunLog,
   ) {
     this.planner = new JobSchedulePlanner(clock, random);
     this.execution = new JobExecution(
@@ -61,7 +65,34 @@ export class JobRunner {
       logger,
       metrics,
       alarms,
+      runLog,
     );
+  }
+
+  /**
+   * The registered jobs, by name.
+   * @returns Each job with its schedule.
+   */
+  jobs(): readonly ScheduledJob[] {
+    return [...this.entries.values()]
+      .map((entry) => entry.job)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /**
+   * Starts a run an operator asked for, without waiting for it; the history marks it manual. Works whether or not
+   * the runner arms timers of its own.
+   * @param name Job to run.
+   * @returns `false` if a run of the job is already in progress in this process.
+   * @throws UnknownJobError if it is not registered.
+   */
+  runManually(name: string): boolean {
+    const entry = this.entryFor(name);
+    if (entry.running !== undefined) {
+      return false;
+    }
+    this.run(entry, JobTrigger.Manual).catch(() => undefined);
+    return true;
   }
 
   /**
@@ -202,15 +233,19 @@ export class JobRunner {
     }
   }
 
-  private run(entry: JobEntry): Promise<void> {
+  private run(
+    entry: JobEntry,
+    trigger: JobTrigger = JobTrigger.Schedule,
+  ): Promise<void> {
     if (entry.running !== undefined) {
       return entry.running;
     }
     const running = this.execution
-      .execute(entry.job, {
-        shutdown: this.shutdown.signal,
-        abandon: this.abandon.signal,
-      })
+      .execute(
+        entry.job,
+        { shutdown: this.shutdown.signal, abandon: this.abandon.signal },
+        trigger,
+      )
       .then(() => undefined)
       .finally(() => {
         entry.running = undefined;

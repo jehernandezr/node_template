@@ -17,7 +17,9 @@ import {
 } from '@platform/observability/test-utils';
 import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
 import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
+import { InMemoryJobRunLog } from '../in-memory-job-run-log.ts';
 import { JobRunner } from '../job-runner.ts';
+import { JobTrigger } from '../job-trigger.enum.ts';
 import {
   JobRunResult,
   SchedulingMetric,
@@ -33,6 +35,7 @@ interface RunnerFixture {
   readonly metrics: InMemoryMetrics;
   readonly logger: RecordingLogger;
   readonly alarms: RecordingAlarmMetrics;
+  readonly runLog: InMemoryJobRunLog;
 }
 
 describe('JobRunner', () => {
@@ -52,9 +55,18 @@ describe('JobRunner', () => {
     const logger = new RecordingLogger();
     const lock = options.lock ?? new InProcessJobLock(clock, random);
     const alarms = new RecordingAlarmMetrics();
-    const runner = new JobRunner(clock, random, lock, logger, metrics, alarms);
+    const runLog = new InMemoryJobRunLog();
+    const runner = new JobRunner(
+      clock,
+      random,
+      lock,
+      logger,
+      metrics,
+      alarms,
+      runLog,
+    );
     runners.push(runner);
-    return { runner, metrics, logger, alarms };
+    return { runner, metrics, logger, alarms, runLog };
   };
 
   it('reports whether it arms timers of its own between start and stop', async () => {
@@ -206,6 +218,44 @@ describe('JobRunner', () => {
       await runner.stop(0);
       await expect(first).rejects.toThrow();
       await expect(second).rejects.toThrow();
+    });
+  });
+
+  describe('when an operator runs a job', () => {
+    it('lists the registered jobs by name', () => {
+      const { runner } = createRunner();
+      runner.register(new RecordingJob({ name: 'job-b' }));
+      runner.register(new RecordingJob({ name: 'job-a' }));
+      expect(runner.jobs().map((job) => job.name)).toEqual(['job-a', 'job-b']);
+    });
+
+    it('starts the run without timers and keeps it as manual', async () => {
+      const { runner, runLog } = createRunner();
+      const job = new RecordingJob({ name: 'job' });
+      runner.register(job);
+      expect(runner.runManually('job')).toBe(true);
+      await Eventually.until(() => job.runs === 1);
+      await Eventually.until(
+        async () => (await runLog.recent('job', 1)).length === 1,
+      );
+      const [run] = await runLog.recent('job', 1);
+      expect(run.trigger).toBe(JobTrigger.Manual);
+    });
+
+    it('refuses while a run of the job is in progress', async () => {
+      const { runner } = createRunner();
+      const job = new RecordingJob({ name: 'job', behavior: HUNG_JOB });
+      runner.register(job);
+      expect(runner.runManually('job')).toBe(true);
+      await Eventually.until(() => job.runs === 1);
+      expect(runner.runManually('job')).toBe(false);
+    });
+
+    it('throws for an unknown job', () => {
+      const { runner } = createRunner();
+      expect(() => runner.runManually('nope')).toThrow(
+        expect.objectContaining({ code: SchedulingErrorCode.UnknownJob }),
+      );
     });
   });
 
