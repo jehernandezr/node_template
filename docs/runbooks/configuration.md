@@ -169,6 +169,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
 | `FILES_BUCKET` | optional | service-base | api, worker-jobs | dev, staging, prod |
+| `FILES_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `FILES_LINK_SECRET` | optional | schema default | - | - |
 | `FILES_PUBLIC_BASE_URL` | optional | schema default | - | - |
 | `FILES_STORAGE` | optional | service-base | all | dev, staging, prod |

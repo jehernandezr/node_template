@@ -3,6 +3,7 @@ import {
   SuspendUserRpc,
   UserSuspensionReason,
 } from '@contracts/identity';
+import { EraseFilesUserDataRpc } from '@contracts/files';
 import { EraseNotificationsUserDataRpc } from '@contracts/notifications';
 import { EraseReportsUserDataRpc } from '@contracts/reports';
 import { EraseTasksUserDataRpc } from '@contracts/tasks';
@@ -40,6 +41,9 @@ export class DeleteAccountSaga extends Saga<DeleteAccountState> {
       input: (state) => ({ user: state.user }),
     });
     this.step(EraseReportsUserDataRpc, {
+      input: (state) => ({ user: state.user }),
+    });
+    this.step(EraseFilesUserDataRpc, {
       input: (state) => ({ user: state.user }),
     });
     this.step(EraseUserRpc, {

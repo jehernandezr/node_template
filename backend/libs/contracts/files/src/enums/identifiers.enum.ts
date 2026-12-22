@@ -27,6 +27,8 @@ export enum FilesRpc {
   TenantDirectoryPlace = 'files.tenant-directory.place.v1',
   TenantDirectoryRemove = 'files.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'files.tenant-directory.describe.v1',
+  EraseUserData = 'files.user-data.erase.v1',
+  RestoreUserData = 'files.user-data.restore.v1',
 }
 
 /** CloudEvents types of the events files publishes. */

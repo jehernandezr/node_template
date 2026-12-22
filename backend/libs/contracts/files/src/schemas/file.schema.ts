@@ -4,6 +4,10 @@ import { FilesLimits } from '../constants/files.constants.ts';
 import { FileStatus } from '../enums/files.enum.ts';
 import type {
   CreateUploadIntentRequest,
+  EraseFilesUserInput,
+  EraseFilesUserResult,
+  RestoreFilesUserInput,
+  RestoreFilesUserResult,
   FileLink,
   FileLinkHeader,
   FileRequest,
@@ -85,3 +89,27 @@ export const UploadIntentSchema = z
 export const FileRequestSchema = z
   .strictObject({ fileId: IdSchema })
   .describe('File addressed by its id.') satisfies z.ZodType<FileRequest>;
+
+export const EraseFilesUserInputSchema = z
+  .strictObject({ user: UserRefSchema })
+  .describe(
+    'User whose trace is anonymized in the files.',
+  ) satisfies z.ZodType<EraseFilesUserInput>;
+
+export const EraseFilesUserResultSchema = z
+  .object({ userId: IdSchema, erasedAt: TimestampSchema })
+  .describe(
+    'Since when the user is hidden in the files, until the purge anonymizes it.',
+  ) satisfies z.ZodType<EraseFilesUserResult>;
+
+export const RestoreFilesUserInputSchema = z
+  .strictObject({ user: UserRefSchema })
+  .describe(
+    'Erased user to show again in the files before the purge.',
+  ) satisfies z.ZodType<RestoreFilesUserInput>;
+
+export const RestoreFilesUserResultSchema = z
+  .object({ userId: IdSchema, restored: z.boolean() })
+  .describe(
+    'Whether the user was still hidden in the files.',
+  ) satisfies z.ZodType<RestoreFilesUserResult>;

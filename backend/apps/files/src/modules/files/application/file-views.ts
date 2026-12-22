@@ -1,5 +1,6 @@
 import type { FileLink, StoredFileView } from '@contracts/files';
 import type { SignedUrl } from '@platform/files';
+import { FilesDefaults } from '../../../shared/constants/files-defaults.constants.ts';
 import type { FileRecord } from '../domain/file-record.ts';
 
 /** Converts records and signed links into the contract views. */
@@ -21,7 +22,10 @@ export class FileViews {
       ...(state.readyAt === undefined
         ? {}
         : { readyAt: state.readyAt.toISOString() }),
-      createdBy: state.createdBy,
+      createdBy:
+        state.uploaderErased === true
+          ? { ...FilesDefaults.erasedUploader }
+          : state.createdBy,
     };
   }
 

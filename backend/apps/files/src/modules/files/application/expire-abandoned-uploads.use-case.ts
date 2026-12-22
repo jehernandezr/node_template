@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { FilesLimits } from '@contracts/files';
 import { FileStorage } from '@platform/files';
 import { Clock, DurationMs } from '@platform/kernel';
-import { AbandonedUploads } from '../ports/abandoned-uploads.ts';
+import { FileMaintenance } from '../ports/file-maintenance.ts';
 
 /**
  * Deletes the upload intents nobody completed once their link expired a day ago, then the bytes any of them got. The
@@ -14,7 +14,7 @@ export class ExpireAbandonedUploadsUseCase {
   private static readonly GRACE_MS = DurationMs.Day;
 
   constructor(
-    private readonly abandoned: AbandonedUploads,
+    private readonly maintenance: FileMaintenance,
     private readonly storage: FileStorage,
     private readonly clock: Clock,
   ) {}
@@ -29,7 +29,7 @@ export class ExpireAbandonedUploadsUseCase {
         FilesLimits.uploadLinkSeconds * DurationMs.Second -
         ExpireAbandonedUploadsUseCase.GRACE_MS,
     );
-    const keys = await this.abandoned.expire(cutoff);
+    const keys = await this.maintenance.expireAbandoned(cutoff);
     await Promise.allSettled(keys.map((key) => this.storage.delete(key)));
     return keys.length;
   }

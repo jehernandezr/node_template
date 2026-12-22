@@ -442,3 +442,155 @@ final class FileDeletedPayload {
   @override
   int get hashCode => contractHash([tenantId, fileId, deletedAt]);
 }
+
+/// User whose trace is anonymized in the files.
+@immutable
+final class EraseFilesUserInput {
+  const EraseFilesUserInput({required this.user});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory EraseFilesUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return EraseFilesUserInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid EraseFilesUserInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'user': user.toJson()};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(EraseFilesUserInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EraseFilesUserInput && contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([user]);
+}
+
+/// Since when the user is hidden in the files, until the purge anonymizes it.
+@immutable
+final class EraseFilesUserResult {
+  const EraseFilesUserResult({required this.userId, required this.erasedAt});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory EraseFilesUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return EraseFilesUserResult(
+        userId: json['userId'] as String,
+        erasedAt: DateTime.parse(json['erasedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid EraseFilesUserResult: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final DateTime erasedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'erasedAt': erasedAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(EraseFilesUserResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EraseFilesUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(erasedAt, other.erasedAt);
+
+  @override
+  int get hashCode => contractHash([userId, erasedAt]);
+}
+
+/// Erased user to show again in the files before the purge.
+@immutable
+final class RestoreFilesUserInput {
+  const RestoreFilesUserInput({required this.user});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreFilesUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreFilesUserInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreFilesUserInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'user': user.toJson()};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreFilesUserInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreFilesUserInput && contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([user]);
+}
+
+/// Whether the user was still hidden in the files.
+@immutable
+final class RestoreFilesUserResult {
+  const RestoreFilesUserResult({required this.userId, required this.restored});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreFilesUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreFilesUserResult(
+        userId: json['userId'] as String,
+        restored: json['restored'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreFilesUserResult: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final bool restored;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'restored': restored,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreFilesUserResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreFilesUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(restored, other.restored);
+
+  @override
+  int get hashCode => contractHash([userId, restored]);
+}

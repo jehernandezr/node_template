@@ -1,5 +1,6 @@
 import type { RequestContextStore } from '@platform/observability';
 import { FileStatus } from '@contracts/files';
+import type { UserRef } from '@contracts/platform';
 import { OptimisticLockError } from '@platform/persistence';
 import { FileRecord } from '../../../domain/file-record.ts';
 import type { FileRecordState } from '../../../domain/file-record-state.ts';
@@ -58,6 +59,22 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
       this.rows.delete(row.id);
     }
     return expired.map((row) => FileRecord.storageKeyOf(row.tenantId, row.id));
+  }
+
+  /**
+   * Puts another user in place of an erased uploader in every tenant, as the maintenance pass does.
+   * @param userId Erased user.
+   * @param replacement User left in its place.
+   * @returns How many records changed.
+   */
+  replaceUploader(userId: string, replacement: UserRef): number {
+    const uploaded = [...this.rows.values()].filter(
+      (row) => row.createdBy.userId === userId,
+    );
+    for (const row of uploaded) {
+      this.rows.set(row.id, { ...row, createdBy: { ...replacement } });
+    }
+    return uploaded.length;
   }
 
   private current(

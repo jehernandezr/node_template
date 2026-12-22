@@ -20,6 +20,7 @@ import {
   FilesEventsTopic,
 } from './events/index.ts';
 import * as http from './http/index.ts';
+import * as internal from './internal/index.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of files, with their exact type to register and call them. */
@@ -56,6 +57,10 @@ export const filesContract = defineServiceContract({
     FileRequest: schemas.FileRequestSchema,
     FileReadyPayload: schemas.FileReadyPayloadSchema,
     FileDeletedPayload: schemas.FileDeletedPayloadSchema,
+    EraseFilesUserInput: schemas.EraseFilesUserInputSchema,
+    EraseFilesUserResult: schemas.EraseFilesUserResultSchema,
+    RestoreFilesUserInput: schemas.RestoreFilesUserInputSchema,
+    RestoreFilesUserResult: schemas.RestoreFilesUserResultSchema,
   },
   routes: {
     createUploadIntent: http.CreateUploadIntentRoute,
@@ -68,6 +73,8 @@ export const filesContract = defineServiceContract({
     ...FilesTenantMoveRpcs,
     ...FilesTenantDirectoryRpcs,
     tenantDirectoryDescribe: FilesTenantDirectoryDescribeRpc,
+    eraseUserData: internal.EraseFilesUserDataRpc,
+    restoreUserData: internal.RestoreFilesUserDataRpc,
   },
   events: { fileReady: FileReadyEvent, fileDeleted: FileDeletedEvent },
   topics: { events: FilesEventsTopic },

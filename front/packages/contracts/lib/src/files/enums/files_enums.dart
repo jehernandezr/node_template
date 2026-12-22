@@ -136,7 +136,9 @@ enum FilesRpc {
   tenantMoveCleanup('files.tenant-move.cleanup.v1'),
   tenantDirectoryPlace('files.tenant-directory.place.v1'),
   tenantDirectoryRemove('files.tenant-directory.remove.v1'),
-  tenantDirectoryDescribe('files.tenant-directory.describe.v1');
+  tenantDirectoryDescribe('files.tenant-directory.describe.v1'),
+  eraseUserData('files.user-data.erase.v1'),
+  restoreUserData('files.user-data.restore.v1');
 
   const FilesRpc(this.wireCode);
 

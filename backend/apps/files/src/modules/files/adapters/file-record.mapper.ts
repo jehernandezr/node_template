@@ -7,9 +7,10 @@ export class FileRecordMapper {
   /**
    * Rebuilds the domain record from its `files` row, reading the `bigint` size as a number.
    * @param row Stored row.
+   * @param uploaderErased Whether the uploader is marked erased in the shard.
    * @returns The record.
    */
-  static toDomain(row: FileRecordEntity): FileRecord {
+  static toDomain(row: FileRecordEntity, uploaderErased = false): FileRecord {
     return FileRecord.rehydrate({
       id: row.id,
       fileName: row.fileName,
@@ -23,6 +24,7 @@ export class FileRecordMapper {
       createdAt: row.createdAt ?? new Date(0),
       ...(row.readyAt === null ? {} : { readyAt: row.readyAt }),
       ...(row.version === undefined ? {} : { version: row.version }),
+      ...(uploaderErased ? { uploaderErased } : {}),
     });
   }
 
