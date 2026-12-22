@@ -10,6 +10,7 @@ export enum AgreementsErrorCode {
   WrongSubject = 'AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT',
   NotRevocable = 'AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE',
   NotAccepted = 'AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED',
+  AcceptanceRequired = 'AGREEMENTS.ACCEPTANCE.REQUIRED',
 }
 
 /** Identifiers of the public routes of agreements. */

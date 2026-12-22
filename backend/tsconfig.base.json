@@ -84,6 +84,13 @@
       "@platform/adapters-valkey/test-utils": [
         "./libs/platform/adapters/valkey/src/__tests__/utils/index.ts"
       ],
+      "@platform/agreements": ["./libs/platform/agreements/src/index.ts"],
+      "@platform/agreements/nest": [
+        "./libs/platform/agreements/src/nest/index.ts"
+      ],
+      "@platform/agreements/test-utils": [
+        "./libs/platform/agreements/src/__tests__/utils/index.ts"
+      ],
       "@platform/auth": ["./libs/platform/auth/src/index.ts"],
       "@platform/auth/nest": ["./libs/platform/auth/src/nest/index.ts"],
       "@platform/auth/test-utils": [

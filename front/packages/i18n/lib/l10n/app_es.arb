@@ -180,6 +180,7 @@
   "error_agreements_acceptance_wrong_subject": "Este acuerdo se acepta por la otra parte: tú o tu organización.",
   "error_agreements_acceptance_not_revocable": "Este acuerdo no se puede retirar.",
   "error_agreements_acceptance_not_accepted": "No has aceptado este acuerdo.",
+  "error_agreements_acceptance_required": "Acepta los acuerdos pendientes para continuar.",
   "error_billing_subscription_not_found": "Tu organización todavía no tiene una suscripción.",
   "error_billing_subscription_not_changeable": "No puedes cambiar de plan mientras la suscripción esté suspendida o cancelada.",
   "error_billing_plan_not_available": "Ese plan no está disponible.",
