@@ -1382,7 +1382,7 @@ Simple flows, with no need to undo, remain as event choreography.
 
 ## Shared capabilities
 
-**Files** (the storage and the `files` service are built; malware scan is planned, not built)
+**Files** (the storage and the `files` service are built)
 
 `@platform/files` holds the `FileStorage` port: `put`, `get` (a stream), `head`, `delete`, `createUploadUrl`, `createDownloadUrl` and the multipart operations `startMultipartUpload`, `createPartUploadUrl`, `putPart`, `completeMultipartUpload` (joins parts 1 to n, or answers `false` and leaves the upload open while one is missing) and `abortMultipartUpload`. `FileKeys` checks every key (S3's safe characters, no empty, `.` or `..` segments, at most 1024 characters), media type, size and link lifetime (one second to seven days) before the provider is called; provider failures become `PLATFORM.FILES.STORAGE_FAILED`, retryable when S3 or the network failed. Adapters:
 
@@ -1395,7 +1395,7 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 
 1. `POST /v1/files/upload-intents` with name, type and size (at most 5 GiB). Responds 201 with the file in `pending_upload` and the upload link (`url`, `method`, `headers`, `expiresAt`, 15 minutes). Above 100 MiB the storage opens a multipart upload, kept on the row (`multipart_upload_id`), and the response carries `parts` instead of `upload`: one link per 16 MiB part, part 1 first, the last one with the rest (at most 320). `Idempotency-Key` is optional. An optional `sha256` (standard base64, only up to 100 MiB: a multipart upload carries no checksum) binds the link to those bytes: the client sends it in `x-amz-checksum-sha256`, S3 or the served link refuses other bytes, completion requires the storage to report the same digest, and the file shows it.
 2. The client uploads directly to the link. The object key is `<tenantId>/<fileId>`.
-3. `POST /v1/files/{fileId}/complete` reads the object with `head`, joining the parts of a multipart upload first. No object, or a part still missing: `FILES.UPLOAD.MISSING` (409), and the file stays pending. Another size or type: the bytes are deleted, the file becomes `rejected` and the call answers `FILES.UPLOAD.MISMATCH` (422). Otherwise the file becomes `ready` and `FilesEvent.FileReady` is published through the outbox. Completing a ready file again returns it unchanged.
+3. `POST /v1/files/{fileId}/complete` reads the object with `head`, joining the parts of a multipart upload first. No object, or a part still missing: `FILES.UPLOAD.MISSING` (409), and the file stays pending. Another size or type: the bytes are deleted, the file becomes `rejected` and the call answers `FILES.UPLOAD.MISMATCH` (422). Otherwise the file goes to `scanning` and the `MalwareScanner` port is asked for a verdict: clean makes it `ready` and publishes `FilesEvent.FileReady` through the outbox; infected deletes the bytes, rejects the file with `rejection: malware` and answers `FILES.UPLOAD.MALWARE` (422); a pending verdict leaves it in `scanning`, and the `files.resolve-malware-scans` job asks again every minute, in batches of 500 across shards. An object GuardDuty could not scan (unsupported, access denied, a failed scan) is rejected like an infected one: the scan fails closed. Completing a ready file again returns it unchanged. A rejected file shows `rejection` (`mismatch` or `malware`).
 4. `GET /v1/files/{fileId}/download-link` returns a five-minute link for a ready file (`FILES.FILE.NOT_READY`, 409, before that). `GET /v1/files/{fileId}` returns the metadata.
 5. `DELETE /v1/files/{fileId}` removes the row and publishes `FilesEvent.FileDeleted` in one transaction, then aborts the multipart upload of a pending file and deletes the bytes.
 6. The hourly `files.expire-abandoned-uploads` job deletes, on every shard, the intents still in `pending_upload` a day after their link expired, then any bytes and parts they got. It publishes nothing: no other service saw a file that never became ready.
@@ -1405,7 +1405,8 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 
 - `FILES_STORAGE` picks the storage: `s3` (the only value allowed in `dev`, `staging` and `prod`; the bucket comes from `files_access` in service-base) or `memory` (needs `FILES_LINK_SECRET`, at least 32 characters, and `FILES_PUBLIC_BASE_URL`).
 - `files` follows the tenant directory and tenant moves like every service: the rows move with the tenant. The bytes stay in the bucket of the source region; copying them in a cross-region move is planned.
-- Planned, not built: the storage event as a second trigger of step 3 and malware scan.
+- `FILES_MALWARE_SCAN` picks the scanner: `none` (the default; every object is clean) or `guardduty` (needs `FILES_STORAGE=s3`), which reads the `GuardDutyMalwareScanStatus` tag GuardDuty Malware Protection for S3 writes on each object (`S3TagMalwareScanner`). The `files-bucket` Terraform module turns on that protection plan with `malware_protection`; staging and prod set `files_malware_protection = true`, and service-base then sets `FILES_MALWARE_SCAN=guardduty`.
+- Planned, not built: the storage event as a second trigger of step 3.
 
 **Scheduled jobs**
 

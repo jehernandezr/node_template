@@ -81,8 +81,20 @@ variable "force_destroy" {
   default     = false
 }
 
+variable "malware_protection" {
+  description = "Turns on GuardDuty Malware Protection for S3 on the bucket, which tags each new object with its scan result (GuardDutyMalwareScanStatus)."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Additional tags for the module resources."
   type        = map(string)
   default     = {}
+}
+
+variable "permissions_boundary" {
+  description = "Permissions boundary of the role GuardDuty assumes to scan the bucket. The deploy role creates roles only with the pipeline boundary."
+  type        = string
+  default     = null
 }

@@ -40,7 +40,7 @@ abstract final class FilesRoutes {
         decodeResponse: UploadIntent.fromJson,
       );
 
-  /// Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.
+  /// Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type, and accepts the file or leaves it scanning for malware; repeating it returns the same file.
   ///
   /// `POST /v1/files/{fileId}/complete`
   static const completeUpload = RouteDescriptor<FileRequest, StoredFileView>(
@@ -61,6 +61,7 @@ abstract final class FilesRoutes {
       'FILES.FILE.NOT_FOUND',
       'FILES.UPLOAD.MISSING',
       'FILES.UPLOAD.MISMATCH',
+      'FILES.UPLOAD.MALWARE',
     ],
     requiresAuth: true,
     permissions: <String>['files:write'],

@@ -3404,6 +3404,190 @@
         }
       ]
     },
+    "guardduty:CreateMalwareProtectionPlan": {
+      "requestTags": true,
+      "resources": []
+    },
+    "guardduty:DeleteMalwareProtectionPlan": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        }
+      ]
+    },
+    "guardduty:GetMalwareProtectionPlan": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        }
+      ]
+    },
+    "guardduty:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "customdetectionruleassociation",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detection-rule/custom/${RuleId}/association/${AssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "detector",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}",
+          "taggable": true
+        },
+        {
+          "type": "filter",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/filter/${FilterName}",
+          "taggable": true
+        },
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/ipset/${IPSetId}",
+          "taggable": true
+        },
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        },
+        {
+          "type": "publishingDestination",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/publishingdestination/${PublishingDestinationId}",
+          "taggable": true
+        },
+        {
+          "type": "threatentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatentityset/${ThreatEntitySetId}",
+          "taggable": true
+        },
+        {
+          "type": "threatintelset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatintelset/${ThreatIntelSetId}",
+          "taggable": true
+        },
+        {
+          "type": "trustedentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/trustedentityset/${TrustedEntitySetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "guardduty:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "customdetectionruleassociation",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detection-rule/custom/${RuleId}/association/${AssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "detector",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}",
+          "taggable": true
+        },
+        {
+          "type": "filter",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/filter/${FilterName}",
+          "taggable": true
+        },
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/ipset/${IPSetId}",
+          "taggable": true
+        },
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        },
+        {
+          "type": "publishingDestination",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/publishingdestination/${PublishingDestinationId}",
+          "taggable": true
+        },
+        {
+          "type": "threatentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatentityset/${ThreatEntitySetId}",
+          "taggable": true
+        },
+        {
+          "type": "threatintelset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatintelset/${ThreatIntelSetId}",
+          "taggable": true
+        },
+        {
+          "type": "trustedentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/trustedentityset/${TrustedEntitySetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "guardduty:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "customdetectionruleassociation",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detection-rule/custom/${RuleId}/association/${AssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "detector",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}",
+          "taggable": true
+        },
+        {
+          "type": "filter",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/filter/${FilterName}",
+          "taggable": true
+        },
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/ipset/${IPSetId}",
+          "taggable": true
+        },
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        },
+        {
+          "type": "publishingDestination",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/publishingdestination/${PublishingDestinationId}",
+          "taggable": true
+        },
+        {
+          "type": "threatentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatentityset/${ThreatEntitySetId}",
+          "taggable": true
+        },
+        {
+          "type": "threatintelset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/threatintelset/${ThreatIntelSetId}",
+          "taggable": true
+        },
+        {
+          "type": "trustedentityset",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:detector/${DetectorId}/trustedentityset/${TrustedEntitySetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "guardduty:UpdateMalwareProtectionPlan": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "malwareprotectionplan",
+          "arn": "arn:${Partition}:guardduty:${Region}:${Account}:malware-protection-plan/${MalwareProtectionPlanId}",
+          "taggable": true
+        }
+      ]
+    },
     "iam:AttachRolePolicy": {
       "requestTags": false,
       "resources": [
@@ -3920,6 +4104,11 @@
         {
           "type": "function",
           "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        },
+        {
+          "type": "layer",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:layer:${LayerName}",
           "taggable": true
         },
         {
@@ -4846,6 +5035,16 @@
         }
       ]
     },
+    "s3:PutBucketCORS": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
     "s3:PutBucketOwnershipControls": {
       "requestTags": false,
       "resources": [
@@ -5011,6 +5210,16 @@
         }
       ]
     },
+    "secretsmanager:UpdateSecretVersionStage": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
     "serverlessrepo:CreateCloudFormationChangeSet": {
       "requestTags": false,
       "resources": [
@@ -5057,6 +5266,11 @@
         {
           "type": "configuration-set",
           "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "contact-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:contact-list/${ContactListName}",
           "taggable": true
         },
         {

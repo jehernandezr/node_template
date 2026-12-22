@@ -25,4 +25,9 @@ export const filesErrorCatalog = defineErrorCatalog(C, {
     false,
     'The uploaded bytes do not have the declared size or media type; the file is rejected.',
   ),
+  [C.UploadMalware]: pub(
+    422,
+    false,
+    'The malware scan found a threat in the uploaded bytes, or could not check them; the file is rejected.',
+  ),
 });

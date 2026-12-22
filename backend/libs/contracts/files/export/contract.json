@@ -8,8 +8,15 @@
     "FileStatus": {
       "values": [
         { "name": "PendingUpload", "value": "pending_upload" },
+        { "name": "Scanning", "value": "scanning" },
         { "name": "Ready", "value": "ready" },
         { "name": "Rejected", "value": "rejected" }
+      ]
+    },
+    "FileRejection": {
+      "values": [
+        { "name": "Mismatch", "value": "mismatch" },
+        { "name": "Malware", "value": "malware" }
       ]
     },
     "FilesErrorCode": {
@@ -17,7 +24,8 @@
         { "name": "FileNotFound", "value": "FILES.FILE.NOT_FOUND" },
         { "name": "FileNotReady", "value": "FILES.FILE.NOT_READY" },
         { "name": "UploadMissing", "value": "FILES.UPLOAD.MISSING" },
-        { "name": "UploadMismatch", "value": "FILES.UPLOAD.MISMATCH" }
+        { "name": "UploadMismatch", "value": "FILES.UPLOAD.MISMATCH" },
+        { "name": "UploadMalware", "value": "FILES.UPLOAD.MALWARE" }
       ]
     },
     "FilesRoute": {
@@ -93,8 +101,13 @@
   "schemas": {
     "FileStatus": {
       "type": "string",
-      "enum": ["pending_upload", "ready", "rejected"],
+      "enum": ["pending_upload", "scanning", "ready", "rejected"],
       "description": "Lifecycle of a file."
+    },
+    "FileRejection": {
+      "type": "string",
+      "enum": ["mismatch", "malware"],
+      "description": "Why a file was rejected."
     },
     "StoredFileView": {
       "type": "object",
@@ -129,7 +142,8 @@
         },
         "deleteAfter": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
-        }
+        },
+        "rejection": { "$ref": "#/schemas/FileRejection" }
       },
       "required": [
         "id",
@@ -351,10 +365,11 @@
         "IDENTITY.TOKEN.STALE_PERMISSIONS",
         "FILES.FILE.NOT_FOUND",
         "FILES.UPLOAD.MISSING",
-        "FILES.UPLOAD.MISMATCH"
+        "FILES.UPLOAD.MISMATCH",
+        "FILES.UPLOAD.MALWARE"
       ],
       "access": { "kind": "authenticated", "permissions": ["files:write"] },
-      "description": "Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file."
+      "description": "Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type, and accepts the file or leaves it scanning for malware; repeating it returns the same file."
     },
     {
       "name": "getFile",
@@ -787,6 +802,15 @@
         "audience": "public",
         "messageKey": "error_files_upload_mismatch",
         "description": "The uploaded bytes do not have the declared size or media type; the file is rejected."
+      },
+      {
+        "name": "UploadMalware",
+        "code": "FILES.UPLOAD.MALWARE",
+        "httpStatus": 422,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_files_upload_malware",
+        "description": "The malware scan found a threat in the uploaded bytes, or could not check them; the file is rejected."
       }
     ]
   }

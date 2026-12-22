@@ -21,6 +21,7 @@ ses_domain = "example.com"
 
 # Files: the bucket of the files service, which the web app uploads to with presigned URLs.
 files_cors_allowed_origins = ["https://app.example.com"]
+files_malware_protection   = true
 
 # OpenObserve runs with compute; its root login is observability@<domain> unless set here.
 # observability_root_user_email = "observability@example.com"

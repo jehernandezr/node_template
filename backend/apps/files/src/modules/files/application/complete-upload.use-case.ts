@@ -1,88 +1,143 @@
 import { Injectable } from '@nestjs/common';
 import {
   FileReadyEvent,
+  FileRejection,
   FileStatus,
   type StoredFileView,
 } from '@contracts/files';
-import { FileStorage, type StoredFileHead } from '@platform/files';
+import {
+  FileStorage,
+  MalwareScanner,
+  MalwareVerdict,
+  type StoredFileHead,
+} from '@platform/files';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
+import { UploadParts } from '../../../shared/utils/upload-parts.ts';
+import type { FileRecord } from '../domain/file-record.ts';
 import { FilesError } from '../domain/files.error.ts';
 import { FileRecordRepository } from '../ports/file-record.repository.ts';
 import type { FileCommandInput } from './file-command.input.ts';
-import { UploadParts } from '../../../shared/utils/upload-parts.ts';
 import { FileViews } from './file-views.ts';
 
 /**
  * Checks what the client uploaded against what it declared, after joining the
- * parts of a multipart upload. A match makes the file `Ready` and publishes
- * `FileReady`; a mismatch rejects it and deletes the bytes. Repeating it on a
- * ready file returns the file.
+ * parts of a multipart upload, then asks the malware scanner. A match the scan
+ * finds clean makes the file `Ready` and publishes `FileReady`; a match whose scan
+ * is still running leaves it `Scanning` until `settleScan` sees the verdict; a
+ * mismatch, or a scan that finds a threat or cannot check the bytes, rejects it
+ * and deletes the bytes. Repeating it returns the file as it stands.
  */
 @Injectable()
 export class CompleteUploadUseCase {
   constructor(
     private readonly files: FileRecordRepository,
     private readonly storage: FileStorage,
+    private readonly scanner: MalwareScanner,
     private readonly bus: MessageBus,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
 
   /**
-   * Accepts or rejects the upload of a file.
+   * Accepts, leaves scanning or rejects the upload of a file.
    * @param input Tenant, actor and file.
-   * @returns The ready file.
-   * @throws FilesError `FILE.NOT_FOUND`, `UPLOAD.MISSING` when nothing was uploaded or a part is missing, or
-   *   `UPLOAD.MISMATCH` when the file is rejected.
+   * @returns The ready or scanning file.
+   * @throws FilesError `FILE.NOT_FOUND`, `UPLOAD.MISSING` when nothing was uploaded or a part is missing,
+   *   `UPLOAD.MISMATCH` when the bytes are not the declared ones, or `UPLOAD.MALWARE` when the scan rejected them.
    */
   async execute(input: FileCommandInput): Promise<StoredFileView> {
     const found = await this.files.find(input.fileId);
     if (found === null) {
       throw FilesError.notFound();
     }
-    const key = found.storageKey(input.tenantId);
-    if (found.status === FileStatus.PendingUpload) {
-      const uploaded = await this.uploaded(
-        key,
-        found.multipartUploadId,
-        found.size,
-      );
-      if (uploaded === null) {
-        throw FilesError.uploadMissing();
-      }
-      const saved = await this.transactions.runInTransaction(async () => {
-        found.complete(uploaded, this.clock.now());
-        const record = await this.files.update(found);
-        const state = record.snapshot();
-        if (state.status === FileStatus.Ready) {
-          await this.bus.publish(
-            FileReadyEvent,
-            {
-              tenantId: input.tenantId,
-              fileId: state.id,
-              contentType: state.contentType,
-              size: state.size,
-              createdBy: state.createdBy,
-              readyAt: (state.readyAt ?? this.clock.now()).toISOString(),
-            },
-            { tenantId: input.tenantId, groupId: state.id },
-          );
-        }
-        return record;
-      });
-      if (saved.status === FileStatus.Rejected) {
-        await this.storage.delete(key);
-      }
-      return CompleteUploadUseCase.viewOrReject(
-        saved.status,
-        FileViews.of(saved),
-      );
+    if (found.status !== FileStatus.PendingUpload) {
+      return CompleteUploadUseCase.viewOrReject(found);
     }
-    return CompleteUploadUseCase.viewOrReject(
-      found.status,
-      FileViews.of(found),
+    const key = found.storageKey(input.tenantId);
+    const uploaded = await this.uploaded(
+      key,
+      found.multipartUploadId,
+      found.size,
     );
+    if (uploaded === null) {
+      throw FilesError.uploadMissing();
+    }
+    found.complete(uploaded);
+    return CompleteUploadUseCase.viewOrReject(
+      await this.scanAndSave(input.tenantId, key, found, true),
+    );
+  }
+
+  /**
+   * Settles a scanning file once its scan has a verdict, as the `files.resolve-malware-scans` job does.
+   * @param tenantId Tenant in the request context.
+   * @param fileId File waiting for its scan.
+   * @returns The status of the file, or `null` when it no longer exists.
+   */
+  async settleScan(
+    tenantId: string,
+    fileId: string,
+  ): Promise<FileStatus | null> {
+    const found = await this.files.find(fileId);
+    if (found === null) {
+      return null;
+    }
+    if (found.status !== FileStatus.Scanning) {
+      return found.status;
+    }
+    const saved = await this.scanAndSave(
+      tenantId,
+      found.storageKey(tenantId),
+      found,
+      false,
+    );
+    return saved.status;
+  }
+
+  private async scanAndSave(
+    tenantId: string,
+    key: string,
+    record: FileRecord,
+    changed: boolean,
+  ): Promise<FileRecord> {
+    let settled = changed;
+    if (record.status === FileStatus.Scanning) {
+      const verdict = await this.scanner.verdict(key);
+      if (verdict !== MalwareVerdict.Pending) {
+        settled =
+          record.settleScan(
+            verdict === MalwareVerdict.Clean,
+            this.clock.now(),
+          ) || settled;
+      }
+    }
+    if (!settled) {
+      return record;
+    }
+    const saved = await this.transactions.runInTransaction(async () => {
+      const updated = await this.files.update(record);
+      const state = updated.snapshot();
+      if (state.status === FileStatus.Ready) {
+        await this.bus.publish(
+          FileReadyEvent,
+          {
+            tenantId,
+            fileId: state.id,
+            contentType: state.contentType,
+            size: state.size,
+            createdBy: state.createdBy,
+            readyAt: (state.readyAt ?? this.clock.now()).toISOString(),
+          },
+          { tenantId, groupId: state.id },
+        );
+      }
+      return updated;
+    });
+    if (saved.status === FileStatus.Rejected) {
+      await this.storage.delete(key);
+    }
+    return saved;
   }
 
   /**
@@ -106,13 +161,12 @@ export class CompleteUploadUseCase {
     return joined ? this.storage.head(key) : null;
   }
 
-  private static viewOrReject(
-    status: FileStatus,
-    view: StoredFileView,
-  ): StoredFileView {
-    if (status === FileStatus.Rejected) {
-      throw FilesError.uploadMismatch();
+  private static viewOrReject(record: FileRecord): StoredFileView {
+    if (record.status !== FileStatus.Rejected) {
+      return FileViews.of(record);
     }
-    return view;
+    throw record.rejection === FileRejection.Malware
+      ? FilesError.uploadMalware()
+      : FilesError.uploadMismatch();
   }
 }

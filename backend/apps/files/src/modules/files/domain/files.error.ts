@@ -41,4 +41,12 @@ export class FilesError extends DomainError {
   static uploadMismatch(): FilesError {
     return new FilesError(FilesErrorCode.UploadMismatch);
   }
+
+  /**
+   * The malware scan found a threat in the upload, or could not check it.
+   * @returns The `FILES.UPLOAD.MALWARE` error.
+   */
+  static uploadMalware(): FilesError {
+    return new FilesError(FilesErrorCode.UploadMalware);
+  }
 }

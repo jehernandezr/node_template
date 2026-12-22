@@ -7,6 +7,8 @@ module "files_bucket" {
   name_prefix          = var.name_prefix
   cors_allowed_origins = var.files_cors_allowed_origins
   force_destroy        = var.force_destroy_buckets
+  malware_protection   = var.files_malware_protection
+  permissions_boundary = local.pipeline_boundary_arn
 }
 
 locals {

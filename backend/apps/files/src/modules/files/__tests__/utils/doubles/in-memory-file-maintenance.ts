@@ -22,6 +22,12 @@ export class InMemoryFileMaintenance extends FileMaintenance {
     return this.records.retainedUntil(before, limit);
   }
 
+  override async scanning(
+    limit: number,
+  ): Promise<readonly { tenantId: string; fileId: string }[]> {
+    return this.records.scanning(limit);
+  }
+
   override async readyBytesByTenant(): Promise<ReadonlyMap<string, number>> {
     return this.records.readyBytesByTenant();
   }

@@ -22,3 +22,8 @@ output "read_write_policy_json" {
   description = "IAM policy document with read and write access to the bucket and its key, to attach to the roles of services that handle files."
   value       = data.aws_iam_policy_document.read_write.json
 }
+
+output "malware_protection" {
+  description = "Whether GuardDuty tags each new object with its malware scan result."
+  value       = var.malware_protection
+}

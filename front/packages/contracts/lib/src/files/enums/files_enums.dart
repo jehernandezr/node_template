@@ -9,6 +9,7 @@
 /// so a new backend value is ignored instead of breaking.
 enum FileStatus {
   pendingUpload('pending_upload'),
+  scanning('scanning'),
   ready('ready'),
   rejected('rejected');
 
@@ -19,6 +20,28 @@ enum FileStatus {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static FileStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Why a file was rejected.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum FileRejection {
+  mismatch('mismatch'),
+  malware('malware');
+
+  const FileRejection(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static FileRejection? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }
@@ -61,6 +84,14 @@ enum FilesErrorCode {
     httpStatus: 422,
     retryable: false,
     messageKey: 'error_files_upload_mismatch',
+  ),
+
+  /// The malware scan found a threat in the uploaded bytes, or could not check them; the file is rejected.
+  uploadMalware(
+    'FILES.UPLOAD.MALWARE',
+    httpStatus: 422,
+    retryable: false,
+    messageKey: 'error_files_upload_malware',
   );
 
   const FilesErrorCode(

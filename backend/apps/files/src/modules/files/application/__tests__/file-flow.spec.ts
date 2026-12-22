@@ -1,4 +1,5 @@
 import {
+  FileRejection,
   FilesErrorCode,
   FilesEvent,
   FileStatus,
@@ -6,7 +7,7 @@ import {
   type UploadIntent,
 } from '@contracts/files';
 import { BillingErrorCode, UsageMetric } from '@contracts/billing';
-import { FileKeys } from '@platform/files';
+import { FileKeys, MalwareVerdict } from '@platform/files';
 import { DurationMs } from '@platform/kernel';
 import { FilesHarness } from '../../__tests__/utils/index.ts';
 
@@ -416,6 +417,92 @@ describe('file flow', () => {
           1,
         ),
       ).resolves.toBe(false);
+    });
+  });
+
+  describe('with a malware scan that takes its time', () => {
+    const uploadedIntent = async (harness: FilesHarness) => {
+      const created = await intent(harness);
+      await harness.client.follow(FilesHarness.signed(created.upload), bytes);
+      return created;
+    };
+    const keyOf = (fileId: string) => `${FilesHarness.TENANT}/${fileId}`;
+
+    it('leaves the file scanning, without FileReady or a download, until the scan finds it clean', async () => {
+      const harness = new FilesHarness();
+      const created = await uploadedIntent(harness);
+      harness.scanner.set(keyOf(created.file.id), MalwareVerdict.Pending);
+
+      const scanning = await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(created.file.id)),
+      );
+      const still = await harness.resolveScans.execute();
+
+      expect(scanning.status).toBe(FileStatus.Scanning);
+      expect(still).toBe(1);
+      expect(harness.bus.messages).toEqual([]);
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.downloadLink.execute(harness.command(created.file.id)),
+        ),
+      ).rejects.toMatchObject({ code: FilesErrorCode.FileNotReady });
+
+      harness.scanner.set(keyOf(created.file.id), MalwareVerdict.Clean);
+      await harness.resolveScans.execute();
+
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.get.execute(created.file.id),
+        ),
+      ).resolves.toMatchObject({ status: FileStatus.Ready });
+      expect(harness.bus.messages.map((message) => message.type)).toEqual([
+        FilesEvent.FileReady,
+      ]);
+    });
+
+    it.each([[MalwareVerdict.Infected], [MalwareVerdict.Unscannable]])(
+      'rejects a file the scan finds %s and deletes its bytes',
+      async (verdict) => {
+        const harness = new FilesHarness();
+        const created = await uploadedIntent(harness);
+        harness.scanner.set(keyOf(created.file.id), MalwareVerdict.Pending);
+        await harness.inTenant(FilesHarness.TENANT, () =>
+          harness.complete.execute(harness.command(created.file.id)),
+        );
+
+        harness.scanner.set(keyOf(created.file.id), verdict);
+        await harness.resolveScans.execute();
+
+        await expect(
+          harness.inTenant(FilesHarness.TENANT, () =>
+            harness.get.execute(created.file.id),
+          ),
+        ).resolves.toMatchObject({
+          status: FileStatus.Rejected,
+          rejection: FileRejection.Malware,
+        });
+        await expect(
+          harness.inTenant(FilesHarness.TENANT, () =>
+            harness.complete.execute(harness.command(created.file.id)),
+          ),
+        ).rejects.toMatchObject({ code: FilesErrorCode.UploadMalware });
+        await expect(
+          harness.storage.head(keyOf(created.file.id)),
+        ).resolves.toBeNull();
+        expect(harness.bus.messages).toEqual([]);
+      },
+    );
+
+    it('rejects at completion a file whose scan already found a threat', async () => {
+      const harness = new FilesHarness();
+      const created = await uploadedIntent(harness);
+      harness.scanner.set(keyOf(created.file.id), MalwareVerdict.Infected);
+
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.complete.execute(harness.command(created.file.id)),
+        ),
+      ).rejects.toMatchObject({ code: FilesErrorCode.UploadMalware });
     });
   });
 });

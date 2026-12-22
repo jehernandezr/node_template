@@ -101,6 +101,19 @@
       ],
       "reason": "Create, read, change the members, tag and delete of the user group."
     },
+    "aws_guardduty_malware_protection_plan": {
+      "actions": [
+        "guardduty:CreateMalwareProtectionPlan",
+        "guardduty:DeleteMalwareProtectionPlan",
+        "guardduty:GetMalwareProtectionPlan",
+        "guardduty:ListTagsForResource",
+        "guardduty:TagResource",
+        "guardduty:UntagResource",
+        "guardduty:UpdateMalwareProtectionPlan",
+        "iam:PassRole"
+      ],
+      "reason": "The GuardDuty Malware Protection plan of the files bucket, which only staging and prod turn on (files_malware_protection); creating it passes the role GuardDuty scans with."
+    },
     "aws_kms_alias": {
       "actions": ["kms:UpdateAlias"],
       "reason": "A replaced key keeps its alias, which the provider moves to the new key in place; no recorded run replaced a key."

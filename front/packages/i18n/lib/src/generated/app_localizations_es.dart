@@ -572,6 +572,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.';
 
   @override
+  String get error_files_upload_malware =>
+      'El análisis de seguridad rechazó el archivo subido. Sube otro.';
+
+  @override
   String get error_notifications_inbox_not_found =>
       'No encontramos esa notificación.';
 

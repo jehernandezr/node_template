@@ -76,6 +76,19 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
   }
 
   /**
+   * The scanning files of every tenant, oldest first, as the maintenance pass lists them.
+   * @param limit Most files listed.
+   * @returns The tenant and id of each file.
+   */
+  scanning(limit: number): { tenantId: string; fileId: string }[] {
+    return [...this.rows.values()]
+      .filter((row) => row.status === FileStatus.Scanning)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .slice(0, limit)
+      .map((row) => ({ tenantId: row.tenantId, fileId: row.id }));
+  }
+
+  /**
    * Bytes of the ready files of each tenant, as the maintenance pass reads them.
    * @returns The total of each tenant with ready files.
    */

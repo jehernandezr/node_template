@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema, UserRefSchema } from '@contracts/platform';
 import { FilesLimits } from '../constants/files.constants.ts';
-import { FileStatus } from '../enums/files.enum.ts';
+import { FileRejection, FileStatus } from '../enums/files.enum.ts';
 import type {
   CreateUploadIntentRequest,
   EraseFilesUserInput,
@@ -37,6 +37,10 @@ const Sha256Schema = z
   .regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/)
   .describe('Standard base64 of a SHA-256 digest.');
 
+export const FileRejectionSchema = z
+  .enum(FileRejection)
+  .describe('Why a file was rejected.') satisfies z.ZodType<FileRejection>;
+
 export const StoredFileViewSchema = z
   .object({
     id: IdSchema,
@@ -49,6 +53,7 @@ export const StoredFileViewSchema = z
     createdBy: UserRefSchema,
     sha256: Sha256Schema.optional(),
     deleteAfter: TimestampSchema.optional(),
+    rejection: FileRejectionSchema.optional(),
   })
   .describe(
     'Metadata of a file of the organization.',

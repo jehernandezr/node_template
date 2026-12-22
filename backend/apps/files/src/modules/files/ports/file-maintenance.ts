@@ -22,6 +22,15 @@ export abstract class FileMaintenance {
   ): Promise<readonly { tenantId: string; fileId: string }[]>;
 
   /**
+   * Files of every tenant waiting for their malware scan, oldest first.
+   * @param limit Most files listed.
+   * @returns The tenant and id of each file.
+   */
+  abstract scanning(
+    limit: number,
+  ): Promise<readonly { tenantId: string; fileId: string }[]>;
+
+  /**
    * Bytes the ready files of each tenant take, across every shard.
    * @returns The total of each tenant with ready files.
    */

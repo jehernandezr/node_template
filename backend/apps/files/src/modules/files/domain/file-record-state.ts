@@ -1,4 +1,4 @@
-import type { FileStatus } from '@contracts/files';
+import type { FileRejection, FileStatus } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 
 /** State of a file record as stored. `version` is missing until it is saved for the first time. */
@@ -15,6 +15,8 @@ export interface FileRecordState {
   readonly sha256?: string;
   /** Multipart upload the storage opened for a file that goes up in parts. */
   readonly multipartUploadId?: string;
+  /** Why the file was rejected. */
+  readonly rejection?: FileRejection;
   /** When the retention deletes the file. */
   readonly deleteAfter?: Date;
   /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */

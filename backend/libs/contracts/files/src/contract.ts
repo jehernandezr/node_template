@@ -8,7 +8,7 @@ import {
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { FilesLimits } from './constants/files.constants.ts';
-import { FileStatus } from './enums/files.enum.ts';
+import { FileRejection, FileStatus } from './enums/files.enum.ts';
 import {
   FilesErrorCode,
   FilesEvent,
@@ -49,6 +49,7 @@ export const filesContract = defineServiceContract({
     'Organization files: upload through signed links, metadata, downloads, deletion and the events other services consume.',
   enums: {
     FileStatus,
+    FileRejection,
     FilesErrorCode,
     FilesRoute,
     FilesRpc,
@@ -58,6 +59,7 @@ export const filesContract = defineServiceContract({
   constants: { FilesLimits },
   schemas: {
     FileStatus: schemas.FileStatusSchema,
+    FileRejection: schemas.FileRejectionSchema,
     StoredFileView: schemas.StoredFileViewSchema,
     CreateUploadIntentRequest: schemas.CreateUploadIntentRequestSchema,
     FileLinkHeader: schemas.FileLinkHeaderSchema,
