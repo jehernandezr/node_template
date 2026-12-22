@@ -26,7 +26,7 @@ Built, and reused by every system below as it is:
 - **Front**: Flutter web and mobile shells with deferred microfrontends.
 - **Infrastructure**: Terraform per stack on AWS (VPC, RDS, ElastiCache, ECS Fargate, Lambda, API Gateway, CloudFront, SES, VPC Lattice), one-off ECS tasks per service at deploy, the AWS emulator deploy in CI, OpenTelemetry to OpenObserve, and the runbooks.
 
-`ARCHITECTURE.md` also describes pieces marked **planned, not built**: the files service, the AI module, push from our own server, webhooks, flags in the database, load shedding, the agreements service and moving a whole shard. The gaps below count them as missing.
+`ARCHITECTURE.md` also describes pieces marked **planned, not built**: the files service, the AI module, push from our own server, webhooks, the agreements service and moving a whole shard. The gaps below count them as missing.
 
 ## What the template is missing
 

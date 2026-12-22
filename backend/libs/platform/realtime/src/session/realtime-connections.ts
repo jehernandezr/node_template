@@ -20,7 +20,17 @@ export class RealtimeConnections {
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
     private readonly heartbeatMs: number,
+    private readonly maxConnections = 0,
   ) {}
+
+  /**
+   * Whether the instance takes one more connection. The check comes before the connection opens, so a burst of
+   * concurrent handshakes can go a few connections past the limit.
+   * @returns False once `maxConnections` connections are open; always true when the limit is `0`.
+   */
+  accepting(): boolean {
+    return this.maxConnections === 0 || this.open.size < this.maxConnections;
+  }
 
   /**
    * Delivers what is pending since `lastEventId` and leaves the connection listening until the session expires.

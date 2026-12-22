@@ -26,6 +26,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -100,6 +102,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -173,6 +177,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `FILES_LINK_SECRET` | optional | schema default | - | - |
 | `FILES_PUBLIC_BASE_URL` | optional | schema default | - | - |
 | `FILES_STORAGE` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -242,6 +248,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `IDENTITY_API_KEY_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_DATA_KEY` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_DEFAULT_TENANT_ID` | required | service-base | all | dev, staging, prod |
@@ -331,6 +339,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -416,6 +426,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -488,6 +500,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
@@ -556,6 +570,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
+| `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |

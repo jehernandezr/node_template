@@ -76,6 +76,7 @@ export class RealtimeModule {
               clock,
               logger,
               settings.REALTIME_HEARTBEAT,
+              settings.REALTIME_MAX_CONNECTIONS,
             ),
           inject: [
             RealtimeStream,

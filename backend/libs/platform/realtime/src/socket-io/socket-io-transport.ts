@@ -49,6 +49,10 @@ export class SocketIoTransport extends RealtimeTransport {
     });
     const namespace = this.server.of(this.options.namespace);
     namespace.use((socket, next) => {
+      if (!this.connections.accepting()) {
+        next(SocketIoTransport.refused(StreamRejection.overloaded()));
+        return;
+      }
       this.authenticate(socket)
         .then((principal) => {
           socket.data = principal;
@@ -69,7 +73,8 @@ export class SocketIoTransport extends RealtimeTransport {
 
   /**
    * The `connect_error` a client receives. An authentication failure carries the status and code of its
-   * `StreamRejection` in `data`, so a client tells a credential to renew (401) from a state to wait for (503).
+   * `StreamRejection` in `data`, so a client tells a credential to renew (401) from a state to wait for (503). A full
+   * instance refuses the handshake the same way, with a 503 `PLATFORM.RESILIENCE.OVERLOADED`, before authenticating.
    */
   private static refusal(error: unknown): Error {
     const rejection = StreamRejection.of(error);
@@ -77,6 +82,10 @@ export class SocketIoTransport extends RealtimeTransport {
     if (rejection === null) {
       return refused;
     }
+    return SocketIoTransport.refused(rejection);
+  }
+
+  private static refused(rejection: StreamRejection): Error {
     return Object.assign(new Error(rejection.code), {
       data: rejection.problem(),
     });

@@ -1,3 +1,4 @@
+import { PlatformErrorCode } from '@contracts/platform';
 import { request } from 'node:http';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import {
@@ -95,6 +96,7 @@ const connectionsWith = (
   presence: InMemoryPresenceTracker,
   revocations: StreamRevocations,
   heartbeatMs: number,
+  maxConnections = 0,
 ) =>
   new RealtimeConnections(
     stream,
@@ -104,6 +106,7 @@ const connectionsWith = (
     new FixedClock(),
     new RecordingLogger(),
     heartbeatMs,
+    maxConnections,
   );
 
 const NOW_SECONDS = Math.floor(new FixedClock().now().getTime() / 1000);
@@ -351,6 +354,73 @@ describe('RealtimeConnections', () => {
 
       await Eventually.until(() => connections.size === 0, WAIT_MS);
       await expect(presence.isOnline(USER)).resolves.toBe(false);
+    });
+  });
+
+  describe('when the instance holds as many connections as it allows', () => {
+    const host = new TestRealtimeHost();
+    const connections = connectionsWith(
+      new InMemoryRealtimeStream(),
+      new InMemoryPresenceTracker(new FixedClock()),
+      new AuthStateStreamRevocations(new InMemoryAuthState()),
+      HEARTBEAT_MS,
+      1,
+    );
+    let token: string;
+    let transport: SocketIoTransport;
+
+    beforeAll(async () => {
+      const auth = await RealtimeTestAuth.create();
+      token = auth.token();
+      const authenticator = new BearerStreamAuthenticator(auth.verifier);
+      new SseTransport(connections, authenticator, SSE_PATH).attach(host);
+      transport = new SocketIoTransport(connections, authenticator, {
+        namespace: NAMESPACE,
+        allowedOrigins: [],
+      });
+      transport.attach(host);
+      await host.listen();
+      await connections.connect(principal, new RecordingSink(), undefined);
+    });
+
+    afterAll(async () => {
+      await transport.close();
+      await host.close();
+    });
+
+    it('stops accepting once the limit is reached', () => {
+      expect(connections.accepting()).toBe(false);
+    });
+
+    it('refuses an SSE stream with 503 and Retry-After', async () => {
+      const response = await fetch(`${host.url()}${SSE_PATH}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get('retry-after')).toBe('5');
+      await expect(response.json()).resolves.toMatchObject({
+        code: PlatformErrorCode.ResilienceOverloaded,
+      });
+    });
+
+    it('refuses a Socket.IO handshake with a 503 in the error data', async () => {
+      const socket = io(`${host.url()}${NAMESPACE}`, {
+        transports: ['websocket'],
+        reconnection: false,
+        forceNew: true,
+        auth: { token },
+      });
+
+      const error = await new Promise<{ data?: unknown }>((resolve) =>
+        socket.once('connect_error', resolve),
+      );
+      socket.disconnect();
+
+      expect(error.data).toMatchObject({
+        status: 503,
+        code: PlatformErrorCode.ResilienceOverloaded,
+      });
     });
   });
 });

@@ -15,6 +15,7 @@ import type { HttpModuleOptions } from './http-module-options.ts';
 import { HttpProviders } from './http.providers.ts';
 import { HTTP_OPTIONS } from './http.tokens.ts';
 import { JsonBodyPolicyMiddleware } from './json-body-policy.middleware.ts';
+import { LoadSheddingMiddleware } from './load-shedding.middleware.ts';
 import { OriginPolicyMiddleware } from './origin-policy.middleware.ts';
 import { SecurityHeadersMiddleware } from './security-headers.middleware.ts';
 
@@ -52,7 +53,7 @@ export class HttpModule implements NestModule {
   }
 
   /**
-   * Registers, in this order, `RequestContextMiddleware`, `SecurityHeadersMiddleware`,
+   * Registers, in this order, `RequestContextMiddleware`, `SecurityHeadersMiddleware`, `LoadSheddingMiddleware`,
    * `OriginPolicyMiddleware` and `JsonBodyPolicyMiddleware` on all routes; the last one skips `rawBodyPaths`.
    */
   configure(consumer: MiddlewareConsumer): void {
@@ -61,6 +62,7 @@ export class HttpModule implements NestModule {
       .apply(
         RequestContextMiddleware,
         SecurityHeadersMiddleware,
+        LoadSheddingMiddleware,
         OriginPolicyMiddleware,
       )
       .forRoutes(everyRoute);
