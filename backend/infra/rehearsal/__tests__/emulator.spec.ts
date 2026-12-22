@@ -76,7 +76,7 @@ class FailingStarts extends FakeCommands {
     this.failures = [...failures];
   }
 
-  run(
+  override run(
     command: string,
     args: string[],
     options: CommandOptions = {},
