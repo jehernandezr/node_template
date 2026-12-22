@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { AcceptanceCodes } from './application/acceptance-codes.ts';
+import { IssueAcceptanceCodeUseCase } from './application/issue-acceptance-code.use-case.ts';
 import { AcceptAgreementUseCase } from './application/accept-agreement.use-case.ts';
 import { ListAcceptancesUseCase } from './application/list-acceptances.use-case.ts';
 import { ListAgreementsUseCase } from './application/list-agreements.use-case.ts';
@@ -8,6 +10,7 @@ import { PublishAgreementVersionUseCase } from './application/publish-agreement-
 import { RevokeAgreementUseCase } from './application/revoke-agreement.use-case.ts';
 import { SubjectAcceptances } from './application/subject-acceptances.ts';
 import { AgreementsTenantMoveManifest } from './adapters/agreements-tenant-move.manifest.ts';
+import { AcceptanceCodeEntity } from './adapters/entities/acceptance-code.entity.ts';
 import { AgreementEntity } from './adapters/entities/agreement.entity.ts';
 import { AgreementVersionEntity } from './adapters/entities/agreement-version.entity.ts';
 import { TenantAcceptanceEntity } from './adapters/entities/tenant-acceptance.entity.ts';
@@ -16,11 +19,15 @@ import {
   agreementsModuleCatalogMigrations,
   agreementsModuleShardMigrations,
 } from './adapters/migrations/index.ts';
+import { NotificationsAcceptanceCodeMailer } from './adapters/notifications-acceptance-code-mailer.ts';
+import { TypeOrmAcceptanceCodeStore } from './adapters/typeorm-acceptance-code-store.ts';
 import { TypeOrmAgreementCatalog } from './adapters/typeorm-agreement-catalog.ts';
 import { TypeOrmTenantAcceptanceStore } from './adapters/typeorm-tenant-acceptance-store.ts';
 import { TypeOrmUserAcceptanceStore } from './adapters/typeorm-user-acceptance-store.ts';
 import { AgreementsController } from './handlers/agreements.controller.ts';
 import { AgreementsInternalHandler } from './handlers/agreements.internal.ts';
+import { AcceptanceCodeMailer } from './ports/acceptance-code-mailer.ts';
+import { AcceptanceCodeStore } from './ports/acceptance-code-store.ts';
 import { AgreementCatalog } from './ports/agreement-catalog.ts';
 import { TenantAcceptanceStore } from './ports/tenant-acceptance-store.ts';
 import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
@@ -29,7 +36,11 @@ import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
 @Module({
   imports: [
     PersistenceModule.forFeature({
-      entities: [UserAcceptanceEntity, TenantAcceptanceEntity],
+      entities: [
+        UserAcceptanceEntity,
+        TenantAcceptanceEntity,
+        AcceptanceCodeEntity,
+      ],
     }),
     PersistenceModule.forFeature({
       entities: [AgreementEntity, AgreementVersionEntity],
@@ -41,7 +52,14 @@ import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
     { provide: AgreementCatalog, useClass: TypeOrmAgreementCatalog },
     { provide: UserAcceptanceStore, useClass: TypeOrmUserAcceptanceStore },
     { provide: TenantAcceptanceStore, useClass: TypeOrmTenantAcceptanceStore },
+    { provide: AcceptanceCodeStore, useClass: TypeOrmAcceptanceCodeStore },
+    {
+      provide: AcceptanceCodeMailer,
+      useClass: NotificationsAcceptanceCodeMailer,
+    },
     SubjectAcceptances,
+    AcceptanceCodes,
+    IssueAcceptanceCodeUseCase,
     PublishAgreementVersionUseCase,
     ListAgreementsUseCase,
     PendingAgreementsUseCase,

@@ -59,6 +59,7 @@ final class AgreementDefinition {
     required this.requirement,
     required this.revocable,
     required this.title,
+    required this.method,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -79,6 +80,11 @@ final class AgreementDefinition {
         ),
         revocable: json['revocable'] as bool,
         title: json['title'] as String,
+        method: decodeEnum(
+          json['method'],
+          AcceptanceMethod.tryParse,
+          'AcceptanceMethod',
+        ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid AgreementDefinition: $error', json);
@@ -98,6 +104,8 @@ final class AgreementDefinition {
 
   final String title;
 
+  final AcceptanceMethod method;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'key': key,
@@ -106,6 +114,7 @@ final class AgreementDefinition {
     'requirement': requirement.wireCode,
     'revocable': revocable,
     'title': title,
+    'method': method.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -121,11 +130,12 @@ final class AgreementDefinition {
           contractEquals(subject, other.subject) &&
           contractEquals(requirement, other.requirement) &&
           contractEquals(revocable, other.revocable) &&
-          contractEquals(title, other.title);
+          contractEquals(title, other.title) &&
+          contractEquals(method, other.method);
 
   @override
   int get hashCode =>
-      contractHash([key, type, subject, requirement, revocable, title]);
+      contractHash([key, type, subject, requirement, revocable, title, method]);
 }
 
 /// A new immutable version: its document in files, the hash, language, effective date, change type, grace period and audiences.
@@ -402,6 +412,7 @@ final class AgreementView {
     required this.requirement,
     required this.revocable,
     required this.title,
+    required this.method,
     required this.agreementId,
     required this.versions,
   });
@@ -424,6 +435,11 @@ final class AgreementView {
         ),
         revocable: json['revocable'] as bool,
         title: json['title'] as String,
+        method: decodeEnum(
+          json['method'],
+          AcceptanceMethod.tryParse,
+          'AcceptanceMethod',
+        ),
         agreementId: json['agreementId'] as String,
         versions: [
           for (final e0 in json['versions'] as List<dynamic>)
@@ -448,6 +464,8 @@ final class AgreementView {
 
   final String title;
 
+  final AcceptanceMethod method;
+
   final String agreementId;
 
   final List<AgreementVersionView> versions;
@@ -460,6 +478,7 @@ final class AgreementView {
     'requirement': requirement.wireCode,
     'revocable': revocable,
     'title': title,
+    'method': method.wireCode,
     'agreementId': agreementId,
     'versions': [for (final e0 in versions) e0.toJson()],
   };
@@ -477,6 +496,7 @@ final class AgreementView {
           contractEquals(requirement, other.requirement) &&
           contractEquals(revocable, other.revocable) &&
           contractEquals(title, other.title) &&
+          contractEquals(method, other.method) &&
           contractEquals(agreementId, other.agreementId) &&
           contractEquals(versions, other.versions);
 
@@ -488,6 +508,7 @@ final class AgreementView {
     requirement,
     revocable,
     title,
+    method,
     agreementId,
     versions,
   ]);
@@ -547,6 +568,7 @@ final class PendingAgreement {
     required this.fileId,
     required this.sha256,
     required this.language,
+    required this.method,
     required this.blocking,
     this.dueAt,
   });
@@ -575,6 +597,11 @@ final class PendingAgreement {
         fileId: json['fileId'] as String,
         sha256: json['sha256'] as String,
         language: json['language'] as String,
+        method: decodeEnum(
+          json['method'],
+          AcceptanceMethod.tryParse,
+          'AcceptanceMethod',
+        ),
         blocking: json['blocking'] as bool,
         dueAt: json['dueAt'] == null
             ? null
@@ -612,6 +639,8 @@ final class PendingAgreement {
   /// BCP 47 language tag of the document.
   final String language;
 
+  final AcceptanceMethod method;
+
   final bool blocking;
 
   final DateTime? dueAt;
@@ -630,6 +659,7 @@ final class PendingAgreement {
     'fileId': fileId,
     'sha256': sha256,
     'language': language,
+    'method': method.wireCode,
     'blocking': blocking,
     if (dueAt case final value?) 'dueAt': value.toUtc().toIso8601String(),
   };
@@ -653,6 +683,7 @@ final class PendingAgreement {
           contractEquals(fileId, other.fileId) &&
           contractEquals(sha256, other.sha256) &&
           contractEquals(language, other.language) &&
+          contractEquals(method, other.method) &&
           contractEquals(blocking, other.blocking) &&
           contractEquals(dueAt, other.dueAt);
 
@@ -670,6 +701,7 @@ final class PendingAgreement {
     fileId,
     sha256,
     language,
+    method,
     blocking,
     dueAt,
   ]);
@@ -787,10 +819,14 @@ final class CheckPendingInput {
       contractHash([tenantId, userId, homeTenantId, roles, region, types]);
 }
 
-/// The version accepted and the hash of the document the person was shown.
+/// The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code.
 @immutable
 final class AcceptAgreementRequest {
-  const AcceptAgreementRequest({required this.versionId, required this.sha256});
+  const AcceptAgreementRequest({
+    required this.versionId,
+    required this.sha256,
+    this.code,
+  });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory AcceptAgreementRequest.fromJson(Map<String, dynamic> json) {
@@ -798,6 +834,11 @@ final class AcceptAgreementRequest {
       return AcceptAgreementRequest(
         versionId: json['versionId'] as String,
         sha256: json['sha256'] as String,
+        code: json['code'] == null
+            ? null
+            : AcceptanceCodeProof.fromJson(
+                json['code'] as Map<String, dynamic>,
+              ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid AcceptAgreementRequest: $error', json);
@@ -809,10 +850,13 @@ final class AcceptAgreementRequest {
   /// Standard base64 of the SHA-256 of the document.
   final String sha256;
 
+  final AcceptanceCodeProof? code;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'versionId': versionId,
     'sha256': sha256,
+    if (code case final value?) 'code': value.toJson(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -824,10 +868,128 @@ final class AcceptAgreementRequest {
       identical(this, other) ||
       other is AcceptAgreementRequest &&
           contractEquals(versionId, other.versionId) &&
-          contractEquals(sha256, other.sha256);
+          contractEquals(sha256, other.sha256) &&
+          contractEquals(code, other.code);
 
   @override
-  int get hashCode => contractHash([versionId, sha256]);
+  int get hashCode => contractHash([versionId, sha256, code]);
+}
+
+/// The code sent to the person and the id it was issued with.
+@immutable
+final class AcceptanceCodeProof {
+  const AcceptanceCodeProof({required this.codeId, required this.code});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AcceptanceCodeProof.fromJson(Map<String, dynamic> json) {
+    try {
+      return AcceptanceCodeProof(
+        codeId: json['codeId'] as String,
+        code: json['code'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid AcceptanceCodeProof: $error', json);
+    }
+  }
+
+  final String codeId;
+
+  final String code;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'codeId': codeId,
+    'code': code,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AcceptanceCodeProof value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AcceptanceCodeProof &&
+          contractEquals(codeId, other.codeId) &&
+          contractEquals(code, other.code);
+
+  @override
+  int get hashCode => contractHash([codeId, code]);
+}
+
+/// The version the code accepts.
+@immutable
+final class IssueAcceptanceCodeRequest {
+  const IssueAcceptanceCodeRequest({required this.versionId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory IssueAcceptanceCodeRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return IssueAcceptanceCodeRequest(versionId: json['versionId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid IssueAcceptanceCodeRequest: $error', json);
+    }
+  }
+
+  final String versionId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'versionId': versionId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(IssueAcceptanceCodeRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is IssueAcceptanceCodeRequest &&
+          contractEquals(versionId, other.versionId);
+
+  @override
+  int get hashCode => contractHash([versionId]);
+}
+
+/// The id of the code sent by email and until when it can be used.
+@immutable
+final class AcceptanceCodeView {
+  const AcceptanceCodeView({required this.codeId, required this.expiresAt});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AcceptanceCodeView.fromJson(Map<String, dynamic> json) {
+    try {
+      return AcceptanceCodeView(
+        codeId: json['codeId'] as String,
+        expiresAt: DateTime.parse(json['expiresAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid AcceptanceCodeView: $error', json);
+    }
+  }
+
+  final String codeId;
+
+  final DateTime expiresAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'codeId': codeId,
+    'expiresAt': expiresAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AcceptanceCodeView value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AcceptanceCodeView &&
+          contractEquals(codeId, other.codeId) &&
+          contractEquals(expiresAt, other.expiresAt);
+
+  @override
+  int get hashCode => contractHash([codeId, expiresAt]);
 }
 
 /// The agreement whose consent is withdrawn.

@@ -1,4 +1,5 @@
 import {
+  AcceptanceMethod,
   AgreementChange,
   AgreementRequirement,
   AgreementSubject,
@@ -8,6 +9,7 @@ import {
   AudienceKind,
   CheckPendingAgreementsRpc,
   PublishAgreementVersionRpc,
+  type AcceptanceCodeView,
   type AcceptanceList,
   type AcceptanceView,
   type AgreementVersionView,
@@ -15,6 +17,7 @@ import {
   type PublishAgreementVersionInput,
 } from '@contracts/agreements';
 import { Permission } from '@contracts/identity';
+import { EmailTemplate } from '@contracts/notifications';
 import {
   ContainerRuntime,
   FixedClock,
@@ -47,6 +50,7 @@ const version = (
     requirement: AgreementRequirement.Blocking,
     revocable: false,
     title: key,
+    method: AcceptanceMethod.Click,
     ...overrides,
   },
   version: {
@@ -217,6 +221,45 @@ new ContainerRuntime(process.env).describeIfAvailable(
           (a) => a.versionId === marketing.versionId,
         )?.revokedAt,
       ).toBe((revoked.body as AcceptanceView).revokedAt);
+    });
+
+    it('emails a code through notifications and accepts with it', async () => {
+      const loan = await publish(
+        version('loan', AgreementSubject.User, {
+          method: AcceptanceMethod.Code,
+        }),
+      );
+      const client = await app.clientOf({ userId: CARLA, tenantId: TENANT_B });
+
+      const issued = await client.post(
+        `/v1/agreements/versions/${loan.versionId}/codes`,
+        { body: {} },
+      );
+      const { codeId } = issued.body as AcceptanceCodeView;
+      const without = await client.post(
+        `/v1/agreements/versions/${loan.versionId}/acceptances`,
+        { body: { sha256: loan.sha256 } },
+      );
+      const accepted = await client.post(
+        `/v1/agreements/versions/${loan.versionId}/acceptances`,
+        {
+          body: {
+            sha256: loan.sha256,
+            code: { codeId, code: app.notifications.codeOf(codeId) },
+          },
+        },
+      );
+
+      expect(issued.status).toBe(201);
+      expect(app.notifications.emails.at(-1)).toMatchObject({
+        messageId: codeId,
+        template: EmailTemplate.AgreementCode,
+      });
+      expect(without.body).toMatchObject({
+        code: AgreementsErrorCode.CodeRequired,
+      });
+      expect(accepted.status).toBe(201);
+      expect(accepted.body).toMatchObject({ method: AcceptanceMethod.Code });
     });
 
     it('answers the pending check of another service', async () => {

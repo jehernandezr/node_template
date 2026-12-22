@@ -1156,6 +1156,7 @@ abstract final class SendEmailInputSchema {
             'invitation',
             'email_already_registered',
             'mfa_recovery',
+            'agreement_code',
           }.contains(value32)) {
         addFieldError(
           errors,

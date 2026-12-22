@@ -1,10 +1,12 @@
 import {
+  AcceptanceMethod,
   AgreementChange,
   AgreementRequirement,
   AgreementSubject,
   AgreementType,
   AgreementsErrorCode,
   AgreementsEvent,
+  AgreementsLimits,
   AudienceKind,
 } from '@contracts/agreements';
 import { DurationMs } from '@platform/kernel';
@@ -232,6 +234,7 @@ describe('agreements', () => {
           versionId: v1.versionId,
           sha256: v1.sha256,
           evidence: AgreementsHarness.EVIDENCE,
+          code: null,
           ...change,
         }),
       ).rejects.toMatchObject({ code });
@@ -255,6 +258,108 @@ describe('agreements', () => {
       await expect(h.acceptAs(v1)).rejects.toMatchObject({
         code: AgreementsErrorCode.NotInAudience,
       });
+    });
+  });
+
+  describe('accepting with a code', () => {
+    const signed = (harness: AgreementsHarness) =>
+      harness.publish.execute(
+        harness.terms({ key: 'loan', method: AcceptanceMethod.Code }),
+      );
+
+    const acceptWith = (
+      version: { versionId: string; sha256: string },
+      code: { codeId: string; code: string } | null,
+    ) =>
+      h.accept.execute({
+        subject: AgreementSubject.User,
+        context: ANA,
+        versionId: version.versionId,
+        sha256: version.sha256,
+        evidence: AgreementsHarness.EVIDENCE,
+        code,
+      });
+
+    it('emails a code that accepts the version once and records the method', async () => {
+      const v1 = await signed(h);
+
+      const issued = await h.issueCode.execute(ANA, v1.versionId);
+      const accepted = await acceptWith(v1, {
+        codeId: issued.codeId,
+        code: h.mailer.codeOf(issued.codeId),
+      });
+
+      expect(issued.expiresAt).toBe(
+        new Date(
+          h.clock.now().getTime() +
+            AgreementsLimits.codeTtlMinutes * DurationMs.Minute,
+        ).toISOString(),
+      );
+      expect(h.mailer.sent.get(issued.codeId)?.user).toEqual({
+        userId: ANA.userId,
+        homeTenantId: ANA.homeTenantId,
+      });
+      expect(accepted.method).toBe(AcceptanceMethod.Code);
+      expect(h.codeStore.codes.get(issued.codeId)?.usedAt).toEqual(
+        h.clock.now(),
+      );
+    });
+
+    it('asks for the code when it is missing', async () => {
+      const v1 = await signed(h);
+
+      await expect(acceptWith(v1, null)).rejects.toMatchObject({
+        code: AgreementsErrorCode.CodeRequired,
+      });
+    });
+
+    it('stops a code after too many wrong tries, even with the right digits', async () => {
+      const v1 = await signed(h);
+      const { codeId } = await h.issueCode.execute(ANA, v1.versionId);
+      const right = h.mailer.codeOf(codeId);
+      const wrong = right === '000000' ? '111111' : '000000';
+
+      for (let i = 0; i < AgreementsLimits.codeAttemptsMax; i += 1) {
+        await expect(
+          acceptWith(v1, { codeId, code: wrong }),
+        ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeInvalid });
+      }
+
+      await expect(
+        acceptWith(v1, { codeId, code: right }),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeInvalid });
+      expect(h.users.table.rows).toEqual([]);
+    });
+
+    it('refuses an expired code', async () => {
+      const v1 = await signed(h);
+      const { codeId } = await h.issueCode.execute(ANA, v1.versionId);
+      h.clock.advance(AgreementsLimits.codeTtlMinutes * DurationMs.Minute);
+
+      await expect(
+        acceptWith(v1, { codeId, code: h.mailer.codeOf(codeId) }),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeInvalid });
+    });
+
+    it('refuses a code of another person', async () => {
+      const v1 = await signed(h);
+      const { codeId } = await h.issueCode.execute(
+        { ...ANA, userId: AgreementsHarness.OTHER_TENANT },
+        v1.versionId,
+      );
+
+      await expect(
+        acceptWith(v1, { codeId, code: h.mailer.codeOf(codeId) }),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeInvalid });
+    });
+
+    it('sends no code for an agreement accepted with a click', async () => {
+      const v1 = await h.publish.execute(h.terms());
+
+      await expect(
+        h.issueCode.execute(ANA, v1.versionId),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeNotNeeded });
+      expect(h.mailer.sent.size).toBe(0);
     });
   });
 

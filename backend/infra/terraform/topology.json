@@ -594,7 +594,7 @@
     }
   ],
   "callees": {
-    "agreements": ["identity"],
+    "agreements": ["identity", "notifications"],
     "backoffice-api": [
       "billing",
       "files",

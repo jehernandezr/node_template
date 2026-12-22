@@ -41,6 +41,7 @@ export enum EmailTemplate {
   Invitation = 'invitation',
   EmailAlreadyRegistered = 'email_already_registered',
   MfaRecovery = 'mfa_recovery',
+  AgreementCode = 'agreement_code',
 }
 
 /** Text message templates: each one carries a one-time code. */

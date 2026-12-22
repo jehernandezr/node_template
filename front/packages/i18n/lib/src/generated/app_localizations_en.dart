@@ -652,6 +652,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accept the pending agreements to continue.';
 
   @override
+  String get error_agreements_code_required =>
+      'This agreement is accepted with a code. Request one and enter it.';
+
+  @override
+  String get error_agreements_code_invalid =>
+      'The code is wrong, expired or already used. Request a new one.';
+
+  @override
+  String get error_agreements_code_not_needed =>
+      'This agreement does not need a code.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Your organization does not have a subscription yet.';
 

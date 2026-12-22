@@ -1125,6 +1125,24 @@ abstract class AppLocalizations {
   /// **'Acepta los acuerdos pendientes para continuar.'**
   String get error_agreements_acceptance_required;
 
+  /// No description provided for @error_agreements_code_required.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo se acepta con un código. Pide uno e ingrésalo.'**
+  String get error_agreements_code_required;
+
+  /// No description provided for @error_agreements_code_invalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código es incorrecto, venció o ya se usó. Pide uno nuevo.'**
+  String get error_agreements_code_invalid;
+
+  /// No description provided for @error_agreements_code_not_needed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo no necesita código.'**
+  String get error_agreements_code_not_needed;
+
   /// No description provided for @error_billing_subscription_not_found.
   ///
   /// In es, this message translates to:

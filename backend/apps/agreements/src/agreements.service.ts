@@ -1,5 +1,6 @@
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
+import { notificationsContract } from '@contracts/notifications';
 import { sagasContract } from '@contracts/sagas';
 import { agreementsContract } from '@contracts/agreements';
 import {
@@ -23,7 +24,12 @@ export const agreementsService: ServiceDefinition<AgreementsConfig> = {
   configSchema: agreementsConfigSchema,
   rootModule: AgreementsServiceModule,
   contract: agreementsContract,
-  peerContracts: [identityContract, billingContract, sagasContract],
+  peerContracts: [
+    identityContract,
+    billingContract,
+    sagasContract,
+    notificationsContract,
+  ],
   migrations: {
     catalog: {
       entities: [],

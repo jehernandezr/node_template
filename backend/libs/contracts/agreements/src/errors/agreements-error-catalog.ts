@@ -53,4 +53,19 @@ export const agreementsErrorCatalog = defineErrorCatalog(C, {
     'Accept the pending agreements before using this.',
     [ProblemDetailKey.Agreements],
   ),
+  [C.CodeRequired]: pub(
+    400,
+    false,
+    'The agreement is accepted with a code: request one and send it with the acceptance.',
+  ),
+  [C.CodeInvalid]: pub(
+    400,
+    false,
+    'The code is wrong, expired or already used: request a new one.',
+  ),
+  [C.CodeNotNeeded]: pub(
+    409,
+    false,
+    'The agreement is accepted without a code.',
+  ),
 });

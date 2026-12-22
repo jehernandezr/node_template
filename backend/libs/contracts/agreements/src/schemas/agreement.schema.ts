@@ -11,6 +11,9 @@ import {
 } from '../enums/agreements.enum.ts';
 import type {
   AcceptAgreementRequest,
+  AcceptanceCodeProof,
+  AcceptanceCodeView,
+  IssueAcceptanceCodeRequest,
   AcceptanceList,
   AcceptanceView,
   AgreementDefinition,
@@ -106,6 +109,7 @@ export const AgreementDefinitionSchema = z
     requirement: AgreementRequirementSchema,
     revocable: z.boolean(),
     title: TitleSchema,
+    method: AcceptanceMethodSchema,
   })
   .describe(
     'The stable part of an agreement, shared by its versions.',
@@ -175,6 +179,7 @@ export const PendingAgreementSchema = z
     fileId: IdSchema,
     sha256: Sha256Schema,
     language: LanguageSchema,
+    method: AcceptanceMethodSchema,
     blocking: z.boolean(),
     dueAt: TimestampSchema.optional(),
   })
@@ -201,11 +206,38 @@ export const CheckPendingInputSchema = z
     'The person, their active tenant, roles and region, and optionally the agreement types to check.',
   ) satisfies z.ZodType<CheckPendingInput>;
 
-export const AcceptAgreementRequestSchema = z
-  .strictObject({ versionId: IdSchema, sha256: Sha256Schema })
+export const AcceptanceCodeProofSchema = z
+  .strictObject({
+    codeId: IdSchema,
+    code: z
+      .string()
+      .regex(new RegExp(`^[0-9]{${AgreementsLimits.codeLength}}$`)),
+  })
   .describe(
-    'The version accepted and the hash of the document the person was shown.',
+    'The code sent to the person and the id it was issued with.',
+  ) satisfies z.ZodType<AcceptanceCodeProof>;
+
+export const AcceptAgreementRequestSchema = z
+  .strictObject({
+    versionId: IdSchema,
+    sha256: Sha256Schema,
+    code: AcceptanceCodeProofSchema.optional(),
+  })
+  .describe(
+    'The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code.',
   ) satisfies z.ZodType<AcceptAgreementRequest>;
+
+export const IssueAcceptanceCodeRequestSchema = z
+  .strictObject({ versionId: IdSchema })
+  .describe(
+    'The version the code accepts.',
+  ) satisfies z.ZodType<IssueAcceptanceCodeRequest>;
+
+export const AcceptanceCodeViewSchema = z
+  .object({ codeId: IdSchema, expiresAt: TimestampSchema })
+  .describe(
+    'The id of the code sent by email and until when it can be used.',
+  ) satisfies z.ZodType<AcceptanceCodeView>;
 
 export const RevokeAgreementRequestSchema = z
   .strictObject({ agreementId: IdSchema })

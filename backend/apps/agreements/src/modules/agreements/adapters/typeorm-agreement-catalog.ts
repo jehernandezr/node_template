@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  AcceptanceMethod,
   AgreementChange,
   AgreementRequirement,
   AgreementSubject,
@@ -106,6 +107,7 @@ export class TypeOrmAgreementCatalog extends AgreementCatalog {
         requirement: row.requirement as AgreementRequirement,
         revocable: row.revocable,
         title: row.title,
+        method: row.method as AcceptanceMethod,
       },
       versions.map((v) => ({
         id: v.id,

@@ -8,4 +8,10 @@ export const AgreementsLimits = {
   /** Longest grace period of a major change before it blocks, in days. */
   graceDaysMax: 365,
   userAgentMax: 512,
+  /** Digits of an acceptance code. */
+  codeLength: 6,
+  /** Minutes an acceptance code can be used. */
+  codeTtlMinutes: 10,
+  /** Wrong tries before an acceptance code stops working. */
+  codeAttemptsMax: 5,
 } as const;

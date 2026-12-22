@@ -25,6 +25,9 @@ export class AgreementEntity {
   @Column({ type: 'varchar', length: 200, name: 'title', nullable: false })
   title!: string;
 
+  @Column({ type: 'varchar', length: 32, name: 'method', nullable: false })
+  method!: string;
+
   @TimestampColumn.required('created_at')
   createdAt!: Date;
 }

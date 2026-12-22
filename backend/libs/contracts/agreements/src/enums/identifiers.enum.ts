@@ -11,6 +11,9 @@ export enum AgreementsErrorCode {
   NotRevocable = 'AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE',
   NotAccepted = 'AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED',
   AcceptanceRequired = 'AGREEMENTS.ACCEPTANCE.REQUIRED',
+  CodeRequired = 'AGREEMENTS.CODE.REQUIRED',
+  CodeInvalid = 'AGREEMENTS.CODE.INVALID',
+  CodeNotNeeded = 'AGREEMENTS.CODE.NOT_NEEDED',
 }
 
 /** Identifiers of the public routes of agreements. */
@@ -21,6 +24,7 @@ export enum AgreementsRoute {
   AcceptForTenant = 'agreements.acceptance.tenant.create',
   RevokeForUser = 'agreements.revocation.user.create',
   RevokeForTenant = 'agreements.revocation.tenant.create',
+  IssueCode = 'agreements.code.create',
 }
 
 /** Identifiers of the internal RPCs of agreements. */

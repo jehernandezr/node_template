@@ -12,4 +12,7 @@ abstract final class AgreementsLimits {
   static const int audiencesMax = 20;
   static const int graceDaysMax = 365;
   static const int userAgentMax = 512;
+  static const int codeLength = 6;
+  static const int codeTtlMinutes = 10;
+  static const int codeAttemptsMax = 5;
 }

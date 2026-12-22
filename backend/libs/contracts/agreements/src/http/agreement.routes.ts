@@ -6,6 +6,8 @@ import {
 } from '../enums/identifiers.enum.ts';
 import {
   AcceptAgreementRequestSchema,
+  AcceptanceCodeViewSchema,
+  IssueAcceptanceCodeRequestSchema,
   AcceptanceListSchema,
   AcceptanceViewSchema,
   PendingAgreementsSchema,
@@ -19,6 +21,8 @@ const ACCEPT_ERRORS = [
   E.VersionHashMismatch,
   E.NotInAudience,
   E.WrongSubject,
+  E.CodeRequired,
+  E.CodeInvalid,
 ] as const;
 
 const REVOKE_ERRORS = [
@@ -105,4 +109,24 @@ export const RevokeTenantAgreementRoute = defineRoute({
   access: Access.authenticated({ permissions: [Permission.AgreementsSign] }),
   description:
     'Withdraws the active tenant’s consent to a revocable agreement, with immediate effect.',
+});
+
+/** `POST /v1/agreements/versions/{versionId}/codes`: sends the person a code to accept a version that needs one. */
+export const IssueAcceptanceCodeRoute = defineRoute({
+  id: AgreementsRoute.IssueCode,
+  method: HttpMethod.Post,
+  path: '/v1/agreements/versions/{versionId}/codes',
+  request: IssueAcceptanceCodeRequestSchema,
+  response: AcceptanceCodeViewSchema,
+  successStatus: 201,
+  errors: [
+    ...SessionGuardErrors,
+    E.VersionNotFound,
+    E.VersionNotCurrent,
+    E.NotInAudience,
+    E.CodeNotNeeded,
+  ],
+  access: Access.authenticated(),
+  description:
+    'Emails the person a one-time code for the current version of an agreement accepted with a code; each call sends a new code.',
 });

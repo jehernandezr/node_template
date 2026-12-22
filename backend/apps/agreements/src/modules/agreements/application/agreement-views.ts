@@ -63,6 +63,7 @@ export class AgreementViews {
       subject: definition.subject,
       requirement: definition.requirement,
       revocable: definition.revocable,
+      method: definition.method,
       title: definition.title,
       versionId: pending.version.id,
       version: pending.version.version,

@@ -91,6 +91,8 @@ abstract final class AgreementsRoutes {
       'AGREEMENTS.VERSION.HASH_MISMATCH',
       'AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE',
       'AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT',
+      'AGREEMENTS.CODE.REQUIRED',
+      'AGREEMENTS.CODE.INVALID',
     ],
     requiresAuth: true,
     permissions: <String>[],
@@ -125,6 +127,8 @@ abstract final class AgreementsRoutes {
           'AGREEMENTS.VERSION.HASH_MISMATCH',
           'AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE',
           'AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT',
+          'AGREEMENTS.CODE.REQUIRED',
+          'AGREEMENTS.CODE.INVALID',
         ],
         requiresAuth: true,
         permissions: <String>['agreements:sign'],
@@ -198,5 +202,38 @@ abstract final class AgreementsRoutes {
         validateRequest: RevokeAgreementRequestSchema.validate,
         validateResponse: AcceptanceViewSchema.validateIncoming,
         decodeResponse: AcceptanceView.fromJson,
+      );
+
+  /// Emails the person a one-time code for the current version of an agreement accepted with a code; each call sends a new code.
+  ///
+  /// `POST /v1/agreements/versions/{versionId}/codes`
+  static const issueCode =
+      RouteDescriptor<IssueAcceptanceCodeRequest, AcceptanceCodeView>(
+        id: 'agreements.code.create',
+        method: HttpMethod.post,
+        path: '/v1/agreements/versions/{versionId}/codes',
+        version: 1,
+        pathParams: <String>['versionId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 201,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'AGREEMENTS.VERSION.NOT_FOUND',
+          'AGREEMENTS.VERSION.NOT_CURRENT',
+          'AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE',
+          'AGREEMENTS.CODE.NOT_NEEDED',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[],
+        encodeRequest: IssueAcceptanceCodeRequest.encode,
+        validateRequest: IssueAcceptanceCodeRequestSchema.validate,
+        validateResponse: AcceptanceCodeViewSchema.validateIncoming,
+        decodeResponse: AcceptanceCodeView.fromJson,
       );
 }

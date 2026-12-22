@@ -21,6 +21,8 @@ export interface AgreementDefinition {
   requirement: AgreementRequirement;
   revocable: boolean;
   title: string;
+  /** How an acceptance is given: a click, or a click with a code sent to the person. */
+  method: AcceptanceMethod;
 }
 
 /** A new version of an agreement, with its document stored in files. */
@@ -69,6 +71,7 @@ export interface PendingAgreement {
   fileId: string;
   sha256: string;
   language: string;
+  method: AcceptanceMethod;
   blocking: boolean;
   dueAt?: string;
 }
@@ -87,9 +90,27 @@ export interface CheckPendingInput {
   types?: AgreementType[];
 }
 
+/** A code sent to the person, proving the acceptance comes from them. */
+export interface AcceptanceCodeProof {
+  codeId: string;
+  code: string;
+}
+
 export interface AcceptAgreementRequest {
   versionId: string;
   sha256: string;
+  /** Required when the agreement is accepted with a code. */
+  code?: AcceptanceCodeProof;
+}
+
+export interface IssueAcceptanceCodeRequest {
+  versionId: string;
+}
+
+/** A code sent by email to accept a version, and until when it can be used. */
+export interface AcceptanceCodeView {
+  codeId: string;
+  expiresAt: string;
 }
 
 export interface RevokeAgreementRequest {
