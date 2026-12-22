@@ -18,6 +18,7 @@ export enum NotificationsRoute {
   GetPreferences = 'notifications.preferences.get',
   SavePreferences = 'notifications.preferences.save',
   RecordPushReceipt = 'notifications.push.record-receipt',
+  GetWebPushKey = 'notifications.push.web-key',
 }
 
 /** Identifiers of the internal RPCs of notifications. */

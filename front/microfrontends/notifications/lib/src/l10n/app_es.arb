@@ -30,5 +30,13 @@
   "quietHoursEndPicker": "Hora de fin",
 
   "preferenceSwitchLabel": "{type}, canal {channel}",
-  "@preferenceSwitchLabel": {"placeholders": {"type": {"type": "String"}, "channel": {"type": "String"}}}
+  "@preferenceSwitchLabel": {"placeholders": {"type": {"type": "String"}, "channel": {"type": "String"}}},
+
+  "pushDeviceTitle": "Push en este dispositivo",
+  "pushDeviceOff": "Recibe avisos aunque la app esté cerrada.",
+  "pushDeviceOn": "Este dispositivo recibe push.",
+  "pushDeviceUnavailable": "Este dispositivo no puede recibir push por ahora.",
+  "pushDeviceDenied": "El navegador bloqueó las notificaciones. Permítelas en su configuración y vuelve a intentarlo.",
+  "pushDeviceEnable": "Activar push",
+  "pushDeviceError": "No se pudo activar push. Inicia sesión con un segundo factor en este dispositivo y vuelve a intentarlo."
 }

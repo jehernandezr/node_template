@@ -29,6 +29,8 @@ abstract final class NotificationsScreens {
       _withNotificationsTexts(
         NotificationsPreferencesScreen(
           repository: scope.repository(NotificationsData.repository),
+          pushDevices: scope.repository(NotificationsData.pushDevices),
+          pushSubscriber: scope.repository(NotificationsData.pushSubscriber),
         ),
       );
 

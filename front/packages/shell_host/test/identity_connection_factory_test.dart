@@ -48,5 +48,27 @@ void main() {
       await connection!.dispose();
       expect(transport.isClosed, isTrue);
     });
+
+    test('a device key lets the sign-in register the device', () async {
+      final factory = IdentityConnectionFactory(
+        baseUrl: 'https://api.example.com',
+        transport: ScriptedTransport.unavailable,
+        tokenStore: FakeTokenStore.new,
+        deviceKeys: FakeDeviceKeyPort.new,
+      );
+      final withoutKey = IdentityConnectionFactory(
+        baseUrl: 'https://api.example.com',
+        transport: ScriptedTransport.unavailable,
+        tokenStore: FakeTokenStore.new,
+      );
+
+      final connection = factory.create()!;
+      final plain = withoutKey.create()!;
+      addTearDown(connection.dispose);
+      addTearDown(plain.dispose);
+
+      expect(connection.sessionManager.canRegisterDevice, isTrue);
+      expect(plain.sessionManager.canRegisterDevice, isFalse);
+    });
   });
 }

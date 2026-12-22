@@ -268,4 +268,8 @@ export class RecordingPush implements PushFacade {
     this.sent.push({ user, message, target });
     return this.outcome;
   }
+
+  webPushKey(): string | null {
+    return null;
+  }
 }

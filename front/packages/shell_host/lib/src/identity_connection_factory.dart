@@ -8,6 +8,7 @@ final class IdentityConnectionFactory {
     required this.baseUrl,
     required this.transport,
     required this.tokenStore,
+    this.deviceKeys,
   });
 
   /// API origin. Empty means demo mode.
@@ -19,6 +20,10 @@ final class IdentityConnectionFactory {
   /// Called once per connection.
   final TokenStore Function() tokenStore;
 
+  /// Called once per connection; null, or a null result, means the sign-in
+  /// does not register the device.
+  final DeviceKeyPort? Function()? deviceKeys;
+
   /// Null when [baseUrl] is empty.
   IdentityConnection? create() => baseUrl.isEmpty
       ? null
@@ -26,5 +31,6 @@ final class IdentityConnectionFactory {
           transport: transport(),
           baseUri: Uri.parse(baseUrl),
           tokenStore: tokenStore(),
+          deviceKeys: deviceKeys?.call(),
         );
 }

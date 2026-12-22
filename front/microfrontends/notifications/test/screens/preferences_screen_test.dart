@@ -1,14 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mf_notifications/src/data/fake_notifications_repository.dart';
+import 'package:mf_notifications/src/data/fake_push_devices.dart';
 import 'package:mf_notifications/src/data/notifications_repository.dart';
 import 'package:mf_notifications/src/l10n/notification_labels.dart';
+import 'package:mf_notifications/src/screens/push_device_section.dart';
 import 'package:mf_notifications/src/screens/screens.dart';
 import 'package:mf_notifications/src/shared/types/types.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
 
 import '../utils/notifications_test_app.dart';
+import '../utils/scripted_push_subscriber.dart';
 
 Future<void> _pumpPreferences(
   WidgetTester tester,
@@ -194,6 +197,35 @@ void main() {
       } finally {
         handle.dispose();
       }
+    });
+  });
+
+  group(PushDeviceSection, () {
+    testWidgets('turns push on for this device from the preferences', (
+      tester,
+    ) async {
+      final repo = FakeNotificationsRepository();
+      addTearDown(repo.dispose);
+      final devices = FakePushDevices(key: 'vapid-public-key');
+
+      await NotificationsTestApp().pump(
+        tester,
+        NotificationsPreferencesScreen(
+          repository: repo,
+          pushDevices: devices,
+          pushSubscriber: ScriptedPushSubscriber(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('push-device-enable')),
+        200,
+      );
+      await tester.tap(find.byKey(const ValueKey('push-device-enable')));
+      await tester.pumpAndSettle();
+
+      expect(devices.registered, ['subscription-token']);
+      expect(find.byKey(const ValueKey('push-device-enable')), findsNothing);
     });
   });
 }

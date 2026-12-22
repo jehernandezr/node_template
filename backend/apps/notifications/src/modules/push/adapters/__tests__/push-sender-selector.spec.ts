@@ -67,4 +67,27 @@ describe('PushSenderSelector', () => {
       ),
     ).resolves.toEqual({ kind: PushReceiptKind.Unregistered });
   });
+
+  it('offers browsers the VAPID public key only when Web Push has its keys', () => {
+    const selector = new PushSenderSelector();
+    const withKeys = selector.select(
+      {
+        NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Providers,
+        NOTIFICATIONS_WEB_PUSH_VAPID_KEY: new Secret(
+          randomBytes(32).toString('base64url'),
+        ),
+        NOTIFICATIONS_WEB_PUSH_SUBJECT: 'mailto:ops@example.com',
+      },
+      new FixedClock(),
+    );
+
+    expect(withKeys.webPushKey()).toMatch(/^[A-Za-z0-9_-]{87}$/);
+    for (const kind of Object.values(PushSenderKind)) {
+      expect(
+        selector
+          .select({ NOTIFICATIONS_PUSH_SENDER: kind }, new FixedClock())
+          .webPushKey(),
+      ).toBeNull();
+    }
+  });
 });

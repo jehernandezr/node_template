@@ -138,6 +138,11 @@ export interface PushReceiptRequest {
   event: PushEvent;
 }
 
+/** The VAPID public key browsers subscribe with, or null when push does not reach browsers. */
+export interface WebPushKey {
+  publicKey: string | null;
+}
+
 /** Input of the RPC that wakes a device so the person approves a new one from it. */
 export interface WakeDeviceInput {
   user: UserRef;

@@ -25,4 +25,10 @@ export abstract class PushFacade {
     target: PushTarget,
     message: PushMessage,
   ): Promise<PushOutcome>;
+
+  /**
+   * The VAPID public key browsers subscribe with.
+   * @returns The key in base64url, or null when push does not reach browsers.
+   */
+  abstract webPushKey(): string | null;
 }

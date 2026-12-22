@@ -109,7 +109,8 @@
         {
           "name": "RecordPushReceipt",
           "value": "notifications.push.record-receipt"
-        }
+        },
+        { "name": "GetWebPushKey", "value": "notifications.push.web-key" }
       ]
     },
     "NotificationsRpc": {
@@ -210,7 +211,8 @@
       "maxParameters": 10,
       "parameterValueMaxLength": 512,
       "recipientMaxLength": 254,
-      "localeMaxLength": 35
+      "localeMaxLength": 35,
+      "webPushKeyMaxLength": 88
     },
     "NotificationPolicy": { "mandatoryTypes": ["security_alert"] }
   },
@@ -594,6 +596,23 @@
       "properties": { "sent": { "type": "boolean" } },
       "required": ["sent"],
       "description": "Whether the push provider accepted the wake push."
+    },
+    "WebPushKey": {
+      "type": "object",
+      "properties": {
+        "publicKey": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 88,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["publicKey"],
+      "description": "The VAPID public key browsers subscribe with, or null when push does not reach browsers."
     }
   },
   "routes": [
@@ -764,6 +783,24 @@
       "errors": ["PLATFORM.RATE_LIMIT.EXCEEDED"],
       "access": { "kind": "public" },
       "description": "Records that a push reached the device or that the person opened it."
+    },
+    {
+      "name": "getWebPushKey",
+      "id": "notifications.push.web-key",
+      "method": "GET",
+      "path": "/v1/notifications/push/web-key",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/WebPushKey" },
+      "successStatus": 200,
+      "errors": ["PLATFORM.RATE_LIMIT.EXCEEDED"],
+      "access": { "kind": "public" },
+      "description": "Returns the VAPID public key browsers subscribe with, or null when push does not reach browsers."
     }
   ],
   "calls": [

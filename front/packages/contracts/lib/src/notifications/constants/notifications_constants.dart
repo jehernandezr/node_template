@@ -15,6 +15,7 @@ abstract final class NotificationsLimits {
   static const int parameterValueMaxLength = 512;
   static const int recipientMaxLength = 254;
   static const int localeMaxLength = 35;
+  static const int webPushKeyMaxLength = 88;
 }
 
 /// `NotificationPolicy` constants of the `notifications` contract.

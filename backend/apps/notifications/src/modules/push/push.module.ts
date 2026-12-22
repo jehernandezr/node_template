@@ -7,12 +7,14 @@ import { PushSender } from './ports/push-sender.ts';
 import { PushTargetDirectory } from './ports/push-target-directory.ts';
 import { IdentityPushTargetDirectory } from './adapters/identity-push-target-directory.ts';
 import { PushSenderSelector } from './adapters/push-sender-selector.ts';
+import { WebPushKeyController } from './handlers/web-push-key.controller.ts';
 
 /**
  * Push to the user's devices through the sender of `NOTIFICATIONS_PUSH_SENDER`: `memory`, `none`, or `providers`,
  * which sends through APNs, FCM and Web Push and drops in identity the tokens they no longer accept.
  */
 @Module({
+  controllers: [WebPushKeyController],
   providers: [
     NotificationsSettings,
     {

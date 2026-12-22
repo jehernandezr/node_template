@@ -2,19 +2,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../data/notifications_repository.dart';
+import '../data/push_devices.dart';
+import '../data/push_subscriber.dart';
 import '../l10n/generated/notifications_localizations.dart';
 import '../l10n/notification_labels.dart';
 import '../shared/types/types.dart';
 import 'preferences_controller.dart';
+import 'push_device_section.dart';
 
 /// Preferences: a matrix of types by channels and the quiet hours. The screen
 /// only builds the view; [PreferencesController] holds the state.
 class NotificationsPreferencesScreen extends StatelessWidget {
-  /// Preferences screen backed by [repository].
-  const NotificationsPreferencesScreen({super.key, required this.repository});
+  /// Preferences screen backed by [repository]. With [pushDevices] and
+  /// [pushSubscriber] it also shows the push section of this device.
+  const NotificationsPreferencesScreen({
+    super.key,
+    required this.repository,
+    this.pushDevices,
+    this.pushSubscriber,
+  });
 
   /// Source of the preferences.
   final NotificationsRepository repository;
+
+  /// Where this device's push token is saved.
+  final PushDevices? pushDevices;
+
+  /// Push subscription of the platform.
+  final PushSubscriber? pushSubscriber;
 
   @override
   Widget build(BuildContext context) =>
@@ -31,21 +46,35 @@ class NotificationsPreferencesScreen extends StatelessWidget {
               data: (preferences) => _PreferencesForm(
                 preferences: preferences,
                 controller: controller,
+                push: _pushSection(),
               ),
             ),
           );
         },
       );
+
+  Widget? _pushSection() {
+    final devices = pushDevices;
+    final subscriber = pushSubscriber;
+    return devices == null || subscriber == null
+        ? null
+        : PushDeviceSection(devices: devices, subscriber: subscriber);
+  }
 }
 
 /// Fits the longest channel name and a switch side by side.
 final class _PreferencesForm extends StatelessWidget {
-  const _PreferencesForm({required this.preferences, required this.controller});
+  const _PreferencesForm({
+    required this.preferences,
+    required this.controller,
+    required this.push,
+  });
 
   static const double _channelColumnWidth = 72;
 
   final NotificationPreferences preferences;
   final PreferencesController controller;
+  final Widget? push;
 
   /// Switch has no label of its own: the type and the channel name it, so a screen reader tells them apart.
   @override
@@ -137,6 +166,7 @@ final class _PreferencesForm extends StatelessWidget {
           onTap: () =>
               _pickQuietTime(context, controller, preferences, start: false),
         ),
+        if (push case final section?) ...[const Divider(), section],
       ],
     );
   }

@@ -2,8 +2,12 @@ import 'package:http/http.dart' as http;
 import 'package:shell_core/shell_core.dart';
 
 import 'api_notifications_repository.dart';
+import 'api_push_devices.dart';
+import 'fake_push_devices.dart';
 import 'fake_notifications_repository.dart';
 import 'notifications_repository.dart';
+import 'platform_push_subscriber.dart';
+import 'push_devices.dart';
 import 'sse_notifications_stream.dart';
 
 /// How the notifications repository is created for each shell mode: in
@@ -23,5 +27,22 @@ abstract final class NotificationsData {
             httpClient: http.Client(),
           ),
         ),
+      );
+
+  /// Where this device's push token is saved and the key browsers subscribe
+  /// with. The demo has no key, so push shows as unavailable there.
+  static final RepositoryBinding<PushDevices> pushDevices =
+      RepositoryBinding<PushDevices>(
+        demo: (services) => FakePushDevices(),
+        live: (services) => ApiPushDevices(services.api),
+      );
+
+  /// The push subscription of the platform. Its receipts go to the API the
+  /// live shell talks to.
+  static final RepositoryBinding<PushSubscriber> pushSubscriber =
+      RepositoryBinding<PushSubscriber>(
+        demo: (services) => PlatformPushSubscriber(receiptsBase: Uri()),
+        live: (services) =>
+            PlatformPushSubscriber(receiptsBase: services.api.baseUri),
       );
 }

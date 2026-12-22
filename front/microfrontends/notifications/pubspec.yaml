@@ -25,6 +25,7 @@ dependencies:
     path: ../../packages/shell_core
   ui:
     path: ../../packages/ui
+  web: 1.1.2
 
 dev_dependencies:
   flutter_test:

@@ -160,6 +160,15 @@ new ContainerRuntime(process.env).describeIfAvailable(
         );
       });
 
+      it('serves no web push key while push does not reach browsers', async () => {
+        const response = await app
+          .anonymous()
+          .get('/v1/notifications/push/web-key');
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ publicKey: null });
+      });
+
       it('answers the same to a receipt of an unknown tenant or delivery', async () => {
         for (const tenantId of [ANA.tenantId, ids.next().toString()]) {
           const response = await app
