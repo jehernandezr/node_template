@@ -180,8 +180,8 @@ variable "services" {
   }
 
   validation {
-    condition     = alltrue([for service in var.services : !can(regex("^(api|db|ecs|github|openobserve|rds|vpc)(-|$)", service))])
-    error_message = "A service name cannot be api, db, ecs, github, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
+    condition     = alltrue([for service in var.services : !can(regex("^(api|db|ecs|github|malware|openobserve|rds|vpc)(-|$)", service))])
+    error_message = "A service name cannot be api, db, ecs, github, malware, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
   }
 }
 
