@@ -24,7 +24,10 @@ import {
   type UsageOverview,
 } from '@contracts/billing';
 import { IdentityEvent, MembershipChangeKind } from '@contracts/identity';
-import { TenantPlacementStatus } from '@contracts/platform';
+import {
+  TenantPlacementStatus,
+  type ReconciliationExceptionList,
+} from '@contracts/platform';
 import {
   Clock,
   DurationMs,
@@ -757,7 +760,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .invoke(BillingReconciliationRpcs.reconciliationExceptionsList, {});
         const exception =
           listed.kind === RpcOutcomeKind.Success
-            ? listed.value.exceptions.find(
+            ? (listed.value as ReconciliationExceptionList).exceptions.find(
                 (open) => open.run === `${TENANT_I}/gateway-2026-12`,
               )
             : undefined;
