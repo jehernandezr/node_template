@@ -57,6 +57,14 @@ export class InMemoryLongJobs extends LongJobs {
     return Promise.resolve(this.jobs.get(jobId) ?? null);
   }
 
+  override recent(limit: number): Promise<LongJobRecord[]> {
+    return Promise.resolve(
+      [...this.jobs.values()]
+        .sort((a, b) => (a.jobId < b.jobId ? 1 : a.jobId > b.jobId ? -1 : 0))
+        .slice(0, limit),
+    );
+  }
+
   override cancel(jobId: string, at: Date): Promise<boolean> {
     const job = this.jobs.get(jobId);
     if (job === undefined || InMemoryLongJobs.FINISHED.has(job.status)) {

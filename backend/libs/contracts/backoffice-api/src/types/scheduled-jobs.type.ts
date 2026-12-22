@@ -24,3 +24,15 @@ export interface RunServiceJobRequest {
   job: string;
   reason: string;
 }
+
+/** The long jobs of a service. */
+export interface ServiceLongJobsRequest {
+  service: string;
+}
+
+/** A cancellation an operator asks for, with its reason. */
+export interface CancelServiceLongJobRequest {
+  service: string;
+  jobId: string;
+  reason: string;
+}

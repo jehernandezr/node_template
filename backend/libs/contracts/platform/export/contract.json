@@ -248,6 +248,15 @@
         { "name": "UnknownJob", "value": "unknown_job" }
       ]
     },
+    "LongJobState": {
+      "values": [
+        { "name": "Queued", "value": "queued" },
+        { "name": "Running", "value": "running" },
+        { "name": "Succeeded", "value": "succeeded" },
+        { "name": "Failed", "value": "failed" },
+        { "name": "Cancelled", "value": "cancelled" }
+      ]
+    },
     "FeatureFlagSource": {
       "values": [
         { "name": "Configured", "value": "configured" },
@@ -313,8 +322,10 @@
       "maxRuns": 50,
       "fieldMaxLength": 200,
       "errorMaxLength": 1000,
+      "maxLongJobs": 50,
       "readTimeoutMs": 3000,
-      "runTimeoutMs": 3000
+      "runTimeoutMs": 3000,
+      "cancelTimeoutMs": 3000
     },
     "FeatureFlagLimits": {
       "maxRules": 200,
@@ -809,6 +820,98 @@
       "required": ["job", "start"],
       "additionalProperties": false,
       "description": "Whether a manual run of a scheduled job started."
+    },
+    "LongJob": {
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "key": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["queued", "running", "succeeded", "failed", "cancelled"]
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cancelRequested": { "type": "boolean" },
+        "lastError": {
+          "anyOf": [{ "type": "string", "maxLength": 1000 }, { "type": "null" }]
+        },
+        "createdAt": { "$ref": "#/schemas/Timestamp" },
+        "heartbeatAt": {
+          "anyOf": [{ "$ref": "#/schemas/Timestamp" }, { "type": "null" }]
+        },
+        "finishedAt": {
+          "anyOf": [{ "$ref": "#/schemas/Timestamp" }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "jobId",
+        "kind",
+        "key",
+        "state",
+        "done",
+        "total",
+        "attempts",
+        "cancelRequested",
+        "lastError",
+        "createdAt",
+        "heartbeatAt",
+        "finishedAt"
+      ],
+      "additionalProperties": false,
+      "description": "A long job of a service: kind, state, progress, attempts and times, without its payload or checkpoint."
+    },
+    "LongJobList": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "maxItems": 50,
+          "type": "array",
+          "items": { "$ref": "#/schemas/LongJob" }
+        }
+      },
+      "required": ["jobs"],
+      "additionalProperties": false,
+      "description": "The latest long jobs of a service, newest first."
+    },
+    "LongJobRef": {
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["jobId"],
+      "additionalProperties": false,
+      "description": "A long job of a service, by id."
+    },
+    "LongJobCancellation": {
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "cancelled": { "type": "boolean" }
+      },
+      "required": ["jobId", "cancelled"],
+      "additionalProperties": false,
+      "description": "Whether a long job was cancelled: false when it does not exist or already finished."
     },
     "FeatureFlagRule": {
       "type": "object",

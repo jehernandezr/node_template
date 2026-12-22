@@ -24,6 +24,8 @@ import {
   ListScheduledJobRunsRoute,
   ListScheduledJobsRoute,
   RunScheduledJobRoute,
+  ListLongJobsRoute,
+  CancelLongJobRoute,
 } from './http/scheduled-jobs.routes.ts';
 import {
   ListServiceFlagsRoute,
@@ -60,7 +62,7 @@ export const BackofficeApiTenantDirectoryDescribeRpc =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.',
   enums: { BackofficeApiRpc, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
@@ -81,6 +83,8 @@ export const backofficeApiContract = defineServiceContract({
     ScheduledJobsOverview: schemas.ScheduledJobsOverviewSchema,
     ServiceJobRequest: schemas.ServiceJobRequestSchema,
     RunServiceJobRequest: schemas.RunServiceJobRequestSchema,
+    ServiceLongJobsRequest: schemas.ServiceLongJobsRequestSchema,
+    CancelServiceLongJobRequest: schemas.CancelServiceLongJobRequestSchema,
     ServiceFeatureFlags: schemas.ServiceFeatureFlagsSchema,
     ServiceFlagsRequest: schemas.ServiceFlagsRequestSchema,
     PutServiceFlagRequest: schemas.PutServiceFlagRequestSchema,
@@ -97,6 +101,8 @@ export const backofficeApiContract = defineServiceContract({
     listScheduledJobs: ListScheduledJobsRoute,
     listScheduledJobRuns: ListScheduledJobRunsRoute,
     runScheduledJob: RunScheduledJobRoute,
+    listLongJobs: ListLongJobsRoute,
+    cancelLongJob: CancelLongJobRoute,
     listServiceFlags: ListServiceFlagsRoute,
     putServiceFlag: PutServiceFlagRoute,
     removeServiceFlag: RemoveServiceFlagRoute,

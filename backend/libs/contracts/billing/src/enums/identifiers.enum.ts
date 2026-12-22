@@ -41,6 +41,8 @@ export enum BillingRpc {
   ScheduledJobsList = 'billing.jobs.list.v1',
   ScheduledJobRuns = 'billing.jobs.runs.v1',
   ScheduledJobRun = 'billing.jobs.run.v1',
+  LongJobsList = 'billing.jobs.long-list.v1',
+  LongJobCancel = 'billing.jobs.long-cancel.v1',
   FeatureFlagsList = 'billing.flags.list.v1',
   FeatureFlagPut = 'billing.flags.put.v1',
   FeatureFlagRemove = 'billing.flags.remove.v1',

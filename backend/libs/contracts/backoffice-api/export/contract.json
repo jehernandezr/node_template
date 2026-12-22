@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "backoffice-api",
-  "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.",
+  "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.",
   "enums": {
     "BackofficeApiRpc": {
       "values": [
@@ -50,6 +50,11 @@
         { "name": "ScheduledJobsList", "value": "backoffice-api.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "backoffice-api.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "backoffice-api.jobs.run.v1" },
+        { "name": "LongJobsList", "value": "backoffice-api.jobs.long-list.v1" },
+        {
+          "name": "LongJobCancel",
+          "value": "backoffice-api.jobs.long-cancel.v1"
+        },
         { "name": "FeatureFlagsList", "value": "backoffice-api.flags.list.v1" },
         { "name": "FeatureFlagPut", "value": "backoffice-api.flags.put.v1" },
         {
@@ -82,6 +87,8 @@
           "value": "backoffice-api.job.runs.list"
         },
         { "name": "RunScheduledJob", "value": "backoffice-api.job.run" },
+        { "name": "ListLongJobs", "value": "backoffice-api.job.long.list" },
+        { "name": "CancelLongJob", "value": "backoffice-api.job.long.cancel" },
         { "name": "ListServiceFlags", "value": "backoffice-api.flag.list" },
         { "name": "PutServiceFlag", "value": "backoffice-api.flag.put" },
         { "name": "RemoveServiceFlag", "value": "backoffice-api.flag.remove" },
@@ -364,6 +371,26 @@
       "required": ["service", "job", "reason"],
       "additionalProperties": false,
       "description": "A manual run of a scheduled job and why the operator asks for it."
+    },
+    "ServiceLongJobsRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": ["service"],
+      "additionalProperties": false,
+      "description": "The long jobs of a service."
+    },
+    "CancelServiceLongJobRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["service", "jobId", "reason"],
+      "additionalProperties": false,
+      "description": "A cancellation of a long job of a service and why the operator asks for it."
     },
     "ServiceFeatureFlags": {
       "type": "object",
@@ -751,6 +778,65 @@
       "description": "Starts a manual run of a scheduled job of a service."
     },
     {
+      "name": "listLongJobs",
+      "id": "backoffice-api.job.long.list",
+      "method": "GET",
+      "path": "/v1/jobs/{service}/long",
+      "version": 1,
+      "pathParams": ["service"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ServiceLongJobsRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobList"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Lists the latest long jobs of a service."
+    },
+    {
+      "name": "cancelLongJob",
+      "id": "backoffice-api.job.long.cancel",
+      "method": "POST",
+      "path": "/v1/jobs/{service}/long/{jobId}/cancel",
+      "version": 1,
+      "pathParams": ["service", "jobId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/CancelServiceLongJobRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobCancellation"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Cancels a long job of a service."
+    },
+    {
       "name": "listServiceFlags",
       "id": "backoffice-api.flag.list",
       "method": "GET",
@@ -1069,6 +1155,38 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of backoffice-api without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "longJobsList",
+      "id": "backoffice-api.jobs.long-list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the latest long jobs of backoffice-api with their state and progress, newest first."
+    },
+    {
+      "name": "longJobCancel",
+      "id": "backoffice-api.jobs.long-cancel.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobCancellation"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A cancelled job stops at its next checkpoint and an operator starts a new one if needed: nothing is undone.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Cancels a long job of backoffice-api: a queued one at once, a running one at its next heartbeat."
     },
     {
       "name": "featureFlagsList",

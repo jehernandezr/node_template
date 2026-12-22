@@ -13,6 +13,8 @@ export enum WebhooksRpc {
   ScheduledJobsList = 'webhooks.jobs.list.v1',
   ScheduledJobRuns = 'webhooks.jobs.runs.v1',
   ScheduledJobRun = 'webhooks.jobs.run.v1',
+  LongJobsList = 'webhooks.jobs.long-list.v1',
+  LongJobCancel = 'webhooks.jobs.long-cancel.v1',
   FeatureFlagsList = 'webhooks.flags.list.v1',
   FeatureFlagPut = 'webhooks.flags.put.v1',
   FeatureFlagRemove = 'webhooks.flags.remove.v1',

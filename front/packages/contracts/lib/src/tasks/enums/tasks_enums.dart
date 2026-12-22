@@ -156,6 +156,8 @@ enum TasksRpc {
   scheduledJobsList('tasks.jobs.list.v1'),
   scheduledJobRuns('tasks.jobs.runs.v1'),
   scheduledJobRun('tasks.jobs.run.v1'),
+  longJobsList('tasks.jobs.long-list.v1'),
+  longJobCancel('tasks.jobs.long-cancel.v1'),
   featureFlagsList('tasks.flags.list.v1'),
   featureFlagPut('tasks.flags.put.v1'),
   featureFlagRemove('tasks.flags.remove.v1'),

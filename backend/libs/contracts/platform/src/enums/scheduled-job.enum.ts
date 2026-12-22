@@ -18,6 +18,17 @@ export enum ScheduledJobRunResult {
   Failed = 'failed',
 }
 
+/** Where a long job of a service is in its life. */
+export enum LongJobState {
+  /** Waiting for a worker, the first time or again after an interrupted attempt. */
+  Queued = 'queued',
+  Running = 'running',
+  Succeeded = 'succeeded',
+  /** Its handler failed on every attempt, or no handler takes its kind. */
+  Failed = 'failed',
+  Cancelled = 'cancelled',
+}
+
 /** The answer to a manual run request. */
 export enum ScheduledJobRunStart {
   Started = 'started',

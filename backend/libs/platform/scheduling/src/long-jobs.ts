@@ -64,6 +64,13 @@ export abstract class LongJobs {
   abstract find(jobId: string): Promise<LongJobRecord | null>;
 
   /**
+   * Reads the latest jobs, whatever their status, for an operator to follow them.
+   * @param limit Most jobs to return.
+   * @returns The jobs, newest first by id, which is a UUIDv7.
+   */
+  abstract recent(limit: number): Promise<LongJobRecord[]>;
+
+  /**
    * Cancels a job: a queued one at once, a running one at its worker's next heartbeat.
    * @param jobId Id of the job.
    * @param at When it was asked.

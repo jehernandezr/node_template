@@ -318,6 +318,8 @@ enum BillingRpc {
   scheduledJobsList('billing.jobs.list.v1'),
   scheduledJobRuns('billing.jobs.runs.v1'),
   scheduledJobRun('billing.jobs.run.v1'),
+  longJobsList('billing.jobs.long-list.v1'),
+  longJobCancel('billing.jobs.long-cancel.v1'),
   featureFlagsList('billing.flags.list.v1'),
   featureFlagPut('billing.flags.put.v1'),
   featureFlagRemove('billing.flags.remove.v1'),

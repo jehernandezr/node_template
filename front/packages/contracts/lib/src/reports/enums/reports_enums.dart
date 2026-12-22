@@ -250,6 +250,8 @@ enum ReportsRpc {
   scheduledJobsList('reports.jobs.list.v1'),
   scheduledJobRuns('reports.jobs.runs.v1'),
   scheduledJobRun('reports.jobs.run.v1'),
+  longJobsList('reports.jobs.long-list.v1'),
+  longJobCancel('reports.jobs.long-cancel.v1'),
   featureFlagsList('reports.flags.list.v1'),
   featureFlagPut('reports.flags.put.v1'),
   featureFlagRemove('reports.flags.remove.v1'),

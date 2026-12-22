@@ -1,12 +1,17 @@
 import { z } from 'zod';
 import { ScheduledJobLimits } from '../constants/scheduled-jobs.constants.ts';
 import {
+  LongJobState,
   ScheduledJobRunResult,
   ScheduledJobRunStart,
   ScheduledJobScheduleKind,
   ScheduledJobTrigger,
 } from '../enums/scheduled-job.enum.ts';
 import type {
+  LongJob,
+  LongJobCancellation,
+  LongJobList,
+  LongJobRef,
   ScheduledJob,
   ScheduledJobList,
   ScheduledJobManualRun,
@@ -74,3 +79,42 @@ export const ScheduledJobManualRunSchema = z
   .describe(
     'Whether a manual run of a scheduled job started.',
   ) satisfies z.ZodType<ScheduledJobManualRun>;
+
+const CountSchema = z.number().int().nonnegative();
+
+export const LongJobSchema = z
+  .strictObject({
+    jobId: FieldSchema,
+    kind: FieldSchema,
+    key: FieldSchema.nullable(),
+    state: z.enum(LongJobState),
+    done: CountSchema,
+    total: CountSchema.nullable(),
+    attempts: CountSchema,
+    cancelRequested: z.boolean(),
+    lastError: z.string().max(ScheduledJobLimits.errorMaxLength).nullable(),
+    createdAt: TimestampSchema,
+    heartbeatAt: TimestampSchema.nullable(),
+    finishedAt: TimestampSchema.nullable(),
+  })
+  .describe(
+    'A long job of a service: kind, state, progress, attempts and times, without its payload or checkpoint.',
+  ) satisfies z.ZodType<LongJob>;
+
+export const LongJobListSchema = z
+  .strictObject({
+    jobs: z.array(LongJobSchema).max(ScheduledJobLimits.maxLongJobs),
+  })
+  .describe(
+    'The latest long jobs of a service, newest first.',
+  ) satisfies z.ZodType<LongJobList>;
+
+export const LongJobRefSchema = z
+  .strictObject({ jobId: FieldSchema })
+  .describe('A long job of a service, by id.') satisfies z.ZodType<LongJobRef>;
+
+export const LongJobCancellationSchema = z
+  .strictObject({ jobId: FieldSchema, cancelled: z.boolean() })
+  .describe(
+    'Whether a long job was cancelled: false when it does not exist or already finished.',
+  ) satisfies z.ZodType<LongJobCancellation>;

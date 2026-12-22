@@ -13,6 +13,8 @@ export enum __Name__Rpc {
   ScheduledJobsList = '__name__.jobs.list.v1',
   ScheduledJobRuns = '__name__.jobs.runs.v1',
   ScheduledJobRun = '__name__.jobs.run.v1',
+  LongJobsList = '__name__.jobs.long-list.v1',
+  LongJobCancel = '__name__.jobs.long-cancel.v1',
   FeatureFlagsList = '__name__.flags.list.v1',
   FeatureFlagPut = '__name__.flags.put.v1',
   FeatureFlagRemove = '__name__.flags.remove.v1',

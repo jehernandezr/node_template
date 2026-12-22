@@ -1,11 +1,14 @@
 import type { FactoryProvider } from '@nestjs/common';
 import {
+  LongJobState,
   defineScheduledJobRpcs,
   defineServiceContract,
   ScheduledJobRunResult,
   ScheduledJobRunStart,
   ScheduledJobScheduleKind,
   ScheduledJobTrigger,
+  type LongJobCancellation,
+  type LongJobList,
   type ScheduledJobList,
   type ScheduledJobManualRun,
   type ScheduledJobRuns,
@@ -16,6 +19,7 @@ import {
   Eventually,
   FixedClock,
   FixedRandomSource,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import {
   InMemoryMetrics,
@@ -24,10 +28,12 @@ import {
 import { RpcOutcomeKind } from '@platform/primitives';
 import {
   InMemoryJobRunLog,
+  InMemoryLongJobs,
   InProcessJobLock,
   JobRunner,
   JobRunResult,
   JobTrigger,
+  LongJobStatus,
 } from '@platform/scheduling';
 import { ScheduledJobRpcsModule } from '../scheduled-job-rpcs.module.ts';
 import { OutageProbeJob } from './utils/index.ts';
@@ -38,6 +44,10 @@ interface JobRpcsHandler {
   list(): Promise<HandlerResult<ScheduledJobList>>;
   runs(input: { job: string }): Promise<HandlerResult<ScheduledJobRuns>>;
   run(input: { job: string }): Promise<HandlerResult<ScheduledJobManualRun>>;
+  longList(): Promise<HandlerResult<LongJobList>>;
+  longCancel(input: {
+    jobId: string;
+  }): Promise<HandlerResult<LongJobCancellation>>;
 }
 
 const contractWith = (jobs: boolean) =>
@@ -72,8 +82,14 @@ describe('ScheduledJobRpcsModule', () => {
     runner.register(job);
     const [provider] = (ScheduledJobRpcsModule.forContract(contractWith(true))
       .providers ?? []) as FactoryProvider[];
-    const handler = provider.useFactory(runner, runLog) as JobRpcsHandler;
-    return { handler, runLog, job };
+    const longJobs = new InMemoryLongJobs(new SequentialIdGenerator());
+    const handler = provider.useFactory(
+      runner,
+      runLog,
+      longJobs,
+      clock,
+    ) as JobRpcsHandler;
+    return { handler, runLog, job, longJobs };
   };
 
   it('registers nothing for a contract without the job calls', () => {
@@ -142,5 +158,44 @@ describe('ScheduledJobRpcsModule', () => {
     const answer = valueOf(await handler.run({ job: 'nope' }));
 
     expect(answer.start).toBe(ScheduledJobRunStart.UnknownJob);
+  });
+
+  it('lists the long jobs newest first, without their payload', async () => {
+    const { handler, longJobs } = setup();
+    const older = await longJobs.start(
+      { kind: 'statement', payload: { account: 'private' }, key: 'nightly' },
+      START,
+    );
+    const newer = await longJobs.start({ kind: 'export', payload: 1 }, START);
+
+    const list = valueOf(await handler.longList());
+
+    expect(list.jobs.map((job) => job.jobId)).toEqual([newer, older]);
+    expect(list.jobs[1]).toEqual({
+      jobId: older,
+      kind: 'statement',
+      key: 'nightly',
+      state: LongJobState.Queued,
+      done: 0,
+      total: null,
+      attempts: 0,
+      cancelRequested: false,
+      lastError: null,
+      createdAt: START.toISOString(),
+      heartbeatAt: null,
+      finishedAt: null,
+    });
+  });
+
+  it('cancels a queued long job and refuses a finished one', async () => {
+    const { handler, longJobs } = setup();
+    const jobId = await longJobs.start({ kind: 'export', payload: 1 }, START);
+
+    const first = valueOf(await handler.longCancel({ jobId }));
+    const again = valueOf(await handler.longCancel({ jobId }));
+
+    expect(first).toEqual({ jobId, cancelled: true });
+    expect(again).toEqual({ jobId, cancelled: false });
+    expect((await longJobs.find(jobId))?.status).toBe(LongJobStatus.Cancelled);
   });
 });

@@ -65,6 +65,23 @@ runtime.describeIfAvailable('TypeOrmLongJobs over PostgreSQL', () => {
     });
   });
 
+  it('lists the latest jobs newest first, finished ones included', async () => {
+    const oldest = await jobs.start({ kind: 'a', payload: 1 }, START);
+    const middle = await jobs.start({ kind: 'b', payload: 2 }, later(1));
+    const newest = await jobs.start({ kind: 'c', payload: 3 }, later(2));
+    await jobs.cancel(middle, later(3));
+
+    const recent = await jobs.recent(2);
+
+    expect(recent.map((job) => job.jobId)).toEqual([newest, middle]);
+    expect(recent[1]?.status).toBe(LongJobStatus.Cancelled);
+    expect((await jobs.recent(10)).map((job) => job.jobId)).toEqual([
+      newest,
+      middle,
+      oldest,
+    ]);
+  });
+
   it('hands each queued job to one claim only, the oldest first', async () => {
     const older = await jobs.start({ kind: 'a', payload: 1 }, START);
     const newer = await jobs.start({ kind: 'b', payload: 2 }, later(1));

@@ -41,6 +41,8 @@ export enum NotificationsRpc {
   ScheduledJobsList = 'notifications.jobs.list.v1',
   ScheduledJobRuns = 'notifications.jobs.runs.v1',
   ScheduledJobRun = 'notifications.jobs.run.v1',
+  LongJobsList = 'notifications.jobs.long-list.v1',
+  LongJobCancel = 'notifications.jobs.long-cancel.v1',
   FeatureFlagsList = 'notifications.flags.list.v1',
   FeatureFlagPut = 'notifications.flags.put.v1',
   FeatureFlagRemove = 'notifications.flags.remove.v1',

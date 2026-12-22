@@ -201,6 +201,8 @@ enum WebhooksRpc {
   scheduledJobsList('webhooks.jobs.list.v1'),
   scheduledJobRuns('webhooks.jobs.runs.v1'),
   scheduledJobRun('webhooks.jobs.run.v1'),
+  longJobsList('webhooks.jobs.long-list.v1'),
+  longJobCancel('webhooks.jobs.long-cancel.v1'),
   featureFlagsList('webhooks.flags.list.v1'),
   featureFlagPut('webhooks.flags.put.v1'),
   featureFlagRemove('webhooks.flags.remove.v1');

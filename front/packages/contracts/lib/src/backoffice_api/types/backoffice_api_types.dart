@@ -877,6 +877,92 @@ final class RunServiceJobRequest {
   int get hashCode => contractHash([service, job, reason]);
 }
 
+/// The long jobs of a service.
+@immutable
+final class ServiceLongJobsRequest {
+  const ServiceLongJobsRequest({required this.service});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ServiceLongJobsRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ServiceLongJobsRequest(service: json['service'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ServiceLongJobsRequest: $error', json);
+    }
+  }
+
+  final String service;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'service': service};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ServiceLongJobsRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServiceLongJobsRequest && contractEquals(service, other.service);
+
+  @override
+  int get hashCode => contractHash([service]);
+}
+
+/// A cancellation of a long job of a service and why the operator asks for it.
+@immutable
+final class CancelServiceLongJobRequest {
+  const CancelServiceLongJobRequest({
+    required this.service,
+    required this.jobId,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory CancelServiceLongJobRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return CancelServiceLongJobRequest(
+        service: json['service'] as String,
+        jobId: json['jobId'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid CancelServiceLongJobRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String service;
+
+  final String jobId;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'jobId': jobId,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(CancelServiceLongJobRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CancelServiceLongJobRequest &&
+          contractEquals(service, other.service) &&
+          contractEquals(jobId, other.jobId) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([service, jobId, reason]);
+}
+
 /// The feature flag rules of one service and whether an operator can change them.
 @immutable
 final class ServiceFeatureFlags {

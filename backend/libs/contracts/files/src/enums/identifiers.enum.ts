@@ -32,6 +32,8 @@ export enum FilesRpc {
   ScheduledJobsList = 'files.jobs.list.v1',
   ScheduledJobRuns = 'files.jobs.runs.v1',
   ScheduledJobRun = 'files.jobs.run.v1',
+  LongJobsList = 'files.jobs.long-list.v1',
+  LongJobCancel = 'files.jobs.long-cancel.v1',
   FeatureFlagsList = 'files.flags.list.v1',
   FeatureFlagPut = 'files.flags.put.v1',
   FeatureFlagRemove = 'files.flags.remove.v1',

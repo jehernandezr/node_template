@@ -11,6 +11,9 @@ import {
   PlatformErrorCode,
   ScheduledJobRunStart,
   ScheduledJobScheduleKind,
+  type LongJobCancellation,
+  type LongJobList,
+  type LongJobRef,
   type ScheduledJobList,
   type ScheduledJobManualRun,
   type ScheduledJobRef,
@@ -78,6 +81,29 @@ class StartsRuns extends RpcHandler<
   }
 }
 
+/** A service with no long jobs that cancels every job it is asked to. */
+class CancelsLongJobs extends RpcHandler<
+  typeof FilesScheduledJobRpcs.longJobCancel
+> {
+  readonly asked: string[] = [];
+
+  override async handle(
+    input: LongJobRef,
+  ): Promise<HandlerResult<LongJobCancellation>> {
+    this.asked.push(input.jobId);
+    return {
+      outcome: RpcOutcome.success({ jobId: input.jobId, cancelled: true }),
+    };
+  }
+}
+
+/** A service without long jobs. */
+class NoLongJobs extends RpcHandler<typeof FilesScheduledJobRpcs.longJobsList> {
+  override async handle(): Promise<HandlerResult<LongJobList>> {
+    return { outcome: RpcOutcome.success({ jobs: [] }) };
+  }
+}
+
 const setup = () => {
   const ids = new SequentialIdGenerator();
   const api = new InProcessInternalApi({
@@ -120,6 +146,27 @@ describe('InternalServiceJobs', () => {
 
     expect(answer.start).toBe(ScheduledJobRunStart.Started);
     expect(handler.asked).toEqual(['files.sweep']);
+  });
+
+  it('lists the long jobs of a service and asks it to cancel one', async () => {
+    const { api, jobs } = setup();
+    const cancels = new CancelsLongJobs();
+    api.router.register(FilesScheduledJobRpcs.longJobsList, new NoLongJobs());
+    api.router.register(FilesScheduledJobRpcs.longJobCancel, cancels);
+    const jobId = new SequentialIdGenerator().next().toString();
+
+    await expect(jobs.longJobs('files')).resolves.toEqual({ jobs: [] });
+    await expect(jobs.cancelLongJob('files', jobId)).resolves.toEqual({
+      jobId,
+      cancelled: true,
+    });
+    expect(cancels.asked).toEqual([jobId]);
+  });
+
+  it('fails when a service does not answer for its long jobs', async () => {
+    const { jobs } = setup();
+
+    await expect(jobs.longJobs('files')).rejects.toThrow();
   });
 
   it('rejects a service the backoffice does not reach', async () => {

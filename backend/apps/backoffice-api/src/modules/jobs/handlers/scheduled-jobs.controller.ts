@@ -1,12 +1,18 @@
 import {
+  CancelLongJobRoute,
+  ListLongJobsRoute,
   ListScheduledJobRunsRoute,
   ListScheduledJobsRoute,
   RunScheduledJobRoute,
+  type CancelServiceLongJobRequest,
   type RunServiceJobRequest,
   type ScheduledJobsOverview,
   type ServiceJobRequest,
+  type ServiceLongJobsRequest,
 } from '@contracts/backoffice-api';
 import type {
+  LongJobCancellation,
+  LongJobList,
   ScheduledJobManualRun,
   ScheduledJobRuns,
 } from '@contracts/platform';
@@ -15,7 +21,10 @@ import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { BackofficeApiResource } from '../../../shared/enums/backoffice-api-resource.enum.ts';
 import { ScheduledJobsUseCase } from '../application/scheduled-jobs.use-case.ts';
 
-/** HTTP routes of the scheduled jobs of every service: the list, the runs of a job and a manual run. */
+/**
+ * HTTP routes of the jobs of every service: the scheduled jobs, the runs of one and a manual run, and the long jobs
+ * of a service and their cancellation.
+ */
 @Resource(BackofficeApiResource.Jobs)
 export class ScheduledJobsController {
   constructor(private readonly jobs: ScheduledJobsUseCase) {}
@@ -55,6 +64,35 @@ export class ScheduledJobsController {
     return this.jobs.run({
       service: input.service,
       job: input.job,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
+
+  /**
+   * Lists the latest long jobs of a service.
+   * @param input Service.
+   * @returns The jobs, newest first.
+   */
+  @Endpoint(ListLongJobsRoute)
+  listLongJobs(@Input() input: ServiceLongJobsRequest): Promise<LongJobList> {
+    return this.jobs.longJobs(input.service);
+  }
+
+  /**
+   * Cancels a long job on behalf of the operator.
+   * @param input Service, job and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns Whether it was cancelled.
+   */
+  @Endpoint(CancelLongJobRoute)
+  cancelLongJob(
+    @Input() input: CancelServiceLongJobRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<LongJobCancellation> {
+    return this.jobs.cancelLongJob({
+      service: input.service,
+      jobId: input.jobId,
       operatorId: ActingUser.of(actor).userId,
       reason: input.reason,
     });
