@@ -648,6 +648,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have not accepted this agreement.';
 
   @override
+  String get error_agreements_acceptance_required =>
+      'Accept the pending agreements to continue.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Your organization does not have a subscription yet.';
 

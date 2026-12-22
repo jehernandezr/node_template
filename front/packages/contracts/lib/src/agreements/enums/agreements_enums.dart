@@ -223,6 +223,14 @@ enum AgreementsErrorCode {
     httpStatus: 409,
     retryable: false,
     messageKey: 'error_agreements_acceptance_not_accepted',
+  ),
+
+  /// Accept the pending agreements before using this.
+  acceptanceRequired(
+    'AGREEMENTS.ACCEPTANCE.REQUIRED',
+    httpStatus: 403,
+    retryable: false,
+    messageKey: 'error_agreements_acceptance_required',
   );
 
   const AgreementsErrorCode(

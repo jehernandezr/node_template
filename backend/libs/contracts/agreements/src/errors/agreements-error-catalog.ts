@@ -1,4 +1,8 @@
-import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
+import {
+  defineErrorCatalog,
+  ErrorSpecs,
+  ProblemDetailKey,
+} from '@contracts/platform';
 import { AgreementsErrorCode as C } from '../enums/identifiers.enum.ts';
 
 const pub = ErrorSpecs.pub;
@@ -42,5 +46,11 @@ export const agreementsErrorCatalog = defineErrorCatalog(C, {
     409,
     false,
     'There is no acceptance in force to withdraw.',
+  ),
+  [C.AcceptanceRequired]: pub(
+    403,
+    false,
+    'Accept the pending agreements before using this.',
+    [ProblemDetailKey.Agreements],
   ),
 });

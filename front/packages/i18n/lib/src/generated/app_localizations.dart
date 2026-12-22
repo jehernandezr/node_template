@@ -1119,6 +1119,12 @@ abstract class AppLocalizations {
   /// **'No has aceptado este acuerdo.'**
   String get error_agreements_acceptance_not_accepted;
 
+  /// No description provided for @error_agreements_acceptance_required.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los acuerdos pendientes para continuar.'**
+  String get error_agreements_acceptance_required;
+
   /// No description provided for @error_billing_subscription_not_found.
   ///
   /// In es, this message translates to:

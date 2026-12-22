@@ -77,7 +77,14 @@
           "name": "NotRevocable",
           "value": "AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE"
         },
-        { "name": "NotAccepted", "value": "AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED" }
+        {
+          "name": "NotAccepted",
+          "value": "AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED"
+        },
+        {
+          "name": "AcceptanceRequired",
+          "value": "AGREEMENTS.ACCEPTANCE.REQUIRED"
+        }
       ]
     },
     "AgreementsRoute": {
@@ -1135,6 +1142,15 @@
         "audience": "public",
         "messageKey": "error_agreements_acceptance_not_accepted",
         "description": "There is no acceptance in force to withdraw."
+      },
+      {
+        "name": "AcceptanceRequired",
+        "code": "AGREEMENTS.ACCEPTANCE.REQUIRED",
+        "httpStatus": 403,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_acceptance_required",
+        "description": "Accept the pending agreements before using this."
       }
     ]
   }

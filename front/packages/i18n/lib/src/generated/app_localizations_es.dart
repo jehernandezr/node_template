@@ -650,6 +650,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No has aceptado este acuerdo.';
 
   @override
+  String get error_agreements_acceptance_required =>
+      'Acepta los acuerdos pendientes para continuar.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Tu organización todavía no tiene una suscripción.';
 

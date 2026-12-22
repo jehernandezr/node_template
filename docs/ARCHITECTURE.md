@@ -37,7 +37,7 @@ backend/                       backend: all its external dependencies in backend
     platform/                  kernel, primitives, config, observability, persistence, criteria,
                                sharding, cache, bloom, resilience, rate-limit, messaging,
                                internal-api, scheduling, auth, http, service, flags,
-                               search, realtime, quotas, metering and tenant-move
+                               search, realtime, quotas, agreements, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
   apps/<service>/              identity, tasks, notifications, reports, billing, sagas and backoffice-api
   e2e/platform-flow/           the six services in one process (platform-flow:e2e)
@@ -1033,7 +1033,7 @@ The `backend/apps/agreements` service is generic: it handles any document that a
 
 **Built.** The catalog database holds the agreements and their immutable versions (`agreements`, `agreement_versions`), the same for every tenant. The backoffice publishes a version through `agreements.versions.publish.v1`, which creates the agreement on its first version (always major), refuses a key that names an agreement with another type, subject, requirement or revocability, refuses a version that takes effect before the latest one, and returns the latest version when a call repeats it. An agreement binds a person (`AgreementSubject.User`) or a tenant (`AgreementSubject.Tenant`). A person's acceptances live in `user_acceptances` in the shard of their home tenant, keyed by `home_tenant_id`, as `users` and `notification_deliveries` are. A tenant's live in `tenant_acceptances` in its shard, under row security. Both tables move with the tenant. A row is evidence (version, document hash, method, IP, user agent, device and `traceId`). Nothing deletes it: a withdrawal sets `revoked_at`.
 
-The person reads `GET /v1/agreements/pending` (blocking first) and `GET /v1/agreements/acceptances`. They accept the version in force with the hash of the document they saw, through `POST /v1/agreements/versions/{versionId}/acceptances`, or for the active tenant through `.../tenant-acceptances` with `agreements:sign`. Withdrawing a revocable consent goes through `POST /v1/agreements/{agreementId}/revocation` (or `tenant-revocation`). Accepting publishes `AgreementsEvent.Accepted` and withdrawing publishes `AgreementsEvent.Revoked`, both through the outbox in the same transaction. Another service asks what a person still has to accept with `agreements.pending.check.v1`. Only the click method is built. Audiences are everyone, a tenant, a role and a region; the region stands in for the country because the actor carries a region. Plan, group and feature audiences, the endpoint gate, the code and device-signature methods, the `DigitalSignatureProvider` port, the evidence PDF and the backoffice and account screens are still planned.
+The person reads `GET /v1/agreements/pending` (blocking first) and `GET /v1/agreements/acceptances`. They accept the version in force with the hash of the document they saw, through `POST /v1/agreements/versions/{versionId}/acceptances`, or for the active tenant through `.../tenant-acceptances` with `agreements:sign`. Withdrawing a revocable consent goes through `POST /v1/agreements/{agreementId}/revocation` (or `tenant-revocation`). Accepting publishes `AgreementsEvent.Accepted` and withdrawing publishes `AgreementsEvent.Revoked`, both through the outbox in the same transaction. Another service asks what a person still has to accept with `agreements.pending.check.v1`. Only the click method is built. Audiences are everyone, a tenant, a role and a region; the region stands in for the country because the actor carries a region. Plan, group and feature audiences, the code and device-signature methods, the `DigitalSignatureProvider` port, the evidence PDF and the backoffice and account screens are still planned.
 
 | Concept        | What it is                                                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1054,10 +1054,11 @@ The person reads `GET /v1/agreements/pending` (blocking first) and `GET /v1/agre
 **Use in endpoints**
 
 ```ts
-@Endpoint(CreateReportRoute, { agreements: [AgreementType.DataProcessingConsent] })
+@Endpoint(CreateReportRoute)
+@RequiresAgreements(AgreementType.DataProcessingConsent)
 ```
 
-Planned. If an acceptance is missing, the response is `AGREEMENTS.ACCEPTANCE.REQUIRED` with the list of documents to accept, and the frontend shows them so they can be accepted.
+Built. `@platform/agreements` holds `AgreementChecker` and the guard, with the same shape as `@Quota` in `@platform/quotas`. A service imports `AgreementsGateModule`, declares the agreements contract among its peers and adds `agreementsGateErrorCatalog` to its error catalogs. For a person, the guard calls `agreements.pending.check.v1` with the actor's tenant, home tenant, roles and region. While a blocking agreement of those types is pending, the response is 403 `AGREEMENTS.ACCEPTANCE.REQUIRED`, and `details.agreements` lists the keys of those agreements. The frontend then reads `GET /v1/agreements/pending` and shows them. An agreement in its grace period or optional lets the request through. A service account, a customer or the system passes, because agreements bind people. The check calls agreements on every request, with no cache, so an acceptance or a withdrawal takes effect at once. If agreements does not answer, the response is `PLATFORM.DEPENDENCY.UNAVAILABLE`. No route uses it yet.
 
 **Effects on permissions.** Accepting an agreement publishes `AgreementsEvent.Accepted`, which can enable permissions or features (for example, sharing data with a third party). Revoking it publishes `AgreementsEvent.Revoked` and removes them.
 
@@ -2492,6 +2493,8 @@ flowchart BT
   realtime --> messaging
   quotas["quotas"] --> http
   quotas --> internalapi
+  agreements["agreements"] --> http
+  agreements --> internalapi
   metering["metering"] --> messaging
   metering --> persistence
   search["search"] --> persistence

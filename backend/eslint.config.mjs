@@ -194,7 +194,8 @@ const SAGA_ENGINE_IMPORTS = [
 /**
  * Exceptions to `scope:platform` for reading a service's contracts: `@platform/auth` and its neighbors read the
  * token format and its codes from `@contracts/identity`; `@platform/quotas` and
- * `@platform/metering` talk to billing through its quota call and its usage command. The rule is declared
+ * `@platform/metering` talk to billing through its quota call and its usage command; `@platform/agreements` asks
+ * agreements what a person still has to accept. The rule is declared
  * again in full because a later configuration replaces the options of the earlier one; only the
  * `scope:platform` restriction changes. Each library uses it with `files` paths relative to its project.
  */
@@ -229,6 +230,10 @@ const allowServiceContracts = (scopes) => (files) => ({
 const allowIdentityContracts = allowServiceContracts(['scope:identity']);
 const allowBillingContracts = allowServiceContracts([
   'scope:billing',
+  'scope:identity',
+]);
+const allowAgreementsContracts = allowServiceContracts([
+  'scope:agreements',
   'scope:identity',
 ]);
 
@@ -280,6 +285,7 @@ const allowServiceNameImport = (files) => ({
 export {
   allowAppImports,
   allowServiceNameImport,
+  allowAgreementsContracts,
   allowBillingContracts,
   allowIdentityContracts,
   layoutPlugin,
@@ -406,6 +412,7 @@ export default [
     'libs/platform/quotas/**/*.ts',
     'libs/platform/metering/**/*.ts',
   ]),
+  allowAgreementsContracts(['libs/platform/agreements/**/*.ts']),
   allowAppImports(['e2e/**/*.ts']),
   allowServiceNameImport(['tools/generators/src/**/*.ts']),
   {
