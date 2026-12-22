@@ -20,6 +20,9 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "paths": {
+      "@apps/agreements/test-utils": [
+        "./apps/agreements/src/__tests__/utils/index.ts"
+      ],
       "@apps/billing/test-utils": [
         "./apps/billing/src/__tests__/utils/index.ts"
       ],
@@ -39,6 +42,7 @@
       ],
       "@apps/sagas/test-utils": ["./apps/sagas/src/__tests__/utils/index.ts"],
       "@apps/tasks/test-utils": ["./apps/tasks/src/__tests__/utils/index.ts"],
+      "@contracts/agreements": ["./libs/contracts/agreements/src/index.ts"],
       "@contracts/billing": ["./libs/contracts/billing/src/index.ts"],
       "@contracts/backoffice-api": [
         "./libs/contracts/backoffice-api/src/index.ts"

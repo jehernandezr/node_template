@@ -1,4 +1,8 @@
 import {
+  AgreementsTenantDirectoryRpcs,
+  AgreementsTenantMoveRpcs,
+} from '@contracts/agreements';
+import {
   BillingTenantDirectoryRpcs,
   BillingTenantMoveRpcs,
 } from '@contracts/billing';
@@ -36,6 +40,7 @@ export const TENANT_DIRECTORY_FOLLOWERS: readonly TenantDirectoryRpcs[] = [
   BillingTenantDirectoryRpcs,
   SagasTenantDirectoryRpcs,
   FilesTenantDirectoryRpcs,
+  AgreementsTenantDirectoryRpcs,
 ];
 
 /** The services that route a tenant, in the order in which a tenant move moves them, identity first. */
@@ -47,4 +52,5 @@ export const TENANT_MOVE_PARTICIPANTS: readonly TenantMoveRpcs[] = [
   BillingTenantMoveRpcs,
   SagasTenantMoveRpcs,
   FilesTenantMoveRpcs,
+  AgreementsTenantMoveRpcs,
 ];

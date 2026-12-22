@@ -21,6 +21,7 @@ import { CrashingSagaStore, ProcessDied } from '@apps/sagas/test-utils';
 import { SagaEngineKit } from '@apps/sagas/test-utils';
 import { RecordingParticipants } from '@apps/sagas/test-utils';
 import { SagasRpc } from '@contracts/sagas';
+import { AgreementsRpc } from '@contracts/agreements';
 import { FilesRpc } from '@contracts/files';
 import type { TenantOnboardingState } from '../tenant-onboarding.saga.ts';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
@@ -57,9 +58,11 @@ const PLACEMENTS = [
   BillingRpc.TenantDirectoryPlace,
   SagasRpc.TenantDirectoryPlace,
   FilesRpc.TenantDirectoryPlace,
+  AgreementsRpc.TenantDirectoryPlace,
 ];
 /** Their reversals, in the order in which compensation runs them. */
 const REMOVALS = [
+  AgreementsRpc.TenantDirectoryRemove,
   FilesRpc.TenantDirectoryRemove,
   SagasRpc.TenantDirectoryRemove,
   BillingRpc.TenantDirectoryRemove,

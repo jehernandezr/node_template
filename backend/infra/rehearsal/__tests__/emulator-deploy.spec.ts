@@ -135,6 +135,7 @@ const deployWith = (
 };
 
 const SERVICES = [
+  'agreements',
   'backoffice-api',
   'billing',
   'files',

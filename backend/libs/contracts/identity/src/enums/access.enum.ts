@@ -17,6 +17,7 @@ export enum Permission {
   IdentityTenantManage = 'identity:tenant:manage',
   FilesRead = 'files:read',
   FilesWrite = 'files:write',
+  AgreementsSign = 'agreements:sign',
   IdentityCustomersRead = 'identity:customers:read',
   IdentityCustomerAccessManage = 'identity:customer-access:manage',
 }

@@ -25,6 +25,7 @@ enum Permission {
   identityTenantManage('identity:tenant:manage'),
   filesRead('files:read'),
   filesWrite('files:write'),
+  agreementsSign('agreements:sign'),
   identityCustomersRead('identity:customers:read'),
   identityCustomerAccessManage('identity:customer-access:manage');
 

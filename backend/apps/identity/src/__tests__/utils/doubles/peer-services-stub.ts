@@ -71,6 +71,7 @@ export class PeerServicesStub {
       reports: url,
       sagas: url,
       files: url,
+      agreements: url,
     };
   }
 

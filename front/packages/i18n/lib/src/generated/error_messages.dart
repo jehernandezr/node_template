@@ -81,6 +81,24 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_platform_resilience_overloaded,
     'PLATFORM.DEPENDENCY.UNAVAILABLE' =>
       l10n.error_platform_dependency_unavailable,
+    'AGREEMENTS.AGREEMENT.NOT_FOUND' =>
+      l10n.error_agreements_agreement_not_found,
+    'AGREEMENTS.AGREEMENT.CONFLICT' => l10n.error_agreements_agreement_conflict,
+    'AGREEMENTS.VERSION.NOT_FOUND' => l10n.error_agreements_version_not_found,
+    'AGREEMENTS.VERSION.NOT_CURRENT' =>
+      l10n.error_agreements_version_not_current,
+    'AGREEMENTS.VERSION.HASH_MISMATCH' =>
+      l10n.error_agreements_version_hash_mismatch,
+    'AGREEMENTS.VERSION.OUT_OF_ORDER' =>
+      l10n.error_agreements_version_out_of_order,
+    'AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE' =>
+      l10n.error_agreements_acceptance_not_in_audience,
+    'AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT' =>
+      l10n.error_agreements_acceptance_wrong_subject,
+    'AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE' =>
+      l10n.error_agreements_acceptance_not_revocable,
+    'AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED' =>
+      l10n.error_agreements_acceptance_not_accepted,
     'BILLING.SUBSCRIPTION.NOT_FOUND' =>
       l10n.error_billing_subscription_not_found,
     'BILLING.SUBSCRIPTION.NOT_CHANGEABLE' =>

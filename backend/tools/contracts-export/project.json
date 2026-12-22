@@ -13,7 +13,8 @@
     "contracts-billing",
     "contracts-backoffice-api",
     "contracts-sagas",
-    "contracts-files"
+    "contracts-files",
+    "contracts-agreements"
   ],
   "targets": {
     "typecheck": {},

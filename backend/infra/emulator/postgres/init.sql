@@ -85,3 +85,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE DATABASE files_shard_1;
 \c files_shard_1
 CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE DATABASE agreements_catalog;
+\c agreements_catalog
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE agreements_shard_0;
+\c agreements_shard_0
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE agreements_shard_1;
+\c agreements_shard_1
+CREATE EXTENSION IF NOT EXISTS vector;

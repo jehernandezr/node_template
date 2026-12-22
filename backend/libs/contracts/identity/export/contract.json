@@ -33,6 +33,7 @@
         { "name": "IdentityTenantManage", "value": "identity:tenant:manage" },
         { "name": "FilesRead", "value": "files:read" },
         { "name": "FilesWrite", "value": "files:write" },
+        { "name": "AgreementsSign", "value": "agreements:sign" },
         { "name": "IdentityCustomersRead", "value": "identity:customers:read" },
         {
           "name": "IdentityCustomerAccessManage",
@@ -981,6 +982,7 @@
         "identity:tenant:manage",
         "files:read",
         "files:write",
+        "agreements:sign",
         "identity:customers:read",
         "identity:customer-access:manage"
       ],
@@ -2619,6 +2621,7 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
+              "agreements:sign",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -2673,6 +2676,7 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
+              "agreements:sign",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -2711,6 +2715,7 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
+              "agreements:sign",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -3527,6 +3532,7 @@
             "identity:tenant:manage",
             "files:read",
             "files:write",
+            "agreements:sign",
             "identity:customers:read",
             "identity:customer-access:manage"
           ]

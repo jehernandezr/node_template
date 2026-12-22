@@ -1059,6 +1059,66 @@ abstract class AppLocalizations {
   /// **'El reporte es demasiado grande. Acota el rango de fechas.'**
   String get error_reports_result_too_large;
 
+  /// No description provided for @error_agreements_agreement_not_found.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese acuerdo no existe.'**
+  String get error_agreements_agreement_not_found;
+
+  /// No description provided for @error_agreements_agreement_conflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa clave ya nombra otro acuerdo.'**
+  String get error_agreements_agreement_conflict;
+
+  /// No description provided for @error_agreements_version_not_found.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa versión del acuerdo no existe.'**
+  String get error_agreements_version_not_found;
+
+  /// No description provided for @error_agreements_version_not_current.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión más reciente de este acuerdo. Revísala y acepta esa.'**
+  String get error_agreements_version_not_current;
+
+  /// No description provided for @error_agreements_version_hash_mismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'El documento que viste no coincide con esta versión. Ábrelo de nuevo y acepta.'**
+  String get error_agreements_version_hash_mismatch;
+
+  /// No description provided for @error_agreements_version_out_of_order.
+  ///
+  /// In es, this message translates to:
+  /// **'Una versión nueva no puede entrar en vigor antes que la última.'**
+  String get error_agreements_version_out_of_order;
+
+  /// No description provided for @error_agreements_acceptance_not_in_audience.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo no aplica para ti ni para tu organización.'**
+  String get error_agreements_acceptance_not_in_audience;
+
+  /// No description provided for @error_agreements_acceptance_wrong_subject.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo se acepta por la otra parte: tú o tu organización.'**
+  String get error_agreements_acceptance_wrong_subject;
+
+  /// No description provided for @error_agreements_acceptance_not_revocable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo no se puede retirar.'**
+  String get error_agreements_acceptance_not_revocable;
+
+  /// No description provided for @error_agreements_acceptance_not_accepted.
+  ///
+  /// In es, this message translates to:
+  /// **'No has aceptado este acuerdo.'**
+  String get error_agreements_acceptance_not_accepted;
+
   /// No description provided for @error_billing_subscription_not_found.
   ///
   /// In es, this message translates to:

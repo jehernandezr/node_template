@@ -1,0 +1,821 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "agreements",
+    "version": "2",
+    "description": "Terms, consents and contracts a person or a tenant accepts: immutable versions with audiences, acceptances with evidence, withdrawals and the events other services consume."
+  },
+  "paths": {
+    "/v1/agreements/pending": {
+      "get": {
+        "callId": "agreements.pending.list",
+        "description": "Lists the current versions the person and the active tenant have not accepted, each saying whether it already blocks.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PendingAgreements" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/agreements/acceptances": {
+      "get": {
+        "callId": "agreements.acceptances.list",
+        "description": "Lists the acceptances of the person and of the active tenant, withdrawn ones included.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AcceptanceList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/agreements/versions/{versionId}/acceptances": {
+      "post": {
+        "callId": "agreements.acceptance.user.create",
+        "description": "Records that the person accepted the current version of an agreement that binds each person, with the evidence of the request; repeating it returns the same acceptance.",
+        "parameters": [
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AcceptanceView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "AGREEMENTS.VERSION.NOT_FOUND",
+          "AGREEMENTS.VERSION.NOT_CURRENT",
+          "AGREEMENTS.VERSION.HASH_MISMATCH",
+          "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
+          "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptAgreementRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/agreements/versions/{versionId}/tenant-acceptances": {
+      "post": {
+        "callId": "agreements.acceptance.tenant.create",
+        "description": "Records that a member who may sign for the active tenant accepted the current version of an agreement that binds the tenant; repeating it returns the same acceptance.",
+        "parameters": [
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AcceptanceView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "AGREEMENTS.VERSION.NOT_FOUND",
+          "AGREEMENTS.VERSION.NOT_CURRENT",
+          "AGREEMENTS.VERSION.HASH_MISMATCH",
+          "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
+          "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptAgreementRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["agreements:sign"]
+      }
+    },
+    "/v1/agreements/{agreementId}/revocation": {
+      "post": {
+        "callId": "agreements.revocation.user.create",
+        "description": "Withdraws the person’s consent to a revocable agreement, with immediate effect.",
+        "parameters": [
+          {
+            "name": "agreementId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AcceptanceView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.AGREEMENT.NOT_FOUND, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE, AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "AGREEMENTS.AGREEMENT.NOT_FOUND",
+          "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
+          "AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE",
+          "AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeAgreementRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/agreements/{agreementId}/tenant-revocation": {
+      "post": {
+        "callId": "agreements.revocation.tenant.create",
+        "description": "Withdraws the active tenant’s consent to a revocable agreement, with immediate effect.",
+        "parameters": [
+          {
+            "name": "agreementId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AcceptanceView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.AGREEMENT.NOT_FOUND, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE, AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "AGREEMENTS.AGREEMENT.NOT_FOUND",
+          "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
+          "AGREEMENTS.ACCEPTANCE.NOT_REVOCABLE",
+          "AGREEMENTS.ACCEPTANCE.NOT_ACCEPTED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeAgreementRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["agreements:sign"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgreementType": {
+        "type": "string",
+        "enum": [
+          "terms_of_service",
+          "privacy_policy",
+          "data_processing_consent",
+          "marketing_consent",
+          "feature_terms",
+          "contract"
+        ],
+        "description": "Kind of document."
+      },
+      "AgreementSubject": {
+        "type": "string",
+        "enum": ["user", "tenant"],
+        "description": "Who the agreement binds: each person or the tenant."
+      },
+      "AgreementRequirement": {
+        "type": "string",
+        "enum": ["blocking", "optional"],
+        "description": "Whether what the agreement protects is blocked until it is accepted."
+      },
+      "AgreementChange": {
+        "type": "string",
+        "enum": ["major", "minor"],
+        "description": "A major change asks for a new acceptance; a minor one does not."
+      },
+      "AudienceKind": {
+        "type": "string",
+        "enum": ["everyone", "tenant", "role", "region"],
+        "description": "Who a version applies to."
+      },
+      "AcceptanceMethod": {
+        "type": "string",
+        "enum": ["click"],
+        "description": "How the acceptance was given."
+      },
+      "Audience": {
+        "type": "object",
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/AudienceKind" },
+          "value": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": ["kind"],
+        "additionalProperties": false,
+        "description": "Everyone, or the tenant, role or region named in value."
+      },
+      "AgreementDefinition": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Stable key of the agreement, in kebab-case."
+          },
+          "type": { "$ref": "#/components/schemas/AgreementType" },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "requirement": {
+            "$ref": "#/components/schemas/AgreementRequirement"
+          },
+          "revocable": { "type": "boolean" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": [
+          "key",
+          "type",
+          "subject",
+          "requirement",
+          "revocable",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The stable part of an agreement, shared by its versions."
+      },
+      "AgreementVersionInput": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+            "description": "Standard base64 of the SHA-256 of the document."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "BCP 47 language tag of the document."
+          },
+          "effectiveAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "change": { "$ref": "#/components/schemas/AgreementChange" },
+          "graceDays": { "type": "integer", "minimum": 0, "maximum": 365 },
+          "audiences": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Audience" }
+          }
+        },
+        "required": [
+          "fileId",
+          "sha256",
+          "language",
+          "effectiveAt",
+          "change",
+          "graceDays",
+          "audiences"
+        ],
+        "additionalProperties": false,
+        "description": "A new immutable version: its document in files, the hash, language, effective date, change type, grace period and audiences."
+      },
+      "PublishAgreementVersionInput": {
+        "type": "object",
+        "properties": {
+          "agreement": { "$ref": "#/components/schemas/AgreementDefinition" },
+          "version": { "$ref": "#/components/schemas/AgreementVersionInput" }
+        },
+        "required": ["agreement", "version"],
+        "additionalProperties": false,
+        "description": "An agreement, created on its first version, and the version to append."
+      },
+      "AgreementVersionView": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+            "description": "Standard base64 of the SHA-256 of the document."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "BCP 47 language tag of the document."
+          },
+          "effectiveAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "change": { "$ref": "#/components/schemas/AgreementChange" },
+          "graceDays": { "type": "integer", "minimum": 0, "maximum": 365 },
+          "audiences": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Audience" }
+          },
+          "versionId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "publishedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "fileId",
+          "sha256",
+          "language",
+          "effectiveAt",
+          "change",
+          "graceDays",
+          "audiences",
+          "versionId",
+          "agreementId",
+          "version",
+          "publishedAt"
+        ],
+        "description": "A published version."
+      },
+      "AgreementView": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Stable key of the agreement, in kebab-case."
+          },
+          "type": { "$ref": "#/components/schemas/AgreementType" },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "requirement": {
+            "$ref": "#/components/schemas/AgreementRequirement"
+          },
+          "revocable": { "type": "boolean" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "versions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AgreementVersionView" }
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "subject",
+          "requirement",
+          "revocable",
+          "title",
+          "agreementId",
+          "versions"
+        ],
+        "description": "An agreement with its versions, oldest first."
+      },
+      "AgreementList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AgreementView" }
+          }
+        },
+        "required": ["items"],
+        "description": "Every agreement."
+      },
+      "PendingAgreement": {
+        "type": "object",
+        "properties": {
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Stable key of the agreement, in kebab-case."
+          },
+          "type": { "$ref": "#/components/schemas/AgreementType" },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "requirement": {
+            "$ref": "#/components/schemas/AgreementRequirement"
+          },
+          "revocable": { "type": "boolean" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "versionId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "fileId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+            "description": "Standard base64 of the SHA-256 of the document."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "BCP 47 language tag of the document."
+          },
+          "blocking": { "type": "boolean" },
+          "dueAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "agreementId",
+          "key",
+          "type",
+          "subject",
+          "requirement",
+          "revocable",
+          "title",
+          "versionId",
+          "version",
+          "fileId",
+          "sha256",
+          "language",
+          "blocking"
+        ],
+        "description": "A version to accept; blocking tells whether what it protects is already blocked, dueAt when a grace period ends."
+      },
+      "PendingAgreements": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PendingAgreement" }
+          }
+        },
+        "required": ["items"],
+        "description": "The versions the person and the tenant still have to accept."
+      },
+      "CheckPendingInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "homeTenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "roles": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "region": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "types": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AgreementType" }
+          }
+        },
+        "required": ["tenantId", "userId", "homeTenantId", "roles", "region"],
+        "additionalProperties": false,
+        "description": "The person, their active tenant, roles and region, and optionally the agreement types to check."
+      },
+      "AcceptAgreementRequest": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+            "description": "Standard base64 of the SHA-256 of the document."
+          }
+        },
+        "required": ["versionId", "sha256"],
+        "additionalProperties": false,
+        "description": "The version accepted and the hash of the document the person was shown."
+      },
+      "RevokeAgreementRequest": {
+        "type": "object",
+        "properties": {
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["agreementId"],
+        "additionalProperties": false,
+        "description": "The agreement whose consent is withdrawn."
+      },
+      "AcceptanceView": {
+        "type": "object",
+        "properties": {
+          "acceptanceId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "versionId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "acceptedBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "method": { "$ref": "#/components/schemas/AcceptanceMethod" },
+          "acceptedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "revokedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "acceptanceId",
+          "agreementId",
+          "versionId",
+          "version",
+          "subject",
+          "acceptedBy",
+          "method",
+          "acceptedAt"
+        ],
+        "description": "An acceptance and, if it was withdrawn, when."
+      },
+      "AcceptanceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AcceptanceView" }
+          }
+        },
+        "required": ["items"],
+        "description": "The acceptances of the person and of the active tenant, newest first."
+      },
+      "AgreementAcceptedPayload": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "key": { "type": "string", "minLength": 1 },
+          "type": { "$ref": "#/components/schemas/AgreementType" },
+          "acceptanceId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "versionId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "acceptedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "tenantId",
+          "userId",
+          "subject",
+          "agreementId",
+          "key",
+          "type",
+          "acceptanceId",
+          "versionId",
+          "version",
+          "acceptedAt"
+        ],
+        "description": "A person accepted a version, for themselves or for their tenant."
+      },
+      "AgreementRevokedPayload": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "subject": { "$ref": "#/components/schemas/AgreementSubject" },
+          "agreementId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "key": { "type": "string", "minLength": 1 },
+          "type": { "$ref": "#/components/schemas/AgreementType" },
+          "acceptanceId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "revokedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "tenantId",
+          "userId",
+          "subject",
+          "agreementId",
+          "key",
+          "type",
+          "acceptanceId",
+          "revokedAt"
+        ],
+        "description": "A revocable consent was withdrawn."
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

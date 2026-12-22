@@ -3141,6 +3141,7 @@ abstract final class UserAccessSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item87))) {
@@ -3484,6 +3485,7 @@ abstract final class SessionAccessSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item106))) {
@@ -12107,6 +12109,7 @@ abstract final class RoleSummarySchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item321))) {
@@ -12357,6 +12360,7 @@ abstract final class CreateRoleRequestSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item329))) {
@@ -12516,6 +12520,7 @@ abstract final class UpdateRoleRequestSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item334))) {
@@ -13375,6 +13380,7 @@ abstract final class ServiceAccountSummarySchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item358))) {
@@ -13699,6 +13705,7 @@ abstract final class CreateServiceAccountRequestSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item369))) {
@@ -13888,6 +13895,7 @@ abstract final class UpdateServiceAccountRequestSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item375))) {
@@ -15238,6 +15246,7 @@ abstract final class ApiKeyPrincipalSchema {
                     'identity:tenant:manage',
                     'files:read',
                     'files:write',
+                    'agreements:sign',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item413))) {
@@ -18630,6 +18639,7 @@ abstract final class ListMembersByPermissionInputSchema {
             'identity:tenant:manage',
             'files:read',
             'files:write',
+            'agreements:sign',
             'identity:customers:read',
             'identity:customer-access:manage',
           }.contains(value502)) {

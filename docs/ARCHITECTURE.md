@@ -1029,13 +1029,17 @@ The platform runs as a service for many companies. Each company is a tenant, and
 
 ## Agreements: terms, consents and signed documents
 
-**Planned, not built.** The `backend/apps/agreements` service is generic: it handles any document that a user or a tenant must accept or sign, with versions, audiences, evidence and effects on permissions.
+The `backend/apps/agreements` service is generic: it handles any document that a user or a tenant must accept or sign, with versions, audiences, evidence and effects on permissions.
+
+**Built.** The catalog database holds the agreements and their immutable versions (`agreements`, `agreement_versions`), the same for every tenant. The backoffice publishes a version through `agreements.versions.publish.v1`, which creates the agreement on its first version (always major), refuses a key that names an agreement with another type, subject, requirement or revocability, refuses a version that takes effect before the latest one, and returns the latest version when a call repeats it. An agreement binds a person (`AgreementSubject.User`) or a tenant (`AgreementSubject.Tenant`). A person's acceptances live in `user_acceptances` in the shard of their home tenant, keyed by `home_tenant_id`, as `users` and `notification_deliveries` are. A tenant's live in `tenant_acceptances` in its shard, under row security. Both tables move with the tenant. A row is evidence (version, document hash, method, IP, user agent, device and `traceId`). Nothing deletes it: a withdrawal sets `revoked_at`.
+
+The person reads `GET /v1/agreements/pending` (blocking first) and `GET /v1/agreements/acceptances`. They accept the version in force with the hash of the document they saw, through `POST /v1/agreements/versions/{versionId}/acceptances`, or for the active tenant through `.../tenant-acceptances` with `agreements:sign`. Withdrawing a revocable consent goes through `POST /v1/agreements/{agreementId}/revocation` (or `tenant-revocation`). Accepting publishes `AgreementsEvent.Accepted` and withdrawing publishes `AgreementsEvent.Revoked`, both through the outbox in the same transaction. Another service asks what a person still has to accept with `agreements.pending.check.v1`. Only the click method is built. Audiences are everyone, a tenant, a role and a region; the region stands in for the country because the actor carries a region. Plan, group and feature audiences, the endpoint gate, the code and device-signature methods, the `DigitalSignatureProvider` port, the evidence PDF and the backoffice and account screens are still planned.
 
 | Concept        | What it is                                                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agreement type | `AgreementType` enum, extensible: `TermsOfService`, `PrivacyPolicy`, `DataProcessingConsent`, `MarketingConsent`, `FeatureTerms`, `Contract` |
 | Document       | Immutable version of an agreement: content stored in `files`, SHA-256 hash, language, effective date and change type (major or minor)        |
-| Audience       | Who it applies to: everyone, a tenant, a plan, a role, a group, a feature or a country                                                       |
+| Audience       | Who it applies to: everyone, a tenant, a role or a region (built); a plan, a group or a feature (planned)                                    |
 | Requirement    | Blocking (without accepting, what it protects cannot be used) or optional, with a grace period                                               |
 | Acceptance     | Who, when, which version and hash, IP, device, `traceId` and method                                                                          |
 | Revocation     | Withdrawal of a revocable consent, with date and immediate effect                                                                            |
@@ -1053,7 +1057,7 @@ The platform runs as a service for many companies. Each company is a tenant, and
 @Endpoint(CreateReportRoute, { agreements: [AgreementType.DataProcessingConsent] })
 ```
 
-If an acceptance is missing, the response is `LEGAL.AGREEMENT.ACCEPTANCE_REQUIRED` with the list of documents to accept, and the frontend shows them so they can be accepted.
+Planned. If an acceptance is missing, the response is `AGREEMENTS.ACCEPTANCE.REQUIRED` with the list of documents to accept, and the frontend shows them so they can be accepted.
 
 **Effects on permissions.** Accepting an agreement publishes `AgreementsEvent.Accepted`, which can enable permissions or features (for example, sharing data with a third party). Revoking it publishes `AgreementsEvent.Revoked` and removes them.
 
