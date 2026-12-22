@@ -38,6 +38,7 @@ export * from './stores/typeorm-directory-store.ts';
 export * from './stores/typeorm-idempotency-store.ts';
 export * from './stores/typeorm-job-run-log.ts';
 export * from './stores/typeorm-key-route-store.ts';
+export * from './stores/typeorm-long-jobs.ts';
 export * from './stores/typeorm-one-off-jobs.ts';
 export * from './stores/typeorm-flag-rules.ts';
 export * from './stores/typeorm-outbox-store.ts';

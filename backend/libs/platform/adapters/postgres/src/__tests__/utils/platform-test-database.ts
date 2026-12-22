@@ -38,6 +38,7 @@ export class PlatformTestDatabase {
     'job_runs',
     'one_off_jobs',
     'feature_flags',
+    'long_jobs',
   ];
 
   readonly db = new ShardedTestDatabase({

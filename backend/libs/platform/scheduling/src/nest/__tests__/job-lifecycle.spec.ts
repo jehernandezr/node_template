@@ -5,9 +5,12 @@ import {
   Eventually,
   FixedClock,
   FixedRandomSource,
+  SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { InProcessJobLock } from '../../locks/in-process-job-lock.ts';
+import { InMemoryLongJobs } from '../../in-memory-long-jobs.ts';
 import { InMemoryOneOffJobs } from '../../in-memory-one-off-jobs.ts';
+import { LongJobRunner } from '../../long-job-runner.ts';
 import { JobRunner } from '../../job-runner.ts';
 import { OneOffJobDispatcher } from '../../one-off-job-dispatcher.ts';
 import { SchedulingMode } from '../../scheduling-mode.enum.ts';
@@ -18,6 +21,7 @@ import {
   RecordingJob,
   RecordingJobBehavior,
   RecordingOneOffHandler,
+  ScriptedLongJobHandler,
 } from '../../__tests__/utils/index.ts';
 import {
   InMemoryMetrics,
@@ -44,6 +48,8 @@ describe('JobLifecycle', () => {
   let runner: JobRunner;
   let oneOffJobs: InMemoryOneOffJobs;
   let dispatcher: OneOffJobDispatcher;
+  let longJobs: InMemoryLongJobs;
+  let longRunner: LongJobRunner;
 
   beforeEach(() => {
     clock = new FixedClock(START);
@@ -59,6 +65,8 @@ describe('JobLifecycle', () => {
     );
     oneOffJobs = new InMemoryOneOffJobs(random);
     dispatcher = new OneOffJobDispatcher(oneOffJobs, clock, logger);
+    longJobs = new InMemoryLongJobs(new SequentialIdGenerator());
+    longRunner = new LongJobRunner(longJobs, clock, logger);
   });
 
   afterEach(async () => {
@@ -70,15 +78,21 @@ describe('JobLifecycle', () => {
     options: Partial<SchedulingModuleOptions> = {},
   ): JobLifecycle => {
     const discovery = new FakeDiscovery([{ job }, {}, undefined, job]);
-    return new JobLifecycle(discovery, runner, dispatcher, options);
+    return new JobLifecycle(discovery, runner, dispatcher, longRunner, options);
   };
 
   describe('when a module declares a one-off job handler', () => {
     it('hands it the due jobs of its kind', async () => {
       const handler = new RecordingOneOffHandler('reminder');
-      new JobLifecycle(new FakeDiscovery([handler]), runner, dispatcher, {
-        mode: SchedulingMode.External,
-      }).onApplicationBootstrap();
+      new JobLifecycle(
+        new FakeDiscovery([handler]),
+        runner,
+        dispatcher,
+        longRunner,
+        {
+          mode: SchedulingMode.External,
+        },
+      ).onApplicationBootstrap();
       await oneOffJobs.scheduleOnce({
         kind: 'reminder',
         at: START,
@@ -95,6 +109,31 @@ describe('JobLifecycle', () => {
     });
   });
 
+  describe('when a module declares a long job handler', () => {
+    it('hands it the queued jobs of its kind', async () => {
+      const handler = new ScriptedLongJobHandler('statement', () =>
+        Promise.resolve(),
+      );
+      new JobLifecycle(
+        new FakeDiscovery([handler]),
+        runner,
+        dispatcher,
+        longRunner,
+        { mode: SchedulingMode.External },
+      ).onApplicationBootstrap();
+      await longJobs.start({ kind: 'statement', payload: 'p' }, START);
+
+      await longRunner.run({
+        signal: new AbortController().signal,
+        startedAt: START,
+        runId: 'run-1',
+      });
+      await longRunner.idle();
+
+      expect(handler.startedFrom).toEqual([null]);
+    });
+  });
+
   describe('when the mode is External', () => {
     it('registers the job once without starting timers', async () => {
       const job = new RecordingJob({ name: 'job' });
@@ -102,6 +141,7 @@ describe('JobLifecycle', () => {
         new FakeDiscovery([job, {}, undefined, job]),
         runner,
         dispatcher,
+        longRunner,
         { mode: SchedulingMode.External },
       );
       lifecycle.onApplicationBootstrap();

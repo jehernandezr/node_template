@@ -26,6 +26,7 @@ import { RateLimitModule } from '@platform/rate-limit/nest';
 import { ResilienceModule } from '@platform/resilience/nest';
 import {
   TypeOrmJobRunLog,
+  TypeOrmLongJobs,
   TypeOrmOneOffJobs,
   TypeOrmFlagRules,
 } from '@platform/adapters-postgres';
@@ -138,6 +139,7 @@ export class PlatformRuntimeModule {
           metrics: MetricsPort,
           runLog: TypeOrmJobRunLog,
           oneOffJobs: TypeOrmOneOffJobs,
+          longJobs: TypeOrmLongJobs,
           ...(adapters.valkey ? { lock: ValkeyJobLock } : {}),
         }),
         ...messaging.consumers(options.env, options.queueConsumption),

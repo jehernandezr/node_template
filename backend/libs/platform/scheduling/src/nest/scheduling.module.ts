@@ -1,6 +1,6 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { Clock, JobLock, RandomSource } from '@platform/kernel';
+import { Clock, IdGenerator, JobLock, RandomSource } from '@platform/kernel';
 import {
   AlarmMetricsPort,
   type LoggerPort,
@@ -8,12 +8,16 @@ import {
 } from '@platform/observability';
 import { InMemoryJobRunLog } from '../in-memory-job-run-log.ts';
 import { JobRunLog } from '../job-run-log.ts';
+import { InMemoryLongJobs } from '../in-memory-long-jobs.ts';
 import { InMemoryOneOffJobs } from '../in-memory-one-off-jobs.ts';
+import { LongJobRunner } from '../long-job-runner.ts';
+import { LongJobs } from '../long-jobs.ts';
 import { OneOffJobDispatcher } from '../one-off-job-dispatcher.ts';
 import { OneOffJobs } from '../one-off-jobs.ts';
 import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
 import { JobRunner } from '../job-runner.ts';
 import { JobLifecycle } from './job-lifecycle.ts';
+import { SCHEDULING_OPTIONS } from './scheduling.module-definition.ts';
 import {
   SchedulingModuleClass,
   type SchedulingModuleAsyncOptions,
@@ -24,8 +28,9 @@ import type {
 } from './scheduling-module-options.ts';
 
 /**
- * Provides `JobRunner`, `JobLock`, `JobRunLog` and `OneOffJobs`, registers the `ScheduledJob`s and `OneOffJobHandler`s
- * that other modules declare, and runs the `OneOffJobDispatcher`. It is global because it is registered once at the root and the libraries
+ * Provides `JobRunner`, `JobLock`, `JobRunLog`, `OneOffJobs` and `LongJobs`, registers the `ScheduledJob`s,
+ * `OneOffJobHandler`s and `LongJobHandler`s that other modules declare, and runs the `OneOffJobDispatcher` and the
+ * `LongJobRunner`. It is global because it is registered once at the root and the libraries
  * inject `JobRunner` without importing this module.
  */
 @Module({})
@@ -87,10 +92,33 @@ export class SchedulingModule {
             new OneOffJobDispatcher(jobs, clock, logger),
           inject: [OneOffJobs, Clock, extras.logger],
         },
+        extras.longJobs === undefined
+          ? {
+              provide: LongJobs,
+              useFactory: (ids: IdGenerator) => new InMemoryLongJobs(ids),
+              inject: [IdGenerator],
+            }
+          : { provide: LongJobs, useExisting: extras.longJobs },
+        {
+          provide: LongJobRunner,
+          useFactory: (
+            jobs: LongJobs,
+            clock: Clock,
+            logger: LoggerPort,
+            options: SchedulingModuleOptions,
+          ) =>
+            new LongJobRunner(
+              jobs,
+              clock,
+              logger,
+              options.longJobConcurrency ?? 1,
+            ),
+          inject: [LongJobs, Clock, extras.logger, SCHEDULING_OPTIONS],
+        },
         SchedulingModule.runnerProvider(extras.logger, extras.metrics),
         JobLifecycle,
       ],
-      exports: [JobRunner, JobLock, JobRunLog, OneOffJobs],
+      exports: [JobRunner, JobLock, JobRunLog, OneOffJobs, LongJobs],
     };
   }
 
