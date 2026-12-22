@@ -50,6 +50,7 @@ export class AccessMatrix {
       [AccessKind.Public]: 'public',
       [AccessKind.Authenticated]: 'session',
       [AccessKind.Customer]: 'customer',
+      [AccessKind.Signed]: 'signed',
     };
 
   /** Prettier never leaves a column narrower than the `---` separator. */
