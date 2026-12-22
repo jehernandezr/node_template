@@ -176,4 +176,23 @@ abstract final class NotificationsRoutes {
     encodeRequest: NotificationPreferences.encode,
     validateRequest: NotificationPreferencesSchema.validate,
   );
+
+  /// Records that a push reached the device or that the person opened it.
+  ///
+  /// `POST /v1/notifications/push-receipts`
+  static const recordPushReceipt = RouteDescriptor<PushReceiptRequest, void>(
+    id: 'notifications.push.record-receipt',
+    method: HttpMethod.post,
+    path: '/v1/notifications/push-receipts',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.body,
+    successStatus: 204,
+    errors: <String>['PLATFORM.RATE_LIMIT.EXCEEDED'],
+    requiresAuth: false,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: PushReceiptRequest.encode,
+    validateRequest: PushReceiptRequestSchema.validate,
+  );
 }

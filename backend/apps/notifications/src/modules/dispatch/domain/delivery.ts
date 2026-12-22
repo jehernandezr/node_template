@@ -30,4 +30,8 @@ export interface Delivery {
   readonly locale: string;
   readonly providerId?: string;
   readonly error?: string;
+  /** When a device first reported the push arrived. */
+  readonly deliveredAt?: Date;
+  /** When the person first opened the push. */
+  readonly openedAt?: Date;
 }

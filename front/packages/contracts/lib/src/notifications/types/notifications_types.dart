@@ -6,6 +6,7 @@
 import 'package:meta/meta.dart';
 
 import '../../core/core.dart';
+import '../../identity/types/identity_types.dart';
 import '../../notifications/enums/notifications_enums.dart';
 import '../../platform/types/platform_types.dart';
 
@@ -988,4 +989,133 @@ final class RestoreNotificationsUserResult {
 
   @override
   int get hashCode => contractHash([userId, restored]);
+}
+
+/// A device reports that a push arrived or that the person opened it.
+@immutable
+final class PushReceiptRequest {
+  const PushReceiptRequest({
+    required this.tenantId,
+    required this.userId,
+    required this.deliveryId,
+    required this.event,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory PushReceiptRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return PushReceiptRequest(
+        tenantId: json['tenantId'] as String,
+        userId: json['userId'] as String,
+        deliveryId: json['deliveryId'] as String,
+        event: decodeEnum(json['event'], PushEvent.tryParse, 'PushEvent'),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid PushReceiptRequest: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String userId;
+
+  final String deliveryId;
+
+  final PushEvent event;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'userId': userId,
+    'deliveryId': deliveryId,
+    'event': event.wireCode,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(PushReceiptRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PushReceiptRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(deliveryId, other.deliveryId) &&
+          contractEquals(event, other.event);
+
+  @override
+  int get hashCode => contractHash([tenantId, userId, deliveryId, event]);
+}
+
+/// Device of the user that is asked to approve a new device.
+@immutable
+final class WakeDeviceInput {
+  const WakeDeviceInput({required this.user, required this.target});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory WakeDeviceInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return WakeDeviceInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+        target: PushTarget.fromJson(json['target'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid WakeDeviceInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  final PushTarget target;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'user': user.toJson(),
+    'target': target.toJson(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(WakeDeviceInput value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WakeDeviceInput &&
+          contractEquals(user, other.user) &&
+          contractEquals(target, other.target);
+
+  @override
+  int get hashCode => contractHash([user, target]);
+}
+
+/// Whether the push provider accepted the wake push.
+@immutable
+final class WakeDeviceResult {
+  const WakeDeviceResult({required this.sent});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory WakeDeviceResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return WakeDeviceResult(sent: json['sent'] as bool);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid WakeDeviceResult: $error', json);
+    }
+  }
+
+  final bool sent;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'sent': sent};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(WakeDeviceResult value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WakeDeviceResult && contractEquals(sent, other.sent);
+
+  @override
+  int get hashCode => contractHash([sent]);
 }

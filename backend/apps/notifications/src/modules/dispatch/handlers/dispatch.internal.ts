@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
   NotifyUserRpc,
+  WakeDeviceRpc,
   WithdrawNotificationRpc,
   type NotifyUserInput,
   type NotifyUserResult,
+  type WakeDeviceInput,
+  type WakeDeviceResult,
   type WithdrawNotificationInput,
   type WithdrawNotificationResult,
 } from '@contracts/notifications';
@@ -11,14 +14,19 @@ import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { RpcOutcome } from '@platform/primitives';
 import { DispatchFacade } from '../application/dispatch.facade.ts';
+import { WakeDeviceUseCase } from '../application/wake-device.use-case.ts';
 import { WithdrawNotificationUseCase } from '../application/withdraw-notification.use-case.ts';
 
-/** Notification requested by another service, for example the welcome step of a saga, and its withdrawal. */
+/**
+ * Notification requested by another service, for example the welcome step of a saga, its withdrawal, and the push
+ * identity sends to a device to approve a new one.
+ */
 @Injectable()
 export class DispatchInternalHandler {
   constructor(
     private readonly dispatch: DispatchFacade,
     private readonly withdrawal: WithdrawNotificationUseCase,
+    private readonly wakeDevice: WakeDeviceUseCase,
   ) {}
 
   /**
@@ -64,5 +72,16 @@ export class DispatchInternalHandler {
         withdrawn,
       }),
     };
+  }
+
+  /**
+   * Internal RPC that wakes a device of the user so the person approves a new device from it.
+   * @param input User and device.
+   * @returns Whether the push provider accepted the push.
+   */
+  @InternalHandler(WakeDeviceRpc)
+  async wake(input: WakeDeviceInput): Promise<HandlerResult<WakeDeviceResult>> {
+    const sent = await this.wakeDevice.execute(input);
+    return { outcome: RpcOutcome.success({ sent }) };
   }
 }

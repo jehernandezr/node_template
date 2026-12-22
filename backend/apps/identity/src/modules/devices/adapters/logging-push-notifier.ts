@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import type { PushTarget } from '@contracts/identity';
+import type { UserRef } from '@contracts/platform';
 import { LoggerPort } from '@platform/observability';
 import { PushNotifier } from '../ports/push-notifier.ts';
 
 /**
- * Test push: records it in the log without sending anything. The app checks its approvals when it opens;
- * the real push comes with `notifications`.
+ * Push for local runs and tests (`IDENTITY_MAILER` memory or console): records it in the log without sending
+ * anything. The app checks its approvals when it opens.
  */
 @Injectable()
 export class LoggingPushNotifier extends PushNotifier {
@@ -12,7 +14,7 @@ export class LoggingPushNotifier extends PushNotifier {
     super();
   }
 
-  override async wake(deviceId: string): Promise<void> {
-    this.logger.debug('device approval pending', { deviceId });
+  override async wake(_user: UserRef, target: PushTarget): Promise<void> {
+    this.logger.debug('device approval pending', { deviceId: target.deviceId });
   }
 }

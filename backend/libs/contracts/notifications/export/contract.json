@@ -27,6 +27,18 @@
         { "name": "SessionClosed", "value": "session-closed" }
       ]
     },
+    "PushEvent": {
+      "values": [
+        { "name": "Delivered", "value": "delivered" },
+        { "name": "Opened", "value": "opened" }
+      ]
+    },
+    "PushKind": {
+      "values": [
+        { "name": "Notification", "value": "notification" },
+        { "name": "DeviceApproval", "value": "device_approval" }
+      ]
+    },
     "EmailTemplate": {
       "values": [
         { "name": "VerifyEmail", "value": "verify_email" },
@@ -90,7 +102,14 @@
         { "name": "MarkRead", "value": "notifications.inbox.mark-read" },
         { "name": "MarkAllRead", "value": "notifications.inbox.mark-all-read" },
         { "name": "GetPreferences", "value": "notifications.preferences.get" },
-        { "name": "SavePreferences", "value": "notifications.preferences.save" }
+        {
+          "name": "SavePreferences",
+          "value": "notifications.preferences.save"
+        },
+        {
+          "name": "RecordPushReceipt",
+          "value": "notifications.push.record-receipt"
+        }
       ]
     },
     "NotificationsRpc": {
@@ -98,6 +117,7 @@
         { "name": "SendMessage", "value": "notifications.messages.send.v1" },
         { "name": "SendSms", "value": "notifications.sms.send.v1" },
         { "name": "NotifyUser", "value": "notifications.users.notify.v1" },
+        { "name": "WakeDevice", "value": "notifications.push.wake-device.v1" },
         {
           "name": "WithdrawNotification",
           "value": "notifications.users.withdraw-notification.v1"
@@ -533,6 +553,47 @@
       },
       "required": ["userId", "restored"],
       "description": "Whether the user was still erased in notifications."
+    },
+    "PushEvent": {
+      "type": "string",
+      "enum": ["delivered", "opened"],
+      "description": "What a device reports about a push."
+    },
+    "PushReceiptRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "deliveryId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "event": { "$ref": "#/schemas/PushEvent" }
+      },
+      "required": ["tenantId", "userId", "deliveryId", "event"],
+      "additionalProperties": false,
+      "description": "A device reports that a push arrived or that the person opened it."
+    },
+    "WakeDeviceInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        },
+        "target": {
+          "$ref": "../../identity/export/contract.json#/schemas/PushTarget"
+        }
+      },
+      "required": ["user", "target"],
+      "additionalProperties": false,
+      "description": "Device of the user that is asked to approve a new device."
+    },
+    "WakeDeviceResult": {
+      "type": "object",
+      "properties": { "sent": { "type": "boolean" } },
+      "required": ["sent"],
+      "description": "Whether the push provider accepted the wake push."
     }
   },
   "routes": [
@@ -687,6 +748,22 @@
       ],
       "access": { "kind": "authenticated" },
       "description": "Saves the notification preferences of the user."
+    },
+    {
+      "name": "recordPushReceipt",
+      "id": "notifications.push.record-receipt",
+      "method": "POST",
+      "path": "/v1/notifications/push-receipts",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/PushReceiptRequest" },
+      "response": null,
+      "successStatus": 204,
+      "errors": ["PLATFORM.RATE_LIMIT.EXCEEDED"],
+      "access": { "kind": "public" },
+      "description": "Records that a push reached the device or that the person opened it."
     }
   ],
   "calls": [
@@ -734,6 +811,20 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Delivers a notification to a user through their channels."
+    },
+    {
+      "name": "wakeDevice",
+      "id": "notifications.push.wake-device.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/WakeDeviceInput" },
+      "output": { "$ref": "#/schemas/WakeDeviceResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A push already sent cannot be withdrawn.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Sends a push to a device of the user asking to approve a new device."
     },
     {
       "name": "withdrawNotification",

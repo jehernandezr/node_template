@@ -59,4 +59,22 @@ export class DeliverPushUseCase extends PushFacade {
       ? PushOutcome.Sent
       : PushOutcome.Skipped;
   }
+
+  /**
+   * Sends to one device; an unregistered token is dropped in identity on a best-effort basis.
+   * @throws Error if the provider fails.
+   */
+  override async deliverTo(
+    user: UserRef,
+    target: PushTarget,
+    message: PushMessage,
+  ): Promise<PushOutcome> {
+    const receipt = await this.sender.send(target, message);
+    if (receipt.kind === PushReceiptKind.Unregistered) {
+      await this.targets.forget(user, target).catch(() => undefined);
+    }
+    return receipt.kind === PushReceiptKind.Sent
+      ? PushOutcome.Sent
+      : PushOutcome.Skipped;
+  }
 }

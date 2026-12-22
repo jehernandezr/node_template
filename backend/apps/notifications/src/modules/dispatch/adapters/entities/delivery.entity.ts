@@ -55,6 +55,12 @@ export class DeliveryEntity {
   @Column({ type: 'varchar', length: 500, name: 'error', nullable: true })
   error!: string | null;
 
+  @Column({ type: 'timestamptz', name: 'delivered_at', nullable: true })
+  deliveredAt!: Date | null;
+
+  @Column({ type: 'timestamptz', name: 'opened_at', nullable: true })
+  openedAt!: Date | null;
+
   @VersionColumn({ name: 'version' })
   version?: number;
 

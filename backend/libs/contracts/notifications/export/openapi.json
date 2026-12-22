@@ -260,6 +260,35 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/notifications/push-receipts": {
+      "post": {
+        "callId": "notifications.push.record-receipt",
+        "description": "Records that a push reached the device or that the person opened it.",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": ["PLATFORM.RATE_LIMIT.EXCEEDED"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PushReceiptRequest" }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -618,6 +647,49 @@
         },
         "required": ["userId", "restored"],
         "description": "Whether the user was still erased in notifications."
+      },
+      "PushEvent": {
+        "type": "string",
+        "enum": ["delivered", "opened"],
+        "description": "What a device reports about a push."
+      },
+      "PushReceiptRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "deliveryId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "event": { "$ref": "#/components/schemas/PushEvent" }
+        },
+        "required": ["tenantId", "userId", "deliveryId", "event"],
+        "additionalProperties": false,
+        "description": "A device reports that a push arrived or that the person opened it."
+      },
+      "WakeDeviceInput": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          },
+          "target": {
+            "$ref": "../../identity/export/openapi.json#/components/schemas/PushTarget"
+          }
+        },
+        "required": ["user", "target"],
+        "additionalProperties": false,
+        "description": "Device of the user that is asked to approve a new device."
+      },
+      "WakeDeviceResult": {
+        "type": "object",
+        "properties": { "sent": { "type": "boolean" } },
+        "required": ["sent"],
+        "description": "Whether the push provider accepted the wake push."
       }
     },
     "securitySchemes": {

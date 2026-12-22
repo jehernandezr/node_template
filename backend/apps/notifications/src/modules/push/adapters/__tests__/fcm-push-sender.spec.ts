@@ -1,3 +1,4 @@
+import { PushKind } from '@contracts/notifications';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { ClientPlatform, type PushTarget } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -53,6 +54,12 @@ const message = {
   notificationId: ids.next().toString(),
   title: 'Invoice issued',
   body: 'Invoice F-0042 was issued.',
+  kind: PushKind.Notification,
+  receipt: {
+    tenantId: ids.next().toString(),
+    userId: ids.next().toString(),
+    deliveryId: ids.next().toString(),
+  },
 };
 
 describe('FcmPushSender', () => {
@@ -108,7 +115,13 @@ describe('FcmPushSender', () => {
       message: {
         token: target.pushToken,
         notification: { title: message.title, body: message.body },
-        data: { notificationId: message.notificationId },
+        data: {
+          notificationId: message.notificationId,
+          kind: PushKind.Notification,
+          tenantId: message.receipt?.tenantId,
+          userId: message.receipt?.userId,
+          deliveryId: message.receipt?.deliveryId,
+        },
         android: { notification: { tag: message.notificationId } },
       },
     });

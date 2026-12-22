@@ -16,6 +16,8 @@ import {
   SendEmailResultSchema,
   SendSmsInputSchema,
   SendSmsResultSchema,
+  WakeDeviceInputSchema,
+  WakeDeviceResultSchema,
 } from '../schemas/notification.schema.ts';
 
 /**
@@ -54,6 +56,23 @@ export const SendSmsRpc = defineRpc({
   timeoutMs: 6_000,
   description:
     'Sends a text message with a one-time code. The code travels through the internal API and never through the bus.',
+});
+
+/**
+ * Sends a push to one device of the user so the person approves, from that device, a new one that is signing in.
+ * A retry sends the push again, which only shows the same prompt twice.
+ */
+export const WakeDeviceRpc = defineRpc({
+  id: NotificationsRpc.WakeDevice,
+  input: WakeDeviceInputSchema,
+  output: WakeDeviceResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason: 'A push already sent cannot be withdrawn.',
+  errors: [],
+  timeoutMs: 6_000,
+  description:
+    'Sends a push to a device of the user asking to approve a new device.',
 });
 
 /**

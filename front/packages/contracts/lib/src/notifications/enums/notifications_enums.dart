@@ -73,6 +73,50 @@ enum NotificationFrameType {
   }
 }
 
+/// What a device reports about a push.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum PushEvent {
+  delivered('delivered'),
+  opened('opened');
+
+  const PushEvent(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static PushEvent? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `PushKind` of the `notifications` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum PushKind {
+  notification('notification'),
+  deviceApproval('device_approval');
+
+  const PushKind(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static PushKind? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Transactional email template.
 ///
 /// [tryParse] returns null for values this client does not know,
@@ -199,7 +243,8 @@ enum NotificationsRoute {
   markRead('notifications.inbox.mark-read'),
   markAllRead('notifications.inbox.mark-all-read'),
   getPreferences('notifications.preferences.get'),
-  savePreferences('notifications.preferences.save');
+  savePreferences('notifications.preferences.save'),
+  recordPushReceipt('notifications.push.record-receipt');
 
   const NotificationsRoute(this.wireCode);
 
@@ -223,6 +268,7 @@ enum NotificationsRpc {
   sendMessage('notifications.messages.send.v1'),
   sendSms('notifications.sms.send.v1'),
   notifyUser('notifications.users.notify.v1'),
+  wakeDevice('notifications.push.wake-device.v1'),
   withdrawNotification('notifications.users.withdraw-notification.v1'),
   eraseUserData('notifications.user-data.erase.v1'),
   restoreUserData('notifications.user-data.restore.v1'),

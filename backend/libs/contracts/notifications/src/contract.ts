@@ -24,6 +24,8 @@ import {
   NotificationChannel,
   NotificationFrameType,
   NotificationType,
+  PushEvent,
+  PushKind,
   TemplateParameter,
 } from './enums/notifications.enum.ts';
 import { notificationsErrorCatalog } from './errors/notifications-error-catalog.ts';
@@ -66,6 +68,8 @@ export const notificationsContract = defineServiceContract({
     NotificationType,
     NotificationChannel,
     NotificationFrameType,
+    PushEvent,
+    PushKind,
     EmailTemplate,
     TemplateParameter,
     NotificationsErrorCode,
@@ -103,6 +107,10 @@ export const notificationsContract = defineServiceContract({
     RestoreNotificationsUserInput: schemas.RestoreNotificationsUserInputSchema,
     RestoreNotificationsUserResult:
       schemas.RestoreNotificationsUserResultSchema,
+    PushEvent: schemas.PushEventSchema,
+    PushReceiptRequest: schemas.PushReceiptRequestSchema,
+    WakeDeviceInput: schemas.WakeDeviceInputSchema,
+    WakeDeviceResult: schemas.WakeDeviceResultSchema,
   },
   routes: {
     listInbox: http.ListInboxRoute,
@@ -111,11 +119,13 @@ export const notificationsContract = defineServiceContract({
     markAllRead: http.MarkAllReadRoute,
     getPreferences: http.GetPreferencesRoute,
     savePreferences: http.SavePreferencesRoute,
+    recordPushReceipt: http.RecordPushReceiptRoute,
   },
   rpcs: {
     sendEmail: internal.SendEmailRpc,
     sendSms: internal.SendSmsRpc,
     notifyUser: internal.NotifyUserRpc,
+    wakeDevice: internal.WakeDeviceRpc,
     withdrawNotification: internal.WithdrawNotificationRpc,
     eraseUserData: internal.EraseNotificationsUserDataRpc,
     restoreUserData: internal.RestoreNotificationsUserDataRpc,

@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
+import { NotificationChannel, PushEvent } from '@contracts/notifications';
 import {
   AdvisoryLock,
   EntityQueries,
   RepositoryKit,
   UserShardRepository,
 } from '@platform/persistence';
+import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { Delivery } from '../domain/delivery.ts';
 import { DeliveryRepository } from '../ports/delivery.repository.ts';
 import { DeliveryRowMapper } from './delivery-row.mapper.ts';
@@ -78,6 +81,47 @@ export class TypeOrmDeliveryRepository
     return rows.map((row) => DeliveryRowMapper.toDomain(row));
   }
 
+  /**
+   * Two quiet updates, each only where the instant is still empty, so a repeated report changes nothing. A tenant the
+   * directory does not know reads as an unknown delivery: the report comes from a public route.
+   */
+  async recordPushEvent(
+    deliveryId: string,
+    event: PushEvent,
+    at: Date,
+  ): Promise<boolean> {
+    return this.write(async (manager) => {
+      const push = { id: deliveryId, channel: NotificationChannel.Push };
+      const known = await manager.existsBy(DeliveryEntity, push);
+      if (!known) {
+        return false;
+      }
+      await EntityQueries.updateQuietly(
+        manager,
+        DeliveryEntity,
+        { ...push, deliveredAt: IsNull() },
+        { deliveredAt: at },
+      );
+      if (event === PushEvent.Opened) {
+        await EntityQueries.updateQuietly(
+          manager,
+          DeliveryEntity,
+          { ...push, openedAt: IsNull() },
+          { openedAt: at },
+        );
+      }
+      return true;
+    }).catch((error: unknown) => {
+      if (
+        error instanceof ShardingError &&
+        error.code === ShardingErrorCode.UnknownTenant
+      ) {
+        return false;
+      }
+      throw error;
+    });
+  }
+
   async erase(userId: string): Promise<number> {
     const result = await this.write((manager) =>
       manager.delete(DeliveryEntity, { userId }),
@@ -101,6 +145,8 @@ export class TypeOrmDeliveryRepository
       providerId: delivery.providerId ?? null,
       error:
         delivery.error?.slice(0, TypeOrmDeliveryRepository.ERROR_MAX) ?? null,
+      deliveredAt: delivery.deliveredAt ?? null,
+      openedAt: delivery.openedAt ?? null,
     };
   }
 }

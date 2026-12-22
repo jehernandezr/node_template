@@ -1,3 +1,4 @@
+import { PushKind } from '@contracts/notifications';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ClientPlatform, type PushTarget } from '@contracts/identity';
 import type { UserRef } from '@contracts/platform';
@@ -52,6 +53,7 @@ const message: PushMessage = {
   notificationId: ids.next().toString(),
   title: 'Invoice issued',
   body: 'Invoice F-0042 was issued.',
+  kind: PushKind.Notification,
 };
 
 const targets: PushTarget[] = [
@@ -141,5 +143,33 @@ describe('DeliverPushUseCase', () => {
       ).deliver(ANA, message),
     ).rejects.toThrow('APNs answered 503');
     expect(directory.forgotten).toEqual([targets[1]]);
+  });
+
+  describe('to one device', () => {
+    const [ios, android] = targets as [PushTarget, PushTarget];
+
+    it('sends only to that device', async () => {
+      const sender = new InMemoryPushSender();
+
+      const outcome = await new DeliverPushUseCase(
+        new FixedTargets(targets),
+        sender,
+      ).deliverTo(ANA, android, message);
+
+      expect(outcome).toBe(PushOutcome.Sent);
+      expect(sender.sent).toEqual([{ target: android, message }]);
+    });
+
+    it('drops the token the provider no longer knows and reports the push skipped', async () => {
+      const directory = new FixedTargets(targets);
+
+      const outcome = await new DeliverPushUseCase(
+        directory,
+        new ScriptedSender({ [ios.pushToken]: PushReceipts.unregistered }),
+      ).deliverTo(ANA, ios, message);
+
+      expect(outcome).toBe(PushOutcome.Skipped);
+      expect(directory.forgotten).toEqual([ios]);
+    });
   });
 });

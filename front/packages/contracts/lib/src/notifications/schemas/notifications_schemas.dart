@@ -4,6 +4,7 @@
 // ignore_for_file: public_member_api_docs
 
 import '../../core/core.dart';
+import '../../identity/schemas/identity_schemas.dart';
 import '../../notifications/types/notifications_types.dart';
 import '../../platform/enums/platform_enums.dart';
 import '../../platform/schemas/platform_schemas.dart';
@@ -2340,4 +2341,297 @@ extension RestoreNotificationsUserResultValidation
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() =>
       RestoreNotificationsUserResultSchema.validate(toJson());
+}
+
+/// Validator for [PushReceiptRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class PushReceiptRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value64 = json['tenantId'];
+      if (value64 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value64)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('userId')) {
+      final value65 = json['userId'];
+      if (value65 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'userId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value65)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'userId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'userId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('deliveryId')) {
+      final value66 = json['deliveryId'];
+      if (value66 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'deliveryId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value66)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deliveryId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'deliveryId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('event')) {
+      final value67 = json['event'];
+      if (value67 is! String ||
+          !const <String>{'delivered', 'opened'}.contains(value67)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'event'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'event'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'tenantId',
+        'userId',
+        'deliveryId',
+        'event',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [PushReceiptRequest] against its contract.
+extension PushReceiptRequestValidation on PushReceiptRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => PushReceiptRequestSchema.validate(toJson());
+}
+
+/// Validator for [WakeDeviceInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class WakeDeviceInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('user')) {
+      final value68 = json['user'];
+      UserRefSchema.check(
+        value68,
+        joinPath(path, 'user'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'user'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('target')) {
+      final value69 = json['target'];
+      PushTargetSchema.check(
+        value69,
+        joinPath(path, 'target'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'target'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'user', 'target'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [WakeDeviceInput] against its contract.
+extension WakeDeviceInputValidation on WakeDeviceInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => WakeDeviceInputSchema.validate(toJson());
+}
+
+/// Validator for [WakeDeviceResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class WakeDeviceResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('sent')) {
+      final value70 = json['sent'];
+      if (value70 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sent'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sent'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [WakeDeviceResult] against its contract.
+extension WakeDeviceResultValidation on WakeDeviceResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => WakeDeviceResultSchema.validate(toJson());
 }

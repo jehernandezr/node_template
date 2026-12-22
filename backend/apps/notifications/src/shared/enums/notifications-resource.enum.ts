@@ -2,4 +2,5 @@
 export enum NotificationsResource {
   Inbox = 'inbox',
   Preferences = 'preferences',
+  Push = 'push',
 }

@@ -1,8 +1,10 @@
+import type { PushTarget } from '@contracts/identity';
 import type { Page, UserRef } from '@contracts/platform';
 import type {
   EmailTemplate,
   NotificationChannel,
   NotificationType,
+  PushEvent,
   SmsTemplate,
   TemplateParameter,
 } from '../enums/notifications.enum.ts';
@@ -126,4 +128,23 @@ export interface RestoreNotificationsUserInput {
 export interface RestoreNotificationsUserResult {
   userId: string;
   restored: boolean;
+}
+
+/** What a device reports about a push: the tenant, the user and the delivery come from the push data. */
+export interface PushReceiptRequest {
+  tenantId: string;
+  userId: string;
+  deliveryId: string;
+  event: PushEvent;
+}
+
+/** Input of the RPC that wakes a device so the person approves a new one from it. */
+export interface WakeDeviceInput {
+  user: UserRef;
+  target: PushTarget;
+}
+
+/** Whether the push provider accepted the wake push. */
+export interface WakeDeviceResult {
+  sent: boolean;
 }

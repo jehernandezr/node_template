@@ -17,6 +17,7 @@ export enum NotificationsRoute {
   MarkAllRead = 'notifications.inbox.mark-all-read',
   GetPreferences = 'notifications.preferences.get',
   SavePreferences = 'notifications.preferences.save',
+  RecordPushReceipt = 'notifications.push.record-receipt',
 }
 
 /** Identifiers of the internal RPCs of notifications. */
@@ -24,6 +25,7 @@ export enum NotificationsRpc {
   SendMessage = 'notifications.messages.send.v1',
   SendSms = 'notifications.sms.send.v1',
   NotifyUser = 'notifications.users.notify.v1',
+  WakeDevice = 'notifications.push.wake-device.v1',
   WithdrawNotification = 'notifications.users.withdraw-notification.v1',
   EraseUserData = 'notifications.user-data.erase.v1',
   RestoreUserData = 'notifications.user-data.restore.v1',

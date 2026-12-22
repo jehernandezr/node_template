@@ -13,6 +13,18 @@ export enum NotificationChannel {
   Email = 'email',
 }
 
+/** What a device reports about a push it received. */
+export enum PushEvent {
+  Delivered = 'delivered',
+  Opened = 'opened',
+}
+
+/** What a push asks the app to do, carried in its data. */
+export enum PushKind {
+  Notification = 'notification',
+  DeviceApproval = 'device_approval',
+}
+
 /** Frames the server sends over the real-time stream (SSE or Socket.IO). */
 export enum NotificationFrameType {
   Notification = 'notification',
