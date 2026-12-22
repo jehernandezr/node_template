@@ -22,6 +22,7 @@ import { SagaEngineKit } from '@apps/sagas/test-utils';
 import { RecordingParticipants } from '@apps/sagas/test-utils';
 import { SagasRpc } from '@contracts/sagas';
 import { AgreementsRpc } from '@contracts/agreements';
+import { WebhooksRpc } from '@contracts/webhooks';
 import { FilesRpc } from '@contracts/files';
 import type { TenantOnboardingState } from '../tenant-onboarding.saga.ts';
 import { TenantOnboardingSaga } from '../tenant-onboarding.saga.ts';
@@ -59,9 +60,11 @@ const PLACEMENTS = [
   SagasRpc.TenantDirectoryPlace,
   FilesRpc.TenantDirectoryPlace,
   AgreementsRpc.TenantDirectoryPlace,
+  WebhooksRpc.TenantDirectoryPlace,
 ];
 /** Their reversals, in the order in which compensation runs them. */
 const REMOVALS = [
+  WebhooksRpc.TenantDirectoryRemove,
   AgreementsRpc.TenantDirectoryRemove,
   FilesRpc.TenantDirectoryRemove,
   SagasRpc.TenantDirectoryRemove,

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "contracts-webhooks",
+  "sourceRoot": "backend/libs/contracts/webhooks/src",
+  "projectType": "library",
+  "tags": ["type:contracts", "scope:webhooks"],
+  "targets": {
+    "typecheck": {}
+  }
+}

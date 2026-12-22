@@ -95,3 +95,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE DATABASE agreements_shard_1;
 \c agreements_shard_1
 CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE DATABASE webhooks_catalog;
+\c webhooks_catalog
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE webhooks_shard_0;
+\c webhooks_shard_0
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE DATABASE webhooks_shard_1;
+\c webhooks_shard_1
+CREATE EXTENSION IF NOT EXISTS vector;

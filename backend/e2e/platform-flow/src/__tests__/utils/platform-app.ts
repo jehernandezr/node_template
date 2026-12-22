@@ -1,4 +1,5 @@
 import { agreementsService } from '@apps/agreements/test-utils';
+import { webhooksService } from '@apps/webhooks/test-utils';
 import {
   billingService,
   CloseInvoicePeriodsJob,
@@ -32,7 +33,7 @@ import { PlatformServers } from './platform-servers.ts';
 import { PlatformService } from './platform-service.enum.ts';
 
 /**
- * The eight services in one process, over a real PostgreSQL and Valkey, joined by an in-memory bus instead of
+ * The nine services in one process, over a real PostgreSQL and Valkey, joined by an in-memory bus instead of
  * SNS and SQS and by signed HTTP on the internal API. Jobs do not run on their own: the test publishes the outboxes with
  * `settle` and runs by hand the ones it needs, so each step finishes before checking the result.
  */
@@ -50,6 +51,7 @@ export class PlatformApp {
     [PlatformService.Sagas]: sagasService,
     [PlatformService.Files]: filesService,
     [PlatformService.Agreements]: agreementsService,
+    [PlatformService.Webhooks]: webhooksService,
   };
 
   private readonly servers = new PlatformServers();
@@ -116,7 +118,7 @@ export class PlatformApp {
   }
 
   /**
-   * Publishes the outboxes of the eight services and delivers what was published until nothing is in flight, including the
+   * Publishes the outboxes of the nine services and delivers what was published until nothing is in flight, including the
    * messages a delivery produces and the retries.
    * @throws Error if a message ends up in the error queue or the flow does not stop in time.
    */

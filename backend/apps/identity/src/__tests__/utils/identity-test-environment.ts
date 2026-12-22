@@ -15,6 +15,7 @@ export class IdentityTestEnvironment {
     sagas: 'http://sagas.test',
     files: 'http://files.test',
     agreements: 'http://agreements.test',
+    webhooks: 'http://webhooks.test',
   } as const;
 
   /**

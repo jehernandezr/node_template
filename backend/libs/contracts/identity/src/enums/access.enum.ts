@@ -18,6 +18,7 @@ export enum Permission {
   FilesRead = 'files:read',
   FilesWrite = 'files:write',
   AgreementsSign = 'agreements:sign',
+  WebhooksManage = 'webhooks:manage',
   IdentityCustomersRead = 'identity:customers:read',
   IdentityCustomerAccessManage = 'identity:customer-access:manage',
 }

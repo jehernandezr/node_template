@@ -708,5 +708,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Alcanzaste el límite de tu plan. Cambia de plan para continuar.';
 
   @override
+  String get error_webhooks_endpoint_not_found => 'Ese endpoint no existe.';
+
+  @override
+  String get error_webhooks_endpoint_url_not_allowed =>
+      'Usa una dirección HTTPS de internet pública, sin usuario ni contraseña.';
+
+  @override
+  String get error_webhooks_endpoint_limit_reached =>
+      'Tu organización ya tiene todos los endpoints que puede. Elimina uno primero.';
+
+  @override
   String get errorFallback => 'Algo salió mal. Intenta de nuevo.';
 }

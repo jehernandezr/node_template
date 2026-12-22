@@ -3142,6 +3142,7 @@ abstract final class UserAccessSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item87))) {
@@ -3486,6 +3487,7 @@ abstract final class SessionAccessSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item106))) {
@@ -12110,6 +12112,7 @@ abstract final class RoleSummarySchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item321))) {
@@ -12361,6 +12364,7 @@ abstract final class CreateRoleRequestSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item329))) {
@@ -12521,6 +12525,7 @@ abstract final class UpdateRoleRequestSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item334))) {
@@ -13381,6 +13386,7 @@ abstract final class ServiceAccountSummarySchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item358))) {
@@ -13706,6 +13712,7 @@ abstract final class CreateServiceAccountRequestSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item369))) {
@@ -13896,6 +13903,7 @@ abstract final class UpdateServiceAccountRequestSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item375))) {
@@ -15247,6 +15255,7 @@ abstract final class ApiKeyPrincipalSchema {
                     'files:read',
                     'files:write',
                     'agreements:sign',
+                    'webhooks:manage',
                     'identity:customers:read',
                     'identity:customer-access:manage',
                   }.contains(item413))) {
@@ -18889,6 +18898,7 @@ abstract final class ListMembersByPermissionInputSchema {
             'files:read',
             'files:write',
             'agreements:sign',
+            'webhooks:manage',
             'identity:customers:read',
             'identity:customer-access:manage',
           }.contains(value509)) {

@@ -39,7 +39,8 @@ backend/                       backend: all its external dependencies in backend
                                internal-api, scheduling, auth, http, service, flags,
                                search, realtime, quotas, agreements, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
-  apps/<service>/              identity, tasks, notifications, reports, billing, sagas and backoffice-api
+  apps/<service>/              identity, tasks, notifications, reports, billing, sagas, files, agreements,
+                               webhooks and backoffice-api
   e2e/platform-flow/           the six services in one process (platform-flow:e2e)
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
@@ -73,7 +74,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files`, `agreements` and `backoffice-api`. Planned, not built: `assistant`. The identity design is in `docs/design/f4-identity.md`.
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files`, `agreements`, `webhooks` and `backoffice-api`. Planned, not built: `assistant`. The identity design is in `docs/design/f4-identity.md`.
 
 **Structure of each library**
 
@@ -1462,7 +1463,7 @@ export class AdvanceDunningJob extends ScheduledJob {
 **Webhooks and signatures**
 
 - **Incoming webhooks** (built): a route declares `access: Access.signed('<source>')` and is authenticated by that sender's signature instead of a token. The service declares each sender in `HttpModule.forRoot({ webhookSources })`: its name, its `SignatureScheme` (`StandardWebhooksScheme`, or `HmacSha256Scheme` with the provider's headers and encoding), its secrets (two during a rotation) and its tolerance in seconds. `SignatureVerifier` in `@platform/webhooks` checks the signature over the raw body, which `JsonBodyPolicyMiddleware` keeps, that it was signed within the tolerance of now, and that its message id was not accepted before, through a `ReplayGuard` (`ValkeyReplayGuard` across processes, `SET NX PX` for twice the tolerance). Any failure answers `PLATFORM.AUTH.UNAUTHENTICATED`, without saying which check failed. A signed route takes no bearer token and no `idempotencyKey`: the message id already removes the repeats. A service whose contract names a sender it does not declare, or that declares senders without a `ReplayGuard`, refuses to start. Only the services that need them declare them; none does yet.
-- **Outgoing webhooks** (optional module, **planned, not built**): tenants register URLs and events of interest; deliveries follow the Standard Webhooks specification (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with exponential retries through a queue, a record of each delivery, deactivation after repeated failures and secret rotation.
+- **Outgoing webhooks** (`backend/apps/webhooks`, endpoints built, deliveries planned): a tenant registers its endpoints through `/v1/webhooks/endpoints` with `webhooks:manage` and the plan's `webhooks` feature. `webhooks:manage` is an administrative permission, so it requires a second factor, since an endpoint sends the tenant's events outside the platform. An endpoint has an HTTPS address, the event types it receives (`WebhookEventType`) and a signing secret in the Standard Webhooks `whsec_<base64>` form, of 32 random bytes, shown only when it is created or rotated. `EndpointUrlPolicy` refuses addresses without HTTPS, with a user or password, on a local name (`localhost`, `.local`, `.internal`, a name without a dot), on a private, loopback, link-local, shared, documentation or reserved IPv4 range, or on an IPv6 literal. The endpoints live in `webhook_endpoints` in the tenant's shard, under row security, and move with the tenant. Their secrets are sealed with AES-256-GCM under `WEBHOOKS_DATA_KEY`, with the endpoint id as associated data, because the service must read them again to sign. A tenant has at most `WebhooksLimits.endpointsMax` (20). Rotating the secret keeps the previous one signing for `WebhooksLimits.previousSecretHours` (24), so a delivery carries both signatures until the receiver switches. Still planned: the deliveries, which consume the tasks and files events, sign each one with `StandardWebhooksScheme.sign` (`webhook-id`, `webhook-timestamp`, `webhook-signature`), check again at send time that the name resolves to public addresses, retry with exponential backoff through a queue, record each attempt and disable the endpoint after repeated failures.
 
 ## Notifications
 

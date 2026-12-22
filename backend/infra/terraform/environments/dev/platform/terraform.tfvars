@@ -2,7 +2,7 @@ region       = "us-east-1"
 state_bucket = "node-template-dev-tfstate"
 
 # One VPC Lattice service per directory under environments/dev/services, for its internal API.
-services = ["agreements", "backoffice-api", "billing", "files", "identity", "notifications", "reports", "sagas", "tasks"]
+services = ["agreements", "backoffice-api", "billing", "files", "identity", "notifications", "reports", "sagas", "tasks", "webhooks"]
 
 # The services whose API runs on Lambda: their callers invoke the function directly.
 lambda_api_services = ["tasks"]

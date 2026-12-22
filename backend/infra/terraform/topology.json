@@ -635,7 +635,8 @@
       "notifications",
       "reports",
       "sagas",
-      "tasks"
+      "tasks",
+      "webhooks"
     ],
     "notifications": ["identity"],
     "reports": ["billing", "identity", "tasks"],
@@ -646,8 +647,10 @@
       "identity",
       "notifications",
       "reports",
-      "tasks"
+      "tasks",
+      "webhooks"
     ],
-    "tasks": ["billing", "identity"]
+    "tasks": ["billing", "identity"],
+    "webhooks": ["identity"]
   }
 }

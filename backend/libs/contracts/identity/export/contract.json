@@ -34,6 +34,7 @@
         { "name": "FilesRead", "value": "files:read" },
         { "name": "FilesWrite", "value": "files:write" },
         { "name": "AgreementsSign", "value": "agreements:sign" },
+        { "name": "WebhooksManage", "value": "webhooks:manage" },
         { "name": "IdentityCustomersRead", "value": "identity:customers:read" },
         {
           "name": "IdentityCustomerAccessManage",
@@ -989,6 +990,7 @@
         "files:read",
         "files:write",
         "agreements:sign",
+        "webhooks:manage",
         "identity:customers:read",
         "identity:customer-access:manage"
       ],
@@ -2628,6 +2630,7 @@
               "files:read",
               "files:write",
               "agreements:sign",
+              "webhooks:manage",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -2683,6 +2686,7 @@
               "files:read",
               "files:write",
               "agreements:sign",
+              "webhooks:manage",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -2722,6 +2726,7 @@
               "files:read",
               "files:write",
               "agreements:sign",
+              "webhooks:manage",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]
@@ -3561,6 +3566,7 @@
             "files:read",
             "files:write",
             "agreements:sign",
+            "webhooks:manage",
             "identity:customers:read",
             "identity:customer-access:manage"
           ]

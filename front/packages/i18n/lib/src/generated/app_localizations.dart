@@ -1209,6 +1209,24 @@ abstract class AppLocalizations {
   /// **'Alcanzaste el límite de tu plan. Cambia de plan para continuar.'**
   String get error_billing_quota_exceeded;
 
+  /// No description provided for @error_webhooks_endpoint_not_found.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese endpoint no existe.'**
+  String get error_webhooks_endpoint_not_found;
+
+  /// No description provided for @error_webhooks_endpoint_url_not_allowed.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa una dirección HTTPS de internet pública, sin usuario ni contraseña.'**
+  String get error_webhooks_endpoint_url_not_allowed;
+
+  /// No description provided for @error_webhooks_endpoint_limit_reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu organización ya tiene todos los endpoints que puede. Elimina uno primero.'**
+  String get error_webhooks_endpoint_limit_reached;
+
   /// No description provided for @errorFallback.
   ///
   /// In es, this message translates to:

@@ -26,6 +26,7 @@ enum Permission {
   filesRead('files:read'),
   filesWrite('files:write'),
   agreementsSign('agreements:sign'),
+  webhooksManage('webhooks:manage'),
   identityCustomersRead('identity:customers:read'),
   identityCustomerAccessManage('identity:customer-access:manage');
 

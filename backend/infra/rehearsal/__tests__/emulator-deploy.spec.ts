@@ -144,6 +144,7 @@ const SERVICES = [
   'reports',
   'sagas',
   'tasks',
+  'webhooks',
 ];
 const GLOBAL_OUTPUTS: [string, number, string] = [
   'read-global-outputs.sh dev',

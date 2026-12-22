@@ -169,6 +169,7 @@ const depConstraints = [
     'sagas',
     'files',
     'agreements',
+    'webhooks',
   ].map((service) => ({
     sourceTag: `scope:${service}`,
     onlyDependOnLibsWithTags: [

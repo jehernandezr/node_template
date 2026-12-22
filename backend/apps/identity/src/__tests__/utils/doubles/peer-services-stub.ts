@@ -72,6 +72,7 @@ export class PeerServicesStub {
       sagas: url,
       files: url,
       agreements: url,
+      webhooks: url,
     };
   }
 
