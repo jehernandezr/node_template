@@ -69,3 +69,45 @@ run "generated_topology_grants_its_producers" {
     error_message = "The producer of the identity topic must be granted permission to publish."
   }
 }
+
+run "storage_events_need_the_files_bucket" {
+  command = plan
+
+  variables {
+    topology_file = "../../topology.json"
+  }
+
+  assert {
+    condition     = length(aws_cloudwatch_event_rule.storage_objects) == 0
+    error_message = "Without the files bucket no rule routes storage events."
+  }
+}
+
+run "storage_events_reach_the_files_storage_queue" {
+  command = plan
+
+  variables {
+    topology_file = "../../topology.json"
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        alarm_topic_arn = null
+        ses             = null
+        files_bucket    = { name = "nt-dev-files", arn = "arn:aws:s3:::nt-dev-files" }
+      }
+    }
+  }
+
+  assert {
+    condition     = jsondecode(aws_cloudwatch_event_rule.storage_objects[0].event_pattern).detail.bucket.name == ["nt-dev-files"]
+    error_message = "The rule takes the objects of the files bucket only."
+  }
+
+  assert {
+    condition     = strcontains(aws_cloudwatch_event_target.storage_objects[0].input_transformer[0].input_template, "\"type\":\"files.storage.object-created.v1\"")
+    error_message = "The target writes the CloudEvents envelope of the files storage command."
+  }
+}

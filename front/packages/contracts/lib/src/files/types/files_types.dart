@@ -502,6 +502,48 @@ final class FileDeletedPayload {
   int get hashCode => contractHash([tenantId, fileId, deletedAt]);
 }
 
+/// The storage created an object under a key.
+@immutable
+final class StorageObjectCreatedPayload {
+  const StorageObjectCreatedPayload({required this.key, required this.size});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory StorageObjectCreatedPayload.fromJson(Map<String, dynamic> json) {
+    try {
+      return StorageObjectCreatedPayload(
+        key: json['key'] as String,
+        size: (json['size'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid StorageObjectCreatedPayload: $error',
+        json,
+      );
+    }
+  }
+
+  final String key;
+
+  final int size;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'key': key, 'size': size};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(StorageObjectCreatedPayload value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StorageObjectCreatedPayload &&
+          contractEquals(key, other.key) &&
+          contractEquals(size, other.size);
+
+  @override
+  int get hashCode => contractHash([key, size]);
+}
+
 /// User whose trace is anonymized in the files.
 @immutable
 final class EraseFilesUserInput {

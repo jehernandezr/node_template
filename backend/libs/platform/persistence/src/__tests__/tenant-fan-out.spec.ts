@@ -130,6 +130,29 @@ describe('TenantFanOut', () => {
     });
   });
 
+  describe('with one piece of work', () => {
+    it('runs it in its tenant and returns what it returns', async () => {
+      const harness = new FanOutHarness();
+
+      const seen = await harness.fanOut.inTenant(TENANT_A, async () =>
+        Promise.resolve(harness.context.current()?.tenantId),
+      );
+
+      expect(seen).toBe(TENANT_A);
+    });
+
+    it('lets its failure reach the caller without logging it', async () => {
+      const harness = new FanOutHarness();
+
+      await expect(
+        harness.fanOut.inTenant(TENANT_A, () =>
+          Promise.reject(new Error('shard down')),
+        ),
+      ).rejects.toThrow('shard down');
+      expect(harness.logger.entries).toEqual([]);
+    });
+  });
+
   describe('when the run is aborted', () => {
     it('stops before the next item with the abort reason', async () => {
       const harness = new FanOutHarness();

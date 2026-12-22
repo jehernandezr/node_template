@@ -20,6 +20,17 @@ export class TenantFanOut {
   ) {}
 
   /**
+   * Runs one piece of work in a tenant, for a single item that arrives without a request: unlike `each`, a failure
+   * reaches the caller, so a message handler can be retried.
+   * @param tenantId Tenant of the work.
+   * @param fn Work to run.
+   * @returns What `fn` returns.
+   */
+  inTenant<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
+    return this.tenants.run({ tenantId }, fn);
+  }
+
+  /**
    * Runs `fn` for each item in the tenant `tenantOf` names, one after another. Before each item it stops if the run
    * was aborted.
    * @param items Items to run.

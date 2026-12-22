@@ -44,6 +44,16 @@ export enum FilesEvent {
   FileDeleted = 'files.file.deleted.v1',
 }
 
+/** CloudEvents types of the commands files consumes. */
+export enum FilesCommand {
+  StorageObjectCreated = 'files.storage.object-created.v1',
+}
+
+/** Queues files consumes. */
+export enum FilesQueue {
+  Storage = 'files-storage',
+}
+
 /** Topics where files publishes its events. */
 export enum FilesTopic {
   Events = 'files-events',

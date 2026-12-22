@@ -11,6 +11,7 @@ import { FilesTenantMoveManifest } from './adapters/files-tenant-move.manifest.t
 import { filesModuleShardMigrations } from './adapters/migrations/index.ts';
 import { TypeOrmFileMaintenance } from './adapters/typeorm-file-maintenance.ts';
 import { TypeOrmFileRecordRepository } from './adapters/typeorm-file-record.repository.ts';
+import { CompleteStoredObjectUseCase } from './application/complete-stored-object.use-case.ts';
 import { CompleteUploadUseCase } from './application/complete-upload.use-case.ts';
 import { CreateUploadIntentUseCase } from './application/create-upload-intent.use-case.ts';
 import { ExpireAbandonedUploadsUseCase } from './application/expire-abandoned-uploads.use-case.ts';
@@ -28,6 +29,7 @@ import { ReportStorageUsageJob } from './handlers/report-storage-usage.job.ts';
 import { DeleteRetainedFilesJob } from './handlers/delete-retained-files.job.ts';
 import { ResolveMalwareScansJob } from './handlers/resolve-malware-scans.job.ts';
 import { FilesController } from './handlers/files.controller.ts';
+import { StorageEventsConsumer } from './handlers/storage-events.consumer.ts';
 import { FileMaintenance } from './ports/file-maintenance.ts';
 import { FileRecordRepository } from './ports/file-record.repository.ts';
 
@@ -72,6 +74,8 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     },
     CreateUploadIntentUseCase,
     CompleteUploadUseCase,
+    CompleteStoredObjectUseCase,
+    StorageEventsConsumer,
     ResolveMalwareScansUseCase,
     ResolveMalwareScansJob,
     GetFileUseCase,

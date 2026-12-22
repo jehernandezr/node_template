@@ -14,4 +14,5 @@ abstract final class FilesLimits {
   static const int uploadLinkSeconds = 900;
   static const int downloadLinkSeconds = 300;
   static const int retentionMaxDays = 3650;
+  static const int storageKeyMax = 1024;
 }

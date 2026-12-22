@@ -1263,6 +1263,116 @@ extension FileDeletedPayloadValidation on FileDeletedPayload {
   List<FieldError> validate() => FileDeletedPayloadSchema.validate(toJson());
 }
 
+/// Validator for [StorageObjectCreatedPayload] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class StorageObjectCreatedPayloadSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('key')) {
+      final value39 = json['key'];
+      if (value39 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'key'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value39.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'key'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value39.length > 1024) {
+          addFieldError(
+            errors,
+            joinPath(path, 'key'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'key'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('size')) {
+      final value40 = json['size'];
+      if (value40 is! num ||
+          !value40.isFinite ||
+          value40 != value40.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'size'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value40 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'size'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value40 > 5368709120) {
+          addFieldError(
+            errors,
+            joinPath(path, 'size'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'size'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [StorageObjectCreatedPayload] against its contract.
+extension StorageObjectCreatedPayloadValidation on StorageObjectCreatedPayload {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      StorageObjectCreatedPayloadSchema.validate(toJson());
+}
+
 /// Validator for [EraseFilesUserInput] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -1300,9 +1410,9 @@ abstract final class EraseFilesUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value39 = json['user'];
+      final value41 = json['user'];
       UserRefSchema.check(
-        value39,
+        value41,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1369,15 +1479,15 @@ abstract final class EraseFilesUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value40 = json['userId'];
-      if (value40 is! String) {
+      final value42 = json['userId'];
+      if (value42 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value40)) {
+        if (!_pattern0.hasMatch(value42)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1393,15 +1503,15 @@ abstract final class EraseFilesUserResultSchema {
       );
     }
     if (json.containsKey('erasedAt')) {
-      final value41 = json['erasedAt'];
-      if (value41 is! String) {
+      final value43 = json['erasedAt'];
+      if (value43 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern3.hasMatch(value41)) {
+        if (!_pattern3.hasMatch(value43)) {
           addFieldError(
             errors,
             joinPath(path, 'erasedAt'),
@@ -1462,9 +1572,9 @@ abstract final class RestoreFilesUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value42 = json['user'];
+      final value44 = json['user'];
       UserRefSchema.check(
-        value42,
+        value44,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1531,15 +1641,15 @@ abstract final class RestoreFilesUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value43 = json['userId'];
-      if (value43 is! String) {
+      final value45 = json['userId'];
+      if (value45 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value43)) {
+        if (!_pattern0.hasMatch(value45)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1555,8 +1665,8 @@ abstract final class RestoreFilesUserResultSchema {
       );
     }
     if (json.containsKey('restored')) {
-      final value44 = json['restored'];
-      if (value44 is! bool) {
+      final value46 = json['restored'];
+      if (value46 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'restored'),

@@ -122,6 +122,79 @@ describe('file flow', () => {
     ).rejects.toMatchObject({ code: FilesErrorCode.FileNotReady });
   });
 
+  describe('when the storage reports the object', () => {
+    it('accepts the upload the client never completed, once, and publishes FileReady', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness);
+      await harness.client.follow(FilesHarness.signed(created.upload), bytes);
+      const object = {
+        key: `${FilesHarness.TENANT}/${created.file.id}`,
+        size: bytes.length,
+      };
+
+      const status = await harness.completeStored.execute(object);
+      const again = await harness.completeStored.execute(object);
+      const completed = await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(created.file.id)),
+      );
+
+      expect(status).toBe(FileStatus.Ready);
+      expect(again).toBe(FileStatus.Ready);
+      expect(completed.status).toBe(FileStatus.Ready);
+      expect(harness.bus.messages.map((message) => message.type)).toEqual([
+        FilesEvent.FileReady,
+      ]);
+    });
+
+    it('rejects bytes that differ without failing the delivery', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness);
+      const key = `${FilesHarness.TENANT}/${created.file.id}`;
+      await harness.storage.put(
+        key,
+        new Uint8Array([1, 2, 3]),
+        'application/pdf',
+      );
+
+      const status = await harness.completeStored.execute({ key, size: 3 });
+
+      expect(status).toBe(FileStatus.Rejected);
+      await expect(harness.storage.head(key)).resolves.toBeNull();
+    });
+
+    it('ignores an object under a key that names no file of files', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness);
+
+      const results = await Promise.all(
+        [
+          `${FilesHarness.TENANT}/${created.file.id}/extra`,
+          `${FilesHarness.TENANT}/not-an-id`,
+          created.file.id,
+        ].map((key) => harness.completeStored.execute({ key, size: 1 })),
+      );
+
+      expect(results).toEqual([null, null, null]);
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.get.execute(created.file.id),
+        ),
+      ).resolves.toMatchObject({ status: FileStatus.PendingUpload });
+    });
+
+    it('leaves a pending file pending while its object is not there', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness);
+
+      const status = await harness.completeStored.execute({
+        key: `${FilesHarness.TENANT}/${created.file.id}`,
+        size: bytes.length,
+      });
+
+      expect(status).toBe(FileStatus.PendingUpload);
+    });
+  });
+
   it('deletes the record and the bytes and publishes FileDeleted', async () => {
     const harness = new FilesHarness();
     const created = await intent(harness);

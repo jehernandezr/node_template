@@ -25,6 +25,7 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
+import { CompleteStoredObjectUseCase } from '../../application/complete-stored-object.use-case.ts';
 import { CompleteUploadUseCase } from '../../application/complete-upload.use-case.ts';
 import { CreateUploadIntentUseCase } from '../../application/create-upload-intent.use-case.ts';
 import { DeleteFileUseCase } from '../../application/delete-file.use-case.ts';
@@ -107,6 +108,10 @@ export class FilesHarness {
   readonly reportStorage = new ReportStorageUsageUseCase(
     this.maintenance,
     this.usage,
+  );
+  readonly completeStored = new CompleteStoredObjectUseCase(
+    this.complete,
+    new TenantFanOut(this.tenants, new RecordingLogger()),
   );
   readonly resolveScans = new ResolveMalwareScansUseCase(
     this.maintenance,

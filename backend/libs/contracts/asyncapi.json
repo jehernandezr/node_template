@@ -65,6 +65,15 @@
         }
       }
     },
+    "files-storage": {
+      "address": "files-storage",
+      "description": "Queue of files. Objects created in the files bucket, from its event notification.",
+      "messages": {
+        "files.storage.object-created.v1": {
+          "$ref": "#/components/messages/files.storage.object-created.v1"
+        }
+      }
+    },
     "identity-events": {
       "address": "identity-events",
       "description": "Topic of identity. Identity events: users, devices, tenants, memberships, API keys, sessions, alerts and claimed guests. Each service subscribes its own queue.",
@@ -350,6 +359,28 @@
         { "$ref": "#/channels/files-events/messages/files.file.deleted.v1" }
       ],
       "x-producers": ["files"]
+    },
+    "files-storage.receive": {
+      "action": "receive",
+      "channel": { "$ref": "#/channels/files-storage" },
+      "summary": "files consumes the queue.",
+      "messages": [
+        {
+          "$ref": "#/channels/files-storage/messages/files.storage.object-created.v1"
+        }
+      ],
+      "x-consumer": "files"
+    },
+    "files-storage.send": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/files-storage" },
+      "summary": "Commands received by files.",
+      "messages": [
+        {
+          "$ref": "#/channels/files-storage/messages/files.storage.object-created.v1"
+        }
+      ],
+      "x-producers": []
     },
     "identity-events.publish": {
       "action": "send",
@@ -725,6 +756,18 @@
           "$ref": "files/export/contract.json#/schemas/FileDeletedPayload"
         },
         "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "files"
+      },
+      "files.storage.object-created.v1": {
+        "name": "files.storage.object-created.v1",
+        "title": "files.storage.object-created.v1",
+        "summary": "An object was created in the files bucket; completes the upload it belongs to.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "files/export/contract.json#/schemas/StorageObjectCreatedPayload"
+        },
+        "x-kind": "command",
         "x-version": 1,
         "x-owner": "files"
       },

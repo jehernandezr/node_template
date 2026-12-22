@@ -213,6 +213,27 @@ enum FilesEvent {
   }
 }
 
+/// Enum `FilesCommand` of the `files` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum FilesCommand {
+  storageObjectCreated('files.storage.object-created.v1');
+
+  const FilesCommand(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static FilesCommand? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Enum `FilesTopic` of the `files` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
@@ -227,6 +248,27 @@ enum FilesTopic {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static FilesTopic? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `FilesQueue` of the `files` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum FilesQueue {
+  storage('files-storage');
+
+  const FilesQueue(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static FilesQueue? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

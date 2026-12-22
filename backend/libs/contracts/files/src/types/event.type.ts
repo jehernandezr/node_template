@@ -10,6 +10,12 @@ export interface FileReadyPayload {
   readyAt: string;
 }
 
+/** The storage created an object, as its own event notification reports it. */
+export interface StorageObjectCreatedPayload {
+  key: string;
+  size: number;
+}
+
 /** A file and its bytes were deleted. */
 export interface FileDeletedPayload {
   tenantId: string;
