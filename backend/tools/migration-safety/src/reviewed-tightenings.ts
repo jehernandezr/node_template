@@ -25,6 +25,10 @@ export class ReviewedTightenings {
       'AddCustomerPhones1795001400004',
       'the unique phone key covers only rows with a phone, a column the same migration adds and the previous release never writes, so every row it writes passes',
     ],
+    [
+      'AddLongJobPlacement1794800001108',
+      'the check covers only placement, a column the same migration adds with the default worker, which the check allows and the previous release never writes',
+    ],
   ]);
 
   /**
