@@ -48,6 +48,20 @@ const contract: JsonObject = {
       access: { kind: 'public' },
       description: 'Deletes.',
     },
+    {
+      id: 'tasks.gateway-event.receive',
+      method: 'POST',
+      path: '/v1/webhooks/gateway',
+      pathParams: [],
+      requestLocation: 'body',
+      queryParams: [],
+      request: null,
+      response: null,
+      successStatus: 204,
+      errors: [],
+      access: { kind: 'signed', source: 'gateway' },
+      description: 'Receives a gateway event.',
+    },
   ],
 };
 
@@ -107,6 +121,13 @@ describe('OpenApiBuilder', () => {
       },
       responses: { '204': { description: 'No content.' } },
     });
+    expect(call).not.toHaveProperty('security');
+  });
+
+  it('names the webhook sender of a signed route instead of a bearer security', () => {
+    const call = document.paths['/v1/webhooks/gateway']?.['post'];
+
+    expect(call).toMatchObject({ 'x-webhook-source': 'gateway' });
     expect(call).not.toHaveProperty('security');
   });
 

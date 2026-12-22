@@ -16,3 +16,5 @@ export { PaymentsController } from './payments.controller.ts';
 export { RawEchoController } from './raw-echo.controller.ts';
 export { DEMO_CONTROLLERS } from './demo-controllers.ts';
 export { HeldController } from './held.controller.ts';
+export { GatewayEventsController } from './gateway-events.controller.ts';
+export { WebhookDoublesModule } from './webhook-doubles.module.ts';

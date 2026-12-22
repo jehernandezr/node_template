@@ -73,9 +73,12 @@ export class EndpointDecorator {
     if (options.idempotencyKey === undefined) {
       return;
     }
-    if (route.access.kind === AccessKind.Public) {
+    if (
+      route.access.kind === AccessKind.Public ||
+      route.access.kind === AccessKind.Signed
+    ) {
       throw new Error(
-        `Public route ${route.id} cannot declare idempotencyKey: a key needs an actor to scope it`,
+        `Route ${route.id} with ${route.access.kind} access cannot declare idempotencyKey: a key needs an actor to scope it`,
       );
     }
     if (route.method === HttpMethod.Get) {

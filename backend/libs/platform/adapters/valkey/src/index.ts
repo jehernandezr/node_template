@@ -42,6 +42,7 @@ export * from './valkey-bloom-filter-options.ts';
 export * from './valkey-bloom-filter.ts';
 export * from './valkey-bloom-filter-factory.ts';
 export * from './valkey-job-lock.ts';
+export * from './valkey-replay-guard.ts';
 export * from './valkey-health-indicator.ts';
 export * from './auth/index.ts';
 export * from './realtime/valkey-presence-tracker.ts';

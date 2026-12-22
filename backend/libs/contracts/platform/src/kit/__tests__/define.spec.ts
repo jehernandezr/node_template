@@ -21,6 +21,14 @@ import { defineErrorCatalog } from '../error-catalog.ts';
 const ItemRequest = z.strictObject({ itemId: IdSchema, name: z.string() });
 
 describe('Access', () => {
+  it('builds a signed requirement that names its webhook sender, and refuses a blank one', () => {
+    expect(Access.signed('gateway')).toEqual({
+      kind: AccessKind.Signed,
+      source: 'gateway',
+    });
+    expect(() => Access.signed(' ')).toThrow('names its webhook source');
+  });
+
   it('builds public and authenticated requirements', () => {
     expect(Access.public()).toEqual({ kind: AccessKind.Public });
     expect(Access.authenticated()).toEqual({ kind: AccessKind.Authenticated });

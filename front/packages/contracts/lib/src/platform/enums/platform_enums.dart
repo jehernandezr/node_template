@@ -440,7 +440,8 @@ enum HttpMethod {
 enum AccessKind {
   public('public'),
   authenticated('authenticated'),
-  customer('customer');
+  customer('customer'),
+  signed('signed');
 
   const AccessKind(this.wireCode);
 

@@ -21,4 +21,6 @@ export interface AccessRequirement {
   readonly flags?: readonly string[];
   /** On a customer route, whether a guest's session passes too; without it only customers with an account pass. */
   readonly guests?: boolean;
+  /** On a signed route, the name of the webhook sender whose signature it checks. */
+  readonly source?: string;
 }

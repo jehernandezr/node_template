@@ -182,7 +182,8 @@
       "values": [
         { "name": "Public", "value": "public" },
         { "name": "Authenticated", "value": "authenticated" },
-        { "name": "Customer", "value": "customer" }
+        { "name": "Customer", "value": "customer" },
+        { "name": "Signed", "value": "signed" }
       ]
     },
     "MessageKind": {

@@ -21,6 +21,7 @@ import { ValkeyConnectionResolver } from '../valkey-connection-resolver.ts';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
 import { ValkeyHealthIndicator } from '../valkey-health-indicator.ts';
 import { ValkeyJobLock } from '../valkey-job-lock.ts';
+import { ValkeyReplayGuard } from '../valkey-replay-guard.ts';
 import { ValkeyWriteGate } from '../valkey-write-gate.ts';
 import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 import { ValkeyRateLimiter } from '../valkey-rate-limiter.ts';
@@ -232,6 +233,14 @@ export class ValkeyProviders {
         inject: [ValkeyCommandExecutor, ValkeyKeyspace, RandomSource],
       },
       {
+        provide: ValkeyReplayGuard,
+        useFactory: (
+          executor: ValkeyCommandExecutor,
+          keyspace: ValkeyKeyspace,
+        ) => new ValkeyReplayGuard(executor, keyspace),
+        inject: [ValkeyCommandExecutor, ValkeyKeyspace],
+      },
+      {
         provide: ValkeyWriteGate,
         useFactory: (
           executor: ValkeyCommandExecutor,
@@ -269,6 +278,7 @@ export class ValkeyProviders {
       ValkeyAuthRevocationFeed,
       ValkeyBloomFilterFactory,
       ValkeyJobLock,
+      ValkeyReplayGuard,
       ValkeyWriteGate,
       ValkeyHealthIndicator,
       ValkeySubscriberSource,

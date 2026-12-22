@@ -71,4 +71,14 @@ export const Access = {
     }
     return Object.freeze(requirement);
   },
+  /**
+   * Route of an incoming webhook, authenticated by the signature of the named sender instead of a token; the service
+   * declares the sender, its scheme and its secrets in `HttpModule`.
+   */
+  signed(source: string): AccessRequirement {
+    if (source.trim() === '') {
+      throw new Error('A signed route names its webhook source');
+    }
+    return Object.freeze({ kind: AccessKind.Signed, source });
+  },
 } as const;

@@ -13,7 +13,6 @@
   "no-shard-scope": [],
   "no-undefined-absence": [
     "libs/platform/adapters/postgres/src/entities/bigint-number.transformer.ts",
-    "libs/platform/http/src/json-body-reader.ts",
     "libs/platform/persistence/src/transformers/timestamp-transformer.ts"
   ],
   "no-hand-written-sql": [],

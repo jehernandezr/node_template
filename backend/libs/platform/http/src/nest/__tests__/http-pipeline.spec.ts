@@ -1,4 +1,6 @@
+import { Clock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { StandardWebhooksScheme } from '@platform/webhooks';
 import {
   AuthMethodReference,
   Permission,
@@ -17,6 +19,8 @@ import { ViewerAddress } from '../../__tests__/utils/index.ts';
 import {
   DEMO_CONTROLLERS,
   demoContract,
+  GatewayEventsController,
+  WebhookDoublesModule,
   DemoErrorCode,
   DemoResource,
   ListItemsRoute,
@@ -275,6 +279,101 @@ describe('HTTP pipeline', () => {
 
       expect(response.status).toBe(204);
       expect(response.headers.get('set-cookie')).toContain('Max-Age=0');
+    });
+  });
+
+  describe('signed webhook routes', () => {
+    const scheme = new StandardWebhooksScheme();
+    const signed = (
+      id: string,
+      body: string,
+      options: { secret?: string; offsetMs?: number } = {},
+    ) => {
+      const at = new Date(
+        app.app.get(Clock).now().getTime() + (options.offsetMs ?? 0),
+      );
+      return {
+        headers: {
+          'content-type': 'application/json',
+          'webhook-id': id,
+          'webhook-timestamp': String(Math.floor(at.getTime() / 1000)),
+          'webhook-signature': scheme.sign(
+            options.secret ?? WebhookDoublesModule.SECRET,
+            id,
+            at,
+            Buffer.from(body, 'utf8'),
+          ),
+        },
+        rawBody: body,
+      };
+    };
+
+    it('runs the handler for a request the declared sender signed, without a token', async () => {
+      const id = ids.next().toString();
+
+      const response = await app.client.post(
+        '/v1/webhooks/gateway',
+        signed(id, '{"event":"payment.approved"}'),
+      );
+
+      expect(response.status).toBe(204);
+      expect(app.app.get(GatewayEventsController).received).toContain(
+        'payment.approved',
+      );
+    });
+
+    it('answers 401 to a replayed, tampered, stale or unsigned request', async () => {
+      const id = ids.next().toString();
+      const request = signed(id, '{"event":"payment.approved"}');
+      await app.client.post('/v1/webhooks/gateway', request);
+      const other = `whsec_${Buffer.from('other').toString('base64')}`;
+
+      const answers = await Promise.all([
+        app.client.post('/v1/webhooks/gateway', request),
+        app.client.post('/v1/webhooks/gateway', {
+          ...request,
+          rawBody: '{"event":"payment.refunded"}',
+        }),
+        app.client.post(
+          '/v1/webhooks/gateway',
+          signed(ids.next().toString(), '{"event":"old"}', {
+            offsetMs: -301_000,
+          }),
+        ),
+        app.client.post(
+          '/v1/webhooks/gateway',
+          signed(ids.next().toString(), '{"event":"forged"}', {
+            secret: other,
+          }),
+        ),
+        app.client.post('/v1/webhooks/gateway', {
+          body: { event: 'unsigned' },
+        }),
+      ]);
+
+      for (const response of answers) {
+        expect(response.status).toBe(401);
+        expect(response.body).toMatchObject({
+          code: 'PLATFORM.AUTH.UNAUTHENTICATED',
+        });
+      }
+      expect(app.app.get(GatewayEventsController).received).not.toEqual(
+        expect.arrayContaining([
+          'payment.refunded',
+          'old',
+          'forged',
+          'unsigned',
+        ]),
+      );
+    });
+
+    it('ignores a bearer token: only the signature authenticates the route', async () => {
+      const response = await app.client.post('/v1/webhooks/gateway', {
+        headers: { authorization: `Bearer ${await app.tokenFor()}` },
+        body: { event: 'with-token' },
+      });
+
+      expect(response.status).toBe(401);
     });
   });
 
@@ -669,5 +768,32 @@ describe('HTTP pipeline startup', () => {
     await expect(
       HttpTestApp.start({ controllers: [UncoveredController], contract }),
     ).rejects.toThrow('DEMO.OTHER.CODE');
+  });
+
+  it('refuses to start when a signed route names a sender the module does not declare', async () => {
+    const unknownSender = defineRoute({
+      id: 'demo.unknown-sender.receive',
+      method: HttpMethod.Post,
+      path: '/v1/webhooks/unknown',
+      successStatus: 204,
+      access: Access.signed('unknown'),
+      description: 'Signed route of a sender nobody declared.',
+    });
+    const contract = defineServiceContract({
+      service: 'demo',
+      description: 'Contract with a signed route of an undeclared sender.',
+      routes: { unknownSender },
+    });
+    @Resource(DemoResource.Items)
+    class UnknownSenderController {
+      @Endpoint(unknownSender)
+      receive() {
+        return undefined;
+      }
+    }
+
+    await expect(
+      HttpTestApp.start({ controllers: [UnknownSenderController], contract }),
+    ).rejects.toThrow('demo.unknown-sender.receive (unknown)');
   });
 });

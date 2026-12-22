@@ -1461,11 +1461,8 @@ export class AdvanceDunningJob extends ScheduledJob {
 
 **Webhooks and signatures**
 
-**Planned, not built.** The `Webhooks` plan feature exists; the verification and delivery do not.
-
-- A reusable `SignatureVerifier` with swappable schemes (HMAC-SHA256, Standard Webhooks, per-provider schemes) that checks the signature, the time window and a nonce in Valkey against replays.
-- **Incoming webhooks**: a route declares that it is authenticated by a signature instead of a token. Only the services that need them declare them.
-- **Outgoing webhooks** (optional module): tenants register URLs and events of interest; deliveries follow the Standard Webhooks specification (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with exponential retries through a queue, a record of each delivery, deactivation after repeated failures and secret rotation.
+- **Incoming webhooks** (built): a route declares `access: Access.signed('<source>')` and is authenticated by that sender's signature instead of a token. The service declares each sender in `HttpModule.forRoot({ webhookSources })`: its name, its `SignatureScheme` (`StandardWebhooksScheme`, or `HmacSha256Scheme` with the provider's headers and encoding), its secrets (two during a rotation) and its tolerance in seconds. `SignatureVerifier` in `@platform/webhooks` checks the signature over the raw body, which `JsonBodyPolicyMiddleware` keeps, that it was signed within the tolerance of now, and that its message id was not accepted before, through a `ReplayGuard` (`ValkeyReplayGuard` across processes, `SET NX PX` for twice the tolerance). Any failure answers `PLATFORM.AUTH.UNAUTHENTICATED`, without saying which check failed. A signed route takes no bearer token and no `idempotencyKey`: the message id already removes the repeats. A service whose contract names a sender it does not declare, or that declares senders without a `ReplayGuard`, refuses to start. Only the services that need them declare them; none does yet.
+- **Outgoing webhooks** (optional module, **planned, not built**): tenants register URLs and events of interest; deliveries follow the Standard Webhooks specification (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with exponential retries through a queue, a record of each delivery, deactivation after repeated failures and secret rotation.
 
 ## Notifications
 

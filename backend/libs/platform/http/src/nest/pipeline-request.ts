@@ -13,4 +13,6 @@ export interface PipelineRequest extends HttpRequestView {
   [HttpRequestKey.ClientInfo]?: ClientInfo;
   /** Written by `EndpointGuard`; absent in a controller without `@Endpoint`. */
   [HttpRequestKey.Call]?: EndpointCall;
+  /** Written by `JsonBodyPolicyMiddleware` when the request has a body. */
+  [HttpRequestKey.RawBody]?: Uint8Array;
 }

@@ -56,6 +56,17 @@ export const CreateTransferRoute = defineRoute({
   description: 'Creates a transfer; accepts an optional Idempotency-Key.',
 });
 
+export const ReceiveGatewayEventRoute = defineRoute({
+  id: 'demo.gateway-events.receive',
+  method: HttpMethod.Post,
+  path: '/v1/webhooks/gateway',
+  request: z.strictObject({ event: z.string() }),
+  successStatus: 204,
+  access: Access.signed('gateway'),
+  description:
+    'Receives an event of the gateway, signed with Standard Webhooks.',
+});
+
 export const ListItemsRoute = defineRoute({
   id: 'demo.items.list',
   method: HttpMethod.Get,
@@ -211,6 +222,7 @@ export const demoContract = defineServiceContract({
     createItem: CreateItemRoute,
     createPayment: CreatePaymentRoute,
     createTransfer: CreateTransferRoute,
+    receiveGatewayEvent: ReceiveGatewayEventRoute,
     listItems: ListItemsRoute,
     getMe: GetMeRoute,
     readSecret: ReadSecretRoute,
