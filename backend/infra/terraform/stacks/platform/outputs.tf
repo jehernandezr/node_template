@@ -65,12 +65,13 @@ output "realtime_alb" {
 }
 
 output "files_bucket" {
-  description = "User files bucket: name, arn, kms_key_arn and read_write_policy_json. Null if it was not created."
+  description = "User files bucket: name, arn, kms_key_arn, read_write_policy_json and whether GuardDuty scans it (malware_protection). Null if it was not created."
   value = length(module.files_bucket) == 0 ? null : {
     name                   = module.files_bucket[0].bucket_id
     arn                    = module.files_bucket[0].bucket_arn
     kms_key_arn            = module.files_bucket[0].kms_key_arn
     read_write_policy_json = module.files_bucket[0].read_write_policy_json
+    malware_protection     = module.files_bucket[0].malware_protection
   }
 }
 

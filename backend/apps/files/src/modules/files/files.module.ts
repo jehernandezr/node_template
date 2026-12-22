@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { S3FileStorageFactory } from '@platform/adapters-aws';
-import { FileStorage, ServedLinks } from '@platform/files';
+import { FileStorage, MalwareScanner, ServedLinks } from '@platform/files';
 import { ServedLinksController } from '@platform/files/nest';
 import { Clock } from '@platform/kernel';
 import { PersistenceModule } from '@platform/persistence/nest';
@@ -18,6 +18,7 @@ import { PurgeErasedUploadersUseCase } from './application/purge-erased-uploader
 import { ReportStorageUsageUseCase } from './application/report-storage-usage.use-case.ts';
 import { DeleteRetainedFilesUseCase } from './application/delete-retained-files.use-case.ts';
 import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
+import { ResolveMalwareScansUseCase } from './application/resolve-malware-scans.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
 import { GetFileUseCase } from './application/get-file.use-case.ts';
 import { ExpireAbandonedUploadsJob } from './handlers/expire-abandoned-uploads.job.ts';
@@ -25,13 +26,14 @@ import { FilesInternalHandler } from './handlers/files.internal.ts';
 import { PurgeErasedUploadersJob } from './handlers/purge-erased-uploaders.job.ts';
 import { ReportStorageUsageJob } from './handlers/report-storage-usage.job.ts';
 import { DeleteRetainedFilesJob } from './handlers/delete-retained-files.job.ts';
+import { ResolveMalwareScansJob } from './handlers/resolve-malware-scans.job.ts';
 import { FilesController } from './handlers/files.controller.ts';
 import { FileMaintenance } from './ports/file-maintenance.ts';
 import { FileRecordRepository } from './ports/file-record.repository.ts';
 
 /**
- * files module: the file records, their use cases and the storage `FILES_STORAGE`
- * names. With `memory` it also serves its own signed links. `ServedLinksController`
+ * files module: the file records, their use cases, the storage `FILES_STORAGE`
+ * names and the malware scanner `FILES_MALWARE_SCAN` names. With `memory` it also serves its own signed links. `ServedLinksController`
  * is registered first: otherwise `GET /v1/files/{fileId}` takes `/v1/files/links`.
  */
 @Module({
@@ -62,8 +64,16 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
       ) => selector.select(settings.values, links),
       inject: [FileStorageSelector, FilesSettings, ServedLinks],
     },
+    {
+      provide: MalwareScanner,
+      useFactory: (selector: FileStorageSelector, settings: FilesSettings) =>
+        selector.scanner(settings.values),
+      inject: [FileStorageSelector, FilesSettings],
+    },
     CreateUploadIntentUseCase,
     CompleteUploadUseCase,
+    ResolveMalwareScansUseCase,
+    ResolveMalwareScansJob,
     GetFileUseCase,
     GetDownloadLinkUseCase,
     DeleteFileUseCase,

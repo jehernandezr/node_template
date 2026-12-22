@@ -102,6 +102,12 @@ variable "files_cors_allowed_origins" {
   default     = []
 }
 
+variable "files_malware_protection" {
+  description = "Turns on GuardDuty Malware Protection for the files bucket; the services with files_access then read its verdicts (FILES_MALWARE_SCAN=guardduty)."
+  type        = bool
+  default     = false
+}
+
 variable "ses_domain" {
   description = "SES sender domain. Null creates neither SES nor the email events queue (messaging stack)."
   type        = string
@@ -174,8 +180,8 @@ variable "services" {
   }
 
   validation {
-    condition     = alltrue([for service in var.services : !can(regex("^(api|db|ecs|github|openobserve|rds|vpc)(-|$)", service))])
-    error_message = "A service name cannot be api, db, ecs, github, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
+    condition     = alltrue([for service in var.services : !can(regex("^(api|db|ecs|github|malware|openobserve|rds|vpc)(-|$)", service))])
+    error_message = "A service name cannot be api, db, ecs, github, malware, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
   }
 }
 

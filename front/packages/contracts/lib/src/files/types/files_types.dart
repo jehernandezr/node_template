@@ -23,6 +23,7 @@ final class StoredFileView {
     required this.createdBy,
     this.sha256,
     this.deleteAfter,
+    this.rejection,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -43,6 +44,13 @@ final class StoredFileView {
         deleteAfter: json['deleteAfter'] == null
             ? null
             : DateTime.parse(json['deleteAfter'] as String),
+        rejection: json['rejection'] == null
+            ? null
+            : decodeEnum(
+                json['rejection'],
+                FileRejection.tryParse,
+                'FileRejection',
+              ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid StoredFileView: $error', json);
@@ -70,6 +78,8 @@ final class StoredFileView {
 
   final DateTime? deleteAfter;
 
+  final FileRejection? rejection;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -83,6 +93,7 @@ final class StoredFileView {
     'sha256': ?sha256,
     if (deleteAfter case final value?)
       'deleteAfter': value.toUtc().toIso8601String(),
+    if (rejection case final value?) 'rejection': value.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -101,7 +112,8 @@ final class StoredFileView {
           contractEquals(readyAt, other.readyAt) &&
           contractEquals(createdBy, other.createdBy) &&
           contractEquals(sha256, other.sha256) &&
-          contractEquals(deleteAfter, other.deleteAfter);
+          contractEquals(deleteAfter, other.deleteAfter) &&
+          contractEquals(rejection, other.rejection);
 
   @override
   int get hashCode => contractHash([
@@ -115,6 +127,7 @@ final class StoredFileView {
     createdBy,
     sha256,
     deleteAfter,
+    rejection,
   ]);
 }
 

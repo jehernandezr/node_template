@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { FileStatus } from '../enums/files.enum.ts';
+import type { FileRejection, FileStatus } from '../enums/files.enum.ts';
 
 /** A file of the organization. Its bytes live in the storage; this is its metadata. */
 export interface StoredFileView {
@@ -17,6 +17,8 @@ export interface StoredFileView {
   sha256?: string;
   /** When the file is deleted by its retention; absent when it is kept until deleted. */
   deleteAfter?: string;
+  /** Why the upload was refused; present only while the file is rejected. */
+  rejection?: FileRejection;
 }
 
 /** Request to upload a file: what the client will send. */

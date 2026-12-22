@@ -146,6 +146,7 @@
       "FILES_BUCKET": "optional",
       "FILES_ERASURE_GRACE_DAYS": "optional",
       "FILES_LINK_SECRET": "optional",
+      "FILES_MALWARE_SCAN": "optional",
       "FILES_PUBLIC_BASE_URL": "optional",
       "FILES_STORAGE": "optional",
       "HTTP_MAX_IN_FLIGHT": "optional",

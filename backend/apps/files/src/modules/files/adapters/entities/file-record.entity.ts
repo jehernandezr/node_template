@@ -39,6 +39,9 @@ export class FileRecordEntity extends AuditedEntity {
   })
   multipartUploadId!: string | null;
 
+  @Column({ type: 'varchar', length: 16, name: 'rejection', nullable: true })
+  rejection!: string | null;
+
   @Column({ type: 'timestamptz', name: 'delete_after', nullable: true })
   deleteAfter!: Date | null;
 }

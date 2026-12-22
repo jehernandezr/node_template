@@ -8,4 +8,6 @@ export enum FilesJob {
   ReportStorageUsage = 'files.report-storage-usage',
   /** Deletes the files whose retention ended, with a `FileDeleted` each. */
   DeleteRetainedFiles = 'files.delete-retained-files',
+  /** Settles the files waiting for their malware scan once the scanner has a verdict. */
+  ResolveMalwareScans = 'files.resolve-malware-scans',
 }

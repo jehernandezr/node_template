@@ -569,6 +569,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The uploaded file does not match what was announced. Upload it again.';
 
   @override
+  String get error_files_upload_malware =>
+      'The security scan rejected the uploaded file. Upload another one.';
+
+  @override
   String get error_notifications_inbox_not_found =>
       'We could not find that notification.';
 

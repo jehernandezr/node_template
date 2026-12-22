@@ -999,6 +999,12 @@ abstract class AppLocalizations {
   /// **'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.'**
   String get error_files_upload_mismatch;
 
+  /// No description provided for @error_files_upload_malware.
+  ///
+  /// In es, this message translates to:
+  /// **'El análisis de seguridad rechazó el archivo subido. Sube otro.'**
+  String get error_files_upload_malware;
+
   /// No description provided for @error_notifications_inbox_not_found.
   ///
   /// In es, this message translates to:

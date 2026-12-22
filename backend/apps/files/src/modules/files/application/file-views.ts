@@ -30,6 +30,7 @@ export class FileViews {
       ...(state.deleteAfter === undefined
         ? {}
         : { deleteAfter: state.deleteAfter.toISOString() }),
+      ...(state.rejection === undefined ? {} : { rejection: state.rejection }),
     };
   }
 

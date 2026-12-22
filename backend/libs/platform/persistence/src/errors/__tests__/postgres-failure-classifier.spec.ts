@@ -23,6 +23,22 @@ describe('PostgresFailureClassifier', () => {
     },
   );
 
+  it.each([
+    'Connection terminated unexpectedly',
+    'Connection terminated due to connection timeout',
+    'Client has encountered a connection error and is not queryable',
+  ])('treats the lost connection "%s" as transient', (message) => {
+    expect(PostgresFailureClassifier.classify(new Error(message))).toBe(
+      FailureKind.Transient,
+    );
+  });
+
+  it('leaves other driver errors without a code permanent', () => {
+    expect(
+      PostgresFailureClassifier.classify(new Error('syntax is wrong')),
+    ).toBe(FailureKind.Permanent);
+  });
+
   it('reads the SQLSTATE of an error with five-character codes only', () => {
     expect(
       PostgresFailureClassifier.sqlStateOf(

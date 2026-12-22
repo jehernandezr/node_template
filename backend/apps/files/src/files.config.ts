@@ -9,6 +9,7 @@ import {
 import { internalHttpConfigSchema } from '@platform/service';
 import { FilesDefaults } from './shared/constants/files-defaults.constants.ts';
 import { FileStorageKind } from './shared/enums/file-storage-kind.enum.ts';
+import { MalwareScanKind } from './shared/enums/malware-scan-kind.enum.ts';
 
 /** Outside `local`, the bytes live in the region's bucket only; `memory` keeps them in one process. */
 const STORAGE = new EnvironmentAllowance<FileStorageKind>('FILES_STORAGE', {
@@ -28,6 +29,11 @@ export const filesConfigSchema = serviceConfigSchema
     FILES_LINK_SECRET: secret({ minLength: 32 }).optional(),
     /** Public base URL of this service, where `memory` links point. */
     FILES_PUBLIC_BASE_URL: z.url().default('http://localhost:3007'),
+    /**
+     * Malware scan of each upload: `none`, or `guardduty`, which reads the verdict GuardDuty Malware Protection tags
+     * on the objects of `FILES_BUCKET` and so needs `FILES_STORAGE=s3`.
+     */
+    FILES_MALWARE_SCAN: z.enum(MalwareScanKind).default(MalwareScanKind.None),
     /** Days an erased user stays hidden, and restorable, before the purge anonymizes it in the files. */
     FILES_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
       FilesDefaults.erasureGraceDays,
@@ -35,6 +41,16 @@ export const filesConfigSchema = serviceConfigSchema
   })
   .superRefine((config, ctx) => {
     STORAGE.check(config.DEPLOY_ENVIRONMENT, config.FILES_STORAGE, ctx);
+    if (
+      config.FILES_MALWARE_SCAN === MalwareScanKind.GuardDuty &&
+      config.FILES_STORAGE !== FileStorageKind.S3
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FILES_MALWARE_SCAN'],
+        message: 'FILES_MALWARE_SCAN=guardduty needs FILES_STORAGE=s3',
+      });
+    }
   });
 
 export type FilesConfig = z.output<typeof filesConfigSchema>;

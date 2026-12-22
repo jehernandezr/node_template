@@ -4,6 +4,7 @@ export enum FilesErrorCode {
   FileNotReady = 'FILES.FILE.NOT_READY',
   UploadMissing = 'FILES.UPLOAD.MISSING',
   UploadMismatch = 'FILES.UPLOAD.MISMATCH',
+  UploadMalware = 'FILES.UPLOAD.MALWARE',
 }
 
 /** Identifiers of the public routes of files. */

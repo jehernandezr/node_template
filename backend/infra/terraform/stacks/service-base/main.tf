@@ -312,10 +312,12 @@ locals {
     )
   }
 
-  # Variables of one component only: the files bucket where it asked for it and the queue of a worker or consumer.
+  # Variables of one component only: the files bucket where it asked for it, with its malware scan when GuardDuty
+  # protects it, and the queue of a worker or consumer.
   component_environment = {
     for key, c in local.components : key => merge(
       c.files ? { FILES_BUCKET = try(local.platform.files_bucket.name, "") } : {},
+      c.files && try(local.platform.files_bucket.malware_protection, false) ? { FILES_MALWARE_SCAN = "guardduty" } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
     )
   }

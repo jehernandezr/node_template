@@ -36,10 +36,11 @@ export const CompleteUploadRoute = defineRoute({
     FilesErrorCode.FileNotFound,
     FilesErrorCode.UploadMissing,
     FilesErrorCode.UploadMismatch,
+    FilesErrorCode.UploadMalware,
   ],
   access: Access.authenticated({ permissions: [Permission.FilesWrite] }),
   description:
-    'Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.',
+    'Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type, and accepts the file or leaves it scanning for malware; repeating it returns the same file.',
 });
 
 /** `GET /v1/files/{fileId}`: metadata of a file. */

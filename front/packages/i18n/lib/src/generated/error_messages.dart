@@ -97,6 +97,7 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'FILES.FILE.NOT_READY' => l10n.error_files_file_not_ready,
     'FILES.UPLOAD.MISSING' => l10n.error_files_upload_missing,
     'FILES.UPLOAD.MISMATCH' => l10n.error_files_upload_mismatch,
+    'FILES.UPLOAD.MALWARE' => l10n.error_files_upload_malware,
     'IDENTITY.AUTH.INVALID_CREDENTIALS' =>
       l10n.error_identity_auth_invalid_credentials,
     'IDENTITY.MFA.TOKEN_INVALID' => l10n.error_identity_mfa_token_invalid,

@@ -37,6 +37,7 @@ export * from './secrets/secrets-manager-secret-initializer.ts';
 export * from './secrets/secrets-manager-secret-source.ts';
 export * from './s3/s3-file-storage.ts';
 export * from './s3/s3-file-storage-factory.ts';
+export * from './s3/s3-tag-malware-scanner.ts';
 export * from './ses/inbound-email.ts';
 export * from './ses/mime-plain-text.ts';
 export * from './ses/outbound-email.ts';

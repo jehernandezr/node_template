@@ -2,10 +2,14 @@ import type { FileLink } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 import {
   InMemoryFileStorage,
+  MalwareVerdict,
   ServedLinks,
   type SignedUrl,
 } from '@platform/files';
-import { ServedLinkFollower } from '@platform/files/test-utils';
+import {
+  ScriptedMalwareScanner,
+  ServedLinkFollower,
+} from '@platform/files/test-utils';
 import {
   FixedClock,
   InMemoryTransactionManager,
@@ -31,6 +35,7 @@ import { InMemoryFileMaintenance } from './doubles/in-memory-file-maintenance.ts
 import { ReportStorageUsageUseCase } from '../../application/report-storage-usage.use-case.ts';
 import { RecordingUsageRecorder } from './doubles/recording-usage-recorder.ts';
 import { DeleteRetainedFilesUseCase } from '../../application/delete-retained-files.use-case.ts';
+import { ResolveMalwareScansUseCase } from '../../application/resolve-malware-scans.use-case.ts';
 import { InMemoryFileRecordRepository } from './doubles/in-memory-file-record.repository.ts';
 
 /** The files use cases over in-memory records and storage, with a fixed clock and sequential ids. */
@@ -59,6 +64,8 @@ export class FilesHarness {
     this.clock,
   );
   readonly storage = new InMemoryFileStorage(this.links, this.clock);
+  /** Finds every upload clean unless a test sets another verdict. */
+  readonly scanner = new ScriptedMalwareScanner(MalwareVerdict.Clean);
   /** Follows the signed links as a client would. */
   readonly client = new ServedLinkFollower(this.links, this.storage);
   private readonly ids = new SequentialIdGenerator();
@@ -74,6 +81,7 @@ export class FilesHarness {
   readonly complete = new CompleteUploadUseCase(
     this.records,
     this.storage,
+    this.scanner,
     this.bus,
     this.transactions,
     this.clock,
@@ -99,6 +107,11 @@ export class FilesHarness {
   readonly reportStorage = new ReportStorageUsageUseCase(
     this.maintenance,
     this.usage,
+  );
+  readonly resolveScans = new ResolveMalwareScansUseCase(
+    this.maintenance,
+    this.complete,
+    new TenantFanOut(this.tenants, new RecordingLogger()),
   );
   readonly deleteRetained = new DeleteRetainedFilesUseCase(
     this.maintenance,
