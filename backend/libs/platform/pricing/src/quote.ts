@@ -17,7 +17,10 @@ export interface QuoteLine {
   readonly unitPrice: Money;
   readonly gross: Money;
   readonly discount: Money;
+  /** Promotion of the units no bundle took. */
   readonly promotionId: string | null;
+  /** Bundles that took units of the line; `discount` includes their share of each saving. */
+  readonly bundleIds: readonly string[];
   readonly base: Money;
   readonly taxes: readonly LineTax[];
   readonly total: Money;

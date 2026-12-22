@@ -1,4 +1,5 @@
 import { Decimal, Money, RoundingMode } from '@platform/kernel';
+import type { Bundle } from './bundle.ts';
 import { ConditionMatch } from './condition-match.ts';
 import { DiscountKind } from './discount-kind.enum.ts';
 import { PricingError } from './errors/pricing-error.ts';
@@ -17,9 +18,18 @@ interface Offer {
   readonly discount: Decimal;
 }
 
+/** What the bundles took from one line: units, discount and the bundles applied. */
+interface BundleShare {
+  units: number;
+  discount: Decimal;
+  readonly bundleIds: string[];
+}
+
 /**
- * Prices a sale: the unit price of each line from the price list, the best promotion the line qualifies for (the
- * largest discount, never two on one line), then its taxes. Amounts round half up to the minor unit of the currency
+ * Prices a sale: the unit price of each line from the price list, then the bundles the lines complete (the one that
+ * saves most first, as many times as the lines allow, its saving split across its lines by their listed amounts), then
+ * for the units no bundle took the best promotion the line qualifies for (the largest discount, never two), then its
+ * taxes. Amounts round half up to the minor unit of the currency
  * per line and tax; with a tax-included price list the base is taken out of the price and any rounding remainder goes
  * to the largest charged tax, so the line still totals its price.
  */
@@ -30,11 +40,13 @@ export class PriceCalculator {
    * @param prices Price list of the seller.
    * @param promotions Promotions and coupons of the seller.
    * @param taxes Tax rules of the seller.
+   * @param bundles Bundles of the seller.
    */
   constructor(
     private readonly prices: PriceList,
     private readonly promotions: readonly Promotion[],
     private readonly taxes: TaxRuleBook,
+    private readonly bundles: readonly Bundle[] = [],
   ) {
     this.digits = Money.fractionDigitsOf(prices.currency);
   }
@@ -46,7 +58,11 @@ export class PriceCalculator {
    * @throws PricingError `ITEM_NOT_PRICED` for an item without a price, `INVALID_QUANTITY` for a bad quantity.
    */
   quote(request: QuoteRequest): Quote {
-    const lines = request.lines.map((line) => this.line(line, request));
+    const units = request.lines.map((line) => this.unitPrice(line, request));
+    const shares = this.bundleShares(request, units);
+    const lines = request.lines.map((line, index) =>
+      this.line(line, request, units[index] ?? Decimal.zero(), shares[index]),
+    );
     const taxes = this.taxTotals(lines);
     const sum = (pick: (line: QuoteLine) => Money): Money =>
       Money.sum(lines.map(pick), this.prices.currency);
@@ -70,7 +86,7 @@ export class PriceCalculator {
     };
   }
 
-  private line(line: QuoteLineRequest, request: QuoteRequest): QuoteLine {
+  private unitPrice(line: QuoteLineRequest, request: QuoteRequest): Decimal {
     if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
       throw PricingError.invalidQuantity(line.item, line.quantity);
     }
@@ -78,9 +94,151 @@ export class PriceCalculator {
     if (unit === null) {
       throw PricingError.itemNotPriced(line.item, request.at);
     }
+    return unit;
+  }
+
+  private bundleShares(
+    request: QuoteRequest,
+    units: readonly Decimal[],
+  ): BundleShare[] {
+    const shares: BundleShare[] = request.lines.map(() => ({
+      units: 0,
+      discount: Decimal.zero(),
+      bundleIds: [],
+    }));
+    const candidates = this.bundles
+      .filter(
+        (bundle) =>
+          ValidityWindow.covers(bundle, request.at) &&
+          (bundle.code === null || request.codes.includes(bundle.code)),
+      )
+      .map((bundle) => ({
+        bundle,
+        saving: this.bundleSaving(bundle, request, units, shares),
+      }))
+      .filter(
+        ({ saving }) =>
+          saving !== null && !saving.isZero() && !saving.isNegative(),
+      )
+      .sort(
+        (a, b) =>
+          (b.saving ?? Decimal.zero()).compareTo(a.saving ?? Decimal.zero()) ||
+          a.bundle.bundleId.localeCompare(b.bundle.bundleId),
+      );
+    for (const { bundle } of candidates) {
+      let applying = true;
+      while (applying) {
+        applying = this.applyBundle(bundle, request, units, shares);
+      }
+    }
+    return shares;
+  }
+
+  private bundleLines(
+    bundle: Bundle,
+    request: QuoteRequest,
+    shares: readonly BundleShare[],
+  ): number[] | null {
+    const picked = bundle.components.map((component) =>
+      request.lines.findIndex(
+        (line, index) =>
+          line.item === component.item &&
+          line.quantity - (shares[index]?.units ?? 0) >= component.quantity,
+      ),
+    );
+    return picked.includes(-1) ? null : picked;
+  }
+
+  private bundleSaving(
+    bundle: Bundle,
+    request: QuoteRequest,
+    units: readonly Decimal[],
+    shares: readonly BundleShare[],
+  ): Decimal | null {
+    const lines = this.bundleLines(bundle, request, shares);
+    if (lines === null) {
+      return null;
+    }
+    return this.listedParts(bundle, lines, units)
+      .reduce((sum, part) => sum.add(part), Decimal.zero())
+      .subtract(bundle.price);
+  }
+
+  private listedParts(
+    bundle: Bundle,
+    lines: readonly number[],
+    units: readonly Decimal[],
+  ): Decimal[] {
+    return bundle.components.map((component, index) =>
+      (units[lines[index] ?? 0] ?? Decimal.zero()).multiply(
+        Decimal.fromInteger(component.quantity),
+      ),
+    );
+  }
+
+  private applyBundle(
+    bundle: Bundle,
+    request: QuoteRequest,
+    units: readonly Decimal[],
+    shares: BundleShare[],
+  ): boolean {
+    const lines = this.bundleLines(bundle, request, shares);
+    if (lines === null) {
+      return false;
+    }
+    const parts = this.listedParts(bundle, lines, units);
+    const listed = parts.reduce((sum, part) => sum.add(part), Decimal.zero());
+    const saving = listed.subtract(bundle.price);
+    if (saving.isNegative() || saving.isZero()) {
+      return false;
+    }
+    let left = saving;
+    bundle.components.forEach((component, index) => {
+      const share = shares[lines[index] ?? 0];
+      if (share === undefined) {
+        return;
+      }
+      const portion =
+        index === bundle.components.length - 1
+          ? left
+          : this.round(
+              saving
+                .multiply(parts[index] ?? Decimal.zero())
+                .divide(listed, this.digits + 2, RoundingMode.HalfUp),
+            );
+      left = left.subtract(portion);
+      share.units += component.quantity;
+      share.discount = share.discount.add(portion);
+      if (!share.bundleIds.includes(bundle.bundleId)) {
+        share.bundleIds.push(bundle.bundleId);
+      }
+    });
+    return true;
+  }
+
+  private line(
+    line: QuoteLineRequest,
+    request: QuoteRequest,
+    unit: Decimal,
+    share: BundleShare | undefined,
+  ): QuoteLine {
+    const bundled = share?.units ?? 0;
+    const bundleDiscount = share?.discount ?? Decimal.zero();
     const gross = unit.multiply(Decimal.fromInteger(line.quantity));
-    const offer = this.bestOffer(line, unit, gross, request);
-    const discount = offer === null ? Decimal.zero() : offer.discount;
+    const loose = line.quantity - bundled;
+    const offer =
+      loose === 0
+        ? null
+        : this.bestOffer(
+            line,
+            loose,
+            unit,
+            unit.multiply(Decimal.fromInteger(loose)),
+            request,
+          );
+    const discount = bundleDiscount.add(
+      offer === null ? Decimal.zero() : offer.discount,
+    );
     const net = this.round(gross.subtract(discount));
     const rules = this.taxes.applicable(
       line.category,
@@ -89,7 +247,7 @@ export class PriceCalculator {
       request.at,
     );
     const { base, taxes } = this.taxesOf(net, rules);
-    const charged = taxes
+    const total = taxes
       .filter((tax) => tax.effect === TaxEffect.Charged)
       .reduce((sum, tax) => sum.add(tax.amount), this.money(base));
     return {
@@ -99,14 +257,16 @@ export class PriceCalculator {
       gross: this.money(gross),
       discount: this.money(discount),
       promotionId: offer === null ? null : offer.promotion.promotionId,
+      bundleIds: share?.bundleIds ?? [],
       base: this.money(base),
       taxes,
-      total: charged,
+      total,
     };
   }
 
   private bestOffer(
     line: QuoteLineRequest,
+    quantity: number,
     unit: Decimal,
     gross: Decimal,
     request: QuoteRequest,
@@ -118,11 +278,11 @@ export class PriceCalculator {
           (promotion.items === null || promotion.items.includes(line.item)) &&
           ConditionMatch.satisfies(promotion.conditions, line.attributes) &&
           (promotion.code === null || request.codes.includes(promotion.code)) &&
-          line.quantity >= promotion.minimumQuantity,
+          quantity >= promotion.minimumQuantity,
       )
       .map((promotion) => ({
         promotion,
-        discount: this.discountOf(promotion, unit, gross, line.quantity),
+        discount: this.discountOf(promotion, unit, gross, quantity),
       }))
       .filter((offer) => !offer.discount.isZero())
       .sort(

@@ -1,5 +1,6 @@
 import { Decimal, DurationMs, Money } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
+import type { Bundle } from '../bundle.ts';
 import { DiscountKind } from '../discount-kind.enum.ts';
 import { PricingErrorCode } from '../errors/pricing-error-code.enum.ts';
 import { PriceCalculator } from '../price-calculator.ts';
@@ -61,12 +62,32 @@ const calculator = (
   rules: readonly TaxRule[] = [],
   promotions: readonly Promotion[] = [],
   taxIncluded = true,
+  bundles: readonly Bundle[] = [],
 ) =>
   new PriceCalculator(
     new PriceList('COP', taxIncluded, entries),
     promotions,
     new TaxRuleBook(rules),
+    bundles,
   );
+
+const combo = (overrides: Partial<Bundle> = {}): Bundle => ({
+  bundleId: 'combo',
+  components: [
+    { item: 'popcorn', quantity: 1 },
+    { item: 'ticket', quantity: 1 },
+  ],
+  price: Decimal.parse('20000'),
+  code: null,
+  validFrom: NOW,
+  validTo: null,
+  ...overrides,
+});
+
+const comboLines = (popcorn: number) => [
+  { item: 'popcorn', category: 'food', quantity: popcorn, attributes: {} },
+  { item: 'ticket', category: 'ticket', quantity: 1, attributes: {} },
+];
 
 describe('PriceCalculator', () => {
   it('takes the consumption tax out of a tax-included price', () => {
@@ -406,5 +427,78 @@ describe('PriceCalculator', () => {
           }),
         ]),
     ).not.toThrow();
+  });
+
+  it('splits the saving of a bundle across its lines, so each keeps its own taxes', () => {
+    const quote = calculator(
+      [price('popcorn', '10000'), price('ticket', '15000')],
+      [rule({ tax: 'consumption', rate: Decimal.parse('0.08') })],
+      [],
+      true,
+      [combo()],
+    ).quote(request({ lines: comboLines(1) }));
+
+    expect(quote.lines.map((line) => line.discount)).toEqual([
+      cop(2_000),
+      cop(3_000),
+    ]);
+    expect(quote.lines.map((line) => line.bundleIds)).toEqual([
+      ['combo'],
+      ['combo'],
+    ]);
+    expect(quote.lines[0]?.taxes.map((tax) => tax.amount)).toEqual([cop(593)]);
+    expect(quote.total).toEqual(cop(20_000));
+  });
+
+  it('gives the units a bundle did not take the best promotion', () => {
+    const quote = calculator(
+      [price('popcorn', '10000'), price('ticket', '15000')],
+      [],
+      [
+        promotion({
+          promotionId: 'tenth',
+          kind: DiscountKind.Percent,
+          value: Decimal.parse('0.1'),
+        }),
+      ],
+      true,
+      [combo()],
+    ).quote(request({ lines: comboLines(2) }));
+
+    expect(quote.lines[0]).toMatchObject({
+      discount: cop(3_000),
+      promotionId: 'tenth',
+      bundleIds: ['combo'],
+    });
+    expect(quote.lines[1]).toMatchObject({
+      discount: cop(3_000),
+      promotionId: null,
+    });
+  });
+
+  it('applies a bundle only with its code and only when it saves', () => {
+    const prices = (bundle: Bundle) =>
+      calculator(
+        [price('popcorn', '10000'), price('ticket', '15000')],
+        [],
+        [],
+        true,
+        [bundle],
+      );
+
+    expect(
+      prices(combo({ code: 'COMBO' })).quote(request({ lines: comboLines(1) }))
+        .discount,
+    ).toEqual(cop(0));
+    expect(
+      prices(combo({ code: 'COMBO' })).quote(
+        request({ lines: comboLines(1), codes: ['COMBO'] }),
+      ).discount,
+    ).toEqual(cop(5_000));
+    expect(
+      prices(combo({ price: Decimal.parse('26000') })).quote(
+        request({ lines: comboLines(1) }),
+      ).discount,
+    ).toEqual(cop(0));
   });
 });

@@ -1,3 +1,4 @@
+export type { Bundle, BundleComponent } from './bundle.ts';
 export type { Conditions } from './conditions.ts';
 export { DiscountKind } from './discount-kind.enum.ts';
 export { pricingErrorCatalog } from './errors/pricing-error-catalog.ts';
