@@ -1144,6 +1144,204 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'{rollout} · {source}'**
   String flagsRuleDetail(String rollout, String source);
+
+  /// No description provided for @navAgreements.
+  ///
+  /// In es, this message translates to:
+  /// **'Acuerdos'**
+  String get navAgreements;
+
+  /// No description provided for @agreementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acuerdos'**
+  String get agreementsTitle;
+
+  /// No description provided for @agreementsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos, consentimientos y contratos que aceptan personas y empresas. Una versión publicada no cambia.'**
+  String get agreementsSubtitle;
+
+  /// No description provided for @agreementsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha publicado ningún acuerdo.'**
+  String get agreementsEmpty;
+
+  /// No description provided for @agreementsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo acuerdo'**
+  String get agreementsNew;
+
+  /// No description provided for @agreementsNewVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar una versión'**
+  String get agreementsNewVersion;
+
+  /// No description provided for @agreementsPublish.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar'**
+  String get agreementsPublish;
+
+  /// No description provided for @agreementsPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'Se publicó la versión {version}.'**
+  String agreementsPublished(int version);
+
+  /// No description provided for @agreementsCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} ({key})'**
+  String agreementsCardTitle(String title, String key);
+
+  /// No description provided for @agreementsCardDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{type} · lo acepta {subject} · {method}'**
+  String agreementsCardDetail(String type, String subject, String method);
+
+  /// No description provided for @agreementsBlocking.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueante'**
+  String get agreementsBlocking;
+
+  /// No description provided for @agreementsOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional'**
+  String get agreementsOptional;
+
+  /// No description provided for @agreementsRevocable.
+  ///
+  /// In es, this message translates to:
+  /// **'Se puede retirar'**
+  String get agreementsRevocable;
+
+  /// No description provided for @agreementsMajor.
+  ///
+  /// In es, this message translates to:
+  /// **'mayor'**
+  String get agreementsMajor;
+
+  /// No description provided for @agreementsMinor.
+  ///
+  /// In es, this message translates to:
+  /// **'menor'**
+  String get agreementsMinor;
+
+  /// No description provided for @agreementsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'v{version} · {language} · desde {effective} · {change} · {audiences}'**
+  String agreementsVersion(
+    int version,
+    String language,
+    String effective,
+    String change,
+    String audiences,
+  );
+
+  /// No description provided for @agreementsEveryone.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión se publica para todos.'**
+  String get agreementsEveryone;
+
+  /// No description provided for @agreementsFieldKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave'**
+  String get agreementsFieldKey;
+
+  /// No description provided for @agreementsFieldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get agreementsFieldTitle;
+
+  /// No description provided for @agreementsFieldType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get agreementsFieldType;
+
+  /// No description provided for @agreementsFieldSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo acepta'**
+  String get agreementsFieldSubject;
+
+  /// No description provided for @agreementsFieldMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de aceptación'**
+  String get agreementsFieldMethod;
+
+  /// No description provided for @agreementsFieldBlocking.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquea el producto hasta aceptarlo'**
+  String get agreementsFieldBlocking;
+
+  /// No description provided for @agreementsFieldRevocable.
+  ///
+  /// In es, this message translates to:
+  /// **'Se puede retirar'**
+  String get agreementsFieldRevocable;
+
+  /// No description provided for @agreementsFieldFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Id del documento en files'**
+  String get agreementsFieldFile;
+
+  /// No description provided for @agreementsFieldSha256.
+  ///
+  /// In es, this message translates to:
+  /// **'SHA-256 del documento (base64)'**
+  String get agreementsFieldSha256;
+
+  /// No description provided for @agreementsFieldLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get agreementsFieldLanguage;
+
+  /// No description provided for @agreementsFieldEffective.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de vigencia (AAAA-MM-DD, UTC)'**
+  String get agreementsFieldEffective;
+
+  /// No description provided for @agreementsFieldEffectiveError.
+  ///
+  /// In es, this message translates to:
+  /// **'Una fecha AAAA-MM-DD.'**
+  String get agreementsFieldEffectiveError;
+
+  /// No description provided for @agreementsFieldMajor.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio mayor: todos lo aceptan de nuevo'**
+  String get agreementsFieldMajor;
+
+  /// No description provided for @agreementsFieldGrace.
+  ///
+  /// In es, this message translates to:
+  /// **'Días de gracia antes de bloquear'**
+  String get agreementsFieldGrace;
+
+  /// No description provided for @agreementsFieldGraceError.
+  ///
+  /// In es, this message translates to:
+  /// **'Un número entero de 0 a {max}.'**
+  String agreementsFieldGraceError(int max);
 }
 
 class _BackofficeLocalizationsDelegate

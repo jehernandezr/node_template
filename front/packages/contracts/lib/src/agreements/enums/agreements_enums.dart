@@ -351,6 +351,12 @@ enum AgreementsRpc {
   tenantDirectoryPlace('agreements.tenant-directory.place.v1'),
   tenantDirectoryRemove('agreements.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('agreements.tenant-directory.describe.v1'),
+  scheduledJobsList('agreements.jobs.list.v1'),
+  scheduledJobRuns('agreements.jobs.runs.v1'),
+  scheduledJobRun('agreements.jobs.run.v1'),
+  featureFlagsList('agreements.flags.list.v1'),
+  featureFlagPut('agreements.flags.put.v1'),
+  featureFlagRemove('agreements.flags.remove.v1'),
   publishVersion('agreements.versions.publish.v1'),
   listAgreements('agreements.agreements.list.v1'),
   checkPending('agreements.pending.check.v1');

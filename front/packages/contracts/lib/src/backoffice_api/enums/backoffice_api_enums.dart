@@ -56,7 +56,9 @@ enum BackofficeApiRoute {
   runScheduledJob('backoffice-api.job.run'),
   listServiceFlags('backoffice-api.flag.list'),
   putServiceFlag('backoffice-api.flag.put'),
-  removeServiceFlag('backoffice-api.flag.remove');
+  removeServiceFlag('backoffice-api.flag.remove'),
+  listAgreements('backoffice-api.agreement.list'),
+  publishAgreementVersion('backoffice-api.agreement.publish');
 
   const BackofficeApiRoute(this.wireCode);
 

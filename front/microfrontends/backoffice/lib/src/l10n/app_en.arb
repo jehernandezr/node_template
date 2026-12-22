@@ -553,5 +553,93 @@
         "type": "String"
       }
     }
+  },
+  "navAgreements": "Agreements",
+  "agreementsTitle": "Agreements",
+  "agreementsSubtitle": "Terms, consents and contracts people and tenants accept. A published version never changes.",
+  "agreementsEmpty": "No agreement has been published.",
+  "agreementsNew": "New agreement",
+  "agreementsNewVersion": "Publish a version",
+  "agreementsPublish": "Publish",
+  "agreementsPublished": "Version {version} was published.",
+  "@agreementsPublished": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "agreementsCardTitle": "{title} ({key})",
+  "@agreementsCardTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "agreementsCardDetail": "{type} · accepted by {subject} · {method}",
+  "@agreementsCardDetail": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "agreementsBlocking": "Blocking",
+  "agreementsOptional": "Optional",
+  "agreementsRevocable": "Can be withdrawn",
+  "agreementsMajor": "major",
+  "agreementsMinor": "minor",
+  "agreementsVersion": "v{version} · {language} · from {effective} · {change} · {audiences}",
+  "@agreementsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      },
+      "effective": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      },
+      "audiences": {
+        "type": "String"
+      }
+    }
+  },
+  "agreementsEveryone": "The version is published for everyone.",
+  "agreementsFieldKey": "Key",
+  "agreementsFieldTitle": "Title",
+  "agreementsFieldType": "Type",
+  "agreementsFieldSubject": "Accepted by",
+  "agreementsFieldMethod": "Acceptance method",
+  "agreementsFieldBlocking": "Blocks the product until accepted",
+  "agreementsFieldRevocable": "Can be withdrawn",
+  "agreementsFieldFile": "Document id in files",
+  "agreementsFieldSha256": "SHA-256 of the document (base64)",
+  "agreementsFieldLanguage": "Language",
+  "agreementsFieldEffective": "Effective date (YYYY-MM-DD, UTC)",
+  "agreementsFieldEffectiveError": "A date as YYYY-MM-DD.",
+  "agreementsFieldMajor": "Major change: everyone accepts it again",
+  "agreementsFieldGrace": "Grace days before it blocks",
+  "agreementsFieldGraceError": "A whole number from 0 to {max}.",
+  "@agreementsFieldGraceError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

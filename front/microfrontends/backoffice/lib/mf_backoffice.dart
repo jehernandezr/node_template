@@ -120,6 +120,11 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
             ),
           ],
         ),
+        ScreenRoute.deferred(
+          BackofficePaths.agreementsSegment,
+          library: screens.loadLibrary,
+          build: (scope, params) => screens.BackofficeScreens.agreements(scope),
+        ),
       ],
     ),
   ],
@@ -128,8 +133,8 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
 /// Manifest of the live shell: the screens the backoffice API serves, the
 /// company list at `/backoffice` and `/backoffice/tenants`, and each company's
 /// console at `/backoffice/tenants/:id`, the scheduled jobs of every
-/// service at `/backoffice/jobs` and the feature flags of each service at
-/// `/backoffice/flags`. The overview, sagas and dead-letter queues
+/// service at `/backoffice/jobs`, the feature flags of each service at
+/// `/backoffice/flags` and the agreements at `/backoffice/agreements`. The overview, sagas and dead-letter queues
 /// stay in the demo shell until the API publishes them.
 final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
   id: backofficeId,
@@ -195,6 +200,12 @@ final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
               ),
             ),
           ],
+        ),
+        ScreenRoute.deferred(
+          BackofficePaths.agreementsSegment,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.agreements(scope, live: true),
         ),
       ],
     ),

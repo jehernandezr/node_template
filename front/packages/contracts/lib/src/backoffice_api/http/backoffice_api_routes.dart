@@ -3,6 +3,8 @@
 // Regenerate: cd front && dart run contracts_gen
 // ignore_for_file: public_member_api_docs
 
+import '../../agreements/schemas/agreements_schemas.dart';
+import '../../agreements/types/agreements_types.dart';
 import '../../backoffice_api/schemas/backoffice_api_schemas.dart';
 import '../../backoffice_api/types/backoffice_api_types.dart';
 import '../../core/core.dart';
@@ -453,5 +455,67 @@ abstract final class BackofficeApiRoutes {
         validateRequest: RemoveServiceFlagRequestSchema.validate,
         validateResponse: FeatureFlagChangeResultSchema.validateIncoming,
         decodeResponse: FeatureFlagChangeResult.fromJson,
+      );
+
+  /// Lists every agreement with its versions.
+  ///
+  /// `GET /v1/agreements`
+  static const listAgreements = RouteDescriptor<Empty, AgreementList>(
+    id: 'backoffice-api.agreement.list',
+    method: HttpMethod.get,
+    path: '/v1/agreements',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+      'PLATFORM.DEPENDENCY.UNAVAILABLE',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: AgreementListSchema.validateIncoming,
+    decodeResponse: AgreementList.fromJson,
+  );
+
+  /// Publishes a version of an agreement.
+  ///
+  /// `POST /v1/agreements/versions`
+  static const publishAgreementVersion =
+      RouteDescriptor<PublishAgreementVersionInput, AgreementVersionView>(
+        id: 'backoffice-api.agreement.publish',
+        method: HttpMethod.post,
+        path: '/v1/agreements/versions',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 201,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+          'PLATFORM.CONFLICT.VERSION_MISMATCH',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: PublishAgreementVersionInput.encode,
+        validateRequest: PublishAgreementVersionInputSchema.validate,
+        validateResponse: AgreementVersionViewSchema.validateIncoming,
+        decodeResponse: AgreementVersionView.fromJson,
       );
 }

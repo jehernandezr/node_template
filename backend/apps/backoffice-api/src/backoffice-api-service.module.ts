@@ -17,6 +17,7 @@ import { BACKOFFICE_API_ERROR_CATALOGS } from './shared/constants/backoffice-api
 import { CompaniesModule } from './modules/companies/companies.module.ts';
 import { JobsModule } from './modules/jobs/jobs.module.ts';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module.ts';
+import { AgreementsModule } from './modules/agreements/agreements.module.ts';
 // generated:modules:imports
 
 /**
@@ -50,6 +51,7 @@ import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module
     CompaniesModule,
     JobsModule,
     FeatureFlagsModule,
+    AgreementsModule,
     // generated:modules
   ],
 })

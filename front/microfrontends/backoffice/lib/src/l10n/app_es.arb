@@ -553,5 +553,93 @@
         "type": "String"
       }
     }
+  },
+  "navAgreements": "Acuerdos",
+  "agreementsTitle": "Acuerdos",
+  "agreementsSubtitle": "Términos, consentimientos y contratos que aceptan personas y empresas. Una versión publicada no cambia.",
+  "agreementsEmpty": "No se ha publicado ningún acuerdo.",
+  "agreementsNew": "Nuevo acuerdo",
+  "agreementsNewVersion": "Publicar una versión",
+  "agreementsPublish": "Publicar",
+  "agreementsPublished": "Se publicó la versión {version}.",
+  "agreementsCardTitle": "{title} ({key})",
+  "agreementsCardDetail": "{type} · lo acepta {subject} · {method}",
+  "agreementsBlocking": "Bloqueante",
+  "agreementsOptional": "Opcional",
+  "agreementsRevocable": "Se puede retirar",
+  "agreementsMajor": "mayor",
+  "agreementsMinor": "menor",
+  "agreementsVersion": "v{version} · {language} · desde {effective} · {change} · {audiences}",
+  "agreementsEveryone": "La versión se publica para todos.",
+  "agreementsFieldKey": "Clave",
+  "agreementsFieldTitle": "Título",
+  "agreementsFieldType": "Tipo",
+  "agreementsFieldSubject": "Lo acepta",
+  "agreementsFieldMethod": "Método de aceptación",
+  "agreementsFieldBlocking": "Bloquea el producto hasta aceptarlo",
+  "agreementsFieldRevocable": "Se puede retirar",
+  "agreementsFieldFile": "Id del documento en files",
+  "agreementsFieldSha256": "SHA-256 del documento (base64)",
+  "agreementsFieldLanguage": "Idioma",
+  "agreementsFieldEffective": "Fecha de vigencia (AAAA-MM-DD, UTC)",
+  "agreementsFieldEffectiveError": "Una fecha AAAA-MM-DD.",
+  "agreementsFieldMajor": "Cambio mayor: todos lo aceptan de nuevo",
+  "agreementsFieldGrace": "Días de gracia antes de bloquear",
+  "agreementsFieldGraceError": "Un número entero de 0 a {max}.",
+  "@agreementsPublished": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "@agreementsCardTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "@agreementsCardDetail": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "@agreementsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      },
+      "effective": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      },
+      "audiences": {
+        "type": "String"
+      }
+    }
+  },
+  "@agreementsFieldGraceError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

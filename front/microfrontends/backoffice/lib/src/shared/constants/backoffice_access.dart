@@ -52,6 +52,11 @@ abstract final class BackofficeAccess {
     PlatformRole.superAdmin,
   ]);
 
+  /// Publishing a version of an agreement: only a super admin.
+  static final AccessRule agreementPublish = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+  ]);
+
   /// Storing or removing a feature flag rule: only a super admin.
   static final AccessRule flagChange = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,

@@ -618,3 +618,146 @@ final class ServiceFlags {
   /// Its rules, by flag.
   final List<FlagRuleView> flags;
 }
+
+/// A published version of an agreement.
+final class AgreementVersionSummary {
+  /// Version [version] of an agreement.
+  const AgreementVersionSummary({
+    required this.version,
+    required this.language,
+    required this.effectiveAt,
+    required this.major,
+    required this.graceDays,
+    required this.audiences,
+    required this.fileId,
+    required this.sha256,
+  });
+
+  /// Number of the version, from 1.
+  final int version;
+
+  /// Language of its document.
+  final String language;
+
+  /// When it applies.
+  final DateTime effectiveAt;
+
+  /// Whether people must accept it again.
+  final bool major;
+
+  /// Days a major change waits before it blocks.
+  final int graceDays;
+
+  /// Who it is for: `everyone`, or the kind and its value (`role:admin`).
+  final List<String> audiences;
+
+  /// The document in files.
+  final String fileId;
+
+  /// Hash of the document.
+  final String sha256;
+}
+
+/// An agreement with its versions, oldest first. Its type, subject and
+/// method are the contract's wire codes.
+final class AgreementSummary {
+  /// Agreement [key].
+  const AgreementSummary({
+    required this.agreementId,
+    required this.key,
+    required this.title,
+    required this.type,
+    required this.subject,
+    required this.blocking,
+    required this.revocable,
+    required this.method,
+    required this.versions,
+  });
+
+  /// Its identifier.
+  final String agreementId;
+
+  /// Stable key, such as `terms`.
+  final String key;
+
+  /// Title people see.
+  final String title;
+
+  /// Kind of document, such as `terms_of_service`.
+  final String type;
+
+  /// Who accepts it: `user` or `tenant`.
+  final String subject;
+
+  /// Whether a pending acceptance blocks the product.
+  final bool blocking;
+
+  /// Whether an acceptance can be withdrawn.
+  final bool revocable;
+
+  /// How it is accepted, such as `click`.
+  final String method;
+
+  /// Its versions, oldest first.
+  final List<AgreementVersionSummary> versions;
+}
+
+/// A version to publish for everyone, with the agreement it belongs to. The
+/// first version of a key creates the agreement.
+final class AgreementDraft {
+  /// Draft of a version of [key].
+  const AgreementDraft({
+    required this.key,
+    required this.title,
+    required this.type,
+    required this.subject,
+    required this.blocking,
+    required this.revocable,
+    required this.method,
+    required this.fileId,
+    required this.sha256,
+    required this.language,
+    required this.effectiveAt,
+    required this.major,
+    required this.graceDays,
+  });
+
+  /// Stable key of the agreement.
+  final String key;
+
+  /// Title people see.
+  final String title;
+
+  /// Kind of document, a wire code.
+  final String type;
+
+  /// Who accepts it, a wire code.
+  final String subject;
+
+  /// Whether a pending acceptance blocks the product.
+  final bool blocking;
+
+  /// Whether an acceptance can be withdrawn.
+  final bool revocable;
+
+  /// How it is accepted, a wire code.
+  final String method;
+
+  /// The document, already stored in files.
+  final String fileId;
+
+  /// Base64 SHA-256 of the document.
+  final String sha256;
+
+  /// Language of the document.
+  final String language;
+
+  /// When the version applies.
+  final DateTime effectiveAt;
+
+  /// Whether people must accept it again.
+  final bool major;
+
+  /// Days a major change waits before it blocks.
+  final int graceDays;
+}

@@ -45,32 +45,30 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test(
-    'the live manifest serves the company pages, the jobs and the flags only',
-    () {
-      expect(backofficeLiveManifest.id, backofficeManifest.id);
-      expect(backofficeLiveManifest.modes, {ShellMode.live});
-      expect(backofficeLiveManifest.menu.single.path, '/backoffice');
-      expect(backofficeLiveManifest.access, BackofficeAccess.microfrontend);
-      expect(_screens(backofficeLiveManifest.screens).keys, [
-        '/backoffice',
-        '/backoffice/tenants',
-        '/backoffice/tenants/:id',
-        '/backoffice/jobs',
-        '/backoffice/jobs/:service/:job',
-        '/backoffice/flags',
-        '/backoffice/flags/:service',
-      ]);
-      final routes = backofficeLiveManifest.buildRoutes(
-        harness.loader.page,
-        harness.newScope,
-      );
-      expect(
-        _goPaths(routes).toList(),
-        _screens(backofficeLiveManifest.screens).keys.toList(),
-      );
-    },
-  );
+  test('the live manifest serves the company pages, the jobs, the flags and the agreements only', () {
+    expect(backofficeLiveManifest.id, backofficeManifest.id);
+    expect(backofficeLiveManifest.modes, {ShellMode.live});
+    expect(backofficeLiveManifest.menu.single.path, '/backoffice');
+    expect(backofficeLiveManifest.access, BackofficeAccess.microfrontend);
+    expect(_screens(backofficeLiveManifest.screens).keys, [
+      '/backoffice',
+      '/backoffice/tenants',
+      '/backoffice/tenants/:id',
+      '/backoffice/jobs',
+      '/backoffice/jobs/:service/:job',
+      '/backoffice/flags',
+      '/backoffice/flags/:service',
+      '/backoffice/agreements',
+    ]);
+    final routes = backofficeLiveManifest.buildRoutes(
+      harness.loader.page,
+      harness.newScope,
+    );
+    expect(
+      _goPaths(routes).toList(),
+      _screens(backofficeLiveManifest.screens).keys.toList(),
+    );
+  });
 
   test('screens are nested under /backoffice', () {
     expect(_screens(backofficeManifest.screens).keys, [
@@ -85,6 +83,7 @@ void main() {
       '/backoffice/jobs/:service/:job',
       '/backoffice/flags',
       '/backoffice/flags/:service',
+      '/backoffice/agreements',
     ]);
     expect(backofficeManifest.screens, hasLength(1));
   });
@@ -114,6 +113,7 @@ void main() {
     expect(access['/backoffice/jobs/:service/:job'], isNull);
     expect(access['/backoffice/flags'], same(BackofficeAccess.operationsRead));
     expect(access['/backoffice/flags/:service'], isNull);
+    expect(access['/backoffice/agreements'], isNull);
   });
 
   test('the MFA window is the step-up window of the contract', () {

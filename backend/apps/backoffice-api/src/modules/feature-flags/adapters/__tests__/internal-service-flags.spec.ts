@@ -1,3 +1,4 @@
+import { AgreementsFeatureFlagRpcs } from '@contracts/agreements';
 import { BackofficeApiFeatureFlagRpcs } from '@contracts/backoffice-api';
 import { BillingFeatureFlagRpcs } from '@contracts/billing';
 import { FilesFeatureFlagRpcs } from '@contracts/files';
@@ -31,6 +32,7 @@ const ALL: readonly FeatureFlagRpcs[] = [
   SagasFeatureFlagRpcs,
   FilesFeatureFlagRpcs,
   BackofficeApiFeatureFlagRpcs,
+  AgreementsFeatureFlagRpcs,
 ];
 
 const LOG_LEVEL: FeatureFlagRule = {

@@ -30,6 +30,10 @@ import {
   PutServiceFlagRoute,
   RemoveServiceFlagRoute,
 } from './http/feature-flags.routes.ts';
+import {
+  ListAgreementsRoute,
+  PublishAgreementVersionRoute,
+} from './http/agreements.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
@@ -96,6 +100,8 @@ export const backofficeApiContract = defineServiceContract({
     listServiceFlags: ListServiceFlagsRoute,
     putServiceFlag: PutServiceFlagRoute,
     removeServiceFlag: RemoveServiceFlagRoute,
+    listAgreements: ListAgreementsRoute,
+    publishAgreementVersion: PublishAgreementVersionRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

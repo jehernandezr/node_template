@@ -4,6 +4,10 @@ import {
   BackofficeApiFeatureFlagRpcs,
   type ServiceFeatureFlags,
 } from '@contracts/backoffice-api';
+import {
+  agreementsContract,
+  AgreementsFeatureFlagRpcs,
+} from '@contracts/agreements';
 import { billingContract, BillingFeatureFlagRpcs } from '@contracts/billing';
 import { filesContract, FilesFeatureFlagRpcs } from '@contracts/files';
 import { identityContract, IdentityFeatureFlagRpcs } from '@contracts/identity';
@@ -40,6 +44,7 @@ export class InternalServiceFlags extends ServiceFlags {
       [tasksContract.service, TasksFeatureFlagRpcs],
       [sagasContract.service, SagasFeatureFlagRpcs],
       [filesContract.service, FilesFeatureFlagRpcs],
+      [agreementsContract.service, AgreementsFeatureFlagRpcs],
       [backofficeApiContract.service, BackofficeApiFeatureFlagRpcs],
     ]);
 
