@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "platform",
-  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, feature flags, and errors.",
+  "description": "Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, reconciliation exceptions, feature flags, and errors.",
   "enums": {
     "PlatformErrorCode": {
       "values": [
@@ -257,6 +257,18 @@
         { "name": "Cancelled", "value": "cancelled" }
       ]
     },
+    "ReconciliationSide": {
+      "values": [
+        { "name": "Internal", "value": "internal" },
+        { "name": "External", "value": "external" }
+      ]
+    },
+    "ReconciliationExceptionState": {
+      "values": [
+        { "name": "Open", "value": "open" },
+        { "name": "Resolved", "value": "resolved" }
+      ]
+    },
     "FeatureFlagSource": {
       "values": [
         { "name": "Configured", "value": "configured" },
@@ -326,6 +338,14 @@
       "readTimeoutMs": 3000,
       "runTimeoutMs": 3000,
       "cancelTimeoutMs": 3000
+    },
+    "ReconciliationLimits": {
+      "maxExceptions": 100,
+      "fieldMaxLength": 200,
+      "resolutionMaxLength": 1000,
+      "amountPattern": "^-?\\d{1,30}(\\.\\d{1,18})?$",
+      "readTimeoutMs": 3000,
+      "writeTimeoutMs": 3000
     },
     "FeatureFlagLimits": {
       "maxRules": 200,
@@ -912,6 +932,119 @@
       "required": ["jobId", "cancelled"],
       "additionalProperties": false,
       "description": "Whether a long job was cancelled: false when it does not exist or already finished."
+    },
+    "ReconciliationException": {
+      "type": "object",
+      "properties": {
+        "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "run": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "side": { "type": "string", "enum": ["internal", "external"] },
+        "movementId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "amount": {
+          "type": "string",
+          "pattern": "^-?\\d{1,30}(\\.\\d{1,18})?$"
+        },
+        "currency": { "$ref": "#/schemas/CurrencyCode" },
+        "movementDate": { "$ref": "#/schemas/Timestamp" },
+        "reference": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "counterparty": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "state": { "type": "string", "enum": ["open", "resolved"] },
+        "ownerId": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "resolution": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 1000 },
+            { "type": "null" }
+          ]
+        },
+        "resolvedBy": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "createdAt": { "$ref": "#/schemas/Timestamp" },
+        "resolvedAt": {
+          "anyOf": [{ "$ref": "#/schemas/Timestamp" }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "exceptionId",
+        "run",
+        "side",
+        "movementId",
+        "amount",
+        "currency",
+        "movementDate",
+        "reference",
+        "counterparty",
+        "state",
+        "ownerId",
+        "resolution",
+        "resolvedBy",
+        "createdAt",
+        "resolvedAt"
+      ],
+      "additionalProperties": false,
+      "description": "A movement a reconciliation left unmatched: run, side, amount, owner and resolution."
+    },
+    "ReconciliationExceptionList": {
+      "type": "object",
+      "properties": {
+        "exceptions": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "$ref": "#/schemas/ReconciliationException" }
+        }
+      },
+      "required": ["exceptions"],
+      "additionalProperties": false,
+      "description": "The open reconciliation exceptions of a service, oldest first."
+    },
+    "ReconciliationExceptionAssignment": {
+      "type": "object",
+      "properties": {
+        "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["exceptionId", "ownerId"],
+      "additionalProperties": false,
+      "description": "Gives an open reconciliation exception to a person."
+    },
+    "ReconciliationExceptionResolution": {
+      "type": "object",
+      "properties": {
+        "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "resolvedBy": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "resolution": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["exceptionId", "resolvedBy", "resolution"],
+      "additionalProperties": false,
+      "description": "Closes an open reconciliation exception with what explains it."
+    },
+    "ReconciliationExceptionChange": {
+      "type": "object",
+      "properties": {
+        "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "changed": { "type": "boolean" }
+      },
+      "required": ["exceptionId", "changed"],
+      "additionalProperties": false,
+      "description": "Whether an assignment or resolution applied: false when the exception does not exist or is not open."
     },
     "FeatureFlagRule": {
       "type": "object",
