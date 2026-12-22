@@ -73,7 +73,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files` and `backoffice-api`. Planned, not built: `agreements` and `assistant`. The identity design is in `docs/design/f4-identity.md`.
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files`, `agreements` and `backoffice-api`. Planned, not built: `assistant`. The identity design is in `docs/design/f4-identity.md`.
 
 **Structure of each library**
 
@@ -1618,7 +1618,7 @@ The `global` stack creates five roles that GitHub assumes through OIDC, each tru
 | `publish`       | Its GitHub environment, `mobile-release.yml`    | Upload the mobile builds to the artifacts bucket                                      |
 | `web`           | Its GitHub environment, `publish-web.yml`       | Write the web bucket and invalidate its distribution                                  |
 
-The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. **Planned, not built.** Today the deploy role reaches only the state, ECR and the artifacts unless `deploy_policy_arns` lists more, and a role it creates need not carry the boundary. `global` will create the deploy policy itself, limited to the environment `name_prefix` and sized from the AWS actions the `emulator-deploy` CI job records on every run plus the reviewed ones of `backend/infra/emulator/deploy-actions.json`; the boundary will bind every role the deploy creates and limit `iam:PassRole` to the prefix; `publish` and `web` will be pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
+The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. `global` creates the deploy policy `<name_prefix>-github-deploy` itself (`modules/oidc-github/policies/deploy-stacks.json.tftpl`), limited to the environment `name_prefix` and sized from the AWS actions the `emulator-deploy` CI job records on every run plus the reviewed ones of `backend/infra/emulator/deploy-actions.json`. The deploy role creates a role only with the boundary and passes only roles of the prefix (`iam:PassRole`); `publish` and `web` are pinned to `main` and the `mobile-v*` tags. `deploy_policy_arns` adds a policy only when an account needs more.
 
 **Local development**
 
