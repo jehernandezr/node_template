@@ -92,6 +92,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 - A pull request deploys `dev` on the emulator and runs `deploy-smoke`, with the services deployed at the same time. The destroy, the recording of the AWS calls and the deploy policy check run on `main` only, after the merge.
 - The job runs only when a deployed input changes: services, libraries, contracts, infrastructure, the deploy smoke suite or the pipeline. A change to docs, the front or the repository tooling skips it.
 - A failed run uploads the container logs, so the error of a service that answered a failed smoke check can be read.
+- A registry that refuses or drops a pull (a rate limit, a timeout, a 5xx) does not fail the run: `EmulatorStack.start` runs `compose up -d` again, up to five times with a growing delay (2026-12-22). Any other start failure fails at once.
 
 ### Local environment (2026-12-06)
 
