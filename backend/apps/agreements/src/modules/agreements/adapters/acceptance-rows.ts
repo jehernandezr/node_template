@@ -25,6 +25,7 @@ export class AcceptanceRows {
       userAgent: acceptance.evidence.userAgent,
       deviceId: acceptance.evidence.deviceId,
       traceId: acceptance.evidence.traceId,
+      signature: acceptance.evidence.signature,
     };
   }
 
@@ -55,6 +56,7 @@ export class AcceptanceRows {
         userAgent: row.userAgent,
         deviceId: row.deviceId,
         traceId: row.traceId,
+        signature: row.signature,
       },
     };
   }

@@ -7090,6 +7090,101 @@ final class DropPushTokenResult {
   int get hashCode => contractHash([dropped]);
 }
 
+/// A device signature over an action and the values it binds, to verify for a person.
+@immutable
+final class VerifyDeviceSignatureInput {
+  const VerifyDeviceSignatureInput({
+    required this.userId,
+    required this.action,
+    required this.bound,
+    required this.signature,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory VerifyDeviceSignatureInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return VerifyDeviceSignatureInput(
+        userId: json['userId'] as String,
+        action: json['action'] as String,
+        bound: [for (final e0 in json['bound'] as List<dynamic>) e0 as String],
+        signature: DeviceSignatureFields.fromJson(
+          json['signature'] as Map<String, dynamic>,
+        ),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid VerifyDeviceSignatureInput: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final String action;
+
+  final List<String> bound;
+
+  final DeviceSignatureFields signature;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'action': action,
+    'bound': bound,
+    'signature': signature.toJson(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(VerifyDeviceSignatureInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VerifyDeviceSignatureInput &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(action, other.action) &&
+          contractEquals(bound, other.bound) &&
+          contractEquals(signature, other.signature);
+
+  @override
+  int get hashCode => contractHash([userId, action, bound, signature]);
+}
+
+/// The public id of the trusted device that signed.
+@immutable
+final class VerifyDeviceSignatureResult {
+  const VerifyDeviceSignatureResult({required this.deviceId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory VerifyDeviceSignatureResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return VerifyDeviceSignatureResult(deviceId: json['deviceId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid VerifyDeviceSignatureResult: $error',
+        json,
+      );
+    }
+  }
+
+  final String deviceId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'deviceId': deviceId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(VerifyDeviceSignatureResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VerifyDeviceSignatureResult &&
+          contractEquals(deviceId, other.deviceId);
+
+  @override
+  int get hashCode => contractHash([deviceId]);
+}
+
 /// Members of a tenant that have a permission.
 @immutable
 final class ListMembersByPermissionInput {

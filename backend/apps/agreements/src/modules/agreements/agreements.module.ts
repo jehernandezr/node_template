@@ -19,6 +19,7 @@ import {
   agreementsModuleCatalogMigrations,
   agreementsModuleShardMigrations,
 } from './adapters/migrations/index.ts';
+import { IdentityDeviceSignatures } from './adapters/identity-device-signatures.ts';
 import { NotificationsAcceptanceCodeMailer } from './adapters/notifications-acceptance-code-mailer.ts';
 import { TypeOrmAcceptanceCodeStore } from './adapters/typeorm-acceptance-code-store.ts';
 import { TypeOrmAgreementCatalog } from './adapters/typeorm-agreement-catalog.ts';
@@ -29,6 +30,7 @@ import { AgreementsInternalHandler } from './handlers/agreements.internal.ts';
 import { AcceptanceCodeMailer } from './ports/acceptance-code-mailer.ts';
 import { AcceptanceCodeStore } from './ports/acceptance-code-store.ts';
 import { AgreementCatalog } from './ports/agreement-catalog.ts';
+import { DeviceSignatures } from './ports/device-signatures.ts';
 import { TenantAcceptanceStore } from './ports/tenant-acceptance-store.ts';
 import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
 
@@ -57,6 +59,7 @@ import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
       provide: AcceptanceCodeMailer,
       useClass: NotificationsAcceptanceCodeMailer,
     },
+    { provide: DeviceSignatures, useClass: IdentityDeviceSignatures },
     SubjectAcceptances,
     AcceptanceCodes,
     IssueAcceptanceCodeUseCase,

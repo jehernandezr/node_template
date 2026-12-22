@@ -29,6 +29,7 @@ import { SubjectAcceptances } from '../../application/subject-acceptances.ts';
 import type { AcceptanceEvidence } from '../../domain/acceptance.ts';
 import type { AgreementSubjectContext } from '../../domain/agreement-subject-context.ts';
 import { InMemoryAcceptanceCodeStore } from './doubles/in-memory-acceptance-code-store.ts';
+import { KnownDeviceSignatures } from './doubles/known-device-signatures.ts';
 import { InMemoryAgreementCatalog } from './doubles/in-memory-agreement-catalog.ts';
 import { InMemoryTenantAcceptanceStore } from './doubles/in-memory-tenant-acceptance-store.ts';
 import { InMemoryUserAcceptanceStore } from './doubles/in-memory-user-acceptance-store.ts';
@@ -52,6 +53,7 @@ export class AgreementsHarness {
     userAgent: 'agreements-test',
     deviceId: null,
     traceId: null,
+    signature: null,
   };
 
   readonly clock = new FixedClock();
@@ -62,6 +64,7 @@ export class AgreementsHarness {
   readonly tenants = new InMemoryTenantAcceptanceStore();
   readonly codeStore = new InMemoryAcceptanceCodeStore();
   readonly mailer = new RecordingCodeMailer();
+  readonly devices = new KnownDeviceSignatures();
   private readonly ids = new SequentialIdGenerator();
   private readonly acceptances = new SubjectAcceptances(
     this.users,
@@ -94,6 +97,7 @@ export class AgreementsHarness {
     this.ids,
     this.clock,
     this.codes,
+    this.devices,
   );
   readonly issueCode = new IssueAcceptanceCodeUseCase(
     this.catalog,
@@ -179,6 +183,7 @@ export class AgreementsHarness {
       sha256: version.sha256,
       evidence: AgreementsHarness.EVIDENCE,
       code: null,
+      device: null,
     });
   }
 }

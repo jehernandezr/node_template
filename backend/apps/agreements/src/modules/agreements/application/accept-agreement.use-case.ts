@@ -2,15 +2,19 @@ import { Injectable } from '@nestjs/common';
 import {
   AcceptanceMethod,
   AgreementAcceptedEvent,
+  AgreementSubject,
   AgreementsErrorCode,
+  AgreementsRoute,
   type AcceptanceView,
 } from '@contracts/agreements';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import type { Acceptance } from '../domain/acceptance.ts';
+import type { Acceptance, AcceptanceEvidence } from '../domain/acceptance.ts';
+import type { AgreementVersion } from '../domain/agreement-version.ts';
 import { AgreementsError } from '../domain/agreements.error.ts';
 import { AudienceRule } from '../domain/audience-rule.ts';
 import { AgreementCatalog } from '../ports/agreement-catalog.ts';
+import { DeviceSignatures } from '../ports/device-signatures.ts';
 import type { AcceptAgreementInput } from './accept-agreement.input.ts';
 import { AgreementViews } from './agreement-views.ts';
 import { AcceptanceCodes } from './acceptance-codes.ts';
@@ -31,6 +35,7 @@ export class AcceptAgreementUseCase {
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly codes: AcceptanceCodes,
+    private readonly devices: DeviceSignatures,
   ) {}
 
   /**
@@ -40,7 +45,8 @@ export class AcceptAgreementUseCase {
    * @throws AgreementsError `VERSION.NOT_FOUND`; `ACCEPTANCE.WRONG_SUBJECT` if the agreement binds the other subject;
    *   `VERSION.NOT_CURRENT` if it is not the version in force; `VERSION.HASH_MISMATCH` if the hash is not its
    *   document's; `ACCEPTANCE.NOT_IN_AUDIENCE` if it does not apply to the person; `CODE.REQUIRED` without the code
-   *   an agreement accepted with a code needs; `CODE.INVALID` if that code does not hold.
+   *   an agreement accepted with a code needs; `CODE.INVALID` if that code does not hold; `SIGNATURE.REQUIRED` without
+   *   the device signature an agreement signed with a device needs; `SIGNATURE.INVALID` if it does not hold.
    */
   async execute(input: AcceptAgreementInput): Promise<AcceptanceView> {
     const agreement = await this.catalog.byVersion(input.versionId);
@@ -80,6 +86,7 @@ export class AcceptAgreementUseCase {
         input.code,
       );
     }
+    const evidence = await this.evidenceOf(input, method, current);
     const acceptance: Acceptance = {
       id: this.ids.next().toString(),
       tenantId: SubjectAcceptances.tenantOf(input.subject, input.context),
@@ -92,7 +99,7 @@ export class AcceptAgreementUseCase {
       method,
       acceptedAt: now,
       revokedAt: null,
-      evidence: input.evidence,
+      evidence,
     };
     await this.transactions.runInTransaction(async () => {
       await store.add(acceptance);
@@ -110,5 +117,36 @@ export class AcceptAgreementUseCase {
       });
     });
     return AgreementViews.acceptance(acceptance);
+  }
+
+  private async evidenceOf(
+    input: AcceptAgreementInput,
+    method: AcceptanceMethod,
+    version: AgreementVersion,
+  ): Promise<AcceptanceEvidence> {
+    if (method !== AcceptanceMethod.DeviceSignature) {
+      return input.evidence;
+    }
+    if (input.device === null) {
+      throw new AgreementsError(AgreementsErrorCode.SignatureRequired);
+    }
+    const deviceId = await this.devices.verify(
+      input.context.userId,
+      AcceptAgreementUseCase.actionOf(input.subject),
+      [version.id, version.sha256],
+      input.device,
+    );
+    return { ...input.evidence, deviceId, signature: input.device.signature };
+  }
+
+  /**
+   * The action a device signs to accept: the id of the acceptance route of the subject.
+   * @param subject Person or tenant.
+   * @returns The route id.
+   */
+  static actionOf(subject: AgreementSubject): string {
+    return subject === AgreementSubject.User
+      ? AgreementsRoute.AcceptForUser
+      : AgreementsRoute.AcceptForTenant;
   }
 }

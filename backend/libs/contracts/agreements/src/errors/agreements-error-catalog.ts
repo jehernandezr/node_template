@@ -63,6 +63,16 @@ export const agreementsErrorCatalog = defineErrorCatalog(C, {
     false,
     'The code is wrong, expired or already used: request a new one.',
   ),
+  [C.SignatureRequired]: pub(
+    400,
+    false,
+    'The agreement is signed with a registered device: send its signature with the acceptance.',
+  ),
+  [C.SignatureInvalid]: pub(
+    400,
+    false,
+    'The device signature does not hold for this person, version and document.',
+  ),
   [C.CodeNotNeeded]: pub(
     409,
     false,

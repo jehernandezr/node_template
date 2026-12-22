@@ -1,3 +1,4 @@
+import type { DeviceSignatureFields } from '@contracts/identity';
 import type {
   AcceptanceCodeProof,
   AgreementSubject,
@@ -14,4 +15,6 @@ export interface AcceptAgreementInput {
   readonly evidence: AcceptanceEvidence;
   /** The emailed code, for an agreement accepted with a code. */
   readonly code: AcceptanceCodeProof | null;
+  /** The device's signature, for an agreement signed with a device. */
+  readonly device: DeviceSignatureFields | null;
 }

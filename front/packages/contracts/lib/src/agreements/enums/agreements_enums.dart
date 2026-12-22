@@ -125,7 +125,8 @@ enum AudienceKind {
 /// so a new backend value is ignored instead of breaking.
 enum AcceptanceMethod {
   click('click'),
-  code('code');
+  code('code'),
+  deviceSignature('device_signature');
 
   const AcceptanceMethod(this.wireCode);
 
@@ -256,6 +257,22 @@ enum AgreementsErrorCode {
     httpStatus: 409,
     retryable: false,
     messageKey: 'error_agreements_code_not_needed',
+  ),
+
+  /// The agreement is signed with a registered device: send its signature with the acceptance.
+  signatureRequired(
+    'AGREEMENTS.SIGNATURE.REQUIRED',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_agreements_signature_required',
+  ),
+
+  /// The device signature does not hold for this person, version and document.
+  signatureInvalid(
+    'AGREEMENTS.SIGNATURE.INVALID',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_agreements_signature_invalid',
   );
 
   const AgreementsErrorCode(

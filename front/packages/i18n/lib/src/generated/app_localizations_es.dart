@@ -666,6 +666,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este acuerdo no necesita código.';
 
   @override
+  String get error_agreements_signature_required =>
+      'Este acuerdo se firma con tu dispositivo registrado. Fírmalo desde la app.';
+
+  @override
+  String get error_agreements_signature_invalid =>
+      'No se pudo verificar la firma de tu dispositivo. Intenta de nuevo desde la app.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Tu organización todavía no tiene una suscripción.';
 

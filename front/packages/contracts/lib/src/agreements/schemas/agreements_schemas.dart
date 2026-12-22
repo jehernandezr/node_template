@@ -5,6 +5,7 @@
 
 import '../../agreements/types/agreements_types.dart';
 import '../../core/core.dart';
+import '../../identity/schemas/identity_schemas.dart';
 import '../../platform/enums/platform_enums.dart';
 
 final _pattern0 = RegExp('^[a-z][a-z0-9-]*\$');
@@ -301,7 +302,11 @@ abstract final class AgreementDefinitionSchema {
     if (json.containsKey('method')) {
       final value8 = json['method'];
       if (value8 is! String ||
-          !const <String>{'click', 'code'}.contains(value8)) {
+          !const <String>{
+            'click',
+            'code',
+            'device_signature',
+          }.contains(value8)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -1207,7 +1212,11 @@ abstract final class AgreementViewSchema {
     if (json.containsKey('method')) {
       final value39 = json['method'];
       if (value39 is! String ||
-          !const <String>{'click', 'code'}.contains(value39)) {
+          !const <String>{
+            'click',
+            'code',
+            'device_signature',
+          }.contains(value39)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -1693,7 +1702,11 @@ abstract final class PendingAgreementSchema {
     if (json.containsKey('method')) {
       final value59 = json['method'];
       if (value59 is! String ||
-          !const <String>{'click', 'code'}.contains(value59)) {
+          !const <String>{
+            'click',
+            'code',
+            'device_signature',
+          }.contains(value59)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -2150,8 +2163,22 @@ abstract final class AcceptAgreementRequestSchema {
         acceptUnknownEnums: acceptUnknownEnums,
       );
     }
+    if (json.containsKey('device')) {
+      final value78 = json['device'];
+      DeviceSignatureFieldsSchema.check(
+        value78,
+        joinPath(path, 'device'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    }
     for (final key in json.keys) {
-      if (!const <String>{'versionId', 'sha256', 'code'}.contains(key)) {
+      if (!const <String>{
+        'versionId',
+        'sha256',
+        'code',
+        'device',
+      }.contains(key)) {
         addFieldError(
           errors,
           joinPath(path, key),
@@ -2206,15 +2233,15 @@ abstract final class AcceptanceCodeProofSchema {
       return;
     }
     if (json.containsKey('codeId')) {
-      final value78 = json['codeId'];
-      if (value78 is! String) {
+      final value79 = json['codeId'];
+      if (value79 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'codeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value78)) {
+        if (!_pattern1.hasMatch(value79)) {
           addFieldError(
             errors,
             joinPath(path, 'codeId'),
@@ -2230,15 +2257,15 @@ abstract final class AcceptanceCodeProofSchema {
       );
     }
     if (json.containsKey('code')) {
-      final value79 = json['code'];
-      if (value79 is! String) {
+      final value80 = json['code'];
+      if (value80 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'code'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern5.hasMatch(value79)) {
+        if (!_pattern5.hasMatch(value80)) {
           addFieldError(
             errors,
             joinPath(path, 'code'),
@@ -2308,15 +2335,15 @@ abstract final class IssueAcceptanceCodeRequestSchema {
       return;
     }
     if (json.containsKey('versionId')) {
-      final value80 = json['versionId'];
-      if (value80 is! String) {
+      final value81 = json['versionId'];
+      if (value81 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'versionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value80)) {
+        if (!_pattern1.hasMatch(value81)) {
           addFieldError(
             errors,
             joinPath(path, 'versionId'),
@@ -2387,15 +2414,15 @@ abstract final class AcceptanceCodeViewSchema {
       return;
     }
     if (json.containsKey('codeId')) {
-      final value81 = json['codeId'];
-      if (value81 is! String) {
+      final value82 = json['codeId'];
+      if (value82 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'codeId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value81)) {
+        if (!_pattern1.hasMatch(value82)) {
           addFieldError(
             errors,
             joinPath(path, 'codeId'),
@@ -2411,15 +2438,15 @@ abstract final class AcceptanceCodeViewSchema {
       );
     }
     if (json.containsKey('expiresAt')) {
-      final value82 = json['expiresAt'];
-      if (value82 is! String) {
+      final value83 = json['expiresAt'];
+      if (value83 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'expiresAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern4.hasMatch(value82)) {
+        if (!_pattern4.hasMatch(value83)) {
           addFieldError(
             errors,
             joinPath(path, 'expiresAt'),
@@ -2480,15 +2507,15 @@ abstract final class RevokeAgreementRequestSchema {
       return;
     }
     if (json.containsKey('agreementId')) {
-      final value83 = json['agreementId'];
-      if (value83 is! String) {
+      final value84 = json['agreementId'];
+      if (value84 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'agreementId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value83)) {
+        if (!_pattern1.hasMatch(value84)) {
           addFieldError(
             errors,
             joinPath(path, 'agreementId'),
@@ -2559,15 +2586,15 @@ abstract final class AcceptanceViewSchema {
       return;
     }
     if (json.containsKey('acceptanceId')) {
-      final value84 = json['acceptanceId'];
-      if (value84 is! String) {
+      final value85 = json['acceptanceId'];
+      if (value85 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptanceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value84)) {
+        if (!_pattern1.hasMatch(value85)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptanceId'),
@@ -2583,15 +2610,15 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('agreementId')) {
-      final value85 = json['agreementId'];
-      if (value85 is! String) {
+      final value86 = json['agreementId'];
+      if (value86 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'agreementId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value85)) {
+        if (!_pattern1.hasMatch(value86)) {
           addFieldError(
             errors,
             joinPath(path, 'agreementId'),
@@ -2607,15 +2634,15 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('versionId')) {
-      final value86 = json['versionId'];
-      if (value86 is! String) {
+      final value87 = json['versionId'];
+      if (value87 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'versionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value86)) {
+        if (!_pattern1.hasMatch(value87)) {
           addFieldError(
             errors,
             joinPath(path, 'versionId'),
@@ -2631,24 +2658,24 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('version')) {
-      final value87 = json['version'];
-      if (value87 is! num ||
-          !value87.isFinite ||
-          value87 != value87.roundToDouble()) {
+      final value88 = json['version'];
+      if (value88 is! num ||
+          !value88.isFinite ||
+          value88 != value88.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'version'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value87 < 1) {
+        if (value88 < 1) {
           addFieldError(
             errors,
             joinPath(path, 'version'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value87 > 9007199254740991) {
+        if (value88 > 9007199254740991) {
           addFieldError(
             errors,
             joinPath(path, 'version'),
@@ -2664,9 +2691,9 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('subject')) {
-      final value88 = json['subject'];
-      if (value88 is! String ||
-          !const <String>{'user', 'tenant'}.contains(value88)) {
+      final value89 = json['subject'];
+      if (value89 is! String ||
+          !const <String>{'user', 'tenant'}.contains(value89)) {
         addFieldError(
           errors,
           joinPath(path, 'subject'),
@@ -2681,15 +2708,15 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('acceptedBy')) {
-      final value89 = json['acceptedBy'];
-      if (value89 is! String) {
+      final value90 = json['acceptedBy'];
+      if (value90 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptedBy'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value89)) {
+        if (!_pattern1.hasMatch(value90)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptedBy'),
@@ -2705,9 +2732,13 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('method')) {
-      final value90 = json['method'];
-      if (value90 is! String ||
-          !const <String>{'click', 'code'}.contains(value90)) {
+      final value91 = json['method'];
+      if (value91 is! String ||
+          !const <String>{
+            'click',
+            'code',
+            'device_signature',
+          }.contains(value91)) {
         addFieldError(
           errors,
           joinPath(path, 'method'),
@@ -2722,15 +2753,15 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('acceptedAt')) {
-      final value91 = json['acceptedAt'];
-      if (value91 is! String) {
+      final value92 = json['acceptedAt'];
+      if (value92 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern4.hasMatch(value91)) {
+        if (!_pattern4.hasMatch(value92)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptedAt'),
@@ -2746,15 +2777,15 @@ abstract final class AcceptanceViewSchema {
       );
     }
     if (json.containsKey('revokedAt')) {
-      final value92 = json['revokedAt'];
-      if (value92 is! String) {
+      final value93 = json['revokedAt'];
+      if (value93 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'revokedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern4.hasMatch(value92)) {
+        if (!_pattern4.hasMatch(value93)) {
           addFieldError(
             errors,
             joinPath(path, 'revokedAt'),
@@ -2809,19 +2840,19 @@ abstract final class AcceptanceListSchema {
       return;
     }
     if (json.containsKey('items')) {
-      final value93 = json['items'];
-      if (value93 is! List) {
+      final value94 = json['items'];
+      if (value94 is! List) {
         addFieldError(
           errors,
           joinPath(path, 'items'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i94 = 0; i94 < value93.length; i94++) {
-          final item95 = value93[i94];
+        for (var i95 = 0; i95 < value94.length; i95++) {
+          final item96 = value94[i95];
           AcceptanceViewSchema.check(
-            item95,
-            joinPath(joinPath(path, 'items'), '$i94'),
+            item96,
+            joinPath(joinPath(path, 'items'), '$i95'),
             errors,
             acceptUnknownEnums: acceptUnknownEnums,
           );
@@ -2880,15 +2911,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value96 = json['tenantId'];
-      if (value96 is! String) {
+      final value97 = json['tenantId'];
+      if (value97 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value96)) {
+        if (!_pattern1.hasMatch(value97)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -2904,15 +2935,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value97 = json['userId'];
-      if (value97 is! String) {
+      final value98 = json['userId'];
+      if (value98 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value97)) {
+        if (!_pattern1.hasMatch(value98)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -2928,9 +2959,9 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('subject')) {
-      final value98 = json['subject'];
-      if (value98 is! String ||
-          !const <String>{'user', 'tenant'}.contains(value98)) {
+      final value99 = json['subject'];
+      if (value99 is! String ||
+          !const <String>{'user', 'tenant'}.contains(value99)) {
         addFieldError(
           errors,
           joinPath(path, 'subject'),
@@ -2945,15 +2976,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('agreementId')) {
-      final value99 = json['agreementId'];
-      if (value99 is! String) {
+      final value100 = json['agreementId'];
+      if (value100 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'agreementId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value99)) {
+        if (!_pattern1.hasMatch(value100)) {
           addFieldError(
             errors,
             joinPath(path, 'agreementId'),
@@ -2969,15 +3000,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('key')) {
-      final value100 = json['key'];
-      if (value100 is! String) {
+      final value101 = json['key'];
+      if (value101 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'key'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value100.isEmpty) {
+        if (value101.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'key'),
@@ -2993,8 +3024,8 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('type')) {
-      final value101 = json['type'];
-      if (value101 is! String ||
+      final value102 = json['type'];
+      if (value102 is! String ||
           !const <String>{
             'terms_of_service',
             'privacy_policy',
@@ -3002,7 +3033,7 @@ abstract final class AgreementAcceptedPayloadSchema {
             'marketing_consent',
             'feature_terms',
             'contract',
-          }.contains(value101)) {
+          }.contains(value102)) {
         addFieldError(
           errors,
           joinPath(path, 'type'),
@@ -3017,15 +3048,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('acceptanceId')) {
-      final value102 = json['acceptanceId'];
-      if (value102 is! String) {
+      final value103 = json['acceptanceId'];
+      if (value103 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptanceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value102)) {
+        if (!_pattern1.hasMatch(value103)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptanceId'),
@@ -3041,15 +3072,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('versionId')) {
-      final value103 = json['versionId'];
-      if (value103 is! String) {
+      final value104 = json['versionId'];
+      if (value104 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'versionId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value103)) {
+        if (!_pattern1.hasMatch(value104)) {
           addFieldError(
             errors,
             joinPath(path, 'versionId'),
@@ -3065,24 +3096,24 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('version')) {
-      final value104 = json['version'];
-      if (value104 is! num ||
-          !value104.isFinite ||
-          value104 != value104.roundToDouble()) {
+      final value105 = json['version'];
+      if (value105 is! num ||
+          !value105.isFinite ||
+          value105 != value105.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'version'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value104 < 1) {
+        if (value105 < 1) {
           addFieldError(
             errors,
             joinPath(path, 'version'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value104 > 9007199254740991) {
+        if (value105 > 9007199254740991) {
           addFieldError(
             errors,
             joinPath(path, 'version'),
@@ -3098,15 +3129,15 @@ abstract final class AgreementAcceptedPayloadSchema {
       );
     }
     if (json.containsKey('acceptedAt')) {
-      final value105 = json['acceptedAt'];
-      if (value105 is! String) {
+      final value106 = json['acceptedAt'];
+      if (value106 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern4.hasMatch(value105)) {
+        if (!_pattern4.hasMatch(value106)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptedAt'),
@@ -3168,15 +3199,15 @@ abstract final class AgreementRevokedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value106 = json['tenantId'];
-      if (value106 is! String) {
+      final value107 = json['tenantId'];
+      if (value107 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value106)) {
+        if (!_pattern1.hasMatch(value107)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -3192,15 +3223,15 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('userId')) {
-      final value107 = json['userId'];
-      if (value107 is! String) {
+      final value108 = json['userId'];
+      if (value108 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value107)) {
+        if (!_pattern1.hasMatch(value108)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -3216,9 +3247,9 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('subject')) {
-      final value108 = json['subject'];
-      if (value108 is! String ||
-          !const <String>{'user', 'tenant'}.contains(value108)) {
+      final value109 = json['subject'];
+      if (value109 is! String ||
+          !const <String>{'user', 'tenant'}.contains(value109)) {
         addFieldError(
           errors,
           joinPath(path, 'subject'),
@@ -3233,15 +3264,15 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('agreementId')) {
-      final value109 = json['agreementId'];
-      if (value109 is! String) {
+      final value110 = json['agreementId'];
+      if (value110 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'agreementId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value109)) {
+        if (!_pattern1.hasMatch(value110)) {
           addFieldError(
             errors,
             joinPath(path, 'agreementId'),
@@ -3257,15 +3288,15 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('key')) {
-      final value110 = json['key'];
-      if (value110 is! String) {
+      final value111 = json['key'];
+      if (value111 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'key'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value110.isEmpty) {
+        if (value111.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'key'),
@@ -3281,8 +3312,8 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('type')) {
-      final value111 = json['type'];
-      if (value111 is! String ||
+      final value112 = json['type'];
+      if (value112 is! String ||
           !const <String>{
             'terms_of_service',
             'privacy_policy',
@@ -3290,7 +3321,7 @@ abstract final class AgreementRevokedPayloadSchema {
             'marketing_consent',
             'feature_terms',
             'contract',
-          }.contains(value111)) {
+          }.contains(value112)) {
         addFieldError(
           errors,
           joinPath(path, 'type'),
@@ -3305,15 +3336,15 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('acceptanceId')) {
-      final value112 = json['acceptanceId'];
-      if (value112 is! String) {
+      final value113 = json['acceptanceId'];
+      if (value113 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'acceptanceId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value112)) {
+        if (!_pattern1.hasMatch(value113)) {
           addFieldError(
             errors,
             joinPath(path, 'acceptanceId'),
@@ -3329,15 +3360,15 @@ abstract final class AgreementRevokedPayloadSchema {
       );
     }
     if (json.containsKey('revokedAt')) {
-      final value113 = json['revokedAt'];
-      if (value113 is! String) {
+      final value114 = json['revokedAt'];
+      if (value114 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'revokedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern4.hasMatch(value113)) {
+        if (!_pattern4.hasMatch(value114)) {
           addFieldError(
             errors,
             joinPath(path, 'revokedAt'),

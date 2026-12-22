@@ -14,6 +14,8 @@ export enum AgreementsErrorCode {
   CodeRequired = 'AGREEMENTS.CODE.REQUIRED',
   CodeInvalid = 'AGREEMENTS.CODE.INVALID',
   CodeNotNeeded = 'AGREEMENTS.CODE.NOT_NEEDED',
+  SignatureRequired = 'AGREEMENTS.SIGNATURE.REQUIRED',
+  SignatureInvalid = 'AGREEMENTS.SIGNATURE.INVALID',
 }
 
 /** Identifiers of the public routes of agreements. */

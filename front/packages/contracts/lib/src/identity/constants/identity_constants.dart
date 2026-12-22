@@ -43,6 +43,8 @@ abstract final class IdentityLimits {
   static const int deviceNonceMinLength = 16;
   static const int deviceNonceMaxLength = 128;
   static const int deviceSignatureMaxLength = 256;
+  static const int deviceActionMaxLength = 128;
+  static const int deviceBoundValuesMax = 8;
   static const int maxDeviceApprovals = 20;
   static const int approvalCodeMinLength = 6;
   static const int approvalCodeMaxLength = 64;

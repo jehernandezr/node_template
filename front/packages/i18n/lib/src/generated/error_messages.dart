@@ -104,6 +104,8 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'AGREEMENTS.CODE.REQUIRED' => l10n.error_agreements_code_required,
     'AGREEMENTS.CODE.INVALID' => l10n.error_agreements_code_invalid,
     'AGREEMENTS.CODE.NOT_NEEDED' => l10n.error_agreements_code_not_needed,
+    'AGREEMENTS.SIGNATURE.REQUIRED' => l10n.error_agreements_signature_required,
+    'AGREEMENTS.SIGNATURE.INVALID' => l10n.error_agreements_signature_invalid,
     'BILLING.SUBSCRIPTION.NOT_FOUND' =>
       l10n.error_billing_subscription_not_found,
     'BILLING.SUBSCRIPTION.NOT_CHANGEABLE' =>

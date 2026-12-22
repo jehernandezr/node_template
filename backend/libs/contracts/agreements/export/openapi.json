@@ -103,7 +103,7 @@
             }
           },
           "default": {
-            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.CODE.REQUIRED, AGREEMENTS.CODE.INVALID.",
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.CODE.REQUIRED, AGREEMENTS.CODE.INVALID, AGREEMENTS.SIGNATURE.REQUIRED, AGREEMENTS.SIGNATURE.INVALID.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -126,7 +126,9 @@
           "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
           "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
           "AGREEMENTS.CODE.REQUIRED",
-          "AGREEMENTS.CODE.INVALID"
+          "AGREEMENTS.CODE.INVALID",
+          "AGREEMENTS.SIGNATURE.REQUIRED",
+          "AGREEMENTS.SIGNATURE.INVALID"
         ],
         "requestBody": {
           "required": true,
@@ -164,7 +166,7 @@
             }
           },
           "default": {
-            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.CODE.REQUIRED, AGREEMENTS.CODE.INVALID.",
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, AGREEMENTS.VERSION.NOT_FOUND, AGREEMENTS.VERSION.NOT_CURRENT, AGREEMENTS.VERSION.HASH_MISMATCH, AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE, AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT, AGREEMENTS.CODE.REQUIRED, AGREEMENTS.CODE.INVALID, AGREEMENTS.SIGNATURE.REQUIRED, AGREEMENTS.SIGNATURE.INVALID.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -187,7 +189,9 @@
           "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
           "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
           "AGREEMENTS.CODE.REQUIRED",
-          "AGREEMENTS.CODE.INVALID"
+          "AGREEMENTS.CODE.INVALID",
+          "AGREEMENTS.SIGNATURE.REQUIRED",
+          "AGREEMENTS.SIGNATURE.INVALID"
         ],
         "requestBody": {
           "required": true,
@@ -414,7 +418,7 @@
       },
       "AcceptanceMethod": {
         "type": "string",
-        "enum": ["click", "code"],
+        "enum": ["click", "code", "device_signature"],
         "description": "How the acceptance was given."
       },
       "Audience": {
@@ -731,11 +735,14 @@
             "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
             "description": "Standard base64 of the SHA-256 of the document."
           },
-          "code": { "$ref": "#/components/schemas/AcceptanceCodeProof" }
+          "code": { "$ref": "#/components/schemas/AcceptanceCodeProof" },
+          "device": {
+            "$ref": "../../identity/export/openapi.json#/components/schemas/DeviceSignatureFields"
+          }
         },
         "required": ["versionId", "sha256"],
         "additionalProperties": false,
-        "description": "The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code."
+        "description": "The version accepted, the hash of the document the person was shown and the code or device signature its method needs."
       },
       "AcceptanceCodeProof": {
         "type": "object",

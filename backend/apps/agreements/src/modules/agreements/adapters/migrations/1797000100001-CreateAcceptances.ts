@@ -2,7 +2,7 @@ import { TenantIsolationSql } from '@platform/persistence';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 const COLUMNS =
-  '"user_id" uuid NOT NULL, "agreement_id" uuid NOT NULL, "version_id" uuid NOT NULL, "version" integer NOT NULL, "sha256" character varying(44) NOT NULL, "method" character varying(32) NOT NULL, "accepted_at" TIMESTAMP WITH TIME ZONE NOT NULL, "revoked_at" TIMESTAMP WITH TIME ZONE, "ip" character varying(45) NOT NULL, "user_agent" character varying(512) NOT NULL, "device_id" character varying(64), "trace_id" character varying(64)';
+  '"user_id" uuid NOT NULL, "agreement_id" uuid NOT NULL, "version_id" uuid NOT NULL, "version" integer NOT NULL, "sha256" character varying(44) NOT NULL, "method" character varying(32) NOT NULL, "accepted_at" TIMESTAMP WITH TIME ZONE NOT NULL, "revoked_at" TIMESTAMP WITH TIME ZONE, "ip" character varying(45) NOT NULL, "user_agent" character varying(512) NOT NULL, "device_id" character varying(128), "trace_id" character varying(64), "signature" character varying(256)';
 
 /**
  * `user_acceptances`, in the shard of each person and keyed by their home tenant, and `tenant_acceptances`, isolated per tenant. `acceptance_codes` keeps the hash of each emailed code beside the person's acceptances. Acceptance rows are evidence:
