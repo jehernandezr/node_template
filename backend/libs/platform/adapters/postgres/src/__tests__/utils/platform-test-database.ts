@@ -36,6 +36,7 @@ export class PlatformTestDatabase {
     'shard_locks',
     'idempotency_keys',
     'job_runs',
+    'one_off_jobs',
   ];
 
   readonly db = new ShardedTestDatabase({

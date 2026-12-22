@@ -24,6 +24,7 @@ import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-m
 import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
 import { TypeOrmJobRunLog } from '../stores/typeorm-job-run-log.ts';
+import { TypeOrmOneOffJobs } from '../stores/typeorm-one-off-jobs.ts';
 import { ClaimTable } from '../stores/claim-table.ts';
 import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
 import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
@@ -40,7 +41,7 @@ import {
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,
- * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle` and `TypeOrmJobRunLog`, with the wiring
+ * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle`, `TypeOrmJobRunLog` and `TypeOrmOneOffJobs`, with the wiring
  * of `PlatformEntityManagers`. It is global and exports each class: the service passes its type to `MessagingModule`
  * (`outboxStore`, `processedStore`, `relayScopes`), to `ShardingModule` (directory) and to `PersistenceModule`
  * (`shardLister: DirectoryShardLister`). Requires `PersistenceModule` and `ShardingModule`.
@@ -85,6 +86,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         UserErasures,
         UserErasureCycle,
         TypeOrmJobRunLog,
+        TypeOrmOneOffJobs,
       ],
     };
   }
@@ -97,6 +99,12 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         useFactory: (catalog: CatalogEntityManagers, clock: Clock) =>
           new TypeOrmJobRunLog(catalog, clock),
         inject: [CatalogEntityManagers, Clock],
+      },
+      {
+        provide: TypeOrmOneOffJobs,
+        useFactory: (catalog: CatalogEntityManagers, ids: IdGenerator) =>
+          new TypeOrmOneOffJobs(catalog, ids),
+        inject: [CatalogEntityManagers, IdGenerator],
       },
       {
         provide: UserErasures,
