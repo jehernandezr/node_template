@@ -12,6 +12,7 @@ import {
   type StubMember,
 } from '@platform/service/test-utils';
 import { filesService } from '../../files.service.ts';
+import { BillingStub } from './doubles/billing-stub.ts';
 import { FileStorageKind } from '../../shared/enums/file-storage-kind.enum.ts';
 
 /**
@@ -30,11 +31,14 @@ export class FilesTestApp {
 
   readonly servers = new ServiceTestServers('files', ['vector']);
   readonly identity = new IdentityStub();
+  readonly billing = new BillingStub();
   private readonly app = new ServiceTestApp({
     definition: filesService,
     servers: this.servers,
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
+    peers: [this.billing],
+    peerUrls: () => ({ billing: this.billing.baseUrl() }),
     tenants: { [FilesTestApp.TENANT_A]: 0, [FilesTestApp.TENANT_B]: 1 },
     environment: () => ({
       FILES_STORAGE: FileStorageKind.Memory,

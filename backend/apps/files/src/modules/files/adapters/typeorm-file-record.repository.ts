@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { FileStatus } from '@contracts/files';
 import {
+  EntityQueries,
   OptimisticLockError,
   RepositoryKit,
   TenantIsolatedRepository,
@@ -70,6 +72,20 @@ export class TypeOrmFileRecordRepository
         throw new OptimisticLockError('files', version);
       }
     });
+  }
+
+  async storedBytes(): Promise<number> {
+    const tenantId = this.tenantId();
+    const rows = await this.readPrimary((manager) =>
+      EntityQueries.aggregate(manager, FileRecordEntity, {
+        where: { tenantId },
+        groupBy: ['status'],
+        sum: { bytes: 'size' },
+      }),
+    );
+    return rows
+      .filter((row) => row['status'] !== FileStatus.Rejected)
+      .reduce((total, row) => total + Number(row['bytes']), 0);
   }
 
   private async reload(id: string, tenantId: string): Promise<FileRecord> {

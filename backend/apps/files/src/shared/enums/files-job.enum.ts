@@ -4,4 +4,6 @@ export enum FilesJob {
   ExpireAbandonedUploads = 'files.expire-abandoned-uploads',
   /** Anonymizes the uploaders erased more than `FILES_ERASURE_GRACE_DAYS` ago and takes their mark away. */
   PurgeErasedUploaders = 'files.purge-erased-uploaders',
+  /** Reports to billing the `storage_gb` each tenant's ready files take. */
+  ReportStorageUsage = 'files.report-storage-usage',
 }

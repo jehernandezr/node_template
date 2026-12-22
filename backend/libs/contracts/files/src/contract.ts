@@ -1,3 +1,4 @@
+import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
   defineTenantDirectoryRpcs,
@@ -78,5 +79,6 @@ export const filesContract = defineServiceContract({
   },
   events: { fileReady: FileReadyEvent, fileDeleted: FileDeletedEvent },
   topics: { events: FilesEventsTopic },
+  sends: [RecordUsageCommand],
   errors: { FilesErrorCode: filesErrorCatalog },
 });

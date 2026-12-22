@@ -10,6 +10,12 @@ export abstract class FileMaintenance {
   abstract expireAbandoned(before: Date): Promise<readonly string[]>;
 
   /**
+   * Bytes the ready files of each tenant take, across every shard.
+   * @returns The total of each tenant with ready files.
+   */
+  abstract readyBytesByTenant(): Promise<ReadonlyMap<string, number>>;
+
+  /**
    * Puts another user in place of an erased one as the uploader of every file.
    * @param userId Erased user.
    * @param replacement User left in its place.

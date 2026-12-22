@@ -30,4 +30,10 @@ export abstract class FileRecordRepository {
    * @throws OptimisticLockError if its version changed.
    */
   abstract remove(record: FileRecord): Promise<void>;
+
+  /**
+   * Bytes the tenant's files take or reserve: the ready ones and the pending intents, by their declared size.
+   * @returns The total in bytes.
+   */
+  abstract storedBytes(): Promise<number>;
 }
