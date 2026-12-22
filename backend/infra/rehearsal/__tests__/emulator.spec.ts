@@ -67,6 +67,39 @@ class FakeCommands {
   }
 }
 
+/** Fails `up -d` with each queued error output in turn, then answers like {@link FakeCommands}. */
+class FailingStarts extends FakeCommands {
+  failures: string[];
+
+  constructor(failures: string[]) {
+    super();
+    this.failures = [...failures];
+  }
+
+  override run(
+    command: string,
+    args: string[],
+    options: CommandOptions = {},
+  ): CommandResult {
+    const result = super.run(command, args, options);
+    const failure = args.join(' ').endsWith(' up -d')
+      ? this.failures.shift()
+      : undefined;
+    return failure === undefined
+      ? result
+      : { status: 1, stdout: '', stderr: failure };
+  }
+}
+
+/** Records each wait without waiting. */
+class RecordingSleeper {
+  waits: number[] = [];
+
+  sleep(ms: number) {
+    this.waits.push(ms);
+  }
+}
+
 /** Never waits. */
 class InstantSleeper {
   sleep() {}
@@ -212,6 +245,63 @@ describe('EmulatorStack', () => {
       assert.ok(lines.some((line) => line.includes(`exec -T ${service} `)));
     }
     assert.ok(lines.every((line) => !/\bprune\b|\brm -f\b/.test(line)));
+  });
+
+  it('starts again with a growing delay while a registry refuses a pull', () => {
+    const commands = new FailingStarts([
+      'toomanyrequests: Rate exceeded',
+      'Get "https://registry-1.docker.io/v2/": net/http: TLS handshake timeout',
+    ]);
+    const sleeper = new RecordingSleeper();
+
+    new EmulatorStack({
+      root: ROOT,
+      engine: new ContainerEngine({ runner: commands, env: {} }),
+      runner: commands,
+      sleeper,
+      stateDir: folder(),
+      log: () => {},
+      env: { XDG_CONFIG_HOME: folder() },
+      profile: undefined,
+    }).up();
+
+    assert.equal(
+      commands.lines().filter((line) => line.endsWith(' up -d')).length,
+      3,
+    );
+    assert.deepEqual(sleeper.waits.slice(0, 2), [
+      EmulatorStack.START_DELAY_MS,
+      EmulatorStack.START_DELAY_MS * 2,
+    ]);
+  });
+
+  it('fails at once when the start fails for a reason other than a registry', () => {
+    const commands = new FailingStarts([
+      'service "moto" refers to undefined volume',
+    ]);
+
+    assert.throws(
+      () => stackWith(commands).up(),
+      /compose up -d failed after 1 attempts/,
+    );
+    assert.equal(
+      commands.lines().filter((line) => line.endsWith(' up -d')).length,
+      1,
+    );
+  });
+
+  it('gives up after its last attempt while the registry keeps refusing', () => {
+    const commands = new FailingStarts(
+      Array.from(
+        { length: EmulatorStack.START_ATTEMPTS },
+        () => 'toomanyrequests: Rate exceeded',
+      ),
+    );
+
+    assert.throws(
+      () => stackWith(commands).up(),
+      new RegExp(`failed after ${EmulatorStack.START_ATTEMPTS} attempts`),
+    );
   });
 
   it('removes its volumes only on reset, and keeps them on down', () => {

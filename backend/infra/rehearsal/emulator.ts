@@ -963,6 +963,11 @@ export class EmulatorStack {
   };
   static PROBE_ATTEMPTS = 90;
   static PROBE_DELAY_MS = 2_000;
+  static START_ATTEMPTS = 5;
+  static START_DELAY_MS = 15_000;
+  /** What a registry answers when it refuses or drops a pull for a while: a rate limit, a timeout or a 5xx. */
+  static TRANSIENT_PULL =
+    /toomanyrequests|rate exceeded|rate limit|TLS handshake timeout|i\/o timeout|connection reset by peer|503 Service Unavailable|502 Bad Gateway/i;
 
   /**
    * The state folder of the emulator on this host: `EMULATOR_STATE_DIR`, or `nt-emulator` under the user cache
@@ -1173,7 +1178,7 @@ export class EmulatorStack {
       join(this.stateDir, EmulatorStack.PROFILE_FILE),
       this.profile,
     );
-    this.compose(['up', '-d']);
+    this.start();
     for (const [name, [service, probe]] of Object.entries(this.probes())) {
       this.until(name, () => this.probe(['exec', '-T', service, ...probe]));
     }
@@ -1358,6 +1363,35 @@ export class EmulatorStack {
       );
     }
     return result.stdout;
+  }
+
+  /**
+   * Starts the containers of the profile, starting again with a growing delay while a registry refuses or drops a
+   * pull, so a rate limit of a public registry does not fail the run.
+   * @throws Error when the start fails for another reason or every attempt fails.
+   */
+  start() {
+    for (let attempt = 1; ; attempt += 1) {
+      const result = this.runner.run(
+        this.engine.name(),
+        this.composeArgs(['up', '-d']),
+        { cwd: this.root, env: this.composeEnvironment() },
+      );
+      if (result.status === 0) return;
+      const output = `${result.stdout}${result.stderr}`;
+      if (
+        attempt === EmulatorStack.START_ATTEMPTS ||
+        !EmulatorStack.TRANSIENT_PULL.test(output)
+      ) {
+        throw new Error(
+          `${this.engine.name()} compose up -d failed after ${attempt} attempts\n${output}`,
+        );
+      }
+      this.log(
+        `a registry refused a pull, starting again (attempt ${attempt + 1} of ${EmulatorStack.START_ATTEMPTS})`,
+      );
+      this.sleeper.sleep(EmulatorStack.START_DELAY_MS * attempt);
+    }
   }
 
   /**
