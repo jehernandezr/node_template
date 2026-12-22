@@ -20,4 +20,11 @@ export abstract class AcceptanceStore {
    * @param at Instant of the withdrawal.
    */
   abstract revoke(acceptanceId: string, at: Date): Promise<void>;
+
+  /**
+   * Records the evidence PDF files stored for an acceptance.
+   * @param acceptanceId Acceptance.
+   * @param fileId The PDF in files.
+   */
+  abstract attachEvidence(acceptanceId: string, fileId: string): Promise<void>;
 }

@@ -54,6 +54,27 @@
   ],
   "queues": [
     {
+      "name": "agreements-evidence",
+      "fifo": false,
+      "visibilityTimeoutSeconds": 30,
+      "maxAttempts": 10,
+      "retry": { "maxAttempts": 10, "baseMs": 1000, "maxMs": 300000 },
+      "dlq": {
+        "name": "agreements-evidence-dlq",
+        "maxReceiveCount": 100,
+        "retentionSeconds": 1209600
+      },
+      "subscriptions": [
+        {
+          "topic": "agreements-events",
+          "filterTypes": ["agreements.agreement.accepted.v1"]
+        }
+      ],
+      "consumer": "agreements",
+      "producers": [],
+      "description": "Each acceptance, so agreements writes its evidence PDF and stores it in files under a compliance lock."
+    },
+    {
       "name": "billing-identity",
       "fifo": false,
       "visibilityTimeoutSeconds": 30,
@@ -594,7 +615,7 @@
     }
   ],
   "callees": {
-    "agreements": ["identity", "notifications"],
+    "agreements": ["files", "identity", "notifications"],
     "backoffice-api": [
       "billing",
       "files",

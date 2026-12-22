@@ -93,6 +93,9 @@ export class AgreementViews {
       ...(acceptance.revokedAt === null
         ? {}
         : { revokedAt: acceptance.revokedAt.toISOString() }),
+      ...(acceptance.evidenceFileId === null
+        ? {}
+        : { evidenceFileId: acceptance.evidenceFileId }),
     };
   }
 }

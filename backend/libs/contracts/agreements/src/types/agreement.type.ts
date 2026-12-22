@@ -133,6 +133,8 @@ export interface AcceptanceView {
   method: AcceptanceMethod;
   acceptedAt: string;
   revokedAt?: string;
+  /** The evidence PDF in files, locked against deletion; absent until agreements stores it. */
+  evidenceFileId?: string;
 }
 
 export interface AcceptanceList {

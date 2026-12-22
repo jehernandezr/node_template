@@ -15,4 +15,5 @@ abstract final class AgreementsLimits {
   static const int codeLength = 6;
   static const int codeTtlMinutes = 10;
   static const int codeAttemptsMax = 5;
+  static const int evidenceLockDays = 3650;
 }

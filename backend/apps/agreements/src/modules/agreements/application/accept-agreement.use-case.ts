@@ -99,22 +99,27 @@ export class AcceptAgreementUseCase {
       method,
       acceptedAt: now,
       revokedAt: null,
+      evidenceFileId: null,
       evidence,
     };
     await this.transactions.runInTransaction(async () => {
       await store.add(acceptance);
-      await this.bus.publish(AgreementAcceptedEvent, {
-        tenantId: acceptance.tenantId,
-        userId: acceptance.userId,
-        subject: acceptance.subject,
-        agreementId: agreement.id,
-        key: agreement.definition.key,
-        type: agreement.definition.type,
-        versionId: acceptance.versionId,
-        version: acceptance.version,
-        acceptanceId: acceptance.id,
-        acceptedAt: now.toISOString(),
-      });
+      await this.bus.publish(
+        AgreementAcceptedEvent,
+        {
+          tenantId: acceptance.tenantId,
+          userId: acceptance.userId,
+          subject: acceptance.subject,
+          agreementId: agreement.id,
+          key: agreement.definition.key,
+          type: agreement.definition.type,
+          versionId: acceptance.versionId,
+          version: acceptance.version,
+          acceptanceId: acceptance.id,
+          acceptedAt: now.toISOString(),
+        },
+        { tenantId: acceptance.tenantId, groupId: acceptance.id },
+      );
     });
     return AgreementViews.acceptance(acceptance);
   }

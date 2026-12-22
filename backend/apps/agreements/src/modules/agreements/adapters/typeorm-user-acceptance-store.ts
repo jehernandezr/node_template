@@ -53,4 +53,14 @@ export class TypeOrmUserAcceptanceStore
       ),
     );
   }
+
+  async attachEvidence(acceptanceId: string, fileId: string): Promise<void> {
+    await this.write((manager) =>
+      manager.update(
+        UserAcceptanceEntity,
+        { id: acceptanceId, userId: this.owner ?? '' },
+        { evidenceFileId: fileId },
+      ),
+    );
+  }
 }

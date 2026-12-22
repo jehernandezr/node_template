@@ -6,6 +6,7 @@ import {
   AgreementType,
   AgreementsErrorCode,
   AgreementsEvent,
+  AgreementsLimits,
   AudienceKind,
   CheckPendingAgreementsRpc,
   PublishAgreementVersionRpc,
@@ -23,6 +24,7 @@ import {
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
+import { DispatchOutcome } from '@platform/messaging';
 import { RpcOutcomeKind } from '@platform/primitives';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { createHash } from 'node:crypto';
@@ -224,6 +226,34 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).toBe((revoked.body as AcceptanceView).revokedAt);
     });
 
+    it('stores the evidence PDF of each acceptance in files, locked, and shows it on the acceptance', async () => {
+      const client = await app.clientOf({ userId: ANA, tenantId: TENANT_B });
+
+      const outcomes = await app.deliverOutbox(
+        TENANT_B,
+        AgreementsEvent.Accepted,
+      );
+      const listed = (await client.get('/v1/agreements/acceptances'))
+        .body as AcceptanceList;
+      const accepted = listed.items.find(
+        (item) => item.versionId === terms.versionId,
+      );
+      const document = app.peers.documents.get(accepted?.acceptanceId ?? '');
+
+      expect(outcomes.length).toBeGreaterThan(0);
+      expect(new Set(outcomes)).toEqual(new Set([DispatchOutcome.Processed]));
+      expect(accepted?.evidenceFileId).toBe(accepted?.acceptanceId);
+      expect(document).toMatchObject({
+        tenantId: TENANT_B,
+        createdBy: { userId: ANA, homeTenantId: TENANT_B },
+        contentType: 'application/pdf',
+        lockDays: AgreementsLimits.evidenceLockDays,
+      });
+      expect(
+        Buffer.from(document?.contentBase64 ?? '', 'base64').toString('latin1'),
+      ).toContain(`(Acceptance: ${accepted?.acceptanceId}) Tj`);
+    });
+
     it('emails a code through notifications and accepts with it', async () => {
       const loan = await publish(
         version('loan', AgreementSubject.User, {
@@ -246,13 +276,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
         {
           body: {
             sha256: loan.sha256,
-            code: { codeId, code: app.notifications.codeOf(codeId) },
+            code: { codeId, code: app.peers.codeOf(codeId) },
           },
         },
       );
 
       expect(issued.status).toBe(201);
-      expect(app.notifications.emails.at(-1)).toMatchObject({
+      expect(app.peers.emails.at(-1)).toMatchObject({
         messageId: codeId,
         template: EmailTemplate.AgreementCode,
       });

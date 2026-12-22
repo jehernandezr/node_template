@@ -30,6 +30,16 @@ export class InMemoryTenantAcceptanceStore extends TenantAcceptanceStore {
     );
   }
 
+  override async attachEvidence(
+    acceptanceId: string,
+    fileId: string,
+  ): Promise<void> {
+    this.table.attachEvidence(
+      (a) => a.id === acceptanceId && a.tenantId === this.tenant(),
+      fileId,
+    );
+  }
+
   private tenant(): string {
     if (this.tenantId === null) {
       throw new Error('forTenant was not called');

@@ -1038,7 +1038,7 @@ final class RevokeAgreementRequest {
   int get hashCode => contractHash([agreementId]);
 }
 
-/// An acceptance and, if it was withdrawn, when.
+/// An acceptance, if it was withdrawn, when, and its evidence PDF once stored.
 @immutable
 final class AcceptanceView {
   const AcceptanceView({
@@ -1051,6 +1051,7 @@ final class AcceptanceView {
     required this.method,
     required this.acceptedAt,
     this.revokedAt,
+    this.evidenceFileId,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -1076,6 +1077,7 @@ final class AcceptanceView {
         revokedAt: json['revokedAt'] == null
             ? null
             : DateTime.parse(json['revokedAt'] as String),
+        evidenceFileId: json['evidenceFileId'] as String?,
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid AcceptanceView: $error', json);
@@ -1100,6 +1102,8 @@ final class AcceptanceView {
 
   final DateTime? revokedAt;
 
+  final String? evidenceFileId;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'acceptanceId': acceptanceId,
@@ -1112,6 +1116,7 @@ final class AcceptanceView {
     'acceptedAt': acceptedAt.toUtc().toIso8601String(),
     if (revokedAt case final value?)
       'revokedAt': value.toUtc().toIso8601String(),
+    'evidenceFileId': ?evidenceFileId,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -1129,7 +1134,8 @@ final class AcceptanceView {
           contractEquals(acceptedBy, other.acceptedBy) &&
           contractEquals(method, other.method) &&
           contractEquals(acceptedAt, other.acceptedAt) &&
-          contractEquals(revokedAt, other.revokedAt);
+          contractEquals(revokedAt, other.revokedAt) &&
+          contractEquals(evidenceFileId, other.evidenceFileId);
 
   @override
   int get hashCode => contractHash([
@@ -1142,6 +1148,7 @@ final class AcceptanceView {
     method,
     acceptedAt,
     revokedAt,
+    evidenceFileId,
   ]);
 }
 

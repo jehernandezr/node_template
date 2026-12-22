@@ -176,6 +176,9 @@
     },
     "AgreementsTopic": {
       "values": [{ "name": "Events", "value": "agreements-events" }]
+    },
+    "AgreementsQueue": {
+      "values": [{ "name": "Evidence", "value": "agreements-evidence" }]
     }
   },
   "constants": {
@@ -189,7 +192,8 @@
       "userAgentMax": 512,
       "codeLength": 6,
       "codeTtlMinutes": 10,
-      "codeAttemptsMax": 5
+      "codeAttemptsMax": 5,
+      "evidenceLockDays": 3650
     }
   },
   "schemas": {
@@ -609,6 +613,9 @@
         },
         "revokedAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "evidenceFileId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
         }
       },
       "required": [
@@ -621,7 +628,7 @@
         "method",
         "acceptedAt"
       ],
-      "description": "An acceptance and, if it was withdrawn, when."
+      "description": "An acceptance, if it was withdrawn, when, and its evidence PDF once stored."
     },
     "AcceptanceList": {
       "type": "object",

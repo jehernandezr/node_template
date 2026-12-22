@@ -27,4 +27,20 @@ export class InMemoryAcceptances {
       this.rows[index] = { ...row, revokedAt: at };
     }
   }
+
+  /**
+   * Sets `evidenceFileId` on a row that matches.
+   * @param match Row filter.
+   * @param fileId The PDF in files.
+   */
+  attachEvidence(
+    match: (acceptance: Acceptance) => boolean,
+    fileId: string,
+  ): void {
+    const index = this.rows.findIndex(match);
+    const row = this.rows[index];
+    if (row !== undefined) {
+      this.rows[index] = { ...row, evidenceFileId: fileId };
+    }
+  }
 }

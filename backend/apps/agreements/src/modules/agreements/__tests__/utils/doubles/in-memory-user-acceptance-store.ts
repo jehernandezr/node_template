@@ -31,6 +31,16 @@ export class InMemoryUserAcceptanceStore extends UserAcceptanceStore {
     );
   }
 
+  override async attachEvidence(
+    acceptanceId: string,
+    fileId: string,
+  ): Promise<void> {
+    this.table.attachEvidence(
+      (a) => a.id === acceptanceId && a.userId === this.owner(),
+      fileId,
+    );
+  }
+
   private owner(): string {
     if (this.user === null) {
       throw new Error('forUser was not called');
