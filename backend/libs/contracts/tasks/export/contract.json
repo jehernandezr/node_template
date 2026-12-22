@@ -66,6 +66,9 @@
           "name": "TenantDirectoryDescribe",
           "value": "tasks.tenant-directory.describe.v1"
         },
+        { "name": "ScheduledJobsList", "value": "tasks.jobs.list.v1" },
+        { "name": "ScheduledJobRuns", "value": "tasks.jobs.runs.v1" },
+        { "name": "ScheduledJobRun", "value": "tasks.jobs.run.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "tasks.tenant-directory.place.v1"
@@ -740,6 +743,54 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from tasks the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "scheduledJobsList",
+      "id": "tasks.jobs.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the scheduled jobs of tasks with their schedule and latest run."
+    },
+    {
+      "name": "scheduledJobRuns",
+      "id": "tasks.jobs.runs.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the latest runs of a scheduled job of tasks, newest first."
+    },
+    {
+      "name": "scheduledJobRun",
+      "id": "tasks.jobs.run.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A job run does work its schedule would do anyway and every job tolerates running again: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Starts a manual run of a scheduled job of tasks without waiting for it; the history marks it manual."
     },
     {
       "name": "tenantDirectoryDescribe",

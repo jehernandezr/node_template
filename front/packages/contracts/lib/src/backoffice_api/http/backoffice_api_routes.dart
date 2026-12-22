@@ -9,6 +9,8 @@ import '../../core/core.dart';
 import '../../identity/schemas/identity_schemas.dart';
 import '../../identity/types/identity_types.dart';
 import '../../platform/enums/platform_enums.dart';
+import '../../platform/schemas/platform_schemas.dart';
+import '../../platform/types/platform_types.dart';
 import '../../sagas/schemas/sagas_schemas.dart';
 import '../../sagas/types/sagas_types.dart';
 
@@ -246,5 +248,109 @@ abstract final class BackofficeApiRoutes {
         validateRequest: ListCompanyMoveTargetsRequestSchema.validate,
         validateResponse: TenantMoveTargetListSchema.validateIncoming,
         decodeResponse: TenantMoveTargetList.fromJson,
+      );
+
+  /// Lists the scheduled jobs of every service with their latest run.
+  ///
+  /// `GET /v1/jobs`
+  static const listScheduledJobs =
+      RouteDescriptor<Empty, ScheduledJobsOverview>(
+        id: 'backoffice-api.job.list',
+        method: HttpMethod.get,
+        path: '/v1/jobs',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: ScheduledJobsOverviewSchema.validateIncoming,
+        decodeResponse: ScheduledJobsOverview.fromJson,
+      );
+
+  /// Reads the latest runs of a scheduled job of a service.
+  ///
+  /// `GET /v1/jobs/{service}/{job}/runs`
+  static const listScheduledJobRuns =
+      RouteDescriptor<ServiceJobRequest, ScheduledJobRuns>(
+        id: 'backoffice-api.job.runs.list',
+        method: HttpMethod.get,
+        path: '/v1/jobs/{service}/{job}/runs',
+        version: 1,
+        pathParams: <String>['service', 'job'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: ServiceJobRequest.encode,
+        validateRequest: ServiceJobRequestSchema.validate,
+        validateResponse: ScheduledJobRunsSchema.validateIncoming,
+        decodeResponse: ScheduledJobRuns.fromJson,
+      );
+
+  /// Starts a manual run of a scheduled job of a service.
+  ///
+  /// `POST /v1/jobs/{service}/{job}/run`
+  static const runScheduledJob =
+      RouteDescriptor<RunServiceJobRequest, ScheduledJobManualRun>(
+        id: 'backoffice-api.job.run',
+        method: HttpMethod.post,
+        path: '/v1/jobs/{service}/{job}/run',
+        version: 1,
+        pathParams: <String>['service', 'job'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: RunServiceJobRequest.encode,
+        validateRequest: RunServiceJobRequestSchema.validate,
+        validateResponse: ScheduledJobManualRunSchema.validateIncoming,
+        decodeResponse: ScheduledJobManualRun.fromJson,
       );
 }

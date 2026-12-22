@@ -2,6 +2,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
+  defineScheduledJobRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import {
@@ -62,6 +63,9 @@ import * as schemas from './schemas/index.ts';
 
 /** The billing tenant move RPCs, with their exact type to register and call them. */
 export const BillingTenantMoveRpcs = defineTenantMoveRpcs('billing');
+
+/** The scheduled job RPCs of billing, with their exact type to register and call them. */
+export const BillingScheduledJobRpcs = defineScheduledJobRpcs('billing');
 
 /** The billing tenant directory describe RPC, with its exact type to register and call it. */
 export const BillingTenantDirectoryDescribeRpc =
@@ -166,6 +170,7 @@ export const billingContract = defineServiceContract({
     tenantMoveUnpoint: BillingTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: BillingTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: BillingTenantMoveRpcs.tenantMoveCleanup,
+    ...BillingScheduledJobRpcs,
     tenantDirectoryDescribe: BillingTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: BillingTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove: BillingTenantDirectoryRpcs.tenantDirectoryRemove,

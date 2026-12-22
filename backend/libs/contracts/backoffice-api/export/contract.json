@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "backoffice-api",
-  "description": "Backoffice BFF: reads the company list and console and changes company status through the internal API of every service for platform staff.",
+  "description": "Backoffice BFF: reads the company list and console and changes company status, and lists and runs the scheduled jobs, through the internal API of every service for platform staff.",
   "enums": {
     "BackofficeApiRpc": {
       "values": [
@@ -46,7 +46,10 @@
         {
           "name": "TenantDirectoryDescribe",
           "value": "backoffice-api.tenant-directory.describe.v1"
-        }
+        },
+        { "name": "ScheduledJobsList", "value": "backoffice-api.jobs.list.v1" },
+        { "name": "ScheduledJobRuns", "value": "backoffice-api.jobs.runs.v1" },
+        { "name": "ScheduledJobRun", "value": "backoffice-api.jobs.run.v1" }
       ]
     },
     "BackofficeApiRoute": {
@@ -66,11 +69,19 @@
         {
           "name": "ListCompanyMoveTargets",
           "value": "backoffice-api.company.move-targets.list"
-        }
+        },
+        { "name": "ListScheduledJobs", "value": "backoffice-api.job.list" },
+        {
+          "name": "ListScheduledJobRuns",
+          "value": "backoffice-api.job.runs.list"
+        },
+        { "name": "RunScheduledJob", "value": "backoffice-api.job.run" }
       ]
     }
   },
-  "constants": { "BackofficeApiLimits": { "serviceNameMaxLength": 64 } },
+  "constants": {
+    "BackofficeApiLimits": { "serviceNameMaxLength": 64, "maxServices": 16 }
+  },
   "schemas": {
     "ListCompaniesRequest": {
       "type": "object",
@@ -288,6 +299,57 @@
       "required": ["tenantId", "company", "placements", "sagas", "billing"],
       "additionalProperties": false,
       "description": "The company console; a panel is null when the platform roles of the operator do not see it."
+    },
+    "ServiceScheduledJobs": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "available": { "type": "boolean" },
+        "jobs": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "$ref": "../../platform/export/contract.json#/schemas/ScheduledJob"
+          }
+        }
+      },
+      "required": ["service", "available", "jobs"],
+      "additionalProperties": false,
+      "description": "The scheduled jobs of one service, empty and unavailable when it did not answer."
+    },
+    "ScheduledJobsOverview": {
+      "type": "object",
+      "properties": {
+        "services": {
+          "maxItems": 16,
+          "type": "array",
+          "items": { "$ref": "#/schemas/ServiceScheduledJobs" }
+        }
+      },
+      "required": ["services"],
+      "additionalProperties": false,
+      "description": "The scheduled jobs of every service the backoffice reaches."
+    },
+    "ServiceJobRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["service", "job"],
+      "additionalProperties": false,
+      "description": "A scheduled job of a service."
+    },
+    "RunServiceJobRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "job": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["service", "job", "reason"],
+      "additionalProperties": false,
+      "description": "A manual run of a scheduled job and why the operator asks for it."
     }
   },
   "routes": [
@@ -498,6 +560,94 @@
       ],
       "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
       "description": "Lists the shard groups a company can move to."
+    },
+    {
+      "name": "listScheduledJobs",
+      "id": "backoffice-api.job.list",
+      "method": "GET",
+      "path": "/v1/jobs",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/ScheduledJobsOverview" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Lists the scheduled jobs of every service with their latest run."
+    },
+    {
+      "name": "listScheduledJobRuns",
+      "id": "backoffice-api.job.runs.list",
+      "method": "GET",
+      "path": "/v1/jobs/{service}/{job}/runs",
+      "version": 1,
+      "pathParams": ["service", "job"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ServiceJobRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Reads the latest runs of a scheduled job of a service."
+    },
+    {
+      "name": "runScheduledJob",
+      "id": "backoffice-api.job.run",
+      "method": "POST",
+      "path": "/v1/jobs/{service}/{job}/run",
+      "version": 1,
+      "pathParams": ["service", "job"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RunServiceJobRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Starts a manual run of a scheduled job of a service."
     }
   ],
   "calls": [
@@ -623,6 +773,54 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from backoffice-api the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "scheduledJobsList",
+      "id": "backoffice-api.jobs.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the scheduled jobs of backoffice-api with their schedule and latest run."
+    },
+    {
+      "name": "scheduledJobRuns",
+      "id": "backoffice-api.jobs.runs.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the latest runs of a scheduled job of backoffice-api, newest first."
+    },
+    {
+      "name": "scheduledJobRun",
+      "id": "backoffice-api.jobs.run.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A job run does work its schedule would do anyway and every job tolerates running again: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Starts a manual run of a scheduled job of backoffice-api without waiting for it; the history marks it manual."
     },
     {
       "name": "tenantDirectoryPlace",

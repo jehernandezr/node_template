@@ -690,3 +690,189 @@ final class CompanyConsole {
   int get hashCode =>
       contractHash([tenantId, company, placements, sagas, billing]);
 }
+
+/// The scheduled jobs of one service, empty and unavailable when it did not answer.
+@immutable
+final class ServiceScheduledJobs {
+  const ServiceScheduledJobs({
+    required this.service,
+    required this.available,
+    required this.jobs,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ServiceScheduledJobs.fromJson(Map<String, dynamic> json) {
+    try {
+      return ServiceScheduledJobs(
+        service: json['service'] as String,
+        available: json['available'] as bool,
+        jobs: [
+          for (final e0 in json['jobs'] as List<dynamic>)
+            ScheduledJob.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ServiceScheduledJobs: $error', json);
+    }
+  }
+
+  final String service;
+
+  final bool available;
+
+  final List<ScheduledJob> jobs;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'available': available,
+    'jobs': [for (final e0 in jobs) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ServiceScheduledJobs value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServiceScheduledJobs &&
+          contractEquals(service, other.service) &&
+          contractEquals(available, other.available) &&
+          contractEquals(jobs, other.jobs);
+
+  @override
+  int get hashCode => contractHash([service, available, jobs]);
+}
+
+/// The scheduled jobs of every service the backoffice reaches.
+@immutable
+final class ScheduledJobsOverview {
+  const ScheduledJobsOverview({required this.services});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ScheduledJobsOverview.fromJson(Map<String, dynamic> json) {
+    try {
+      return ScheduledJobsOverview(
+        services: [
+          for (final e0 in json['services'] as List<dynamic>)
+            ServiceScheduledJobs.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ScheduledJobsOverview: $error', json);
+    }
+  }
+
+  final List<ServiceScheduledJobs> services;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'services': [for (final e0 in services) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ScheduledJobsOverview value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScheduledJobsOverview &&
+          contractEquals(services, other.services);
+
+  @override
+  int get hashCode => contractHash([services]);
+}
+
+/// A scheduled job of a service.
+@immutable
+final class ServiceJobRequest {
+  const ServiceJobRequest({required this.service, required this.job});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ServiceJobRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return ServiceJobRequest(
+        service: json['service'] as String,
+        job: json['job'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ServiceJobRequest: $error', json);
+    }
+  }
+
+  final String service;
+
+  final String job;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'job': job,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ServiceJobRequest value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServiceJobRequest &&
+          contractEquals(service, other.service) &&
+          contractEquals(job, other.job);
+
+  @override
+  int get hashCode => contractHash([service, job]);
+}
+
+/// A manual run of a scheduled job and why the operator asks for it.
+@immutable
+final class RunServiceJobRequest {
+  const RunServiceJobRequest({
+    required this.service,
+    required this.job,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RunServiceJobRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return RunServiceJobRequest(
+        service: json['service'] as String,
+        job: json['job'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RunServiceJobRequest: $error', json);
+    }
+  }
+
+  final String service;
+
+  final String job;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'job': job,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RunServiceJobRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RunServiceJobRequest &&
+          contractEquals(service, other.service) &&
+          contractEquals(job, other.job) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([service, job, reason]);
+}

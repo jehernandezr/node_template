@@ -35,6 +35,9 @@ export enum NotificationsRpc {
   TenantMoveReopen = 'notifications.tenant-move.reopen.v1',
   TenantMoveCleanup = 'notifications.tenant-move.cleanup.v1',
   TenantDirectoryDescribe = 'notifications.tenant-directory.describe.v1',
+  ScheduledJobsList = 'notifications.jobs.list.v1',
+  ScheduledJobRuns = 'notifications.jobs.runs.v1',
+  ScheduledJobRun = 'notifications.jobs.run.v1',
   TenantDirectoryPlace = 'notifications.tenant-directory.place.v1',
   TenantDirectoryRemove = 'notifications.tenant-directory.remove.v1',
 }

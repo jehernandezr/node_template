@@ -34,7 +34,7 @@ import type {
   MoveCompanyRequest,
 } from '../types/company-console.type.ts';
 
-const ServiceNameSchema = z
+export const ServiceNameSchema = z
   .string()
   .min(1)
   .max(BackofficeApiLimits.serviceNameMaxLength);

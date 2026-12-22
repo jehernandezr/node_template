@@ -6,4 +6,5 @@
 /// `BackofficeApiLimits` constants of the `backoffice-api` contract.
 abstract final class BackofficeApiLimits {
   static const int serviceNameMaxLength = 64;
+  static const int maxServices = 16;
 }

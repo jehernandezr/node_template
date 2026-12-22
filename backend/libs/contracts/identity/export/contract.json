@@ -797,6 +797,9 @@
           "name": "TenantDirectoryDescribe",
           "value": "identity.tenant-directory.describe.v1"
         },
+        { "name": "ScheduledJobsList", "value": "identity.jobs.list.v1" },
+        { "name": "ScheduledJobRuns", "value": "identity.jobs.runs.v1" },
+        { "name": "ScheduledJobRun", "value": "identity.jobs.run.v1" },
         {
           "name": "FinishTenantMove",
           "value": "identity.tenant-moves.finish.v1"
@@ -7835,6 +7838,54 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from identity the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "scheduledJobsList",
+      "id": "identity.jobs.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the scheduled jobs of identity with their schedule and latest run."
+    },
+    {
+      "name": "scheduledJobRuns",
+      "id": "identity.jobs.runs.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the latest runs of a scheduled job of identity, newest first."
+    },
+    {
+      "name": "scheduledJobRun",
+      "id": "identity.jobs.run.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A job run does work its schedule would do anyway and every job tolerates running again: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Starts a manual run of a scheduled job of identity without waiting for it; the history marks it manual."
     },
     {
       "name": "tenantDirectoryDescribe",

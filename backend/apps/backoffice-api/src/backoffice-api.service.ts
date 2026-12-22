@@ -1,4 +1,5 @@
 import { billingContract } from '@contracts/billing';
+import { filesContract } from '@contracts/files';
 import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
@@ -32,6 +33,7 @@ export const backofficeApiService: ServiceDefinition<BackofficeApiConfig> = {
     reportsContract,
     tasksContract,
     sagasContract,
+    filesContract,
   ],
   migrations: {
     catalog: { entities: [], migrations: [] },

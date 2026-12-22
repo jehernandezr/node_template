@@ -77,6 +77,8 @@ describe('identity internal RPCs', () => {
         IdentityRpc.ListTenants,
         IdentityRpc.ListTenantMoveTargets,
         IdentityRpc.GetTenant,
+        IdentityRpc.ScheduledJobsList,
+        IdentityRpc.ScheduledJobRuns,
       ].sort(),
     );
     for (const op of reads) {

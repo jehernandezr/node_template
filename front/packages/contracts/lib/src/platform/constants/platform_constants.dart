@@ -64,3 +64,13 @@ abstract final class TenantSagaLimits {
   static const int fieldMaxLength = 120;
   static const int listTimeoutMs = 3000;
 }
+
+/// `ScheduledJobLimits` constants of the `platform` contract.
+abstract final class ScheduledJobLimits {
+  static const int maxJobs = 100;
+  static const int maxRuns = 50;
+  static const int fieldMaxLength = 200;
+  static const int errorMaxLength = 1000;
+  static const int readTimeoutMs = 3000;
+  static const int runTimeoutMs = 3000;
+}

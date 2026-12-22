@@ -551,6 +551,7 @@
   "callees": {
     "backoffice-api": [
       "billing",
+      "files",
       "identity",
       "notifications",
       "reports",

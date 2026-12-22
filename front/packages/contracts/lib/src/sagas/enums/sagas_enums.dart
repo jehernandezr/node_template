@@ -42,6 +42,9 @@ enum SagasRpc {
   tenantDirectoryPlace('sagas.tenant-directory.place.v1'),
   tenantDirectoryRemove('sagas.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('sagas.tenant-directory.describe.v1'),
+  scheduledJobsList('sagas.jobs.list.v1'),
+  scheduledJobRuns('sagas.jobs.runs.v1'),
+  scheduledJobRun('sagas.jobs.run.v1'),
   tenantSagasList('sagas.sagas.list-unsettled.v1'),
   interveneSaga('sagas.sagas.intervene.v1');
 

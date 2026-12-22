@@ -36,6 +36,7 @@ import type {
 import { AdapterCapability } from './adapter-capability.ts';
 import { DatabaseIamAuth } from './database-iam-auth.ts';
 import { InternalApiCapability } from './internal-api-capability.ts';
+import { ScheduledJobRpcsModule } from './scheduled-job-rpcs.module.ts';
 import { LocalOnlyAdapters } from './local-only-adapters.ts';
 import { MessagingCapability } from './messaging-capability.ts';
 import { PersistenceCapability } from './persistence-capability.ts';
@@ -116,6 +117,7 @@ export class PlatformRuntimeModule {
         ...PlatformRuntimeModule.sharedStateModules(adapters),
         messaging.module(),
         new InternalApiCapability(definition, adapters).module(),
+        ScheduledJobRpcsModule.forContract(definition.contract),
         SchedulingModule.forRoot({
           mode: options.schedulingMode ?? SchedulingMode.InProcess,
           logger: LoggerPort,

@@ -11,6 +11,9 @@ export enum SagasRpc {
   TenantDirectoryPlace = 'sagas.tenant-directory.place.v1',
   TenantDirectoryRemove = 'sagas.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'sagas.tenant-directory.describe.v1',
+  ScheduledJobsList = 'sagas.jobs.list.v1',
+  ScheduledJobRuns = 'sagas.jobs.runs.v1',
+  ScheduledJobRun = 'sagas.jobs.run.v1',
   TenantSagasList = 'sagas.sagas.list-unsettled.v1',
   InterveneSaga = 'sagas.sagas.intervene.v1',
 }

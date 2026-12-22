@@ -142,6 +142,9 @@
           "name": "TenantDirectoryDescribe",
           "value": "notifications.tenant-directory.describe.v1"
         },
+        { "name": "ScheduledJobsList", "value": "notifications.jobs.list.v1" },
+        { "name": "ScheduledJobRuns", "value": "notifications.jobs.runs.v1" },
+        { "name": "ScheduledJobRun", "value": "notifications.jobs.run.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "notifications.tenant-directory.place.v1"
@@ -889,6 +892,54 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from notifications the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "scheduledJobsList",
+      "id": "notifications.jobs.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the scheduled jobs of notifications with their schedule and latest run."
+    },
+    {
+      "name": "scheduledJobRuns",
+      "id": "notifications.jobs.runs.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the latest runs of a scheduled job of notifications, newest first."
+    },
+    {
+      "name": "scheduledJobRun",
+      "id": "notifications.jobs.run.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A job run does work its schedule would do anyway and every job tolerates running again: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Starts a manual run of a scheduled job of notifications without waiting for it; the history marks it manual."
     },
     {
       "name": "tenantDirectoryDescribe",

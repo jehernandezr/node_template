@@ -572,3 +572,92 @@ enum TenantSagaDirection {
     return null;
   }
 }
+
+/// Enum `ScheduledJobScheduleKind` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum ScheduledJobScheduleKind {
+  interval('interval'),
+  cron('cron');
+
+  const ScheduledJobScheduleKind(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static ScheduledJobScheduleKind? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `ScheduledJobTrigger` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum ScheduledJobTrigger {
+  schedule('schedule'),
+  manual('manual');
+
+  const ScheduledJobTrigger(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static ScheduledJobTrigger? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `ScheduledJobRunResult` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum ScheduledJobRunResult {
+  succeeded('succeeded'),
+  failed('failed');
+
+  const ScheduledJobRunResult(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static ScheduledJobRunResult? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `ScheduledJobRunStart` of the `platform` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum ScheduledJobRunStart {
+  started('started'),
+  alreadyRunning('already_running'),
+  unknownJob('unknown_job');
+
+  const ScheduledJobRunStart(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static ScheduledJobRunStart? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}

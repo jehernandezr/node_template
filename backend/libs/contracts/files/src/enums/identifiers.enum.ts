@@ -27,6 +27,9 @@ export enum FilesRpc {
   TenantDirectoryPlace = 'files.tenant-directory.place.v1',
   TenantDirectoryRemove = 'files.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'files.tenant-directory.describe.v1',
+  ScheduledJobsList = 'files.jobs.list.v1',
+  ScheduledJobRuns = 'files.jobs.runs.v1',
+  ScheduledJobRun = 'files.jobs.run.v1',
   EraseUserData = 'files.user-data.erase.v1',
   RestoreUserData = 'files.user-data.restore.v1',
 }

@@ -1423,7 +1423,9 @@ export class AdvanceDunningJob extends ScheduledJob {
 - Each run emits metrics and a span with its `traceId`. A run that ran, succeeded or failed, is kept in the `job_runs` table of the service catalog with its trigger (`schedule` or `manual`), result, times, failed items and error; a run skipped for the lock is not kept. `TypeOrmJobRunLog` writes it and drops the runs older than 30 days on each write; writing it never fails the run. Without a database, `InMemoryJobRunLog` keeps the latest 1000.
 - `JobRunner.runManually(name)` starts a run an operator asked for without waiting for it and marks it `manual`; it returns `false` while a run of the job is in progress. `JobRunner.jobs()` lists the registered jobs.
 - Built jobs: billing period close and dunning; identity purges, partition rotation, lookup sweep, API key usage flush and tenant-move clean-up; notification purges and delivery retries; reports expiry, backfill and purge; tasks purges.
-- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`), and the internal RPCs and backoffice screen that list the jobs and their runs and start a manual run.
+- Every service answers `<service>.jobs.list.v1`, `<service>.jobs.runs.v1` and `<service>.jobs.run.v1`, declared with `defineScheduledJobRpcs` in its contract and registered by the runtime (`ScheduledJobRpcsModule`) from its `JobRunner` and `JobRunLog`. `run` starts the job without waiting and answers `started`, `already_running` (in the process that answered) or `unknown_job`.
+- `backoffice-api` exposes them: `GET /v1/jobs` lists the jobs of every service with their schedule and latest run (a service that does not answer is marked unavailable), `GET /v1/jobs/{service}/{job}/runs` reads the latest 50 runs, and `POST /v1/jobs/{service}/{job}/run` (`SuperAdmin` only, with a reason that goes to the log with the operator) starts a manual run.
+- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`) and the backoffice screen over those routes.
 
 **Feature flags**
 
