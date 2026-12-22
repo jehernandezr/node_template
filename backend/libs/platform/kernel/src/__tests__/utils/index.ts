@@ -14,6 +14,8 @@ export { SequentialIdGenerator } from './doubles/sequential-id-generator.ts';
 export { SequentialRandomSource } from './doubles/sequential-random-source.ts';
 export { SteppingClock } from './doubles/stepping-clock.ts';
 export { SuiteApi } from './suite-api.ts';
+export { ToxiproxyServer } from './servers/toxiproxy-server.ts';
+export type { ToxiproxyEndpoint } from './servers/toxiproxy-server.ts';
 export type { SharedPostgres } from './servers/shared-postgres.ts';
 export { SharedServerVariable } from './servers/shared-server-variable.enum.ts';
 export { SharedTestServers } from './servers/shared-test-servers.ts';
