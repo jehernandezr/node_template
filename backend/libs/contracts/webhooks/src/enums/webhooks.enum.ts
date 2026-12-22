@@ -7,6 +7,16 @@ export enum WebhookEventType {
   FileDeleted = 'file.deleted',
 }
 
+/** Where a delivery to one endpoint stands. */
+export enum DeliveryStatus {
+  /** Waiting for its first attempt or for a retry. */
+  Pending = 'pending',
+  /** The endpoint answered 2xx. */
+  Delivered = 'delivered',
+  /** Every attempt failed, or the endpoint was disabled or removed before it succeeded. */
+  Failed = 'failed',
+}
+
 /** Whether an endpoint receives deliveries. */
 export enum EndpointStatus {
   Active = 'active',

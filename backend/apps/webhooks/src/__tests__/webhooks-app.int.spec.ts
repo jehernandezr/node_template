@@ -4,15 +4,21 @@ import {
   EndpointStatus,
   WebhookEventType,
   WebhooksErrorCode,
+  DeliveryStatus,
+  type DeliveryList,
   type EndpointList,
   type EndpointSecretView,
   type EndpointView,
 } from '@contracts/webhooks';
 import {
   ContainerRuntime,
+  FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
+import { TasksEvent } from '@contracts/tasks';
+import { RecordDeliveriesUseCase } from '../modules/endpoints/application/record-deliveries.use-case.ts';
+import { DeliveryStore } from '../modules/endpoints/ports/delivery-store.ts';
 import { WebhooksTestApp } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
@@ -119,6 +125,44 @@ new ContainerRuntime(process.env).describeIfAvailable(
       expect(response.body).toMatchObject({
         code: WebhooksErrorCode.UrlNotAllowed,
       });
+    });
+
+    it('records a delivery of a task event, finds it due across shards and lists it', async () => {
+      const client = await app.clientOf({
+        userId: ANA,
+        tenantId: TENANT_B,
+        ...MANAGER,
+      });
+      const { endpoint } = (
+        await client.post('/v1/webhooks/endpoints', { body: ENDPOINT })
+      ).body as EndpointSecretView;
+      const messageId = ids.next().toString();
+
+      const recorded = await app.get(RecordDeliveriesUseCase).execute({
+        messageId,
+        tenantId: TENANT_B,
+        type: TasksEvent.TaskCreated,
+        time: new FixedClock().now().toISOString(),
+        data: { taskId: messageId },
+      });
+      const listed = await client.get(
+        `/v1/webhooks/endpoints/${endpoint.endpointId}/deliveries`,
+      );
+      const [pending] = (listed.body as DeliveryList).deliveries;
+      const due = await app
+        .get(DeliveryStore)
+        .due(new Date(pending?.nextAttemptAt ?? ''), 10);
+
+      const registered = (
+        (await client.get('/v1/webhooks/endpoints')).body as EndpointList
+      ).endpoints;
+      expect(recorded).toBe(registered.length);
+      expect(due.map((delivery) => delivery.snapshot().endpointId)).toContain(
+        endpoint.endpointId,
+      );
+      expect((listed.body as DeliveryList).deliveries).toMatchObject([
+        { status: DeliveryStatus.Pending, attempts: 0 },
+      ]);
     });
 
     it('requires the permission and the plan feature', async () => {

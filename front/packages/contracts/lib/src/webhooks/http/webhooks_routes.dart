@@ -166,4 +166,35 @@ abstract final class WebhooksRoutes {
     validateResponse: EndpointViewSchema.validateIncoming,
     decodeResponse: EndpointView.fromJson,
   );
+
+  /// Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer.
+  ///
+  /// `GET /v1/webhooks/endpoints/{endpointId}/deliveries`
+  static const listDeliveries = RouteDescriptor<EndpointRequest, DeliveryList>(
+    id: 'webhooks.endpoint.deliveries.list',
+    method: HttpMethod.get,
+    path: '/v1/webhooks/endpoints/{endpointId}/deliveries',
+    version: 1,
+    pathParams: <String>['endpointId'],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED',
+      'WEBHOOKS.ENDPOINT.NOT_FOUND',
+    ],
+    requiresAuth: true,
+    permissions: <String>['webhooks:manage'],
+    platformRoles: <String>[],
+    features: <String>['webhooks'],
+    encodeRequest: EndpointRequest.encode,
+    validateRequest: EndpointRequestSchema.validate,
+    validateResponse: DeliveryListSchema.validateIncoming,
+    decodeResponse: DeliveryList.fromJson,
+  );
 }

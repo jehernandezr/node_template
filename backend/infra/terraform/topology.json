@@ -340,6 +340,35 @@
       "consumer": "reports",
       "producers": ["reports"],
       "description": "Report runs that reports sends to itself."
+    },
+    {
+      "name": "webhooks-events",
+      "fifo": false,
+      "visibilityTimeoutSeconds": 30,
+      "maxAttempts": 10,
+      "retry": { "maxAttempts": 10, "baseMs": 1000, "maxMs": 300000 },
+      "dlq": {
+        "name": "webhooks-events-dlq",
+        "maxReceiveCount": 100,
+        "retentionSeconds": 1209600
+      },
+      "subscriptions": [
+        {
+          "topic": "files-events",
+          "filterTypes": ["files.file.deleted.v1", "files.file.ready.v1"]
+        },
+        {
+          "topic": "tasks-events",
+          "filterTypes": [
+            "tasks.task.created.v1",
+            "tasks.task.deleted.v1",
+            "tasks.task.updated.v1"
+          ]
+        }
+      ],
+      "consumer": "webhooks",
+      "producers": [],
+      "description": "Tasks and files events, so webhooks records one delivery for each endpoint of the tenant that subscribed to them."
     }
   ],
   "routes": [

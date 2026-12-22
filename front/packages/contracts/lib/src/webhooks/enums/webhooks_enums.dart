@@ -50,6 +50,29 @@ enum EndpointStatus {
   }
 }
 
+/// Where the delivery stands.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum DeliveryStatus {
+  pending('pending'),
+  delivered('delivered'),
+  failed('failed');
+
+  const DeliveryStatus(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static DeliveryStatus? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Public error codes of the `webhooks` contract.
 ///
 /// Only includes codes with `public` audience: internal ones never
@@ -113,6 +136,27 @@ enum WebhooksErrorCode {
   static WebhooksErrorCode? tryParse(String code) => fromCode(code);
 }
 
+/// Enum `WebhooksQueue` of the `webhooks` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum WebhooksQueue {
+  events('webhooks-events');
+
+  const WebhooksQueue(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static WebhooksQueue? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Enum `WebhooksRoute` of the `webhooks` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
@@ -122,7 +166,8 @@ enum WebhooksRoute {
   createEndpoint('webhooks.endpoint.create'),
   deleteEndpoint('webhooks.endpoint.delete'),
   rotateSecret('webhooks.endpoint.secret.rotate'),
-  enableEndpoint('webhooks.endpoint.enable');
+  enableEndpoint('webhooks.endpoint.enable'),
+  listDeliveries('webhooks.endpoint.deliveries.list');
 
   const WebhooksRoute(this.wireCode);
 

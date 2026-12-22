@@ -237,6 +237,52 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["webhooks:manage"]
       }
+    },
+    "/v1/webhooks/endpoints/{endpointId}/deliveries": {
+      "get": {
+        "callId": "webhooks.endpoint.deliveries.list",
+        "description": "Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer.",
+        "parameters": [
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DeliveryList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
     }
   },
   "components": {
@@ -362,6 +408,92 @@
         "required": ["endpointId"],
         "additionalProperties": false,
         "description": "One endpoint of the tenant."
+      },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": ["pending", "delivered", "failed"],
+        "description": "Where the delivery stands."
+      },
+      "DeliveryView": {
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "description": "Also the `webhook-id` header the endpoint receives.",
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "eventType": { "$ref": "#/components/schemas/WebhookEventType" },
+          "status": { "$ref": "#/components/schemas/DeliveryStatus" },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Attempts made so far."
+          },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "lastAttemptAt": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+              },
+              { "type": "null" }
+            ]
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+              },
+              { "type": "null" }
+            ],
+            "description": "When it is retried; `null` once it is no longer pending."
+          },
+          "lastResponseStatus": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              { "type": "null" }
+            ],
+            "description": "HTTP status of the last attempt; `null` when the endpoint did not answer."
+          },
+          "lastError": {
+            "anyOf": [
+              { "type": "string", "maxLength": 256 },
+              { "type": "null" }
+            ],
+            "description": "Why the last attempt failed, when it did."
+          }
+        },
+        "required": [
+          "deliveryId",
+          "eventType",
+          "status",
+          "attempts",
+          "createdAt",
+          "lastAttemptAt",
+          "nextAttemptAt",
+          "lastResponseStatus",
+          "lastError"
+        ],
+        "additionalProperties": false,
+        "description": "One event sent to one endpoint."
+      },
+      "DeliveryList": {
+        "type": "object",
+        "properties": {
+          "deliveries": {
+            "maxItems": 50,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DeliveryView" }
+          }
+        },
+        "required": ["deliveries"],
+        "additionalProperties": false,
+        "description": "The latest deliveries of an endpoint, newest first."
       }
     },
     "securitySchemes": {

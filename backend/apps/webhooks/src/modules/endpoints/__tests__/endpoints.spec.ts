@@ -84,6 +84,25 @@ describe('endpoints', () => {
       ).rejects.toMatchObject({ code: WebhooksErrorCode.UrlNotAllowed });
     });
 
+    it.each([
+      ['93.184.216.34', true],
+      ['2606:4700::1111', true],
+      ['::ffff:93.184.216.34', true],
+      ['::1', false],
+      ['::', false],
+      ['fd00::1', false],
+      ['fe80::1', false],
+      ['ff02::1', false],
+      ['2001:db8::1', false],
+      ['::ffff:10.0.0.1', false],
+      ['64:ff9b::7f00:1', false],
+      ['::ffff:7f00:1', false],
+      ['10.0.0.1', false],
+      ['not-an-ip', false],
+    ])('judges the resolved address %s public: %s', (address, expected) => {
+      expect(EndpointUrlPolicy.isPublicAddress(address)).toBe(expected);
+    });
+
     it('accepts a public IPv4 address', () => {
       expect(EndpointUrlPolicy.normalize('https://8.8.8.8:8443/in')).toBe(
         'https://8.8.8.8:8443/in',

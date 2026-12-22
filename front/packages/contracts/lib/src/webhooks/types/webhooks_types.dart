@@ -268,3 +268,162 @@ final class EndpointRequest {
   @override
   int get hashCode => contractHash([endpointId]);
 }
+
+/// One event sent to one endpoint.
+@immutable
+final class DeliveryView {
+  const DeliveryView({
+    required this.deliveryId,
+    required this.eventType,
+    required this.status,
+    required this.attempts,
+    required this.createdAt,
+    required this.lastAttemptAt,
+    required this.nextAttemptAt,
+    required this.lastResponseStatus,
+    required this.lastError,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeliveryView.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeliveryView(
+        deliveryId: json['deliveryId'] as String,
+        eventType: decodeEnum(
+          json['eventType'],
+          WebhookEventType.tryParse,
+          'WebhookEventType',
+        ),
+        status: decodeEnum(
+          json['status'],
+          DeliveryStatus.tryParse,
+          'DeliveryStatus',
+        ),
+        attempts: (json['attempts'] as num).toInt(),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        lastAttemptAt: json['lastAttemptAt'] == null
+            ? null
+            : DateTime.parse(json['lastAttemptAt'] as String),
+        nextAttemptAt: json['nextAttemptAt'] == null
+            ? null
+            : DateTime.parse(json['nextAttemptAt'] as String),
+        lastResponseStatus: json['lastResponseStatus'] == null
+            ? null
+            : (json['lastResponseStatus'] as num).toInt(),
+        lastError: json['lastError'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeliveryView: $error', json);
+    }
+  }
+
+  /// Also the `webhook-id` header the endpoint receives.
+  final String deliveryId;
+
+  final WebhookEventType eventType;
+
+  final DeliveryStatus status;
+
+  /// Attempts made so far.
+  final int attempts;
+
+  final DateTime createdAt;
+
+  final DateTime? lastAttemptAt;
+
+  /// When it is retried; `null` once it is no longer pending.
+  final DateTime? nextAttemptAt;
+
+  /// HTTP status of the last attempt; `null` when the endpoint did not answer.
+  final int? lastResponseStatus;
+
+  /// Why the last attempt failed, when it did.
+  final String? lastError;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'deliveryId': deliveryId,
+    'eventType': eventType.wireCode,
+    'status': status.wireCode,
+    'attempts': attempts,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'lastAttemptAt': switch (lastAttemptAt) {
+      final value? => value.toUtc().toIso8601String(),
+      null => null,
+    },
+    'nextAttemptAt': switch (nextAttemptAt) {
+      final value? => value.toUtc().toIso8601String(),
+      null => null,
+    },
+    'lastResponseStatus': lastResponseStatus,
+    'lastError': lastError,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeliveryView value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeliveryView &&
+          contractEquals(deliveryId, other.deliveryId) &&
+          contractEquals(eventType, other.eventType) &&
+          contractEquals(status, other.status) &&
+          contractEquals(attempts, other.attempts) &&
+          contractEquals(createdAt, other.createdAt) &&
+          contractEquals(lastAttemptAt, other.lastAttemptAt) &&
+          contractEquals(nextAttemptAt, other.nextAttemptAt) &&
+          contractEquals(lastResponseStatus, other.lastResponseStatus) &&
+          contractEquals(lastError, other.lastError);
+
+  @override
+  int get hashCode => contractHash([
+    deliveryId,
+    eventType,
+    status,
+    attempts,
+    createdAt,
+    lastAttemptAt,
+    nextAttemptAt,
+    lastResponseStatus,
+    lastError,
+  ]);
+}
+
+/// The latest deliveries of an endpoint, newest first.
+@immutable
+final class DeliveryList {
+  const DeliveryList({required this.deliveries});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeliveryList.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeliveryList(
+        deliveries: [
+          for (final e0 in json['deliveries'] as List<dynamic>)
+            DeliveryView.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeliveryList: $error', json);
+    }
+  }
+
+  final List<DeliveryView> deliveries;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'deliveries': [for (final e0 in deliveries) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeliveryList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeliveryList && contractEquals(deliveries, other.deliveries);
+
+  @override
+  int get hashCode => contractHash([deliveries]);
+}

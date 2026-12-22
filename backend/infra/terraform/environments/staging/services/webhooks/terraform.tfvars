@@ -16,5 +16,5 @@ api = {
 
 # Sizes of the workers that service-base defines, under the same keys.
 workers = {
-  jobs = {}
+  events = {}
 }

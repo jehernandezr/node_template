@@ -6,24 +6,44 @@ import { LocalEndpointsFacade } from './application/local-endpoints.facade.ts';
 import { ManageEndpointsUseCase } from './application/manage-endpoints.use-case.ts';
 import { AesGcmSecretBox } from './adapters/aes-gcm-secret-box.ts';
 import { EndpointsTenantMoveManifest } from './adapters/endpoints-tenant-move.manifest.ts';
+import { WebhookDeliveryEntity } from './adapters/entities/webhook-delivery.entity.ts';
 import { WebhookEndpointEntity } from './adapters/entities/webhook-endpoint.entity.ts';
+import { HttpsWebhookSender } from './adapters/https-webhook-sender.ts';
+import { TypeOrmDeliveryStore } from './adapters/typeorm-delivery-store.ts';
+import { RecordDeliveriesUseCase } from './application/record-deliveries.use-case.ts';
+import { SendDueDeliveriesUseCase } from './application/send-due-deliveries.use-case.ts';
+import { SendDeliveriesJob } from './handlers/send-deliveries.job.ts';
+import { WebhookEventsConsumer } from './handlers/webhook-events.consumer.ts';
+import { DeliveryStore } from './ports/delivery-store.ts';
+import { WebhookSender } from './ports/webhook-sender.ts';
 import { endpointsModuleShardMigrations } from './adapters/migrations/index.ts';
 import { TypeOrmEndpointStore } from './adapters/typeorm-endpoint-store.ts';
 import { EndpointsController } from './handlers/endpoints.controller.ts';
 import { EndpointStore } from './ports/endpoint-store.ts';
 import { SecretBox } from './ports/secret-box.ts';
 
-/** endpoints module: the addresses each tenant registers for its events, with their sealed signing secrets. */
+/**
+ * endpoints module: the addresses each tenant registers for its events, with their sealed signing secrets, and the
+ * signed deliveries of the tasks and files events to them, retried until they succeed or run out.
+ */
 @Module({
   imports: [
-    PersistenceModule.forFeature({ entities: [WebhookEndpointEntity] }),
+    PersistenceModule.forFeature({
+      entities: [WebhookEndpointEntity, WebhookDeliveryEntity],
+    }),
   ],
   controllers: [EndpointsController],
   providers: [
     WebhooksSettings,
     { provide: SecretBox, useClass: AesGcmSecretBox },
     { provide: EndpointStore, useClass: TypeOrmEndpointStore },
+    { provide: DeliveryStore, useClass: TypeOrmDeliveryStore },
+    { provide: WebhookSender, useClass: HttpsWebhookSender },
     ManageEndpointsUseCase,
+    RecordDeliveriesUseCase,
+    SendDueDeliveriesUseCase,
+    WebhookEventsConsumer,
+    SendDeliveriesJob,
     { provide: EndpointsFacade, useClass: LocalEndpointsFacade },
   ],
   exports: [EndpointsFacade],

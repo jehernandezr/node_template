@@ -10,4 +10,6 @@ abstract final class WebhooksLimits {
   static const int descriptionMax = 256;
   static const int secretBytes = 32;
   static const int previousSecretHours = 24;
+  static const int deliveriesListMax = 50;
+  static const int deliveryErrorMax = 256;
 }

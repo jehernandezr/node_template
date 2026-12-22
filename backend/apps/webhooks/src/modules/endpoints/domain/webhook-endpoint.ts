@@ -19,6 +19,8 @@ export interface WebhookEndpointState {
   readonly previousSecretUntil: Date | null;
   readonly createdAt: Date;
   readonly secretRotatedAt: Date;
+  /** Since when every delivery has failed; `null` after a success or while nothing failed. */
+  readonly failingSince: Date | null;
 }
 
 /** What a tenant gives to register an endpoint, with the id and the secret the application chose. */
@@ -35,8 +37,12 @@ export interface EndpointRegistration {
 /**
  * An address a tenant registers to receive some of its events, signed with its secret. After a rotation the previous
  * secret keeps signing for `WebhooksLimits.previousSecretHours`, so the receiver can switch without losing deliveries.
+ * An endpoint whose deliveries have all failed for `FAILING_DAYS` days is disabled, as Svix does.
  */
 export class WebhookEndpoint {
+  /** Days of failed deliveries, with no success between them, after which the endpoint is disabled. */
+  static readonly FAILING_DAYS = 5;
+
   private constructor(private state: WebhookEndpointState) {}
 
   /**
@@ -58,6 +64,7 @@ export class WebhookEndpoint {
       previousSecretUntil: null,
       createdAt: input.at,
       secretRotatedAt: input.at,
+      failingSince: null,
     });
   }
 
@@ -100,9 +107,59 @@ export class WebhookEndpoint {
     };
   }
 
-  /** Lets the endpoint receive deliveries again. */
+  /** Lets the endpoint receive deliveries again, with its failures forgotten. */
   enable(): void {
-    this.state = { ...this.state, status: EndpointStatus.Active };
+    this.state = {
+      ...this.state,
+      status: EndpointStatus.Active,
+      failingSince: null,
+    };
+  }
+
+  /**
+   * Whether a new event of a type goes to this endpoint.
+   * @param eventType Public event type.
+   * @returns `true` when it is active and subscribed to the type.
+   */
+  receives(eventType: WebhookEventType): boolean {
+    return (
+      this.state.status === EndpointStatus.Active &&
+      this.state.eventTypes.includes(eventType)
+    );
+  }
+
+  /**
+   * Whether deliveries are still sent to it.
+   * @returns `true` while it is active.
+   */
+  isActive(): boolean {
+    return this.state.status === EndpointStatus.Active;
+  }
+
+  /** A delivery succeeded: the endpoint is no longer failing. */
+  recordSuccess(): void {
+    if (this.state.failingSince !== null) {
+      this.state = { ...this.state, failingSince: null };
+    }
+  }
+
+  /**
+   * A delivery attempt failed; after `FAILING_DAYS` days of failures with no success the endpoint is disabled.
+   * @param at Time of the attempt.
+   * @returns Whether this failure disabled it.
+   */
+  recordFailure(at: Date): boolean {
+    const since = this.state.failingSince ?? at;
+    const disable =
+      this.isActive() &&
+      at.getTime() - since.getTime() >=
+        WebhookEndpoint.FAILING_DAYS * DurationMs.Day;
+    this.state = {
+      ...this.state,
+      failingSince: since,
+      status: disable ? EndpointStatus.Disabled : this.state.status,
+    };
+    return disable;
   }
 
   /** Stops deliveries to the endpoint until it is enabled. */

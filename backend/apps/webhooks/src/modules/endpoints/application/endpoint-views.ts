@@ -1,4 +1,9 @@
-import type { EndpointSecretView, EndpointView } from '@contracts/webhooks';
+import type {
+  DeliveryView,
+  EndpointSecretView,
+  EndpointView,
+} from '@contracts/webhooks';
+import type { WebhookDelivery } from '../domain/webhook-delivery.ts';
 import type { WebhookEndpoint } from '../domain/webhook-endpoint.ts';
 
 /** The contract views of an endpoint. */
@@ -30,6 +35,26 @@ export class EndpointViews {
     return {
       endpoint: EndpointViews.of(endpoint),
       secret: endpoint.snapshot().secret,
+    };
+  }
+
+  /**
+   * The view of a delivery, without its body.
+   * @param delivery Delivery.
+   * @returns The view.
+   */
+  static ofDelivery(delivery: WebhookDelivery): DeliveryView {
+    const state = delivery.snapshot();
+    return {
+      deliveryId: state.id,
+      eventType: state.eventType,
+      status: state.status,
+      attempts: state.attempts,
+      createdAt: state.createdAt.toISOString(),
+      lastAttemptAt: state.lastAttemptAt?.toISOString() ?? null,
+      nextAttemptAt: state.nextAttemptAt?.toISOString() ?? null,
+      lastResponseStatus: state.lastResponseStatus,
+      lastError: state.lastError,
     };
   }
 }

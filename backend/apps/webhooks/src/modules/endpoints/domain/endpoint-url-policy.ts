@@ -72,6 +72,35 @@ export class EndpointUrlPolicy {
     });
   }
 
+  /**
+   * Whether a resolved address is on the public internet, checked before each delivery.
+   * @param address IPv4 or IPv6 address, as a resolver returns it.
+   * @returns `false` for the ranges `isPublicIpv4` refuses and for IPv6 loopback, unspecified, unique-local,
+   * link-local, multicast and documentation addresses; an IPv4-mapped or NAT64 address is judged by its IPv4 part.
+   */
+  static isPublicAddress(address: string): boolean {
+    if (EndpointUrlPolicy.IPV4.test(address)) {
+      return EndpointUrlPolicy.isPublicIpv4(address);
+    }
+    const groups = EndpointUrlPolicy.ipv6Groups(address.toLowerCase());
+    if (groups === null) {
+      return false;
+    }
+    const embedded = EndpointUrlPolicy.embeddedIpv4(groups);
+    if (embedded !== null) {
+      return EndpointUrlPolicy.isPublicIpv4(embedded);
+    }
+    const [first = 0, second = 0] = groups;
+    return !(
+      groups.every((group) => group === 0) ||
+      (groups.slice(0, 7).every((group) => group === 0) && groups[7] === 1) ||
+      (first & 0xfe00) === 0xfc00 ||
+      (first & 0xffc0) === 0xfe80 ||
+      (first & 0xff00) === 0xff00 ||
+      (first === 0x2001 && second === 0x0db8)
+    );
+  }
+
   private static parse(raw: string): URL {
     try {
       return new URL(raw.trim());
@@ -110,5 +139,60 @@ export class EndpointUrlPolicy {
       return null;
     }
     return parts.reduce((value, part) => value * 256 + part, 0);
+  }
+
+  private static ipv6Groups(address: string): number[] | null {
+    const [head = '', tail, extra] = address.split('::');
+    if (extra !== undefined) {
+      return null;
+    }
+    const parse = (part: string): string[] =>
+      part === '' ? [] : part.split(':');
+    const left = parse(head);
+    const right = tail === undefined ? [] : parse(tail);
+    const last = (right.length > 0 ? right : left).at(-1) ?? '';
+    const words = (parts: string[]): string[] =>
+      parts.flatMap((part) => {
+        if (part !== last || !EndpointUrlPolicy.IPV4.test(part)) {
+          return [part];
+        }
+        const value = EndpointUrlPolicy.ipv4Value(part);
+        return value === null
+          ? ['x']
+          : [
+              Math.floor(value / 65536).toString(16),
+              (value % 65536).toString(16),
+            ];
+      });
+    const leftWords = words(left);
+    const rightWords = words(right);
+    const missing = 8 - leftWords.length - rightWords.length;
+    if ((tail === undefined && missing !== 0) || missing < 0) {
+      return null;
+    }
+    const all = [
+      ...leftWords,
+      ...Array.from({ length: tail === undefined ? 0 : missing }, () => '0'),
+      ...rightWords,
+    ];
+    if (all.some((word) => !/^[0-9a-f]{1,4}$/.test(word))) {
+      return null;
+    }
+    return all.map((word) => Number.parseInt(word, 16));
+  }
+
+  private static embeddedIpv4(groups: readonly number[]): string | null {
+    const mapped =
+      groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff;
+    const nat64 =
+      groups[0] === 0x64 &&
+      groups[1] === 0xff9b &&
+      groups.slice(2, 6).every((group) => group === 0);
+    if (!mapped && !nat64) {
+      return null;
+    }
+    const high = groups[6] ?? 0;
+    const low = groups[7] ?? 0;
+    return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
   }
 }
