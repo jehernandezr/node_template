@@ -248,8 +248,8 @@ locals {
 
   # The tasks the pipeline registers with the new image and runs once, each with its own role and environment.
   one_off_environments = {
-    "one-off" = local.fargate_environment
-    migrate   = local.migrate_environment
+    "one-off" = merge(local.fargate_environment, local.keys_environment)
+    migrate   = merge(local.migrate_environment, local.keys_environment)
   }
 
   # SMS straight to a phone number has no ARN, so excluding every topic leaves only that: topics stay under PublishTopics.

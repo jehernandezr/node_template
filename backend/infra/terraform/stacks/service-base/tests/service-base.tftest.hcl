@@ -1502,8 +1502,8 @@ run "key_grants_reach_every_component_but_migrate" {
   }
 
   assert {
-    condition     = !contains(keys(local.policies["migrate"]), "keys") && length(local.component_environment["migrate"]["KEYS_DATA_KEY_ARN"]) > 0
-    error_message = "Migrate validates the service configuration with the key ARN, but may neither encrypt fields nor sign tokens."
+    condition     = !contains(keys(local.policies["migrate"]), "keys") && length(local.one_off_tasks["migrate"].environment["KEYS_DATA_KEY_ARN"]) > 0 && length(local.one_off_tasks["one-off"].environment["KEYS_SIGNING_KEY_ARN"]) > 0
+    error_message = "The one-off tasks validate the service configuration with the key ARNs, and migrate may neither encrypt fields nor sign tokens."
   }
 
   assert {
