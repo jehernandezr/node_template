@@ -434,4 +434,113 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
 
   @override
   String get consoleCompanyUnavailable => 'identity: no answer';
+
+  @override
+  String get navJobs => 'Scheduled jobs';
+
+  @override
+  String get jobsTitle => 'Scheduled jobs';
+
+  @override
+  String get jobsSubtitle =>
+      'The periodic work of every service, its latest runs and a manual run.';
+
+  @override
+  String get jobsEmpty => 'No services answered.';
+
+  @override
+  String jobsServiceUnavailable(String service) {
+    return '$service: no answer';
+  }
+
+  @override
+  String jobsServiceEmpty(String service) {
+    return '$service: no jobs';
+  }
+
+  @override
+  String jobsEveryMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Every $minutes minutes',
+      one: 'Every minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jobsCron(String expression) {
+    return 'Cron: $expression (UTC)';
+  }
+
+  @override
+  String get jobsNeverRan => 'No runs kept yet.';
+
+  @override
+  String jobsLastSucceeded(String at) {
+    return 'Last run succeeded: $at';
+  }
+
+  @override
+  String jobsLastFailed(String at) {
+    return 'Last run failed: $at';
+  }
+
+  @override
+  String get jobsSelectJob => 'Choose a job to see its runs.';
+
+  @override
+  String jobsRunsHeading(String job) {
+    return 'Runs: $job';
+  }
+
+  @override
+  String get jobsRunsEmpty => 'The job has no runs kept.';
+
+  @override
+  String get jobsRunSucceeded => 'Succeeded';
+
+  @override
+  String get jobsRunFailed => 'Failed';
+
+  @override
+  String get jobsRunManual => 'Manual';
+
+  @override
+  String get jobsRunScheduled => 'Scheduled';
+
+  @override
+  String jobsRunTimes(String startedAt, String finishedAt) {
+    return 'Started $startedAt · finished $finishedAt';
+  }
+
+  @override
+  String jobsRunFailedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items left for the next run',
+      one: '1 item left for the next run',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jobsRunError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get jobsRunNow => 'Run now';
+
+  @override
+  String get jobsRunStarted => 'The run started; reload to see it.';
+
+  @override
+  String get jobsRunAlreadyRunning =>
+      'A run of the job is already in progress.';
+
+  @override
+  String get jobsRunUnknown => 'The service no longer has that job.';
 }

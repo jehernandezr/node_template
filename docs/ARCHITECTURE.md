@@ -1425,7 +1425,8 @@ export class AdvanceDunningJob extends ScheduledJob {
 - Built jobs: billing period close and dunning; identity purges, partition rotation, lookup sweep, API key usage flush and tenant-move clean-up; notification purges and delivery retries; reports expiry, backfill and purge; tasks purges.
 - Every service answers `<service>.jobs.list.v1`, `<service>.jobs.runs.v1` and `<service>.jobs.run.v1`, declared with `defineScheduledJobRpcs` in its contract and registered by the runtime (`ScheduledJobRpcsModule`) from its `JobRunner` and `JobRunLog`. `run` starts the job without waiting and answers `started`, `already_running` (in the process that answered) or `unknown_job`.
 - `backoffice-api` exposes them: `GET /v1/jobs` lists the jobs of every service with their schedule and latest run (a service that does not answer is marked unavailable), `GET /v1/jobs/{service}/{job}/runs` reads the latest 50 runs, and `POST /v1/jobs/{service}/{job}/run` (`SuperAdmin` only, with a reason that goes to the log with the operator) starts a manual run.
-- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`) and the backoffice screen over those routes.
+- The backoffice microfrontend shows them at `/backoffice/jobs` (operations readers; in live mode the company list links to it): the jobs of every service with their schedule and latest run, and at `/backoffice/jobs/:service/:job` the runs of one with a Run now button for a super admin that asks for the reason.
+- **Planned, not built**: one-off jobs scheduled for a given time (`scheduleOnce`).
 
 **Feature flags**
 

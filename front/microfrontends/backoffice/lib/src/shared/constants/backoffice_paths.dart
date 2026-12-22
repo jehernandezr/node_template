@@ -24,6 +24,15 @@ abstract final class BackofficePaths {
   /// Segment of the dead-letter queues, child of [root].
   static const String dlqSegment = 'dlq';
 
+  /// Segment of the scheduled jobs, child of [root].
+  static const String jobsSegment = 'jobs';
+
+  /// Name of the service path parameter of a job.
+  static const String serviceParam = 'service';
+
+  /// Name of the job path parameter.
+  static const String jobParam = 'job';
+
   /// Name of the id path parameter of a tenant or a saga.
   static const String idParam = 'id';
 
@@ -39,6 +48,9 @@ abstract final class BackofficePaths {
   /// Dead-letter queues.
   static const String dlq = '$root/$dlqSegment';
 
+  /// Scheduled jobs of every service.
+  static const String jobs = '$root/$jobsSegment';
+
   /// Detail of the tenant [id].
   static String tenant(String id) => '$tenants/${Uri.encodeComponent(id)}';
 
@@ -47,4 +59,8 @@ abstract final class BackofficePaths {
 
   /// Messages of the dead-letter queue [queue].
   static String dlqQueue(String queue) => '$dlq/${Uri.encodeComponent(queue)}';
+
+  /// Runs of the scheduled [job] of [service].
+  static String job(String service, String job) =>
+      '$jobs/${Uri.encodeComponent(service)}/${Uri.encodeComponent(job)}';
 }

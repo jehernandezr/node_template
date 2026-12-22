@@ -154,6 +154,15 @@ enum BackofficeOperation {
 
   /// Moving a company to another shard group.
   moveCompany,
+
+  /// Listing the scheduled jobs of every service.
+  listScheduledJobs,
+
+  /// Reading the runs of a scheduled job.
+  listJobRuns,
+
+  /// Starting a manual run of a scheduled job.
+  runJob,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.
@@ -169,4 +178,28 @@ enum BackofficeSection {
 
   /// The dead-letter queues.
   dlq,
+
+  /// The scheduled jobs of every service.
+  jobs,
+}
+
+/// What started a run of a scheduled job.
+enum JobRunTrigger {
+  /// Its own schedule.
+  schedule,
+
+  /// An operator from the backoffice.
+  manual,
+}
+
+/// The answer to a manual run request.
+enum JobRunStart {
+  /// The run started.
+  started,
+
+  /// A run of the job was already in progress.
+  alreadyRunning,
+
+  /// The service has no job with that name.
+  unknownJob,
 }

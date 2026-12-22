@@ -1,11 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 import 'package:utils/utils.dart' show formatDate;
 
 import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
+import '../shared/constants/backoffice_access.dart';
 import '../shared/constants/backoffice_paths.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
@@ -40,6 +42,23 @@ class TenantsScreen extends StatelessWidget {
         title: l10n.tenantsTitle,
         showSections: showSections,
         slivers: [
+          if (!showSections) ...[
+            SliverToBoxAdapter(
+              child: AccessGate(
+                rule: BackofficeAccess.operationsRead,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const Key('tenants-open-jobs'),
+                    onPressed: () => context.go(BackofficePaths.jobs),
+                    icon: const Icon(Icons.schedule_outlined),
+                    label: Text(l10n.navJobs),
+                  ),
+                ),
+              ),
+            ),
+            const SliverGap(AppSpacing.sm),
+          ],
           SliverToBoxAdapter(
             child: TextField(
               key: const Key('tenant-search'),

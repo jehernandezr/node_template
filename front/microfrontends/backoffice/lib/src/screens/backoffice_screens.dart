@@ -6,7 +6,9 @@ import '../data/backoffice_repository.dart';
 import '../data/company_console_data.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import 'company_screen.dart';
+import '../data/scheduled_jobs_data.dart';
 import 'dlq_screen.dart';
+import 'jobs_screen.dart';
 import 'overview_screen.dart';
 import 'saga_detail_screen.dart';
 import 'sagas_screen.dart';
@@ -71,6 +73,24 @@ abstract final class BackofficeScreens {
       key: ValueKey('dlq:${queue ?? ''}'),
       queue: queue,
       repository: _repository(scope),
+    ),
+  );
+
+  /// Scheduled jobs of every service, with the runs of [job] of [service]
+  /// when both are given. [live] hides the section navigation, as the live
+  /// company list does. The key makes a change of job build a new screen.
+  static Widget jobs(
+    MicrofrontendScope scope, {
+    String? service,
+    String? job,
+    bool live = false,
+  }) => _localized(
+    JobsScreen(
+      key: ValueKey('jobs:${service ?? ''}/${job ?? ''}'),
+      service: service,
+      job: job,
+      showSections: !live,
+      repository: scope.repository(ScheduledJobsData.repository),
     ),
   );
 

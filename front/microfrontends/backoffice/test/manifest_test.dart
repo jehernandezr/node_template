@@ -45,7 +45,7 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test('the live manifest serves the company list and pages only', () {
+  test('the live manifest serves the company pages and the jobs only', () {
     expect(backofficeLiveManifest.id, backofficeManifest.id);
     expect(backofficeLiveManifest.modes, {ShellMode.live});
     expect(backofficeLiveManifest.menu.single.path, '/backoffice');
@@ -54,6 +54,8 @@ void main() {
       '/backoffice',
       '/backoffice/tenants',
       '/backoffice/tenants/:id',
+      '/backoffice/jobs',
+      '/backoffice/jobs/:service/:job',
     ]);
     final routes = backofficeLiveManifest.buildRoutes(
       harness.loader.page,
@@ -74,6 +76,8 @@ void main() {
       '/backoffice/sagas/:id',
       '/backoffice/dlq',
       '/backoffice/dlq/:queue',
+      '/backoffice/jobs',
+      '/backoffice/jobs/:service/:job',
     ]);
     expect(backofficeManifest.screens, hasLength(1));
   });
@@ -91,7 +95,7 @@ void main() {
   });
 
   test(
-    'sagas and dlq are guarded for operations readers; children inherit',
+    'sagas, dlq and jobs are guarded for operations readers; children inherit',
     () {
       final access = _screens(backofficeManifest.screens);
       expect(access['/backoffice'], isNull);
@@ -104,6 +108,8 @@ void main() {
       expect(access['/backoffice/dlq'], same(BackofficeAccess.operationsRead));
       expect(access['/backoffice/sagas/:id'], isNull);
       expect(access['/backoffice/dlq/:queue'], isNull);
+      expect(access['/backoffice/jobs'], same(BackofficeAccess.operationsRead));
+      expect(access['/backoffice/jobs/:service/:job'], isNull);
     },
   );
 
