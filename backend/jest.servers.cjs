@@ -31,6 +31,11 @@ class JestTestServers {
     RolePassword: 'NT_TEST_ROLE_PASSWORD',
   });
   static GLOBAL_KEY = Symbol.for('node-template.jest-test-servers');
+  /** How long `docker info` may take before the runtime counts as absent. */
+  static RUNTIME_TIMEOUT_MS = 10_000;
+  /** With `INTEGRATION_TESTS=require` a busy runtime gets more time and more tries before the run fails. */
+  static REQUIRED_RUNTIME_TIMEOUT_MS = 60_000;
+  static REQUIRED_RUNTIME_ATTEMPTS = 3;
 
   /**
    * @param {NodeJS.ProcessEnv} env Environment the variables are written to; the workers inherit it.
@@ -43,6 +48,7 @@ class JestTestServers {
   /**
    * Starts both servers and publishes them, unless there is no container runtime or a parent run already did.
    * @returns {Promise<void>} Resolves once both servers accept connections.
+   * @throws {Error} With `INTEGRATION_TESTS=require` when the runtime does not answer after every try.
    */
   async start() {
     if (this.env[JestTestServers.VARIABLES.PostgresHost] !== undefined) return;
@@ -71,12 +77,27 @@ class JestTestServers {
   }
 
   #runtimeAvailable() {
-    return (
-      spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], {
-        timeout: 10_000,
-        stdio: 'ignore',
-      }).status === 0
-    );
+    const required = this.env['INTEGRATION_TESTS'] === 'require';
+    const attempts = required ? JestTestServers.REQUIRED_RUNTIME_ATTEMPTS : 1;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      const check = spawnSync(
+        'docker',
+        ['info', '--format', '{{.ServerVersion}}'],
+        {
+          timeout: required
+            ? JestTestServers.REQUIRED_RUNTIME_TIMEOUT_MS
+            : JestTestServers.RUNTIME_TIMEOUT_MS,
+          stdio: 'ignore',
+        },
+      );
+      if (check.status === 0) return true;
+    }
+    if (required) {
+      throw new Error(
+        `INTEGRATION_TESTS=require, but \`docker info\` failed ${attempts} times: the container runtime is not reachable`,
+      );
+    }
+    return false;
   }
 
   #autoCleanup() {
