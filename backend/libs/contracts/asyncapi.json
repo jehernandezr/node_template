@@ -310,6 +310,27 @@
           "$ref": "#/components/messages/tasks.task.deleted.v1"
         }
       }
+    },
+    "webhooks-events": {
+      "address": "webhooks-events",
+      "description": "Queue of webhooks. Tasks and files events, so webhooks records one delivery for each endpoint of the tenant that subscribed to them.",
+      "messages": {
+        "tasks.task.created.v1": {
+          "$ref": "#/components/messages/tasks.task.created.v1"
+        },
+        "tasks.task.updated.v1": {
+          "$ref": "#/components/messages/tasks.task.updated.v1"
+        },
+        "tasks.task.deleted.v1": {
+          "$ref": "#/components/messages/tasks.task.deleted.v1"
+        },
+        "files.file.ready.v1": {
+          "$ref": "#/components/messages/files.file.ready.v1"
+        },
+        "files.file.deleted.v1": {
+          "$ref": "#/components/messages/files.file.deleted.v1"
+        }
+      }
     }
   },
   "calls": {
@@ -681,6 +702,19 @@
         { "$ref": "#/channels/tasks-events/messages/tasks.task.deleted.v1" }
       ],
       "x-producers": ["tasks"]
+    },
+    "webhooks-events.receive": {
+      "action": "receive",
+      "channel": { "$ref": "#/channels/webhooks-events" },
+      "summary": "webhooks consumes the queue.",
+      "messages": [
+        { "$ref": "#/channels/webhooks-events/messages/tasks.task.created.v1" },
+        { "$ref": "#/channels/webhooks-events/messages/tasks.task.updated.v1" },
+        { "$ref": "#/channels/webhooks-events/messages/tasks.task.deleted.v1" },
+        { "$ref": "#/channels/webhooks-events/messages/files.file.ready.v1" },
+        { "$ref": "#/channels/webhooks-events/messages/files.file.deleted.v1" }
+      ],
+      "x-consumer": "webhooks"
     }
   },
   "components": {

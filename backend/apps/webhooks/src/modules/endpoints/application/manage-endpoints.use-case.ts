@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   WebhooksLimits,
   type CreateEndpointRequest,
+  type DeliveryList,
   type EndpointList,
   type EndpointSecretView,
   type EndpointView,
@@ -14,16 +15,18 @@ import {
 } from '@platform/kernel';
 import { WebhookEndpoint } from '../domain/webhook-endpoint.ts';
 import { WebhooksError } from '../domain/webhooks.error.ts';
+import { DeliveryStore } from '../ports/delivery-store.ts';
 import { EndpointStore } from '../ports/endpoint-store.ts';
 import { EndpointViews } from './endpoint-views.ts';
 
-/** What a tenant does with its endpoints: list, register, remove, rotate the secret and enable again. */
+/** What a tenant does with its endpoints: list, register, remove, rotate the secret, enable again and see deliveries. */
 @Injectable()
 export class ManageEndpointsUseCase {
   private static readonly SECRET_PREFIX = 'whsec_';
 
   constructor(
     private readonly endpoints: EndpointStore,
+    private readonly deliveries: DeliveryStore,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly random: RandomSource,
@@ -112,6 +115,30 @@ export class ManageEndpointsUseCase {
     return this.change(tenantId, endpointId, (endpoint) =>
       endpoint.enable(),
     ).then((endpoint) => EndpointViews.of(endpoint));
+  }
+
+  /**
+   * The latest deliveries of an endpoint.
+   * @param tenantId Tenant.
+   * @param endpointId Endpoint.
+   * @returns The deliveries, newest first.
+   * @throws WebhooksError `WEBHOOKS.ENDPOINT.NOT_FOUND` when the tenant has none with that id.
+   */
+  async deliveriesOf(
+    tenantId: string,
+    endpointId: string,
+  ): Promise<DeliveryList> {
+    if ((await this.endpoints.forTenant(tenantId).find(endpointId)) === null) {
+      throw WebhooksError.endpointNotFound();
+    }
+    const deliveries = await this.deliveries
+      .forTenant(tenantId)
+      .listOf(endpointId, WebhooksLimits.deliveriesListMax);
+    return {
+      deliveries: deliveries.map((delivery) =>
+        EndpointViews.ofDelivery(delivery),
+      ),
+    };
   }
 
   private change(

@@ -32,4 +32,10 @@ export enum WebhooksRoute {
   DeleteEndpoint = 'webhooks.endpoint.delete',
   RotateSecret = 'webhooks.endpoint.secret.rotate',
   EnableEndpoint = 'webhooks.endpoint.enable',
+  ListDeliveries = 'webhooks.endpoint.deliveries.list',
+}
+
+/** Queues of webhooks. */
+export enum WebhooksQueue {
+  Events = 'webhooks-events',
 }

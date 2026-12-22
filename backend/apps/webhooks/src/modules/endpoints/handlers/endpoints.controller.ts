@@ -2,9 +2,11 @@ import {
   CreateEndpointRoute,
   DeleteEndpointRoute,
   EnableEndpointRoute,
+  ListDeliveriesRoute,
   ListEndpointsRoute,
   RotateEndpointSecretRoute,
   type CreateEndpointRequest,
+  type DeliveryList,
   type EndpointList,
   type EndpointRequest,
   type EndpointSecretView,
@@ -89,6 +91,23 @@ export class EndpointsController {
     @CurrentActor() actor: Actor | null,
   ): Promise<EndpointView> {
     return this.endpoints.enable(
+      ActingMember.of(actor).tenantId,
+      input.endpointId,
+    );
+  }
+
+  /**
+   * The latest deliveries of an endpoint of the actor's tenant.
+   * @param input Endpoint.
+   * @param actor Signed-in member or key.
+   * @returns The deliveries, newest first.
+   */
+  @Endpoint(ListDeliveriesRoute)
+  deliveries(
+    @Input() input: EndpointRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<DeliveryList> {
+    return this.endpoints.deliveriesOf(
       ActingMember.of(actor).tenantId,
       input.endpointId,
     );

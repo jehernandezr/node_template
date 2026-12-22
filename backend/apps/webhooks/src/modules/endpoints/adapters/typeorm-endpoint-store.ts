@@ -91,6 +91,7 @@ export class TypeOrmEndpointStore
     row.previousSecretUntil = state.previousSecretUntil;
     row.createdAt = state.createdAt;
     row.secretRotatedAt = state.secretRotatedAt;
+    row.failingSince = state.failingSince;
     return row;
   }
 
@@ -110,6 +111,7 @@ export class TypeOrmEndpointStore
       previousSecretUntil: row.previousSecretUntil,
       createdAt: row.createdAt,
       secretRotatedAt: row.secretRotatedAt,
+      failingSince: row.failingSince,
     });
   }
 }

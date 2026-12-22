@@ -13,6 +13,7 @@ import {
   WebhooksErrorCode as E,
   WebhooksRoute,
 } from '../enums/identifiers.enum.ts';
+import { DeliveryListSchema } from '../schemas/delivery.schema.ts';
 import {
   CreateEndpointRequestSchema,
   EndpointListSchema,
@@ -92,4 +93,17 @@ export const EnableEndpointRoute = defineRoute({
   access: ACCESS,
   description:
     'Enables an endpoint that was disabled after repeated failed deliveries.',
+});
+
+/** `GET /v1/webhooks/endpoints/{endpointId}/deliveries`: the latest deliveries of an endpoint. */
+export const ListDeliveriesRoute = defineRoute({
+  id: WebhooksRoute.ListDeliveries,
+  method: HttpMethod.Get,
+  path: '/v1/webhooks/endpoints/{endpointId}/deliveries',
+  request: EndpointRequestSchema,
+  response: DeliveryListSchema,
+  errors: [...GUARD_ERRORS, E.EndpointNotFound],
+  access: ACCESS,
+  description:
+    'Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer.',
 });

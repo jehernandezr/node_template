@@ -46,4 +46,7 @@ export class WebhookEndpointEntity {
 
   @TimestampColumn.required('secret_rotated_at')
   secretRotatedAt!: Date;
+
+  @TimestampColumn.optional('failing_since')
+  failingSince!: Date | null;
 }

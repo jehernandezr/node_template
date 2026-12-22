@@ -9,10 +9,16 @@ import {
 import { WebhooksLimits } from './constants/webhooks.constants.ts';
 import {
   WebhooksErrorCode,
+  WebhooksQueue,
   WebhooksRoute,
   WebhooksRpc,
 } from './enums/identifiers.enum.ts';
-import { EndpointStatus, WebhookEventType } from './enums/webhooks.enum.ts';
+import {
+  DeliveryStatus,
+  EndpointStatus,
+  WebhookEventType,
+} from './enums/webhooks.enum.ts';
+import { WebhooksEventsQueue } from './events/webhooks.queues.ts';
 import { webhooksErrorCatalog } from './errors/webhooks-error-catalog.ts';
 import * as http from './http/index.ts';
 import * as schemas from './schemas/index.ts';
@@ -42,7 +48,9 @@ export const webhooksContract = defineServiceContract({
   enums: {
     WebhookEventType,
     EndpointStatus,
+    DeliveryStatus,
     WebhooksErrorCode,
+    WebhooksQueue,
     WebhooksRoute,
     WebhooksRpc,
   },
@@ -55,6 +63,9 @@ export const webhooksContract = defineServiceContract({
     EndpointSecretView: schemas.EndpointSecretViewSchema,
     CreateEndpointRequest: schemas.CreateEndpointRequestSchema,
     EndpointRequest: schemas.EndpointRequestSchema,
+    DeliveryStatus: schemas.DeliveryStatusSchema,
+    DeliveryView: schemas.DeliveryViewSchema,
+    DeliveryList: schemas.DeliveryListSchema,
   },
   routes: {
     listEndpoints: http.ListEndpointsRoute,
@@ -62,7 +73,9 @@ export const webhooksContract = defineServiceContract({
     deleteEndpoint: http.DeleteEndpointRoute,
     rotateSecret: http.RotateEndpointSecretRoute,
     enableEndpoint: http.EnableEndpointRoute,
+    listDeliveries: http.ListDeliveriesRoute,
   },
+  queues: { events: WebhooksEventsQueue },
   rpcs: {
     ...WebhooksTenantMoveRpcs,
     ...WebhooksTenantDirectoryRpcs,

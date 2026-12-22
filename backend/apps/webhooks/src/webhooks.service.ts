@@ -1,6 +1,8 @@
 import { billingContract } from '@contracts/billing';
+import { filesContract } from '@contracts/files';
 import { identityContract } from '@contracts/identity';
 import { sagasContract } from '@contracts/sagas';
+import { tasksContract } from '@contracts/tasks';
 import { webhooksContract } from '@contracts/webhooks';
 import {
   ServiceInternalTransport,
@@ -23,7 +25,13 @@ export const webhooksService: ServiceDefinition<WebhooksConfig> = {
   configSchema: webhooksConfigSchema,
   rootModule: WebhooksServiceModule,
   contract: webhooksContract,
-  peerContracts: [identityContract, billingContract, sagasContract],
+  peerContracts: [
+    identityContract,
+    billingContract,
+    sagasContract,
+    tasksContract,
+    filesContract,
+  ],
   migrations: {
     catalog: { entities: [], migrations: [] },
     shard: {

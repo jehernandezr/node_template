@@ -8,4 +8,8 @@ export const WebhooksLimits = {
   secretBytes: 32,
   /** Hours the previous secret still signs after a rotation, so the receiver can switch. */
   previousSecretHours: 24,
+  /** Deliveries a list returns, newest first. */
+  deliveriesListMax: 50,
+  /** Characters of the error kept from a failed attempt. */
+  deliveryErrorMax: 256,
 } as const;

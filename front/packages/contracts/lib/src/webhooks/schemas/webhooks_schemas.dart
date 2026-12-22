@@ -659,3 +659,388 @@ extension EndpointRequestValidation on EndpointRequest {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => EndpointRequestSchema.validate(toJson());
 }
+
+/// Validator for [DeliveryView] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class DeliveryViewSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('deliveryId')) {
+      final value20 = json['deliveryId'];
+      if (value20 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'deliveryId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value20)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deliveryId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'deliveryId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('eventType')) {
+      final value21 = json['eventType'];
+      if (value21 is! String ||
+          !const <String>{
+            'task.created',
+            'task.updated',
+            'task.deleted',
+            'file.ready',
+            'file.deleted',
+          }.contains(value21)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'eventType'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'eventType'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('status')) {
+      final value22 = json['status'];
+      if (value22 is! String ||
+          !const <String>{'pending', 'delivered', 'failed'}.contains(value22)) {
+        addFieldError(
+          errors,
+          joinPath(path, 'status'),
+          PlatformErrorCode.validationInvalidEnum.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'status'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('attempts')) {
+      final value23 = json['attempts'];
+      if (value23 is! num ||
+          !value23.isFinite ||
+          value23 != value23.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'attempts'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value23 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'attempts'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value23 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'attempts'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'attempts'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('createdAt')) {
+      final value24 = json['createdAt'];
+      if (value24 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'createdAt'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern1.hasMatch(value24)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'createdAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'createdAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('lastAttemptAt')) {
+      final value25 = json['lastAttemptAt'];
+      if (value25 != null) {
+        if (value25 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'lastAttemptAt'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (!_pattern1.hasMatch(value25)) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastAttemptAt'),
+              PlatformErrorCode.validationInvalidFormat.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'lastAttemptAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('nextAttemptAt')) {
+      final value26 = json['nextAttemptAt'];
+      if (value26 != null) {
+        if (value26 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'nextAttemptAt'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (!_pattern1.hasMatch(value26)) {
+            addFieldError(
+              errors,
+              joinPath(path, 'nextAttemptAt'),
+              PlatformErrorCode.validationInvalidFormat.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'nextAttemptAt'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('lastResponseStatus')) {
+      final value27 = json['lastResponseStatus'];
+      if (value27 != null) {
+        if (value27 is! num ||
+            !value27.isFinite ||
+            value27 != value27.roundToDouble()) {
+          addFieldError(
+            errors,
+            joinPath(path, 'lastResponseStatus'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (value27 < -9007199254740991) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastResponseStatus'),
+              PlatformErrorCode.validationTooSmall.code,
+            );
+          }
+          if (value27 > 9007199254740991) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastResponseStatus'),
+              PlatformErrorCode.validationTooLarge.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'lastResponseStatus'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('lastError')) {
+      final value28 = json['lastError'];
+      if (value28 != null) {
+        if (value28 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'lastError'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (value28.length > 256) {
+            addFieldError(
+              errors,
+              joinPath(path, 'lastError'),
+              PlatformErrorCode.validationTooLong.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'lastError'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'deliveryId',
+        'eventType',
+        'status',
+        'attempts',
+        'createdAt',
+        'lastAttemptAt',
+        'nextAttemptAt',
+        'lastResponseStatus',
+        'lastError',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [DeliveryView] against its contract.
+extension DeliveryViewValidation on DeliveryView {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => DeliveryViewSchema.validate(toJson());
+}
+
+/// Validator for [DeliveryList] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class DeliveryListSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('deliveries')) {
+      final value29 = json['deliveries'];
+      if (value29 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'deliveries'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value29.length > 50) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deliveries'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i30 = 0; i30 < value29.length; i30++) {
+          final item31 = value29[i30];
+          DeliveryViewSchema.check(
+            item31,
+            joinPath(joinPath(path, 'deliveries'), '$i30'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'deliveries'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'deliveries'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [DeliveryList] against its contract.
+extension DeliveryListValidation on DeliveryList {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => DeliveryListSchema.validate(toJson());
+}

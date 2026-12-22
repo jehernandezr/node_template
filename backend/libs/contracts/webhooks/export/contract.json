@@ -20,6 +20,13 @@
         { "name": "Disabled", "value": "disabled" }
       ]
     },
+    "DeliveryStatus": {
+      "values": [
+        { "name": "Pending", "value": "pending" },
+        { "name": "Delivered", "value": "delivered" },
+        { "name": "Failed", "value": "failed" }
+      ]
+    },
     "WebhooksErrorCode": {
       "values": [
         { "name": "EndpointNotFound", "value": "WEBHOOKS.ENDPOINT.NOT_FOUND" },
@@ -30,13 +37,20 @@
         { "name": "LimitReached", "value": "WEBHOOKS.ENDPOINT.LIMIT_REACHED" }
       ]
     },
+    "WebhooksQueue": {
+      "values": [{ "name": "Events", "value": "webhooks-events" }]
+    },
     "WebhooksRoute": {
       "values": [
         { "name": "ListEndpoints", "value": "webhooks.endpoints.list" },
         { "name": "CreateEndpoint", "value": "webhooks.endpoint.create" },
         { "name": "DeleteEndpoint", "value": "webhooks.endpoint.delete" },
         { "name": "RotateSecret", "value": "webhooks.endpoint.secret.rotate" },
-        { "name": "EnableEndpoint", "value": "webhooks.endpoint.enable" }
+        { "name": "EnableEndpoint", "value": "webhooks.endpoint.enable" },
+        {
+          "name": "ListDeliveries",
+          "value": "webhooks.endpoint.deliveries.list"
+        }
       ]
     },
     "WebhooksRpc": {
@@ -87,7 +101,9 @@
       "urlMax": 2048,
       "descriptionMax": 256,
       "secretBytes": 32,
-      "previousSecretHours": 24
+      "previousSecretHours": 24,
+      "deliveriesListMax": 50,
+      "deliveryErrorMax": 256
     }
   },
   "schemas": {
@@ -206,6 +222,89 @@
       "required": ["endpointId"],
       "additionalProperties": false,
       "description": "One endpoint of the tenant."
+    },
+    "DeliveryStatus": {
+      "type": "string",
+      "enum": ["pending", "delivered", "failed"],
+      "description": "Where the delivery stands."
+    },
+    "DeliveryView": {
+      "type": "object",
+      "properties": {
+        "deliveryId": {
+          "description": "Also the `webhook-id` header the endpoint receives.",
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "eventType": { "$ref": "#/schemas/WebhookEventType" },
+        "status": { "$ref": "#/schemas/DeliveryStatus" },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Attempts made so far."
+        },
+        "createdAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "lastAttemptAt": {
+          "anyOf": [
+            {
+              "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+            },
+            { "type": "null" }
+          ]
+        },
+        "nextAttemptAt": {
+          "anyOf": [
+            {
+              "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+            },
+            { "type": "null" }
+          ],
+          "description": "When it is retried; `null` once it is no longer pending."
+        },
+        "lastResponseStatus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            { "type": "null" }
+          ],
+          "description": "HTTP status of the last attempt; `null` when the endpoint did not answer."
+        },
+        "lastError": {
+          "anyOf": [{ "type": "string", "maxLength": 256 }, { "type": "null" }],
+          "description": "Why the last attempt failed, when it did."
+        }
+      },
+      "required": [
+        "deliveryId",
+        "eventType",
+        "status",
+        "attempts",
+        "createdAt",
+        "lastAttemptAt",
+        "nextAttemptAt",
+        "lastResponseStatus",
+        "lastError"
+      ],
+      "additionalProperties": false,
+      "description": "One event sent to one endpoint."
+    },
+    "DeliveryList": {
+      "type": "object",
+      "properties": {
+        "deliveries": {
+          "maxItems": 50,
+          "type": "array",
+          "items": { "$ref": "#/schemas/DeliveryView" }
+        }
+      },
+      "required": ["deliveries"],
+      "additionalProperties": false,
+      "description": "The latest deliveries of an endpoint, newest first."
     }
   },
   "routes": [
@@ -355,6 +454,35 @@
         "features": ["webhooks"]
       },
       "description": "Enables an endpoint that was disabled after repeated failed deliveries."
+    },
+    {
+      "name": "listDeliveries",
+      "id": "webhooks.endpoint.deliveries.list",
+      "method": "GET",
+      "path": "/v1/webhooks/endpoints/{endpointId}/deliveries",
+      "version": 1,
+      "pathParams": ["endpointId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/EndpointRequest" },
+      "response": { "$ref": "#/schemas/DeliveryList" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+        "WEBHOOKS.ENDPOINT.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["webhooks:manage"],
+        "features": ["webhooks"]
+      },
+      "description": "Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer."
     }
   ],
   "calls": [
