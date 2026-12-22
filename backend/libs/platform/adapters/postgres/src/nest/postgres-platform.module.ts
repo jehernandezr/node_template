@@ -2,6 +2,7 @@ import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { Clock, IdempotencyStore, IdGenerator } from '@platform/kernel';
 import type { ProcessedMessage } from '@platform/messaging';
 import { LoggerPort, MetricsPort } from '@platform/observability';
+import { ReconciliationExceptions } from '@platform/reconciliation';
 import {
   AcrossShards,
   CatalogDataSource,
@@ -25,6 +26,7 @@ import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
 import { TypeOrmJobRunLog } from '../stores/typeorm-job-run-log.ts';
 import { TypeOrmLongJobs } from '../stores/typeorm-long-jobs.ts';
+import { TypeOrmReconciliationExceptions } from '../stores/typeorm-reconciliation-exceptions.ts';
 import { TypeOrmOneOffJobs } from '../stores/typeorm-one-off-jobs.ts';
 import { TypeOrmFlagRules } from '../stores/typeorm-flag-rules.ts';
 import { ClaimTable } from '../stores/claim-table.ts';
@@ -43,7 +45,7 @@ import {
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,
- * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle`, `TypeOrmJobRunLog`, `TypeOrmOneOffJobs`, `TypeOrmLongJobs` and `TypeOrmFlagRules`, with the wiring
+ * `TypeOrmIdempotencyStore`, `CatalogIdempotencyStore`, `TypeOrmDirectoryStore`, `DirectoryShardLister`, `ShardedRelayScopes`, `UserErasures`, `UserErasureCycle`, `TypeOrmJobRunLog`, `TypeOrmOneOffJobs`, `TypeOrmLongJobs`, `TypeOrmReconciliationExceptions` and `TypeOrmFlagRules`, with the wiring
  * of `PlatformEntityManagers`. It is global and exports each class: the service passes its type to `MessagingModule`
  * (`outboxStore`, `processedStore`, `relayScopes`), to `ShardingModule` (directory) and to `PersistenceModule`
  * (`shardLister: DirectoryShardLister`). Requires `PersistenceModule` and `ShardingModule`.
@@ -90,6 +92,8 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         TypeOrmJobRunLog,
         TypeOrmOneOffJobs,
         TypeOrmLongJobs,
+        TypeOrmReconciliationExceptions,
+        ReconciliationExceptions,
         TypeOrmFlagRules,
       ],
     };
@@ -115,6 +119,16 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         useFactory: (catalog: CatalogEntityManagers, ids: IdGenerator) =>
           new TypeOrmLongJobs(catalog, ids),
         inject: [CatalogEntityManagers, IdGenerator],
+      },
+      {
+        provide: TypeOrmReconciliationExceptions,
+        useFactory: (catalog: CatalogEntityManagers, ids: IdGenerator) =>
+          new TypeOrmReconciliationExceptions(catalog, ids),
+        inject: [CatalogEntityManagers, IdGenerator],
+      },
+      {
+        provide: ReconciliationExceptions,
+        useExisting: TypeOrmReconciliationExceptions,
       },
       {
         provide: TypeOrmFlagRules,

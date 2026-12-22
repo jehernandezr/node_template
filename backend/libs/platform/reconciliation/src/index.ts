@@ -10,3 +10,8 @@ export type {
   MovementMatch,
   ReconciliationResult,
 } from './reconciliation-result.ts';
+export type { ExceptionChanges } from './exception-changes.ts';
+export { ExceptionStatus } from './exception-status.enum.ts';
+export { InMemoryReconciliationExceptions } from './in-memory-reconciliation-exceptions.ts';
+export type { ReconciliationException } from './reconciliation-exception.ts';
+export { ReconciliationExceptions } from './reconciliation-exceptions.ts';
