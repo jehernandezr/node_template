@@ -12,7 +12,8 @@ locals {
   api_lambda  = var.api != null && try(local.components["api"].runtime, null) == "lambda"
   api_fargate = var.api != null && try(local.components["api"].runtime, null) == "fargate"
   uses_lambda = local.api_lambda || length(var.consumers) > 0
-  uses_ecs    = local.api_fargate || var.realtime != null || length(var.workers) > 0
+  long_job    = try(local.base.long_job_task, null)
+  uses_ecs    = local.api_fargate || var.realtime != null || length(var.workers) > 0 || local.long_job != null
 
   # Listener priority: the fixed entry of the service in listener-priorities.json.
   listener_priorities = jsondecode(file("${path.module}/../../listener-priorities.json"))
@@ -26,6 +27,7 @@ locals {
     var.realtime == null ? [] : ["realtime"],
     [for k in keys(var.workers) : "worker-${k}"],
     [for k in keys(var.consumers) : "consumer-${k}"],
+    local.long_job == null ? [] : ["long-job"],
   )
   missing_component = {
     name               = "missing"
@@ -64,7 +66,7 @@ resource "terraform_data" "service_check" {
     }
     precondition {
       condition     = !local.uses_ecs || var.image != null
-      error_message = "The Fargate API, realtime and workers need image."
+      error_message = "The Fargate API, realtime, workers and long job task need image."
     }
     precondition {
       condition     = !local.uses_lambda || var.lambda_package != null

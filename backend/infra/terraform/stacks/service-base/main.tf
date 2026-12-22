@@ -242,6 +242,9 @@ locals {
     },
     { for k, w in var.workers : "worker-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "fargate", publish = true, queue = w.queue, files = w.files_access, ses = w.ses_send, sms = w.sms_send } },
     { for k, c in var.consumers : "consumer-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "lambda", publish = true, queue = c.queue, files = c.files_access, ses = c.ses_send, sms = c.sms_send } },
+    var.long_jobs == null ? {} : {
+      long-job = { name = "${local.name}-long-job", runtime = "fargate", publish = true, queue = null, files = var.long_jobs.files_access, ses = false, sms = false }
+    },
     { "one-off" = { name = "${local.name}-one-off", runtime = "fargate", publish = false, queue = null, files = false, ses = false, sms = false } },
     { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false, sms = false } },
   )
@@ -339,6 +342,7 @@ locals {
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
       c.sms ? { sms-send = local.sms_send_policy } : {},
       key == "migrate" ? {} : local.keys_policy,
+      contains(local.long_job_launchers, key) ? local.long_jobs_policy : {},
       local.lattice_invoke_policy,
       local.function_invoke_policy,
       var.task_policies,
@@ -354,6 +358,7 @@ locals {
       c.files && length(local.other_files_buckets) > 0 ? { FILES_REGION_BUCKETS = jsonencode(local.other_files_buckets) } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
       local.keys_environment,
+      contains(local.long_job_launchers, key) ? local.long_jobs_environment : {},
     )
   }
 
@@ -420,7 +425,7 @@ resource "terraform_data" "service_check" {
     }
     precondition {
       condition     = local.component_names_distinct
-      error_message = "Two components share a name: a worker or consumer key cannot repeat another one, nor be api, rt, one-off or migrate."
+      error_message = "Two components share a name: a worker or consumer key cannot repeat another one, nor be api, rt, long-job, one-off or migrate."
     }
     precondition {
       condition     = !local.service_state_found || local.service.service_name == local.svc

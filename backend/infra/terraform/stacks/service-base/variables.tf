@@ -70,6 +70,16 @@ variable "one_off_task" {
   default = {}
 }
 
+variable "long_jobs" {
+  description = "Own ECS task for the long jobs started with placement task: its size and whether it reaches the files bucket. Null runs every long job in the process that claims it."
+  type = object({
+    cpu          = optional(number, 1024)
+    memory       = optional(number, 4096)
+    files_access = optional(bool, false)
+  })
+  default = null
+}
+
 variable "one_off_tasks" {
   description = "One-off tasks of the service besides migrate, by the name of the bundle each one starts (<name>.mjs). before_migrate runs before migrate while a secret of task_secrets it fills has no version yet, and gets only AWS_REGION and <SECRET>_SECRET_ARN of each secret it fills, because the service configuration is not valid before; after_services runs once every service is deployed, with the one-off environment and secrets."
   type = map(object({

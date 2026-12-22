@@ -22,7 +22,7 @@ export interface EcsLongJobTaskSettings {
  */
 export class EcsLongJobTasks extends LongJobTasks {
   /** Name of the container in the long-job task definition. */
-  static readonly CONTAINER = 'app';
+  static readonly CONTAINER = 'long-job';
 
   constructor(
     private readonly client: ECSClient,

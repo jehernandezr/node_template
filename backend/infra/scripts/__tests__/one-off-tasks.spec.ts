@@ -6,7 +6,14 @@ import { ScriptRunner } from './utils/script-runner.ts';
 
 const BACKEND = join(ScriptRunner.scriptsDir, '..', '..');
 const ENVIRONMENTS = join(BACKEND, 'infra', 'terraform', 'environments');
-const RUNTIME = ['http', 'instrumentation', 'lambda', 'migrate', 'worker'];
+const RUNTIME = [
+  'http',
+  'instrumentation',
+  'lambda',
+  'long-job',
+  'migrate',
+  'worker',
+];
 const ON_DEMAND = ['tenant-move'];
 
 /** The one-off entrypoints each app ships and the one-off tasks each service-base tfvars declares. */

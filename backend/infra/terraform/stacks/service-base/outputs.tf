@@ -25,6 +25,16 @@ output "components" {
   }
 }
 
+output "long_job_task" {
+  description = "Family, size and container name of the task definition the service stack registers for the long jobs that run in their own task, or null when the service has none."
+  value = var.long_jobs == null ? null : {
+    family    = local.long_job_family
+    cpu       = var.long_jobs.cpu
+    memory    = var.long_jobs.memory
+    container = "long-job"
+  }
+}
+
 output "fargate_environment" {
   description = "Environment shared by every Fargate task of the service: the adapter contract, DB_*, VALKEY_* and the service's own variables."
   value       = local.fargate_environment

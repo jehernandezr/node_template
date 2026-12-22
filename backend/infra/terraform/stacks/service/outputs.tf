@@ -4,7 +4,7 @@ output "service_name" {
 }
 
 output "components" {
-  description = "Keys of the service-base components this stack runs (api, realtime, worker-<key>, consumer-<key>). service-base reads them so it never drops a component that still runs."
+  description = "Keys of the service-base components this stack runs (api, realtime, worker-<key>, consumer-<key>, long-job). service-base reads them so it never drops a component that still runs."
   value       = sort(local.declared)
 }
 
