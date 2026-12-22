@@ -39,4 +39,7 @@ export enum BackofficeApiRoute {
   RemoveServiceFlag = 'backoffice-api.flag.remove',
   ListAgreements = 'backoffice-api.agreement.list',
   PublishAgreementVersion = 'backoffice-api.agreement.publish',
+  ListReconciliationExceptions = 'backoffice-api.reconciliation.list',
+  AssignReconciliationException = 'backoffice-api.reconciliation.assign',
+  ResolveReconciliationException = 'backoffice-api.reconciliation.resolve',
 }

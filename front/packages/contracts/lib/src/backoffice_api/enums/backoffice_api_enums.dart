@@ -62,7 +62,10 @@ enum BackofficeApiRoute {
   putServiceFlag('backoffice-api.flag.put'),
   removeServiceFlag('backoffice-api.flag.remove'),
   listAgreements('backoffice-api.agreement.list'),
-  publishAgreementVersion('backoffice-api.agreement.publish');
+  publishAgreementVersion('backoffice-api.agreement.publish'),
+  listReconciliationExceptions('backoffice-api.reconciliation.list'),
+  assignReconciliationException('backoffice-api.reconciliation.assign'),
+  resolveReconciliationException('backoffice-api.reconciliation.resolve');
 
   const BackofficeApiRoute(this.wireCode);
 

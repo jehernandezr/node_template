@@ -587,4 +587,109 @@ abstract final class BackofficeApiRoutes {
         validateResponse: AgreementVersionViewSchema.validateIncoming,
         decodeResponse: AgreementVersionView.fromJson,
       );
+
+  /// Lists the open reconciliation exceptions of every service that reconciles.
+  ///
+  /// `GET /v1/reconciliation`
+  static const listReconciliationExceptions =
+      RouteDescriptor<Empty, ReconciliationOverview>(
+        id: 'backoffice-api.reconciliation.list',
+        method: HttpMethod.get,
+        path: '/v1/reconciliation',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: ReconciliationOverviewSchema.validateIncoming,
+        decodeResponse: ReconciliationOverview.fromJson,
+      );
+
+  /// Gives an open reconciliation exception of a service to a person.
+  ///
+  /// `POST /v1/reconciliation/{service}/exceptions/{exceptionId}/assign`
+  static const assignReconciliationException =
+      RouteDescriptor<
+        AssignReconciliationExceptionRequest,
+        ReconciliationExceptionChange
+      >(
+        id: 'backoffice-api.reconciliation.assign',
+        method: HttpMethod.post,
+        path: '/v1/reconciliation/{service}/exceptions/{exceptionId}/assign',
+        version: 1,
+        pathParams: <String>['service', 'exceptionId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'finance'],
+        encodeRequest: AssignReconciliationExceptionRequest.encode,
+        validateRequest: AssignReconciliationExceptionRequestSchema.validate,
+        validateResponse: ReconciliationExceptionChangeSchema.validateIncoming,
+        decodeResponse: ReconciliationExceptionChange.fromJson,
+      );
+
+  /// Closes an open reconciliation exception of a service with what explains it.
+  ///
+  /// `POST /v1/reconciliation/{service}/exceptions/{exceptionId}/resolve`
+  static const resolveReconciliationException =
+      RouteDescriptor<
+        ResolveReconciliationExceptionRequest,
+        ReconciliationExceptionChange
+      >(
+        id: 'backoffice-api.reconciliation.resolve',
+        method: HttpMethod.post,
+        path: '/v1/reconciliation/{service}/exceptions/{exceptionId}/resolve',
+        version: 1,
+        pathParams: <String>['service', 'exceptionId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'finance'],
+        encodeRequest: ResolveReconciliationExceptionRequest.encode,
+        validateRequest: ResolveReconciliationExceptionRequestSchema.validate,
+        validateResponse: ReconciliationExceptionChangeSchema.validateIncoming,
+        decodeResponse: ReconciliationExceptionChange.fromJson,
+      );
 }

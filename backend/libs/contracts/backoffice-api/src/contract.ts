@@ -36,6 +36,11 @@ import {
   ListAgreementsRoute,
   PublishAgreementVersionRoute,
 } from './http/agreements.routes.ts';
+import {
+  AssignReconciliationExceptionRoute,
+  ListReconciliationExceptionsRoute,
+  ResolveReconciliationExceptionRoute,
+} from './http/reconciliation.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
@@ -62,7 +67,7 @@ export const BackofficeApiTenantDirectoryDescribeRpc =
 export const backofficeApiContract = defineServiceContract({
   service: 'backoffice-api',
   description:
-    'Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.',
+    'Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, reads and changes the feature flags, and works the reconciliation exceptions, through the internal API of every service for platform staff.',
   enums: { BackofficeApiRpc, BackofficeApiRoute },
   constants: { BackofficeApiLimits },
   schemas: {
@@ -89,6 +94,13 @@ export const backofficeApiContract = defineServiceContract({
     ServiceFlagsRequest: schemas.ServiceFlagsRequestSchema,
     PutServiceFlagRequest: schemas.PutServiceFlagRequestSchema,
     RemoveServiceFlagRequest: schemas.RemoveServiceFlagRequestSchema,
+    ServiceReconciliationExceptions:
+      schemas.ServiceReconciliationExceptionsSchema,
+    ReconciliationOverview: schemas.ReconciliationOverviewSchema,
+    AssignReconciliationExceptionRequest:
+      schemas.AssignReconciliationExceptionRequestSchema,
+    ResolveReconciliationExceptionRequest:
+      schemas.ResolveReconciliationExceptionRequestSchema,
   },
   routes: {
     listCompanies: ListCompaniesRoute,
@@ -108,6 +120,9 @@ export const backofficeApiContract = defineServiceContract({
     removeServiceFlag: RemoveServiceFlagRoute,
     listAgreements: ListAgreementsRoute,
     publishAgreementVersion: PublishAgreementVersionRoute,
+    listReconciliationExceptions: ListReconciliationExceptionsRoute,
+    assignReconciliationException: AssignReconciliationExceptionRoute,
+    resolveReconciliationException: ResolveReconciliationExceptionRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

@@ -1207,3 +1207,216 @@ final class RemoveServiceFlagRequest {
   @override
   int get hashCode => contractHash([service, flag, reason]);
 }
+
+/// The open reconciliation exceptions of one service, empty and unavailable when it did not answer.
+@immutable
+final class ServiceReconciliationExceptions {
+  const ServiceReconciliationExceptions({
+    required this.service,
+    required this.available,
+    required this.exceptions,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ServiceReconciliationExceptions.fromJson(Map<String, dynamic> json) {
+    try {
+      return ServiceReconciliationExceptions(
+        service: json['service'] as String,
+        available: json['available'] as bool,
+        exceptions: [
+          for (final e0 in json['exceptions'] as List<dynamic>)
+            ReconciliationException.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid ServiceReconciliationExceptions: $error',
+        json,
+      );
+    }
+  }
+
+  final String service;
+
+  final bool available;
+
+  final List<ReconciliationException> exceptions;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'available': available,
+    'exceptions': [for (final e0 in exceptions) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ServiceReconciliationExceptions value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServiceReconciliationExceptions &&
+          contractEquals(service, other.service) &&
+          contractEquals(available, other.available) &&
+          contractEquals(exceptions, other.exceptions);
+
+  @override
+  int get hashCode => contractHash([service, available, exceptions]);
+}
+
+/// The open reconciliation exceptions of every service that reconciles.
+@immutable
+final class ReconciliationOverview {
+  const ReconciliationOverview({required this.services});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ReconciliationOverview.fromJson(Map<String, dynamic> json) {
+    try {
+      return ReconciliationOverview(
+        services: [
+          for (final e0 in json['services'] as List<dynamic>)
+            ServiceReconciliationExceptions.fromJson(
+              e0 as Map<String, dynamic>,
+            ),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ReconciliationOverview: $error', json);
+    }
+  }
+
+  final List<ServiceReconciliationExceptions> services;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'services': [for (final e0 in services) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ReconciliationOverview value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReconciliationOverview &&
+          contractEquals(services, other.services);
+
+  @override
+  int get hashCode => contractHash([services]);
+}
+
+/// Gives an open reconciliation exception of a service to a person.
+@immutable
+final class AssignReconciliationExceptionRequest {
+  const AssignReconciliationExceptionRequest({
+    required this.service,
+    required this.exceptionId,
+    required this.ownerId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AssignReconciliationExceptionRequest.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    try {
+      return AssignReconciliationExceptionRequest(
+        service: json['service'] as String,
+        exceptionId: json['exceptionId'] as String,
+        ownerId: json['ownerId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid AssignReconciliationExceptionRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String service;
+
+  final String exceptionId;
+
+  final String ownerId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'exceptionId': exceptionId,
+    'ownerId': ownerId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(
+    AssignReconciliationExceptionRequest value,
+  ) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssignReconciliationExceptionRequest &&
+          contractEquals(service, other.service) &&
+          contractEquals(exceptionId, other.exceptionId) &&
+          contractEquals(ownerId, other.ownerId);
+
+  @override
+  int get hashCode => contractHash([service, exceptionId, ownerId]);
+}
+
+/// Closes an open reconciliation exception of a service with what explains it.
+@immutable
+final class ResolveReconciliationExceptionRequest {
+  const ResolveReconciliationExceptionRequest({
+    required this.service,
+    required this.exceptionId,
+    required this.resolution,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ResolveReconciliationExceptionRequest.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    try {
+      return ResolveReconciliationExceptionRequest(
+        service: json['service'] as String,
+        exceptionId: json['exceptionId'] as String,
+        resolution: json['resolution'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid ResolveReconciliationExceptionRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String service;
+
+  final String exceptionId;
+
+  final String resolution;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'service': service,
+    'exceptionId': exceptionId,
+    'resolution': resolution,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(
+    ResolveReconciliationExceptionRequest value,
+  ) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResolveReconciliationExceptionRequest &&
+          contractEquals(service, other.service) &&
+          contractEquals(exceptionId, other.exceptionId) &&
+          contractEquals(resolution, other.resolution);
+
+  @override
+  int get hashCode => contractHash([service, exceptionId, resolution]);
+}

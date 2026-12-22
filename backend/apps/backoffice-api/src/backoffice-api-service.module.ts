@@ -18,6 +18,7 @@ import { CompaniesModule } from './modules/companies/companies.module.ts';
 import { JobsModule } from './modules/jobs/jobs.module.ts';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module.ts';
 import { AgreementsModule } from './modules/agreements/agreements.module.ts';
+import { ReconciliationModule } from './modules/reconciliation/reconciliation.module.ts';
 // generated:modules:imports
 
 /**
@@ -52,6 +53,7 @@ import { AgreementsModule } from './modules/agreements/agreements.module.ts';
     JobsModule,
     FeatureFlagsModule,
     AgreementsModule,
+    ReconciliationModule,
     // generated:modules
   ],
 })
