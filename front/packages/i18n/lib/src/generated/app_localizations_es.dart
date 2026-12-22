@@ -611,6 +611,45 @@ class AppLocalizationsEs extends AppLocalizations {
       'El reporte es demasiado grande. Acota el rango de fechas.';
 
   @override
+  String get error_agreements_agreement_not_found => 'Ese acuerdo no existe.';
+
+  @override
+  String get error_agreements_agreement_conflict =>
+      'Esa clave ya nombra otro acuerdo.';
+
+  @override
+  String get error_agreements_version_not_found =>
+      'Esa versión del acuerdo no existe.';
+
+  @override
+  String get error_agreements_version_not_current =>
+      'Hay una versión más reciente de este acuerdo. Revísala y acepta esa.';
+
+  @override
+  String get error_agreements_version_hash_mismatch =>
+      'El documento que viste no coincide con esta versión. Ábrelo de nuevo y acepta.';
+
+  @override
+  String get error_agreements_version_out_of_order =>
+      'Una versión nueva no puede entrar en vigor antes que la última.';
+
+  @override
+  String get error_agreements_acceptance_not_in_audience =>
+      'Este acuerdo no aplica para ti ni para tu organización.';
+
+  @override
+  String get error_agreements_acceptance_wrong_subject =>
+      'Este acuerdo se acepta por la otra parte: tú o tu organización.';
+
+  @override
+  String get error_agreements_acceptance_not_revocable =>
+      'Este acuerdo no se puede retirar.';
+
+  @override
+  String get error_agreements_acceptance_not_accepted =>
+      'No has aceptado este acuerdo.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Tu organización todavía no tiene una suscripción.';
 

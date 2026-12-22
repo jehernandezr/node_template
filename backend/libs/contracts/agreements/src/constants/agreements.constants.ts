@@ -1,0 +1,11 @@
+/** Limits of agreements. Every text and list in the contract is bounded by one of these values. */
+export const AgreementsLimits = {
+  keyMax: 64,
+  titleMax: 200,
+  languageMax: 35,
+  audienceValueMax: 64,
+  audiencesMax: 20,
+  /** Longest grace period of a major change before it blocks, in days. */
+  graceDaysMax: 365,
+  userAgentMax: 512,
+} as const;

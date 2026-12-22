@@ -14,6 +14,7 @@ export class IdentityTestEnvironment {
     reports: 'http://reports.test',
     sagas: 'http://sagas.test',
     files: 'http://files.test',
+    agreements: 'http://agreements.test',
   } as const;
 
   /**

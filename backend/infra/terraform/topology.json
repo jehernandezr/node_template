@@ -3,6 +3,13 @@
   "formatVersion": 2,
   "topics": [
     {
+      "name": "agreements-events",
+      "fifo": false,
+      "owner": "agreements",
+      "producers": ["agreements"],
+      "description": "Agreements events: acceptances and withdrawn consents. Each service subscribes its own queue."
+    },
+    {
       "name": "billing-events",
       "fifo": false,
       "owner": "billing",
@@ -316,6 +323,20 @@
   ],
   "routes": [
     {
+      "type": "agreements.agreement.accepted.v1",
+      "kind": "event",
+      "target": "agreements-events",
+      "targetKind": "topic",
+      "owner": "agreements"
+    },
+    {
+      "type": "agreements.agreement.revoked.v1",
+      "kind": "event",
+      "target": "agreements-events",
+      "targetKind": "topic",
+      "owner": "agreements"
+    },
+    {
       "type": "billing.entitlements.changed.v1",
       "kind": "event",
       "target": "billing-events",
@@ -573,6 +594,7 @@
     }
   ],
   "callees": {
+    "agreements": ["identity"],
     "backoffice-api": [
       "billing",
       "files",
@@ -585,6 +607,7 @@
     "billing": ["identity"],
     "files": ["billing", "identity"],
     "identity": [
+      "agreements",
       "billing",
       "files",
       "notifications",
@@ -595,6 +618,7 @@
     "notifications": ["identity"],
     "reports": ["billing", "identity", "tasks"],
     "sagas": [
+      "agreements",
       "billing",
       "files",
       "identity",

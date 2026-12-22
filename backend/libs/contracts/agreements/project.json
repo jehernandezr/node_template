@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "contracts-agreements",
+  "sourceRoot": "backend/libs/contracts/agreements/src",
+  "projectType": "library",
+  "tags": ["type:contracts", "scope:agreements"],
+  "targets": {
+    "typecheck": {}
+  }
+}

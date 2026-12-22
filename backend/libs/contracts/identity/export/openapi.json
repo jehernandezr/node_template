@@ -5162,6 +5162,7 @@
           "identity:tenant:manage",
           "files:read",
           "files:write",
+          "agreements:sign",
           "identity:customers:read",
           "identity:customer-access:manage"
         ],
@@ -6916,6 +6917,7 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
+                "agreements:sign",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -6972,6 +6974,7 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
+                "agreements:sign",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -7012,6 +7015,7 @@
                 "identity:tenant:manage",
                 "files:read",
                 "files:write",
+                "agreements:sign",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -7878,6 +7882,7 @@
               "identity:tenant:manage",
               "files:read",
               "files:write",
+              "agreements:sign",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]

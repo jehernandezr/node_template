@@ -8,6 +8,18 @@
   },
   "defaultContentType": "application/json",
   "channels": {
+    "agreements-events": {
+      "address": "agreements-events",
+      "description": "Topic of agreements. Agreements events: acceptances and withdrawn consents. Each service subscribes its own queue.",
+      "messages": {
+        "agreements.agreement.accepted.v1": {
+          "$ref": "#/components/messages/agreements.agreement.accepted.v1"
+        },
+        "agreements.agreement.revoked.v1": {
+          "$ref": "#/components/messages/agreements.agreement.revoked.v1"
+        }
+      }
+    },
     "billing-events": {
       "address": "billing-events",
       "description": "Topic of billing. Billing events: subscriptions, active features and invoices. Each service subscribes its own queue.",
@@ -292,6 +304,20 @@
     }
   },
   "calls": {
+    "agreements-events.publish": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/agreements-events" },
+      "summary": "agreements publishes its events.",
+      "messages": [
+        {
+          "$ref": "#/channels/agreements-events/messages/agreements.agreement.accepted.v1"
+        },
+        {
+          "$ref": "#/channels/agreements-events/messages/agreements.agreement.revoked.v1"
+        }
+      ],
+      "x-producers": ["agreements"]
+    },
     "billing-events.publish": {
       "action": "send",
       "channel": { "$ref": "#/channels/billing-events" },
@@ -639,6 +665,30 @@
   },
   "components": {
     "messages": {
+      "agreements.agreement.accepted.v1": {
+        "name": "agreements.agreement.accepted.v1",
+        "title": "agreements.agreement.accepted.v1",
+        "summary": "A version of an agreement was accepted; it can enable the permissions or features it protects.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "agreements/export/contract.json#/schemas/AgreementAcceptedPayload"
+        },
+        "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "agreements"
+      },
+      "agreements.agreement.revoked.v1": {
+        "name": "agreements.agreement.revoked.v1",
+        "title": "agreements.agreement.revoked.v1",
+        "summary": "A revocable consent was withdrawn; what it enabled stops at once.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "agreements/export/contract.json#/schemas/AgreementRevokedPayload"
+        },
+        "x-kind": "event",
+        "x-version": 1,
+        "x-owner": "agreements"
+      },
       "billing.subscription.changed.v1": {
         "name": "billing.subscription.changed.v1",
         "title": "billing.subscription.changed.v1",

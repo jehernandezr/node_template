@@ -7,6 +7,7 @@
 library;
 
 export 'platform/platform.dart';
+export 'agreements/agreements.dart';
 export 'backoffice_api/backoffice_api.dart';
 export 'billing/billing.dart';
 export 'files/files.dart';
