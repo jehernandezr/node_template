@@ -772,6 +772,10 @@
           "value": "identity.devices.drop-push-token.v1"
         },
         {
+          "name": "VerifyDeviceSignature",
+          "value": "identity.devices.verify-signature.v1"
+        },
+        {
           "name": "ListMembersByPermission",
           "value": "identity.members.list-by-permission.v1"
         },
@@ -921,6 +925,8 @@
       "deviceNonceMinLength": 16,
       "deviceNonceMaxLength": 128,
       "deviceSignatureMaxLength": 256,
+      "deviceActionMaxLength": 128,
+      "deviceBoundValuesMax": 8,
       "maxDeviceApprovals": 20,
       "approvalCodeMinLength": 6,
       "approvalCodeMaxLength": 64,
@@ -3505,6 +3511,28 @@
       "properties": { "dropped": { "type": "boolean" } },
       "required": ["dropped"],
       "description": "Whether the device still held the token."
+    },
+    "VerifyDeviceSignatureInput": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "bound": {
+          "maxItems": 8,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "signature": { "$ref": "#/schemas/DeviceSignatureFields" }
+      },
+      "required": ["userId", "action", "bound", "signature"],
+      "additionalProperties": false,
+      "description": "A device signature over an action and the values it binds, to verify for a person."
+    },
+    "VerifyDeviceSignatureResult": {
+      "type": "object",
+      "properties": { "deviceId": { "type": "string", "minLength": 1 } },
+      "required": ["deviceId"],
+      "description": "The public id of the trusted device that signed."
     },
     "ListMembersByPermissionInput": {
       "type": "object",
@@ -7712,6 +7740,20 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Removes a push token the provider no longer accepts."
+    },
+    {
+      "name": "verifyDeviceSignature",
+      "id": "identity.devices.verify-signature.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/VerifyDeviceSignatureInput" },
+      "output": { "$ref": "#/schemas/VerifyDeviceSignatureResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "It only spends the nonce of the signature, which must never be accepted twice.",
+      "errors": ["IDENTITY.DEVICE.SIGNATURE_INVALID"],
+      "timeoutMs": 3000,
+      "description": "Verifies a device signature over an action and its bound values for a person, and spends its nonce."
     },
     {
       "name": "listMembersByPermission",

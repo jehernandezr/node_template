@@ -1143,6 +1143,18 @@ abstract class AppLocalizations {
   /// **'Este acuerdo no necesita código.'**
   String get error_agreements_code_not_needed;
 
+  /// No description provided for @error_agreements_signature_required.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo se firma con tu dispositivo registrado. Fírmalo desde la app.'**
+  String get error_agreements_signature_required;
+
+  /// No description provided for @error_agreements_signature_invalid.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo verificar la firma de tu dispositivo. Intenta de nuevo desde la app.'**
+  String get error_agreements_signature_invalid;
+
   /// No description provided for @error_billing_subscription_not_found.
   ///
   /// In es, this message translates to:

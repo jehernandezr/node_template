@@ -6,6 +6,8 @@ export interface AcceptanceEvidence {
   readonly userAgent: string;
   readonly deviceId: string | null;
   readonly traceId: string | null;
+  /** The device's signature, for an agreement signed with a device; `deviceId` is then the device that signed. */
+  readonly signature: string | null;
 }
 
 /**

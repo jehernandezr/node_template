@@ -39,9 +39,12 @@ export abstract class AcceptanceColumns {
   @Column({ type: 'varchar', length: 512, name: 'user_agent', nullable: false })
   userAgent!: string;
 
-  @Column({ type: 'varchar', length: 64, name: 'device_id', nullable: true })
+  @Column({ type: 'varchar', length: 128, name: 'device_id', nullable: true })
   deviceId!: string | null;
 
   @Column({ type: 'varchar', length: 64, name: 'trace_id', nullable: true })
   traceId!: string | null;
+
+  @Column({ type: 'varchar', length: 256, name: 'signature', nullable: true })
+  signature!: string | null;
 }

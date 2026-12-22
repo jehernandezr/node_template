@@ -664,6 +664,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This agreement does not need a code.';
 
   @override
+  String get error_agreements_signature_required =>
+      'This agreement is signed with your registered device. Sign it from the app.';
+
+  @override
+  String get error_agreements_signature_invalid =>
+      'The signature of your device could not be verified. Try again from the app.';
+
+  @override
   String get error_billing_subscription_not_found =>
       'Your organization does not have a subscription yet.';
 

@@ -165,6 +165,7 @@ export class AgreementsController {
       versionId: input.versionId,
       sha256: input.sha256,
       code: input.code ?? null,
+      device: input.device ?? null,
       evidence: {
         ip: exchange.client.ip,
         userAgent: exchange.client.userAgent ?? '',
@@ -173,6 +174,7 @@ export class AgreementsController {
             ? (actor.deviceId ?? null)
             : null,
         traceId: this.context.current()?.traceId ?? null,
+        signature: null,
       },
     });
   }

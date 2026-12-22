@@ -3,8 +3,13 @@ import {
   DropPushTokenRpc,
   ListPushTargetsRpc,
   IdentityErrorCode,
+  VerifyDeviceSignatureRpc,
 } from '@contracts/identity';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { RpcOutcomeKind } from '@platform/primitives';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { IdentityTestApp } from './utils/index.ts';
 import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
@@ -264,6 +269,42 @@ runtime.describeIfAvailable('account security over HTTP', () => {
     expect(stale).toMatchObject({ value: { dropped: false } });
     expect(dropped).toMatchObject({ value: { dropped: true } });
     expect(targets).toMatchObject({ value: { targets: [] } });
+  });
+
+  it('verifies for another service a device signature over its action and values, once', async () => {
+    const action = 'agreements.acceptance.user.create';
+    const bound = ['version-7', 'document-hash'];
+    const userId = IdentityJourney.userIdFrom(session.accessToken);
+    const signature = rita.device.signed(action, deviceId, bound);
+    const verify = (input: { userId: string; bound: string[] }) =>
+      app.internal().invoke(VerifyDeviceSignatureRpc, {
+        ...input,
+        action,
+        signature,
+      });
+
+    const otherValues = await verify({
+      userId,
+      bound: ['version-8', bound[1] ?? ''],
+    });
+    const otherPerson = await verify({
+      userId: new SequentialIdGenerator().next().toString(),
+      bound,
+    });
+    const first = await verify({ userId, bound });
+    const replayed = await verify({ userId, bound });
+
+    const invalid = {
+      kind: RpcOutcomeKind.BusinessError,
+      code: IdentityErrorCode.DeviceSignatureInvalid,
+    };
+    expect(otherValues).toMatchObject(invalid);
+    expect(otherPerson).toMatchObject(invalid);
+    expect(first).toMatchObject({
+      kind: RpcOutcomeKind.Success,
+      value: { deviceId },
+    });
+    expect(replayed).toMatchObject(invalid);
   });
 
   it('lists the devices, saves the push token and removes the trust', async () => {

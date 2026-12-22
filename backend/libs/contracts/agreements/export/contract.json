@@ -44,7 +44,8 @@
     "AcceptanceMethod": {
       "values": [
         { "name": "Click", "value": "click" },
-        { "name": "Code", "value": "code" }
+        { "name": "Code", "value": "code" },
+        { "name": "DeviceSignature", "value": "device_signature" }
       ]
     },
     "AgreementsErrorCode": {
@@ -92,7 +93,12 @@
         },
         { "name": "CodeRequired", "value": "AGREEMENTS.CODE.REQUIRED" },
         { "name": "CodeInvalid", "value": "AGREEMENTS.CODE.INVALID" },
-        { "name": "CodeNotNeeded", "value": "AGREEMENTS.CODE.NOT_NEEDED" }
+        { "name": "CodeNotNeeded", "value": "AGREEMENTS.CODE.NOT_NEEDED" },
+        {
+          "name": "SignatureRequired",
+          "value": "AGREEMENTS.SIGNATURE.REQUIRED"
+        },
+        { "name": "SignatureInvalid", "value": "AGREEMENTS.SIGNATURE.INVALID" }
       ]
     },
     "AgreementsRoute": {
@@ -221,7 +227,7 @@
     },
     "AcceptanceMethod": {
       "type": "string",
-      "enum": ["click", "code"],
+      "enum": ["click", "code", "device_signature"],
       "description": "How the acceptance was given."
     },
     "Audience": {
@@ -524,11 +530,14 @@
           "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
           "description": "Standard base64 of the SHA-256 of the document."
         },
-        "code": { "$ref": "#/schemas/AcceptanceCodeProof" }
+        "code": { "$ref": "#/schemas/AcceptanceCodeProof" },
+        "device": {
+          "$ref": "../../identity/export/contract.json#/schemas/DeviceSignatureFields"
+        }
       },
       "required": ["versionId", "sha256"],
       "additionalProperties": false,
-      "description": "The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code."
+      "description": "The version accepted, the hash of the document the person was shown and the code or device signature its method needs."
     },
     "AcceptanceCodeProof": {
       "type": "object",
@@ -776,7 +785,9 @@
         "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
         "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
         "AGREEMENTS.CODE.REQUIRED",
-        "AGREEMENTS.CODE.INVALID"
+        "AGREEMENTS.CODE.INVALID",
+        "AGREEMENTS.SIGNATURE.REQUIRED",
+        "AGREEMENTS.SIGNATURE.INVALID"
       ],
       "access": { "kind": "authenticated" },
       "description": "Records that the person accepted the current version of an agreement that binds each person, with the evidence of the request; repeating it returns the same acceptance."
@@ -806,7 +817,9 @@
         "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
         "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
         "AGREEMENTS.CODE.REQUIRED",
-        "AGREEMENTS.CODE.INVALID"
+        "AGREEMENTS.CODE.INVALID",
+        "AGREEMENTS.SIGNATURE.REQUIRED",
+        "AGREEMENTS.SIGNATURE.INVALID"
       ],
       "access": { "kind": "authenticated", "permissions": ["agreements:sign"] },
       "description": "Records that a member who may sign for the active tenant accepted the current version of an agreement that binds the tenant; repeating it returns the same acceptance."
@@ -1260,6 +1273,24 @@
         "audience": "public",
         "messageKey": "error_agreements_code_not_needed",
         "description": "The agreement is accepted without a code."
+      },
+      {
+        "name": "SignatureRequired",
+        "code": "AGREEMENTS.SIGNATURE.REQUIRED",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_signature_required",
+        "description": "The agreement is signed with a registered device: send its signature with the acceptance."
+      },
+      {
+        "name": "SignatureInvalid",
+        "code": "AGREEMENTS.SIGNATURE.INVALID",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_signature_invalid",
+        "description": "The device signature does not hold for this person, version and document."
       }
     ]
   }

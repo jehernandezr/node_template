@@ -30,7 +30,10 @@ import type {
   TenantMoveTargetOption,
   UserErasedPayload,
   UserRefPage,
+  VerifyDeviceSignatureInput,
+  VerifyDeviceSignatureResult,
 } from '../types/orchestration.type.ts';
+import { DeviceSignatureSchema } from './device.schema.ts';
 
 export const TenantCreationSchema = z
   .object({ tenantId: IdSchema, sagaId: IdSchema })
@@ -101,6 +104,25 @@ export const DropPushTokenResultSchema = z
   .describe(
     'Whether the device still held the token.',
   ) satisfies z.ZodType<DropPushTokenResult>;
+
+export const VerifyDeviceSignatureInputSchema = z
+  .strictObject({
+    userId: IdSchema,
+    action: z.string().min(1).max(IdentityLimits.deviceActionMaxLength),
+    bound: z
+      .array(z.string().min(1).max(IdentityLimits.deviceActionMaxLength))
+      .max(IdentityLimits.deviceBoundValuesMax),
+    signature: DeviceSignatureSchema,
+  })
+  .describe(
+    'A device signature over an action and the values it binds, to verify for a person.',
+  ) satisfies z.ZodType<VerifyDeviceSignatureInput>;
+
+export const VerifyDeviceSignatureResultSchema = z
+  .object({ deviceId: z.string().min(1) })
+  .describe(
+    'The public id of the trusted device that signed.',
+  ) satisfies z.ZodType<VerifyDeviceSignatureResult>;
 
 export const ListMembersByPermissionInputSchema = z
   .strictObject({

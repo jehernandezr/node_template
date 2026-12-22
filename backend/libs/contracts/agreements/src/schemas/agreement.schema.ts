@@ -1,3 +1,4 @@
+import { DeviceSignatureSchema } from '@contracts/identity';
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
 import { AgreementsLimits } from '../constants/agreements.constants.ts';
@@ -222,9 +223,10 @@ export const AcceptAgreementRequestSchema = z
     versionId: IdSchema,
     sha256: Sha256Schema,
     code: AcceptanceCodeProofSchema.optional(),
+    device: DeviceSignatureSchema.optional(),
   })
   .describe(
-    'The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code.',
+    'The version accepted, the hash of the document the person was shown and the code or device signature its method needs.',
   ) satisfies z.ZodType<AcceptAgreementRequest>;
 
 export const IssueAcceptanceCodeRequestSchema = z

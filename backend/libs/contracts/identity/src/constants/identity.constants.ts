@@ -43,6 +43,10 @@ export const IdentityLimits = {
   deviceNonceMinLength: 16,
   deviceNonceMaxLength: 128,
   deviceSignatureMaxLength: 256,
+  /** Longest action or bound value another service asks identity to verify a device signature over. */
+  deviceActionMaxLength: 128,
+  /** Most values a verified device signature binds. */
+  deviceBoundValuesMax: 8,
   maxDeviceApprovals: 20,
   approvalCodeMinLength: 6,
   approvalCodeMaxLength: 64,

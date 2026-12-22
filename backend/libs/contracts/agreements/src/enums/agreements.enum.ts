@@ -38,4 +38,5 @@ export enum AudienceKind {
 export enum AcceptanceMethod {
   Click = 'click',
   Code = 'code',
+  DeviceSignature = 'device_signature',
 }

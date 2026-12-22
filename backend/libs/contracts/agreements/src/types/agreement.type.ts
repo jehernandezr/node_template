@@ -1,3 +1,4 @@
+import type { DeviceSignatureFields } from '@contracts/identity';
 import type {
   AcceptanceMethod,
   AgreementChange,
@@ -21,7 +22,7 @@ export interface AgreementDefinition {
   requirement: AgreementRequirement;
   revocable: boolean;
   title: string;
-  /** How an acceptance is given: a click, or a click with a code sent to the person. */
+  /** How an acceptance is given: a click, a click with a code sent to the person, or a registered device's signature. */
   method: AcceptanceMethod;
 }
 
@@ -101,6 +102,11 @@ export interface AcceptAgreementRequest {
   sha256: string;
   /** Required when the agreement is accepted with a code. */
   code?: AcceptanceCodeProof;
+  /**
+   * Required when the agreement is signed with a device: its signature of the acceptance route id, then the version id
+   * and the hash.
+   */
+  device?: DeviceSignatureFields;
 }
 
 export interface IssueAcceptanceCodeRequest {

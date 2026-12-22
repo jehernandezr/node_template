@@ -10,6 +10,8 @@ import {
   EraseUserResultSchema,
   RestoreUserInputSchema,
   RestoreUserResultSchema,
+  VerifyDeviceSignatureInputSchema,
+  VerifyDeviceSignatureResultSchema,
   ListMembersByPermissionInputSchema,
   DropPushTokenInputSchema,
   DropPushTokenResultSchema,
@@ -172,4 +174,23 @@ export const ListTenantMoveTargetsRpc = defineRpc({
   mutating: false,
   timeoutMs: 3000,
   description: 'Lists the shard groups a tenant can move to.',
+});
+
+/**
+ * Verifies a signature a device of a person made over an action and the values it binds, and spends its nonce. Used by
+ * agreements to accept a document signed with the device's key. A retry with the same idempotency key gets the first
+ * answer back, so spending the nonce does not turn a retry into a refusal.
+ */
+export const VerifyDeviceSignatureRpc = defineRpc({
+  id: IdentityRpc.VerifyDeviceSignature,
+  input: VerifyDeviceSignatureInputSchema,
+  output: VerifyDeviceSignatureResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'It only spends the nonce of the signature, which must never be accepted twice.',
+  errors: [IdentityErrorCode.DeviceSignatureInvalid],
+  timeoutMs: 3000,
+  description:
+    'Verifies a device signature over an action and its bound values for a person, and spends its nonce.',
 });

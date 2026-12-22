@@ -10,6 +10,7 @@ import {
   AudienceKind,
 } from '@contracts/agreements';
 import { DurationMs } from '@platform/kernel';
+import { AcceptAgreementUseCase } from '../application/accept-agreement.use-case.ts';
 import { AgreementsHarness } from './utils/index.ts';
 
 const { ANA, TENANT, OTHER_TENANT } = AgreementsHarness;
@@ -235,6 +236,7 @@ describe('agreements', () => {
           sha256: v1.sha256,
           evidence: AgreementsHarness.EVIDENCE,
           code: null,
+          device: null,
           ...change,
         }),
       ).rejects.toMatchObject({ code });
@@ -278,6 +280,7 @@ describe('agreements', () => {
         sha256: version.sha256,
         evidence: AgreementsHarness.EVIDENCE,
         code,
+        device: null,
       });
 
     it('emails a code that accepts the version once and records the method', async () => {
@@ -360,6 +363,81 @@ describe('agreements', () => {
         h.issueCode.execute(ANA, v1.versionId),
       ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeNotNeeded });
       expect(h.mailer.sent.size).toBe(0);
+    });
+  });
+
+  describe('signing with a device', () => {
+    const DEVICE = {
+      deviceId: 'dv1_device',
+      timestamp: '2026-12-01T00:00:00.000Z',
+      nonce: 'bm9uY2Utb2YtYS1zaWduYXR1cmU',
+      signature: 'c2lnbmF0dXJlLW9mLXRoZS1kZXZpY2U',
+    };
+
+    const contract = (harness: AgreementsHarness, subject: AgreementSubject) =>
+      harness.publish.execute(
+        harness.terms({
+          key: 'contract',
+          subject,
+          method: AcceptanceMethod.DeviceSignature,
+        }),
+      );
+
+    const signWith = (
+      version: { versionId: string; sha256: string },
+      subject: AgreementSubject,
+      device: typeof DEVICE | null,
+    ) =>
+      h.accept.execute({
+        subject,
+        context: ANA,
+        versionId: version.versionId,
+        sha256: version.sha256,
+        evidence: AgreementsHarness.EVIDENCE,
+        code: null,
+        device,
+      });
+
+    it.each([AgreementSubject.User, AgreementSubject.Tenant])(
+      'keeps the device and its signature of the %s acceptance route, version and hash as evidence',
+      async (subject) => {
+        const v1 = await contract(h, subject);
+        h.devices.register(
+          ANA.userId,
+          AcceptAgreementUseCase.actionOf(subject),
+          [v1.versionId, v1.sha256],
+          DEVICE,
+        );
+
+        const accepted = await signWith(v1, subject, DEVICE);
+
+        const rows = [...h.users.table.rows, ...h.tenants.table.rows];
+        expect(accepted.method).toBe(AcceptanceMethod.DeviceSignature);
+        expect(rows.map((r) => r.evidence)).toEqual([
+          {
+            ...AgreementsHarness.EVIDENCE,
+            deviceId: DEVICE.deviceId,
+            signature: DEVICE.signature,
+          },
+        ]);
+      },
+    );
+
+    it('asks for the signature when it is missing', async () => {
+      const v1 = await contract(h, AgreementSubject.User);
+
+      await expect(
+        signWith(v1, AgreementSubject.User, null),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.SignatureRequired });
+    });
+
+    it('refuses a signature identity does not verify', async () => {
+      const v1 = await contract(h, AgreementSubject.User);
+
+      await expect(
+        signWith(v1, AgreementSubject.User, DEVICE),
+      ).rejects.toMatchObject({ code: AgreementsErrorCode.SignatureInvalid });
+      expect(h.users.table.rows).toEqual([]);
     });
   });
 

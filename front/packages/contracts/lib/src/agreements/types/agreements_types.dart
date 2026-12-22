@@ -7,6 +7,7 @@ import 'package:meta/meta.dart';
 
 import '../../agreements/enums/agreements_enums.dart';
 import '../../core/core.dart';
+import '../../identity/types/identity_types.dart';
 
 /// Everyone, or the tenant, role or region named in value.
 @immutable
@@ -819,13 +820,14 @@ final class CheckPendingInput {
       contractHash([tenantId, userId, homeTenantId, roles, region, types]);
 }
 
-/// The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code.
+/// The version accepted, the hash of the document the person was shown and the code or device signature its method needs.
 @immutable
 final class AcceptAgreementRequest {
   const AcceptAgreementRequest({
     required this.versionId,
     required this.sha256,
     this.code,
+    this.device,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -838,6 +840,11 @@ final class AcceptAgreementRequest {
             ? null
             : AcceptanceCodeProof.fromJson(
                 json['code'] as Map<String, dynamic>,
+              ),
+        device: json['device'] == null
+            ? null
+            : DeviceSignatureFields.fromJson(
+                json['device'] as Map<String, dynamic>,
               ),
       );
     } on TypeError catch (error) {
@@ -852,11 +859,14 @@ final class AcceptAgreementRequest {
 
   final AcceptanceCodeProof? code;
 
+  final DeviceSignatureFields? device;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'versionId': versionId,
     'sha256': sha256,
     if (code case final value?) 'code': value.toJson(),
+    if (device case final value?) 'device': value.toJson(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -869,10 +879,11 @@ final class AcceptAgreementRequest {
       other is AcceptAgreementRequest &&
           contractEquals(versionId, other.versionId) &&
           contractEquals(sha256, other.sha256) &&
-          contractEquals(code, other.code);
+          contractEquals(code, other.code) &&
+          contractEquals(device, other.device);
 
   @override
-  int get hashCode => contractHash([versionId, sha256, code]);
+  int get hashCode => contractHash([versionId, sha256, code, device]);
 }
 
 /// The code sent to the person and the id it was issued with.

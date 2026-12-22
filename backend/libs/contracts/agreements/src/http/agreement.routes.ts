@@ -23,6 +23,8 @@ const ACCEPT_ERRORS = [
   E.WrongSubject,
   E.CodeRequired,
   E.CodeInvalid,
+  E.SignatureRequired,
+  E.SignatureInvalid,
 ] as const;
 
 const REVOKE_ERRORS = [

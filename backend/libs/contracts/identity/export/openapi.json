@@ -7856,6 +7856,30 @@
         "required": ["dropped"],
         "description": "Whether the device still held the token."
       },
+      "VerifyDeviceSignatureInput": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "action": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "bound": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+          },
+          "signature": { "$ref": "#/components/schemas/DeviceSignatureFields" }
+        },
+        "required": ["userId", "action", "bound", "signature"],
+        "additionalProperties": false,
+        "description": "A device signature over an action and the values it binds, to verify for a person."
+      },
+      "VerifyDeviceSignatureResult": {
+        "type": "object",
+        "properties": { "deviceId": { "type": "string", "minLength": 1 } },
+        "required": ["deviceId"],
+        "description": "The public id of the trusted device that signed."
+      },
       "ListMembersByPermissionInput": {
         "type": "object",
         "properties": {

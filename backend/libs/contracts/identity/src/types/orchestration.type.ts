@@ -1,6 +1,7 @@
 import type { Page, UserRef } from '@contracts/platform';
 import type { ClientPlatform } from '../enums/auth.enum.ts';
 import type { Permission } from '../enums/access.enum.ts';
+import type { DeviceSignatureFields } from './device.type.ts';
 
 /** 202 response of `POST /v1/tenants`: the tenant is provisioned in a saga. */
 export interface TenantCreation {
@@ -56,6 +57,21 @@ export interface DropPushTokenInput {
   user: UserRef;
   deviceId: string;
   pushToken: string;
+}
+
+/** A signature another service received from a device of a person, with what it signed. */
+export interface VerifyDeviceSignatureInput {
+  userId: string;
+  /** The route or action the device signed for. */
+  action: string;
+  /** Request values the signature covers after the nonce, in order. */
+  bound: string[];
+  signature: DeviceSignatureFields;
+}
+
+/** The trusted device of the person that signed. */
+export interface VerifyDeviceSignatureResult {
+  deviceId: string;
 }
 
 /** Whether the device still held that token and lost it. */
