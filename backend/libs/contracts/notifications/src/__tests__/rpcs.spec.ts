@@ -58,6 +58,7 @@ describe('notifications internal RPCs', () => {
     expect(calls.filter((op) => !op.mutating).map((op) => op.id)).toEqual([
       NotificationsRpc.ScheduledJobsList,
       NotificationsRpc.ScheduledJobRuns,
+      NotificationsRpc.LongJobsList,
       NotificationsRpc.FeatureFlagsList,
       NotificationsRpc.TenantDirectoryDescribe,
     ]);

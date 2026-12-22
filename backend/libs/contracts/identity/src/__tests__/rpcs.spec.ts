@@ -79,6 +79,7 @@ describe('identity internal RPCs', () => {
         IdentityRpc.GetTenant,
         IdentityRpc.ScheduledJobsList,
         IdentityRpc.ScheduledJobRuns,
+        IdentityRpc.LongJobsList,
         IdentityRpc.FeatureFlagsList,
       ].sort(),
     );
