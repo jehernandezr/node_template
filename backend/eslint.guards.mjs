@@ -501,8 +501,8 @@ class NoRawQueryRule {
 /**
  * Rejects `query` on a manager, runner or data source outside the migrations, the tests and `EntityQueries`: code
  * reaches the database through the TypeORM repository API, its query builder or `EntityQueries`, never through SQL
- * written by hand. The tenant-move copy engine and its logical replication are the only other places: they work on
- * manifest tables without entities and on replication objects TypeORM has no API for.
+ * written by hand. The tenant-move copy engine, its logical replication and the shard move replication are the only
+ * other places: they work on manifest tables without entities and on replication objects TypeORM has no API for.
  */
 class NoHandWrittenSqlRule {
   static ALLOWED = [
@@ -513,6 +513,7 @@ class NoHandWrittenSqlRule {
     /\/libs\/platform\/persistence\/src\/entity-queries\.ts$/,
     /\/libs\/platform\/tenant-move\/src\/transfer\/batch\/table-copier\.ts$/,
     /\/libs\/platform\/tenant-move\/src\/transfer\/logical\/logical-replication-transfer\.ts$/,
+    /\/libs\/platform\/service\/src\/shards\/move\/shard-replication\.ts$/,
   ];
 
   /**

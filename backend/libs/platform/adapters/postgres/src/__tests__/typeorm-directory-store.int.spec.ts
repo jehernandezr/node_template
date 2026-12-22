@@ -136,6 +136,32 @@ runtime.describeIfAvailable('TypeOrmDirectoryStore over PostgreSQL', () => {
     });
   });
 
+  describe('relocate', () => {
+    it('points the shard at the new instance while it still names the expected one', async () => {
+      const store = directory();
+      await store.setInstance('shard-a', 'inst-1');
+
+      await expect(store.relocate('shard-a', 'inst-1', 'inst-2')).resolves.toBe(
+        true,
+      );
+      await expect(store.getInstance('shard-a')).resolves.toBe('inst-2');
+    });
+
+    it('changes nothing when the shard names another instance or is unknown', async () => {
+      const store = directory();
+      await store.setInstance('shard-a', 'inst-3');
+
+      await expect(store.relocate('shard-a', 'inst-1', 'inst-2')).resolves.toBe(
+        false,
+      );
+      await expect(store.relocate('shard-b', 'inst-1', 'inst-2')).resolves.toBe(
+        false,
+      );
+      await expect(store.getInstance('shard-a')).resolves.toBe('inst-3');
+      await expect(store.getInstance('shard-b')).resolves.toBeNull();
+    });
+  });
+
   describe('with readPrimary', () => {
     it('reads what was just written', async () => {
       const store = directory({ readPrimary: true });

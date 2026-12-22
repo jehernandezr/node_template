@@ -167,6 +167,8 @@ export class PersistenceModule extends PersistenceModuleClass {
         TenantFanOut,
         DatabaseTokenProvider,
         ShardLister,
+        DataSourceFactory,
+        InstanceEndpointResolver,
       ],
     };
   }

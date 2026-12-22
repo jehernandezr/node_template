@@ -270,7 +270,7 @@ describe('guards/no-hand-written-sql', () => {
     }
   });
 
-  it('accepts SQL in migrations, tests, entity queries and the tenant-move copy engine', () => {
+  it('accepts SQL in migrations, tests, entity queries, the tenant-move copy engine and the shard move', () => {
     for (const file of [
       'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
       'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
@@ -278,6 +278,7 @@ describe('guards/no-hand-written-sql', () => {
       'backend/libs/platform/persistence/src/entity-queries.ts',
       'backend/libs/platform/tenant-move/src/transfer/batch/table-copier.ts',
       'backend/libs/platform/tenant-move/src/transfer/logical/logical-replication-transfer.ts',
+      'backend/libs/platform/service/src/shards/move/shard-replication.ts',
     ]) {
       assert.ok(
         !harness.reported(file, SQL).includes('guards/no-hand-written-sql'),

@@ -43,4 +43,12 @@ export class ShardResolver {
     const dataSource = await this.sources.get(resolved);
     return { resolved, dataSource };
   }
+
+  /**
+   * Forgets the cached instance of a logical shard, so the next request reads the directory.
+   * @param logicalShard Logical shard.
+   */
+  forgetInstance(logicalShard: string): void {
+    this.router.invalidateShard(logicalShard);
+  }
 }

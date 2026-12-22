@@ -237,6 +237,23 @@ export class TypeOrmDirectoryStore
     });
   }
 
+  /** A conditional update: it changes the row only while it still names `from`. */
+  async relocate(
+    logicalShard: string,
+    from: string,
+    to: string,
+  ): Promise<boolean> {
+    TypeOrmDirectoryStore.assertShardInstance(logicalShard, to);
+    const result = await this.catalog.write((manager) =>
+      manager.update(
+        ShardInstanceEntity,
+        { logicalShard, instance: from },
+        { instance: to, updatedAt: this.clock.now() },
+      ),
+    );
+    return (result.affected ?? 0) > 0;
+  }
+
   /**
    * A row the replica lacks may be one the primary committed a moment ago, such as the placement of a tenant being
    * created, so a miss is read again from the primary before it counts as absent.

@@ -4,7 +4,7 @@ import {
   type ShardRegistration,
 } from '@platform/sharding';
 
-/** Insert-only registry over a map, with the semantics of the catalog directory. */
+/** Registry over a map, with the semantics of the catalog directory: inserts, and moves a row only from the expected instance. */
 export class InMemoryShardRegistry extends ShardInstanceRegistry {
   readonly instances = new Map<string, string>();
 
@@ -37,5 +37,17 @@ export class InMemoryShardRegistry extends ShardInstanceRegistry {
             ? ShardRegistrationOutcome.Present
             : ShardRegistrationOutcome.Conflict,
     });
+  }
+
+  override relocate(
+    logicalShard: string,
+    from: string,
+    to: string,
+  ): Promise<boolean> {
+    if (this.instances.get(logicalShard) !== from) {
+      return Promise.resolve(false);
+    }
+    this.instances.set(logicalShard, to);
+    return Promise.resolve(true);
   }
 }
