@@ -15,7 +15,7 @@ import { NodeDeviceSignatureVerifier } from './adapters/node-device-signature-ve
 import { DeviceEntity } from './adapters/entities/device.entity.ts';
 import { TypeOrmDeviceRepository } from './adapters/typeorm-device.repository.ts';
 import { AlertsModule } from '../alerts/alerts.module.ts';
-import { IdentityMailerSelector } from '../alerts/adapters/identity-mailer-selector.ts';
+import { IdentityMailerSelector } from '../alerts/index.ts';
 import { IdentitySettings } from '../../identity.settings.ts';
 
 /**
