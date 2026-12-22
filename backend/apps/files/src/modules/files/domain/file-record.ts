@@ -1,4 +1,4 @@
-import { FileRejection, FileStatus } from '@contracts/files';
+import { FileRejection, FileStatus, type RecordClass } from '@contracts/files';
 import { DurationMs } from '@platform/kernel';
 import type { UserRef } from '@contracts/platform';
 import type { FileRecordState } from './file-record-state.ts';
@@ -25,7 +25,10 @@ export interface NewLockedDocument {
   readonly contentType: string;
   readonly size: number;
   readonly sha256: string;
-  readonly lockDays: number;
+  /** When its compliance lock ends; its retention deletes it then. */
+  readonly lockedUntil: Date;
+  /** Kind of legal record that set the lock, null when the caller gave days. */
+  readonly recordClass: RecordClass | null;
   readonly createdBy: UserRef;
   readonly now: Date;
 }
@@ -74,9 +77,7 @@ export class FileRecord {
    * @returns The ready, locked record.
    */
   static lockedDocument(document: NewLockedDocument): FileRecord {
-    const lockedUntil = new Date(
-      document.now.getTime() + document.lockDays * DurationMs.Day,
-    );
+    const lockedUntil = document.lockedUntil;
     return new FileRecord({
       id: document.id,
       fileName: document.fileName,
@@ -89,6 +90,9 @@ export class FileRecord {
       readyAt: document.now,
       lockedUntil,
       deleteAfter: lockedUntil,
+      ...(document.recordClass === null
+        ? {}
+        : { recordClass: document.recordClass }),
     });
   }
 

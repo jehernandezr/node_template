@@ -34,6 +34,9 @@ export class FileViews {
       ...(state.lockedUntil === undefined
         ? {}
         : { lockedUntil: state.lockedUntil.toISOString() }),
+      ...(state.recordClass === undefined
+        ? {}
+        : { recordClass: state.recordClass }),
     };
   }
 

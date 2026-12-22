@@ -1,4 +1,4 @@
-import type { FileRejection, FileStatus } from '@contracts/files';
+import type { FileRejection, FileStatus, RecordClass } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 
 /** State of a file record as stored. `version` is missing until it is saved for the first time. */
@@ -21,6 +21,8 @@ export interface FileRecordState {
   readonly deleteAfter?: Date;
   /** Until when the bytes are under a compliance lock and the file cannot be deleted. */
   readonly lockedUntil?: Date;
+  /** Kind of legal record of a stored document, which set its lock. */
+  readonly recordClass?: RecordClass;
   /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */
   readonly uploaderErased?: boolean;
   readonly version?: number;

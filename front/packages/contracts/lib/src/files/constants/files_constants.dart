@@ -18,3 +18,11 @@ abstract final class FilesLimits {
   static const int lockMaxDays = 3650;
   static const int storageKeyMax = 1024;
 }
+
+/// `RecordRetentionYears` constants of the `files` contract.
+abstract final class RecordRetentionYears {
+  static const int accountingBook = 10;
+  static const int accountingSupport = 10;
+  static const int taxRecord = 6;
+  static const int agreementEvidence = 10;
+}

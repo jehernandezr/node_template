@@ -1,5 +1,9 @@
 import type { UserRef } from '@contracts/platform';
-import type { FileRejection, FileStatus } from '../enums/files.enum.ts';
+import type {
+  FileRejection,
+  FileStatus,
+  RecordClass,
+} from '../enums/files.enum.ts';
 
 /** A file of the organization. Its bytes live in the storage; this is its metadata. */
 export interface StoredFileView {
@@ -21,6 +25,8 @@ export interface StoredFileView {
   rejection?: FileRejection;
   /** Until when the file is under a compliance lock that nobody can lift; absent when it is not locked. */
   lockedUntil?: string;
+  /** Kind of legal record of a stored document, which set its lock; absent for any other file. */
+  recordClass?: RecordClass;
 }
 
 /** Request to upload a file: what the client will send. */
@@ -102,6 +108,8 @@ export interface StoreDocumentInput {
   contentType: string;
   /** The bytes, in standard base64, up to `FilesLimits.documentMaxBytes`. */
   contentBase64: string;
-  /** Days nobody can delete or overwrite the document; its retention deletes it when they end. */
-  lockDays: number;
+  /** Days nobody can delete or overwrite the document; its retention deletes it when they end. Give this or `recordClass`. */
+  lockDays?: number;
+  /** Kind of legal record, whose years in `RecordRetentionYears` set the lock. Give this or `lockDays`. */
+  recordClass?: RecordClass;
 }

@@ -7,8 +7,11 @@ import {
   defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
-import { FilesLimits } from './constants/files.constants.ts';
-import { FileRejection, FileStatus } from './enums/files.enum.ts';
+import {
+  FilesLimits,
+  RecordRetentionYears,
+} from './constants/files.constants.ts';
+import { FileRejection, FileStatus, RecordClass } from './enums/files.enum.ts';
 import {
   FilesCommand,
   FilesErrorCode,
@@ -54,6 +57,7 @@ export const filesContract = defineServiceContract({
   enums: {
     FileStatus,
     FileRejection,
+    RecordClass,
     FilesErrorCode,
     FilesRoute,
     FilesRpc,
@@ -62,10 +66,11 @@ export const filesContract = defineServiceContract({
     FilesTopic,
     FilesQueue,
   },
-  constants: { FilesLimits },
+  constants: { FilesLimits, RecordRetentionYears },
   schemas: {
     FileStatus: schemas.FileStatusSchema,
     FileRejection: schemas.FileRejectionSchema,
+    RecordClass: schemas.RecordClassSchema,
     StoredFileView: schemas.StoredFileViewSchema,
     CreateUploadIntentRequest: schemas.CreateUploadIntentRequestSchema,
     FileLinkHeader: schemas.FileLinkHeaderSchema,

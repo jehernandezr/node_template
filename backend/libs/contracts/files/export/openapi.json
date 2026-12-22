@@ -251,6 +251,16 @@
         "enum": ["mismatch", "malware"],
         "description": "Why a file was rejected."
       },
+      "RecordClass": {
+        "type": "string",
+        "enum": [
+          "accounting_book",
+          "accounting_support",
+          "tax_record",
+          "agreement_evidence"
+        ],
+        "description": "Kind of legal record of a stored document, which sets its lock."
+      },
       "StoredFileView": {
         "type": "object",
         "properties": {
@@ -290,7 +300,8 @@
           "rejection": { "$ref": "#/components/schemas/FileRejection" },
           "lockedUntil": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
-          }
+          },
+          "recordClass": { "$ref": "#/components/schemas/RecordClass" }
         },
         "required": [
           "id",
@@ -512,18 +523,18 @@
             "contentEncoding": "base64",
             "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
           },
-          "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
+          "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 },
+          "recordClass": { "$ref": "#/components/schemas/RecordClass" }
         },
         "required": [
           "tenantId",
           "createdBy",
           "fileName",
           "contentType",
-          "contentBase64",
-          "lockDays"
+          "contentBase64"
         ],
         "additionalProperties": false,
-        "description": "A document another service generated, its tenant, the person it is about and the days of its compliance lock."
+        "description": "A document another service generated, its tenant, the person it is about and its compliance lock, in days or by kind of record."
       }
     },
     "securitySchemes": {
