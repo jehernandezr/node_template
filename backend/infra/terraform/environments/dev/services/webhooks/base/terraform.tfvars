@@ -22,7 +22,5 @@ secrets = {}
 
 database_access = true
 
-# Secrets this stack generates once, without their values reaching the state.
-generated_secrets = [
-  "WEBHOOKS_DATA_KEY",
-]
+# The KMS data key that seals the signing secrets of the endpoints (KEYS_DATA_KEY_ARN).
+keys = { data = true }

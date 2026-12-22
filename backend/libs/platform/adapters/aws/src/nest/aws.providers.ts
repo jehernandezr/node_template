@@ -14,6 +14,7 @@ import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-p
 import { LambdaFunctionInvoker } from '../lambda/lambda-function-invoker.ts';
 import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.ts';
 import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
+import { KmsKeysFactory } from '../kms/kms-keys-factory.ts';
 import { S3FileStorageFactory } from '../s3/s3-file-storage-factory.ts';
 import { SesEmailClient } from '../ses/ses-email-client.ts';
 import { SnsSmsClient } from '../sns/sns-sms-client.ts';
@@ -83,6 +84,12 @@ export class AwsProviders {
           clock: Clock,
         ) => new S3FileStorageFactory(factory.s3(settings), errors, clock),
         inject: [AwsConfig.token, AwsClientFactory, AwsErrorTranslator, Clock],
+      },
+      {
+        provide: KmsKeysFactory,
+        useFactory: (settings: AwsSettings, factory: AwsClientFactory) =>
+          new KmsKeysFactory(factory.kms(settings)),
+        inject: [AwsConfig.token, AwsClientFactory],
       },
       {
         provide: SesEmailClient,
@@ -189,6 +196,7 @@ export class AwsProviders {
       SesEmailClient,
       SnsSmsClient,
       S3FileStorageFactory,
+      KmsKeysFactory,
       LambdaFunctionInvoker,
       AwsErrorTranslator,
       AwsMessagingNames,

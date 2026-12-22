@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
+import { KmsKeysFactory } from '@platform/adapters-aws';
+import { Clock } from '@platform/kernel';
+import { FieldCipher, KeyManagement } from '@platform/keys';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { WebhooksSettings } from '../../webhooks.settings.ts';
 import { EndpointsFacade } from './application/endpoints.facade.ts';
 import { LocalEndpointsFacade } from './application/local-endpoints.facade.ts';
 import { ManageEndpointsUseCase } from './application/manage-endpoints.use-case.ts';
-import { AesGcmSecretBox } from './adapters/aes-gcm-secret-box.ts';
+import { FieldCipherSecretBox } from './adapters/field-cipher-secret-box.ts';
+import { KeyManagementSelector } from './adapters/key-management-selector.ts';
 import { EndpointsTenantMoveManifest } from './adapters/endpoints-tenant-move.manifest.ts';
 import { WebhookDeliveryEntity } from './adapters/entities/webhook-delivery.entity.ts';
 import { WebhookEndpointEntity } from './adapters/entities/webhook-endpoint.entity.ts';
@@ -35,7 +39,21 @@ import { SecretBox } from './ports/secret-box.ts';
   controllers: [EndpointsController],
   providers: [
     WebhooksSettings,
-    { provide: SecretBox, useClass: AesGcmSecretBox },
+    {
+      provide: KeyManagement,
+      useFactory: (
+        settings: WebhooksSettings,
+        kms: KmsKeysFactory | undefined,
+      ) => new KeyManagementSelector(settings, kms).select(),
+      inject: [WebhooksSettings, { token: KmsKeysFactory, optional: true }],
+    },
+    {
+      provide: FieldCipher,
+      useFactory: (keys: KeyManagement, clock: Clock) =>
+        new FieldCipher(keys, clock),
+      inject: [KeyManagement, Clock],
+    },
+    { provide: SecretBox, useClass: FieldCipherSecretBox },
     { provide: EndpointStore, useClass: TypeOrmEndpointStore },
     { provide: DeliveryStore, useClass: TypeOrmDeliveryStore },
     { provide: WebhookSender, useClass: HttpsWebhookSender },

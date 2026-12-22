@@ -8,3 +8,4 @@ export { LocalKeyManagement } from './local-key-management.ts';
 export { LocalTokenSigner } from './local-token-signer.ts';
 export { SignedTokenReader } from './signed-token-reader.ts';
 export { TokenSigner } from './token-signer.ts';
+export { KeysConfig } from './keys-config.ts';

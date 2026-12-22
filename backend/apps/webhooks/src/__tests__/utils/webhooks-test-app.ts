@@ -29,7 +29,7 @@ export class WebhooksTestApp {
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
     environment: () => ({
-      WEBHOOKS_DATA_KEY: randomBytes(32).toString('base64url'),
+      KEYS_LOCAL_ROOT_KEY: randomBytes(32).toString('base64url'),
     }),
     tenants: {
       [WebhooksTestApp.TENANT_A]: 0,

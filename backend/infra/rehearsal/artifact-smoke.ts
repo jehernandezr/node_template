@@ -104,7 +104,7 @@ export class SmokeEnvironment {
     'IDENTITY_DATA_KEY',
     'NOTIFICATIONS_EMAIL_PEPPER',
     'FILES_LINK_SECRET',
-    'WEBHOOKS_DATA_KEY',
+    'KEYS_LOCAL_ROOT_KEY',
   ];
 
   /**

@@ -34,6 +34,7 @@ export * from './sigv4/sigv4-service.enum.ts';
 export * from './sigv4/sigv4-signer.ts';
 export * from './sigv4/sigv4-signer-settings.ts';
 export * from './kms/kms-key-management.ts';
+export * from './kms/kms-keys-factory.ts';
 export * from './kms/kms-token-signer.ts';
 export * from './secrets/secrets-manager-secret-initializer.ts';
 export * from './secrets/secrets-manager-secret-source.ts';

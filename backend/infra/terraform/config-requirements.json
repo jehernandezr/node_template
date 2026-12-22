@@ -611,6 +611,8 @@
       "INTERNAL_API_SHARED_SECRET_PREVIOUS": "optional",
       "INTERNAL_API_SIGNER": "optional",
       "INTERNAL_API_SIGV4_SERVICE": "optional",
+      "KEYS_DATA_KEY_ARN": "optional",
+      "KEYS_LOCAL_ROOT_KEY": "optional",
       "LOG_DEBUG_CONTEXTS": "optional",
       "LOG_LEVEL": "optional",
       "LOG_SAMPLE_RATE": "optional",
@@ -637,8 +639,7 @@
       "VALKEY_TLS": "optional",
       "VALKEY_URL": "optional",
       "VALKEY_USER": "optional",
-      "WEB_ORIGINS": "optional",
-      "WEBHOOKS_DATA_KEY": "required"
+      "WEB_ORIGINS": "optional"
     }
   }
 }

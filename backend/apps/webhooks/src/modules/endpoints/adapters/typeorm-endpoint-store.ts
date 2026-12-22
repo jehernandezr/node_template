@@ -26,7 +26,7 @@ export class TypeOrmEndpointStore
         order: { createdAt: 'ASC', id: 'ASC' },
       }),
     );
-    return rows.map((row) => this.endpointOf(row));
+    return Promise.all(rows.map((row) => this.endpointOf(row)));
   }
 
   count(): Promise<number> {
@@ -44,17 +44,16 @@ export class TypeOrmEndpointStore
         tenantId: this.tenantId(),
       }),
     );
-    return row === null ? null : this.endpointOf(row);
+    return row === null ? null : await this.endpointOf(row);
   }
 
   async add(endpoint: WebhookEndpoint): Promise<void> {
-    await this.write((manager) =>
-      manager.insert(WebhookEndpointEntity, this.rowOf(endpoint)),
-    );
+    const row = await this.rowOf(endpoint);
+    await this.write((manager) => manager.insert(WebhookEndpointEntity, row));
   }
 
   async save(endpoint: WebhookEndpoint): Promise<void> {
-    const { id, ...changes } = this.rowOf(endpoint);
+    const { id, ...changes } = await this.rowOf(endpoint);
     await this.write((manager) =>
       manager.update(
         WebhookEndpointEntity,
@@ -74,8 +73,11 @@ export class TypeOrmEndpointStore
     return (result.affected ?? 0) > 0;
   }
 
-  private rowOf(endpoint: WebhookEndpoint): WebhookEndpointEntity {
+  private async rowOf(
+    endpoint: WebhookEndpoint,
+  ): Promise<WebhookEndpointEntity> {
     const state = endpoint.snapshot();
+    const owner = { tenantId: state.tenantId, endpointId: state.id };
     const row = new WebhookEndpointEntity();
     row.id = state.id;
     row.tenantId = state.tenantId;
@@ -83,11 +85,11 @@ export class TypeOrmEndpointStore
     row.eventTypes = [...state.eventTypes];
     row.description = state.description;
     row.status = state.status;
-    row.secretSealed = this.box.seal(state.secret, state.id);
+    row.secretSealed = await this.box.seal(state.secret, owner);
     row.previousSecretSealed =
       state.previousSecret === null
         ? null
-        : this.box.seal(state.previousSecret, state.id);
+        : await this.box.seal(state.previousSecret, owner);
     row.previousSecretUntil = state.previousSecretUntil;
     row.createdAt = state.createdAt;
     row.secretRotatedAt = state.secretRotatedAt;
@@ -95,7 +97,10 @@ export class TypeOrmEndpointStore
     return row;
   }
 
-  private endpointOf(row: WebhookEndpointEntity): WebhookEndpoint {
+  private async endpointOf(
+    row: WebhookEndpointEntity,
+  ): Promise<WebhookEndpoint> {
+    const owner = { tenantId: row.tenantId, endpointId: row.id };
     return WebhookEndpoint.restore({
       id: row.id,
       tenantId: row.tenantId,
@@ -103,11 +108,11 @@ export class TypeOrmEndpointStore
       eventTypes: row.eventTypes as WebhookEventType[],
       description: row.description,
       status: row.status as EndpointStatus,
-      secret: this.box.open(row.secretSealed, row.id),
+      secret: await this.box.open(row.secretSealed, owner),
       previousSecret:
         row.previousSecretSealed === null
           ? null
-          : this.box.open(row.previousSecretSealed, row.id),
+          : await this.box.open(row.previousSecretSealed, owner),
       previousSecretUntil: row.previousSecretUntil,
       createdAt: row.createdAt,
       secretRotatedAt: row.secretRotatedAt,
