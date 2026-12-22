@@ -111,6 +111,7 @@ export const notificationsContract = defineServiceContract({
     PushReceiptRequest: schemas.PushReceiptRequestSchema,
     WakeDeviceInput: schemas.WakeDeviceInputSchema,
     WakeDeviceResult: schemas.WakeDeviceResultSchema,
+    WebPushKey: schemas.WebPushKeySchema,
   },
   routes: {
     listInbox: http.ListInboxRoute,
@@ -120,6 +121,7 @@ export const notificationsContract = defineServiceContract({
     getPreferences: http.GetPreferencesRoute,
     savePreferences: http.SavePreferencesRoute,
     recordPushReceipt: http.RecordPushReceiptRoute,
+    getWebPushKey: http.GetWebPushKeyRoute,
   },
   rpcs: {
     sendEmail: internal.SendEmailRpc,

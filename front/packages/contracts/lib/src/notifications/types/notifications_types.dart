@@ -1119,3 +1119,34 @@ final class WakeDeviceResult {
   @override
   int get hashCode => contractHash([sent]);
 }
+
+/// The VAPID public key browsers subscribe with, or null when push does not reach browsers.
+@immutable
+final class WebPushKey {
+  const WebPushKey({required this.publicKey});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory WebPushKey.fromJson(Map<String, dynamic> json) {
+    try {
+      return WebPushKey(publicKey: json['publicKey'] as String?);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid WebPushKey: $error', json);
+    }
+  }
+
+  final String? publicKey;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'publicKey': publicKey};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(WebPushKey value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WebPushKey && contractEquals(publicKey, other.publicKey);
+
+  @override
+  int get hashCode => contractHash([publicKey]);
+}

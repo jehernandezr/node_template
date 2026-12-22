@@ -195,4 +195,25 @@ abstract final class NotificationsRoutes {
     encodeRequest: PushReceiptRequest.encode,
     validateRequest: PushReceiptRequestSchema.validate,
   );
+
+  /// Returns the VAPID public key browsers subscribe with, or null when push does not reach browsers.
+  ///
+  /// `GET /v1/notifications/push/web-key`
+  static const getWebPushKey = RouteDescriptor<Empty, WebPushKey>(
+    id: 'notifications.push.web-key',
+    method: HttpMethod.get,
+    path: '/v1/notifications/push/web-key',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>['PLATFORM.RATE_LIMIT.EXCEEDED'],
+    requiresAuth: false,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: WebPushKeySchema.validateIncoming,
+    decodeResponse: WebPushKey.fromJson,
+  );
 }

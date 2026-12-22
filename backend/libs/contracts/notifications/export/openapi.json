@@ -289,6 +289,34 @@
           }
         }
       }
+    },
+    "/v1/notifications/push/web-key": {
+      "get": {
+        "callId": "notifications.push.web-key",
+        "description": "Returns the VAPID public key browsers subscribe with, or null when push does not reach browsers.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebPushKey" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: PLATFORM.RATE_LIMIT.EXCEEDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": ["PLATFORM.RATE_LIMIT.EXCEEDED"]
+      }
     }
   },
   "components": {
@@ -690,6 +718,23 @@
         "properties": { "sent": { "type": "boolean" } },
         "required": ["sent"],
         "description": "Whether the push provider accepted the wake push."
+      },
+      "WebPushKey": {
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 88,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["publicKey"],
+        "description": "The VAPID public key browsers subscribe with, or null when push does not reach browsers."
       }
     },
     "securitySchemes": {

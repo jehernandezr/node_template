@@ -38,6 +38,7 @@ dependencies:
     path: ../../packages/shell_host
   ui:
     path: ../../packages/ui
+  web: 1.1.2
   utils:
     path: ../../packages/utils
 

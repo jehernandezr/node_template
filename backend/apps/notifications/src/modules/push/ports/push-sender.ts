@@ -12,4 +12,12 @@ export abstract class PushSender {
    * @throws Error if the provider fails or refuses the request for another reason: the delivery is retried.
    */
   abstract send(target: PushTarget, message: PushMessage): Promise<PushReceipt>;
+
+  /**
+   * The VAPID public key browsers subscribe with.
+   * @returns The key in base64url, or null when this sender does not deliver Web Push.
+   */
+  webPushKey(): string | null {
+    return null;
+  }
 }

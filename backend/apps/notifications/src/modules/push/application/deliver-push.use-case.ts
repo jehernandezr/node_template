@@ -77,4 +77,8 @@ export class DeliverPushUseCase extends PushFacade {
       ? PushOutcome.Sent
       : PushOutcome.Skipped;
   }
+
+  override webPushKey(): string | null {
+    return this.sender.webPushKey();
+  }
 }

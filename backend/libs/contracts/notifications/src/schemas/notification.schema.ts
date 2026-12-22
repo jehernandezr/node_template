@@ -37,6 +37,7 @@ import type {
   PushReceiptRequest,
   WakeDeviceInput,
   WakeDeviceResult,
+  WebPushKey,
 } from '../types/notification.type.ts';
 import {
   NotificationChannelSchema,
@@ -268,6 +269,18 @@ export const PushReceiptRequestSchema = z
   .describe(
     'A device reports that a push arrived or that the person opened it.',
   ) satisfies z.ZodType<PushReceiptRequest>;
+
+export const WebPushKeySchema = z
+  .object({
+    publicKey: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .max(NotificationsLimits.webPushKeyMaxLength)
+      .nullable(),
+  })
+  .describe(
+    'The VAPID public key browsers subscribe with, or null when push does not reach browsers.',
+  ) satisfies z.ZodType<WebPushKey>;
 
 export const WakeDeviceInputSchema = z
   .strictObject({ user: UserRefSchema, target: PushTargetSchema })

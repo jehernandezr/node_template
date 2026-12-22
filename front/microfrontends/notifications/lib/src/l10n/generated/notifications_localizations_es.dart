@@ -92,4 +92,28 @@ class NotificationsLocalizationsEs extends NotificationsLocalizations {
   String preferenceSwitchLabel(String type, String channel) {
     return '$type, canal $channel';
   }
+
+  @override
+  String get pushDeviceTitle => 'Push en este dispositivo';
+
+  @override
+  String get pushDeviceOff => 'Recibe avisos aunque la app esté cerrada.';
+
+  @override
+  String get pushDeviceOn => 'Este dispositivo recibe push.';
+
+  @override
+  String get pushDeviceUnavailable =>
+      'Este dispositivo no puede recibir push por ahora.';
+
+  @override
+  String get pushDeviceDenied =>
+      'El navegador bloqueó las notificaciones. Permítelas en su configuración y vuelve a intentarlo.';
+
+  @override
+  String get pushDeviceEnable => 'Activar push';
+
+  @override
+  String get pushDeviceError =>
+      'No se pudo activar push. Inicia sesión con un segundo factor en este dispositivo y vuelve a intentarlo.';
 }

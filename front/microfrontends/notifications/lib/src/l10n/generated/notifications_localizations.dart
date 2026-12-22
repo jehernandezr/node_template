@@ -257,6 +257,48 @@ abstract class NotificationsLocalizations {
   /// In es, this message translates to:
   /// **'{type}, canal {channel}'**
   String preferenceSwitchLabel(String type, String channel);
+
+  /// No description provided for @pushDeviceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Push en este dispositivo'**
+  String get pushDeviceTitle;
+
+  /// No description provided for @pushDeviceOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe avisos aunque la app esté cerrada.'**
+  String get pushDeviceOff;
+
+  /// No description provided for @pushDeviceOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dispositivo recibe push.'**
+  String get pushDeviceOn;
+
+  /// No description provided for @pushDeviceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dispositivo no puede recibir push por ahora.'**
+  String get pushDeviceUnavailable;
+
+  /// No description provided for @pushDeviceDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'El navegador bloqueó las notificaciones. Permítelas en su configuración y vuelve a intentarlo.'**
+  String get pushDeviceDenied;
+
+  /// No description provided for @pushDeviceEnable.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar push'**
+  String get pushDeviceEnable;
+
+  /// No description provided for @pushDeviceError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo activar push. Inicia sesión con un segundo factor en este dispositivo y vuelve a intentarlo.'**
+  String get pushDeviceError;
 }
 
 class _NotificationsLocalizationsDelegate

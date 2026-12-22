@@ -14,6 +14,8 @@ export const NotificationsLimits = {
   parameterValueMaxLength: 512,
   recipientMaxLength: 254,
   localeMaxLength: 35,
+  /** VAPID public key: an uncompressed P-256 point in base64url. */
+  webPushKeyMaxLength: 88,
 } as const;
 
 /** Delivery rules that do not depend on user preferences. */

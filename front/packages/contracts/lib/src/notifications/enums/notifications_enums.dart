@@ -244,7 +244,8 @@ enum NotificationsRoute {
   markAllRead('notifications.inbox.mark-all-read'),
   getPreferences('notifications.preferences.get'),
   savePreferences('notifications.preferences.save'),
-  recordPushReceipt('notifications.push.record-receipt');
+  recordPushReceipt('notifications.push.record-receipt'),
+  getWebPushKey('notifications.push.web-key');
 
   const NotificationsRoute(this.wireCode);
 

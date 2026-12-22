@@ -113,7 +113,7 @@ describe('WebPushSender', () => {
   });
 
   it('derives the VAPID public key from the private one', () => {
-    expect(sender.publicKey).toBe(
+    expect(sender.webPushKey()).toBe(
       vapidKey.getPublicKey().toString('base64url'),
     );
   });

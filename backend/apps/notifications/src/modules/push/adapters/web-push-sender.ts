@@ -42,8 +42,7 @@ const AUTH_SECRET_LENGTH = 16;
  */
 export class WebPushSender extends PushSender {
   private readonly key: KeyObject;
-  /** VAPID public key in base64url, the one the web app subscribes with. */
-  readonly publicKey: string;
+  private readonly publicKey: string;
 
   constructor(
     private readonly credentials: WebPushCredentials,
@@ -66,6 +65,11 @@ export class WebPushSender extends PushSender {
       },
       format: 'jwk',
     });
+  }
+
+  /** The VAPID public key derived from the private one. */
+  override webPushKey(): string {
+    return this.publicKey;
   }
 
   /** @throws Error if the push service refuses the request for a reason other than a dead subscription. */

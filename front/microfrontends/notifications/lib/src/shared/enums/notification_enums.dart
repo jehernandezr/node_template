@@ -31,3 +31,19 @@ enum NotificationsOperation {
   /// Saving the preferences.
   savePreferences,
 }
+
+/// Whether this device receives push with the app closed.
+enum PushDeviceStatus {
+  /// The platform cannot receive push, or the server does not send it to
+  /// browsers.
+  unavailable,
+
+  /// It can, and the person has not turned it on.
+  off,
+
+  /// It is subscribed and its token is saved.
+  on,
+
+  /// The person did not allow notifications.
+  denied,
+}

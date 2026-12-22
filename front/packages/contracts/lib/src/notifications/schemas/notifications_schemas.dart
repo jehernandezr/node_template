@@ -2635,3 +2635,81 @@ extension WakeDeviceResultValidation on WakeDeviceResult {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => WakeDeviceResultSchema.validate(toJson());
 }
+
+/// Validator for [WebPushKey] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class WebPushKeySchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('publicKey')) {
+      final value71 = json['publicKey'];
+      if (value71 != null) {
+        if (value71 is! String) {
+          addFieldError(
+            errors,
+            joinPath(path, 'publicKey'),
+            PlatformErrorCode.validationInvalidType.code,
+          );
+        } else {
+          if (value71.length > 88) {
+            addFieldError(
+              errors,
+              joinPath(path, 'publicKey'),
+              PlatformErrorCode.validationTooLong.code,
+            );
+          }
+          if (!_pattern2.hasMatch(value71)) {
+            addFieldError(
+              errors,
+              joinPath(path, 'publicKey'),
+              PlatformErrorCode.validationInvalidFormat.code,
+            );
+          }
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'publicKey'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [WebPushKey] against its contract.
+extension WebPushKeyValidation on WebPushKey {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => WebPushKeySchema.validate(toJson());
+}

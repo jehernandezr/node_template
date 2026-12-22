@@ -1,5 +1,5 @@
 import type { OnModuleDestroy } from '@nestjs/common';
-import type { ClientPlatform, PushTarget } from '@contracts/identity';
+import { ClientPlatform, type PushTarget } from '@contracts/identity';
 import type { PushMessage } from '../domain/push-message.ts';
 import { PushReceipts, type PushReceipt } from '../domain/push-receipt.ts';
 import { PushSender } from '../ports/push-sender.ts';
@@ -24,6 +24,11 @@ export class PlatformPushSender extends PushSender implements OnModuleDestroy {
     return sender === undefined
       ? Promise.resolve(PushReceipts.skipped)
       : sender.send(target, message);
+  }
+
+  /** The key of the Web Push sender, when the browsers have one. */
+  override webPushKey(): string | null {
+    return this.senders[ClientPlatform.Web]?.webPushKey() ?? null;
   }
 
   /** Closes the APNs connection when the service stops. */
