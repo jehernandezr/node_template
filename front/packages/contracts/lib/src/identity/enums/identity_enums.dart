@@ -1311,6 +1311,8 @@ enum IdentityRpc {
   scheduledJobsList('identity.jobs.list.v1'),
   scheduledJobRuns('identity.jobs.runs.v1'),
   scheduledJobRun('identity.jobs.run.v1'),
+  longJobsList('identity.jobs.long-list.v1'),
+  longJobCancel('identity.jobs.long-cancel.v1'),
   featureFlagsList('identity.flags.list.v1'),
   featureFlagPut('identity.flags.put.v1'),
   featureFlagRemove('identity.flags.remove.v1'),

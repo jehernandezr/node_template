@@ -45,6 +45,8 @@ enum SagasRpc {
   scheduledJobsList('sagas.jobs.list.v1'),
   scheduledJobRuns('sagas.jobs.runs.v1'),
   scheduledJobRun('sagas.jobs.run.v1'),
+  longJobsList('sagas.jobs.long-list.v1'),
+  longJobCancel('sagas.jobs.long-cancel.v1'),
   featureFlagsList('sagas.flags.list.v1'),
   featureFlagPut('sagas.flags.put.v1'),
   featureFlagRemove('sagas.flags.remove.v1'),

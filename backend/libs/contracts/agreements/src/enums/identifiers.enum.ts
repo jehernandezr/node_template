@@ -44,6 +44,8 @@ export enum AgreementsRpc {
   ScheduledJobsList = 'agreements.jobs.list.v1',
   ScheduledJobRuns = 'agreements.jobs.runs.v1',
   ScheduledJobRun = 'agreements.jobs.run.v1',
+  LongJobsList = 'agreements.jobs.long-list.v1',
+  LongJobCancel = 'agreements.jobs.long-cancel.v1',
   FeatureFlagsList = 'agreements.flags.list.v1',
   FeatureFlagPut = 'agreements.flags.put.v1',
   FeatureFlagRemove = 'agreements.flags.remove.v1',

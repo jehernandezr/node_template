@@ -929,6 +929,144 @@ abstract class BackofficeLocalizations {
   /// **'El servicio ya no tiene esa tarea.'**
   String get jobsRunUnknown;
 
+  /// No description provided for @navLongJobs.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos largos'**
+  String get navLongJobs;
+
+  /// No description provided for @longJobsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos largos'**
+  String get longJobsTitle;
+
+  /// No description provided for @longJobsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los lotes e informes que cada servicio ejecuta durante minutos u horas, con su avance, y su cancelación.'**
+  String get longJobsSubtitle;
+
+  /// No description provided for @longJobsServicesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get longJobsServicesLabel;
+
+  /// No description provided for @longJobsSelectService.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un servicio para ver sus trabajos largos.'**
+  String get longJobsSelectService;
+
+  /// No description provided for @longJobsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio no tiene trabajos largos guardados.'**
+  String get longJobsEmpty;
+
+  /// No description provided for @longJobsHeading.
+  ///
+  /// In es, this message translates to:
+  /// **'{kind} · {state}'**
+  String longJobsHeading(String kind, String state);
+
+  /// No description provided for @longJobsQueued.
+  ///
+  /// In es, this message translates to:
+  /// **'En cola'**
+  String get longJobsQueued;
+
+  /// No description provided for @longJobsRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get longJobsRunning;
+
+  /// No description provided for @longJobsSucceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminado'**
+  String get longJobsSucceeded;
+
+  /// No description provided for @longJobsFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallido'**
+  String get longJobsFailed;
+
+  /// No description provided for @longJobsCancelledState.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelado'**
+  String get longJobsCancelledState;
+
+  /// No description provided for @longJobsKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave: {key}'**
+  String longJobsKey(String key);
+
+  /// No description provided for @longJobsDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} elementos hechos'**
+  String longJobsDone(int done);
+
+  /// No description provided for @longJobsProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} elementos'**
+  String longJobsProgress(int done, int total);
+
+  /// No description provided for @longJobsQueuedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'En cola desde {at}'**
+  String longJobsQueuedAt(String at);
+
+  /// No description provided for @longJobsTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'En cola {createdAt} · terminado {finishedAt}'**
+  String longJobsTimes(String createdAt, String finishedAt);
+
+  /// No description provided for @longJobsAttempts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 intento} other{{count} intentos}}'**
+  String longJobsAttempts(int count);
+
+  /// No description provided for @longJobsCancelRequested.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelación pedida; el proceso lo detiene en su próximo latido.'**
+  String get longJobsCancelRequested;
+
+  /// No description provided for @longJobsError.
+  ///
+  /// In es, this message translates to:
+  /// **'Último error: {error}'**
+  String longJobsError(String error);
+
+  /// No description provided for @longJobsCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get longJobsCancel;
+
+  /// No description provided for @longJobsCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo se canceló; si está en curso se detiene en su próximo latido.'**
+  String get longJobsCancelled;
+
+  /// No description provided for @longJobsAlreadyFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo ya había terminado.'**
+  String get longJobsAlreadyFinished;
+
   /// No description provided for @navFlags.
   ///
   /// In es, this message translates to:

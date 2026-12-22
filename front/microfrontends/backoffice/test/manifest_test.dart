@@ -45,7 +45,7 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test('the live manifest serves the company pages, the jobs, the flags and the agreements only', () {
+  test('the live manifest serves the company pages, the jobs, the long jobs, the flags and the agreements only', () {
     expect(backofficeLiveManifest.id, backofficeManifest.id);
     expect(backofficeLiveManifest.modes, {ShellMode.live});
     expect(backofficeLiveManifest.menu.single.path, '/backoffice');
@@ -56,6 +56,8 @@ void main() {
       '/backoffice/tenants/:id',
       '/backoffice/jobs',
       '/backoffice/jobs/:service/:job',
+      '/backoffice/long-jobs',
+      '/backoffice/long-jobs/:service',
       '/backoffice/flags',
       '/backoffice/flags/:service',
       '/backoffice/agreements',
@@ -81,6 +83,8 @@ void main() {
       '/backoffice/dlq/:queue',
       '/backoffice/jobs',
       '/backoffice/jobs/:service/:job',
+      '/backoffice/long-jobs',
+      '/backoffice/long-jobs/:service',
       '/backoffice/flags',
       '/backoffice/flags/:service',
       '/backoffice/agreements',
@@ -100,7 +104,7 @@ void main() {
     }
   });
 
-  test('sagas, dlq, jobs and flags are guarded for operations readers; children inherit', () {
+  test('sagas, dlq, jobs, long jobs and flags are guarded for operations readers; children inherit', () {
     final access = _screens(backofficeManifest.screens);
     expect(access['/backoffice'], isNull);
     expect(access['/backoffice/tenants'], isNull);
@@ -111,6 +115,11 @@ void main() {
     expect(access['/backoffice/dlq/:queue'], isNull);
     expect(access['/backoffice/jobs'], same(BackofficeAccess.operationsRead));
     expect(access['/backoffice/jobs/:service/:job'], isNull);
+    expect(
+      access['/backoffice/long-jobs'],
+      same(BackofficeAccess.operationsRead),
+    );
+    expect(access['/backoffice/long-jobs/:service'], isNull);
     expect(access['/backoffice/flags'], same(BackofficeAccess.operationsRead));
     expect(access['/backoffice/flags/:service'], isNull);
     expect(access['/backoffice/agreements'], isNull);

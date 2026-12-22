@@ -1,4 +1,5 @@
 import type {
+  LongJobState,
   ScheduledJobRunResult,
   ScheduledJobRunStart,
   ScheduledJobScheduleKind,
@@ -53,4 +54,42 @@ export interface ScheduledJobRuns {
 export interface ScheduledJobManualRun {
   job: string;
   start: ScheduledJobRunStart;
+}
+
+/** A long job of a service, without its payload or checkpoint, which may hold business data. */
+export interface LongJob {
+  jobId: string;
+  kind: string;
+  /** Business key that makes starting it idempotent, `null` without one. */
+  key: string | null;
+  state: LongJobState;
+  /** Items done so far. */
+  done: number;
+  /** Items in all, `null` until the handler counts them. */
+  total: number | null;
+  /** Attempts started so far, the running one included. */
+  attempts: number;
+  /** A cancellation asked while it runs, not yet applied by its worker. */
+  cancelRequested: boolean;
+  /** Why the latest attempt failed, `null` when none did. */
+  lastError: string | null;
+  createdAt: string;
+  heartbeatAt: string | null;
+  finishedAt: string | null;
+}
+
+/** The latest long jobs of a service, newest first. */
+export interface LongJobList {
+  jobs: LongJob[];
+}
+
+/** A long job of a service, by id. */
+export interface LongJobRef {
+  jobId: string;
+}
+
+/** The answer to a cancellation: `false` when the job does not exist or already finished. */
+export interface LongJobCancellation {
+  jobId: string;
+  cancelled: boolean;
 }

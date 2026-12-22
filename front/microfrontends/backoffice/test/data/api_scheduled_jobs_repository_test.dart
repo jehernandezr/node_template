@@ -81,4 +81,48 @@ void main() {
     );
     expect(start, JobRunStart.alreadyRunning);
   });
+
+  test('reads the long jobs of a service', () async {
+    transport.json(200, {
+      'jobs': [
+        {
+          'jobId': 'j-1',
+          'kind': 'billing.monthly-statements',
+          'key': '2026-01',
+          'state': 'running',
+          'done': 3,
+          'total': 10,
+          'attempts': 1,
+          'cancelRequested': false,
+          'lastError': null,
+          'createdAt': '2026-01-09T10:00:00.000Z',
+          'heartbeatAt': '2026-01-09T10:01:00.000Z',
+          'finishedAt': null,
+        },
+      ],
+    });
+
+    final jobs = await repository.longJobs('billing');
+
+    expect(transport.requests.single.uri.path, '/v1/jobs/billing/long');
+    expect(jobs.single.state, LongJobProgressState.running);
+    expect(jobs.single.total, 10);
+    expect(jobs.single.isOpen, isTrue);
+  });
+
+  test('asks to cancel a long job with the reason', () async {
+    transport.json(200, {'jobId': 'j-1', 'cancelled': false});
+
+    final cancelled = await repository.cancelLongJob(
+      'billing',
+      'j-1',
+      reason: 'why',
+    );
+
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/jobs/billing/long/j-1/cancel',
+    );
+    expect(cancelled, isFalse);
+  });
 }

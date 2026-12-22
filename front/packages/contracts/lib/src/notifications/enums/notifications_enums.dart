@@ -285,6 +285,8 @@ enum NotificationsRpc {
   scheduledJobsList('notifications.jobs.list.v1'),
   scheduledJobRuns('notifications.jobs.runs.v1'),
   scheduledJobRun('notifications.jobs.run.v1'),
+  longJobsList('notifications.jobs.long-list.v1'),
+  longJobCancel('notifications.jobs.long-cancel.v1'),
   featureFlagsList('notifications.flags.list.v1'),
   featureFlagPut('notifications.flags.put.v1'),
   featureFlagRemove('notifications.flags.remove.v1'),

@@ -1271,6 +1271,244 @@ final class ScheduledJobManualRun {
   int get hashCode => contractHash([job, start]);
 }
 
+/// A long job of a service: kind, state, progress, attempts and times, without its payload or checkpoint.
+@immutable
+final class LongJob {
+  const LongJob({
+    required this.jobId,
+    required this.kind,
+    required this.key,
+    required this.state,
+    required this.done,
+    required this.total,
+    required this.attempts,
+    required this.cancelRequested,
+    required this.lastError,
+    required this.createdAt,
+    required this.heartbeatAt,
+    required this.finishedAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory LongJob.fromJson(Map<String, dynamic> json) {
+    try {
+      return LongJob(
+        jobId: json['jobId'] as String,
+        kind: json['kind'] as String,
+        key: json['key'] as String?,
+        state: json['state'] as String,
+        done: (json['done'] as num).toInt(),
+        total: json['total'] == null ? null : (json['total'] as num).toInt(),
+        attempts: (json['attempts'] as num).toInt(),
+        cancelRequested: json['cancelRequested'] as bool,
+        lastError: json['lastError'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        heartbeatAt: json['heartbeatAt'] == null
+            ? null
+            : DateTime.parse(json['heartbeatAt'] as String),
+        finishedAt: json['finishedAt'] == null
+            ? null
+            : DateTime.parse(json['finishedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid LongJob: $error', json);
+    }
+  }
+
+  final String jobId;
+
+  final String kind;
+
+  final String? key;
+
+  final String state;
+
+  final int done;
+
+  final int? total;
+
+  final int attempts;
+
+  final bool cancelRequested;
+
+  final String? lastError;
+
+  final DateTime createdAt;
+
+  final DateTime? heartbeatAt;
+
+  final DateTime? finishedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'jobId': jobId,
+    'kind': kind,
+    'key': key,
+    'state': state,
+    'done': done,
+    'total': total,
+    'attempts': attempts,
+    'cancelRequested': cancelRequested,
+    'lastError': lastError,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'heartbeatAt': switch (heartbeatAt) {
+      final value? => value.toUtc().toIso8601String(),
+      null => null,
+    },
+    'finishedAt': switch (finishedAt) {
+      final value? => value.toUtc().toIso8601String(),
+      null => null,
+    },
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(LongJob value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LongJob &&
+          contractEquals(jobId, other.jobId) &&
+          contractEquals(kind, other.kind) &&
+          contractEquals(key, other.key) &&
+          contractEquals(state, other.state) &&
+          contractEquals(done, other.done) &&
+          contractEquals(total, other.total) &&
+          contractEquals(attempts, other.attempts) &&
+          contractEquals(cancelRequested, other.cancelRequested) &&
+          contractEquals(lastError, other.lastError) &&
+          contractEquals(createdAt, other.createdAt) &&
+          contractEquals(heartbeatAt, other.heartbeatAt) &&
+          contractEquals(finishedAt, other.finishedAt);
+
+  @override
+  int get hashCode => contractHash([
+    jobId,
+    kind,
+    key,
+    state,
+    done,
+    total,
+    attempts,
+    cancelRequested,
+    lastError,
+    createdAt,
+    heartbeatAt,
+    finishedAt,
+  ]);
+}
+
+/// The latest long jobs of a service, newest first.
+@immutable
+final class LongJobList {
+  const LongJobList({required this.jobs});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory LongJobList.fromJson(Map<String, dynamic> json) {
+    try {
+      return LongJobList(
+        jobs: [
+          for (final e0 in json['jobs'] as List<dynamic>)
+            LongJob.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid LongJobList: $error', json);
+    }
+  }
+
+  final List<LongJob> jobs;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'jobs': [for (final e0 in jobs) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(LongJobList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LongJobList && contractEquals(jobs, other.jobs);
+
+  @override
+  int get hashCode => contractHash([jobs]);
+}
+
+/// A long job of a service, by id.
+@immutable
+final class LongJobRef {
+  const LongJobRef({required this.jobId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory LongJobRef.fromJson(Map<String, dynamic> json) {
+    try {
+      return LongJobRef(jobId: json['jobId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid LongJobRef: $error', json);
+    }
+  }
+
+  final String jobId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'jobId': jobId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(LongJobRef value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LongJobRef && contractEquals(jobId, other.jobId);
+
+  @override
+  int get hashCode => contractHash([jobId]);
+}
+
+/// Whether a long job was cancelled: false when it does not exist or already finished.
+@immutable
+final class LongJobCancellation {
+  const LongJobCancellation({required this.jobId, required this.cancelled});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory LongJobCancellation.fromJson(Map<String, dynamic> json) {
+    try {
+      return LongJobCancellation(
+        jobId: json['jobId'] as String,
+        cancelled: json['cancelled'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid LongJobCancellation: $error', json);
+    }
+  }
+
+  final String jobId;
+
+  final bool cancelled;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'jobId': jobId,
+    'cancelled': cancelled,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(LongJobCancellation value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LongJobCancellation &&
+          contractEquals(jobId, other.jobId) &&
+          contractEquals(cancelled, other.cancelled);
+
+  @override
+  int get hashCode => contractHash([jobId, cancelled]);
+}
+
 /// The rule of a feature flag: on or off, rollout, the users, tenants, plans and groups it names, and its variant.
 @immutable
 final class FeatureFlagRule {

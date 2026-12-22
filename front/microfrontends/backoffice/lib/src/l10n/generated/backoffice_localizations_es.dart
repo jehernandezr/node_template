@@ -546,6 +546,101 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get jobsRunUnknown => 'El servicio ya no tiene esa tarea.';
 
   @override
+  String get navLongJobs => 'Trabajos largos';
+
+  @override
+  String get longJobsTitle => 'Trabajos largos';
+
+  @override
+  String get longJobsSubtitle =>
+      'Los lotes e informes que cada servicio ejecuta durante minutos u horas, con su avance, y su cancelación.';
+
+  @override
+  String get longJobsServicesLabel => 'Servicios';
+
+  @override
+  String get longJobsSelectService =>
+      'Elige un servicio para ver sus trabajos largos.';
+
+  @override
+  String get longJobsEmpty => 'El servicio no tiene trabajos largos guardados.';
+
+  @override
+  String longJobsHeading(String kind, String state) {
+    return '$kind · $state';
+  }
+
+  @override
+  String get longJobsQueued => 'En cola';
+
+  @override
+  String get longJobsRunning => 'En curso';
+
+  @override
+  String get longJobsSucceeded => 'Terminado';
+
+  @override
+  String get longJobsFailed => 'Fallido';
+
+  @override
+  String get longJobsCancelledState => 'Cancelado';
+
+  @override
+  String longJobsKey(String key) {
+    return 'Clave: $key';
+  }
+
+  @override
+  String longJobsDone(int done) {
+    return '$done elementos hechos';
+  }
+
+  @override
+  String longJobsProgress(int done, int total) {
+    return '$done de $total elementos';
+  }
+
+  @override
+  String longJobsQueuedAt(String at) {
+    return 'En cola desde $at';
+  }
+
+  @override
+  String longJobsTimes(String createdAt, String finishedAt) {
+    return 'En cola $createdAt · terminado $finishedAt';
+  }
+
+  @override
+  String longJobsAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intentos',
+      one: '1 intento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get longJobsCancelRequested =>
+      'Cancelación pedida; el proceso lo detiene en su próximo latido.';
+
+  @override
+  String longJobsError(String error) {
+    return 'Último error: $error';
+  }
+
+  @override
+  String get longJobsCancel => 'Cancelar';
+
+  @override
+  String get longJobsCancelled =>
+      'El trabajo se canceló; si está en curso se detiene en su próximo latido.';
+
+  @override
+  String get longJobsAlreadyFinished => 'El trabajo ya había terminado.';
+
+  @override
   String get navFlags => 'Feature flags';
 
   @override

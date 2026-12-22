@@ -1,11 +1,16 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import {
+  LongJobState,
   ScheduledJobLimits,
   ScheduledJobRunResult,
   ScheduledJobRunStart,
   ScheduledJobTrigger,
   ScheduledJobScheduleKind,
   defineScheduledJobRpcs,
+  type LongJob,
+  type LongJobCancellation,
+  type LongJobList,
+  type LongJobRef,
   type RpcDefinition,
   type ScheduledJob,
   type ScheduledJobList,
@@ -18,6 +23,7 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import {
+  Clock,
   JobScheduleKind,
   type ScheduledJob as RegisteredJob,
 } from '@platform/kernel';
@@ -27,15 +33,28 @@ import {
   JobRunner,
   JobRunResult,
   JobTrigger,
+  LongJobStatus,
+  LongJobs,
   type JobRunRecord,
+  type LongJobRecord,
 } from '@platform/scheduling';
 
 /**
- * Answers the `<service>.jobs.{list,runs,run}.v1` calls of a service from its `JobRunner` and `JobRunLog`, when its
- * contract declares them with `defineScheduledJobRpcs`. A contract without them registers nothing.
+ * Answers the `<service>.jobs.{list,runs,run,long-list,long-cancel}.v1` calls of a service from its `JobRunner`,
+ * `JobRunLog` and `LongJobs`, when its contract declares them with `defineScheduledJobRpcs`. A contract without them registers nothing.
  */
 @Module({})
 export class ScheduledJobRpcsModule {
+  private static readonly STATES: Readonly<
+    Record<LongJobStatus, LongJobState>
+  > = {
+    [LongJobStatus.Queued]: LongJobState.Queued,
+    [LongJobStatus.Running]: LongJobState.Running,
+    [LongJobStatus.Succeeded]: LongJobState.Succeeded,
+    [LongJobStatus.Failed]: LongJobState.Failed,
+    [LongJobStatus.Cancelled]: LongJobState.Cancelled,
+  };
+
   /**
    * Registers the job RPCs the contract declares.
    * @param contract Contract of the service.
@@ -54,6 +73,8 @@ export class ScheduledJobRpcsModule {
       constructor(
         private readonly runner: JobRunner,
         private readonly runLog: JobRunLog,
+        private readonly longJobs: LongJobs,
+        private readonly clock: Clock,
       ) {}
 
       async list(): Promise<HandlerResult<ScheduledJobList>> {
@@ -95,6 +116,27 @@ export class ScheduledJobRpcsModule {
         };
       }
 
+      async longList(): Promise<HandlerResult<LongJobList>> {
+        const jobs = await this.longJobs.recent(ScheduledJobLimits.maxLongJobs);
+        return {
+          outcome: RpcOutcome.success({
+            jobs: jobs.map((job) => ScheduledJobRpcsModule.longJobView(job)),
+          }),
+        };
+      }
+
+      async longCancel(
+        input: LongJobRef,
+      ): Promise<HandlerResult<LongJobCancellation>> {
+        const cancelled = await this.longJobs.cancel(
+          input.jobId,
+          this.clock.now(),
+        );
+        return {
+          outcome: RpcOutcome.success({ jobId: input.jobId, cancelled }),
+        };
+      }
+
       private start(job: string): ScheduledJobRunStart {
         if (!this.runner.jobs().some((registered) => registered.name === job)) {
           return ScheduledJobRunStart.UnknownJob;
@@ -110,6 +152,8 @@ export class ScheduledJobRpcsModule {
       ['list', rpcs.scheduledJobsList],
       ['runs', rpcs.scheduledJobRuns],
       ['run', rpcs.scheduledJobRun],
+      ['longList', rpcs.longJobsList],
+      ['longCancel', rpcs.longJobCancel],
     ] as const) {
       const descriptor = Object.getOwnPropertyDescriptor(prototype, method);
       if (descriptor !== undefined) {
@@ -121,9 +165,13 @@ export class ScheduledJobRpcsModule {
       providers: [
         {
           provide: ServiceScheduledJobRpcs,
-          useFactory: (runner: JobRunner, runLog: JobRunLog) =>
-            new ServiceScheduledJobRpcs(runner, runLog),
-          inject: [JobRunner, JobRunLog],
+          useFactory: (
+            runner: JobRunner,
+            runLog: JobRunLog,
+            longJobs: LongJobs,
+            clock: Clock,
+          ) => new ServiceScheduledJobRpcs(runner, runLog, longJobs, clock),
+          inject: [JobRunner, JobRunLog, LongJobs, Clock],
         },
       ],
     };
@@ -152,6 +200,26 @@ export class ScheduledJobRpcsModule {
       exclusive: job.exclusive,
       lastRun:
         lastRun === null ? null : ScheduledJobRpcsModule.runView(lastRun),
+    };
+  }
+
+  private static longJobView(job: LongJobRecord): LongJob {
+    return {
+      jobId: job.jobId,
+      kind: job.kind,
+      key: job.key,
+      state: ScheduledJobRpcsModule.STATES[job.status],
+      done: job.progress.done,
+      total: job.progress.total,
+      attempts: job.attempts,
+      cancelRequested: job.cancelRequested,
+      lastError:
+        job.lastError === null
+          ? null
+          : job.lastError.slice(0, ScheduledJobLimits.errorMaxLength),
+      createdAt: job.createdAt.toISOString(),
+      heartbeatAt: job.heartbeatAt?.toISOString() ?? null,
+      finishedAt: job.finishedAt?.toISOString() ?? null,
     };
   }
 

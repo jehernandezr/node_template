@@ -66,6 +66,13 @@ export class TypeOrmLongJobs extends LongJobs {
     return row === null ? null : TypeOrmLongJobs.recordOf(row);
   }
 
+  override async recent(limit: number): Promise<LongJobRecord[]> {
+    const rows = await this.catalog.readPrimary((manager) =>
+      manager.find(LongJobEntity, { order: { jobId: 'DESC' }, take: limit }),
+    );
+    return rows.map((row) => TypeOrmLongJobs.recordOf(row));
+  }
+
   override cancel(jobId: string, at: Date): Promise<boolean> {
     return this.catalog.write(async (manager) => {
       const queued = await manager.update(

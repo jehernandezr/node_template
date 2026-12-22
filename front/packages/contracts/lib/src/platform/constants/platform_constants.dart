@@ -71,8 +71,10 @@ abstract final class ScheduledJobLimits {
   static const int maxRuns = 50;
   static const int fieldMaxLength = 200;
   static const int errorMaxLength = 1000;
+  static const int maxLongJobs = 50;
   static const int readTimeoutMs = 3000;
   static const int runTimeoutMs = 3000;
+  static const int cancelTimeoutMs = 3000;
 }
 
 /// `FeatureFlagLimits` constants of the `platform` contract.

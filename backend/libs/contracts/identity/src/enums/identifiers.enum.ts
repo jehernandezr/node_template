@@ -218,6 +218,8 @@ export enum IdentityRpc {
   ScheduledJobsList = 'identity.jobs.list.v1',
   ScheduledJobRuns = 'identity.jobs.runs.v1',
   ScheduledJobRun = 'identity.jobs.run.v1',
+  LongJobsList = 'identity.jobs.long-list.v1',
+  LongJobCancel = 'identity.jobs.long-cancel.v1',
   FeatureFlagsList = 'identity.flags.list.v1',
   FeatureFlagPut = 'identity.flags.put.v1',
   FeatureFlagRemove = 'identity.flags.remove.v1',

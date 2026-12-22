@@ -18,6 +18,7 @@ import { TenantPlacementStatus } from './enums/tenant-placement-status.enum.ts';
 import { TenantSagaDirection } from './enums/tenant-saga-direction.enum.ts';
 import { TenantSagaStatus } from './enums/tenant-saga-status.enum.ts';
 import {
+  LongJobState,
   ScheduledJobRunResult,
   ScheduledJobRunStart,
   ScheduledJobScheduleKind,
@@ -69,6 +70,10 @@ import {
 } from './schemas/tenant-sagas.schema.ts';
 import { UserRefSchema } from './schemas/user-ref.schema.ts';
 import {
+  LongJobCancellationSchema,
+  LongJobListSchema,
+  LongJobRefSchema,
+  LongJobSchema,
   ScheduledJobListSchema,
   ScheduledJobManualRunSchema,
   ScheduledJobRefSchema,
@@ -103,6 +108,7 @@ export const platformContract = defineServiceContract({
     ScheduledJobTrigger,
     ScheduledJobRunResult,
     ScheduledJobRunStart,
+    LongJobState,
     FeatureFlagSource,
     FeatureFlagChange,
   },
@@ -152,6 +158,10 @@ export const platformContract = defineServiceContract({
     ScheduledJobRef: ScheduledJobRefSchema,
     ScheduledJobRuns: ScheduledJobRunsSchema,
     ScheduledJobManualRun: ScheduledJobManualRunSchema,
+    LongJob: LongJobSchema,
+    LongJobList: LongJobListSchema,
+    LongJobRef: LongJobRefSchema,
+    LongJobCancellation: LongJobCancellationSchema,
     FeatureFlagRule: FeatureFlagRuleSchema,
     FeatureFlagSetting: FeatureFlagSettingSchema,
     FeatureFlagList: FeatureFlagListSchema,

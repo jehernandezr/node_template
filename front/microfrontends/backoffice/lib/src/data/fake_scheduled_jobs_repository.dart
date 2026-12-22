@@ -4,8 +4,10 @@ import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'scheduled_jobs_repository.dart';
 
-/// In-memory scheduled jobs of the demo services. A manual run finishes at
-/// once and is kept first in the runs of its job; `reports` does not answer.
+/// In-memory scheduled and long jobs of the demo services. A manual run
+/// finishes at once and is kept first in the runs of its job; `reports` does
+/// not answer. `billing` runs a statement batch and keeps a finished export;
+/// a cancellation ends an open job at once.
 final class FakeScheduledJobsRepository implements ScheduledJobsRepository {
   /// Demo repository with the latency, failures and clock of [_behavior].
   FakeScheduledJobsRepository({required this._behavior});
@@ -13,6 +15,37 @@ final class FakeScheduledJobsRepository implements ScheduledJobsRepository {
   final DemoBehavior _behavior;
   final Map<String, List<JobRun>> _manualRuns = {};
   int _runCount = 0;
+
+  late final Map<String, List<LongJobSummary>> _longJobs = {
+    'billing': [
+      LongJobSummary(
+        jobId: 'long-2',
+        kind: 'billing.monthly-statements',
+        key: '2026-01',
+        state: LongJobProgressState.running,
+        done: 420,
+        total: 1000,
+        attempts: 1,
+        cancelRequested: false,
+        lastError: null,
+        createdAt: _lastHour,
+        finishedAt: null,
+      ),
+      LongJobSummary(
+        jobId: 'long-1',
+        kind: 'billing.usage-export',
+        key: null,
+        state: LongJobProgressState.succeeded,
+        done: 12,
+        total: 12,
+        attempts: 2,
+        cancelRequested: false,
+        lastError: 'PeerUnavailableError: storage did not answer',
+        createdAt: _lastHour.subtract(const Duration(hours: 1)),
+        finishedAt: _lastHour.subtract(const Duration(minutes: 40)),
+      ),
+    ],
+  };
 
   static final DateTime _lastHour = DateTime.utc(2026, 1, 9, 10);
 
@@ -115,6 +148,38 @@ final class FakeScheduledJobsRepository implements ScheduledJobsRepository {
         );
     return JobRunStart.started;
   }, operation: BackofficeOperation.runJob);
+
+  @override
+  Future<List<LongJobSummary>> longJobs(String service) => _behavior.respond(
+    () => List.of(_longJobs[service] ?? const <LongJobSummary>[]),
+    operation: BackofficeOperation.listLongJobs,
+  );
+
+  @override
+  Future<bool> cancelLongJob(
+    String service,
+    String jobId, {
+    required String reason,
+  }) => _behavior.respond(() {
+    final jobs = _longJobs[service] ?? const <LongJobSummary>[];
+    final index = jobs.indexWhere((job) => job.jobId == jobId && job.isOpen);
+    if (index < 0) return false;
+    final job = jobs[index];
+    jobs[index] = LongJobSummary(
+      jobId: job.jobId,
+      kind: job.kind,
+      key: job.key,
+      state: LongJobProgressState.cancelled,
+      done: job.done,
+      total: job.total,
+      attempts: job.attempts,
+      cancelRequested: false,
+      lastError: job.lastError,
+      createdAt: job.createdAt,
+      finishedAt: _behavior.now(),
+    );
+    return true;
+  }, operation: BackofficeOperation.cancelLongJob);
 
   ScheduledJobSummary _withManualRuns(String service, ScheduledJobSummary job) {
     final latest = _manualRuns[_key(service, job.name)]?.first;

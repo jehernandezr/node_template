@@ -26,6 +26,7 @@ class BackofficeSectionNav extends StatelessWidget {
         BackofficeSection.sagas,
         BackofficeSection.dlq,
         BackofficeSection.jobs,
+        BackofficeSection.longJobs,
         BackofficeSection.flags,
       ],
       BackofficeSection.agreements,
@@ -53,6 +54,7 @@ class BackofficeSectionNav extends StatelessWidget {
     for (final section in [
       BackofficeSection.agreements,
       BackofficeSection.flags,
+      BackofficeSection.longJobs,
       BackofficeSection.jobs,
       BackofficeSection.dlq,
       BackofficeSection.sagas,
@@ -70,6 +72,7 @@ class BackofficeSectionNav extends StatelessWidget {
     BackofficeSection.sagas => BackofficePaths.sagas,
     BackofficeSection.dlq => BackofficePaths.dlq,
     BackofficeSection.jobs => BackofficePaths.jobs,
+    BackofficeSection.longJobs => BackofficePaths.longJobs,
     BackofficeSection.flags => BackofficePaths.flags,
     BackofficeSection.agreements => BackofficePaths.agreements,
   };
@@ -83,6 +86,7 @@ class BackofficeSectionNav extends StatelessWidget {
     BackofficeSection.sagas => l10n.navSagas,
     BackofficeSection.dlq => l10n.navDlq,
     BackofficeSection.jobs => l10n.navJobs,
+    BackofficeSection.longJobs => l10n.navLongJobs,
     BackofficeSection.flags => l10n.navFlags,
     BackofficeSection.agreements => l10n.navAgreements,
   };

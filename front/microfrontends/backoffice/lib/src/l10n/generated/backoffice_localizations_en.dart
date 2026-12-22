@@ -545,6 +545,100 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String get jobsRunUnknown => 'The service no longer has that job.';
 
   @override
+  String get navLongJobs => 'Long jobs';
+
+  @override
+  String get longJobsTitle => 'Long jobs';
+
+  @override
+  String get longJobsSubtitle =>
+      'The batches and reports each service runs for minutes or hours, with their progress, and their cancellation.';
+
+  @override
+  String get longJobsServicesLabel => 'Services';
+
+  @override
+  String get longJobsSelectService => 'Choose a service to see its long jobs.';
+
+  @override
+  String get longJobsEmpty => 'The service has no long jobs kept.';
+
+  @override
+  String longJobsHeading(String kind, String state) {
+    return '$kind · $state';
+  }
+
+  @override
+  String get longJobsQueued => 'Queued';
+
+  @override
+  String get longJobsRunning => 'Running';
+
+  @override
+  String get longJobsSucceeded => 'Succeeded';
+
+  @override
+  String get longJobsFailed => 'Failed';
+
+  @override
+  String get longJobsCancelledState => 'Cancelled';
+
+  @override
+  String longJobsKey(String key) {
+    return 'Key: $key';
+  }
+
+  @override
+  String longJobsDone(int done) {
+    return '$done items done';
+  }
+
+  @override
+  String longJobsProgress(int done, int total) {
+    return '$done of $total items';
+  }
+
+  @override
+  String longJobsQueuedAt(String at) {
+    return 'Queued $at';
+  }
+
+  @override
+  String longJobsTimes(String createdAt, String finishedAt) {
+    return 'Queued $createdAt · finished $finishedAt';
+  }
+
+  @override
+  String longJobsAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '1 attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get longJobsCancelRequested =>
+      'Cancellation asked; the worker stops it at its next heartbeat.';
+
+  @override
+  String longJobsError(String error) {
+    return 'Last error: $error';
+  }
+
+  @override
+  String get longJobsCancel => 'Cancel';
+
+  @override
+  String get longJobsCancelled =>
+      'The job was cancelled; a running one stops at its next heartbeat.';
+
+  @override
+  String get longJobsAlreadyFinished => 'The job had already finished.';
+
+  @override
   String get navFlags => 'Feature flags';
 
   @override

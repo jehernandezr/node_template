@@ -19,6 +19,8 @@ import {
   NotificationsScheduledJobRpcs,
 } from '@contracts/notifications';
 import type {
+  LongJobCancellation,
+  LongJobList,
   ScheduledJobManualRun,
   ScheduledJobRpcs,
   ScheduledJobRuns,
@@ -91,6 +93,29 @@ export class InternalServiceJobs extends ServiceJobs {
   ): Promise<ScheduledJobManualRun> {
     const rpc = this.rpcsOf(service).scheduledJobRun;
     const outcome = await this.client.call(rpc, { job }, this.options());
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(rpc.id, outcome.kind);
+    }
+    return outcome.value;
+  }
+
+  /** {@inheritDoc ServiceJobs.longJobs} */
+  override async longJobs(service: string): Promise<LongJobList> {
+    const rpc = this.rpcsOf(service).longJobsList;
+    const outcome = await this.client.call(rpc, {}, this.options());
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(rpc.id, outcome.kind);
+    }
+    return outcome.value;
+  }
+
+  /** {@inheritDoc ServiceJobs.cancelLongJob} */
+  override async cancelLongJob(
+    service: string,
+    jobId: string,
+  ): Promise<LongJobCancellation> {
+    const rpc = this.rpcsOf(service).longJobCancel;
+    const outcome = await this.client.call(rpc, { jobId }, this.options());
     if (outcome.kind !== RpcOutcomeKind.Success) {
       throw new PeerUnavailableError(rpc.id, outcome.kind);
     }

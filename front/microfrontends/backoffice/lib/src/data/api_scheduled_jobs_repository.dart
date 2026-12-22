@@ -56,6 +56,52 @@ final class ApiScheduledJobsRepository implements ScheduledJobsRepository {
     };
   }
 
+  @override
+  Future<List<LongJobSummary>> longJobs(String service) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.listLongJobs,
+      api.ServiceLongJobsRequest(service: service),
+    );
+    return [for (final job in result.jobs) _longJob(job)];
+  }
+
+  @override
+  Future<bool> cancelLongJob(
+    String service,
+    String jobId, {
+    required String reason,
+  }) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.cancelLongJob,
+      api.CancelServiceLongJobRequest(
+        service: service,
+        jobId: jobId,
+        reason: reason,
+      ),
+    );
+    return result.cancelled;
+  }
+
+  static LongJobSummary _longJob(api.LongJob job) => LongJobSummary(
+    jobId: job.jobId,
+    kind: job.kind,
+    key: job.key,
+    state: switch (api.LongJobState.tryParse(job.state)) {
+      api.LongJobState.queued => LongJobProgressState.queued,
+      api.LongJobState.running => LongJobProgressState.running,
+      api.LongJobState.succeeded => LongJobProgressState.succeeded,
+      api.LongJobState.failed || null => LongJobProgressState.failed,
+      api.LongJobState.cancelled => LongJobProgressState.cancelled,
+    },
+    done: job.done,
+    total: job.total,
+    attempts: job.attempts,
+    cancelRequested: job.cancelRequested,
+    lastError: job.lastError,
+    createdAt: job.createdAt,
+    finishedAt: job.finishedAt,
+  );
+
   static ScheduledJobSummary _job(api.ScheduledJob job) {
     final everyMs = job.everyMs;
     final lastRun = job.lastRun;

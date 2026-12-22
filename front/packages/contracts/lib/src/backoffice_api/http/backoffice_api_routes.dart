@@ -356,6 +356,75 @@ abstract final class BackofficeApiRoutes {
         decodeResponse: ScheduledJobManualRun.fromJson,
       );
 
+  /// Lists the latest long jobs of a service.
+  ///
+  /// `GET /v1/jobs/{service}/long`
+  static const listLongJobs =
+      RouteDescriptor<ServiceLongJobsRequest, LongJobList>(
+        id: 'backoffice-api.job.long.list',
+        method: HttpMethod.get,
+        path: '/v1/jobs/{service}/long',
+        version: 1,
+        pathParams: <String>['service'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: ServiceLongJobsRequest.encode,
+        validateRequest: ServiceLongJobsRequestSchema.validate,
+        validateResponse: LongJobListSchema.validateIncoming,
+        decodeResponse: LongJobList.fromJson,
+      );
+
+  /// Cancels a long job of a service.
+  ///
+  /// `POST /v1/jobs/{service}/long/{jobId}/cancel`
+  static const cancelLongJob =
+      RouteDescriptor<CancelServiceLongJobRequest, LongJobCancellation>(
+        id: 'backoffice-api.job.long.cancel',
+        method: HttpMethod.post,
+        path: '/v1/jobs/{service}/long/{jobId}/cancel',
+        version: 1,
+        pathParams: <String>['service', 'jobId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: CancelServiceLongJobRequest.encode,
+        validateRequest: CancelServiceLongJobRequestSchema.validate,
+        validateResponse: LongJobCancellationSchema.validateIncoming,
+        decodeResponse: LongJobCancellation.fromJson,
+      );
+
   /// Lists the feature flag rules of a service.
   ///
   /// `GET /v1/flags/{service}`

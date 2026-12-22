@@ -4,7 +4,7 @@
   "info": {
     "title": "backoffice-api",
     "version": "2",
-    "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, and reads and changes the feature flags, through the internal API of every service for platform staff."
+    "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, and reads and changes the feature flags, through the internal API of every service for platform staff."
   },
   "paths": {
     "/v1/companies": {
@@ -562,6 +562,120 @@
         "x-permissions": []
       }
     },
+    "/v1/jobs/{service}/long": {
+      "get": {
+        "callId": "backoffice-api.job.long.list",
+        "description": "Lists the latest long jobs of a service.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/LongJobList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/jobs/{service}/long/{jobId}/cancel": {
+      "post": {
+        "callId": "backoffice-api.job.long.cancel",
+        "description": "Cancels a long job of a service.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/LongJobCancellation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelServiceLongJobRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/flags/{service}": {
       "get": {
         "callId": "backoffice-api.flag.list",
@@ -1109,6 +1223,26 @@
         "required": ["service", "job", "reason"],
         "additionalProperties": false,
         "description": "A manual run of a scheduled job and why the operator asks for it."
+      },
+      "ServiceLongJobsRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": ["service"],
+        "additionalProperties": false,
+        "description": "The long jobs of a service."
+      },
+      "CancelServiceLongJobRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "jobId": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["service", "jobId", "reason"],
+        "additionalProperties": false,
+        "description": "A cancellation of a long job of a service and why the operator asks for it."
       },
       "ServiceFeatureFlags": {
         "type": "object",

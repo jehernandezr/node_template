@@ -6,13 +6,17 @@ import {
   ScheduledJobManualRunSchema,
   ScheduledJobRunsSchema,
   EmptySchema,
+  LongJobCancellationSchema,
+  LongJobListSchema,
 } from '@contracts/platform';
 import { PlatformRole, SessionGuardErrors } from '@contracts/identity';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
+  CancelServiceLongJobRequestSchema,
   RunServiceJobRequestSchema,
   ScheduledJobsOverviewSchema,
   ServiceJobRequestSchema,
+  ServiceLongJobsRequestSchema,
 } from '../schemas/scheduled-jobs.schema.ts';
 
 /**
@@ -67,4 +71,42 @@ export const RunScheduledJobRoute = defineRoute({
   ],
   access: Access.authenticated({ platformRoles: [PlatformRole.SuperAdmin] }),
   description: 'Starts a manual run of a scheduled job of a service.',
+});
+
+/** `GET /v1/jobs/{service}/long`: the latest long jobs of a service with their state and progress, newest first. */
+export const ListLongJobsRoute = defineRoute({
+  id: BackofficeApiRoute.ListLongJobs,
+  method: HttpMethod.Get,
+  path: '/v1/jobs/{service}/long',
+  request: ServiceLongJobsRequestSchema,
+  response: LongJobListSchema,
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    PlatformErrorCode.ResourceNotFound,
+    PlatformErrorCode.DependencyUnavailable,
+  ],
+  access: Access.authenticated({ platformRoles: Object.values(PlatformRole) }),
+  description: 'Lists the latest long jobs of a service.',
+});
+
+/**
+ * `POST /v1/jobs/{service}/long/{jobId}/cancel`: cancels a long job, a queued one at once and a running one at its next
+ * heartbeat. The answer is `false` when the job does not exist or already finished; the operator and the reason go to
+ * the log. Only a super admin cancels a job.
+ */
+export const CancelLongJobRoute = defineRoute({
+  id: BackofficeApiRoute.CancelLongJob,
+  method: HttpMethod.Post,
+  path: '/v1/jobs/{service}/long/{jobId}/cancel',
+  request: CancelServiceLongJobRequestSchema,
+  response: LongJobCancellationSchema,
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    PlatformErrorCode.ResourceNotFound,
+    PlatformErrorCode.DependencyUnavailable,
+  ],
+  access: Access.authenticated({ platformRoles: [PlatformRole.SuperAdmin] }),
+  description: 'Cancels a long job of a service.',
 });

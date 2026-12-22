@@ -164,6 +164,12 @@ enum BackofficeOperation {
   /// Starting a manual run of a scheduled job.
   runJob,
 
+  /// Listing the long jobs of a service.
+  listLongJobs,
+
+  /// Cancelling a long job.
+  cancelLongJob,
+
   /// Listing the feature flag rules of a service.
   listServiceFlags,
 
@@ -197,6 +203,9 @@ enum BackofficeSection {
   /// The scheduled jobs of every service.
   jobs,
 
+  /// The long jobs of each service.
+  longJobs,
+
   /// The feature flags of each service.
   flags,
 
@@ -211,6 +220,24 @@ enum JobRunTrigger {
 
   /// An operator from the backoffice.
   manual,
+}
+
+/// Where a long job is in its life.
+enum LongJobProgressState {
+  /// Waiting for a worker.
+  queued,
+
+  /// A worker runs it.
+  running,
+
+  /// Its handler finished.
+  succeeded,
+
+  /// Its handler failed on every attempt.
+  failed,
+
+  /// Someone cancelled it.
+  cancelled,
 }
 
 /// The answer to a manual run request.

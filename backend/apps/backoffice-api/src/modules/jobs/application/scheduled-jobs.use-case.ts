@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { ScheduledJobsOverview } from '@contracts/backoffice-api';
 import type {
+  LongJobCancellation,
+  LongJobList,
   ScheduledJobManualRun,
   ScheduledJobRuns,
 } from '@contracts/platform';
@@ -15,7 +17,15 @@ export interface ManualJobRun {
   readonly reason: string;
 }
 
-/** Lists the scheduled jobs of every service, reads their runs and starts a manual run on behalf of an operator. */
+/** A cancellation of a long job an operator asks for. */
+export interface LongJobCancelRequest {
+  readonly service: string;
+  readonly jobId: string;
+  readonly operatorId: string;
+  readonly reason: string;
+}
+
+/** Lists the scheduled jobs of every service, reads their runs and starts a manual run, and lists and cancels long jobs, on behalf of an operator. */
 @Injectable()
 export class ScheduledJobsUseCase {
   constructor(
@@ -58,6 +68,41 @@ export class ScheduledJobsUseCase {
       operatorId: request.operatorId,
       reason: request.reason,
       start: result.start,
+    });
+    return result;
+  }
+
+  /**
+   * The latest long jobs of a service.
+   * @param service Service that runs them.
+   * @returns The jobs, newest first.
+   * @throws UnknownServiceError if the backoffice does not reach the service.
+   * @throws PeerUnavailableError if the service does not answer.
+   */
+  longJobs(service: string): Promise<LongJobList> {
+    return this.services.longJobs(service);
+  }
+
+  /**
+   * Cancels a long job and logs the operator and the reason.
+   * @param request Service, job, operator and reason.
+   * @returns Whether it was cancelled.
+   * @throws UnknownServiceError if the backoffice does not reach the service.
+   * @throws PeerUnavailableError if the service does not answer.
+   */
+  async cancelLongJob(
+    request: LongJobCancelRequest,
+  ): Promise<LongJobCancellation> {
+    const result = await this.services.cancelLongJob(
+      request.service,
+      request.jobId,
+    );
+    this.logger.info('An operator asked to cancel a long job', {
+      service: request.service,
+      jobId: request.jobId,
+      operatorId: request.operatorId,
+      reason: request.reason,
+      cancelled: result.cancelled,
     });
     return result;
   }

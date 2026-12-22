@@ -354,6 +354,8 @@ enum AgreementsRpc {
   scheduledJobsList('agreements.jobs.list.v1'),
   scheduledJobRuns('agreements.jobs.runs.v1'),
   scheduledJobRun('agreements.jobs.run.v1'),
+  longJobsList('agreements.jobs.long-list.v1'),
+  longJobCancel('agreements.jobs.long-cancel.v1'),
   featureFlagsList('agreements.flags.list.v1'),
   featureFlagPut('agreements.flags.put.v1'),
   featureFlagRemove('agreements.flags.remove.v1'),

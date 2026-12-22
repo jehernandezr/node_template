@@ -179,6 +179,8 @@ enum FilesRpc {
   scheduledJobsList('files.jobs.list.v1'),
   scheduledJobRuns('files.jobs.runs.v1'),
   scheduledJobRun('files.jobs.run.v1'),
+  longJobsList('files.jobs.long-list.v1'),
+  longJobCancel('files.jobs.long-cancel.v1'),
   featureFlagsList('files.flags.list.v1'),
   featureFlagPut('files.flags.put.v1'),
   featureFlagRemove('files.flags.remove.v1'),

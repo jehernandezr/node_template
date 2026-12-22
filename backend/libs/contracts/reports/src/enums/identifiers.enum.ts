@@ -34,6 +34,8 @@ export enum ReportsRpc {
   ScheduledJobsList = 'reports.jobs.list.v1',
   ScheduledJobRuns = 'reports.jobs.runs.v1',
   ScheduledJobRun = 'reports.jobs.run.v1',
+  LongJobsList = 'reports.jobs.long-list.v1',
+  LongJobCancel = 'reports.jobs.long-cancel.v1',
   FeatureFlagsList = 'reports.flags.list.v1',
   FeatureFlagPut = 'reports.flags.put.v1',
   FeatureFlagRemove = 'reports.flags.remove.v1',

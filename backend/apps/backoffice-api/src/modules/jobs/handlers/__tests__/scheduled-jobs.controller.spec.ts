@@ -6,6 +6,8 @@ import {
 import type { ServiceScheduledJobs } from '@contracts/backoffice-api';
 import {
   ScheduledJobRunStart,
+  type LongJobCancellation,
+  type LongJobList,
   type ScheduledJobManualRun,
   type ScheduledJobRuns,
 } from '@contracts/platform';
@@ -37,9 +39,10 @@ const ADMIN: UserActor = {
   tokenId: 'jti-1',
 };
 
-/** One service with no jobs; every run request starts. */
+/** One service with no jobs; every run request starts and every cancellation succeeds. */
 class StartingServiceJobs extends ServiceJobs {
   readonly started: [string, string][] = [];
+  readonly cancelled: [string, string][] = [];
 
   override async jobs(): Promise<ServiceScheduledJobs[]> {
     return [{ service: 'files', available: true, jobs: [] }];
@@ -58,6 +61,18 @@ class StartingServiceJobs extends ServiceJobs {
   ): Promise<ScheduledJobManualRun> {
     this.started.push([service, job]);
     return { job, start: ScheduledJobRunStart.Started };
+  }
+
+  override async longJobs(): Promise<LongJobList> {
+    return { jobs: [] };
+  }
+
+  override async cancelLongJob(
+    service: string,
+    jobId: string,
+  ): Promise<LongJobCancellation> {
+    this.cancelled.push([service, jobId]);
+    return { jobId, cancelled: true };
   }
 }
 
@@ -96,6 +111,33 @@ describe('ScheduledJobsController', () => {
       operatorId: OPERATOR,
       reason: 'Backlog',
       start: ScheduledJobRunStart.Started,
+    });
+  });
+
+  it('lists the long jobs of a service', async () => {
+    const { controller } = setup();
+
+    await expect(
+      controller.listLongJobs({ service: 'files' }),
+    ).resolves.toEqual({ jobs: [] });
+  });
+
+  it('cancels a long job and logs the operator with the reason', async () => {
+    const { services, logger, controller } = setup();
+    const jobId = ids.next().toString();
+
+    const result = await controller.cancelLongJob(
+      { service: 'files', jobId, reason: 'Wrong month' },
+      ADMIN,
+    );
+
+    expect(result).toEqual({ jobId, cancelled: true });
+    expect(services.cancelled).toEqual([['files', jobId]]);
+    expect(logger.entries.at(-1)?.fields).toMatchObject({
+      jobId,
+      operatorId: OPERATOR,
+      reason: 'Wrong month',
+      cancelled: true,
     });
   });
 });

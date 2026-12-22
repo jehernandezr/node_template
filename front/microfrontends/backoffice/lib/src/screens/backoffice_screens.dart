@@ -13,6 +13,7 @@ import 'agreements_screen.dart';
 import 'dlq_screen.dart';
 import 'flags_screen.dart';
 import 'jobs_screen.dart';
+import 'long_jobs_screen.dart';
 import 'overview_screen.dart';
 import 'saga_detail_screen.dart';
 import 'sagas_screen.dart';
@@ -93,6 +94,22 @@ abstract final class BackofficeScreens {
       key: ValueKey('jobs:${service ?? ''}/${job ?? ''}'),
       service: service,
       job: job,
+      showSections: !live,
+      repository: scope.repository(ScheduledJobsData.repository),
+    ),
+  );
+
+  /// Long jobs of [service], or only the service picker when it is null.
+  /// [live] hides the section navigation. The key makes a change of service
+  /// build a new screen.
+  static Widget longJobs(
+    MicrofrontendScope scope, {
+    String? service,
+    bool live = false,
+  }) => _localized(
+    LongJobsScreen(
+      key: ValueKey('long-jobs:${service ?? ''}'),
+      service: service,
       showSections: !live,
       repository: scope.repository(ScheduledJobsData.repository),
     ),

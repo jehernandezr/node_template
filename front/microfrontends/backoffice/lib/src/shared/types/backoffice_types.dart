@@ -557,6 +557,63 @@ final class ServiceJobs {
   final List<ScheduledJobSummary> jobs;
 }
 
+/// A long job of a service with its state and progress, without its
+/// payload.
+final class LongJobSummary {
+  /// Job [jobId] of [kind] in [state].
+  const LongJobSummary({
+    required this.jobId,
+    required this.kind,
+    required this.key,
+    required this.state,
+    required this.done,
+    required this.total,
+    required this.attempts,
+    required this.cancelRequested,
+    required this.lastError,
+    required this.createdAt,
+    required this.finishedAt,
+  });
+
+  /// Id of the job.
+  final String jobId;
+
+  /// Kind of work, which names its handler.
+  final String kind;
+
+  /// Business key that makes starting it idempotent, null without one.
+  final String? key;
+
+  /// Where it is in its life.
+  final LongJobProgressState state;
+
+  /// Items done so far.
+  final int done;
+
+  /// Items in all, null until the handler counts them.
+  final int? total;
+
+  /// Attempts started so far.
+  final int attempts;
+
+  /// Whether a cancellation waits for its worker's next heartbeat.
+  final bool cancelRequested;
+
+  /// Why the latest attempt failed, null when none did.
+  final String? lastError;
+
+  /// When it was queued.
+  final DateTime createdAt;
+
+  /// When it ended, null while it is open.
+  final DateTime? finishedAt;
+
+  /// Whether it can still be cancelled.
+  bool get isOpen =>
+      state == LongJobProgressState.queued ||
+      state == LongJobProgressState.running;
+}
+
 /// The rule of a feature flag of a service.
 final class FlagRuleView {
   /// Rule of [flag].

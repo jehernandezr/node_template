@@ -89,6 +89,8 @@
         { "name": "ScheduledJobsList", "value": "webhooks.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "webhooks.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "webhooks.jobs.run.v1" },
+        { "name": "LongJobsList", "value": "webhooks.jobs.long-list.v1" },
+        { "name": "LongJobCancel", "value": "webhooks.jobs.long-cancel.v1" },
         { "name": "FeatureFlagsList", "value": "webhooks.flags.list.v1" },
         { "name": "FeatureFlagPut", "value": "webhooks.flags.put.v1" },
         { "name": "FeatureFlagRemove", "value": "webhooks.flags.remove.v1" }
@@ -707,6 +709,38 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of webhooks without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "longJobsList",
+      "id": "webhooks.jobs.long-list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the latest long jobs of webhooks with their state and progress, newest first."
+    },
+    {
+      "name": "longJobCancel",
+      "id": "webhooks.jobs.long-cancel.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/LongJobCancellation"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A cancelled job stops at its next checkpoint and an operator starts a new one if needed: nothing is undone.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Cancels a long job of webhooks: a queued one at once, a running one at its next heartbeat."
     },
     {
       "name": "featureFlagsList",
