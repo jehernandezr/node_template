@@ -6,10 +6,10 @@ service_name = "agreements"
 # API runtime and what it may use. The service stack runs it with the routes and sizes of its own tfvars.
 api = { runtime = "fargate" }
 
-# One worker for the outbox relay, the jobs and saga recovery. Give it the queue of the contract once the
-# service consumes one: jobs = { queue = "agreements-<queue>" }.
+# One worker consumes agreements-evidence (the evidence PDF of each acceptance, stored through files)
+# and runs the outbox relay, the jobs and saga recovery.
 workers = {
-  jobs = {}
+  evidence = { queue = "agreements-evidence" }
 }
 
 # Non-secret values.

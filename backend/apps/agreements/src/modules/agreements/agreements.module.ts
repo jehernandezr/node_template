@@ -22,6 +22,10 @@ import {
   agreementsModuleShardMigrations,
 } from './adapters/migrations/index.ts';
 import { IdentityDeviceSignatures } from './adapters/identity-device-signatures.ts';
+import { FilesEvidenceArchive } from './adapters/files-evidence-archive.ts';
+import { ArchiveEvidenceUseCase } from './application/archive-evidence.use-case.ts';
+import { EvidenceConsumer } from './handlers/evidence.consumer.ts';
+import { EvidenceArchive } from './ports/evidence-archive.ts';
 import { NotificationsAcceptanceCodeMailer } from './adapters/notifications-acceptance-code-mailer.ts';
 import { TypeOrmAcceptanceCodeStore } from './adapters/typeorm-acceptance-code-store.ts';
 import { TypeOrmAgreementCatalog } from './adapters/typeorm-agreement-catalog.ts';
@@ -62,11 +66,14 @@ import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
       useClass: NotificationsAcceptanceCodeMailer,
     },
     { provide: DeviceSignatures, useClass: IdentityDeviceSignatures },
+    { provide: EvidenceArchive, useClass: FilesEvidenceArchive },
     SubjectAcceptances,
     AcceptanceCodes,
     IssueAcceptanceCodeUseCase,
     PurgeExpiredCodesUseCase,
     PurgeExpiredCodesJob,
+    ArchiveEvidenceUseCase,
+    EvidenceConsumer,
     PublishAgreementVersionUseCase,
     ListAgreementsUseCase,
     PendingAgreementsUseCase,

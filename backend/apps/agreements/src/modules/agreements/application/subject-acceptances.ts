@@ -24,12 +24,28 @@ export class SubjectAcceptances {
     subject: AgreementSubject,
     context: AgreementSubjectContext,
   ): AcceptanceStore {
+    return this.storeAt(
+      subject,
+      SubjectAcceptances.tenantOf(subject, context),
+      context.userId,
+    );
+  }
+
+  /**
+   * Routes to the store an acceptance was written to, as its event names it.
+   * @param subject Person or tenant.
+   * @param tenantId The person's home tenant, or the tenant bound.
+   * @param userId The person.
+   * @returns The routed store.
+   */
+  storeAt(
+    subject: AgreementSubject,
+    tenantId: string,
+    userId: string,
+  ): AcceptanceStore {
     return subject === AgreementSubject.User
-      ? this.users.forUser({
-          userId: context.userId,
-          homeTenantId: context.homeTenantId,
-        })
-      : this.tenants.forTenant(context.tenantId);
+      ? this.users.forUser({ userId, homeTenantId: tenantId })
+      : this.tenants.forTenant(tenantId);
   }
 
   /**

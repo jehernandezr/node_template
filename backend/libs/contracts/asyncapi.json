@@ -20,6 +20,15 @@
         }
       }
     },
+    "agreements-evidence": {
+      "address": "agreements-evidence",
+      "description": "Queue of agreements. Each acceptance, so agreements writes its evidence PDF and stores it in files under a compliance lock.",
+      "messages": {
+        "agreements.agreement.accepted.v1": {
+          "$ref": "#/components/messages/agreements.agreement.accepted.v1"
+        }
+      }
+    },
     "billing-events": {
       "address": "billing-events",
       "description": "Topic of billing. Billing events: subscriptions, active features and invoices. Each service subscribes its own queue.",
@@ -317,6 +326,17 @@
         }
       ],
       "x-producers": ["agreements"]
+    },
+    "agreements-evidence.receive": {
+      "action": "receive",
+      "channel": { "$ref": "#/channels/agreements-evidence" },
+      "summary": "agreements consumes the queue.",
+      "messages": [
+        {
+          "$ref": "#/channels/agreements-evidence/messages/agreements.agreement.accepted.v1"
+        }
+      ],
+      "x-consumer": "agreements"
     },
     "billing-events.publish": {
       "action": "send",

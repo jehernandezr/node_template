@@ -1,4 +1,9 @@
 import { HttpApplicationSetup } from '@platform/http/nest';
+import {
+  DispatchOutcome,
+  MessageDispatcher,
+  OutboxStatus,
+} from '@platform/messaging';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
@@ -9,7 +14,7 @@ import {
   type StubMember,
 } from '@platform/service/test-utils';
 import { agreementsService } from '../../agreements.service.ts';
-import { NotificationsStub } from './doubles/notifications-stub.ts';
+import { PeersStub } from './doubles/peers-stub.ts';
 
 /**
  * Full agreements over real PostgreSQL and Valkey: migrates the catalog and both shards, places a tenant in each shard
@@ -24,26 +29,29 @@ export class AgreementsTestApp {
 
   readonly servers = new ServiceTestServers('agreements');
   readonly identity = new IdentityStub();
-  readonly notifications = new NotificationsStub();
+  readonly peers = new PeersStub();
   private readonly app = new ServiceTestApp({
     definition: agreementsService,
     servers: this.servers,
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
-    peers: [this.notifications],
-    peerUrls: () => ({ notifications: this.notifications.baseUrl() }),
+    peers: [this.peers],
+    peerUrls: () => ({
+      notifications: this.peers.baseUrl(),
+      files: this.peers.baseUrl(),
+    }),
     tenants: {
       [AgreementsTestApp.TENANT_A]: 0,
       [AgreementsTestApp.TENANT_B]: 1,
     },
   });
 
-  /** Starts the databases, identity, notifications and agreements. */
+  /** Starts the databases, identity, the notifications and files stub and agreements. */
   start(): Promise<void> {
     return this.app.start();
   }
 
-  /** Stops agreements, notifications, identity and the databases. */
+  /** Stops agreements, the notifications and files stub, identity and the databases. */
   stop(): Promise<void> {
     return this.app.stop();
   }
@@ -73,5 +81,31 @@ export class AgreementsTestApp {
    */
   get<T>(token: abstract new (...args: never[]) => T): T {
     return this.app.get(token);
+  }
+
+  /**
+   * Delivers the pending messages of a type in the outbox of the tenant's shard, as their queue would, and removes
+   * them from it: the tests run no outbox relay.
+   * @param tenantId Tenant whose shard holds the outbox.
+   * @param type Message type.
+   * @returns The outcome of each delivery.
+   */
+  async deliverOutbox(
+    tenantId: string,
+    type: string,
+  ): Promise<DispatchOutcome[]> {
+    const shard = this.app.shardOf(tenantId);
+    const rows = await shard.rows<{ id: string; envelope: unknown }>(
+      `SELECT id, envelope FROM outbox WHERE envelope->>'type' = '${type}' AND status = '${OutboxStatus.Pending}' ORDER BY seq`,
+    );
+    const outcomes: DispatchOutcome[] = [];
+    for (const row of rows) {
+      const result = await this.get(MessageDispatcher).dispatch(row.envelope, {
+        receiveCount: 1,
+      });
+      outcomes.push(result.outcome);
+      await shard.query(`DELETE FROM outbox WHERE id = '${row.id}'`);
+    }
+    return outcomes;
   }
 }

@@ -27,4 +27,6 @@ export interface Acceptance {
   readonly acceptedAt: Date;
   readonly revokedAt: Date | null;
   readonly evidence: AcceptanceEvidence;
+  /** The evidence PDF in files, or `null` until agreements stores it. */
+  readonly evidenceFileId: string | null;
 }

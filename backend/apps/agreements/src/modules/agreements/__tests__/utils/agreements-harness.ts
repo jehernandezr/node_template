@@ -23,6 +23,7 @@ import { AcceptAgreementUseCase } from '../../application/accept-agreement.use-c
 import { ListAcceptancesUseCase } from '../../application/list-acceptances.use-case.ts';
 import { ListAgreementsUseCase } from '../../application/list-agreements.use-case.ts';
 import { PendingAgreementsUseCase } from '../../application/pending-agreements.use-case.ts';
+import { ArchiveEvidenceUseCase } from '../../application/archive-evidence.use-case.ts';
 import { PurgeExpiredCodesUseCase } from '../../application/purge-expired-codes.use-case.ts';
 import { PublishAgreementVersionUseCase } from '../../application/publish-agreement-version.use-case.ts';
 import { RevokeAgreementUseCase } from '../../application/revoke-agreement.use-case.ts';
@@ -35,6 +36,7 @@ import { InMemoryAgreementCatalog } from './doubles/in-memory-agreement-catalog.
 import { InMemoryTenantAcceptanceStore } from './doubles/in-memory-tenant-acceptance-store.ts';
 import { InMemoryUserAcceptanceStore } from './doubles/in-memory-user-acceptance-store.ts';
 import { RecordingCodeMailer } from './doubles/recording-code-mailer.ts';
+import { RecordingEvidenceArchive } from './doubles/recording-evidence-archive.ts';
 
 /** The agreements use cases over in-memory stores, with a fixed clock and sequential ids. */
 export class AgreementsHarness {
@@ -66,6 +68,7 @@ export class AgreementsHarness {
   readonly codeStore = new InMemoryAcceptanceCodeStore();
   readonly mailer = new RecordingCodeMailer();
   readonly devices = new KnownDeviceSignatures();
+  readonly archive = new RecordingEvidenceArchive();
   private readonly ids = new SequentialIdGenerator();
   private readonly acceptances = new SubjectAcceptances(
     this.users,
@@ -113,6 +116,11 @@ export class AgreementsHarness {
     this.clock,
   );
   readonly acceptancesOf = new ListAcceptancesUseCase(this.acceptances);
+  readonly archiveEvidence = new ArchiveEvidenceUseCase(
+    this.catalog,
+    this.acceptances,
+    this.archive,
+  );
   readonly purgeCodes = new PurgeExpiredCodesUseCase(
     this.codeStore,
     this.clock,

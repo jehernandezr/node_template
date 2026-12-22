@@ -26,6 +26,7 @@ export class AcceptanceRows {
       deviceId: acceptance.evidence.deviceId,
       traceId: acceptance.evidence.traceId,
       signature: acceptance.evidence.signature,
+      evidenceFileId: acceptance.evidenceFileId,
     };
   }
 
@@ -58,6 +59,7 @@ export class AcceptanceRows {
         traceId: row.traceId,
         signature: row.signature,
       },
+      evidenceFileId: row.evidenceFileId,
     };
   }
 }

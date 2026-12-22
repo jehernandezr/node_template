@@ -57,16 +57,20 @@ export class RevokeAgreementUseCase {
       for (const acceptance of inForce) {
         await store.revoke(acceptance.id, now);
       }
-      await this.bus.publish(AgreementRevokedEvent, {
-        tenantId: latest.tenantId,
-        userId: input.context.userId,
-        subject: input.subject,
-        agreementId: agreement.id,
-        key: agreement.definition.key,
-        type: agreement.definition.type,
-        acceptanceId: latest.id,
-        revokedAt: now.toISOString(),
-      });
+      await this.bus.publish(
+        AgreementRevokedEvent,
+        {
+          tenantId: latest.tenantId,
+          userId: input.context.userId,
+          subject: input.subject,
+          agreementId: agreement.id,
+          key: agreement.definition.key,
+          type: agreement.definition.type,
+          acceptanceId: latest.id,
+          revokedAt: now.toISOString(),
+        },
+        { tenantId: latest.tenantId, groupId: latest.id },
+      );
     });
     return AgreementViews.acceptance({ ...latest, revokedAt: now });
   }

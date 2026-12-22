@@ -14,4 +14,6 @@ export const AgreementsLimits = {
   codeTtlMinutes: 10,
   /** Wrong tries before an acceptance code stops working. */
   codeAttemptsMax: 5,
+  /** Days files keeps the evidence PDF of an acceptance under its compliance lock (ten years). */
+  evidenceLockDays: 3650,
 } as const;

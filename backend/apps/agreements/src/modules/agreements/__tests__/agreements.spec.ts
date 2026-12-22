@@ -8,9 +8,12 @@ import {
   AgreementsEvent,
   AgreementsLimits,
   AudienceKind,
+  type AgreementAcceptedPayload,
 } from '@contracts/agreements';
 import { DurationMs } from '@platform/kernel';
 import { AcceptAgreementUseCase } from '../application/accept-agreement.use-case.ts';
+import { ArchiveEvidenceUseCase } from '../application/archive-evidence.use-case.ts';
+import { RecordingEvidenceArchive } from './utils/doubles/recording-evidence-archive.ts';
 import { AgreementsHarness } from './utils/index.ts';
 
 const { ANA, TENANT, OTHER_TENANT } = AgreementsHarness;
@@ -457,6 +460,76 @@ describe('agreements', () => {
         signWith(v1, AgreementSubject.User, DEVICE),
       ).rejects.toMatchObject({ code: AgreementsErrorCode.SignatureInvalid });
       expect(h.users.table.rows).toEqual([]);
+    });
+  });
+
+  describe('archiving the evidence', () => {
+    const acceptedOf = (harness: AgreementsHarness): AgreementAcceptedPayload =>
+      harness.bus.messages.at(-1)?.data as AgreementAcceptedPayload;
+
+    it('stores a PDF of the acceptance once and shows its file on the acceptance', async () => {
+      const v1 = await h.publish.execute(h.terms());
+      const accepted = await h.acceptAs(v1);
+
+      const first = await h.archiveEvidence.execute(acceptedOf(h));
+      const again = await h.archiveEvidence.execute(acceptedOf(h));
+      const [listed] = (await h.acceptancesOf.execute(ANA)).items;
+      const pdf = Buffer.from(
+        h.archive.stored.get(accepted.acceptanceId) ?? [],
+      ).toString('latin1');
+
+      expect([first, again]).toEqual([
+        RecordingEvidenceArchive.fileOf(accepted.acceptanceId),
+        RecordingEvidenceArchive.fileOf(accepted.acceptanceId),
+      ]);
+      expect(h.archive.stored.size).toBe(1);
+      expect(h.bus.messages.at(-1)?.tenantId).toBe(TENANT);
+      expect(listed?.evidenceFileId).toBe(first);
+      expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+      expect(pdf).toContain(`(Acceptance: ${accepted.acceptanceId}) Tj`);
+      expect(pdf).toContain(
+        `(IP address: ${AgreementsHarness.EVIDENCE.ip}) Tj`,
+      );
+    });
+
+    it('archives the evidence of a tenant acceptance in the tenant', async () => {
+      const v1 = await h.publish.execute(
+        h.terms({ key: 'msa', subject: AgreementSubject.Tenant }),
+      );
+      const accepted = await h.acceptAs(v1, AgreementSubject.Tenant);
+
+      const fileId = await h.archiveEvidence.execute(acceptedOf(h));
+
+      expect(fileId).toBe(
+        RecordingEvidenceArchive.fileOf(accepted.acceptanceId),
+      );
+      expect(h.tenants.table.rows[0]?.evidenceFileId).toBe(fileId);
+    });
+
+    it('lists the device and its signature in the evidence of a signed acceptance', async () => {
+      const v1 = await h.publish.execute(h.terms());
+      await h.acceptAs(v1);
+      const [acceptance] = h.users.table.rows;
+      const agreement = await h.catalog.byId(v1.agreementId);
+      if (acceptance === undefined || agreement === null) {
+        throw new Error('the acceptance was not stored');
+      }
+
+      const lines = ArchiveEvidenceUseCase.linesOf(
+        {
+          ...acceptance,
+          evidence: {
+            ...acceptance.evidence,
+            deviceId: 'device-1',
+            signature: 'sig',
+          },
+        },
+        agreement,
+      );
+
+      expect(lines).toEqual(
+        expect.arrayContaining(['Device: device-1', 'Device signature: sig']),
+      );
     });
   });
 

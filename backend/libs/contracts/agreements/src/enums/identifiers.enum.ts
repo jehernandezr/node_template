@@ -56,3 +56,8 @@ export enum AgreementsEvent {
 export enum AgreementsTopic {
   Events = 'agreements-events',
 }
+
+/** Queues agreements consumes. */
+export enum AgreementsQueue {
+  Evidence = 'agreements-evidence',
+}

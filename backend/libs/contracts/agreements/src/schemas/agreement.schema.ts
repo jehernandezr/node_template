@@ -258,9 +258,10 @@ export const AcceptanceViewSchema = z
     method: AcceptanceMethodSchema,
     acceptedAt: TimestampSchema,
     revokedAt: TimestampSchema.optional(),
+    evidenceFileId: IdSchema.optional(),
   })
   .describe(
-    'An acceptance and, if it was withdrawn, when.',
+    'An acceptance, if it was withdrawn, when, and its evidence PDF once stored.',
   ) satisfies z.ZodType<AcceptanceView>;
 
 export const AcceptanceListSchema = z

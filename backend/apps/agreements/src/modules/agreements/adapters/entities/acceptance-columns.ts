@@ -47,4 +47,7 @@ export abstract class AcceptanceColumns {
 
   @Column({ type: 'varchar', length: 256, name: 'signature', nullable: true })
   signature!: string | null;
+
+  @Column({ type: 'uuid', name: 'evidence_file_id', nullable: true })
+  evidenceFileId!: string | null;
 }

@@ -19,12 +19,14 @@ import {
   AgreementsRoute,
   AgreementsRpc,
   AgreementsTopic,
+  AgreementsQueue,
 } from './enums/identifiers.enum.ts';
 import { agreementsErrorCatalog } from './errors/agreements-error-catalog.ts';
 import {
   AgreementAcceptedEvent,
   AgreementRevokedEvent,
   AgreementsEventsTopic,
+  EvidenceQueue,
 } from './events/index.ts';
 import * as http from './http/index.ts';
 import * as internal from './internal/index.ts';
@@ -58,6 +60,7 @@ export const agreementsContract = defineServiceContract({
     AgreementsRpc,
     AgreementsEvent,
     AgreementsTopic,
+    AgreementsQueue,
   },
   constants: { AgreementsLimits },
   schemas: {
@@ -109,5 +112,6 @@ export const agreementsContract = defineServiceContract({
     revoked: AgreementRevokedEvent,
   },
   topics: { events: AgreementsEventsTopic },
+  queues: { evidence: EvidenceQueue },
   errors: { AgreementsErrorCode: agreementsErrorCatalog },
 });
