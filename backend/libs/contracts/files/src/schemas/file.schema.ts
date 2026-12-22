@@ -62,8 +62,17 @@ export const CreateUploadIntentRequestSchema = z
     sha256: Sha256Schema.optional(),
     retentionDays: z.int().min(1).max(FilesLimits.retentionMaxDays).optional(),
   })
+  .refine(
+    (request) =>
+      request.sha256 === undefined ||
+      request.size <= FilesLimits.singleUploadMaxBytes,
+    {
+      path: ['sha256'],
+      message: 'a file uploaded in parts takes no sha256',
+    },
+  )
   .describe(
-    'Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload.',
+    'Name, lowercase media type, exact size, optional SHA-256 (single uploads only) and optional retention of the file to upload.',
   ) satisfies z.ZodType<CreateUploadIntentRequest>;
 
 export const FileLinkHeaderSchema = z
@@ -90,9 +99,17 @@ export const FileLinkSchema = z
   ) satisfies z.ZodType<FileLink>;
 
 export const UploadIntentSchema = z
-  .object({ file: StoredFileViewSchema, upload: FileLinkSchema })
+  .object({
+    file: StoredFileViewSchema,
+    upload: FileLinkSchema.optional(),
+    parts: z
+      .array(FileLinkSchema)
+      .min(2)
+      .max(FilesLimits.maxUploadParts)
+      .optional(),
+  })
   .describe(
-    'The new file, pending its upload, and the link to upload it to.',
+    'The new file, pending its upload, and the link to upload it to or, for a large file, the link of each part in order.',
   ) satisfies z.ZodType<UploadIntent>;
 
 export const FileRequestSchema = z

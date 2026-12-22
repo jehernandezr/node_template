@@ -2,8 +2,14 @@
 export const FilesLimits = {
   fileNameMax: 255,
   contentTypeMax: 255,
-  /** Largest file one upload link accepts, in bytes (100 MiB). */
-  maxFileBytes: 104_857_600,
+  /** Largest file, in bytes (5 GiB). */
+  maxFileBytes: 5_368_709_120,
+  /** Largest file one upload link takes, in bytes (100 MiB); a larger one goes up in parts. */
+  singleUploadMaxBytes: 104_857_600,
+  /** Size of every part of a multipart upload but the last, in bytes (16 MiB). */
+  uploadPartBytes: 16_777_216,
+  /** Most parts a multipart upload has: the largest file in parts of `uploadPartBytes`. */
+  maxUploadParts: 320,
   /** Lifetime of an upload link, in seconds. */
   uploadLinkSeconds: 900,
   /** Lifetime of a download link, in seconds. */

@@ -12,6 +12,7 @@ export interface NewFileRecord {
   readonly size: number;
   readonly sha256?: string;
   readonly retentionDays?: number;
+  readonly multipartUploadId?: string;
   readonly createdBy: UserRef;
   readonly now: Date;
 }
@@ -36,6 +37,9 @@ export class FileRecord {
       contentType: file.contentType,
       size: file.size,
       ...(file.sha256 === undefined ? {} : { sha256: file.sha256 }),
+      ...(file.multipartUploadId === undefined
+        ? {}
+        : { multipartUploadId: file.multipartUploadId }),
       ...(file.retentionDays === undefined
         ? {}
         : {
@@ -61,6 +65,16 @@ export class FileRecord {
   /** UUIDv7 that names the file in the API, the row and the storage key. */
   get id(): string {
     return this.state.id;
+  }
+
+  /** Multipart upload of a file that goes up in parts; absent for a single upload. */
+  get multipartUploadId(): string | null {
+    return this.state.multipartUploadId ?? null;
+  }
+
+  /** Declared size in bytes. */
+  get size(): number {
+    return this.state.size;
   }
 
   /** Current status. */

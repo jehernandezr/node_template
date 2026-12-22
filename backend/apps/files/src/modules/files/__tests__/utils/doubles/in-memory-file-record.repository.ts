@@ -2,6 +2,7 @@ import type { RequestContextStore } from '@platform/observability';
 import { FileStatus } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 import { OptimisticLockError } from '@platform/persistence';
+import type { AbandonedUpload } from '../../../domain/abandoned-upload.ts';
 import { FileRecord } from '../../../domain/file-record.ts';
 import type { FileRecordState } from '../../../domain/file-record-state.ts';
 import { FileRecordRepository } from '../../../ports/file-record.repository.ts';
@@ -91,9 +92,9 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
   /**
    * Deletes the pending records of every tenant created before a moment, as the maintenance pass does.
    * @param before Records created before this moment are deleted.
-   * @returns The storage key of each deleted record.
+   * @returns The storage key and multipart upload of each deleted record.
    */
-  expirePending(before: Date): string[] {
+  expirePending(before: Date): AbandonedUpload[] {
     const expired = [...this.rows.values()].filter(
       (row) =>
         row.status === FileStatus.PendingUpload &&
@@ -102,7 +103,12 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
     for (const row of expired) {
       this.rows.delete(row.id);
     }
-    return expired.map((row) => FileRecord.storageKeyOf(row.tenantId, row.id));
+    return expired.map((row) => ({
+      key: FileRecord.storageKeyOf(row.tenantId, row.id),
+      ...(row.multipartUploadId === undefined
+        ? {}
+        : { multipartUploadId: row.multipartUploadId }),
+    }));
   }
 
   /**

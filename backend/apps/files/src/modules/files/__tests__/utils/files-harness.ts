@@ -135,7 +135,10 @@ export class FilesHarness {
    * @param link Link of the contract.
    * @returns The same link with headers as a map and its expiry as a date.
    */
-  static signed(link: FileLink): SignedUrl {
+  static signed(link: FileLink | undefined): SignedUrl {
+    if (link === undefined) {
+      throw new Error('the intent has no such link');
+    }
     return {
       url: link.url,
       method: link.method,

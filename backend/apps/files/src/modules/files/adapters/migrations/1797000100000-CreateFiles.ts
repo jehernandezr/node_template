@@ -14,7 +14,7 @@ export class CreateFiles1797000100000 implements MigrationInterface {
 
   async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TABLE "files" (${BASE}, "file_name" character varying(255) NOT NULL, "content_type" character varying(255) NOT NULL, "size" bigint NOT NULL, "status" character varying(16) NOT NULL, "created_by_home_tenant_id" uuid NOT NULL, "ready_at" TIMESTAMP WITH TIME ZONE, "sha256" character varying(44), "delete_after" TIMESTAMP WITH TIME ZONE, CONSTRAINT "files_pkey" PRIMARY KEY ("id"), CONSTRAINT "files_status_check" CHECK ("status" IN ('pending_upload', 'ready', 'rejected')), CONSTRAINT "files_size_check" CHECK ("size" > 0))`,
+      `CREATE TABLE "files" (${BASE}, "file_name" character varying(255) NOT NULL, "content_type" character varying(255) NOT NULL, "size" bigint NOT NULL, "status" character varying(16) NOT NULL, "created_by_home_tenant_id" uuid NOT NULL, "ready_at" TIMESTAMP WITH TIME ZONE, "sha256" character varying(44), "multipart_upload_id" character varying(1024), "delete_after" TIMESTAMP WITH TIME ZONE, CONSTRAINT "files_pkey" PRIMARY KEY ("id"), CONSTRAINT "files_status_check" CHECK ("status" IN ('pending_upload', 'ready', 'rejected')), CONSTRAINT "files_size_check" CHECK ("size" > 0))`,
     );
     await queryRunner.query(
       `CREATE INDEX "files_delete_after_idx" ON "files" ("delete_after")`,

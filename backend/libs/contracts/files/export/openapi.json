@@ -10,7 +10,7 @@
     "/v1/files/upload-intents": {
       "post": {
         "callId": "files.upload-intent.create",
-        "description": "Registers a file pending its upload and returns a signed link the client uploads the bytes to directly.",
+        "description": "Registers a file pending its upload and returns a signed link the client uploads the bytes to directly or, above 100 MiB, one link per 16 MiB part.",
         "parameters": [],
         "responses": {
           "201": {
@@ -58,7 +58,7 @@
     "/v1/files/{fileId}/complete": {
       "post": {
         "callId": "files.file.complete",
-        "description": "Checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.",
+        "description": "Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.",
         "parameters": [
           {
             "name": "fileId",
@@ -262,7 +262,7 @@
             "maxLength": 255,
             "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
           },
-          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+          "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
           "status": { "$ref": "#/components/schemas/FileStatus" },
           "createdAt": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
@@ -307,7 +307,7 @@
             "maxLength": 255,
             "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
           },
-          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+          "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
           "sha256": {
             "type": "string",
             "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
@@ -317,7 +317,7 @@
         },
         "required": ["fileName", "contentType", "size"],
         "additionalProperties": false,
-        "description": "Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload."
+        "description": "Name, lowercase media type, exact size, optional SHA-256 (single uploads only) and optional retention of the file to upload."
       },
       "FileLinkHeader": {
         "type": "object",
@@ -353,10 +353,16 @@
         "type": "object",
         "properties": {
           "file": { "$ref": "#/components/schemas/StoredFileView" },
-          "upload": { "$ref": "#/components/schemas/FileLink" }
+          "upload": { "$ref": "#/components/schemas/FileLink" },
+          "parts": {
+            "minItems": 2,
+            "maxItems": 320,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileLink" }
+          }
         },
-        "required": ["file", "upload"],
-        "description": "The new file, pending its upload, and the link to upload it to."
+        "required": ["file"],
+        "description": "The new file, pending its upload, and the link to upload it to or, for a large file, the link of each part in order."
       },
       "FileRequest": {
         "type": "object",
@@ -379,7 +385,7 @@
             "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
           },
           "contentType": { "type": "string", "maxLength": 255 },
-          "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+          "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
           "createdBy": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
           },

@@ -1,13 +1,14 @@
 import type { UserRef } from '@contracts/platform';
+import type { AbandonedUpload } from '../domain/abandoned-upload.ts';
 
 /** Maintenance of the file records across every tenant of the service. */
 export abstract class FileMaintenance {
   /**
    * Deletes the records still waiting for their bytes that were created before a moment.
    * @param before Records created before this moment are deleted.
-   * @returns The storage key of each deleted record, for deleting any bytes it got.
+   * @returns The storage key and multipart upload of each deleted record, for dropping any bytes it got.
    */
-  abstract expireAbandoned(before: Date): Promise<readonly string[]>;
+  abstract expireAbandoned(before: Date): Promise<readonly AbandonedUpload[]>;
 
   /**
    * Files of every tenant whose retention ended before a moment, oldest first.

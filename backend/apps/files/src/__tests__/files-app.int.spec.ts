@@ -35,14 +35,19 @@ const BEA = ids.next().toString();
 const CONTENT = new TextEncoder().encode('quarterly statement');
 const PDF = 'application/pdf';
 
-const signed = (link: FileLink): SignedUrl => ({
-  url: link.url,
-  method: link.method,
-  headers: Object.fromEntries(
-    link.headers.map((header) => [header.name, header.value]),
-  ),
-  expiresAt: new Date(link.expiresAt),
-});
+const signed = (link: FileLink | undefined): SignedUrl => {
+  if (link === undefined) {
+    throw new Error('the intent has no single upload link');
+  }
+  return {
+    url: link.url,
+    method: link.method,
+    headers: Object.fromEntries(
+      link.headers.map((header) => [header.name, header.value]),
+    ),
+    expiresAt: new Date(link.expiresAt),
+  };
+};
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'files on two shards',
@@ -251,7 +256,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const ready = await uploadedIn(FilesTestApp.TENANT_A, ANA);
       const cutoff = new Date(Date.parse(ready.createdAt) + 1);
 
-      const keys = await app.get(FileMaintenance).expireAbandoned(cutoff);
+      const keys = (await app.get(FileMaintenance).expireAbandoned(cutoff)).map(
+        (abandoned) => abandoned.key,
+      );
 
       expect(keys).toEqual(
         expect.arrayContaining([

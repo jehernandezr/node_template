@@ -7,7 +7,10 @@
 abstract final class FilesLimits {
   static const int fileNameMax = 255;
   static const int contentTypeMax = 255;
-  static const int maxFileBytes = 104857600;
+  static const int maxFileBytes = 5368709120;
+  static const int singleUploadMaxBytes = 104857600;
+  static const int uploadPartBytes = 16777216;
+  static const int maxUploadParts = 320;
   static const int uploadLinkSeconds = 900;
   static const int downloadLinkSeconds = 300;
   static const int retentionMaxDays = 3650;

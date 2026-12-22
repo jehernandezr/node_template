@@ -10,7 +10,7 @@ import '../../platform/enums/platform_enums.dart';
 
 /// Public HTTP routes of the `files` contract.
 abstract final class FilesRoutes {
-  /// Registers a file pending its upload and returns a signed link the client uploads the bytes to directly.
+  /// Registers a file pending its upload and returns a signed link the client uploads the bytes to directly or, above 100 MiB, one link per 16 MiB part.
   ///
   /// `POST /v1/files/upload-intents`
   static const createUploadIntent =
@@ -40,7 +40,7 @@ abstract final class FilesRoutes {
         decodeResponse: UploadIntent.fromJson,
       );
 
-  /// Checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.
+  /// Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.
   ///
   /// `POST /v1/files/{fileId}/complete`
   static const completeUpload = RouteDescriptor<FileRequest, StoredFileView>(

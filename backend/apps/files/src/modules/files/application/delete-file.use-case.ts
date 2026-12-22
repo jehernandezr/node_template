@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FileDeletedEvent } from '@contracts/files';
+import { FileDeletedEvent, FileStatus } from '@contracts/files';
 import { FileStorage } from '@platform/files';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
@@ -9,7 +9,9 @@ import type { FileCommandInput } from './file-command.input.ts';
 
 /**
  * Deletes a file: the record and `FileDeleted` in one transaction, then the
- * bytes. A failure after the commit leaves bytes no record points to.
+ * bytes, aborting first the multipart upload of a file still pending. A failure
+ * after the commit leaves bytes no record points to, and the bucket's lifecycle
+ * aborts a multipart upload left open after seven days.
  */
 @Injectable()
 export class DeleteFileUseCase {
@@ -37,7 +39,7 @@ export class DeleteFileUseCase {
    * @throws FilesError `FILE.NOT_FOUND`.
    */
   async remove(tenantId: string, fileId: string): Promise<void> {
-    const key = await this.transactions.runInTransaction(async () => {
+    const removed = await this.transactions.runInTransaction(async () => {
       const record = await this.files.find(fileId);
       if (record === null) {
         throw FilesError.notFound();
@@ -52,8 +54,15 @@ export class DeleteFileUseCase {
         },
         { tenantId: tenantId, groupId: record.id },
       );
-      return record.storageKey(tenantId);
+      return record;
     });
+    const key = removed.storageKey(tenantId);
+    if (
+      removed.status === FileStatus.PendingUpload &&
+      removed.multipartUploadId !== null
+    ) {
+      await this.storage.abortMultipartUpload(key, removed.multipartUploadId);
+    }
     await this.storage.delete(key);
   }
 }

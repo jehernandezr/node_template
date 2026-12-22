@@ -118,7 +118,7 @@ final class StoredFileView {
   ]);
 }
 
-/// Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload.
+/// Name, lowercase media type, exact size, optional SHA-256 (single uploads only) and optional retention of the file to upload.
 @immutable
 final class CreateUploadIntentRequest {
   const CreateUploadIntentRequest({
@@ -285,17 +285,25 @@ final class FileLink {
   int get hashCode => contractHash([url, method, headers, expiresAt]);
 }
 
-/// The new file, pending its upload, and the link to upload it to.
+/// The new file, pending its upload, and the link to upload it to or, for a large file, the link of each part in order.
 @immutable
 final class UploadIntent {
-  const UploadIntent({required this.file, required this.upload});
+  const UploadIntent({required this.file, this.upload, this.parts});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory UploadIntent.fromJson(Map<String, dynamic> json) {
     try {
       return UploadIntent(
         file: StoredFileView.fromJson(json['file'] as Map<String, dynamic>),
-        upload: FileLink.fromJson(json['upload'] as Map<String, dynamic>),
+        upload: json['upload'] == null
+            ? null
+            : FileLink.fromJson(json['upload'] as Map<String, dynamic>),
+        parts: json['parts'] == null
+            ? null
+            : [
+                for (final e0 in json['parts'] as List<dynamic>)
+                  FileLink.fromJson(e0 as Map<String, dynamic>),
+              ],
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid UploadIntent: $error', json);
@@ -304,12 +312,15 @@ final class UploadIntent {
 
   final StoredFileView file;
 
-  final FileLink upload;
+  final FileLink? upload;
+
+  final List<FileLink>? parts;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'file': file.toJson(),
-    'upload': upload.toJson(),
+    if (upload case final value?) 'upload': value.toJson(),
+    if (parts case final value?) 'parts': [for (final e0 in value) e0.toJson()],
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -320,10 +331,11 @@ final class UploadIntent {
       identical(this, other) ||
       other is UploadIntent &&
           contractEquals(file, other.file) &&
-          contractEquals(upload, other.upload);
+          contractEquals(upload, other.upload) &&
+          contractEquals(parts, other.parts);
 
   @override
-  int get hashCode => contractHash([file, upload]);
+  int get hashCode => contractHash([file, upload, parts]);
 }
 
 /// File addressed by its id.

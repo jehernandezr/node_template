@@ -24,6 +24,9 @@ export class FileRecordMapper {
       createdAt: row.createdAt ?? new Date(0),
       ...(row.readyAt === null ? {} : { readyAt: row.readyAt }),
       ...(row.sha256 === null ? {} : { sha256: row.sha256 }),
+      ...(row.multipartUploadId === null
+        ? {}
+        : { multipartUploadId: row.multipartUploadId }),
       ...(row.deleteAfter === null ? {} : { deleteAfter: row.deleteAfter }),
       ...(row.version === undefined ? {} : { version: row.version }),
       ...(uploaderErased ? { uploaderErased } : {}),
@@ -51,6 +54,7 @@ export class FileRecordMapper {
     row.createdAt = state.createdAt;
     row.readyAt = state.readyAt ?? null;
     row.sha256 = state.sha256 ?? null;
+    row.multipartUploadId = state.multipartUploadId ?? null;
     row.deleteAfter = state.deleteAfter ?? null;
     if (state.version !== undefined) {
       row.version = state.version;

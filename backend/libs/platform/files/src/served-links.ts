@@ -41,7 +41,7 @@ export class ServedLinks {
     const token = `${payload}.${this.mac(payload)}`;
     const url = new URL(ServedLinks.PATH, this.baseUrl);
     url.searchParams.set('token', token);
-    const upload = claims.purpose === ServedLinkPurpose.Upload;
+    const upload = claims.purpose !== ServedLinkPurpose.Download;
     return {
       url: url.toString(),
       method: upload ? 'PUT' : 'GET',

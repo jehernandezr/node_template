@@ -6,6 +6,9 @@ import type { FileStorage } from '../../file-storage.ts';
 import type { SignedUrl } from '../../signed-url.ts';
 import type { LinkResponse } from './link-response.ts';
 
+/** Smallest part but the last that S3 accepts in a multipart upload: 5 MiB. */
+const MIN_PART_BYTES = 5 * 1024 * 1024;
+
 /** Follows a signed link as a client would: `PUT` with the body or `GET`. */
 export interface LinkFollower {
   /**
@@ -188,6 +191,98 @@ export function runFileStorageContract(
 
       expect(response.status).toBeGreaterThanOrEqual(400);
       await expect(subject.storage.head('t1/up.txt')).resolves.toBeNull();
+    });
+
+    describe('multipart upload', () => {
+      const firstPart = new Uint8Array(MIN_PART_BYTES).fill(7);
+      const lastPart = new TextEncoder().encode('the end');
+
+      const uploadPart = async (
+        uploadId: string,
+        partNumber: number,
+        part: Uint8Array,
+      ) => {
+        const link = await subject.storage.createPartUploadUrl('t1/big.bin', {
+          uploadId,
+          partNumber,
+          size: part.length,
+          expiresInMs: DurationMs.Minute,
+        });
+        expect(link.method).toBe('PUT');
+        const response = await subject.links.follow(link, part);
+        expect(response.status).toBeLessThan(300);
+      };
+
+      it('joins the parts a client uploads through part links, in order', async () => {
+        const uploadId = await subject.storage.startMultipartUpload(
+          't1/big.bin',
+          'application/octet-stream',
+        );
+        await uploadPart(uploadId, 2, lastPart);
+        await uploadPart(uploadId, 1, firstPart);
+
+        await expect(
+          subject.storage.completeMultipartUpload('t1/big.bin', uploadId, 2),
+        ).resolves.toBe(true);
+
+        const stored = await subject.storage.get('t1/big.bin');
+        if (stored === null) {
+          throw new Error('the object was not stored');
+        }
+        expect(stored.head).toMatchObject({
+          key: 't1/big.bin',
+          size: firstPart.length + lastPart.length,
+          contentType: 'application/octet-stream',
+        });
+        expect(Buffer.concat(await stored.body.toArray())).toEqual(
+          Buffer.concat([firstPart, lastPart]),
+        );
+      });
+
+      it('leaves the upload open while a part is missing', async () => {
+        const uploadId = await subject.storage.startMultipartUpload(
+          't1/big.bin',
+          'application/octet-stream',
+        );
+        await uploadPart(uploadId, 1, firstPart);
+
+        await expect(
+          subject.storage.completeMultipartUpload('t1/big.bin', uploadId, 2),
+        ).resolves.toBe(false);
+        await expect(subject.storage.head('t1/big.bin')).resolves.toBeNull();
+
+        await uploadPart(uploadId, 2, lastPart);
+        await expect(
+          subject.storage.completeMultipartUpload('t1/big.bin', uploadId, 2),
+        ).resolves.toBe(true);
+      });
+
+      it('drops the parts of an aborted upload, and aborting again succeeds', async () => {
+        const uploadId = await subject.storage.startMultipartUpload(
+          't1/big.bin',
+          'application/octet-stream',
+        );
+        await uploadPart(uploadId, 1, lastPart);
+
+        await subject.storage.abortMultipartUpload('t1/big.bin', uploadId);
+        await subject.storage.abortMultipartUpload('t1/big.bin', uploadId);
+
+        await expect(
+          subject.storage.completeMultipartUpload('t1/big.bin', uploadId, 1),
+        ).resolves.toBe(false);
+        await expect(subject.storage.head('t1/big.bin')).resolves.toBeNull();
+      });
+
+      it('rejects a part link out of range', async () => {
+        await expect(
+          subject.storage.createPartUploadUrl('t1/big.bin', {
+            uploadId: 'any',
+            partNumber: 0,
+            size: 1,
+            expiresInMs: DurationMs.Minute,
+          }),
+        ).rejects.toBeInstanceOf(InvalidFileRequestError);
+      });
     });
 
     it('serves the bytes through a download link, as an attachment when named', async () => {

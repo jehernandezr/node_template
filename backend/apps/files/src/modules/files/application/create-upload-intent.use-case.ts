@@ -10,12 +10,17 @@ import {
 } from '@platform/kernel';
 import { QuotaChecker, QuotaExceededError } from '@platform/quotas';
 import { FilesDefaults } from '../../../shared/constants/files-defaults.constants.ts';
+import { UploadParts } from '../../../shared/utils/upload-parts.ts';
 import { FileRecord } from '../domain/file-record.ts';
 import { FileRecordRepository } from '../ports/file-record.repository.ts';
 import type { CreateUploadIntentInput } from './create-upload-intent.input.ts';
 import { FileViews } from './file-views.ts';
 
-/** Registers a file pending its upload and signs the link the client uploads the bytes to. */
+/**
+ * Registers a file pending its upload and signs the link the client uploads the bytes to. A file above
+ * `FilesLimits.singleUploadMaxBytes` goes up in parts: the storage opens a multipart upload, kept on the record, and
+ * every part gets its own link.
+ */
 @Injectable()
 export class CreateUploadIntentUseCase {
   constructor(
@@ -28,22 +33,28 @@ export class CreateUploadIntentUseCase {
   ) {}
 
   /**
-   * Stores the record, then signs an upload link bound to its key, type and size. With a `storage_gb` limit in the
-   * tenant's plan, the ready files and the pending intents plus this one must fit in it.
+   * Stores the record, then signs an upload link bound to its key, type and size, or one link per part. With a
+   * `storage_gb` limit in the tenant's plan, the ready files and the pending intents plus this one must fit in it.
    * @param input Tenant, author and what the client will upload.
-   * @returns The pending file and its upload link.
+   * @returns The pending file and its upload link or part links.
    * @throws QuotaExceededError when the file does not fit in the plan's storage.
    */
   async execute(input: CreateUploadIntentInput): Promise<UploadIntent> {
     await this.enforceStorage(input.tenantId, input.size);
+    const id = this.ids.next().toString();
+    const key = FileRecord.storageKeyOf(input.tenantId, id);
+    const multipartUploadId = UploadParts.isMultipart(input.size)
+      ? await this.storage.startMultipartUpload(key, input.contentType)
+      : undefined;
     const record = await this.transactions.runInTransaction(() =>
       this.files.insert(
         FileRecord.create({
-          id: this.ids.next().toString(),
+          id,
           fileName: input.fileName,
           contentType: input.contentType,
           size: input.size,
           ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
+          ...(multipartUploadId === undefined ? {} : { multipartUploadId }),
           ...(input.retentionDays === undefined
             ? {}
             : { retentionDays: input.retentionDays }),
@@ -52,15 +63,26 @@ export class CreateUploadIntentUseCase {
         }),
       ),
     );
-    const upload = await this.storage.createUploadUrl(
-      record.storageKey(input.tenantId),
-      {
-        contentType: input.contentType,
-        size: input.size,
-        expiresInMs: FilesLimits.uploadLinkSeconds * DurationMs.Second,
-        ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
-      },
-    );
+    const expiresInMs = FilesLimits.uploadLinkSeconds * DurationMs.Second;
+    if (multipartUploadId !== undefined) {
+      const parts = await Promise.all(
+        Array.from({ length: UploadParts.count(input.size) }, (_, index) =>
+          this.storage.createPartUploadUrl(key, {
+            uploadId: multipartUploadId,
+            partNumber: index + 1,
+            size: UploadParts.sizeOf(input.size, index + 1),
+            expiresInMs,
+          }),
+        ),
+      );
+      return { file: FileViews.of(record), parts: parts.map(FileViews.link) };
+    }
+    const upload = await this.storage.createUploadUrl(key, {
+      contentType: input.contentType,
+      size: input.size,
+      expiresInMs,
+      ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
+    });
     return { file: FileViews.of(record), upload: FileViews.link(upload) };
   }
 

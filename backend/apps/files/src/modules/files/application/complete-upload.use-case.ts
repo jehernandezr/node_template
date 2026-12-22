@@ -4,18 +4,20 @@ import {
   FileStatus,
   type StoredFileView,
 } from '@contracts/files';
-import { FileStorage } from '@platform/files';
+import { FileStorage, type StoredFileHead } from '@platform/files';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { FilesError } from '../domain/files.error.ts';
 import { FileRecordRepository } from '../ports/file-record.repository.ts';
 import type { FileCommandInput } from './file-command.input.ts';
+import { UploadParts } from '../../../shared/utils/upload-parts.ts';
 import { FileViews } from './file-views.ts';
 
 /**
- * Checks what the client uploaded against what it declared. A match makes the
- * file `Ready` and publishes `FileReady`; a mismatch rejects it and deletes the
- * bytes. Repeating it on a ready file returns the file.
+ * Checks what the client uploaded against what it declared, after joining the
+ * parts of a multipart upload. A match makes the file `Ready` and publishes
+ * `FileReady`; a mismatch rejects it and deletes the bytes. Repeating it on a
+ * ready file returns the file.
  */
 @Injectable()
 export class CompleteUploadUseCase {
@@ -31,7 +33,8 @@ export class CompleteUploadUseCase {
    * Accepts or rejects the upload of a file.
    * @param input Tenant, actor and file.
    * @returns The ready file.
-   * @throws FilesError `FILE.NOT_FOUND`, `UPLOAD.MISSING` when nothing was uploaded, or `UPLOAD.MISMATCH` when the file is rejected.
+   * @throws FilesError `FILE.NOT_FOUND`, `UPLOAD.MISSING` when nothing was uploaded or a part is missing, or
+   *   `UPLOAD.MISMATCH` when the file is rejected.
    */
   async execute(input: FileCommandInput): Promise<StoredFileView> {
     const found = await this.files.find(input.fileId);
@@ -40,7 +43,11 @@ export class CompleteUploadUseCase {
     }
     const key = found.storageKey(input.tenantId);
     if (found.status === FileStatus.PendingUpload) {
-      const uploaded = await this.storage.head(key);
+      const uploaded = await this.uploaded(
+        key,
+        found.multipartUploadId,
+        found.size,
+      );
       if (uploaded === null) {
         throw FilesError.uploadMissing();
       }
@@ -76,6 +83,27 @@ export class CompleteUploadUseCase {
       found.status,
       FileViews.of(found),
     );
+  }
+
+  /**
+   * What the storage holds under the key. A multipart upload is joined first, unless a completion that failed after
+   * joining it already did; while a part is missing there is nothing yet.
+   */
+  private async uploaded(
+    key: string,
+    multipartUploadId: string | null,
+    size: number,
+  ): Promise<StoredFileHead | null> {
+    const head = await this.storage.head(key);
+    if (head !== null || multipartUploadId === null) {
+      return head;
+    }
+    const joined = await this.storage.completeMultipartUpload(
+      key,
+      multipartUploadId,
+      UploadParts.count(size),
+    );
+    return joined ? this.storage.head(key) : null;
   }
 
   private static viewOrReject(
