@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { AcceptanceCodes } from './application/acceptance-codes.ts';
 import { IssueAcceptanceCodeUseCase } from './application/issue-acceptance-code.use-case.ts';
+import { PurgeExpiredCodesUseCase } from './application/purge-expired-codes.use-case.ts';
+import { PurgeExpiredCodesJob } from './handlers/purge-expired-codes.job.ts';
 import { AcceptAgreementUseCase } from './application/accept-agreement.use-case.ts';
 import { ListAcceptancesUseCase } from './application/list-acceptances.use-case.ts';
 import { ListAgreementsUseCase } from './application/list-agreements.use-case.ts';
@@ -63,6 +65,8 @@ import { UserAcceptanceStore } from './ports/user-acceptance-store.ts';
     SubjectAcceptances,
     AcceptanceCodes,
     IssueAcceptanceCodeUseCase,
+    PurgeExpiredCodesUseCase,
+    PurgeExpiredCodesJob,
     PublishAgreementVersionUseCase,
     ListAgreementsUseCase,
     PendingAgreementsUseCase,

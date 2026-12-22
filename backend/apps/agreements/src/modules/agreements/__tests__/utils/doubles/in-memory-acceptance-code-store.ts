@@ -29,4 +29,12 @@ export class InMemoryAcceptanceCodeStore extends AcceptanceCodeStore {
   override async save(code: AcceptanceCode): Promise<void> {
     this.codes.set(code.id, code);
   }
+
+  override async purgeExpired(before: Date): Promise<number> {
+    const expired = [...this.codes.values()].filter(
+      (code) => code.expiresAt < before,
+    );
+    expired.forEach((code) => this.codes.delete(code.id));
+    return expired.length;
+  }
 }

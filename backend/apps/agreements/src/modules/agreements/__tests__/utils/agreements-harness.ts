@@ -23,6 +23,7 @@ import { AcceptAgreementUseCase } from '../../application/accept-agreement.use-c
 import { ListAcceptancesUseCase } from '../../application/list-acceptances.use-case.ts';
 import { ListAgreementsUseCase } from '../../application/list-agreements.use-case.ts';
 import { PendingAgreementsUseCase } from '../../application/pending-agreements.use-case.ts';
+import { PurgeExpiredCodesUseCase } from '../../application/purge-expired-codes.use-case.ts';
 import { PublishAgreementVersionUseCase } from '../../application/publish-agreement-version.use-case.ts';
 import { RevokeAgreementUseCase } from '../../application/revoke-agreement.use-case.ts';
 import { SubjectAcceptances } from '../../application/subject-acceptances.ts';
@@ -112,6 +113,10 @@ export class AgreementsHarness {
     this.clock,
   );
   readonly acceptancesOf = new ListAcceptancesUseCase(this.acceptances);
+  readonly purgeCodes = new PurgeExpiredCodesUseCase(
+    this.codeStore,
+    this.clock,
+  );
 
   /**
    * The SHA-256 of a document text, as the contract writes it.

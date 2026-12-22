@@ -65,4 +65,13 @@ export class AgreementsTestApp {
   internal(): InternalRpcsClient {
     return this.app.internal();
   }
+
+  /**
+   * A provider of the running service.
+   * @param token Its class.
+   * @returns The provider.
+   */
+  get<T>(token: abstract new (...args: never[]) => T): T {
+    return this.app.get(token);
+  }
 }

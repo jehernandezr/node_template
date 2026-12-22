@@ -1,11 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
-import { RepositoryKit, UserShardRepository } from '@platform/persistence';
+import {
+  RepositoryKit,
+  TenantMaintenanceSession,
+  TenantWriteFence,
+  UserShardRepository,
+} from '@platform/persistence';
+import { LessThan } from 'typeorm';
 import { AcceptanceCode } from '../domain/acceptance-code.ts';
 import { AcceptanceCodeStore } from '../ports/acceptance-code-store.ts';
 import { AcceptanceCodeEntity } from './entities/acceptance-code.entity.ts';
 
-/** `AcceptanceCodeStore` over `acceptance_codes` in the person's shard. */
+/**
+ * `AcceptanceCodeStore` over `acceptance_codes` in the person's shard. The purge walks the shards in maintenance
+ * transactions and skips the rows a moved tenant left behind.
+ */
 @Injectable()
 export class TypeOrmAcceptanceCodeStore
   extends UserShardRepository
@@ -13,7 +22,10 @@ export class TypeOrmAcceptanceCodeStore
 {
   private owner: string | null = null;
 
-  constructor(kit: RepositoryKit) {
+  constructor(
+    kit: RepositoryKit,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super(kit);
   }
 
@@ -51,6 +63,17 @@ export class TypeOrmAcceptanceCodeStore
         { attempts: code.attempts, usedAt: code.usedAt },
       ),
     );
+  }
+
+  async purgeExpired(before: Date): Promise<number> {
+    const outcome = await this.maintenance.everyShard(async (manager) => {
+      const result = await manager.delete(AcceptanceCodeEntity, {
+        homeTenantId: TenantWriteFence.unfencedTenant(),
+        expiresAt: LessThan(before),
+      });
+      return result.affected ?? 0;
+    });
+    return outcome.results.reduce((sum, shard) => sum + shard.value, 0);
   }
 
   private static rowOf(code: AcceptanceCode): AcceptanceCodeEntity {

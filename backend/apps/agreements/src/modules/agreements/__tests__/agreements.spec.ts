@@ -364,6 +364,25 @@ describe('agreements', () => {
       ).rejects.toMatchObject({ code: AgreementsErrorCode.CodeNotNeeded });
       expect(h.mailer.sent.size).toBe(0);
     });
+
+    it('purges the codes a day after they expire, used or not', async () => {
+      const v1 = await signed(h);
+      await h.issueCode.execute(ANA, v1.versionId);
+      const used = await h.issueCode.execute(ANA, v1.versionId);
+      await acceptWith(v1, {
+        codeId: used.codeId,
+        code: h.mailer.codeOf(used.codeId),
+      });
+      const ttl = AgreementsLimits.codeTtlMinutes * DurationMs.Minute;
+
+      h.clock.advance(ttl + DurationMs.Day - DurationMs.Minute);
+      const early = await h.purgeCodes.execute();
+      h.clock.advance(2 * DurationMs.Minute);
+      const late = await h.purgeCodes.execute();
+
+      expect([early, late]).toEqual([0, 2]);
+      expect(h.codeStore.codes.size).toBe(0);
+    });
   });
 
   describe('signing with a device', () => {
