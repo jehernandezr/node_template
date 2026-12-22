@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
 import 'package:mf_backoffice/src/data/company_console_repository.dart';
+import 'package:mf_backoffice/src/data/agreements_repository.dart';
 import 'package:mf_backoffice/src/data/feature_flags_repository.dart';
 import 'package:mf_backoffice/src/data/scheduled_jobs_repository.dart';
 import 'package:shell_core/shell_core.dart';
@@ -66,8 +67,8 @@ final class BackofficeHarness {
   /// The manifest's own access rule is the shell's job and is not applied
   /// here; the sub-route rules (`ScreenRoute.access`) and the in-screen checks
   /// are. [manifest] is the demo manifest unless a test mounts the live one.
-  /// When [repository], [consoleRepository], [jobsRepository] or
-  /// [flagsRepository] is set, the scope returns
+  /// When [repository], [consoleRepository], [jobsRepository],
+  /// [flagsRepository] or [agreementsRepository] is set, the scope returns
   /// it instead of the demo one. [size] and [textScale] set the surface and the text scale. With
   /// [settle] false it only waits for the deferred library, so a screen that
   /// stays loading can be inspected.
@@ -79,6 +80,7 @@ final class BackofficeHarness {
     CompanyConsoleRepository? consoleRepository,
     ScheduledJobsRepository? jobsRepository,
     FeatureFlagsRepository? flagsRepository,
+    AgreementsRepository? agreementsRepository,
     MicrofrontendScope? scope,
     Locale locale = const Locale('es'),
     Size size = const Size(1280, 1600),
@@ -100,6 +102,9 @@ final class BackofficeHarness {
     }
     if (flagsRepository != null) {
       identity.get<FeatureFlagsRepository>((_) => flagsRepository);
+    }
+    if (agreementsRepository != null) {
+      identity.get<AgreementsRepository>((_) => agreementsRepository);
     }
     final router = GoRouter(
       initialLocation: location,

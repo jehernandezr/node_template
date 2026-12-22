@@ -4,6 +4,10 @@ import {
   BackofficeApiScheduledJobRpcs,
   type ServiceScheduledJobs,
 } from '@contracts/backoffice-api';
+import {
+  agreementsContract,
+  AgreementsScheduledJobRpcs,
+} from '@contracts/agreements';
 import { billingContract, BillingScheduledJobRpcs } from '@contracts/billing';
 import { filesContract, FilesScheduledJobRpcs } from '@contracts/files';
 import {
@@ -43,6 +47,7 @@ export class InternalServiceJobs extends ServiceJobs {
       [tasksContract.service, TasksScheduledJobRpcs],
       [sagasContract.service, SagasScheduledJobRpcs],
       [filesContract.service, FilesScheduledJobRpcs],
+      [agreementsContract.service, AgreementsScheduledJobRpcs],
       [backofficeApiContract.service, BackofficeApiScheduledJobRpcs],
     ]);
 

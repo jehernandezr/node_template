@@ -30,6 +30,9 @@ abstract final class BackofficePaths {
   /// Segment of the feature flags, child of [root].
   static const String flagsSegment = 'flags';
 
+  /// Segment of the agreements, child of [root].
+  static const String agreementsSegment = 'agreements';
+
   /// Name of the service path parameter of a job.
   static const String serviceParam = 'service';
 
@@ -56,6 +59,9 @@ abstract final class BackofficePaths {
 
   /// Feature flags of each service.
   static const String flags = '$root/$flagsSegment';
+
+  /// Agreements and their versions.
+  static const String agreements = '$root/$agreementsSegment';
 
   /// Detail of the tenant [id].
   static String tenant(String id) => '$tenants/${Uri.encodeComponent(id)}';

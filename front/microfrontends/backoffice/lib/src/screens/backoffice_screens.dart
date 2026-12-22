@@ -6,8 +6,10 @@ import '../data/backoffice_repository.dart';
 import '../data/company_console_data.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import 'company_screen.dart';
+import '../data/agreements_data.dart';
 import '../data/feature_flags_data.dart';
 import '../data/scheduled_jobs_data.dart';
+import 'agreements_screen.dart';
 import 'dlq_screen.dart';
 import 'flags_screen.dart';
 import 'jobs_screen.dart';
@@ -111,6 +113,15 @@ abstract final class BackofficeScreens {
       repository: scope.repository(FeatureFlagsData.repository),
     ),
   );
+
+  /// Agreements and their versions. [live] hides the section navigation.
+  static Widget agreements(MicrofrontendScope scope, {bool live = false}) =>
+      _localized(
+        AgreementsScreen(
+          showSections: !live,
+          repository: scope.repository(AgreementsData.repository),
+        ),
+      );
 
   static BackofficeRepository _repository(MicrofrontendScope scope) =>
       scope.repository(BackofficeData.repository);

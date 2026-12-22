@@ -671,4 +671,117 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
   String flagsRuleDetail(String rollout, String source) {
     return '$rollout · $source';
   }
+
+  @override
+  String get navAgreements => 'Agreements';
+
+  @override
+  String get agreementsTitle => 'Agreements';
+
+  @override
+  String get agreementsSubtitle =>
+      'Terms, consents and contracts people and tenants accept. A published version never changes.';
+
+  @override
+  String get agreementsEmpty => 'No agreement has been published.';
+
+  @override
+  String get agreementsNew => 'New agreement';
+
+  @override
+  String get agreementsNewVersion => 'Publish a version';
+
+  @override
+  String get agreementsPublish => 'Publish';
+
+  @override
+  String agreementsPublished(int version) {
+    return 'Version $version was published.';
+  }
+
+  @override
+  String agreementsCardTitle(String title, String key) {
+    return '$title ($key)';
+  }
+
+  @override
+  String agreementsCardDetail(String type, String subject, String method) {
+    return '$type · accepted by $subject · $method';
+  }
+
+  @override
+  String get agreementsBlocking => 'Blocking';
+
+  @override
+  String get agreementsOptional => 'Optional';
+
+  @override
+  String get agreementsRevocable => 'Can be withdrawn';
+
+  @override
+  String get agreementsMajor => 'major';
+
+  @override
+  String get agreementsMinor => 'minor';
+
+  @override
+  String agreementsVersion(
+    int version,
+    String language,
+    String effective,
+    String change,
+    String audiences,
+  ) {
+    return 'v$version · $language · from $effective · $change · $audiences';
+  }
+
+  @override
+  String get agreementsEveryone => 'The version is published for everyone.';
+
+  @override
+  String get agreementsFieldKey => 'Key';
+
+  @override
+  String get agreementsFieldTitle => 'Title';
+
+  @override
+  String get agreementsFieldType => 'Type';
+
+  @override
+  String get agreementsFieldSubject => 'Accepted by';
+
+  @override
+  String get agreementsFieldMethod => 'Acceptance method';
+
+  @override
+  String get agreementsFieldBlocking => 'Blocks the product until accepted';
+
+  @override
+  String get agreementsFieldRevocable => 'Can be withdrawn';
+
+  @override
+  String get agreementsFieldFile => 'Document id in files';
+
+  @override
+  String get agreementsFieldSha256 => 'SHA-256 of the document (base64)';
+
+  @override
+  String get agreementsFieldLanguage => 'Language';
+
+  @override
+  String get agreementsFieldEffective => 'Effective date (YYYY-MM-DD, UTC)';
+
+  @override
+  String get agreementsFieldEffectiveError => 'A date as YYYY-MM-DD.';
+
+  @override
+  String get agreementsFieldMajor => 'Major change: everyone accepts it again';
+
+  @override
+  String get agreementsFieldGrace => 'Grace days before it blocks';
+
+  @override
+  String agreementsFieldGraceError(int max) {
+    return 'A whole number from 0 to $max.';
+  }
 }

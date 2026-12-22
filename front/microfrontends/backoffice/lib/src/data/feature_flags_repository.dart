@@ -17,6 +17,7 @@ abstract interface class FeatureFlagsRepository implements ScopedResource {
     'tasks',
     'sagas',
     'files',
+    'agreements',
     'backoffice-api',
   ];
 

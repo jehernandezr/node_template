@@ -3,6 +3,8 @@ import {
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
   defineTenantMoveRpcs,
+  defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
 } from '@contracts/platform';
 import { AgreementsLimits } from './constants/agreements.constants.ts';
 import {
@@ -42,6 +44,12 @@ export const AgreementsTenantDirectoryRpcs =
 /** The agreements tenant directory describe call, with its exact type to register and call it. */
 export const AgreementsTenantDirectoryDescribeRpc =
   defineTenantDirectoryDescribeRpc('agreements');
+
+/** The scheduled job RPCs of agreements, with their exact type to register and call them. */
+export const AgreementsScheduledJobRpcs = defineScheduledJobRpcs('agreements');
+
+/** The feature flag RPCs of agreements, with their exact type to register and call them. */
+export const AgreementsFeatureFlagRpcs = defineFeatureFlagRpcs('agreements');
 
 /** Contract of the agreements service: versioned documents a person or a tenant accepts, with evidence. */
 export const agreementsContract = defineServiceContract({
@@ -103,6 +111,8 @@ export const agreementsContract = defineServiceContract({
     ...AgreementsTenantMoveRpcs,
     ...AgreementsTenantDirectoryRpcs,
     tenantDirectoryDescribe: AgreementsTenantDirectoryDescribeRpc,
+    ...AgreementsScheduledJobRpcs,
+    ...AgreementsFeatureFlagRpcs,
     publishVersion: internal.PublishAgreementVersionRpc,
     listAgreements: internal.ListAgreementsRpc,
     checkPending: internal.CheckPendingAgreementsRpc,

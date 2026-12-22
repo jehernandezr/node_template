@@ -163,6 +163,12 @@
           "name": "TenantDirectoryDescribe",
           "value": "agreements.tenant-directory.describe.v1"
         },
+        { "name": "ScheduledJobsList", "value": "agreements.jobs.list.v1" },
+        { "name": "ScheduledJobRuns", "value": "agreements.jobs.runs.v1" },
+        { "name": "ScheduledJobRun", "value": "agreements.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "agreements.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "agreements.flags.put.v1" },
+        { "name": "FeatureFlagRemove", "value": "agreements.flags.remove.v1" },
         { "name": "PublishVersion", "value": "agreements.versions.publish.v1" },
         { "name": "ListAgreements", "value": "agreements.agreements.list.v1" },
         { "name": "CheckPending", "value": "agreements.pending.check.v1" }
@@ -1087,6 +1093,104 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Reads the region, status, ownership, version and shards with their instances where agreements routes a tenant."
+    },
+    {
+      "name": "scheduledJobsList",
+      "id": "agreements.jobs.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the scheduled jobs of agreements with their schedule and latest run."
+    },
+    {
+      "name": "scheduledJobRuns",
+      "id": "agreements.jobs.runs.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRuns"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Reads the latest runs of a scheduled job of agreements, newest first."
+    },
+    {
+      "name": "scheduledJobRun",
+      "id": "agreements.jobs.run.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ScheduledJobManualRun"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A job run does work its schedule would do anyway and every job tolerates running again: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Starts a manual run of a scheduled job of agreements without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "agreements.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of agreements, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "agreements.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of agreements, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "agreements.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of agreements; its configured rule, if any, applies again."
     },
     {
       "name": "publishVersion",

@@ -172,6 +172,12 @@ enum BackofficeOperation {
 
   /// Removing the stored rule of a feature flag.
   removeServiceFlag,
+
+  /// Listing the agreements with their versions.
+  listAgreements,
+
+  /// Publishing a version of an agreement.
+  publishAgreementVersion,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.
@@ -193,6 +199,9 @@ enum BackofficeSection {
 
   /// The feature flags of each service.
   flags,
+
+  /// The agreements people and tenants accept.
+  agreements,
 }
 
 /// What started a run of a scheduled job.

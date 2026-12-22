@@ -33,4 +33,6 @@ export enum BackofficeApiRoute {
   ListServiceFlags = 'backoffice-api.flag.list',
   PutServiceFlag = 'backoffice-api.flag.put',
   RemoveServiceFlag = 'backoffice-api.flag.remove',
+  ListAgreements = 'backoffice-api.agreement.list',
+  PublishAgreementVersion = 'backoffice-api.agreement.publish',
 }

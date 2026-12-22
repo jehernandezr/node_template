@@ -10,4 +10,10 @@ export enum __Name__Rpc {
   TenantDirectoryPlace = '__name__.tenant-directory.place.v1',
   TenantDirectoryRemove = '__name__.tenant-directory.remove.v1',
   TenantDirectoryDescribe = '__name__.tenant-directory.describe.v1',
+  ScheduledJobsList = '__name__.jobs.list.v1',
+  ScheduledJobRuns = '__name__.jobs.runs.v1',
+  ScheduledJobRun = '__name__.jobs.run.v1',
+  FeatureFlagsList = '__name__.flags.list.v1',
+  FeatureFlagPut = '__name__.flags.put.v1',
+  FeatureFlagRemove = '__name__.flags.remove.v1',
 }

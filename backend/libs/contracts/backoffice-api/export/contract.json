@@ -84,7 +84,12 @@
         { "name": "RunScheduledJob", "value": "backoffice-api.job.run" },
         { "name": "ListServiceFlags", "value": "backoffice-api.flag.list" },
         { "name": "PutServiceFlag", "value": "backoffice-api.flag.put" },
-        { "name": "RemoveServiceFlag", "value": "backoffice-api.flag.remove" }
+        { "name": "RemoveServiceFlag", "value": "backoffice-api.flag.remove" },
+        { "name": "ListAgreements", "value": "backoffice-api.agreement.list" },
+        {
+          "name": "PublishAgreementVersion",
+          "value": "backoffice-api.agreement.publish"
+        }
       ]
     }
   },
@@ -829,6 +834,68 @@
       ],
       "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
       "description": "Removes the stored rule of a feature flag of a service."
+    },
+    {
+      "name": "listAgreements",
+      "id": "backoffice-api.agreement.list",
+      "method": "GET",
+      "path": "/v1/agreements",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": {
+        "$ref": "../../agreements/export/contract.json#/schemas/AgreementList"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Lists every agreement with its versions."
+    },
+    {
+      "name": "publishAgreementVersion",
+      "id": "backoffice-api.agreement.publish",
+      "method": "POST",
+      "path": "/v1/agreements/versions",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../agreements/export/contract.json#/schemas/PublishAgreementVersionInput"
+      },
+      "response": {
+        "$ref": "../../agreements/export/contract.json#/schemas/AgreementVersionView"
+      },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE",
+        "PLATFORM.CONFLICT.VERSION_MISMATCH"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Publishes a version of an agreement."
     }
   ],
   "calls": [

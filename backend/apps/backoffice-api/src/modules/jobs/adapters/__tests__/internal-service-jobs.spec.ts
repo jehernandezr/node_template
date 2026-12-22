@@ -1,3 +1,4 @@
+import { AgreementsScheduledJobRpcs } from '@contracts/agreements';
 import {
   backofficeApiContract,
   BackofficeApiScheduledJobRpcs,
@@ -33,6 +34,7 @@ const ALL: readonly ScheduledJobRpcs[] = [
   SagasScheduledJobRpcs,
   FilesScheduledJobRpcs,
   BackofficeApiScheduledJobRpcs,
+  AgreementsScheduledJobRpcs,
 ];
 
 /** A service with one interval job and no runs. */
