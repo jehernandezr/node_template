@@ -802,7 +802,7 @@ Retries only apply to operations marked as idempotent, and each dependency has i
 - In-house liveness and readiness **health checks**, without `@nestjs/terminus` (F4 design, section 9); an instance without its critical dependencies leaves the load balancer. Valkey is not one of them.
 - **Infrastructure**: RDS and Valkey in Multi-AZ with automatic failover in staging and prod.
 - Each policy emits metrics and spans (circuit state, retries, rejections).
-- **Failure tests** (planned, not built): Toxiproxy between the services and their dependencies in integration, to inject latency and outages.
+- **Failure tests**: `ToxiproxyServer` (`@platform/kernel/test-utils`) runs Toxiproxy in a container on the host network, between the code under test and the run's Postgres or Valkey, and makes a link slow, cuts it and brings it back. `postgres-failures.int.spec.ts` checks that a connection slower than `DB_CONNECT_TIMEOUT_MS` is given up, that an outage fails queries as transient and that the pool serves again once the link is back; `valkey-failures.int.spec.ts` checks that a slow reply fails as a timeout, that consecutive failures open the circuit so the next command fails at once, and that health is `Up` again after the outage. The service-level Valkey outage suites keep their in-process TCP proxy.
 
 **Bloom filters**
 

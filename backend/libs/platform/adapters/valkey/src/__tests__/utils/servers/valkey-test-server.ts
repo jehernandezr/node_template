@@ -81,12 +81,15 @@ export class ValkeyTestServer {
   /**
    * Opens a new connection as the service user and waits until it is ready, as a service's client is before it
    * serves: the first command then runs within the command deadline instead of also paying for the handshake.
+   * @param through Where to connect instead of the server, such as a Toxiproxy proxy in front of it.
    * @returns The connected client.
    */
-  async connect(): Promise<Valkey> {
+  async connect(
+    through: { readonly host: string; readonly port: number } = this,
+  ): Promise<Valkey> {
     const client = new Valkey({
-      host: this.host,
-      port: this.port,
+      host: through.host,
+      port: through.port,
       username: this.prefix,
       password: this.password,
       commandTimeout: 5_000,
