@@ -1,0 +1,240 @@
+import { Decimal, Money, RoundingMode } from '@platform/kernel';
+import { ConditionMatch } from './condition-match.ts';
+import { DiscountKind } from './discount-kind.enum.ts';
+import { PricingError } from './errors/pricing-error.ts';
+import type { PriceList } from './price-list.ts';
+import type { Promotion } from './promotion.ts';
+import type { LineTax, Quote, QuoteLine, TaxTotal } from './quote.ts';
+import type { QuoteLineRequest, QuoteRequest } from './quote-request.ts';
+import { TaxEffect } from './tax-effect.enum.ts';
+import type { TaxRule } from './tax-rule.ts';
+import type { TaxRuleBook } from './tax-rule-book.ts';
+import { ValidityWindow } from './validity-window.ts';
+
+/** A promotion with the discount it gives a line. */
+interface Offer {
+  readonly promotion: Promotion;
+  readonly discount: Decimal;
+}
+
+/**
+ * Prices a sale: the unit price of each line from the price list, the best promotion the line qualifies for (the
+ * largest discount, never two on one line), then its taxes. Amounts round half up to the minor unit of the currency
+ * per line and tax; with a tax-included price list the base is taken out of the price and any rounding remainder goes
+ * to the largest charged tax, so the line still totals its price.
+ */
+export class PriceCalculator {
+  private readonly digits: number;
+
+  /**
+   * @param prices Price list of the seller.
+   * @param promotions Promotions and coupons of the seller.
+   * @param taxes Tax rules of the seller.
+   */
+  constructor(
+    private readonly prices: PriceList,
+    private readonly promotions: readonly Promotion[],
+    private readonly taxes: TaxRuleBook,
+  ) {
+    this.digits = Money.fractionDigitsOf(prices.currency);
+  }
+
+  /**
+   * Prices every line and adds them up.
+   * @param request Lines, jurisdiction, date and coupon codes.
+   * @returns The quote, in the currency of the price list.
+   * @throws PricingError `ITEM_NOT_PRICED` for an item without a price, `INVALID_QUANTITY` for a bad quantity.
+   */
+  quote(request: QuoteRequest): Quote {
+    const lines = request.lines.map((line) => this.line(line, request));
+    const taxes = this.taxTotals(lines);
+    const sum = (pick: (line: QuoteLine) => Money): Money =>
+      Money.sum(lines.map(pick), this.prices.currency);
+    const total = sum((line) => line.total);
+    const withheld = Money.sum(
+      taxes
+        .filter((tax) => tax.effect === TaxEffect.Withheld)
+        .map((tax) => tax.amount),
+      this.prices.currency,
+    );
+    return {
+      currency: this.prices.currency,
+      lines,
+      subtotal: sum((line) => line.gross),
+      discount: sum((line) => line.discount),
+      base: sum((line) => line.base),
+      taxes,
+      total,
+      withheld,
+      payable: total.subtract(withheld),
+    };
+  }
+
+  private line(line: QuoteLineRequest, request: QuoteRequest): QuoteLine {
+    if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
+      throw PricingError.invalidQuantity(line.item, line.quantity);
+    }
+    const unit = this.prices.priceOf(line.item, line.attributes, request.at);
+    if (unit === null) {
+      throw PricingError.itemNotPriced(line.item, request.at);
+    }
+    const gross = unit.multiply(Decimal.fromInteger(line.quantity));
+    const offer = this.bestOffer(line, unit, gross, request);
+    const discount = offer === null ? Decimal.zero() : offer.discount;
+    const net = this.round(gross.subtract(discount));
+    const rules = this.taxes.applicable(
+      line.category,
+      request.jurisdiction,
+      unit,
+      request.at,
+    );
+    const { base, taxes } = this.taxesOf(net, rules);
+    const charged = taxes
+      .filter((tax) => tax.effect === TaxEffect.Charged)
+      .reduce((sum, tax) => sum.add(tax.amount), this.money(base));
+    return {
+      item: line.item,
+      quantity: line.quantity,
+      unitPrice: this.money(unit),
+      gross: this.money(gross),
+      discount: this.money(discount),
+      promotionId: offer === null ? null : offer.promotion.promotionId,
+      base: this.money(base),
+      taxes,
+      total: charged,
+    };
+  }
+
+  private bestOffer(
+    line: QuoteLineRequest,
+    unit: Decimal,
+    gross: Decimal,
+    request: QuoteRequest,
+  ): Offer | null {
+    const offers = this.promotions
+      .filter(
+        (promotion) =>
+          ValidityWindow.covers(promotion, request.at) &&
+          (promotion.items === null || promotion.items.includes(line.item)) &&
+          ConditionMatch.satisfies(promotion.conditions, line.attributes) &&
+          (promotion.code === null || request.codes.includes(promotion.code)) &&
+          line.quantity >= promotion.minimumQuantity,
+      )
+      .map((promotion) => ({
+        promotion,
+        discount: this.discountOf(promotion, unit, gross, line.quantity),
+      }))
+      .filter((offer) => !offer.discount.isZero())
+      .sort(
+        (a, b) =>
+          b.discount.compareTo(a.discount) ||
+          a.promotion.promotionId.localeCompare(b.promotion.promotionId),
+      );
+    return offers[0] ?? null;
+  }
+
+  private discountOf(
+    promotion: Promotion,
+    unit: Decimal,
+    gross: Decimal,
+    quantity: number,
+  ): Decimal {
+    if (promotion.kind === DiscountKind.Percent) {
+      const off = this.round(gross.multiply(promotion.value));
+      return off.compareTo(gross) > 0 ? gross : off;
+    }
+    const perUnit =
+      promotion.value.compareTo(unit) > 0 ? unit : promotion.value;
+    return this.round(perUnit.multiply(Decimal.fromInteger(quantity)));
+  }
+
+  private taxesOf(
+    net: Decimal,
+    rules: readonly TaxRule[],
+  ): { base: Decimal; taxes: LineTax[] } {
+    const chargedRate = rules
+      .filter((rule) => rule.effect === TaxEffect.Charged)
+      .reduce((sum, rule) => sum.add(rule.rate), Decimal.zero());
+    const base = this.prices.taxIncluded
+      ? net.divide(
+          Decimal.fromInteger(1).add(chargedRate),
+          this.digits,
+          RoundingMode.HalfUp,
+        )
+      : net;
+    const amounts = rules.map((rule) => this.round(base.multiply(rule.rate)));
+    if (this.prices.taxIncluded) {
+      this.absorbRemainder(net, base, rules, amounts);
+    }
+    return {
+      base,
+      taxes: rules.map((rule, index) => ({
+        tax: rule.tax,
+        effect: rule.effect,
+        rate: rule.rate,
+        base: this.money(base),
+        amount: this.money(amounts[index] ?? Decimal.zero()),
+      })),
+    };
+  }
+
+  private absorbRemainder(
+    net: Decimal,
+    base: Decimal,
+    rules: readonly TaxRule[],
+    amounts: Decimal[],
+  ): void {
+    const charged = rules
+      .map((rule, index) => ({ rule, index }))
+      .filter(({ rule }) => rule.effect === TaxEffect.Charged);
+    if (charged.length === 0) {
+      return;
+    }
+    const remainder = charged.reduce(
+      (left, { index }) => left.subtract(amounts[index] ?? Decimal.zero()),
+      net.subtract(base),
+    );
+    const largest = charged.reduce((best, entry) =>
+      (amounts[entry.index] ?? Decimal.zero()).compareTo(
+        amounts[best.index] ?? Decimal.zero(),
+      ) > 0
+        ? entry
+        : best,
+    );
+    amounts[largest.index] = (amounts[largest.index] ?? Decimal.zero()).add(
+      remainder,
+    );
+  }
+
+  private taxTotals(lines: readonly QuoteLine[]): TaxTotal[] {
+    const totals = new Map<string, TaxTotal>();
+    for (const tax of lines.flatMap((line) => line.taxes)) {
+      const key = `${tax.effect}:${tax.tax}`;
+      const sofar = totals.get(key);
+      totals.set(
+        key,
+        sofar === undefined
+          ? {
+              tax: tax.tax,
+              effect: tax.effect,
+              base: tax.base,
+              amount: tax.amount,
+            }
+          : {
+              ...sofar,
+              base: sofar.base.add(tax.base),
+              amount: sofar.amount.add(tax.amount),
+            },
+      );
+    }
+    return [...totals.values()];
+  }
+
+  private round(value: Decimal): Decimal {
+    return value.round(this.digits, RoundingMode.HalfUp);
+  }
+
+  private money(value: Decimal): Money {
+    return value.toMoney(this.prices.currency, RoundingMode.HalfUp);
+  }
+}
