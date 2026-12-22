@@ -209,6 +209,7 @@
       ],
       "@platform/service": ["./libs/platform/service/src/index.ts"],
       "@platform/service/nest": ["./libs/platform/service/src/nest/index.ts"],
+      "@platform/keys": ["./libs/platform/keys/src/index.ts"],
       "@platform/webhooks": ["./libs/platform/webhooks/src/index.ts"],
       "@platform/tenant-move": ["./libs/platform/tenant-move/src/index.ts"],
       "@platform/tenant-move/nest": [

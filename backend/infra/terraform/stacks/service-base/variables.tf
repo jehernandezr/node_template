@@ -215,3 +215,12 @@ variable "topology_file" {
   type        = string
   default     = "../../topology.json"
 }
+
+variable "keys" {
+  description = "KMS keys of the service for @platform/keys: data issues the data keys of FieldCipher (KEYS_DATA_KEY_ARN), signing signs the tokens of TokenSigner (KEYS_SIGNING_KEY_ARN). Every component but migrate uses them."
+  type = object({
+    data    = optional(bool, false)
+    signing = optional(bool, false)
+  })
+  default = {}
+}

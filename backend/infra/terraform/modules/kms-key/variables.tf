@@ -13,6 +13,17 @@ variable "description" {
   type        = string
 }
 
+variable "key_spec" {
+  description = "SYMMETRIC_DEFAULT for encryption, or ECC_NIST_P256 for an asymmetric signing key. Only a symmetric key rotates."
+  type        = string
+  default     = "SYMMETRIC_DEFAULT"
+
+  validation {
+    condition     = contains(["SYMMETRIC_DEFAULT", "ECC_NIST_P256"], var.key_spec)
+    error_message = "key_spec is SYMMETRIC_DEFAULT or ECC_NIST_P256."
+  }
+}
+
 variable "log_group_arns" {
   description = "ARN patterns of the log groups that CloudWatch Logs can encrypt with the key (* allowed). Empty gives CloudWatch Logs no access."
   type        = list(string)

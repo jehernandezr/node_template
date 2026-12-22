@@ -1486,3 +1486,44 @@ run "head_sampling_keeps_every_trace_in_dev_and_one_in_twenty_in_prod" {
     error_message = "Without OpenObserve the SDK stays off instead of exporting nowhere."
   }
 }
+
+run "keys_reach_every_component_but_migrate" {
+  command = apply
+
+  variables {
+    api     = { runtime = "fargate" }
+    workers = { commands = { queue = "identity-commands" } }
+    keys    = { data = true, signing = true }
+  }
+
+  assert {
+    condition     = alltrue([for key in ["api", "worker-commands", "one-off"] : contains(keys(local.policies[key]), "keys") && length(local.component_environment[key]["KEYS_DATA_KEY_ARN"]) > 0 && length(local.component_environment[key]["KEYS_SIGNING_KEY_ARN"]) > 0])
+    error_message = "Every runtime component uses the data and signing keys and knows their ARNs."
+  }
+
+  assert {
+    condition     = !contains(keys(local.policies["migrate"]), "keys") && !contains(keys(local.component_environment["migrate"]), "KEYS_DATA_KEY_ARN")
+    error_message = "Migrate neither encrypts fields nor signs tokens."
+  }
+
+  assert {
+    condition = jsondecode(local.policies["api"]["keys"]).Statement == [
+      { Sid = "FieldDataKeys", Effect = "Allow", Action = ["kms:GenerateDataKey", "kms:Decrypt"], Resource = module.data_kms[0].arn },
+      { Sid = "SignTokens", Effect = "Allow", Action = ["kms:Sign", "kms:GetPublicKey"], Resource = module.signing_kms[0].arn },
+    ]
+    error_message = "The data key only issues and unwraps data keys, and the signing key only signs and shows its public key."
+  }
+}
+
+run "no_keys_unless_asked" {
+  command = plan
+
+  variables {
+    api = { runtime = "fargate" }
+  }
+
+  assert {
+    condition     = length(module.data_kms) == 0 && length(module.signing_kms) == 0 && !contains(keys(local.policies["api"]), "keys")
+    error_message = "A service without keys gets no KMS key and no grant."
+  }
+}

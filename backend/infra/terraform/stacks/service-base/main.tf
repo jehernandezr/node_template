@@ -338,6 +338,7 @@ locals {
       c.files && local.other_files_policy != null ? { files-other-regions = local.other_files_policy } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
       c.sms ? { sms-send = local.sms_send_policy } : {},
+      key == "migrate" ? {} : local.keys_policy,
       local.lattice_invoke_policy,
       local.function_invoke_policy,
       var.task_policies,
@@ -352,6 +353,7 @@ locals {
       c.files && try(local.platform.files_bucket.malware_protection, false) ? { FILES_MALWARE_SCAN = "guardduty" } : {},
       c.files && length(local.other_files_buckets) > 0 ? { FILES_REGION_BUCKETS = jsonencode(local.other_files_buckets) } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
+      key == "migrate" ? {} : local.keys_environment,
     )
   }
 
