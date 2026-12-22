@@ -79,6 +79,17 @@ export class InMemoryFileStorage extends FileStorage {
         };
   }
 
+  /**
+   * The keys stored under a prefix, in order.
+   * @param prefix Key prefix.
+   * @returns The keys.
+   */
+  keys(prefix: string): string[] {
+    return [...this.objects.keys()]
+      .filter((key) => key.startsWith(prefix))
+      .sort();
+  }
+
   override async delete(key: string): Promise<void> {
     this.objects.delete(FileKeys.key(key));
   }

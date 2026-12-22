@@ -366,6 +366,67 @@ run "files_only_where_asked" {
     condition     = local.component_environment["api"]["FILES_BUCKET"] == "nt-dev-files-123456789012" && !contains(keys(local.component_environment["worker-commands"]), "FILES_BUCKET")
     error_message = "Only the component with files receives FILES_BUCKET."
   }
+
+  assert {
+    condition     = !contains(keys(local.component_environment["api"]), "FILES_REGION_BUCKETS") && !contains(keys(local.policies["api"]), "files-other-regions")
+    error_message = "With one region there is no other bucket to reach."
+  }
+}
+
+run "files_reach_the_buckets_of_the_other_regions" {
+  command = plan
+
+  variables {
+    regions = {
+      us = { aws_region = "us-east-1", api_base_url = "https://api.example.test", issuer = "https://api.example.test" }
+      co = { aws_region = "sa-east-1", api_base_url = "https://co.api.example.test", issuer = "https://co.api.example.test" }
+    }
+    api     = { runtime = "fargate", files_access = true }
+    workers = { commands = { queue = "identity-commands" } }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        alarm_topic_arn = "arn:aws:sns:us-east-1:123456789012:nt-dev-alarms"
+        ecs_cluster     = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        observability   = null
+        http_api = {
+          id                       = "abc123"
+          execution_arn            = "arn:aws:execute-api:us-east-1:123456789012:abc123"
+          endpoint_host            = "abc123.execute-api.us-east-1.amazonaws.com"
+          authorizer_id            = "auth01"
+          origin_verify_secret_arn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-api/origin-verify-AbCdEf"
+          origin_verify_kms_arn    = "arn:aws:kms:us-east-1:123456789012:key/api"
+          vpc_link_id              = "vl-0123"
+        }
+        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api", arn_suffix = "app/nt-dev-api/1" }
+        realtime_alb = null
+        files_bucket = { name = "nt-dev-files-123456789012", read_write_policy_json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}" }
+        ses          = null
+
+        compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        internal_service_urls    = { for callee in ["billing", "files", "notifications", "reports", "tasks", "sagas"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "files", "notifications", "reports", "tasks", "sagas"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+      }
+    }
+  }
+
+  assert {
+    condition     = jsondecode(local.component_environment["api"]["FILES_REGION_BUCKETS"]) == { co = "nt-dev-files-sa-east-1-123456789012" } && !contains(keys(local.component_environment["worker-commands"]), "FILES_REGION_BUCKETS")
+    error_message = "The component with files receives the bucket of every other region, named as the files-bucket module names it."
+  }
+
+  assert {
+    condition     = contains(keys(local.policies["api"]), "files-other-regions") && !contains(keys(local.policies["worker-commands"]), "files-other-regions")
+    error_message = "Only the component with files may write to the buckets of the other regions."
+  }
+
+  assert {
+    condition     = jsondecode(local.policies["api"]["files-other-regions"]).Statement[2].Resource == ["arn:aws:kms:sa-east-1:123456789012:key/*"]
+    error_message = "The keys of the other regions are reached only in those regions, through the files alias."
+  }
 }
 
 run "sms_only_where_asked_and_never_to_a_topic" {

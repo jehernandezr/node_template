@@ -96,6 +96,37 @@ locals {
     issuer     = var.regions[code].issuer
   }])
 
+  # The files buckets of the other regions, named as the files-bucket module names them: a tenant that moves to another
+  # region takes its bytes there, so the components with files access write to those buckets too.
+  other_files_regions = { for code, r in var.regions : code => r.aws_region if r.aws_region != var.region }
+  other_files_buckets = { for code, aws_region in local.other_files_regions : code => "${var.name_prefix}-files-${aws_region}-${data.aws_caller_identity.current.account_id}" }
+  other_files_policy = length(local.other_files_buckets) == 0 ? null : jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "OtherRegionObjects"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:GetObjectTagging", "s3:PutObjectTagging"]
+        Resource = [for bucket in values(local.other_files_buckets) : "arn:${data.aws_partition.common.partition}:s3:::${bucket}/*"]
+      },
+      {
+        Sid      = "OtherRegionBuckets"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
+        Resource = [for bucket in values(local.other_files_buckets) : "arn:${data.aws_partition.common.partition}:s3:::${bucket}"]
+      },
+      {
+        Sid      = "OtherRegionKeys"
+        Effect   = "Allow"
+        Action   = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
+        Resource = [for aws_region in distinct(values(local.other_files_regions)) : "arn:${data.aws_partition.common.partition}:kms:${aws_region}:${data.aws_caller_identity.current.account_id}:key/*"]
+        Condition = {
+          "ForAnyValue:StringEquals" = { "kms:ResourceAliases" = "alias/${var.name_prefix}-files" }
+        }
+      },
+    ]
+  })
+
   # The one physical instance of the region: RDS Proxy as the primary and the replicas, read directly.
   db_instance = "main"
   db_primary  = { host = local.data.db.proxy_endpoint, port = local.data.db.port }
@@ -304,6 +335,7 @@ locals {
       },
       key == "one-off" && length(var.task_secrets) > 0 ? { task-secrets = local.task_secrets_policy } : {},
       c.files ? { files = try(local.platform.files_bucket.read_write_policy_json, "") } : {},
+      c.files && local.other_files_policy != null ? { files-other-regions = local.other_files_policy } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
       c.sms ? { sms-send = local.sms_send_policy } : {},
       local.lattice_invoke_policy,
@@ -313,11 +345,12 @@ locals {
   }
 
   # Variables of one component only: the files bucket where it asked for it, with its malware scan when GuardDuty
-  # protects it, and the queue of a worker or consumer.
+  # protects it and the buckets of the other regions, and the queue of a worker or consumer.
   component_environment = {
     for key, c in local.components : key => merge(
       c.files ? { FILES_BUCKET = try(local.platform.files_bucket.name, "") } : {},
       c.files && try(local.platform.files_bucket.malware_protection, false) ? { FILES_MALWARE_SCAN = "guardduty" } : {},
+      c.files && length(local.other_files_buckets) > 0 ? { FILES_REGION_BUCKETS = jsonencode(local.other_files_buckets) } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
     )
   }

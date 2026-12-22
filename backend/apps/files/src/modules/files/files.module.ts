@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
 import { S3FileStorageFactory } from '@platform/adapters-aws';
-import { FileStorage, MalwareScanner, ServedLinks } from '@platform/files';
+import {
+  FileStorage,
+  MalwareScanner,
+  RegionFileCopier,
+  ServedLinks,
+} from '@platform/files';
 import { ServedLinksController } from '@platform/files/nest';
 import { Clock } from '@platform/kernel';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { ServiceRegions } from '@platform/service';
 import { FilesSettings } from '../../files.settings.ts';
 import { FileRecordEntity } from './adapters/entities/file-record.entity.ts';
 import { FileStorageSelector } from './adapters/file-storage-selector.ts';
@@ -19,6 +25,7 @@ import { PurgeErasedUploadersUseCase } from './application/purge-erased-uploader
 import { ReportStorageUsageUseCase } from './application/report-storage-usage.use-case.ts';
 import { DeleteRetainedFilesUseCase } from './application/delete-retained-files.use-case.ts';
 import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
+import { RelocateTenantFilesUseCase } from './application/relocate-tenant-files.use-case.ts';
 import { ResolveMalwareScansUseCase } from './application/resolve-malware-scans.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
 import { GetFileUseCase } from './application/get-file.use-case.ts';
@@ -35,7 +42,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
 
 /**
  * files module: the file records, their use cases, the storage `FILES_STORAGE`
- * names and the malware scanner `FILES_MALWARE_SCAN` names. With `memory` it also serves its own signed links. `ServedLinksController`
+ * names, the malware scanner `FILES_MALWARE_SCAN` names and the copier of a tenant's bytes to another region. With `memory` it also serves its own signed links. `ServedLinksController`
  * is registered first: otherwise `GET /v1/files/{fileId}` takes `/v1/files/links`.
  */
 @Module({
@@ -67,6 +74,17 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
       inject: [FileStorageSelector, FilesSettings, ServedLinks],
     },
     {
+      provide: RegionFileCopier,
+      useFactory: (
+        selector: FileStorageSelector,
+        settings: FilesSettings,
+        regions: ServiceRegions,
+        storage: FileStorage,
+      ) => selector.copier(settings.values, regions.current(), storage),
+      inject: [FileStorageSelector, FilesSettings, ServiceRegions, FileStorage],
+    },
+    RelocateTenantFilesUseCase,
+    {
       provide: MalwareScanner,
       useFactory: (selector: FileStorageSelector, settings: FilesSettings) =>
         selector.scanner(settings.values),
@@ -91,6 +109,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     DeleteRetainedFilesUseCase,
     DeleteRetainedFilesJob,
   ],
+  exports: [RelocateTenantFilesUseCase],
 })
 export class FilesModule {
   /** Shard migrations of the module, in timestamp order. */

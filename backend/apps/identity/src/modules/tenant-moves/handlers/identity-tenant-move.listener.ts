@@ -11,7 +11,8 @@ import { TenantMoveLog } from '../ports/tenant-move-log.ts';
  * What identity does besides moving its rows: points to the target region the global indexes that lead to
  * a tenant or its users (slug, emails, passkeys and API key prefixes), and records in the log the move that
  * is cancelled. The switch is not recorded here: identity is the first of the services that point to the target, and
- * the last step of the saga, `FinishTenantMove`, records it when all of them have done so.
+ * the last step of the saga, `FinishTenantMove`, records it when all of them have done so. Identity keeps nothing
+ * outside its shards, so copying and cleaning up add nothing to the row transfer.
  */
 @Injectable()
 export class IdentityTenantMoveListener extends TenantMoveListener {
@@ -24,6 +25,10 @@ export class IdentityTenantMoveListener extends TenantMoveListener {
   ) {
     super();
   }
+
+  override async copying(): Promise<void> {}
+
+  override async cleanedUp(): Promise<void> {}
 
   override async switched(move: TenantMoveRef): Promise<void> {
     await this.tenants.relocate(move.tenantId, move.targetRegion);

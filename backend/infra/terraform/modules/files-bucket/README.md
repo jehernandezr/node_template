@@ -4,7 +4,7 @@ Private S3 bucket for user files. Clients upload and download with presigned URL
 
 ## What it creates
 
-- Bucket `<name_prefix>-files-<account>` with full public access block and `BucketOwnerEnforced` ownership.
+- Bucket `<name_prefix>-files-<aws_region>-<account>` (one per region, so service-base derives the other regions' names) with full public access block and `BucketOwnerEnforced` ownership.
 - SSE-KMS encryption with bucket key. The KMS key belongs to the module (yearly rotation) or is the one you pass in `kms_key_arn`.
 - Versioning, with expiration of noncurrent versions (90 days by default).
 - Lifecycle: aborts multipart uploads after 7 days, expires the `tmp/` prefix after 1 day (unconfirmed uploads) and moves to Intelligent-Tiering after 30 days.

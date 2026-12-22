@@ -64,6 +64,7 @@ export class TenantMoves {
    */
   async sync(move: TenantMoveRef): Promise<TenantMoveProgress> {
     const transfer = await this.transferOf(move);
+    await this.listener?.copying(move);
     const progress = await this.transfer.sync(transfer);
     if (!progress.caughtUp) {
       throw new TenantMoveError(
@@ -104,6 +105,7 @@ export class TenantMoves {
         },
       );
     }
+    await this.listener?.copying(move);
     return verification;
   }
 
@@ -205,6 +207,9 @@ export class TenantMoves {
     await this.assertNoMoveInFlight(move);
     for (const shard of fenced) {
       await this.transfer.cleanup(move.tenantId, shard);
+    }
+    await this.listener?.cleanedUp(move);
+    for (const shard of fenced) {
       await this.fence.lower(shard, move.tenantId, move.moveId);
     }
     return { moveId: move.moveId };
