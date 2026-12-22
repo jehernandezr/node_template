@@ -456,6 +456,94 @@
   "jobsRunStarted": "The run started; reload to see it.",
   "jobsRunAlreadyRunning": "A run of the job is already in progress.",
   "jobsRunUnknown": "The service no longer has that job.",
+  "navLongJobs": "Long jobs",
+  "longJobsTitle": "Long jobs",
+  "longJobsSubtitle": "The batches and reports each service runs for minutes or hours, with their progress, and their cancellation.",
+  "longJobsServicesLabel": "Services",
+  "longJobsSelectService": "Choose a service to see its long jobs.",
+  "longJobsEmpty": "The service has no long jobs kept.",
+  "longJobsHeading": "{kind} · {state}",
+  "@longJobsHeading": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsQueued": "Queued",
+  "longJobsRunning": "Running",
+  "longJobsSucceeded": "Succeeded",
+  "longJobsFailed": "Failed",
+  "longJobsCancelledState": "Cancelled",
+  "longJobsKey": "Key: {key}",
+  "@longJobsKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsDone": "{done} items done",
+  "@longJobsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsProgress": "{done} of {total} items",
+  "@longJobsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsQueuedAt": "Queued {at}",
+  "@longJobsQueuedAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsTimes": "Queued {createdAt} · finished {finishedAt}",
+  "@longJobsTimes": {
+    "placeholders": {
+      "createdAt": {
+        "type": "String"
+      },
+      "finishedAt": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsAttempts": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+  "@longJobsAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsCancelRequested": "Cancellation asked; the worker stops it at its next heartbeat.",
+  "longJobsError": "Last error: {error}",
+  "@longJobsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsCancel": "Cancel",
+  "longJobsCancelled": "The job was cancelled; a running one stops at its next heartbeat.",
+  "longJobsAlreadyFinished": "The job had already finished.",
   "navFlags": "Feature flags",
   "flagsTitle": "Feature flags",
   "flagsSubtitle": "The rules of each service's flags, from its configuration or stored by an operator.",

@@ -52,6 +52,11 @@ abstract final class BackofficeAccess {
     PlatformRole.superAdmin,
   ]);
 
+  /// Cancelling a long job: only a super admin.
+  static final AccessRule longJobCancel = AccessRule.platformRoles(const [
+    PlatformRole.superAdmin,
+  ]);
+
   /// Publishing a version of an agreement: only a super admin.
   static final AccessRule agreementPublish = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,

@@ -456,6 +456,94 @@
   "jobsRunStarted": "La ejecución empezó; recarga para verla.",
   "jobsRunAlreadyRunning": "Ya hay una ejecución de la tarea en curso.",
   "jobsRunUnknown": "El servicio ya no tiene esa tarea.",
+  "navLongJobs": "Trabajos largos",
+  "longJobsTitle": "Trabajos largos",
+  "longJobsSubtitle": "Los lotes e informes que cada servicio ejecuta durante minutos u horas, con su avance, y su cancelación.",
+  "longJobsServicesLabel": "Servicios",
+  "longJobsSelectService": "Elige un servicio para ver sus trabajos largos.",
+  "longJobsEmpty": "El servicio no tiene trabajos largos guardados.",
+  "longJobsHeading": "{kind} · {state}",
+  "@longJobsHeading": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsQueued": "En cola",
+  "longJobsRunning": "En curso",
+  "longJobsSucceeded": "Terminado",
+  "longJobsFailed": "Fallido",
+  "longJobsCancelledState": "Cancelado",
+  "longJobsKey": "Clave: {key}",
+  "@longJobsKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsDone": "{done} elementos hechos",
+  "@longJobsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsProgress": "{done} de {total} elementos",
+  "@longJobsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsQueuedAt": "En cola desde {at}",
+  "@longJobsQueuedAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsTimes": "En cola {createdAt} · terminado {finishedAt}",
+  "@longJobsTimes": {
+    "placeholders": {
+      "createdAt": {
+        "type": "String"
+      },
+      "finishedAt": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsAttempts": "{count, plural, =1{1 intento} other{{count} intentos}}",
+  "@longJobsAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "longJobsCancelRequested": "Cancelación pedida; el proceso lo detiene en su próximo latido.",
+  "longJobsError": "Último error: {error}",
+  "@longJobsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "longJobsCancel": "Cancelar",
+  "longJobsCancelled": "El trabajo se canceló; si está en curso se detiene en su próximo latido.",
+  "longJobsAlreadyFinished": "El trabajo ya había terminado.",
   "navFlags": "Feature flags",
   "flagsTitle": "Feature flags",
   "flagsSubtitle": "Las reglas de los flags de cada servicio, de su configuración o guardadas por un operador.",
