@@ -9,6 +9,7 @@ import {
 import { ConfigModule } from '@platform/config/nest';
 import { BloomModule } from '@platform/bloom/nest';
 import { CacheModule } from '@platform/cache/nest';
+import { FlagsModule } from '@platform/flags/nest';
 import { CriteriaModule } from '@platform/criteria/nest';
 import { KernelModule } from '@platform/kernel/nest';
 import { Clock, TransactionManager } from '@platform/kernel';
@@ -20,6 +21,7 @@ import { ResilienceModule } from '@platform/resilience/nest';
 import {
   TypeOrmJobRunLog,
   TypeOrmOneOffJobs,
+  TypeOrmFlagRules,
 } from '@platform/adapters-postgres';
 import { SchedulingMode } from '@platform/scheduling';
 import { SchedulingModule } from '@platform/scheduling/nest';
@@ -48,7 +50,7 @@ import { RuntimeAdapterSelector } from './runtime-adapter-selector.ts';
 
 /**
  * Composition of the platform library modules for a service: configuration,
- * observability, resilience, adapters, persistence, sharding, cache, rate limiting,
+ * observability, resilience, adapters, persistence, sharding, cache, rate limiting, feature flags,
  * Bloom, messaging, internal API, jobs and health. Each capability with choices of its own composes its
  * modules in its own class: `AdapterCapability`, `PersistenceCapability`, `MessagingCapability` and
  * `InternalApiCapability`.
@@ -118,6 +120,7 @@ export class PlatformRuntimeModule {
           databaseIam,
         ).modules(),
         ...PlatformRuntimeModule.sharedStateModules(adapters),
+        FlagsModule.forRoot({ rules: TypeOrmFlagRules }),
         messaging.module(),
         new InternalApiCapability(definition, adapters).module(),
         ScheduledJobRpcsModule.forContract(definition.contract),

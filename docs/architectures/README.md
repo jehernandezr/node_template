@@ -20,7 +20,7 @@ Built, and reused by every system below as it is:
 - **Decimal arithmetic**: `Decimal` with an explicit scale and `RoundingMode` next to `Money` (G4, built).
 - **Messaging**: SNS and SQS with outbox, idempotent consumers (`ProcessedMessageStore`), retries and dead letters; internal RPCs over HTTP or a direct Lambda invocation, idempotent on the callee.
 - **Sagas**: `backend/apps/sagas` with compensation, forward-only steps, deadlines, suspension and manual intervention from the backoffice.
-- **Shared libraries**: scheduled jobs (`ScheduledJob`, interval or UTC cron, `JobLock` for exclusive runs), rate limiting, cache, quotas and metering, feature flags from configuration, Bloom filters, resilience (timeouts, retries, circuit breakers, bulkheads), text and hybrid search on PostgreSQL (`tsvector`, `pgvector`).
+- **Shared libraries**: scheduled jobs (`ScheduledJob`, interval or UTC cron, `JobLock` for exclusive runs), rate limiting, cache, quotas and metering, feature flags from configuration or the catalog, Bloom filters, resilience (timeouts, retries, circuit breakers, bulkheads), text and hybrid search on PostgreSQL (`tsvector`, `pgvector`).
 - **Real time**: SSE and Socket.IO, one stream per user with presence.
 - **Services**: `identity`, `billing` (plans, subscriptions, usage, invoices and dunning for the SaaS tenant), `notifications` (email through SES, in-app inbox, preferences), `reports`, `sagas`, `backoffice-api`, and `tasks` as the sample business service.
 - **Front**: Flutter web and mobile shells with deferred microfrontends.

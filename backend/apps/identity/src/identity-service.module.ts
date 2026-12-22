@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import { identityContract } from '@contracts/identity';
-import { FlagsModule } from '@platform/flags/nest';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
 import { QuotasModule } from '@platform/quotas/nest';
@@ -35,7 +34,6 @@ import { CustomersModule } from './modules/customers/customers.module.ts';
     IdentitySignInModule,
     IdentitySecurityModule,
     IdentityEphemeralModule,
-    FlagsModule.forRoot(),
     HttpModule.forRoot({
       contract: identityContract,
       catalogs: IDENTITY_ERROR_CATALOGS,

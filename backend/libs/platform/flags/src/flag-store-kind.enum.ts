@@ -2,4 +2,5 @@
 export enum FlagStoreKind {
   Config = 'config',
   Memory = 'memory',
+  Database = 'database',
 }
