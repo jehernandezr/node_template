@@ -25,10 +25,18 @@ export class PostgresFailureClassifier {
   /** Postgres class 08 (connection exception), any subcode. */
   private static readonly CONNECTION_SQLSTATE = /^08[0-9A-Z]{3}$/;
 
+  /**
+   * Messages of `pg` errors without a code for a connection that closed under the query: the server or the network
+   * ended it cleanly instead of resetting it.
+   */
+  private static readonly LOST_CONNECTION =
+    /^(Connection terminated|Client has encountered a connection error and is not queryable)/;
+
   private static readonly FALLBACK = new FailureClassifier();
 
   /**
-   * Transient if the SQLSTATE is; any other error, including a network code like `EPIPE`, is decided by the general classifier.
+   * Transient if the SQLSTATE is or the connection closed under the query; any other error, including a network code
+   * like `EPIPE`, is decided by the general classifier.
    * @param error Error to classify.
    * @returns The failure kind.
    */
@@ -40,17 +48,20 @@ export class PostgresFailureClassifier {
   }
 
   /**
-   * `Transient` if the error carries a transient SQLSTATE; `null` if it says nothing about that.
+   * `Transient` if the error carries a transient SQLSTATE or says the connection closed under it; `null` if it says
+   * nothing about that.
    * @param error Error to check.
    * @returns `Transient`, or `null`.
    */
   static transientKindOf(error: unknown): FailureKind | null {
     const sqlState = PostgresFailureClassifier.sqlStateOf(error);
-    return sqlState !== null &&
-      (PostgresFailureClassifier.TRANSIENT_SQLSTATES.has(sqlState) ||
-        PostgresFailureClassifier.CONNECTION_SQLSTATE.test(sqlState))
-      ? FailureKind.Transient
-      : null;
+    const transient =
+      sqlState === null
+        ? error instanceof Error &&
+          PostgresFailureClassifier.LOST_CONNECTION.test(error.message)
+        : PostgresFailureClassifier.TRANSIENT_SQLSTATES.has(sqlState) ||
+          PostgresFailureClassifier.CONNECTION_SQLSTATE.test(sqlState);
+    return transient ? FailureKind.Transient : null;
   }
 
   /**
