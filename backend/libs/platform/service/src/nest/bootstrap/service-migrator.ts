@@ -1,3 +1,4 @@
+import type { INestApplicationContext } from '@nestjs/common';
 import { DirectoryShardLister } from '@platform/adapters-postgres';
 import { TelemetryBootstrap } from '@platform/observability/setup';
 import {
@@ -9,6 +10,11 @@ import { MigrationTarget } from '../../migration-target.enum.ts';
 import type { ServiceDefinition } from '../../service-definition.ts';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
 import type { ServiceMigrationReport } from '../../service-migration-report.ts';
+import { PooledShardMoveSides } from '../../shards/move/pooled-shard-move-sides.ts';
+import { ShardMoveCommand } from '../../shards/move/shard-move-command.enum.ts';
+import type { ShardMoveReport } from '../../shards/move/shard-move-report.ts';
+import type { ShardMoveRequest } from '../../shards/move/shard-move-request.ts';
+import { ShardMover } from '../../shards/move/shard-mover.ts';
 import { ShardRegistrar } from '../../shards/shard-registrar.ts';
 import { ApplicationContextFactory } from './application-context-factory.ts';
 import { MigrationHostModule } from './migration-host.module.ts';
@@ -19,7 +25,8 @@ import type { ServiceMigratorOptions } from './service-migrator-options.ts';
 /**
  * Migrates the databases of a service with `ShardedMigrationRunner`. The service's `migrate` binary
  * calls it. Once the catalog is migrated, the `ShardRegistrar` inserts the declared shards into its directory, so the
- * shards target of the same run finds them.
+ * shards target of the same run finds them. The same binary moves a logical shard to another instance with
+ * `ShardMover`.
  */
 export class ServiceMigrator {
   /**
@@ -51,14 +58,30 @@ export class ServiceMigrator {
     const target = Object.values(MigrationTarget).find(
       (value) => value === requested,
     );
-    if (target === undefined) {
+    const move = Object.values(ShardMoveCommand).find(
+      (value) => value === requested,
+    );
+    const [, logicalShard, instance] = args;
+    if (
+      target === undefined &&
+      (move === undefined || !logicalShard || !instance)
+    ) {
       this.console.error(
-        `Usage: migrate [${Object.values(MigrationTarget).join('|')}]`,
+        `Usage: migrate [${Object.values(MigrationTarget).join('|')}]\n` +
+          `       migrate ${Object.values(ShardMoveCommand).join('|')} <logical shard> <instance>`,
       );
       return MigrateExitCode.Usage;
     }
     try {
-      const report = await this.run(definition, target, options);
+      const report =
+        target === undefined
+          ? await this.moveShard(
+              definition,
+              move ?? ShardMoveCommand.Move,
+              { logicalShard: logicalShard ?? '', target: instance ?? '' },
+              options,
+            )
+          : await this.run(definition, target, options);
       this.console.log(JSON.stringify(report));
       return MigrateExitCode.Success;
     } catch (error) {
@@ -68,7 +91,7 @@ export class ServiceMigrator {
   }
 
   /**
-   * The migrator does not export telemetry: starting it disabled keeps the process from waiting for a collector.
+   * Migrates the catalog, the shards or both.
    * @param definition Service definition.
    * @param target Shards, catalog or both.
    * @param options Environment and logger.
@@ -79,16 +102,7 @@ export class ServiceMigrator {
     target: MigrationTarget,
     options: ServiceMigratorOptions = {},
   ): Promise<ServiceMigrationReport> {
-    new ServiceDefinitionValidator().validate(definition);
-    const env = options.env ?? process.env;
-    const telemetry = TelemetryBootstrap.startWith({
-      serviceName: definition.name,
-      disabled: true,
-    });
-    const app = await this.contexts.create(
-      MigrationHostModule.forService(definition, env, telemetry),
-      { logger: false, abortOnError: false },
-    );
+    const app = await this.open(definition, options);
     try {
       return await this.migrate(
         target,
@@ -99,6 +113,53 @@ export class ServiceMigrator {
     } finally {
       await app.close();
     }
+  }
+
+  /**
+   * Moves a logical shard to another instance, or stops a move that did not switch.
+   * @param definition Service definition.
+   * @param command Move or abort.
+   * @param request Shard and the instance it goes to.
+   * @param options Environment.
+   * @returns What was moved.
+   * @throws ShardMoveError when the move cannot continue; the source keeps serving unless the directory switched.
+   */
+  async moveShard(
+    definition: ServiceDefinition,
+    command: ShardMoveCommand,
+    request: ShardMoveRequest,
+    options: ServiceMigratorOptions = {},
+  ): Promise<ShardMoveReport> {
+    const app = await this.open(definition, options);
+    try {
+      const mover = app.get(ShardMover);
+      return command === ShardMoveCommand.Abort
+        ? await mover.abort(request)
+        : await mover.move(request);
+    } finally {
+      await app.get(PooledShardMoveSides).close();
+      await app.close();
+    }
+  }
+
+  /** The migrator does not export telemetry: starting it disabled keeps the process from waiting for a collector. */
+  private open(
+    definition: ServiceDefinition,
+    options: ServiceMigratorOptions,
+  ): Promise<INestApplicationContext> {
+    new ServiceDefinitionValidator().validate(definition);
+    const telemetry = TelemetryBootstrap.startWith({
+      serviceName: definition.name,
+      disabled: true,
+    });
+    return this.contexts.create(
+      MigrationHostModule.forService(
+        definition,
+        options.env ?? process.env,
+        telemetry,
+      ),
+      { logger: false, abortOnError: false },
+    );
   }
 
   private async migrate(

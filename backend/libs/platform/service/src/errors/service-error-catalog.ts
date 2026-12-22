@@ -13,4 +13,24 @@ export const serviceErrorCatalog = defineErrorCatalog(ServiceErrorCode, {
     false,
     'The service did not finish shutting down within the grace period.',
   ),
+  [ServiceErrorCode.ShardMoveUnknownShard]: ErrorSpecs.internal(
+    500,
+    false,
+    'The service directory does not know the shard to move.',
+  ),
+  [ServiceErrorCode.ShardMoveNotMovable]: ErrorSpecs.internal(
+    500,
+    false,
+    'The shard cannot move: a table lacks a primary key or the directory changed during the copy.',
+  ),
+  [ServiceErrorCode.ShardMoveTimeout]: ErrorSpecs.internal(
+    500,
+    false,
+    'The target copy of the shard did not reach the source in time.',
+  ),
+  [ServiceErrorCode.ShardMoveMismatch]: ErrorSpecs.internal(
+    500,
+    false,
+    'The target copy of the shard differs from the frozen source.',
+  ),
 });

@@ -6,6 +6,7 @@ import {
   InMemoryShardRegistry,
   ServiceDefinitionBuilder,
 } from '../../../__tests__/utils/index.ts';
+import { ShardMoveCommand } from '../../../shards/move/shard-move-command.enum.ts';
 import { ShardRegistrar } from '../../../shards/shard-registrar.ts';
 import { ServiceMigrator } from '../service-migrator.ts';
 import { FixedContextFactory } from './utils/fixed-context-factory.ts';
@@ -214,7 +215,56 @@ describe('ServiceMigrator', () => {
           env: {},
         }),
       ).resolves.toBe(MigrateExitCode.Usage);
-      expect(output.errors).toEqual(['Usage: migrate [catalog|shards|all]']);
+      expect(output.errors).toEqual([
+        'Usage: migrate [catalog|shards|all]\n' +
+          '       migrate move-shard|abort-shard-move <logical shard> <instance>',
+      ]);
+      expect(contexts.created).toBe(0);
+    });
+
+    it.each([
+      [ShardMoveCommand.Move, true],
+      [ShardMoveCommand.Abort, false],
+    ])(
+      'runs %s on the shard and instance it names, prints the report and closes the target pool',
+      async (command, moved) => {
+        await expect(
+          new ServiceMigrator(contexts, output).command(
+            definition,
+            [command, 'svc_shard_0', 'second'],
+            { env: {} },
+          ),
+        ).resolves.toBe(MigrateExitCode.Success);
+
+        const request = { logicalShard: 'svc_shard_0', target: 'second' };
+        expect(app.mover.calls).toEqual([
+          {
+            method: command === ShardMoveCommand.Move ? 'move' : 'abort',
+            request,
+          },
+        ]);
+        expect(output.logged.map((line) => JSON.parse(String(line)))).toEqual([
+          {
+            logicalShard: 'svc_shard_0',
+            from: 'main',
+            to: 'second',
+            moved,
+            tables: [],
+          },
+        ]);
+        expect(app.mover.closedSides).toBe(1);
+        expect(runner.calls).toEqual([]);
+      },
+    );
+
+    it('prints the usage when a move lacks its shard or instance', async () => {
+      await expect(
+        new ServiceMigrator(contexts, output).command(
+          definition,
+          [ShardMoveCommand.Move, 'svc_shard_0'],
+          { env: {} },
+        ),
+      ).resolves.toBe(MigrateExitCode.Usage);
       expect(contexts.created).toBe(0);
     });
 

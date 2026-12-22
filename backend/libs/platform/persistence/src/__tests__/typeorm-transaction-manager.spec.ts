@@ -216,6 +216,56 @@ describe('TypeOrmTransactionManager', () => {
     });
   });
 
+  describe('when a write meets a database that only reads', () => {
+    const MOVED_TO = 'moved-instance';
+    const readOnly = (): Error =>
+      Object.assign(
+        new Error('cannot execute INSERT in a read-only transaction'),
+        { code: '25006' },
+      );
+    const sourcesOfShardA = (): number =>
+      layer.factory.created.filter((source) => source.label === SHARD_A).length;
+
+    it('forgets the shard instance and asks to retry, so the retry reaches the instance the shard moved to', async () => {
+      const error = readOnly();
+
+      const failure = await layer.transactions
+        .runInTransaction(async () => {
+          await write();
+          throw error;
+        })
+        .catch((caught: unknown) => caught);
+      layer.directory.setInstance(SHARD_A, MOVED_TO);
+      await layer.transactions.runInTransaction(() => write());
+
+      expect(failure).toMatchObject({
+        code: ShardingErrorCode.TenantMigrating,
+        retryable: true,
+        cause: error,
+        details: { logicalShard: SHARD_A },
+      });
+      expect(sourcesOfShardA()).toBe(2);
+    });
+
+    it('rethrows it untouched in a read-only transaction and keeps the instance', async () => {
+      const error = readOnly();
+
+      await expect(
+        layer.transactions.runInTransaction(
+          async () => {
+            await layer.transactions.managerFor(TARGET_A, ManagerIntent.Read);
+            throw error;
+          },
+          { readOnly: true },
+        ),
+      ).rejects.toBe(error);
+      layer.directory.setInstance(SHARD_A, MOVED_TO);
+      await layer.transactions.runInTransaction(() => write());
+
+      expect(sourcesOfShardA()).toBe(1);
+    });
+  });
+
   describe('when the commit fails', () => {
     it('reports a QueryFailed persistence error and rolls back', async () => {
       const factory = new CommitFailingFactory();

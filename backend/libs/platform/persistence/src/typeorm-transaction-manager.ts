@@ -5,12 +5,19 @@ import {
   type TransactionOptions,
 } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
+import {
+  ShardAccess,
+  ShardingError,
+  ShardingErrorCode,
+  TransactionShardGuard,
+} from '@platform/sharding';
 import type { EntityManager, QueryRunner } from 'typeorm';
 import type { PersistenceContextProvider } from './context/persistence-context-provider.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { PersistenceErrorTranslator } from './errors/persistence-error-translator.ts';
+import { PostgresFailureClassifier } from './errors/postgres-failure-classifier.ts';
+import { PostgresSqlState } from './errors/postgres-sql-state.enum.ts';
 import { EntityQueries } from './entity-queries.ts';
 import { SessionSetting } from './enums.ts';
 import { ManagerIntent } from './model/manager-intent.enum.ts';
@@ -36,6 +43,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     'Tenant write fence lock release failed';
   private static readonly CONNECTION_RELEASE_FAILED =
     'Transaction connection release failed';
+  private static readonly MOVED_RETRY_AFTER_SECONDS = 1;
 
   private readonly storage = new AsyncLocalStorage<TypeOrmUnitOfWork>();
 
@@ -125,7 +133,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     return session.runner.manager;
   }
 
-  /** The original error is the one that matters to the caller. */
+  /** The original error is the one that matters to the caller, unless the shard it wrote to was moved away. */
   private async runNew<T>(
     fn: (uow: TypeOrmUnitOfWork) => Promise<T>,
     options: TransactionOptions,
@@ -135,8 +143,9 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     try {
       result = await this.storage.run(uow, () => fn(uow));
     } catch (error) {
+      const shard = options.readOnly === true ? undefined : uow.session?.shard;
       await this.abort(uow);
-      throw error;
+      throw shard === undefined ? error : this.movedAway(error, shard);
     }
     const session = uow.session;
     if (session !== null) {
@@ -153,6 +162,49 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
       TypeOrmTransactionManager.COMMIT_HOOK_FAILED,
     );
     return result;
+  }
+
+  /**
+   * In a write transaction, a statement rejected because the database only reads means a shard move froze it: the shard now lives on another
+   * instance. Forgetting the cached instance lets the retry reach the new one instead of waiting for the cache to
+   * expire; any other error passes through.
+   */
+  private movedAway(error: unknown, shard: string): unknown {
+    if (
+      !TypeOrmTransactionManager.causes(error).some((cause) =>
+        PostgresFailureClassifier.hasSqlState(
+          cause,
+          PostgresSqlState.ReadOnlyTransaction,
+        ),
+      )
+    ) {
+      return error;
+    }
+    this.resolver.forgetInstance(shard);
+    return new ShardingError(
+      ShardingErrorCode.TenantMigrating,
+      'The shard moved to another instance; retry the request',
+      {
+        details: {
+          logicalShard: shard,
+          retryAfterSeconds:
+            TypeOrmTransactionManager.MOVED_RETRY_AFTER_SECONDS,
+        },
+        cause: error,
+      },
+    );
+  }
+
+  private static causes(error: unknown): readonly unknown[] {
+    const chain: unknown[] = [];
+    for (
+      let current: unknown = error;
+      current !== undefined && current !== null && chain.length < 5;
+      current = (current as { cause?: unknown }).cause
+    ) {
+      chain.push(current);
+    }
+    return chain;
   }
 
   /** Rolls back the session, if a statement opened one, returns its connection and runs the rollback hooks. */
