@@ -1,15 +1,22 @@
 import type { Abstract, Provider, Type } from '@nestjs/common';
+import type { ECSClient } from '@aws-sdk/client-ecs';
 import type { LambdaClient } from '@aws-sdk/client-lambda';
 import type { SNSClient } from '@aws-sdk/client-sns';
 import type { SESv2Client } from '@aws-sdk/client-sesv2';
 import type { SQSClient } from '@aws-sdk/client-sqs';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { TraceContextRestorer } from '@platform/observability';
+import { LongJobTasks } from '@platform/scheduling';
 import { AwsClientFactory } from '../aws-client-factory.ts';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsMessagingNames } from '../aws-messaging-names.ts';
 import { type AwsSettings, AwsConfig } from '../aws.config.ts';
 import { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
+import { EcsLongJobTasks } from '../ecs/ecs-long-job-tasks.ts';
+import {
+  LongJobTasksConfig,
+  type LongJobTasksSettings,
+} from '../ecs/long-job-tasks.config.ts';
 import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.ts';
 import { LambdaFunctionInvoker } from '../lambda/lambda-function-invoker.ts';
 import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.ts';
@@ -23,6 +30,7 @@ import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
 import type { AwsModuleOptions } from './aws-module-options.ts';
 import { AwsLifecycle } from './aws-lifecycle.ts';
 import {
+  ECS_CLIENT,
   LAMBDA_CLIENT,
   SES_CLIENT,
   SNS_CLIENT,
@@ -69,6 +77,20 @@ export class AwsProviders {
         useFactory: (settings: AwsSettings, factory: AwsClientFactory) =>
           factory.lambda(settings),
         inject: [AwsConfig.token, AwsClientFactory],
+      },
+      {
+        provide: ECS_CLIENT,
+        useFactory: (settings: AwsSettings, factory: AwsClientFactory) =>
+          factory.ecs(settings),
+        inject: [AwsConfig.token, AwsClientFactory],
+      },
+      {
+        provide: LongJobTasks,
+        useFactory: (ecs: ECSClient, settings: LongJobTasksSettings) => {
+          const tasks = EcsLongJobTasks.settingsOf(settings);
+          return tasks === null ? null : new EcsLongJobTasks(ecs, tasks);
+        },
+        inject: [ECS_CLIENT, LongJobTasksConfig.token],
       },
       {
         provide: LambdaFunctionInvoker,
@@ -198,6 +220,7 @@ export class AwsProviders {
       S3FileStorageFactory,
       KmsKeysFactory,
       LambdaFunctionInvoker,
+      LongJobTasks,
       AwsErrorTranslator,
       AwsMessagingNames,
       SnsSqsEnvelopePublisher,

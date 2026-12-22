@@ -33,6 +33,8 @@ export * from './sigv4/sigv4.config.ts';
 export * from './sigv4/sigv4-service.enum.ts';
 export * from './sigv4/sigv4-signer.ts';
 export * from './sigv4/sigv4-signer-settings.ts';
+export * from './ecs/ecs-long-job-tasks.ts';
+export * from './ecs/long-job-tasks.config.ts';
 export * from './kms/kms-key-management.ts';
 export * from './kms/kms-keys-factory.ts';
 export * from './kms/kms-token-signer.ts';

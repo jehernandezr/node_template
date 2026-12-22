@@ -1,3 +1,4 @@
+import { ECSClient } from '@aws-sdk/client-ecs';
 import { KMSClient } from '@aws-sdk/client-kms';
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { S3Client } from '@aws-sdk/client-s3';
@@ -52,6 +53,15 @@ export class AwsClientFactory {
    */
   lambda(settings: AwsClientSettings): LambdaClient {
     return new LambdaClient(this.options(settings));
+  }
+
+  /**
+   * Creates the ECS client.
+   * @param settings Region, endpoint and credentials.
+   * @returns The client.
+   */
+  ecs(settings: AwsClientSettings): ECSClient {
+    return new ECSClient(this.options(settings));
   }
 
   /**

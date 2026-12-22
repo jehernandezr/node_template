@@ -15,6 +15,7 @@ import { OneOffJobEntity } from './entities/one-off-job.entity.ts';
 import { CreateFeatureFlags1794800001106 } from './migrations/catalog/1794800001106-CreateFeatureFlags.ts';
 import { FeatureFlagEntity } from './entities/feature-flag.entity.ts';
 import { CreateLongJobs1794800001107 } from './migrations/catalog/1794800001107-CreateLongJobs.ts';
+import { AddLongJobPlacement1794800001108 } from './migrations/catalog/1794800001108-AddLongJobPlacement.ts';
 import { LongJobEntity } from './entities/long-job.entity.ts';
 import { JobRunEntity } from './entities/job-run.entity.ts';
 import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';
@@ -79,4 +80,5 @@ export const platformCatalogMigrations: readonly MigrationClass[] = [
   CreateOneOffJobs1794800001105,
   CreateFeatureFlags1794800001106,
   CreateLongJobs1794800001107,
+  AddLongJobPlacement1794800001108,
 ];

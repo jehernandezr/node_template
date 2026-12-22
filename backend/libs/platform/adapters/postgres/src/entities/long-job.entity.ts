@@ -1,5 +1,5 @@
 import { TimestampColumn } from '@platform/persistence';
-import { LongJobStatus } from '@platform/scheduling';
+import { LongJobPlacement, LongJobStatus } from '@platform/scheduling';
 import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import { EnumSql } from './enum-sql.ts';
 
@@ -11,6 +11,10 @@ const OPEN = `"status" IN ('${LongJobStatus.Queued}', '${LongJobStatus.Running}'
  */
 @Entity({ name: 'long_jobs' })
 @Check('long_jobs_status_check', `"status" IN (${EnumSql.of(LongJobStatus)})`)
+@Check(
+  'long_jobs_placement_check',
+  `"placement" IN (${EnumSql.of(LongJobPlacement)})`,
+)
 @Index('long_jobs_queued_idx', ['createdAt'], {
   where: `"status" = '${LongJobStatus.Queued}'`,
 })
@@ -43,6 +47,9 @@ export class LongJobEntity {
 
   @Column({ type: 'text', nullable: false })
   status!: LongJobStatus;
+
+  @Column({ type: 'text', nullable: false, default: LongJobPlacement.Worker })
+  placement!: LongJobPlacement;
 
   @Column({ type: 'integer', name: 'progress_done', nullable: false })
   progressDone!: number;

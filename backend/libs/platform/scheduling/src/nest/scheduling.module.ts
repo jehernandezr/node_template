@@ -11,6 +11,7 @@ import { JobRunLog } from '../job-run-log.ts';
 import { InMemoryLongJobs } from '../in-memory-long-jobs.ts';
 import { InMemoryOneOffJobs } from '../in-memory-one-off-jobs.ts';
 import { LongJobRunner } from '../long-job-runner.ts';
+import { LongJobTasks } from '../long-job-tasks.ts';
 import { LongJobs } from '../long-jobs.ts';
 import { OneOffJobDispatcher } from '../one-off-job-dispatcher.ts';
 import { OneOffJobs } from '../one-off-jobs.ts';
@@ -30,7 +31,8 @@ import type {
 /**
  * Provides `JobRunner`, `JobLock`, `JobRunLog`, `OneOffJobs` and `LongJobs`, registers the `ScheduledJob`s,
  * `OneOffJobHandler`s and `LongJobHandler`s that other modules declare, and runs the `OneOffJobDispatcher` and the
- * `LongJobRunner`. It is global because it is registered once at the root and the libraries
+ * `LongJobRunner`, which starts the task of a job placed in one through the `LongJobTasks` a global module provides,
+ * such as `AwsModule`, when there is one. It is global because it is registered once at the root and the libraries
  * inject `JobRunner` without importing this module.
  */
 @Module({})
@@ -106,14 +108,22 @@ export class SchedulingModule {
             clock: Clock,
             logger: LoggerPort,
             options: SchedulingModuleOptions,
+            tasks: LongJobTasks | null | undefined,
           ) =>
             new LongJobRunner(
               jobs,
               clock,
               logger,
               options.longJobConcurrency ?? 1,
+              tasks ?? null,
             ),
-          inject: [LongJobs, Clock, extras.logger, SCHEDULING_OPTIONS],
+          inject: [
+            LongJobs,
+            Clock,
+            extras.logger,
+            SCHEDULING_OPTIONS,
+            { token: LongJobTasks, optional: true },
+          ],
         },
         SchedulingModule.runnerProvider(extras.logger, extras.metrics),
         JobLifecycle,
