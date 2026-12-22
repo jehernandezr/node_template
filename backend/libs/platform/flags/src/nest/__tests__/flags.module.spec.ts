@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { OpenFeature } from '@openfeature/server-sdk';
 import { CacheModule } from '@platform/cache/nest';
 import { ConfigModule } from '@platform/config/nest';
 import { KernelModule } from '@platform/kernel/nest';
@@ -69,6 +70,30 @@ describe('FlagsModule', () => {
         .get(FlagEvaluator)
         .enabledFlags({ tenantId: 'tenant-a', userId: 'user-a' }),
     ).resolves.toEqual([]);
+    await moduleRef.close();
+  });
+
+  it('answers OpenFeature clients from the same rules once started', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          env: {
+            FEATURE_FLAGS: JSON.stringify([
+              { flag: 'new_reports', enabled: true, tenants: ['tenant-a'] },
+            ]),
+          },
+        }),
+        FlagsModule.forRoot(),
+      ],
+    }).compile();
+    await moduleRef.init();
+
+    await expect(
+      OpenFeature.getClient().getBooleanValue('new_reports', false, {
+        targetingKey: 'user-a',
+        tenantId: 'tenant-a',
+      }),
+    ).resolves.toBe(true);
     await moduleRef.close();
   });
 });

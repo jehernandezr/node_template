@@ -29,17 +29,29 @@ export class FlagEvaluator {
     return (await this.enabledFlags(context)).includes(flag);
   }
 
-  private static appliesTo(rule: FlagRule, context: FlagContext): boolean {
+  /**
+   * Tells whether a rule turns its flag on for a context.
+   * @param rule Rule of the flag.
+   * @param context User, tenant, groups and plan.
+   * @returns `true` when on.
+   */
+  static appliesTo(rule: FlagRule, context: FlagContext): boolean {
     if (!rule.enabled) {
       return false;
     }
     return (
       FlagEvaluator.isTargeted(rule, context) ||
-      RolloutBucket.of(rule.flag, context.userId) < rule.rolloutPercent
+      FlagEvaluator.inRollout(rule, context)
     );
   }
 
-  private static isTargeted(rule: FlagRule, context: FlagContext): boolean {
+  /**
+   * Tells whether a context is one of the explicit targets of a rule.
+   * @param rule Rule of the flag.
+   * @param context User, tenant, groups and plan.
+   * @returns `true` when the user, tenant, plan or a group is named.
+   */
+  static isTargeted(rule: FlagRule, context: FlagContext): boolean {
     const groups = context.groups ?? [];
     return (
       (rule.users?.includes(context.userId) ?? false) ||
@@ -48,5 +60,9 @@ export class FlagEvaluator {
         (rule.plans?.includes(context.plan) ?? false)) ||
       groups.some((group) => rule.groups?.includes(group) ?? false)
     );
+  }
+
+  private static inRollout(rule: FlagRule, context: FlagContext): boolean {
+    return RolloutBucket.of(rule.flag, context.userId) < rule.rolloutPercent;
   }
 }

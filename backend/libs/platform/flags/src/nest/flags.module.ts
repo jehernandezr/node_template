@@ -14,6 +14,8 @@ import { FlagRules } from '../flag-rules.ts';
 import { FlagStore } from '../flag-store.ts';
 import { FlagStoreSelector } from '../flag-store-selector.ts';
 import { FlagsConfig, type FlagsSettings } from '../flags.config.ts';
+import { OpenFeatureFlagProvider } from '../openfeature-flag-provider.ts';
+import { OpenFeatureRegistration } from './openfeature-registration.ts';
 
 /** Options of `FlagsModule.forRoot`. */
 export interface FlagsModuleOptions {
@@ -21,7 +23,10 @@ export interface FlagsModuleOptions {
   readonly rules?: Type<FlagRules> | Abstract<FlagRules>;
 }
 
-/** `FlagStore` according to `FLAGS_STORE` and `FlagEvaluator`, global for the service. */
+/**
+ * `FlagStore` according to `FLAGS_STORE`, `FlagEvaluator` and the OpenFeature provider over the same rules, global for
+ * the service. The provider is the process's OpenFeature provider once the application starts.
+ */
 @Module({})
 export class FlagsModule {
   /** Cache namespace of the database rules. */
@@ -56,8 +61,19 @@ export class FlagsModule {
           useFactory: (store: FlagStore) => new FlagEvaluator(store),
           inject: [FlagStore],
         },
+        {
+          provide: OpenFeatureFlagProvider,
+          useFactory: (store: FlagStore) => new OpenFeatureFlagProvider(store),
+          inject: [FlagStore],
+        },
+        {
+          provide: OpenFeatureRegistration,
+          useFactory: (provider: OpenFeatureFlagProvider) =>
+            new OpenFeatureRegistration(provider),
+          inject: [OpenFeatureFlagProvider],
+        },
       ],
-      exports: [FlagStore, FlagEvaluator],
+      exports: [FlagStore, FlagEvaluator, OpenFeatureFlagProvider],
     };
   }
 
