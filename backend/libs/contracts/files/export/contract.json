@@ -25,7 +25,8 @@
         { "name": "FileNotReady", "value": "FILES.FILE.NOT_READY" },
         { "name": "UploadMissing", "value": "FILES.UPLOAD.MISSING" },
         { "name": "UploadMismatch", "value": "FILES.UPLOAD.MISMATCH" },
-        { "name": "UploadMalware", "value": "FILES.UPLOAD.MALWARE" }
+        { "name": "UploadMalware", "value": "FILES.UPLOAD.MALWARE" },
+        { "name": "FileLocked", "value": "FILES.FILE.LOCKED" }
       ]
     },
     "FilesRoute": {
@@ -74,7 +75,8 @@
         { "name": "FeatureFlagPut", "value": "files.flags.put.v1" },
         { "name": "FeatureFlagRemove", "value": "files.flags.remove.v1" },
         { "name": "EraseUserData", "value": "files.user-data.erase.v1" },
-        { "name": "RestoreUserData", "value": "files.user-data.restore.v1" }
+        { "name": "RestoreUserData", "value": "files.user-data.restore.v1" },
+        { "name": "StoreDocument", "value": "files.documents.store.v1" }
       ]
     },
     "FilesEvent": {
@@ -107,6 +109,8 @@
       "uploadLinkSeconds": 900,
       "downloadLinkSeconds": 300,
       "retentionMaxDays": 3650,
+      "documentMaxBytes": 131072,
+      "lockMaxDays": 3650,
       "storageKeyMax": 1024
     }
   },
@@ -155,7 +159,10 @@
         "deleteAfter": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         },
-        "rejection": { "$ref": "#/schemas/FileRejection" }
+        "rejection": { "$ref": "#/schemas/FileRejection" },
+        "lockedUntil": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
       },
       "required": [
         "id",
@@ -338,6 +345,47 @@
       },
       "required": ["userId", "restored"],
       "description": "Whether the user was still hidden in the files."
+    },
+    "StoreDocumentInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "createdBy": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\p{Cc}\"\\\\/]+$"
+        },
+        "contentType": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+        },
+        "contentBase64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 174764,
+          "format": "base64",
+          "contentEncoding": "base64",
+          "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+        },
+        "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
+      },
+      "required": [
+        "tenantId",
+        "createdBy",
+        "fileName",
+        "contentType",
+        "contentBase64",
+        "lockDays"
+      ],
+      "additionalProperties": false,
+      "description": "A document another service generated, its tenant, the person it is about and the days of its compliance lock."
     }
   },
   "routes": [
@@ -765,6 +813,20 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Shows again the uploader the erase hid, before the purge."
+    },
+    {
+      "name": "storeDocument",
+      "id": "files.documents.store.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/StoreDocumentInput" },
+      "output": { "$ref": "#/schemas/StoredFileView" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "The document is locked so that nobody can delete it before its lock ends: there is nothing a compensation could undo.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Stores a generated document, ready and under a compliance lock, in the files of the tenant."
     }
   ],
   "events": [
@@ -841,6 +903,15 @@
         "audience": "public",
         "messageKey": "error_files_upload_malware",
         "description": "The malware scan found a threat in the uploaded bytes, or could not check them; the file is rejected."
+      },
+      {
+        "name": "FileLocked",
+        "code": "FILES.FILE.LOCKED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_files_file_locked",
+        "description": "The file is a document under a compliance lock; nobody can delete it before the lock ends."
       }
     ]
   }

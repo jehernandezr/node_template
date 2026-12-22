@@ -33,6 +33,7 @@ import { GetDownloadLinkUseCase } from '../../application/get-download-link.use-
 import { GetFileUseCase } from '../../application/get-file.use-case.ts';
 import { ExpireAbandonedUploadsUseCase } from '../../application/expire-abandoned-uploads.use-case.ts';
 import { InMemoryFileMaintenance } from './doubles/in-memory-file-maintenance.ts';
+import { StoreDocumentUseCase } from '../../application/store-document.use-case.ts';
 import { ReportStorageUsageUseCase } from '../../application/report-storage-usage.use-case.ts';
 import { RecordingUsageRecorder } from './doubles/recording-usage-recorder.ts';
 import { DeleteRetainedFilesUseCase } from '../../application/delete-retained-files.use-case.ts';
@@ -122,6 +123,14 @@ export class FilesHarness {
     this.maintenance,
     this.remove,
     new TenantFanOut(this.tenants, new RecordingLogger()),
+    this.clock,
+  );
+  readonly storeDocument = new StoreDocumentUseCase(
+    this.records,
+    this.storage,
+    this.bus,
+    this.transactions,
+    this.ids,
     this.clock,
   );
 

@@ -24,6 +24,7 @@ final class StoredFileView {
     this.sha256,
     this.deleteAfter,
     this.rejection,
+    this.lockedUntil,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -51,6 +52,9 @@ final class StoredFileView {
                 FileRejection.tryParse,
                 'FileRejection',
               ),
+        lockedUntil: json['lockedUntil'] == null
+            ? null
+            : DateTime.parse(json['lockedUntil'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid StoredFileView: $error', json);
@@ -80,6 +84,8 @@ final class StoredFileView {
 
   final FileRejection? rejection;
 
+  final DateTime? lockedUntil;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -94,6 +100,8 @@ final class StoredFileView {
     if (deleteAfter case final value?)
       'deleteAfter': value.toUtc().toIso8601String(),
     if (rejection case final value?) 'rejection': value.wireCode,
+    if (lockedUntil case final value?)
+      'lockedUntil': value.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -113,7 +121,8 @@ final class StoredFileView {
           contractEquals(createdBy, other.createdBy) &&
           contractEquals(sha256, other.sha256) &&
           contractEquals(deleteAfter, other.deleteAfter) &&
-          contractEquals(rejection, other.rejection);
+          contractEquals(rejection, other.rejection) &&
+          contractEquals(lockedUntil, other.lockedUntil);
 
   @override
   int get hashCode => contractHash([
@@ -128,6 +137,7 @@ final class StoredFileView {
     sha256,
     deleteAfter,
     rejection,
+    lockedUntil,
   ]);
 }
 
@@ -694,4 +704,80 @@ final class RestoreFilesUserResult {
 
   @override
   int get hashCode => contractHash([userId, restored]);
+}
+
+/// A document another service generated, its tenant, the person it is about and the days of its compliance lock.
+@immutable
+final class StoreDocumentInput {
+  const StoreDocumentInput({
+    required this.tenantId,
+    required this.createdBy,
+    required this.fileName,
+    required this.contentType,
+    required this.contentBase64,
+    required this.lockDays,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory StoreDocumentInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return StoreDocumentInput(
+        tenantId: json['tenantId'] as String,
+        createdBy: UserRef.fromJson(json['createdBy'] as Map<String, dynamic>),
+        fileName: json['fileName'] as String,
+        contentType: json['contentType'] as String,
+        contentBase64: json['contentBase64'] as String,
+        lockDays: (json['lockDays'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid StoreDocumentInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final UserRef createdBy;
+
+  final String fileName;
+
+  final String contentType;
+
+  final String contentBase64;
+
+  final int lockDays;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'createdBy': createdBy.toJson(),
+    'fileName': fileName,
+    'contentType': contentType,
+    'contentBase64': contentBase64,
+    'lockDays': lockDays,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(StoreDocumentInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StoreDocumentInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(createdBy, other.createdBy) &&
+          contractEquals(fileName, other.fileName) &&
+          contractEquals(contentType, other.contentType) &&
+          contractEquals(contentBase64, other.contentBase64) &&
+          contractEquals(lockDays, other.lockDays);
+
+  @override
+  int get hashCode => contractHash([
+    tenantId,
+    createdBy,
+    fileName,
+    contentType,
+    contentBase64,
+    lockDays,
+  ]);
 }

@@ -8,6 +8,7 @@ import type {
   EraseFilesUserResult,
   RestoreFilesUserInput,
   RestoreFilesUserResult,
+  StoreDocumentInput,
   FileLink,
   FileLinkHeader,
   FileRequest,
@@ -54,6 +55,7 @@ export const StoredFileViewSchema = z
     sha256: Sha256Schema.optional(),
     deleteAfter: TimestampSchema.optional(),
     rejection: FileRejectionSchema.optional(),
+    lockedUntil: TimestampSchema.optional(),
   })
   .describe(
     'Metadata of a file of the organization.',
@@ -144,3 +146,19 @@ export const RestoreFilesUserResultSchema = z
   .describe(
     'Whether the user was still hidden in the files.',
   ) satisfies z.ZodType<RestoreFilesUserResult>;
+
+export const StoreDocumentInputSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    createdBy: UserRefSchema,
+    fileName: FileNameSchema,
+    contentType: ContentTypeSchema,
+    contentBase64: z
+      .base64()
+      .min(1)
+      .max(Math.ceil(FilesLimits.documentMaxBytes / 3) * 4),
+    lockDays: z.int().min(1).max(FilesLimits.lockMaxDays),
+  })
+  .describe(
+    'A document another service generated, its tenant, the person it is about and the days of its compliance lock.',
+  ) satisfies z.ZodType<StoreDocumentInput>;

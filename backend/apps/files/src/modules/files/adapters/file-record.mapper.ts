@@ -31,6 +31,7 @@ export class FileRecordMapper {
         ? {}
         : { rejection: row.rejection as FileRejection }),
       ...(row.deleteAfter === null ? {} : { deleteAfter: row.deleteAfter }),
+      ...(row.lockedUntil === null ? {} : { lockedUntil: row.lockedUntil }),
       ...(row.version === undefined ? {} : { version: row.version }),
       ...(uploaderErased ? { uploaderErased } : {}),
     });
@@ -60,6 +61,7 @@ export class FileRecordMapper {
     row.multipartUploadId = state.multipartUploadId ?? null;
     row.rejection = state.rejection ?? null;
     row.deleteAfter = state.deleteAfter ?? null;
+    row.lockedUntil = state.lockedUntil ?? null;
     if (state.version !== undefined) {
       row.version = state.version;
     }

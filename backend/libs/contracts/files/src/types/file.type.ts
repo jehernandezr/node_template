@@ -19,6 +19,8 @@ export interface StoredFileView {
   deleteAfter?: string;
   /** Why the upload was refused; present only while the file is rejected. */
   rejection?: FileRejection;
+  /** Until when the file is under a compliance lock that nobody can lift; absent when it is not locked. */
+  lockedUntil?: string;
 }
 
 /** Request to upload a file: what the client will send. */
@@ -88,4 +90,18 @@ export interface RestoreFilesUserInput {
 export interface RestoreFilesUserResult {
   userId: string;
   restored: boolean;
+}
+
+/** Input of the RPC that stores a document another service generated, under a compliance lock. */
+export interface StoreDocumentInput {
+  /** Tenant that owns the document. */
+  tenantId: string;
+  /** Person the document is about, recorded as its author. */
+  createdBy: UserRef;
+  fileName: string;
+  contentType: string;
+  /** The bytes, in standard base64, up to `FilesLimits.documentMaxBytes`. */
+  contentBase64: string;
+  /** Days nobody can delete or overwrite the document; its retention deletes it when they end. */
+  lockDays: number;
 }

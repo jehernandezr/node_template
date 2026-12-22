@@ -1,4 +1,5 @@
 import { DurationMs } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidFileKeyError } from '../../errors/invalid-file-key.error.ts';
 import { InvalidFileRequestError } from '../../errors/invalid-file-request.error.ts';
 import { FileKeys } from '../../file-keys.ts';
@@ -45,6 +46,21 @@ export function runFileStorageContract(
 
     beforeEach(async () => {
       subject = await factory();
+    });
+
+    it('reads back an object it locked, with its checksum', async () => {
+      const sha256 = FileKeys.sha256Of(bytes);
+
+      await subject.storage.putLocked(
+        't1/files/locked.txt',
+        bytes,
+        'text/plain',
+        sha256,
+        new Date(new FixedClock().now().getTime() + DurationMs.Day),
+      );
+      const head = await subject.storage.head('t1/files/locked.txt');
+
+      expect(head).toMatchObject({ size: bytes.length, sha256 });
     });
 
     it('reads back what it wrote, with its size and type', async () => {

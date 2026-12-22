@@ -160,6 +160,7 @@
   "error_files_file_not_ready": "The file is still being uploaded. Wait a moment.",
   "error_files_upload_missing": "The file did not finish uploading. Upload it again.",
   "error_files_upload_mismatch": "The uploaded file does not match what was announced. Upload it again.",
+  "error_files_file_locked": "This file is a legal record under lock: it cannot be deleted until its lock ends.",
   "error_files_upload_malware": "The security scan rejected the uploaded file. Upload another one.",
   "error_notifications_inbox_not_found": "We could not find that notification.",
   "error_notifications_preferences_invalid_quiet_hours": "Check the quiet hours: use 24-hour times and choose your time zone.",

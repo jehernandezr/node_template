@@ -569,6 +569,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The uploaded file does not match what was announced. Upload it again.';
 
   @override
+  String get error_files_file_locked =>
+      'This file is a legal record under lock: it cannot be deleted until its lock ends.';
+
+  @override
   String get error_files_upload_malware =>
       'The security scan rejected the uploaded file. Upload another one.';
 

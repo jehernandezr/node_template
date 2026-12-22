@@ -33,6 +33,7 @@ export class InMemoryFileStorage extends FileStorage {
       readonly parts: Map<number, Uint8Array>;
     }
   >();
+  private readonly locks = new Map<string, Date>();
   private nextUpload = 0;
 
   constructor(
@@ -56,6 +57,26 @@ export class InMemoryFileStorage extends FileStorage {
       contentType: FileKeys.contentType(contentType),
       ...(sha256 === undefined ? {} : { sha256 }),
     });
+  }
+
+  override async putLocked(
+    key: string,
+    body: Uint8Array,
+    contentType: string,
+    sha256: string,
+    retainUntil: Date,
+  ): Promise<void> {
+    await this.put(key, body, contentType, sha256);
+    this.locks.set(FileKeys.key(key), retainUntil);
+  }
+
+  /**
+   * When the lock of an object ends.
+   * @param key Storage key.
+   * @returns The end of its lock, or `null` when it is not locked.
+   */
+  lockedUntil(key: string): Date | null {
+    return this.locks.get(FileKeys.key(key)) ?? null;
   }
 
   override async get(key: string): Promise<StoredFile | null> {
@@ -92,6 +113,7 @@ export class InMemoryFileStorage extends FileStorage {
 
   override async delete(key: string): Promise<void> {
     this.objects.delete(FileKeys.key(key));
+    this.locks.delete(FileKeys.key(key));
   }
 
   override async createUploadUrl(

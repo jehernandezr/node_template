@@ -79,6 +79,7 @@ export const filesContract = defineServiceContract({
     EraseFilesUserResult: schemas.EraseFilesUserResultSchema,
     RestoreFilesUserInput: schemas.RestoreFilesUserInputSchema,
     RestoreFilesUserResult: schemas.RestoreFilesUserResultSchema,
+    StoreDocumentInput: schemas.StoreDocumentInputSchema,
   },
   routes: {
     createUploadIntent: http.CreateUploadIntentRoute,
@@ -95,6 +96,7 @@ export const filesContract = defineServiceContract({
     tenantDirectoryDescribe: FilesTenantDirectoryDescribeRpc,
     eraseUserData: internal.EraseFilesUserDataRpc,
     restoreUserData: internal.RestoreFilesUserDataRpc,
+    storeDocument: internal.StoreDocumentRpc,
   },
   events: { fileReady: FileReadyEvent, fileDeleted: FileDeletedEvent },
   commands: { storageObjectCreated: StorageObjectCreatedCommand },
