@@ -26,6 +26,7 @@ import {
 import { RpcOutcomeKind } from '@platform/primitives';
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { createHash } from 'node:crypto';
+import { AcceptanceCodeStore } from '../modules/agreements/ports/acceptance-code-store.ts';
 import { AgreementsTestApp } from './utils/index.ts';
 
 const ids = new SequentialIdGenerator();
@@ -260,6 +261,39 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
       expect(accepted.status).toBe(201);
       expect(accepted.body).toMatchObject({ method: AcceptanceMethod.Code });
+    });
+
+    it('purges the codes of every shard that expired before the cutoff', async () => {
+      const loan = await publish(
+        version('advance', AgreementSubject.User, {
+          method: AcceptanceMethod.Code,
+        }),
+      );
+      for (const member of [
+        { userId: CARLA, tenantId: TENANT_B },
+        { userId: ANA, tenantId: TENANT_A },
+      ]) {
+        const client = await app.clientOf(member);
+        await client.post(`/v1/agreements/versions/${loan.versionId}/codes`, {
+          body: {},
+        });
+      }
+      const codesOn = async (shard: 0 | 1) =>
+        (await shardRows(shard, 'SELECT expires_at FROM acceptance_codes'))
+          .length;
+      const before = [await codesOn(0), await codesOn(1)];
+      const [latest] = await shardRows(
+        0,
+        'SELECT max(expires_at) AS at FROM acceptance_codes',
+      );
+
+      const purged = await app
+        .get(AcceptanceCodeStore)
+        .purgeExpired(latest.at as Date);
+      const after = [await codesOn(0), await codesOn(1)];
+
+      expect(purged).toBe(before[0] + before[1] - 1);
+      expect(after).toEqual([1, 0]);
     });
 
     it('answers the pending check of another service', async () => {

@@ -28,4 +28,12 @@ export abstract class AcceptanceCodeStore {
    * @param code The code after a try.
    */
   abstract save(code: AcceptanceCode): Promise<void>;
+
+  /**
+   * Deletes, on every shard and for every person, the codes that expired before a moment. Not routed: ignores
+   * `forUser`.
+   * @param before Expiry limit.
+   * @returns How many codes were deleted.
+   */
+  abstract purgeExpired(before: Date): Promise<number>;
 }
