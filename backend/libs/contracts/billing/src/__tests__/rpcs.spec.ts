@@ -41,6 +41,7 @@ describe('billing internal RPCs', () => {
     ['closeAccount'],
     ['markInvoicePaid'],
     ['markInvoiceFailed'],
+    ['reconcilePayments'],
   ] as const)('leaves %s without compensation and with a reason', (name) => {
     const op = billingContract.rpcs[name];
     expect(op.compensatedBy).toBe(Compensation.None);
@@ -147,6 +148,28 @@ describe('billing internal RPCs', () => {
         tenantId: UuidV4,
         ownerUserId: Ids.user,
       }).ok,
+    ).toBe(false);
+  });
+
+  it('accepts a settlement line without reference and rejects a report over the limit', () => {
+    const { input } = billingContract.rpcs.reconcilePayments;
+    const line = {
+      lineId: 'line-1',
+      amount: { amountMinor: 1000, currency: Currency.Cop },
+      settledAt: Now,
+      reference: null,
+    };
+    const report = {
+      tenantId: Ids.tenant,
+      run: 'gateway-2026-12',
+      from: Now,
+      to: Now,
+      lines: [line],
+    };
+
+    expect(input.safeParse(report).success).toBe(true);
+    expect(
+      input.safeParse({ ...report, lines: Array(1_001).fill(line) }).success,
     ).toBe(false);
   });
 });

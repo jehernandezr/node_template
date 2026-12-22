@@ -17,6 +17,9 @@ abstract final class BillingLimits {
   static const int paymentReferenceMaxLength = 120;
   static const int failureReasonMaxLength = 200;
   static const int maxOpenInvoicesInSummary = 20;
+  static const int maxSettlementLines = 1000;
+  static const int maxReconciledInvoices = 5000;
+  static const int reconciliationRunMaxLength = 100;
 }
 
 /// `UsageAggregation` constants of the `billing` contract.

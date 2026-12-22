@@ -1,4 +1,4 @@
-import type { InvoiceStatus } from '@contracts/billing';
+import type { Currency, InvoiceStatus } from '@contracts/billing';
 import type { Invoice } from '../domain/invoice.ts';
 
 /** A page of invoices, newest to oldest. */
@@ -6,6 +6,15 @@ export interface InvoicePageRequest {
   readonly status?: InvoiceStatus;
   readonly afterId: string | null;
   readonly limit: number;
+}
+
+/** What reconciling a paid invoice needs: its total, its number, which travels to the provider, and when it was paid. */
+export interface PaidInvoice {
+  readonly id: string;
+  readonly number: string;
+  readonly totalMinor: number;
+  readonly currency: Currency;
+  readonly paidAt: Date;
 }
 
 /** Invoices of the tenant of the request context. */
@@ -39,4 +48,17 @@ export abstract class InvoiceRepository {
    * @returns `true` when such an invoice exists.
    */
   abstract any(status?: InvoiceStatus): Promise<boolean>;
+
+  /**
+   * The invoices paid in a window, oldest payment first.
+   * @param from Start of the window.
+   * @param to End of the window, inclusive.
+   * @param limit Most invoices to return.
+   * @returns The paid invoices.
+   */
+  abstract paidBetween(
+    from: Date,
+    to: Date,
+    limit: number,
+  ): Promise<readonly PaidInvoice[]>;
 }

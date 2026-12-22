@@ -1,6 +1,9 @@
 import type { InvoiceStatus } from '@contracts/billing';
 import { InvoiceRepository } from '../../ports/invoice.repository.ts';
-import type { InvoicePageRequest } from '../../ports/invoice.repository.ts';
+import type {
+  InvoicePageRequest,
+  PaidInvoice,
+} from '../../ports/invoice.repository.ts';
 import type { Invoice } from '../../domain/invoice.ts';
 
 /**
@@ -44,6 +47,15 @@ export class RendezvousInvoiceRepository extends InvoiceRepository {
   /** Pages through the real repository. */
   override page(request: InvoicePageRequest): Promise<readonly Invoice[]> {
     return this.inner.page(request);
+  }
+
+  /** Reads the paid invoices from the real repository. */
+  override paidBetween(
+    from: Date,
+    to: Date,
+    limit: number,
+  ): Promise<readonly PaidInvoice[]> {
+    return this.inner.paidBetween(from, to, limit);
   }
 
   /** The most transactions that were inside `any` at the same moment: 1 when a lock let them through one by one. */

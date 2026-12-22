@@ -2,6 +2,7 @@ import {
   defineServiceContract,
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
+  defineReconciliationRpcs,
   defineScheduledJobRpcs,
   defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
@@ -59,6 +60,7 @@ import {
   MarkInvoiceFailedRpc,
   MarkInvoicePaidRpc,
   OpenAccountRpc,
+  ReconcilePaymentsRpc,
 } from './internal/billing.rpcs.ts';
 import * as schemas from './schemas/index.ts';
 
@@ -67,6 +69,9 @@ export const BillingTenantMoveRpcs = defineTenantMoveRpcs('billing');
 
 /** The scheduled job RPCs of billing, with their exact type to register and call them. */
 export const BillingScheduledJobRpcs = defineScheduledJobRpcs('billing');
+
+/** The reconciliation exception RPCs of billing, with their exact type to register and call them. */
+export const BillingReconciliationRpcs = defineReconciliationRpcs('billing');
 
 /** The feature flag RPCs of billing, with their exact type to register and call them. */
 export const BillingFeatureFlagRpcs = defineFeatureFlagRpcs('billing');
@@ -145,6 +150,9 @@ export const billingContract = defineServiceContract({
     QuotaCheck: schemas.QuotaCheckSchema,
     MarkInvoicePaidInput: schemas.MarkInvoicePaidInputSchema,
     MarkInvoiceFailedInput: schemas.MarkInvoiceFailedInputSchema,
+    SettlementLine: schemas.SettlementLineSchema,
+    ReconcilePaymentsInput: schemas.ReconcilePaymentsInputSchema,
+    ReconcilePaymentsResult: schemas.ReconcilePaymentsResultSchema,
     InvoiceStateResult: schemas.InvoiceStateResultSchema,
     InvoiceChange: schemas.InvoiceChangeSchema,
     InvoiceChangePage: schemas.InvoiceChangePageSchema,
@@ -176,6 +184,8 @@ export const billingContract = defineServiceContract({
     tenantMoveCleanup: BillingTenantMoveRpcs.tenantMoveCleanup,
     ...BillingScheduledJobRpcs,
     ...BillingFeatureFlagRpcs,
+    reconcilePayments: ReconcilePaymentsRpc,
+    ...BillingReconciliationRpcs,
     tenantDirectoryDescribe: BillingTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: BillingTenantDirectoryRpcs.tenantDirectoryPlace,
     tenantDirectoryRemove: BillingTenantDirectoryRpcs.tenantDirectoryRemove,

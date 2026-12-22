@@ -36,6 +36,9 @@ import type {
   ListInvoiceChangesInput,
   ListInvoicesRequest,
   MarkInvoiceFailedInput,
+  ReconcilePaymentsInput,
+  ReconcilePaymentsResult,
+  SettlementLine,
   MarkInvoicePaidInput,
   OpenBillingAccountInput,
   Plan,
@@ -343,3 +346,44 @@ export const TenantBillingSummarySchema = z
   .describe(
     'Billing of a tenant for the company console: subscription, usage of the period and open invoices.',
   ) satisfies z.ZodType<TenantBillingSummary>;
+
+export const SettlementLineSchema = z
+  .strictObject({
+    lineId: z.string().min(1).max(BillingLimits.paymentReferenceMaxLength),
+    amount: MoneyAmountSchema,
+    settledAt: TimestampSchema,
+    reference: z
+      .string()
+      .min(1)
+      .max(BillingLimits.invoiceNumberMaxLength)
+      .nullable(),
+  })
+  .describe(
+    'A charge the provider paid out, with the invoice number billing sent as reference.',
+  ) satisfies z.ZodType<SettlementLine>;
+
+export const ReconcilePaymentsInputSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    run: z.string().min(1).max(BillingLimits.reconciliationRunMaxLength),
+    from: TimestampSchema,
+    to: TimestampSchema,
+    lines: z.array(SettlementLineSchema).max(BillingLimits.maxSettlementLines),
+  })
+  .describe(
+    'The settlement report of a window, to reconcile against the invoices paid in it.',
+  ) satisfies z.ZodType<ReconcilePaymentsInput>;
+
+const CountSchema = z.number().int().nonnegative();
+
+export const ReconcilePaymentsResultSchema = z
+  .strictObject({
+    matched: CountSchema,
+    unmatchedInvoices: CountSchema,
+    unmatchedLines: CountSchema,
+    opened: CountSchema,
+    closed: CountSchema,
+  })
+  .describe(
+    'What a reconciliation run matched and the exceptions it opened and closed.',
+  ) satisfies z.ZodType<ReconcilePaymentsResult>;

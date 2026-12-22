@@ -1943,6 +1943,197 @@ final class MarkInvoiceFailedInput {
       contractHash([tenantId, invoiceId, failedAt, reason, attemptId]);
 }
 
+/// A charge the provider paid out, with the invoice number billing sent as reference.
+@immutable
+final class SettlementLine {
+  const SettlementLine({
+    required this.lineId,
+    required this.amount,
+    required this.settledAt,
+    required this.reference,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SettlementLine.fromJson(Map<String, dynamic> json) {
+    try {
+      return SettlementLine(
+        lineId: json['lineId'] as String,
+        amount: MoneyAmount.fromJson(json['amount'] as Map<String, dynamic>),
+        settledAt: DateTime.parse(json['settledAt'] as String),
+        reference: json['reference'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SettlementLine: $error', json);
+    }
+  }
+
+  final String lineId;
+
+  final MoneyAmount amount;
+
+  final DateTime settledAt;
+
+  final String? reference;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'lineId': lineId,
+    'amount': amount.toJson(),
+    'settledAt': settledAt.toUtc().toIso8601String(),
+    'reference': reference,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SettlementLine value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SettlementLine &&
+          contractEquals(lineId, other.lineId) &&
+          contractEquals(amount, other.amount) &&
+          contractEquals(settledAt, other.settledAt) &&
+          contractEquals(reference, other.reference);
+
+  @override
+  int get hashCode => contractHash([lineId, amount, settledAt, reference]);
+}
+
+/// The settlement report of a window, to reconcile against the invoices paid in it.
+@immutable
+final class ReconcilePaymentsInput {
+  const ReconcilePaymentsInput({
+    required this.tenantId,
+    required this.run,
+    required this.from,
+    required this.to,
+    required this.lines,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ReconcilePaymentsInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return ReconcilePaymentsInput(
+        tenantId: json['tenantId'] as String,
+        run: json['run'] as String,
+        from: DateTime.parse(json['from'] as String),
+        to: DateTime.parse(json['to'] as String),
+        lines: [
+          for (final e0 in json['lines'] as List<dynamic>)
+            SettlementLine.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ReconcilePaymentsInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String run;
+
+  final DateTime from;
+
+  final DateTime to;
+
+  final List<SettlementLine> lines;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'run': run,
+    'from': from.toUtc().toIso8601String(),
+    'to': to.toUtc().toIso8601String(),
+    'lines': [for (final e0 in lines) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ReconcilePaymentsInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReconcilePaymentsInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(run, other.run) &&
+          contractEquals(from, other.from) &&
+          contractEquals(to, other.to) &&
+          contractEquals(lines, other.lines);
+
+  @override
+  int get hashCode => contractHash([tenantId, run, from, to, lines]);
+}
+
+/// What a reconciliation run matched and the exceptions it opened and closed.
+@immutable
+final class ReconcilePaymentsResult {
+  const ReconcilePaymentsResult({
+    required this.matched,
+    required this.unmatchedInvoices,
+    required this.unmatchedLines,
+    required this.opened,
+    required this.closed,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ReconcilePaymentsResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return ReconcilePaymentsResult(
+        matched: (json['matched'] as num).toInt(),
+        unmatchedInvoices: (json['unmatchedInvoices'] as num).toInt(),
+        unmatchedLines: (json['unmatchedLines'] as num).toInt(),
+        opened: (json['opened'] as num).toInt(),
+        closed: (json['closed'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ReconcilePaymentsResult: $error', json);
+    }
+  }
+
+  final int matched;
+
+  final int unmatchedInvoices;
+
+  final int unmatchedLines;
+
+  final int opened;
+
+  final int closed;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'matched': matched,
+    'unmatchedInvoices': unmatchedInvoices,
+    'unmatchedLines': unmatchedLines,
+    'opened': opened,
+    'closed': closed,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ReconcilePaymentsResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReconcilePaymentsResult &&
+          contractEquals(matched, other.matched) &&
+          contractEquals(unmatchedInvoices, other.unmatchedInvoices) &&
+          contractEquals(unmatchedLines, other.unmatchedLines) &&
+          contractEquals(opened, other.opened) &&
+          contractEquals(closed, other.closed);
+
+  @override
+  int get hashCode => contractHash([
+    matched,
+    unmatchedInvoices,
+    unmatchedLines,
+    opened,
+    closed,
+  ]);
+}
+
 /// Invoice status after the RPC.
 @immutable
 final class InvoiceStateResult {

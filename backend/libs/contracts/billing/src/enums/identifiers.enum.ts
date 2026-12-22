@@ -48,6 +48,10 @@ export enum BillingRpc {
   FeatureFlagRemove = 'billing.flags.remove.v1',
   TenantDirectoryPlace = 'billing.tenant-directory.place.v1',
   TenantDirectoryRemove = 'billing.tenant-directory.remove.v1',
+  ReconcilePayments = 'billing.payments.reconcile.v1',
+  ReconciliationExceptionsList = 'billing.reconciliation.exceptions-list.v1',
+  ReconciliationExceptionAssign = 'billing.reconciliation.exceptions-assign.v1',
+  ReconciliationExceptionResolve = 'billing.reconciliation.exceptions-resolve.v1',
 }
 
 /** CloudEvents types of the events billing publishes. */

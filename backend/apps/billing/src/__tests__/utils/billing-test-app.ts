@@ -30,6 +30,7 @@ export class BillingTestApp {
   static readonly TENANT_F = BillingTestApp.ids.next().toString();
   static readonly TENANT_G = BillingTestApp.ids.next().toString();
   static readonly TENANT_H = BillingTestApp.ids.next().toString();
+  static readonly TENANT_I = BillingTestApp.ids.next().toString();
   static readonly TRIAL_DAYS = 14;
   static readonly GRACE_DAYS = 7;
 
@@ -50,6 +51,7 @@ export class BillingTestApp {
       [BillingTestApp.TENANT_F]: 0,
       [BillingTestApp.TENANT_G]: 1,
       [BillingTestApp.TENANT_H]: 0,
+      [BillingTestApp.TENANT_I]: 1,
     },
     environment: () => ({
       BILLING_TRIAL_DAYS: String(BillingTestApp.TRIAL_DAYS),

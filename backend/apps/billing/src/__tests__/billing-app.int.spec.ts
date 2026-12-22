@@ -13,6 +13,8 @@ import {
   ListInvoiceChangesRpc,
   MarkInvoiceFailedRpc,
   MarkInvoicePaidRpc,
+  ReconcilePaymentsRpc,
+  BillingReconciliationRpcs,
   OpenAccountRpc,
   type PlanCatalog,
   type Subscription,
@@ -76,6 +78,7 @@ const TENANT_E = BillingTestApp.TENANT_E;
 const TENANT_F = BillingTestApp.TENANT_F;
 const TENANT_G = BillingTestApp.TENANT_G;
 const TENANT_H = BillingTestApp.TENANT_H;
+const TENANT_I = BillingTestApp.TENANT_I;
 const MISSING_PLAN = ids.next().toString();
 const UNKNOWN_ATTEMPT = ids.next().toString();
 const TODAY_UTC = `(now() AT TIME ZONE 'UTC')::date`;
@@ -705,6 +708,82 @@ new ContainerRuntime(process.env).describeIfAvailable(
             },
           ],
         );
+      });
+
+      it('reconciles the settlement report against the paid invoices and lets an operator resolve what stays unmatched', async () => {
+        await open(TENANT_I);
+        await issueOverdue(TENANT_I, 40);
+        const issued = await inTenant(TENANT_I, () =>
+          app.get(IssueInvoiceUseCase).execute(TENANT_I, today()),
+        );
+        const now = app.get(Clock).now();
+        const total = {
+          amountMinor: Number(issued?.totalMinor),
+          currency: String(issued?.currency),
+        };
+        await app.internal().invoke(MarkInvoicePaidRpc, {
+          tenantId: TENANT_I,
+          invoiceId: String(issued?.id),
+          paidAt: now.toISOString(),
+          reference: 'gateway-7001',
+          amount: total,
+        });
+        const window = {
+          from: new Date(now.getTime() - DurationMs.Day).toISOString(),
+          to: new Date(now.getTime() + DurationMs.Day).toISOString(),
+        };
+
+        const result = await app.internal().invoke(ReconcilePaymentsRpc, {
+          tenantId: TENANT_I,
+          run: 'gateway-2026-12',
+          ...window,
+          lines: [
+            {
+              lineId: 'line-1',
+              amount: total,
+              settledAt: now.toISOString(),
+              reference: String(issued?.number),
+            },
+            {
+              lineId: 'line-2',
+              amount: { ...total, amountMinor: 1_000 },
+              settledAt: now.toISOString(),
+              reference: null,
+            },
+          ],
+        });
+        const listed = await app
+          .internal()
+          .invoke(BillingReconciliationRpcs.reconciliationExceptionsList, {});
+        const exception =
+          listed.kind === RpcOutcomeKind.Success
+            ? listed.value.exceptions.find(
+                (open) => open.run === `${TENANT_I}/gateway-2026-12`,
+              )
+            : undefined;
+        const resolved = await app
+          .internal()
+          .invoke(BillingReconciliationRpcs.reconciliationExceptionResolve, {
+            exceptionId: String(exception?.exceptionId),
+            resolvedBy: 'operator-1',
+            resolution: 'Refund of a charge made outside billing.',
+          });
+
+        expect(result).toMatchObject({
+          value: {
+            matched: 1,
+            unmatchedInvoices: 0,
+            unmatchedLines: 1,
+            opened: 1,
+            closed: 0,
+          },
+        });
+        expect(exception).toMatchObject({
+          movementId: 'line-2',
+          side: 'external',
+          state: 'open',
+        });
+        expect(resolved).toMatchObject({ value: { changed: true } });
       });
 
       it('reactivates a suspended tenant when its failed invoices are paid at the same time', async () => {

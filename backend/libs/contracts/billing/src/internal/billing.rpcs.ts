@@ -14,6 +14,8 @@ import {
   MarkInvoicePaidInputSchema,
   OpenBillingAccountInputSchema,
   QuotaCheckSchema,
+  ReconcilePaymentsInputSchema,
+  ReconcilePaymentsResultSchema,
   TenantBillingSummarySchema,
 } from '../schemas/billing.schema.ts';
 
@@ -138,4 +140,21 @@ export const ListInvoiceChangesRpc = defineRpc({
   timeoutMs: 5000,
   description:
     'Pages the invoices of a tenant with their issue and payment dates.',
+});
+
+/**
+ * Reconciles the provider settlement report of a window against the invoices the tenant paid in it. What stays
+ * unmatched becomes an exception an operator works from the backoffice.
+ */
+export const ReconcilePaymentsRpc = defineRpc({
+  id: BillingRpc.ReconcilePayments,
+  input: ReconcilePaymentsInputSchema,
+  output: ReconcilePaymentsResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'A run only records exceptions and running it again with the same report changes nothing: there is nothing to undo.',
+  timeoutMs: 5000,
+  description:
+    'Matches the settlement lines of a window with the invoices paid in it and keeps the rest as exceptions.',
 });
