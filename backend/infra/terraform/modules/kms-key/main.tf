@@ -45,9 +45,11 @@ locals {
 }
 
 resource "aws_kms_key" "this" {
-  description             = var.description
-  enable_key_rotation     = true
-  deletion_window_in_days = var.deletion_window_in_days
+  description              = var.description
+  customer_master_key_spec = var.key_spec
+  key_usage                = var.key_spec == "SYMMETRIC_DEFAULT" ? "ENCRYPT_DECRYPT" : "SIGN_VERIFY"
+  enable_key_rotation      = var.key_spec == "SYMMETRIC_DEFAULT"
+  deletion_window_in_days  = var.deletion_window_in_days
 
   policy = jsonencode({
     Version   = "2012-10-17"
