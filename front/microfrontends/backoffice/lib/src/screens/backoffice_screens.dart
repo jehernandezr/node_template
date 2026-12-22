@@ -6,8 +6,10 @@ import '../data/backoffice_repository.dart';
 import '../data/company_console_data.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import 'company_screen.dart';
+import '../data/feature_flags_data.dart';
 import '../data/scheduled_jobs_data.dart';
 import 'dlq_screen.dart';
+import 'flags_screen.dart';
 import 'jobs_screen.dart';
 import 'overview_screen.dart';
 import 'saga_detail_screen.dart';
@@ -91,6 +93,22 @@ abstract final class BackofficeScreens {
       job: job,
       showSections: !live,
       repository: scope.repository(ScheduledJobsData.repository),
+    ),
+  );
+
+  /// Feature flag rules of [service], or only the service picker when it is
+  /// null. [live] hides the section navigation. The key makes a change of
+  /// service build a new screen.
+  static Widget flags(
+    MicrofrontendScope scope, {
+    String? service,
+    bool live = false,
+  }) => _localized(
+    FlagsScreen(
+      key: ValueKey('flags:${service ?? ''}'),
+      service: service,
+      showSections: !live,
+      repository: scope.repository(FeatureFlagsData.repository),
     ),
   );
 

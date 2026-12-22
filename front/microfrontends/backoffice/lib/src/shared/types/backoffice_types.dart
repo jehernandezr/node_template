@@ -556,3 +556,65 @@ final class ServiceJobs {
   /// Its jobs, by name.
   final List<ScheduledJobSummary> jobs;
 }
+
+/// The rule of a feature flag of a service.
+final class FlagRuleView {
+  /// Rule of [flag].
+  const FlagRuleView({
+    required this.flag,
+    required this.enabled,
+    required this.rolloutPercent,
+    this.users = const [],
+    this.tenants = const [],
+    this.plans = const [],
+    this.groups = const [],
+    this.variant,
+    this.stored = true,
+  });
+
+  /// Name of the flag.
+  final String flag;
+
+  /// Off turns the flag off for everyone.
+  final bool enabled;
+
+  /// Percentage of users, from 0 to 100, who get it without being named.
+  final int rolloutPercent;
+
+  /// Users it names.
+  final List<String> users;
+
+  /// Tenants it names.
+  final List<String> tenants;
+
+  /// Plans it names.
+  final List<String> plans;
+
+  /// Groups it names.
+  final List<String> groups;
+
+  /// Value of the flag while it applies, null for an on or off flag.
+  final String? variant;
+
+  /// Whether an operator stored it; false for a rule of the configuration.
+  final bool stored;
+}
+
+/// The feature flag rules of one service.
+final class ServiceFlags {
+  /// Rules of [service].
+  const ServiceFlags({
+    required this.service,
+    required this.editable,
+    required this.flags,
+  });
+
+  /// Name of the service.
+  final String service;
+
+  /// Whether an operator can store and remove its rules.
+  final bool editable;
+
+  /// Its rules, by flag.
+  final List<FlagRuleView> flags;
+}

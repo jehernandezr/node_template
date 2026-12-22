@@ -543,4 +543,132 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
 
   @override
   String get jobsRunUnknown => 'The service no longer has that job.';
+
+  @override
+  String get navFlags => 'Feature flags';
+
+  @override
+  String get flagsTitle => 'Feature flags';
+
+  @override
+  String get flagsSubtitle =>
+      'The rules of each service\'s flags, from its configuration or stored by an operator.';
+
+  @override
+  String get flagsServicesLabel => 'Services';
+
+  @override
+  String get flagsSelectService => 'Choose a service to see its flags.';
+
+  @override
+  String get flagsEditable => 'This service keeps its rules in its database.';
+
+  @override
+  String get flagsReadOnly =>
+      'This service reads its rules from its configuration.';
+
+  @override
+  String get flagsEmpty => 'The service has no flag rules.';
+
+  @override
+  String get flagsNew => 'New rule';
+
+  @override
+  String get flagsEdit => 'Edit rule';
+
+  @override
+  String get flagsRemove => 'Remove rule';
+
+  @override
+  String get flagsSaved =>
+      'The rule was stored; every instance applies it within a minute.';
+
+  @override
+  String get flagsRemoved => 'The stored rule was removed.';
+
+  @override
+  String get flagsNotFound => 'The flag had no stored rule.';
+
+  @override
+  String get flagsLimitReached =>
+      'The service already keeps the most rules it can.';
+
+  @override
+  String get flagsOn => 'On';
+
+  @override
+  String get flagsOff => 'Off';
+
+  @override
+  String flagsRollout(int percent) {
+    return 'Rollout: $percent%';
+  }
+
+  @override
+  String get flagsStored => 'Stored by an operator';
+
+  @override
+  String get flagsConfigured => 'From the configuration';
+
+  @override
+  String flagsTenants(String values) {
+    return 'Tenants: $values';
+  }
+
+  @override
+  String flagsUsers(String values) {
+    return 'Users: $values';
+  }
+
+  @override
+  String flagsPlans(String values) {
+    return 'Plans: $values';
+  }
+
+  @override
+  String flagsGroups(String values) {
+    return 'Groups: $values';
+  }
+
+  @override
+  String flagsVariant(String variant) {
+    return 'Variant: $variant';
+  }
+
+  @override
+  String get flagsFieldName => 'Flag';
+
+  @override
+  String get flagsFieldEnabled => 'On';
+
+  @override
+  String get flagsFieldRollout => 'Rollout percentage';
+
+  @override
+  String get flagsFieldRolloutError => 'A whole number from 0 to 100.';
+
+  @override
+  String get flagsFieldVariant => 'Variant (optional)';
+
+  @override
+  String get flagsFieldTenants => 'Tenants, separated by commas';
+
+  @override
+  String get flagsFieldUsers => 'Users, separated by commas';
+
+  @override
+  String get flagsFieldPlans => 'Plans, separated by commas';
+
+  @override
+  String get flagsFieldGroups => 'Groups, separated by commas';
+
+  @override
+  String flagsRuleTitle(String flag, String state) {
+    return '$flag · $state';
+  }
+
+  @override
+  String flagsRuleDetail(String rollout, String source) {
+    return '$rollout · $source';
+  }
 }

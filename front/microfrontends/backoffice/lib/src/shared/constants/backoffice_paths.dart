@@ -27,6 +27,9 @@ abstract final class BackofficePaths {
   /// Segment of the scheduled jobs, child of [root].
   static const String jobsSegment = 'jobs';
 
+  /// Segment of the feature flags, child of [root].
+  static const String flagsSegment = 'flags';
+
   /// Name of the service path parameter of a job.
   static const String serviceParam = 'service';
 
@@ -51,6 +54,9 @@ abstract final class BackofficePaths {
   /// Scheduled jobs of every service.
   static const String jobs = '$root/$jobsSegment';
 
+  /// Feature flags of each service.
+  static const String flags = '$root/$flagsSegment';
+
   /// Detail of the tenant [id].
   static String tenant(String id) => '$tenants/${Uri.encodeComponent(id)}';
 
@@ -63,4 +69,8 @@ abstract final class BackofficePaths {
   /// Runs of the scheduled [job] of [service].
   static String job(String service, String job) =>
       '$jobs/${Uri.encodeComponent(service)}/${Uri.encodeComponent(job)}';
+
+  /// Feature flag rules of [service].
+  static String serviceFlags(String service) =>
+      '$flags/${Uri.encodeComponent(service)}';
 }

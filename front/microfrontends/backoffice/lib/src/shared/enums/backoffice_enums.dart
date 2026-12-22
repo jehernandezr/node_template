@@ -163,6 +163,15 @@ enum BackofficeOperation {
 
   /// Starting a manual run of a scheduled job.
   runJob,
+
+  /// Listing the feature flag rules of a service.
+  listServiceFlags,
+
+  /// Storing the rule of a feature flag.
+  putServiceFlag,
+
+  /// Removing the stored rule of a feature flag.
+  removeServiceFlag,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.
@@ -181,6 +190,9 @@ enum BackofficeSection {
 
   /// The scheduled jobs of every service.
   jobs,
+
+  /// The feature flags of each service.
+  flags,
 }
 
 /// What started a run of a scheduled job.
@@ -202,4 +214,22 @@ enum JobRunStart {
 
   /// The service has no job with that name.
   unknownJob,
+}
+
+/// What a request to store or remove a feature flag rule did.
+enum FlagChange {
+  /// The rule was stored.
+  saved,
+
+  /// The stored rule was removed.
+  removed,
+
+  /// No stored rule had that flag.
+  notFound,
+
+  /// The service reads its rules from its configuration.
+  readOnly,
+
+  /// The service already keeps the most rules it can.
+  limitReached,
 }

@@ -928,6 +928,222 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'El servicio ya no tiene esa tarea.'**
   String get jobsRunUnknown;
+
+  /// No description provided for @navFlags.
+  ///
+  /// In es, this message translates to:
+  /// **'Feature flags'**
+  String get navFlags;
+
+  /// No description provided for @flagsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Feature flags'**
+  String get flagsTitle;
+
+  /// No description provided for @flagsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Las reglas de los flags de cada servicio, de su configuración o guardadas por un operador.'**
+  String get flagsSubtitle;
+
+  /// No description provided for @flagsServicesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get flagsServicesLabel;
+
+  /// No description provided for @flagsSelectService.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un servicio para ver sus flags.'**
+  String get flagsSelectService;
+
+  /// No description provided for @flagsEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este servicio guarda sus reglas en su base de datos.'**
+  String get flagsEditable;
+
+  /// No description provided for @flagsReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Este servicio lee sus reglas de su configuración.'**
+  String get flagsReadOnly;
+
+  /// No description provided for @flagsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio no tiene reglas de flags.'**
+  String get flagsEmpty;
+
+  /// No description provided for @flagsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva regla'**
+  String get flagsNew;
+
+  /// No description provided for @flagsEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar regla'**
+  String get flagsEdit;
+
+  /// No description provided for @flagsRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar regla'**
+  String get flagsRemove;
+
+  /// No description provided for @flagsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'La regla quedó guardada; cada instancia la aplica en menos de un minuto.'**
+  String get flagsSaved;
+
+  /// No description provided for @flagsRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó la regla guardada.'**
+  String get flagsRemoved;
+
+  /// No description provided for @flagsNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El flag no tenía regla guardada.'**
+  String get flagsNotFound;
+
+  /// No description provided for @flagsLimitReached.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio ya guarda el máximo de reglas.'**
+  String get flagsLimitReached;
+
+  /// No description provided for @flagsOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get flagsOn;
+
+  /// No description provided for @flagsOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get flagsOff;
+
+  /// No description provided for @flagsRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'Despliegue: {percent}%'**
+  String flagsRollout(int percent);
+
+  /// No description provided for @flagsStored.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada por un operador'**
+  String get flagsStored;
+
+  /// No description provided for @flagsConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'De la configuración'**
+  String get flagsConfigured;
+
+  /// No description provided for @flagsTenants.
+  ///
+  /// In es, this message translates to:
+  /// **'Tenants: {values}'**
+  String flagsTenants(String values);
+
+  /// No description provided for @flagsUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios: {values}'**
+  String flagsUsers(String values);
+
+  /// No description provided for @flagsPlans.
+  ///
+  /// In es, this message translates to:
+  /// **'Planes: {values}'**
+  String flagsPlans(String values);
+
+  /// No description provided for @flagsGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos: {values}'**
+  String flagsGroups(String values);
+
+  /// No description provided for @flagsVariant.
+  ///
+  /// In es, this message translates to:
+  /// **'Variante: {variant}'**
+  String flagsVariant(String variant);
+
+  /// No description provided for @flagsFieldName.
+  ///
+  /// In es, this message translates to:
+  /// **'Flag'**
+  String get flagsFieldName;
+
+  /// No description provided for @flagsFieldEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get flagsFieldEnabled;
+
+  /// No description provided for @flagsFieldRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje de despliegue'**
+  String get flagsFieldRollout;
+
+  /// No description provided for @flagsFieldRolloutError.
+  ///
+  /// In es, this message translates to:
+  /// **'Un número entero de 0 a 100.'**
+  String get flagsFieldRolloutError;
+
+  /// No description provided for @flagsFieldVariant.
+  ///
+  /// In es, this message translates to:
+  /// **'Variante (opcional)'**
+  String get flagsFieldVariant;
+
+  /// No description provided for @flagsFieldTenants.
+  ///
+  /// In es, this message translates to:
+  /// **'Tenants, separados por comas'**
+  String get flagsFieldTenants;
+
+  /// No description provided for @flagsFieldUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios, separados por comas'**
+  String get flagsFieldUsers;
+
+  /// No description provided for @flagsFieldPlans.
+  ///
+  /// In es, this message translates to:
+  /// **'Planes, separados por comas'**
+  String get flagsFieldPlans;
+
+  /// No description provided for @flagsFieldGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos, separados por comas'**
+  String get flagsFieldGroups;
+
+  /// No description provided for @flagsRuleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{flag} · {state}'**
+  String flagsRuleTitle(String flag, String state);
+
+  /// No description provided for @flagsRuleDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{rollout} · {source}'**
+  String flagsRuleDetail(String rollout, String source);
 }
 
 class _BackofficeLocalizationsDelegate

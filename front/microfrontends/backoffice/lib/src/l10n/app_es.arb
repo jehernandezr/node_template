@@ -455,5 +455,103 @@
   "jobsRunNow": "Ejecutar ahora",
   "jobsRunStarted": "La ejecución empezó; recarga para verla.",
   "jobsRunAlreadyRunning": "Ya hay una ejecución de la tarea en curso.",
-  "jobsRunUnknown": "El servicio ya no tiene esa tarea."
+  "jobsRunUnknown": "El servicio ya no tiene esa tarea.",
+  "navFlags": "Feature flags",
+  "flagsTitle": "Feature flags",
+  "flagsSubtitle": "Las reglas de los flags de cada servicio, de su configuración o guardadas por un operador.",
+  "flagsServicesLabel": "Servicios",
+  "flagsSelectService": "Elige un servicio para ver sus flags.",
+  "flagsEditable": "Este servicio guarda sus reglas en su base de datos.",
+  "flagsReadOnly": "Este servicio lee sus reglas de su configuración.",
+  "flagsEmpty": "El servicio no tiene reglas de flags.",
+  "flagsNew": "Nueva regla",
+  "flagsEdit": "Editar regla",
+  "flagsRemove": "Quitar regla",
+  "flagsSaved": "La regla quedó guardada; cada instancia la aplica en menos de un minuto.",
+  "flagsRemoved": "Se quitó la regla guardada.",
+  "flagsNotFound": "El flag no tenía regla guardada.",
+  "flagsLimitReached": "El servicio ya guarda el máximo de reglas.",
+  "flagsOn": "Activo",
+  "flagsOff": "Inactivo",
+  "flagsRollout": "Despliegue: {percent}%",
+  "@flagsRollout": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "flagsStored": "Guardada por un operador",
+  "flagsConfigured": "De la configuración",
+  "flagsTenants": "Tenants: {values}",
+  "@flagsTenants": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsUsers": "Usuarios: {values}",
+  "@flagsUsers": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsPlans": "Planes: {values}",
+  "@flagsPlans": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsGroups": "Grupos: {values}",
+  "@flagsGroups": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsVariant": "Variante: {variant}",
+  "@flagsVariant": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsFieldName": "Flag",
+  "flagsFieldEnabled": "Activo",
+  "flagsFieldRollout": "Porcentaje de despliegue",
+  "flagsFieldRolloutError": "Un número entero de 0 a 100.",
+  "flagsFieldVariant": "Variante (opcional)",
+  "flagsFieldTenants": "Tenants, separados por comas",
+  "flagsFieldUsers": "Usuarios, separados por comas",
+  "flagsFieldPlans": "Planes, separados por comas",
+  "flagsFieldGroups": "Grupos, separados por comas",
+  "flagsRuleTitle": "{flag} · {state}",
+  "@flagsRuleTitle": {
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "flagsRuleDetail": "{rollout} · {source}",
+  "@flagsRuleDetail": {
+    "placeholders": {
+      "rollout": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  }
 }
