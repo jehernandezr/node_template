@@ -6,22 +6,25 @@ import '../shared/enums/account_enums.dart';
 import '../shared/types/account_types.dart';
 import 'account_repository.dart';
 
-/// Repository over the `identity` API.
+/// Repository over the `identity` and `agreements` APIs.
 ///
-/// Sessions and devices use the generated [IdentityRoutes] with [ApiClient],
-/// which validates each request before calling over HTTP. What the contract
-/// does not cover yet (profile, device trust, security, agreements) is not in
-/// [capabilities] and throws [UnsupportedError]: it never answers made-up
-/// data as if it came from the server.
+/// Sessions and devices use the generated [IdentityRoutes] and agreements the
+/// generated [AgreementsRoutes], with [ApiClient], which validates each
+/// request before calling over HTTP. What no contract covers yet (profile,
+/// device trust, security) is not in [capabilities] and throws
+/// [UnsupportedError]: it never answers made-up data as if it came from the
+/// server.
 class ApiAccountRepository implements AccountRepository {
-  /// Repository over the identity API through [client].
+  /// Repository over the identity and agreements APIs through [client].
   ApiAccountRepository({required this.client});
 
-  /// Client that calls the identity API.
+  /// Client that calls the identity and agreements APIs.
   final ApiClient client;
 
   @override
-  Set<AccountCapability> get capabilities => const {};
+  Set<AccountCapability> get capabilities => const {
+    AccountCapability.agreements,
+  };
 
   /// Walks the pages of a listing until they run out or the limit is reached.
   Future<List<T>> _collect<T>(
@@ -87,16 +90,93 @@ class ApiAccountRepository implements AccountRepository {
       _unsupported(AccountCapability.security);
 
   @override
-  Future<List<Agreement>> listPendingAgreements() =>
-      _unsupported(AccountCapability.agreements);
+  Future<List<Agreement>> listPendingAgreements() async {
+    final result = await client.send(
+      AgreementsRoutes.listPending,
+      const Empty(),
+    );
+    return [
+      for (final item in result.items)
+        Agreement(
+          id: item.agreementId,
+          title: item.title,
+          version: '${item.version}',
+          versionId: item.versionId,
+          sha256: item.sha256,
+          required: item.requirement == AgreementRequirement.blocking,
+          graceUntil: item.dueAt,
+          method: _method(item.method),
+          revocable: item.revocable,
+          forTenant: item.subject == AgreementSubject.tenant,
+        ),
+    ];
+  }
 
   @override
-  Future<List<Agreement>> listAcceptedAgreements() =>
-      _unsupported(AccountCapability.agreements);
+  Future<List<AgreementAcceptance>> listAcceptedAgreements() async {
+    final result = await client.send(
+      AgreementsRoutes.listAcceptances,
+      const Empty(),
+    );
+    return [
+      for (final item in result.items)
+        AgreementAcceptance(
+          agreementId: item.agreementId,
+          title: item.title,
+          version: '${item.version}',
+          acceptedAt: item.acceptedAt,
+          revocable: item.revocable,
+          forTenant: item.subject == AgreementSubject.tenant,
+          revokedAt: item.revokedAt,
+          evidenceStored: item.evidenceFileId != null,
+        ),
+    ];
+  }
 
   @override
-  Future<void> acceptAgreement(String agreementId) =>
-      _unsupported(AccountCapability.agreements);
+  Future<String> sendAgreementCode(Agreement agreement) async {
+    final result = await client.send(
+      AgreementsRoutes.issueCode,
+      IssueAcceptanceCodeRequest(versionId: agreement.versionId),
+    );
+    return result.codeId;
+  }
+
+  @override
+  Future<void> acceptAgreement(
+    Agreement agreement, {
+    AgreementCode? code,
+  }) async {
+    final request = AcceptAgreementRequest(
+      versionId: agreement.versionId,
+      sha256: agreement.sha256,
+      code: code == null
+          ? null
+          : AcceptanceCodeProof(codeId: code.codeId, code: code.code),
+    );
+    await client.send(
+      agreement.forTenant
+          ? AgreementsRoutes.acceptForTenant
+          : AgreementsRoutes.accept,
+      request,
+    );
+  }
+
+  @override
+  Future<void> withdrawAgreement(AgreementAcceptance acceptance) async {
+    await client.send(
+      acceptance.forTenant
+          ? AgreementsRoutes.revokeForTenant
+          : AgreementsRoutes.revoke,
+      RevokeAgreementRequest(agreementId: acceptance.agreementId),
+    );
+  }
+
+  static AgreementMethod _method(AcceptanceMethod method) => switch (method) {
+    AcceptanceMethod.click => AgreementMethod.click,
+    AcceptanceMethod.code => AgreementMethod.code,
+    AcceptanceMethod.deviceSignature => AgreementMethod.deviceSignature,
+  };
 
   @override
   void dispose() {}

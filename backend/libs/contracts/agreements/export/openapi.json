@@ -800,6 +800,15 @@
           "agreementId": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
           },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Stable key of the agreement, in kebab-case."
+          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "revocable": { "type": "boolean" },
           "versionId": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
           },
@@ -826,6 +835,9 @@
         "required": [
           "acceptanceId",
           "agreementId",
+          "key",
+          "title",
+          "revocable",
           "versionId",
           "version",
           "subject",
@@ -833,7 +845,7 @@
           "method",
           "acceptedAt"
         ],
-        "description": "An acceptance, if it was withdrawn, when, and its evidence PDF once stored."
+        "description": "An acceptance with its agreement, if it was withdrawn, when, and its evidence PDF once stored."
       },
       "AcceptanceList": {
         "type": "object",

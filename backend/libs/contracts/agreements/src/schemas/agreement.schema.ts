@@ -251,6 +251,9 @@ export const AcceptanceViewSchema = z
   .object({
     acceptanceId: IdSchema,
     agreementId: IdSchema,
+    key: KeySchema,
+    title: TitleSchema,
+    revocable: z.boolean(),
     versionId: IdSchema,
     version: VersionNumberSchema,
     subject: AgreementSubjectSchema,
@@ -261,7 +264,7 @@ export const AcceptanceViewSchema = z
     evidenceFileId: IdSchema.optional(),
   })
   .describe(
-    'An acceptance, if it was withdrawn, when, and its evidence PDF once stored.',
+    'An acceptance with its agreement, if it was withdrawn, when, and its evidence PDF once stored.',
   ) satisfies z.ZodType<AcceptanceView>;
 
 export const AcceptanceListSchema = z

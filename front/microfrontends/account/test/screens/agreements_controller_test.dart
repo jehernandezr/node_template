@@ -13,7 +13,7 @@ import 'package:ui/ui.dart';
 /// the order in which they were requested.
 final class _GatedAgreementsRepository extends FakeAccountRepository {
   final Completer<List<Agreement>> pending = Completer();
-  final Completer<List<Agreement>> accepted = Completer();
+  final Completer<List<AgreementAcceptance>> accepted = Completer();
   final List<AccountOperation> requested = [];
 
   @override
@@ -23,7 +23,7 @@ final class _GatedAgreementsRepository extends FakeAccountRepository {
   }
 
   @override
-  Future<List<Agreement>> listAcceptedAgreements() {
+  Future<List<AgreementAcceptance>> listAcceptedAgreements() {
     requested.add(AccountOperation.listAcceptedAgreements);
     return accepted.future;
   }
@@ -39,7 +39,7 @@ void main() {
 
       final overview = controller.agreements.valueOrNull!;
       expect(overview.pending, hasLength(2));
-      expect(overview.accepted, hasLength(1));
+      expect(overview.accepted, hasLength(2));
     });
 
     test('a failed load is an error', () async {
@@ -97,14 +97,41 @@ void main() {
       final controller = AgreementsController(FakeAccountRepository());
       addTearDown(controller.dispose);
       await controller.start();
+      final privacy = controller.agreements.valueOrNull!.pending.first;
 
-      final result = await controller.accept('ag-privacy');
+      final result = await controller.accept(privacy);
       await pumpEventQueue();
 
       expect(result, isA<ActionSucceeded<void>>());
       final overview = controller.agreements.valueOrNull!;
       expect(overview.pending, hasLength(1));
-      expect(overview.accepted, hasLength(2));
+      expect(overview.accepted.first.agreementId, privacy.id);
+    });
+
+    test('a code agreement needs the emailed code', () async {
+      final controller = AgreementsController(FakeAccountRepository());
+      addTearDown(controller.dispose);
+      await controller.start();
+      final marketing = controller.agreements.valueOrNull!.pending.last;
+
+      final sent = await controller.sendCode(marketing);
+      final wrong = await controller.accept(
+        marketing,
+        code: (codeId: FakeAccountRepository.sampleCodeId, code: '000000'),
+      );
+      final right = await controller.accept(
+        marketing,
+        code: (
+          codeId: (sent as ActionSucceeded<String>).value,
+          code: FakeAccountRepository.sampleCode,
+        ),
+      );
+
+      expect(
+        (wrong as ActionFailed<void>).error,
+        isA<AgreementCodeRejectedException>(),
+      );
+      expect(right, isA<ActionSucceeded<void>>());
     });
 
     test('accepting an agreement that is not pending fails', () async {
@@ -112,7 +139,16 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final result = await controller.accept('no-existe');
+      final result = await controller.accept(
+        const Agreement(
+          id: 'no-existe',
+          title: 'x',
+          version: '1',
+          versionId: 'v',
+          sha256: 's',
+          required: false,
+        ),
+      );
 
       expect(result, isA<ActionFailed<void>>());
       expect(
@@ -121,19 +157,25 @@ void main() {
       );
     });
 
-    test('the acceptance date comes from the demo clock', () async {
-      final clock = FakeClock(DateTime.utc(2030, 5, 1));
-      final controller = AgreementsController(
-        FakeAccountRepository(behavior: DemoBehavior(clock: clock.now)),
-      );
-      addTearDown(controller.dispose);
-      await controller.start();
+    test(
+      'withdrawing keeps the acceptance, marked withdrawn by the demo clock',
+      () async {
+        final clock = FakeClock(DateTime.utc(2030, 5, 1));
+        final controller = AgreementsController(
+          FakeAccountRepository(behavior: DemoBehavior(clock: clock.now)),
+        );
+        addTearDown(controller.dispose);
+        await controller.start();
+        final analytics = controller.agreements.valueOrNull!.accepted.last;
 
-      await controller.accept('ag-privacy');
-      await pumpEventQueue();
+        final result = await controller.withdraw(analytics);
+        await pumpEventQueue();
 
-      final accepted = controller.agreements.valueOrNull!.accepted;
-      expect(accepted.first.acceptedAt, DateTime.utc(2030, 5, 1));
-    });
+        expect(result, isA<ActionSucceeded<void>>());
+        final withdrawn = controller.agreements.valueOrNull!.accepted.last;
+        expect(withdrawn.revokedAt, DateTime.utc(2030, 5, 1));
+        expect(withdrawn.withdrawable, isFalse);
+      },
+    );
   });
 }

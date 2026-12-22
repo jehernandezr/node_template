@@ -76,14 +76,21 @@ export class AgreementViews {
   }
 
   /**
-   * What the person sees of an acceptance: who, which version and when, never the request it came from.
+   * What the person sees of an acceptance: the agreement, who, which version and when, never the request it came from.
    * @param acceptance An acceptance.
+   * @param agreement The agreement it accepts.
    * @returns Its view, without the evidence.
    */
-  static acceptance(acceptance: Acceptance): AcceptanceView {
+  static acceptance(
+    acceptance: Acceptance,
+    agreement: Agreement,
+  ): AcceptanceView {
     return {
       acceptanceId: acceptance.id,
       agreementId: acceptance.agreementId,
+      key: agreement.definition.key,
+      title: agreement.definition.title,
+      revocable: agreement.definition.revocable,
       versionId: acceptance.versionId,
       version: acceptance.version,
       subject: acceptance.subject,

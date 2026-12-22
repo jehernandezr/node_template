@@ -601,9 +601,10 @@ describe('agreements', () => {
 
     const { items } = await h.acceptancesOf.execute(ANA);
 
-    expect(items.map((i) => i.versionId)).toEqual([
-      contract.versionId,
-      terms.versionId,
+    expect(items.map((i) => [i.versionId, i.key, i.revocable])).toEqual([
+      [contract.versionId, 'msa', false],
+      [terms.versionId, 'terms-of-service', false],
     ]);
+    expect(items[1]?.title).toBe('Terms of service');
   });
 });

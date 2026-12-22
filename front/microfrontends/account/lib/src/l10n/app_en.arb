@@ -130,5 +130,30 @@
   "factorEmailOtp": "Email code",
   "factorTotp": "Authenticator app",
   "factorRecoveryCode": "Recovery code",
-  "factorPasskey": "Passkey"
+  "factorPasskey": "Passkey",
+
+  "codeDialogMessage": "We emailed you a 6-digit code. Type it to accept version {version}.",
+  "@codeDialogMessage": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "codeLabel": "Code",
+  "deviceSignatureNotice": "This agreement is signed with a registered device.",
+  "forTenantLabel": "For the organization",
+  "withdraw": "Withdraw consent",
+  "withdrawDialogMessage": "You will stop consenting to “{title}” from now on.",
+  "@withdrawDialogMessage": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "agreementWithdrawn": "Consent withdrawn.",
+  "withdrawnOnLabel": "Withdrawn on {date}",
+  "@withdrawnOnLabel": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "evidenceStoredLabel": "Proof stored"
 }

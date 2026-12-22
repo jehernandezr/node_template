@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:api/api.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/api_account_repository.dart';
+import 'package:mf_account/src/shared/enums/account_enums.dart';
+import 'package:mf_account/src/shared/types/account_types.dart';
 import 'package:test_utils/test_utils.dart';
 
 const _id = '0193f1c2-0000-7000-8000-000000000001';
@@ -115,7 +119,7 @@ void main() {
   test(
     'operations without a contract fail instead of inventing data',
     () async {
-      expect(repository.capabilities, isEmpty);
+      expect(repository.capabilities, {AccountCapability.agreements});
       await expectLater(repository.loadProfile(), throwsUnsupportedError);
       await expectLater(repository.loadSecurity(), throwsUnsupportedError);
       await expectLater(
@@ -127,11 +131,129 @@ void main() {
         repository.removeDeviceTrust(_id),
         throwsUnsupportedError,
       );
-      await expectLater(
-        repository.acceptAgreement('a'),
-        throwsUnsupportedError,
-      );
       expect(transport.requests, isEmpty);
     },
   );
+
+  group('agreements', () {
+    const agreementId = '0193f1c2-0000-7000-8000-0000000000a1';
+    const versionId = '0193f1c2-0000-7000-8000-0000000000a2';
+    const sha = 'n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=';
+
+    Map<String, Object?> acceptance({String subject = 'user'}) => {
+      'acceptanceId': '0193f1c2-0000-7000-8000-0000000000a3',
+      'agreementId': agreementId,
+      'key': 'marketing',
+      'title': 'Marketing',
+      'revocable': true,
+      'versionId': versionId,
+      'version': 2,
+      'subject': subject,
+      'acceptedBy': _id,
+      'method': 'code',
+      'acceptedAt': '2026-11-12T10:00:00.000Z',
+      'evidenceFileId': '0193f1c2-0000-7000-8000-0000000000a4',
+    };
+
+    Agreement pending({bool forTenant = false}) => Agreement(
+      id: agreementId,
+      title: 'Marketing',
+      version: '2',
+      versionId: versionId,
+      sha256: sha,
+      required: false,
+      method: AgreementMethod.code,
+      forTenant: forTenant,
+    );
+
+    test(
+      'reads the pending agreements with their method and subject',
+      () async {
+        transport.json(200, {
+          'items': [
+            {
+              'agreementId': agreementId,
+              'key': 'msa',
+              'type': 'contract',
+              'subject': 'tenant',
+              'requirement': 'blocking',
+              'revocable': false,
+              'title': 'MSA',
+              'versionId': versionId,
+              'version': 3,
+              'fileId': '0193f1c2-0000-7000-8000-0000000000a4',
+              'sha256': sha,
+              'language': 'es',
+              'method': 'device_signature',
+              'blocking': false,
+              'dueAt': '2026-12-01T00:00:00.000Z',
+            },
+          ],
+        });
+
+        final [msa] = await repository.listPendingAgreements();
+
+        expect(transport.requests.single.uri.path, '/v1/agreements/pending');
+        expect(msa.required, isTrue);
+        expect(msa.forTenant, isTrue);
+        expect(msa.method, AgreementMethod.deviceSignature);
+        expect(msa.graceUntil, DateTime.utc(2026, 12));
+      },
+    );
+
+    test('reads the acceptances with their evidence', () async {
+      transport.json(200, {
+        'items': [acceptance()],
+      });
+
+      final [marketing] = await repository.listAcceptedAgreements();
+
+      expect(marketing.title, 'Marketing');
+      expect(marketing.withdrawable, isTrue);
+      expect(marketing.evidenceStored, isTrue);
+    });
+
+    test('accepts with the emailed code', () async {
+      transport.json(201, {
+        'codeId': _id,
+        'expiresAt': '2026-11-12T10:10:00.000Z',
+      });
+      transport.json(201, acceptance());
+
+      final codeId = await repository.sendAgreementCode(pending());
+      await repository.acceptAgreement(
+        pending(),
+        code: (codeId: codeId, code: '123456'),
+      );
+
+      final [issue, accept] = transport.requests;
+      expect(issue.uri.path, '/v1/agreements/versions/$versionId/codes');
+      expect(accept.uri.path, '/v1/agreements/versions/$versionId/acceptances');
+      expect(jsonDecode(accept.body!), {
+        'sha256': sha,
+        'code': {'codeId': _id, 'code': '123456'},
+      });
+    });
+
+    test('a tenant agreement goes through the tenant routes', () async {
+      transport.json(201, acceptance(subject: 'tenant'));
+      transport.json(200, acceptance(subject: 'tenant'));
+
+      await repository.acceptAgreement(pending(forTenant: true));
+      await repository.withdrawAgreement(
+        AgreementAcceptance(
+          agreementId: agreementId,
+          title: 'Marketing',
+          version: '2',
+          acceptedAt: DateTime.utc(2026),
+          forTenant: true,
+        ),
+      );
+
+      expect(transport.requests.map((r) => r.uri.path), [
+        '/v1/agreements/versions/$versionId/tenant-acceptances',
+        '/v1/agreements/$agreementId/tenant-revocation',
+      ]);
+    });
+  });
 }
