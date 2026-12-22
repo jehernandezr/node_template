@@ -2,6 +2,7 @@ import { FileRejection, FileStatus } from '@contracts/files';
 import { DurationMs } from '@platform/kernel';
 import type { UserRef } from '@contracts/platform';
 import type { FileRecordState } from './file-record-state.ts';
+import { FilesError } from './files.error.ts';
 import type { UploadedObject } from './uploaded-object.ts';
 
 /** What a new upload intent declares. */
@@ -13,6 +14,18 @@ export interface NewFileRecord {
   readonly sha256?: string;
   readonly retentionDays?: number;
   readonly multipartUploadId?: string;
+  readonly createdBy: UserRef;
+  readonly now: Date;
+}
+
+/** A document another service generated, stored ready and locked. */
+export interface NewLockedDocument {
+  readonly id: string;
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly size: number;
+  readonly sha256: string;
+  readonly lockDays: number;
   readonly createdBy: UserRef;
   readonly now: Date;
 }
@@ -51,6 +64,31 @@ export class FileRecord {
       status: FileStatus.PendingUpload,
       createdBy: file.createdBy,
       createdAt: file.now,
+    });
+  }
+
+  /**
+   * Registers a document a service generated: it is ready at once and locked for its days, and its retention deletes it
+   * when the lock ends.
+   * @param document Name, type, size, checksum, lock, author and time.
+   * @returns The ready, locked record.
+   */
+  static lockedDocument(document: NewLockedDocument): FileRecord {
+    const lockedUntil = new Date(
+      document.now.getTime() + document.lockDays * DurationMs.Day,
+    );
+    return new FileRecord({
+      id: document.id,
+      fileName: document.fileName,
+      contentType: document.contentType,
+      size: document.size,
+      sha256: document.sha256,
+      status: FileStatus.Ready,
+      createdBy: document.createdBy,
+      createdAt: document.now,
+      readyAt: document.now,
+      lockedUntil,
+      deleteAfter: lockedUntil,
     });
   }
 
@@ -154,6 +192,22 @@ export class FileRecord {
           rejection: FileRejection.Malware,
         };
     return true;
+  }
+
+  /** End of the compliance lock, or `null` when the file is not locked. */
+  get lockedUntil(): Date | null {
+    return this.state.lockedUntil ?? null;
+  }
+
+  /**
+   * Checks that the file can be deleted at a moment: a locked file cannot until its lock ends.
+   * @param now Time of the deletion.
+   * @throws FilesError `FILE.LOCKED` while the lock lasts.
+   */
+  ensureDeletable(now: Date): void {
+    if (this.state.lockedUntil !== undefined && now < this.state.lockedUntil) {
+      throw FilesError.locked();
+    }
   }
 
   /** Why the file was rejected, or `null` when it was not. */

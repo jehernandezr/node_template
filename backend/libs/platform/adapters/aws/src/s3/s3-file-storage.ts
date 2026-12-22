@@ -70,6 +70,25 @@ export class S3FileStorage extends FileStorage {
     await this.call('put', () => this.client.send(command));
   }
 
+  override async putLocked(
+    key: string,
+    body: Uint8Array,
+    contentType: string,
+    sha256: string,
+    retainUntil: Date,
+  ): Promise<void> {
+    const command = new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      Body: body,
+      ContentType: FileKeys.contentType(contentType),
+      ChecksumSHA256: FileKeys.sha256(sha256),
+      ObjectLockMode: 'COMPLIANCE',
+      ObjectLockRetainUntilDate: retainUntil,
+    });
+    await this.call('put', () => this.client.send(command));
+  }
+
   override async get(key: string): Promise<StoredFile | null> {
     const command = new GetObjectCommand({
       Bucket: this.bucket,

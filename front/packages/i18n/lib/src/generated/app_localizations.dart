@@ -999,6 +999,12 @@ abstract class AppLocalizations {
   /// **'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.'**
   String get error_files_upload_mismatch;
 
+  /// No description provided for @error_files_file_locked.
+  ///
+  /// In es, this message translates to:
+  /// **'Este archivo es un registro legal bloqueado: no se puede borrar hasta que termine su bloqueo.'**
+  String get error_files_file_locked;
+
   /// No description provided for @error_files_upload_malware.
   ///
   /// In es, this message translates to:

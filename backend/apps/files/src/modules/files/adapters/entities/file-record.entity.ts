@@ -44,4 +44,7 @@ export class FileRecordEntity extends AuditedEntity {
 
   @Column({ type: 'timestamptz', name: 'delete_after', nullable: true })
   deleteAfter!: Date | null;
+
+  @Column({ type: 'timestamptz', name: 'locked_until', nullable: true })
+  lockedUntil!: Date | null;
 }

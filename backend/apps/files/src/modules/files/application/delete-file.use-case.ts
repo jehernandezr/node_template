@@ -26,7 +26,7 @@ export class DeleteFileUseCase {
   /**
    * Deletes a file of the active tenant.
    * @param input Tenant, actor and file.
-   * @throws FilesError `FILE.NOT_FOUND`.
+   * @throws FilesError `FILE.NOT_FOUND`, or `FILE.LOCKED` while its lock lasts.
    */
   execute(input: FileCommandInput): Promise<void> {
     return this.remove(input.tenantId, input.fileId);
@@ -36,7 +36,7 @@ export class DeleteFileUseCase {
    * Deletes a file of the active tenant without an actor, as its retention does.
    * @param tenantId Tenant in the request context.
    * @param fileId File to delete.
-   * @throws FilesError `FILE.NOT_FOUND`.
+   * @throws FilesError `FILE.NOT_FOUND`, or `FILE.LOCKED` while its lock lasts.
    */
   async remove(tenantId: string, fileId: string): Promise<void> {
     const removed = await this.transactions.runInTransaction(async () => {
@@ -44,6 +44,7 @@ export class DeleteFileUseCase {
       if (record === null) {
         throw FilesError.notFound();
       }
+      record.ensureDeletable(this.clock.now());
       await this.files.remove(record);
       await this.bus.publish(
         FileDeletedEvent,

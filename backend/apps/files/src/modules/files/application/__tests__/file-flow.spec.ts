@@ -385,6 +385,66 @@ describe('file flow', () => {
     ).resolves.toMatchObject({ id: kept.file.id });
   });
 
+  describe('a document another service stores', () => {
+    const store = (harness: FilesHarness) =>
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.storeDocument.execute({
+          tenantId: FilesHarness.TENANT,
+          createdBy: FilesHarness.ANA,
+          fileName: 'evidence.pdf',
+          contentType: 'application/pdf',
+          contentBase64: Buffer.from(bytes).toString('base64'),
+          lockDays: 30,
+        }),
+      );
+
+    it('is ready at once, locked in the storage and announced with FileReady', async () => {
+      const harness = new FilesHarness();
+
+      const stored = await store(harness);
+      const key = FileKeys.key(`${FilesHarness.TENANT}/${stored.id}`);
+      const lockedUntil = new Date(
+        harness.clock.now().getTime() + 30 * DurationMs.Day,
+      ).toISOString();
+
+      expect(stored).toMatchObject({
+        status: FileStatus.Ready,
+        size: bytes.length,
+        sha256: FileKeys.sha256Of(bytes),
+        lockedUntil,
+        deleteAfter: lockedUntil,
+        createdBy: FilesHarness.ANA,
+      });
+      expect(harness.storage.lockedUntil(key)?.toISOString()).toBe(lockedUntil);
+      expect(harness.bus.messages).toEqual([
+        expect.objectContaining({
+          type: FilesEvent.FileReady,
+          data: expect.objectContaining({ fileId: stored.id }),
+        }),
+      ]);
+    });
+
+    it('cannot be deleted until its lock ends, when its retention deletes it', async () => {
+      const harness = new FilesHarness();
+      const stored = await store(harness);
+
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.remove.execute(harness.command(stored.id)),
+        ),
+      ).rejects.toMatchObject({ code: FilesErrorCode.FileLocked });
+      harness.clock.advance(30 * DurationMs.Day - DurationMs.Second);
+      const early = await harness.deleteRetained.execute();
+      harness.clock.advance(2 * DurationMs.Second);
+      const due = await harness.deleteRetained.execute();
+
+      expect([early, due]).toEqual([0, 1]);
+      await expect(
+        harness.storage.head(`${FilesHarness.TENANT}/${stored.id}`),
+      ).resolves.toBeNull();
+    });
+  });
+
   describe('a file above the single upload limit', () => {
     const size = FilesLimits.singleUploadMaxBytes + 1;
     const fullPart = new Uint8Array(FilesLimits.uploadPartBytes);

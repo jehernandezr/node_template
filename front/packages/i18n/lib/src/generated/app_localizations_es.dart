@@ -572,6 +572,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo subido no coincide con lo anunciado. Súbelo de nuevo.';
 
   @override
+  String get error_files_file_locked =>
+      'Este archivo es un registro legal bloqueado: no se puede borrar hasta que termine su bloqueo.';
+
+  @override
   String get error_files_upload_malware =>
       'El análisis de seguridad rechazó el archivo subido. Sube otro.';
 

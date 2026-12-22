@@ -25,6 +25,11 @@ export const filesErrorCatalog = defineErrorCatalog(C, {
     false,
     'The uploaded bytes do not have the declared size or media type; the file is rejected.',
   ),
+  [C.FileLocked]: pub(
+    409,
+    false,
+    'The file is a document under a compliance lock; nobody can delete it before the lock ends.',
+  ),
   [C.UploadMalware]: pub(
     422,
     false,

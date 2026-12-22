@@ -28,6 +28,23 @@ export abstract class FileStorage {
   ): Promise<void>;
 
   /**
+   * Writes an object nobody can delete or overwrite until a date, not even the account's root: S3 object lock in
+   * compliance mode. The bucket needs object lock enabled.
+   * @param key Storage key.
+   * @param body Content.
+   * @param contentType Media type.
+   * @param sha256 Base64 SHA-256 the storage checks against the body and keeps.
+   * @param retainUntil End of the lock.
+   */
+  abstract putLocked(
+    key: string,
+    body: Uint8Array,
+    contentType: string,
+    sha256: string,
+    retainUntil: Date,
+  ): Promise<void>;
+
+  /**
    * Reads an object.
    * @param key Storage key.
    * @returns The object, or `null` if it does not exist.

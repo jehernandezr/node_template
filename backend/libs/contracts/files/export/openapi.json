@@ -287,7 +287,10 @@
           "deleteAfter": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
           },
-          "rejection": { "$ref": "#/components/schemas/FileRejection" }
+          "rejection": { "$ref": "#/components/schemas/FileRejection" },
+          "lockedUntil": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
         },
         "required": [
           "id",
@@ -480,6 +483,47 @@
         },
         "required": ["userId", "restored"],
         "description": "Whether the user was still hidden in the files."
+      },
+      "StoreDocumentInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "createdBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\p{Cc}\"\\\\/]+$"
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 174764,
+            "format": "base64",
+            "contentEncoding": "base64",
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+          },
+          "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
+        },
+        "required": [
+          "tenantId",
+          "createdBy",
+          "fileName",
+          "contentType",
+          "contentBase64",
+          "lockDays"
+        ],
+        "additionalProperties": false,
+        "description": "A document another service generated, its tenant, the person it is about and the days of its compliance lock."
       }
     },
     "securitySchemes": {

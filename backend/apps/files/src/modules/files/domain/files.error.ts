@@ -43,6 +43,14 @@ export class FilesError extends DomainError {
   }
 
   /**
+   * The file is under a compliance lock that has not ended.
+   * @returns The `FILES.FILE.LOCKED` error.
+   */
+  static locked(): FilesError {
+    return new FilesError(FilesErrorCode.FileLocked);
+  }
+
+  /**
    * The malware scan found a threat in the upload, or could not check it.
    * @returns The `FILES.UPLOAD.MALWARE` error.
    */

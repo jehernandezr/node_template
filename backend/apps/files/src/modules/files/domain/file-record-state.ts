@@ -19,6 +19,8 @@ export interface FileRecordState {
   readonly rejection?: FileRejection;
   /** When the retention deletes the file. */
   readonly deleteAfter?: Date;
+  /** Until when the bytes are under a compliance lock and the file cannot be deleted. */
+  readonly lockedUntil?: Date;
   /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */
   readonly uploaderErased?: boolean;
   readonly version?: number;

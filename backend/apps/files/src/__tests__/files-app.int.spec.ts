@@ -1,6 +1,7 @@
 import { BillingErrorCode, UsageMetric } from '@contracts/billing';
 import {
   EraseFilesUserDataRpc,
+  StoreDocumentRpc,
   FileStatus,
   RestoreFilesUserDataRpc,
   FilesErrorCode,
@@ -279,6 +280,41 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(clientA.get(`/v1/files/${ready.id}`)).resolves.toMatchObject(
         { status: 200 },
       );
+    });
+
+    it('stores a document of another service ready and locked, and refuses to delete it', async () => {
+      const outcome = await app.internal().invoke(StoreDocumentRpc, {
+        tenantId: FilesTestApp.TENANT_B,
+        createdBy: { userId: BEA, homeTenantId: FilesTestApp.TENANT_B },
+        fileName: 'evidence.pdf',
+        contentType: PDF,
+        contentBase64: Buffer.from(CONTENT).toString('base64'),
+        lockDays: 30,
+      });
+      if (outcome.kind !== RpcOutcomeKind.Success) {
+        throw new Error(`store failed: ${JSON.stringify(outcome)}`);
+      }
+      const stored = outcome.value as StoredFileView;
+      const client = await app.clientOf({
+        userId: BEA,
+        tenantId: FilesTestApp.TENANT_B,
+      });
+
+      const read = await client.get(`/v1/files/${stored.id}`);
+      const deleted = await client.delete(`/v1/files/${stored.id}`);
+      const [row] = await shardRows(
+        1,
+        `SELECT locked_until = delete_after AS retained FROM files WHERE id = '${stored.id}'`,
+      );
+
+      expect(read.body).toMatchObject({
+        status: FileStatus.Ready,
+        size: CONTENT.byteLength,
+        lockedUntil: stored.lockedUntil,
+      });
+      expect(deleted.status).toBe(409);
+      expect(deleted.body).toMatchObject({ code: FilesErrorCode.FileLocked });
+      expect(row).toEqual({ retained: true });
     });
 
     it('hides an erased uploader until the purge, shows it again on restore and anonymizes it after the grace period', async () => {

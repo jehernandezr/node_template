@@ -29,6 +29,7 @@ import { RelocateTenantFilesUseCase } from './application/relocate-tenant-files.
 import { ResolveMalwareScansUseCase } from './application/resolve-malware-scans.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
 import { GetFileUseCase } from './application/get-file.use-case.ts';
+import { StoreDocumentUseCase } from './application/store-document.use-case.ts';
 import { ExpireAbandonedUploadsJob } from './handlers/expire-abandoned-uploads.job.ts';
 import { FilesInternalHandler } from './handlers/files.internal.ts';
 import { PurgeErasedUploadersJob } from './handlers/purge-erased-uploaders.job.ts';
@@ -99,6 +100,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     GetFileUseCase,
     GetDownloadLinkUseCase,
     DeleteFileUseCase,
+    StoreDocumentUseCase,
     ExpireAbandonedUploadsUseCase,
     ExpireAbandonedUploadsJob,
     PurgeErasedUploadersUseCase,

@@ -5,6 +5,8 @@ import {
   EraseFilesUserResultSchema,
   RestoreFilesUserInputSchema,
   RestoreFilesUserResultSchema,
+  StoreDocumentInputSchema,
+  StoredFileViewSchema,
 } from '../schemas/file.schema.ts';
 
 /**
@@ -36,4 +38,23 @@ export const RestoreFilesUserDataRpc = defineRpc({
   errors: [],
   timeoutMs: 6_000,
   description: 'Shows again the uploader the erase hid, before the purge.',
+});
+
+/**
+ * Stores a document another service generated, already ready, in the tenant's files under an S3 compliance lock:
+ * nobody, not even the account's root, deletes or overwrites it before `lockDays` pass, and its retention deletes it
+ * then. The bytes come from a service, not from a client, so they skip the malware scan.
+ */
+export const StoreDocumentRpc = defineRpc({
+  id: FilesRpc.StoreDocument,
+  input: StoreDocumentInputSchema,
+  output: StoredFileViewSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'The document is locked so that nobody can delete it before its lock ends: there is nothing a compensation could undo.',
+  errors: [],
+  timeoutMs: 6_000,
+  description:
+    'Stores a generated document, ready and under a compliance lock, in the files of the tenant.',
 });

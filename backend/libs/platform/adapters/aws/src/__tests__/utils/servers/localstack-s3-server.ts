@@ -37,11 +37,16 @@ export class LocalStackS3Server {
     return this.sdk;
   }
 
-  /** Creates an empty bucket with a new name and returns the name. */
+  /** Creates an empty bucket with a new name, with object lock enabled as the files bucket has it, and returns the name. */
   async bucket(): Promise<string> {
     this.buckets += 1;
     const name = `files-test-${this.buckets}`;
-    await this.client().send(new CreateBucketCommand({ Bucket: name }));
+    await this.client().send(
+      new CreateBucketCommand({
+        Bucket: name,
+        ObjectLockEnabledForBucket: true,
+      }),
+    );
     return name;
   }
 }

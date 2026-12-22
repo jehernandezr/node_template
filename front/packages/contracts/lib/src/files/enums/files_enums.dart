@@ -92,6 +92,14 @@ enum FilesErrorCode {
     httpStatus: 422,
     retryable: false,
     messageKey: 'error_files_upload_malware',
+  ),
+
+  /// The file is a document under a compliance lock; nobody can delete it before the lock ends.
+  fileLocked(
+    'FILES.FILE.LOCKED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_files_file_locked',
   );
 
   const FilesErrorCode(
@@ -175,7 +183,8 @@ enum FilesRpc {
   featureFlagPut('files.flags.put.v1'),
   featureFlagRemove('files.flags.remove.v1'),
   eraseUserData('files.user-data.erase.v1'),
-  restoreUserData('files.user-data.restore.v1');
+  restoreUserData('files.user-data.restore.v1'),
+  storeDocument('files.documents.store.v1');
 
   const FilesRpc(this.wireCode);
 

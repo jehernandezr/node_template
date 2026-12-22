@@ -16,6 +16,10 @@ export const FilesLimits = {
   downloadLinkSeconds: 300,
   /** Longest retention an upload intent may give, in days. */
   retentionMaxDays: 3650,
+  /** Largest document another service stores through `files.documents.store.v1`, in bytes (128 KiB). */
+  documentMaxBytes: 131_072,
+  /** Longest lock a stored document may get, in days. */
+  lockMaxDays: 3650,
   /** Longest object key the storage reports, in characters. */
   storageKeyMax: 1024,
 } as const;

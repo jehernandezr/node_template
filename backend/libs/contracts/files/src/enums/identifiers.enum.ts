@@ -5,6 +5,7 @@ export enum FilesErrorCode {
   UploadMissing = 'FILES.UPLOAD.MISSING',
   UploadMismatch = 'FILES.UPLOAD.MISMATCH',
   UploadMalware = 'FILES.UPLOAD.MALWARE',
+  FileLocked = 'FILES.FILE.LOCKED',
 }
 
 /** Identifiers of the public routes of files. */
@@ -36,6 +37,7 @@ export enum FilesRpc {
   FeatureFlagRemove = 'files.flags.remove.v1',
   EraseUserData = 'files.user-data.erase.v1',
   RestoreUserData = 'files.user-data.restore.v1',
+  StoreDocument = 'files.documents.store.v1',
 }
 
 /** CloudEvents types of the events files publishes. */

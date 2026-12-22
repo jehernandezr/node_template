@@ -31,6 +31,9 @@ export class FileViews {
         ? {}
         : { deleteAfter: state.deleteAfter.toISOString() }),
       ...(state.rejection === undefined ? {} : { rejection: state.rejection }),
+      ...(state.lockedUntil === undefined
+        ? {}
+        : { lockedUntil: state.lockedUntil.toISOString() }),
     };
   }
 

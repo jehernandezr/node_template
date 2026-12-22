@@ -18,10 +18,18 @@ module "kms" {
 }
 
 resource "aws_s3_bucket" "this" {
-  bucket        = local.bucket_name
-  force_destroy = var.force_destroy
+  bucket              = local.bucket_name
+  force_destroy       = var.force_destroy
+  object_lock_enabled = true
 
   tags = merge(var.tags, { Name = local.bucket_name })
+
+  lifecycle {
+    precondition {
+      condition     = var.versioning_enabled
+      error_message = "Object lock keeps versioning on: versioning_enabled cannot be false."
+    }
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "this" {
@@ -175,7 +183,7 @@ resource "aws_s3_bucket_policy" "this" {
 data "aws_iam_policy_document" "read_write" {
   statement {
     sid       = "ObjectAccess"
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts", "s3:GetObjectVersion", "s3:GetObjectTagging"]
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts", "s3:GetObjectVersion", "s3:GetObjectTagging", "s3:PutObjectRetention"]
     resources = ["${aws_s3_bucket.this.arn}/*"]
   }
 
