@@ -1,3 +1,4 @@
+import { KMSClient } from '@aws-sdk/client-kms';
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { S3Client } from '@aws-sdk/client-s3';
 import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
@@ -51,6 +52,15 @@ export class AwsClientFactory {
    */
   lambda(settings: AwsClientSettings): LambdaClient {
     return new LambdaClient(this.options(settings));
+  }
+
+  /**
+   * Creates the KMS client.
+   * @param settings Region, endpoint and credentials.
+   * @returns The client.
+   */
+  kms(settings: AwsClientSettings): KMSClient {
+    return new KMSClient(this.options(settings));
   }
 
   /**
