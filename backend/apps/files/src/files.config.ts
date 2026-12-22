@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   DeployEnvironment,
   EnvironmentAllowance,
+  envJson,
   envNumber,
   secret,
   serviceConfigSchema,
@@ -34,6 +35,14 @@ export const filesConfigSchema = serviceConfigSchema
      * on the objects of `FILES_BUCKET` and so needs `FILES_STORAGE=s3`.
      */
     FILES_MALWARE_SCAN: z.enum(MalwareScanKind).default(MalwareScanKind.None),
+    /**
+     * The files bucket of each other region by its code, as JSON (`{"co": "<bucket>"}`): a tenant that moves to one of
+     * them takes its bytes there. Terraform sets it on the components with `files_access` when the environment has
+     * more than one region; without it a move between regions refuses to copy.
+     */
+    FILES_REGION_BUCKETS: envJson(
+      z.record(z.string().trim().min(1).max(32), z.string().min(3).max(63)),
+    ).default({}),
     /** Days an erased user stays hidden, and restorable, before the purge anonymizes it in the files. */
     FILES_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
       FilesDefaults.erasureGraceDays,

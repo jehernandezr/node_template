@@ -177,6 +177,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `FILES_LINK_SECRET` | optional | schema default | - | - |
 | `FILES_MALWARE_SCAN` | optional | schema default | - | - |
 | `FILES_PUBLIC_BASE_URL` | optional | schema default | - | - |
+| `FILES_REGION_BUCKETS` | optional | schema default | - | - |
 | `FILES_STORAGE` | optional | service-base | all | dev, staging, prod |
 | `HTTP_MAX_IN_FLIGHT` | optional | schema default | - | - |
 | `HTTP_SHED_RETRY_AFTER` | optional | schema default | - | - |

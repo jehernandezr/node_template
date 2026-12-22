@@ -64,7 +64,8 @@ export class AwsClientFactory {
 
   /**
    * Creates the S3 client. With an endpoint (the emulator) it uses path-style
-   * addresses, because the emulator does not resolve one host per bucket.
+   * addresses, because the emulator does not resolve one host per bucket. It
+   * follows region redirects, so it also reaches the files bucket of another region.
    * @param settings Region, endpoint and credentials.
    * @returns The client.
    */
@@ -72,6 +73,7 @@ export class AwsClientFactory {
     return new S3Client({
       ...this.options(settings),
       forcePathStyle: settings.AWS_ENDPOINT_URL !== undefined,
+      followRegionRedirects: true,
     });
   }
 

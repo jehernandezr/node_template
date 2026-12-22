@@ -1,7 +1,9 @@
 data "aws_caller_identity" "current" {}
 
 locals {
-  bucket_name = "${var.name_prefix}-files-${data.aws_caller_identity.current.account_id}"
+  # The region is part of the name: every region of an environment has its own bucket in the same account, and
+  # service-base derives the other regions' names from it to copy a tenant's bytes when it changes region.
+  bucket_name = "${var.name_prefix}-files-${data.aws_region.current.region}-${data.aws_caller_identity.current.account_id}"
   create_key  = var.kms_key_arn == null
   kms_key_arn = local.create_key ? module.kms[0].arn : var.kms_key_arn
 }

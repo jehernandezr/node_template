@@ -19,6 +19,7 @@ import {
 } from '@platform/tenant-move/nest';
 import { FILES_ERROR_CATALOGS } from './shared/constants/files-error-catalogs.constants.ts';
 import { FilesModule } from './modules/files/files.module.ts';
+import { FilesTenantMoveListener } from './modules/files/handlers/files-tenant-move.listener.ts';
 // generated:modules:imports
 
 /** Root module of files: its modules over the platform runtime. */
@@ -42,6 +43,8 @@ import { FilesModule } from './modules/files/files.module.ts';
         FilesModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
+      listener: FilesTenantMoveListener,
+      imports: [FilesModule],
     }),
     TenantDirectoryDescribeModule.forFeature(FilesTenantDirectoryDescribeRpc),
     TenantDirectoryModule.forFeature({

@@ -2,6 +2,7 @@ import type { S3Client } from '@aws-sdk/client-s3';
 import type { Clock } from '@platform/kernel';
 import type { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { S3FileStorage } from './s3-file-storage.ts';
+import { S3RegionFileCopier } from './s3-region-file-copier.ts';
 import { S3TagMalwareScanner } from './s3-tag-malware-scanner.ts';
 
 /**
@@ -31,6 +32,19 @@ export class S3FileStorageFactory {
    */
   malwareScannerForBucket(bucket: string): S3TagMalwareScanner {
     return new S3TagMalwareScanner(this.client, bucket, this.errors);
+  }
+
+  /**
+   * The copier between the files buckets of the regions.
+   * @param region Region code of this service.
+   * @param buckets Files bucket of each region code, this one's included.
+   * @returns The copier.
+   */
+  regionCopier(
+    region: string,
+    buckets: ReadonlyMap<string, string>,
+  ): S3RegionFileCopier {
+    return new S3RegionFileCopier(this.client, region, buckets, this.errors);
   }
 
   /** Closes the S3 client. */

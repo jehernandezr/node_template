@@ -148,6 +148,7 @@
       "FILES_LINK_SECRET": "optional",
       "FILES_MALWARE_SCAN": "optional",
       "FILES_PUBLIC_BASE_URL": "optional",
+      "FILES_REGION_BUCKETS": "optional",
       "FILES_STORAGE": "optional",
       "HTTP_MAX_IN_FLIGHT": "optional",
       "HTTP_SHED_RETRY_AFTER": "optional",
