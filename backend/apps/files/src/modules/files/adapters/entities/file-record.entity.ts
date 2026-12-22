@@ -31,6 +31,14 @@ export class FileRecordEntity extends AuditedEntity {
   @Column({ type: 'varchar', length: 44, name: 'sha256', nullable: true })
   sha256!: string | null;
 
+  @Column({
+    type: 'varchar',
+    length: 1024,
+    name: 'multipart_upload_id',
+    nullable: true,
+  })
+  multipartUploadId!: string | null;
+
   @Column({ type: 'timestamptz', name: 'delete_after', nullable: true })
   deleteAfter!: Date | null;
 }

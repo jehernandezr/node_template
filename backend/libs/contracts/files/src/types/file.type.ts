@@ -24,7 +24,10 @@ export interface CreateUploadIntentRequest {
   fileName: string;
   contentType: string;
   size: number;
-  /** Base64 SHA-256 of the bytes; the upload must then send it in `x-amz-checksum-sha256` and match it. */
+  /**
+   * Base64 SHA-256 of the bytes; the upload must then send it in `x-amz-checksum-sha256` and match it. Only a file
+   * of up to `FilesLimits.singleUploadMaxBytes` takes one: a multipart upload carries no checksum.
+   */
   sha256?: string;
   /** Days to keep the file; it is deleted once they pass since the intent. */
   retentionDays?: number;
@@ -45,10 +48,17 @@ export interface FileLink {
   expiresAt: string;
 }
 
-/** The new file and the link the client uploads its bytes to. */
+/**
+ * The new file and where the client uploads its bytes: one link for a file of up to
+ * `FilesLimits.singleUploadMaxBytes`, or the links of its parts, in order, for a larger one. Every part has
+ * `FilesLimits.uploadPartBytes` but the last, which has the rest.
+ */
 export interface UploadIntent {
   file: StoredFileView;
-  upload: FileLink;
+  /** The link of a single upload; absent when the file goes up in parts. */
+  upload?: FileLink;
+  /** The link of each part, part 1 first; absent for a single upload. */
+  parts?: FileLink[];
 }
 
 /** A file addressed by its id. */

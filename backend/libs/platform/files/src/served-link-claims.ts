@@ -14,6 +14,10 @@ export interface ServedLinkClaims {
   readonly size?: number;
   /** Base64 SHA-256 an upload's bytes must have. */
   readonly sha256?: string;
+  /** Multipart upload a part link writes into. */
+  readonly uploadId?: string;
+  /** Position of the part a part link writes. */
+  readonly partNumber?: number;
   /** `Content-Disposition` of a download. */
   readonly contentDisposition?: string;
 }

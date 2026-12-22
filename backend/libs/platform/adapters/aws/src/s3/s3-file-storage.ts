@@ -1,8 +1,14 @@
 import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListPartsCommand,
   PutObjectCommand,
+  UploadPartCommand,
+  type CompletedPart,
   type S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -12,6 +18,7 @@ import {
   FileKeys,
   FileStorage,
   FileStorageFailedError,
+  type PartUploadUrlRequest,
   type SignedUrl,
   type StoredFile,
   type StoredFileHead,
@@ -23,11 +30,17 @@ import type { AwsErrorTranslator } from '../aws-error-translator.ts';
 /**
  * `FileStorage` on one S3 bucket. Upload links are presigned `PutObject` URLs
  * that sign `Content-Type` and `Content-Length`, so S3 rejects another type or
- * size; download links are presigned `GetObject` URLs. The bucket's KMS key and
- * policy come from the `files-bucket` Terraform module.
+ * size; download links are presigned `GetObject` URLs. A multipart upload's part
+ * links are presigned `UploadPart` URLs that sign `Content-Length`; completing it
+ * lists the uploaded parts, so the client never returns their `ETag`s. The bucket's
+ * KMS key and policy come from the `files-bucket` Terraform module.
  */
 export class S3FileStorage extends FileStorage {
-  private static readonly MISSING = new Set(['NoSuchKey', 'NotFound']);
+  private static readonly MISSING = new Set([
+    'NoSuchKey',
+    'NotFound',
+    'NoSuchUpload',
+  ]);
   private static readonly CHECKSUM_HEADER = 'x-amz-checksum-sha256';
 
   constructor(
@@ -146,6 +159,137 @@ export class S3FileStorage extends FileStorage {
       headers: {},
       expiresAt: new Date(this.clock.now().getTime() + request.expiresInMs),
     };
+  }
+
+  override async startMultipartUpload(
+    key: string,
+    contentType: string,
+  ): Promise<string> {
+    const command = new CreateMultipartUploadCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      ContentType: FileKeys.contentType(contentType),
+    });
+    const output = await this.call('start-multipart', () =>
+      this.client.send(command),
+    );
+    if (output?.UploadId === undefined) {
+      throw new FileStorageFailedError(
+        'start-multipart',
+        false,
+        new Error('S3 returned no UploadId'),
+      );
+    }
+    return output.UploadId;
+  }
+
+  override async createPartUploadUrl(
+    key: string,
+    request: PartUploadUrlRequest,
+  ): Promise<SignedUrl> {
+    FileKeys.part(request);
+    const command = new UploadPartCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      UploadId: request.uploadId,
+      PartNumber: request.partNumber,
+      ContentLength: request.size,
+    });
+    const url = await getSignedUrl(this.client, command, {
+      expiresIn: Math.floor(request.expiresInMs / 1000),
+      signableHeaders: new Set(['content-length']),
+    });
+    return {
+      url,
+      method: 'PUT',
+      headers: { 'content-length': String(request.size) },
+      expiresAt: new Date(this.clock.now().getTime() + request.expiresInMs),
+    };
+  }
+
+  override async putPart(
+    key: string,
+    uploadId: string,
+    partNumber: number,
+    body: Uint8Array,
+  ): Promise<void> {
+    const command = new UploadPartCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      UploadId: FileKeys.uploadId(uploadId),
+      PartNumber: partNumber,
+      Body: body,
+    });
+    await this.call('put-part', () => this.client.send(command));
+  }
+
+  override async completeMultipartUpload(
+    key: string,
+    uploadId: string,
+    partCount: number,
+  ): Promise<boolean> {
+    const parts = await this.uploadedParts(key, uploadId);
+    const ordered: CompletedPart[] = [];
+    for (let number = 1; number <= partCount; number += 1) {
+      const part = parts?.get(number);
+      if (part === undefined) {
+        return false;
+      }
+      ordered.push({ PartNumber: number, ETag: part });
+    }
+    const command = new CompleteMultipartUploadCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      UploadId: uploadId,
+      MultipartUpload: { Parts: ordered },
+    });
+    return (
+      (await this.call('complete-multipart', () =>
+        this.client.send(command),
+      )) !== null
+    );
+  }
+
+  override async abortMultipartUpload(
+    key: string,
+    uploadId: string,
+  ): Promise<void> {
+    const command = new AbortMultipartUploadCommand({
+      Bucket: this.bucket,
+      Key: FileKeys.key(key),
+      UploadId: FileKeys.uploadId(uploadId),
+    });
+    await this.call('abort-multipart', () => this.client.send(command));
+  }
+
+  /** The `ETag` of each uploaded part by number, or `null` when the upload does not exist. */
+  private async uploadedParts(
+    key: string,
+    uploadId: string,
+  ): Promise<Map<number, string> | null> {
+    const parts = new Map<number, string>();
+    let marker: string | undefined;
+    do {
+      const command = new ListPartsCommand({
+        Bucket: this.bucket,
+        Key: FileKeys.key(key),
+        UploadId: FileKeys.uploadId(uploadId),
+        ...(marker === undefined ? {} : { PartNumberMarker: marker }),
+      });
+      const output = await this.call('list-parts', () =>
+        this.client.send(command),
+      );
+      if (output === null) {
+        return null;
+      }
+      for (const part of output.Parts ?? []) {
+        if (part.PartNumber !== undefined && part.ETag !== undefined) {
+          parts.set(part.PartNumber, part.ETag);
+        }
+      }
+      marker = output.IsTruncated ? output.NextPartNumberMarker : undefined;
+    } while (marker !== undefined);
+    return parts;
   }
 
   private static headOf(

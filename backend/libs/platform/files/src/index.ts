@@ -8,6 +8,7 @@ export * from './errors/invalid-file-request.error.ts';
 export * from './file-keys.ts';
 export * from './file-storage.ts';
 export * from './in-memory-file-storage.ts';
+export * from './part-upload-url-request.ts';
 export * from './served-link-claims.ts';
 export * from './served-link-purpose.enum.ts';
 export * from './served-links.ts';

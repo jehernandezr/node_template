@@ -218,7 +218,7 @@ describe('file flow', () => {
       harness.complete.execute(harness.command(withSum.file.id)),
     );
 
-    expect(withSum.upload.headers).toContainEqual({
+    expect(withSum.upload?.headers).toContainEqual({
       name: 'x-amz-checksum-sha256',
       value: sha256,
     });
@@ -309,5 +309,113 @@ describe('file flow', () => {
         harness.get.execute(kept.file.id),
       ),
     ).resolves.toMatchObject({ id: kept.file.id });
+  });
+
+  describe('a file above the single upload limit', () => {
+    const size = FilesLimits.singleUploadMaxBytes + 1;
+    const fullPart = new Uint8Array(FilesLimits.uploadPartBytes);
+
+    const pendingUploadOf = async (
+      harness: FilesHarness,
+      fileId: string,
+    ): Promise<string> => {
+      const record = await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.records.find(fileId),
+      );
+      const uploadId = record?.multipartUploadId ?? null;
+      if (uploadId === null) {
+        throw new Error('the file has no multipart upload');
+      }
+      return uploadId;
+    };
+
+    it('gets one link per part instead of a single upload link', async () => {
+      const harness = new FilesHarness();
+
+      const created = await intent(harness, size);
+
+      expect(created.upload).toBeUndefined();
+      expect(created.parts).toHaveLength(
+        Math.ceil(size / FilesLimits.uploadPartBytes),
+      );
+      expect(created.parts?.every((part) => part.method === 'PUT')).toBe(true);
+    });
+
+    it('stays pending while a part is missing and is accepted once every part is joined', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness, size);
+      const parts = created.parts ?? [];
+      const last = parts.length - 1;
+      for (const [index, part] of parts.entries()) {
+        if (index !== last) {
+          await harness.client.follow(FilesHarness.signed(part), fullPart);
+        }
+      }
+
+      await expect(
+        harness.inTenant(FilesHarness.TENANT, () =>
+          harness.complete.execute(harness.command(created.file.id)),
+        ),
+      ).rejects.toMatchObject({ code: FilesErrorCode.UploadMissing });
+      await harness.client.follow(
+        FilesHarness.signed(parts[last]),
+        new Uint8Array(size - last * FilesLimits.uploadPartBytes),
+      );
+      const ready = await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(created.file.id)),
+      );
+
+      expect(ready).toMatchObject({ status: FileStatus.Ready, size });
+      await expect(
+        harness.storage.head(`${FilesHarness.TENANT}/${created.file.id}`),
+      ).resolves.toMatchObject({ size });
+    });
+
+    it('drops the parts of a pending file that is deleted', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness, size);
+      const uploadId = await pendingUploadOf(harness, created.file.id);
+      await harness.client.follow(
+        FilesHarness.signed(created.parts?.[0]),
+        fullPart,
+      );
+
+      await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.remove.execute(harness.command(created.file.id)),
+      );
+
+      await expect(
+        harness.storage.completeMultipartUpload(
+          `${FilesHarness.TENANT}/${created.file.id}`,
+          uploadId,
+          1,
+        ),
+      ).resolves.toBe(false);
+    });
+
+    it('drops the parts of an intent nobody completed when it expires', async () => {
+      const harness = new FilesHarness();
+      const created = await intent(harness, size);
+      const uploadId = await pendingUploadOf(harness, created.file.id);
+      await harness.client.follow(
+        FilesHarness.signed(created.parts?.[0]),
+        fullPart,
+      );
+
+      harness.clock.advance(
+        FilesLimits.uploadLinkSeconds * DurationMs.Second +
+          DurationMs.Day +
+          DurationMs.Second,
+      );
+      await expect(harness.expireAbandoned.execute()).resolves.toBe(1);
+
+      await expect(
+        harness.storage.completeMultipartUpload(
+          `${FilesHarness.TENANT}/${created.file.id}`,
+          uploadId,
+          1,
+        ),
+      ).resolves.toBe(false);
+    });
   });
 });

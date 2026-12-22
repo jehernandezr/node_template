@@ -25,7 +25,8 @@ export class ServedLinksController {
   ) {}
 
   /**
-   * Stores the bytes of an upload link when the type and size are the signed ones.
+   * Stores the bytes of an upload link when the type and size are the signed ones, or the part of a part link when
+   * its size is the signed one.
    * @param token Signed token of the link.
    * @param request The upload, read as a stream.
    * @param response Answered 204 when stored.
@@ -36,7 +37,22 @@ export class ServedLinksController {
     @Req() request: IncomingMessage,
     @Res() response: ServerResponse,
   ): Promise<void> {
-    const claims = this.claimsOf(token, ServedLinkPurpose.Upload);
+    const claims = this.claimsOf(
+      token,
+      ServedLinkPurpose.Upload,
+      ServedLinkPurpose.UploadPart,
+    );
+    if (claims.purpose === ServedLinkPurpose.UploadPart) {
+      await this.storage.putPart(
+        claims.key,
+        claims.uploadId ?? '',
+        claims.partNumber ?? 0,
+        await ServedLinksController.read(request, claims.size ?? 0),
+      );
+      response.statusCode = 204;
+      response.end();
+      return;
+    }
     if (request.headers['content-type'] !== claims.contentType) {
       throw HttpProblemError.unsupportedMediaType();
     }
@@ -85,13 +101,13 @@ export class ServedLinksController {
 
   private claimsOf(
     token: string | undefined,
-    purpose: ServedLinkPurpose,
+    ...purposes: ServedLinkPurpose[]
   ): ServedLinkClaims {
     const claims =
       token === undefined || this.links === null
         ? null
         : this.links.verify(token);
-    if (claims === null || claims.purpose !== purpose) {
+    if (claims === null || !purposes.includes(claims.purpose)) {
       throw HttpProblemError.notFound();
     }
     return claims;

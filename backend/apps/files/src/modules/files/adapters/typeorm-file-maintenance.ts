@@ -8,6 +8,7 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { LessThan } from 'typeorm';
+import type { AbandonedUpload } from '../domain/abandoned-upload.ts';
 import { FileRecord } from '../domain/file-record.ts';
 import { FileMaintenance } from '../ports/file-maintenance.ts';
 import { FileRecordEntity } from './entities/file-record.entity.ts';
@@ -24,7 +25,9 @@ export class TypeOrmFileMaintenance extends FileMaintenance {
     super();
   }
 
-  override async expireAbandoned(before: Date): Promise<readonly string[]> {
+  override async expireAbandoned(
+    before: Date,
+  ): Promise<readonly AbandonedUpload[]> {
     const outcome = await this.maintenance.everyShard(async (manager) => {
       const result = await manager
         .createQueryBuilder()
@@ -35,10 +38,19 @@ export class TypeOrmFileMaintenance extends FileMaintenance {
           status: FileStatus.PendingUpload,
           createdAt: LessThan(before),
         })
-        .returning(['id', 'tenantId'])
+        .returning(['id', 'tenantId', 'multipartUploadId'])
         .execute();
-      const rows = result.raw as readonly { id: string; tenant_id: string }[];
-      return rows.map((row) => FileRecord.storageKeyOf(row.tenant_id, row.id));
+      const rows = result.raw as readonly {
+        id: string;
+        tenant_id: string;
+        multipart_upload_id: string | null;
+      }[];
+      return rows.map((row): AbandonedUpload => ({
+        key: FileRecord.storageKeyOf(row.tenant_id, row.id),
+        ...(row.multipart_upload_id === null
+          ? {}
+          : { multipartUploadId: row.multipart_upload_id }),
+      }));
     });
     return outcome.results.flatMap((shard) => shard.value);
   }

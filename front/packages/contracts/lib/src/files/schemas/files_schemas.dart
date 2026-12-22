@@ -168,7 +168,7 @@ abstract final class StoredFileViewSchema {
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value3 > 104857600) {
+        if (value3 > 5368709120) {
           addFieldError(
             errors,
             joinPath(path, 'size'),
@@ -429,7 +429,7 @@ abstract final class CreateUploadIntentRequestSchema {
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value12 > 104857600) {
+        if (value12 > 5368709120) {
           addFieldError(
             errors,
             joinPath(path, 'size'),
@@ -823,12 +823,40 @@ abstract final class UploadIntentSchema {
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
       );
-    } else {
-      addFieldError(
-        errors,
-        joinPath(path, 'upload'),
-        PlatformErrorCode.validationRequired.code,
-      );
+    }
+    if (json.containsKey('parts')) {
+      final value25 = json['parts'];
+      if (value25 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'parts'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value25.length < 2) {
+          addFieldError(
+            errors,
+            joinPath(path, 'parts'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value25.length > 320) {
+          addFieldError(
+            errors,
+            joinPath(path, 'parts'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i26 = 0; i26 < value25.length; i26++) {
+          final item27 = value25[i26];
+          FileLinkSchema.check(
+            item27,
+            joinPath(joinPath(path, 'parts'), '$i26'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
     }
   }
 }
@@ -876,15 +904,15 @@ abstract final class FileRequestSchema {
       return;
     }
     if (json.containsKey('fileId')) {
-      final value25 = json['fileId'];
-      if (value25 is! String) {
+      final value28 = json['fileId'];
+      if (value28 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'fileId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value25)) {
+        if (!_pattern0.hasMatch(value28)) {
           addFieldError(
             errors,
             joinPath(path, 'fileId'),
@@ -954,15 +982,15 @@ abstract final class FileReadyPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value26 = json['tenantId'];
-      if (value26 is! String) {
+      final value29 = json['tenantId'];
+      if (value29 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value26)) {
+        if (!_pattern0.hasMatch(value29)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -978,15 +1006,15 @@ abstract final class FileReadyPayloadSchema {
       );
     }
     if (json.containsKey('fileId')) {
-      final value27 = json['fileId'];
-      if (value27 is! String) {
+      final value30 = json['fileId'];
+      if (value30 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'fileId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value27)) {
+        if (!_pattern0.hasMatch(value30)) {
           addFieldError(
             errors,
             joinPath(path, 'fileId'),
@@ -1002,15 +1030,15 @@ abstract final class FileReadyPayloadSchema {
       );
     }
     if (json.containsKey('contentType')) {
-      final value28 = json['contentType'];
-      if (value28 is! String) {
+      final value31 = json['contentType'];
+      if (value31 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'contentType'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value28.length > 255) {
+        if (value31.length > 255) {
           addFieldError(
             errors,
             joinPath(path, 'contentType'),
@@ -1026,24 +1054,24 @@ abstract final class FileReadyPayloadSchema {
       );
     }
     if (json.containsKey('size')) {
-      final value29 = json['size'];
-      if (value29 is! num ||
-          !value29.isFinite ||
-          value29 != value29.roundToDouble()) {
+      final value32 = json['size'];
+      if (value32 is! num ||
+          !value32.isFinite ||
+          value32 != value32.roundToDouble()) {
         addFieldError(
           errors,
           joinPath(path, 'size'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value29 < 1) {
+        if (value32 < 1) {
           addFieldError(
             errors,
             joinPath(path, 'size'),
             PlatformErrorCode.validationTooSmall.code,
           );
         }
-        if (value29 > 104857600) {
+        if (value32 > 5368709120) {
           addFieldError(
             errors,
             joinPath(path, 'size'),
@@ -1059,9 +1087,9 @@ abstract final class FileReadyPayloadSchema {
       );
     }
     if (json.containsKey('createdBy')) {
-      final value30 = json['createdBy'];
+      final value33 = json['createdBy'];
       UserRefSchema.check(
-        value30,
+        value33,
         joinPath(path, 'createdBy'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1074,15 +1102,15 @@ abstract final class FileReadyPayloadSchema {
       );
     }
     if (json.containsKey('readyAt')) {
-      final value31 = json['readyAt'];
-      if (value31 is! String) {
+      final value34 = json['readyAt'];
+      if (value34 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'readyAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern3.hasMatch(value31)) {
+        if (!_pattern3.hasMatch(value34)) {
           addFieldError(
             errors,
             joinPath(path, 'readyAt'),
@@ -1143,15 +1171,15 @@ abstract final class FileDeletedPayloadSchema {
       return;
     }
     if (json.containsKey('tenantId')) {
-      final value32 = json['tenantId'];
-      if (value32 is! String) {
+      final value35 = json['tenantId'];
+      if (value35 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'tenantId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value32)) {
+        if (!_pattern0.hasMatch(value35)) {
           addFieldError(
             errors,
             joinPath(path, 'tenantId'),
@@ -1167,15 +1195,15 @@ abstract final class FileDeletedPayloadSchema {
       );
     }
     if (json.containsKey('fileId')) {
-      final value33 = json['fileId'];
-      if (value33 is! String) {
+      final value36 = json['fileId'];
+      if (value36 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'fileId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value33)) {
+        if (!_pattern0.hasMatch(value36)) {
           addFieldError(
             errors,
             joinPath(path, 'fileId'),
@@ -1191,15 +1219,15 @@ abstract final class FileDeletedPayloadSchema {
       );
     }
     if (json.containsKey('deletedAt')) {
-      final value34 = json['deletedAt'];
-      if (value34 is! String) {
+      final value37 = json['deletedAt'];
+      if (value37 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'deletedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern3.hasMatch(value34)) {
+        if (!_pattern3.hasMatch(value37)) {
           addFieldError(
             errors,
             joinPath(path, 'deletedAt'),
@@ -1260,9 +1288,9 @@ abstract final class EraseFilesUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value35 = json['user'];
+      final value38 = json['user'];
       UserRefSchema.check(
-        value35,
+        value38,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1329,15 +1357,15 @@ abstract final class EraseFilesUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value36 = json['userId'];
-      if (value36 is! String) {
+      final value39 = json['userId'];
+      if (value39 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value36)) {
+        if (!_pattern0.hasMatch(value39)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1353,15 +1381,15 @@ abstract final class EraseFilesUserResultSchema {
       );
     }
     if (json.containsKey('erasedAt')) {
-      final value37 = json['erasedAt'];
-      if (value37 is! String) {
+      final value40 = json['erasedAt'];
+      if (value40 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern3.hasMatch(value37)) {
+        if (!_pattern3.hasMatch(value40)) {
           addFieldError(
             errors,
             joinPath(path, 'erasedAt'),
@@ -1422,9 +1450,9 @@ abstract final class RestoreFilesUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value38 = json['user'];
+      final value41 = json['user'];
       UserRefSchema.check(
-        value38,
+        value41,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1491,15 +1519,15 @@ abstract final class RestoreFilesUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value39 = json['userId'];
-      if (value39 is! String) {
+      final value42 = json['userId'];
+      if (value42 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value39)) {
+        if (!_pattern0.hasMatch(value42)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1515,8 +1543,8 @@ abstract final class RestoreFilesUserResultSchema {
       );
     }
     if (json.containsKey('restored')) {
-      final value40 = json['restored'];
-      if (value40 is! bool) {
+      final value43 = json['restored'];
+      if (value43 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'restored'),

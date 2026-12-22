@@ -81,7 +81,10 @@
     "FilesLimits": {
       "fileNameMax": 255,
       "contentTypeMax": 255,
-      "maxFileBytes": 104857600,
+      "maxFileBytes": 5368709120,
+      "singleUploadMaxBytes": 104857600,
+      "uploadPartBytes": 16777216,
+      "maxUploadParts": 320,
       "uploadLinkSeconds": 900,
       "downloadLinkSeconds": 300,
       "retentionMaxDays": 3650
@@ -108,7 +111,7 @@
           "maxLength": 255,
           "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
         },
-        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
         "status": { "$ref": "#/schemas/FileStatus" },
         "createdAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
@@ -153,7 +156,7 @@
           "maxLength": 255,
           "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
         },
-        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
         "sha256": {
           "type": "string",
           "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
@@ -163,7 +166,7 @@
       },
       "required": ["fileName", "contentType", "size"],
       "additionalProperties": false,
-      "description": "Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload."
+      "description": "Name, lowercase media type, exact size, optional SHA-256 (single uploads only) and optional retention of the file to upload."
     },
     "FileLinkHeader": {
       "type": "object",
@@ -199,10 +202,16 @@
       "type": "object",
       "properties": {
         "file": { "$ref": "#/schemas/StoredFileView" },
-        "upload": { "$ref": "#/schemas/FileLink" }
+        "upload": { "$ref": "#/schemas/FileLink" },
+        "parts": {
+          "minItems": 2,
+          "maxItems": 320,
+          "type": "array",
+          "items": { "$ref": "#/schemas/FileLink" }
+        }
       },
-      "required": ["file", "upload"],
-      "description": "The new file, pending its upload, and the link to upload it to."
+      "required": ["file"],
+      "description": "The new file, pending its upload, and the link to upload it to or, for a large file, the link of each part in order."
     },
     "FileRequest": {
       "type": "object",
@@ -221,7 +230,7 @@
         },
         "fileId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
         "contentType": { "type": "string", "maxLength": 255 },
-        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 5368709120 },
         "createdBy": {
           "$ref": "../../platform/export/contract.json#/schemas/UserRef"
         },
@@ -319,7 +328,7 @@
         "PLATFORM.VALIDATION.INVALID_INPUT"
       ],
       "access": { "kind": "authenticated", "permissions": ["files:write"] },
-      "description": "Registers a file pending its upload and returns a signed link the client uploads the bytes to directly."
+      "description": "Registers a file pending its upload and returns a signed link the client uploads the bytes to directly or, above 100 MiB, one link per 16 MiB part."
     },
     {
       "name": "completeUpload",
@@ -345,7 +354,7 @@
         "FILES.UPLOAD.MISMATCH"
       ],
       "access": { "kind": "authenticated", "permissions": ["files:write"] },
-      "description": "Checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file."
+      "description": "Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file."
     },
     {
       "name": "getFile",
@@ -768,7 +777,7 @@
         "retryable": false,
         "audience": "public",
         "messageKey": "error_files_upload_missing",
-        "description": "Nothing was uploaded to the upload link yet."
+        "description": "Nothing was uploaded to the upload link yet, or a part of a multipart upload is still missing."
       },
       {
         "name": "UploadMismatch",

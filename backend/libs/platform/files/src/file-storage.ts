@@ -1,4 +1,5 @@
 import type { DownloadUrlRequest } from './download-url-request.ts';
+import type { PartUploadUrlRequest } from './part-upload-url-request.ts';
 import type { SignedUrl } from './signed-url.ts';
 import type { StoredFile } from './stored-file.ts';
 import type { StoredFileHead } from './stored-file-head.ts';
@@ -7,7 +8,9 @@ import type { UploadUrlRequest } from './upload-url-request.ts';
 /**
  * Object storage for user files. Keys are validated with `FileKeys`; an adapter
  * wraps provider failures in `FileStorageFailedError`. Clients upload and
- * download through signed links, so the bytes do not pass through the service.
+ * download through signed links, so the bytes do not pass through the service. A
+ * file too large for one link goes up in parts: `startMultipartUpload`, one
+ * `createPartUploadUrl` per part, then `completeMultipartUpload` joins them.
  */
 export abstract class FileStorage {
   /**
@@ -65,4 +68,61 @@ export abstract class FileStorage {
     key: string,
     request: DownloadUrlRequest,
   ): Promise<SignedUrl>;
+
+  /**
+   * Opens a multipart upload whose object gets the given media type once completed.
+   * @param key Storage key the object is written to.
+   * @param contentType Media type of the object.
+   * @returns Id of the upload, needed by the other multipart operations.
+   */
+  abstract startMultipartUpload(
+    key: string,
+    contentType: string,
+  ): Promise<string>;
+
+  /**
+   * Creates a link that lets a client upload one part directly with `PUT`.
+   * @param key Storage key of the multipart upload.
+   * @param request Upload id, part number, exact size and lifetime.
+   * @returns The link with the headers the client must send.
+   */
+  abstract createPartUploadUrl(
+    key: string,
+    request: PartUploadUrlRequest,
+  ): Promise<SignedUrl>;
+
+  /**
+   * Writes one part of a multipart upload, replacing a part with the same number.
+   * @param key Storage key of the multipart upload.
+   * @param uploadId Id of the upload.
+   * @param partNumber Position of the part, from 1.
+   * @param body Content of the part.
+   */
+  abstract putPart(
+    key: string,
+    uploadId: string,
+    partNumber: number,
+    body: Uint8Array,
+  ): Promise<void>;
+
+  /**
+   * Joins parts 1 to `partCount` into the object, in order. While one of them is missing the upload stays open and
+   * nothing is written.
+   * @param key Storage key of the multipart upload.
+   * @param uploadId Id of the upload.
+   * @param partCount Number of parts the object has.
+   * @returns `true` once the object is written; `false` when a part is missing or the upload does not exist.
+   */
+  abstract completeMultipartUpload(
+    key: string,
+    uploadId: string,
+    partCount: number,
+  ): Promise<boolean>;
+
+  /**
+   * Drops a multipart upload and its parts. Aborting a completed or unknown upload succeeds.
+   * @param key Storage key of the multipart upload.
+   * @param uploadId Id of the upload.
+   */
+  abstract abortMultipartUpload(key: string, uploadId: string): Promise<void>;
 }

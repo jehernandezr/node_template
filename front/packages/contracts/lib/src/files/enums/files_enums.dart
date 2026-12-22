@@ -47,7 +47,7 @@ enum FilesErrorCode {
     messageKey: 'error_files_file_not_ready',
   ),
 
-  /// Nothing was uploaded to the upload link yet.
+  /// Nothing was uploaded to the upload link yet, or a part of a multipart upload is still missing.
   uploadMissing(
     'FILES.UPLOAD.MISSING',
     httpStatus: 409,

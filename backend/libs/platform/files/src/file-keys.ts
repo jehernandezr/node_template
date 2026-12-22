@@ -3,6 +3,7 @@ import { DurationMs } from '@platform/kernel';
 import { InvalidFileKeyError } from './errors/invalid-file-key.error.ts';
 import { InvalidFileRequestError } from './errors/invalid-file-request.error.ts';
 import type { DownloadUrlRequest } from './download-url-request.ts';
+import type { PartUploadUrlRequest } from './part-upload-url-request.ts';
 import type { UploadUrlRequest } from './upload-url-request.ts';
 
 /** Rules every `FileStorage` adapter applies to keys and link requests before calling the provider. */
@@ -12,6 +13,9 @@ export class FileKeys {
 
   /** Longest link lifetime, the limit of an S3 presigned URL: seven days. */
   static readonly MAX_URL_TTL_MS = 7 * DurationMs.Day;
+
+  /** Most parts a multipart upload may have, as S3 allows. */
+  static readonly MAX_PARTS = 10_000;
 
   /** Characters S3 documents as safe in a key, plus `/` as the separator. */
   static readonly KEY_PATTERN = /^[A-Za-z0-9!_.*'()\-/]+$/;
@@ -80,6 +84,42 @@ export class FileKeys {
       FileKeys.sha256(request.sha256);
     }
     return request;
+  }
+
+  /**
+   * Checks the link request of one part of a multipart upload.
+   * @param request Upload id, part number, size and lifetime.
+   * @returns The same request.
+   * @throws InvalidFileRequestError if the upload id is empty or too long, the part number is outside 1 to
+   *   `MAX_PARTS`, the size is not a non-negative safe integer or the lifetime is out of range.
+   */
+  static part(request: PartUploadUrlRequest): PartUploadUrlRequest {
+    FileKeys.uploadId(request.uploadId);
+    if (
+      !Number.isInteger(request.partNumber) ||
+      request.partNumber < 1 ||
+      request.partNumber > FileKeys.MAX_PARTS
+    ) {
+      throw new InvalidFileRequestError('part number out of range');
+    }
+    if (!Number.isSafeInteger(request.size) || request.size < 0) {
+      throw new InvalidFileRequestError('size out of range');
+    }
+    FileKeys.ttl(request.expiresInMs);
+    return request;
+  }
+
+  /**
+   * Checks the id a storage gave a multipart upload.
+   * @param uploadId Upload id.
+   * @returns The same id.
+   * @throws InvalidFileRequestError if it is empty or longer than `MAX_KEY_LENGTH`.
+   */
+  static uploadId(uploadId: string): string {
+    if (uploadId.length === 0 || uploadId.length > FileKeys.MAX_KEY_LENGTH) {
+      throw new InvalidFileRequestError('malformed upload id');
+    }
+    return uploadId;
   }
 
   /**

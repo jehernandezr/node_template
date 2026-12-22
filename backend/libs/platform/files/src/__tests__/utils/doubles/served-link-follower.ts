@@ -29,6 +29,18 @@ export class ServedLinkFollower implements LinkFollower {
     if (claims === null) {
       return ServedLinkFollower.status(403);
     }
+    if (claims.purpose === ServedLinkPurpose.UploadPart) {
+      if (body === undefined || body.length !== claims.size) {
+        return ServedLinkFollower.status(403);
+      }
+      await this.storage.putPart(
+        claims.key,
+        claims.uploadId ?? '',
+        claims.partNumber ?? 0,
+        body,
+      );
+      return ServedLinkFollower.status(200);
+    }
     if (claims.purpose === ServedLinkPurpose.Upload) {
       if (
         body === undefined ||

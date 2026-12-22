@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import type { Clock } from '@platform/kernel';
 import type { DownloadUrlRequest } from './download-url-request.ts';
+import type { PartUploadUrlRequest } from './part-upload-url-request.ts';
 import { InvalidFileRequestError } from './errors/invalid-file-request.error.ts';
 import { FileKeys } from './file-keys.ts';
 import { FileStorage } from './file-storage.ts';
@@ -24,6 +25,15 @@ export class InMemoryFileStorage extends FileStorage {
       readonly sha256?: string;
     }
   >();
+  private readonly uploads = new Map<
+    string,
+    {
+      readonly key: string;
+      readonly contentType: string;
+      readonly parts: Map<number, Uint8Array>;
+    }
+  >();
+  private nextUpload = 0;
 
   constructor(
     private readonly links: ServedLinks,
@@ -99,5 +109,80 @@ export class InMemoryFileStorage extends FileStorage {
       expiresAtMs: this.clock.now().getTime() + request.expiresInMs,
       contentDisposition: FileKeys.contentDisposition(request.downloadName),
     });
+  }
+
+  override async startMultipartUpload(
+    key: string,
+    contentType: string,
+  ): Promise<string> {
+    this.nextUpload += 1;
+    const uploadId = `upload-${this.nextUpload}`;
+    this.uploads.set(uploadId, {
+      key: FileKeys.key(key),
+      contentType: FileKeys.contentType(contentType),
+      parts: new Map(),
+    });
+    return uploadId;
+  }
+
+  override async createPartUploadUrl(
+    key: string,
+    request: PartUploadUrlRequest,
+  ): Promise<SignedUrl> {
+    FileKeys.part(request);
+    return this.links.sign({
+      purpose: ServedLinkPurpose.UploadPart,
+      key: FileKeys.key(key),
+      expiresAtMs: this.clock.now().getTime() + request.expiresInMs,
+      size: request.size,
+      uploadId: request.uploadId,
+      partNumber: request.partNumber,
+    });
+  }
+
+  override async putPart(
+    key: string,
+    uploadId: string,
+    partNumber: number,
+    body: Uint8Array,
+  ): Promise<void> {
+    const upload = this.uploads.get(FileKeys.uploadId(uploadId));
+    if (upload === undefined || upload.key !== FileKeys.key(key)) {
+      throw new InvalidFileRequestError('unknown multipart upload');
+    }
+    upload.parts.set(partNumber, Uint8Array.from(body));
+  }
+
+  override async completeMultipartUpload(
+    key: string,
+    uploadId: string,
+    partCount: number,
+  ): Promise<boolean> {
+    const upload = this.uploads.get(FileKeys.uploadId(uploadId));
+    if (upload === undefined || upload.key !== FileKeys.key(key)) {
+      return false;
+    }
+    const parts: Uint8Array[] = [];
+    for (let number = 1; number <= partCount; number += 1) {
+      const part = upload.parts.get(number);
+      if (part === undefined) {
+        return false;
+      }
+      parts.push(part);
+    }
+    this.objects.set(upload.key, {
+      bytes: Buffer.concat(parts),
+      contentType: upload.contentType,
+    });
+    this.uploads.delete(uploadId);
+    return true;
+  }
+
+  override async abortMultipartUpload(
+    key: string,
+    uploadId: string,
+  ): Promise<void> {
+    FileKeys.key(key);
+    this.uploads.delete(FileKeys.uploadId(uploadId));
   }
 }

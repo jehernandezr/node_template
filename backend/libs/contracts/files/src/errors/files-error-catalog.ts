@@ -18,7 +18,7 @@ export const filesErrorCatalog = defineErrorCatalog(C, {
   [C.UploadMissing]: pub(
     409,
     false,
-    'Nothing was uploaded to the upload link yet.',
+    'Nothing was uploaded to the upload link yet, or a part of a multipart upload is still missing.',
   ),
   [C.UploadMismatch]: pub(
     422,

@@ -21,7 +21,7 @@ export const CreateUploadIntentRoute = defineRoute({
   errors: [...SessionGuardErrors, PlatformErrorCode.ValidationInvalidInput],
   access: Access.authenticated({ permissions: [Permission.FilesWrite] }),
   description:
-    'Registers a file pending its upload and returns a signed link the client uploads the bytes to directly.',
+    'Registers a file pending its upload and returns a signed link the client uploads the bytes to directly or, above 100 MiB, one link per 16 MiB part.',
 });
 
 /** `POST /v1/files/{fileId}/complete`: checks the upload and accepts or rejects the file. */
@@ -39,7 +39,7 @@ export const CompleteUploadRoute = defineRoute({
   ],
   access: Access.authenticated({ permissions: [Permission.FilesWrite] }),
   description:
-    'Checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.',
+    'Joins the parts of a multipart upload, checks that the uploaded bytes have the declared size and type and accepts the file; repeating it returns the same file.',
 });
 
 /** `GET /v1/files/{fileId}`: metadata of a file. */
