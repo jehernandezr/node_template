@@ -20,7 +20,10 @@ enum BackofficeApiRpc {
   tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1'),
   scheduledJobsList('backoffice-api.jobs.list.v1'),
   scheduledJobRuns('backoffice-api.jobs.runs.v1'),
-  scheduledJobRun('backoffice-api.jobs.run.v1');
+  scheduledJobRun('backoffice-api.jobs.run.v1'),
+  featureFlagsList('backoffice-api.flags.list.v1'),
+  featureFlagPut('backoffice-api.flags.put.v1'),
+  featureFlagRemove('backoffice-api.flags.remove.v1');
 
   const BackofficeApiRpc(this.wireCode);
 
@@ -50,7 +53,10 @@ enum BackofficeApiRoute {
   listCompanyMoveTargets('backoffice-api.company.move-targets.list'),
   listScheduledJobs('backoffice-api.job.list'),
   listScheduledJobRuns('backoffice-api.job.runs.list'),
-  runScheduledJob('backoffice-api.job.run');
+  runScheduledJob('backoffice-api.job.run'),
+  listServiceFlags('backoffice-api.flag.list'),
+  putServiceFlag('backoffice-api.flag.put'),
+  removeServiceFlag('backoffice-api.flag.remove');
 
   const BackofficeApiRoute(this.wireCode);
 

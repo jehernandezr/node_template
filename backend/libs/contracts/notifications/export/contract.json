@@ -145,6 +145,12 @@
         { "name": "ScheduledJobsList", "value": "notifications.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "notifications.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "notifications.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "notifications.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "notifications.flags.put.v1" },
+        {
+          "name": "FeatureFlagRemove",
+          "value": "notifications.flags.remove.v1"
+        },
         {
           "name": "TenantDirectoryPlace",
           "value": "notifications.tenant-directory.place.v1"
@@ -940,6 +946,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of notifications without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "notifications.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of notifications, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "notifications.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of notifications, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "notifications.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of notifications; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryDescribe",

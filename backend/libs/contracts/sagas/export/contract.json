@@ -46,6 +46,9 @@
         { "name": "ScheduledJobsList", "value": "sagas.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "sagas.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "sagas.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "sagas.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "sagas.flags.put.v1" },
+        { "name": "FeatureFlagRemove", "value": "sagas.flags.remove.v1" },
         { "name": "TenantSagasList", "value": "sagas.sagas.list-unsettled.v1" },
         { "name": "InterveneSaga", "value": "sagas.sagas.intervene.v1" }
       ]
@@ -432,6 +435,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of sagas without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "sagas.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of sagas, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "sagas.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of sagas, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "sagas.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of sagas; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryPlace",

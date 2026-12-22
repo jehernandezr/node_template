@@ -353,4 +353,105 @@ abstract final class BackofficeApiRoutes {
         validateResponse: ScheduledJobManualRunSchema.validateIncoming,
         decodeResponse: ScheduledJobManualRun.fromJson,
       );
+
+  /// Lists the feature flag rules of a service.
+  ///
+  /// `GET /v1/flags/{service}`
+  static const listServiceFlags =
+      RouteDescriptor<ServiceFlagsRequest, ServiceFeatureFlags>(
+        id: 'backoffice-api.flag.list',
+        method: HttpMethod.get,
+        path: '/v1/flags/{service}',
+        version: 1,
+        pathParams: <String>['service'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>[
+          'super_admin',
+          'support',
+          'finance',
+          'read_only',
+        ],
+        encodeRequest: ServiceFlagsRequest.encode,
+        validateRequest: ServiceFlagsRequestSchema.validate,
+        validateResponse: ServiceFeatureFlagsSchema.validateIncoming,
+        decodeResponse: ServiceFeatureFlags.fromJson,
+      );
+
+  /// Stores the rule of a feature flag of a service.
+  ///
+  /// `PUT /v1/flags/{service}/{flag}`
+  static const putServiceFlag =
+      RouteDescriptor<PutServiceFlagRequest, FeatureFlagChangeResult>(
+        id: 'backoffice-api.flag.put',
+        method: HttpMethod.put,
+        path: '/v1/flags/{service}/{flag}',
+        version: 1,
+        pathParams: <String>['service', 'flag'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: PutServiceFlagRequest.encode,
+        validateRequest: PutServiceFlagRequestSchema.validate,
+        validateResponse: FeatureFlagChangeResultSchema.validateIncoming,
+        decodeResponse: FeatureFlagChangeResult.fromJson,
+      );
+
+  /// Removes the stored rule of a feature flag of a service.
+  ///
+  /// `POST /v1/flags/{service}/{flag}/remove`
+  static const removeServiceFlag =
+      RouteDescriptor<RemoveServiceFlagRequest, FeatureFlagChangeResult>(
+        id: 'backoffice-api.flag.remove',
+        method: HttpMethod.post,
+        path: '/v1/flags/{service}/{flag}/remove',
+        version: 1,
+        pathParams: <String>['service', 'flag'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        encodeRequest: RemoveServiceFlagRequest.encode,
+        validateRequest: RemoveServiceFlagRequestSchema.validate,
+        validateResponse: FeatureFlagChangeResultSchema.validateIncoming,
+        decodeResponse: FeatureFlagChangeResult.fromJson,
+      );
 }

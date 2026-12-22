@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "backoffice-api",
-  "description": "Backoffice BFF: reads the company list and console and changes company status, and lists and runs the scheduled jobs, through the internal API of every service for platform staff.",
+  "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, and reads and changes the feature flags, through the internal API of every service for platform staff.",
   "enums": {
     "BackofficeApiRpc": {
       "values": [
@@ -49,7 +49,13 @@
         },
         { "name": "ScheduledJobsList", "value": "backoffice-api.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "backoffice-api.jobs.runs.v1" },
-        { "name": "ScheduledJobRun", "value": "backoffice-api.jobs.run.v1" }
+        { "name": "ScheduledJobRun", "value": "backoffice-api.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "backoffice-api.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "backoffice-api.flags.put.v1" },
+        {
+          "name": "FeatureFlagRemove",
+          "value": "backoffice-api.flags.remove.v1"
+        }
       ]
     },
     "BackofficeApiRoute": {
@@ -75,7 +81,10 @@
           "name": "ListScheduledJobRuns",
           "value": "backoffice-api.job.runs.list"
         },
-        { "name": "RunScheduledJob", "value": "backoffice-api.job.run" }
+        { "name": "RunScheduledJob", "value": "backoffice-api.job.run" },
+        { "name": "ListServiceFlags", "value": "backoffice-api.flag.list" },
+        { "name": "PutServiceFlag", "value": "backoffice-api.flag.put" },
+        { "name": "RemoveServiceFlag", "value": "backoffice-api.flag.remove" }
       ]
     }
   },
@@ -350,6 +359,93 @@
       "required": ["service", "job", "reason"],
       "additionalProperties": false,
       "description": "A manual run of a scheduled job and why the operator asks for it."
+    },
+    "ServiceFeatureFlags": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "editable": { "type": "boolean" },
+        "flags": {
+          "maxItems": 400,
+          "type": "array",
+          "items": {
+            "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagSetting"
+          }
+        }
+      },
+      "required": ["service", "editable", "flags"],
+      "additionalProperties": false,
+      "description": "The feature flag rules of one service and whether an operator can change them."
+    },
+    "ServiceFlagsRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": ["service"],
+      "additionalProperties": false,
+      "description": "The service whose feature flags to read."
+    },
+    "PutServiceFlagRequest": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "enabled": { "type": "boolean" },
+        "rolloutPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "users": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "tenants": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "plans": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "groups": {
+          "maxItems": 100,
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "variant": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 100 },
+            { "type": "null" }
+          ]
+        },
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": [
+        "flag",
+        "enabled",
+        "rolloutPercent",
+        "users",
+        "tenants",
+        "plans",
+        "groups",
+        "variant",
+        "service",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "The rule to store for a feature flag of a service and why."
+    },
+    "RemoveServiceFlagRequest": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "flag": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["service", "flag", "reason"],
+      "additionalProperties": false,
+      "description": "The stored feature flag rule to remove from a service and why."
     }
   },
   "routes": [
@@ -648,6 +744,91 @@
       ],
       "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
       "description": "Starts a manual run of a scheduled job of a service."
+    },
+    {
+      "name": "listServiceFlags",
+      "id": "backoffice-api.flag.list",
+      "method": "GET",
+      "path": "/v1/flags/{service}",
+      "version": 1,
+      "pathParams": ["service"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/ServiceFlagsRequest" },
+      "response": { "$ref": "#/schemas/ServiceFeatureFlags" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Lists the feature flag rules of a service."
+    },
+    {
+      "name": "putServiceFlag",
+      "id": "backoffice-api.flag.put",
+      "method": "PUT",
+      "path": "/v1/flags/{service}/{flag}",
+      "version": 1,
+      "pathParams": ["service", "flag"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/PutServiceFlagRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Stores the rule of a feature flag of a service."
+    },
+    {
+      "name": "removeServiceFlag",
+      "id": "backoffice-api.flag.remove",
+      "method": "POST",
+      "path": "/v1/flags/{service}/{flag}/remove",
+      "version": 1,
+      "pathParams": ["service", "flag"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RemoveServiceFlagRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
+      "description": "Removes the stored rule of a feature flag of a service."
     }
   ],
   "calls": [
@@ -821,6 +1002,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of backoffice-api without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "backoffice-api.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of backoffice-api, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "backoffice-api.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of backoffice-api, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "backoffice-api.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of backoffice-api; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryPlace",

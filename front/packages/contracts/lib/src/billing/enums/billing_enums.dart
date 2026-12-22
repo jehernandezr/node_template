@@ -318,6 +318,9 @@ enum BillingRpc {
   scheduledJobsList('billing.jobs.list.v1'),
   scheduledJobRuns('billing.jobs.runs.v1'),
   scheduledJobRun('billing.jobs.run.v1'),
+  featureFlagsList('billing.flags.list.v1'),
+  featureFlagPut('billing.flags.put.v1'),
+  featureFlagRemove('billing.flags.remove.v1'),
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1');
 

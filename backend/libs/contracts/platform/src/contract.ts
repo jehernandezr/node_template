@@ -5,6 +5,7 @@ import { Pagination } from './constants/pagination.constants.ts';
 import { TenantDirectoryLimits } from './constants/tenant-directory.constants.ts';
 import { TenantMoveLimits } from './constants/tenant-move.constants.ts';
 import { ScheduledJobLimits } from './constants/scheduled-jobs.constants.ts';
+import { FeatureFlagLimits } from './constants/feature-flags.constants.ts';
 import { TenantSagaLimits } from './constants/tenant-sagas.constants.ts';
 import { ValidationRules } from './constants/validation.constants.ts';
 import { AccessKind } from './enums/access-kind.enum.ts';
@@ -22,6 +23,10 @@ import {
   ScheduledJobScheduleKind,
   ScheduledJobTrigger,
 } from './enums/scheduled-job.enum.ts';
+import {
+  FeatureFlagChange,
+  FeatureFlagSource,
+} from './enums/feature-flag.enum.ts';
 import { platformErrorCatalog } from './errors/platform-error-catalog.ts';
 import { defineServiceContract } from './kit/define-service-contract.ts';
 import { CalendarDateSchema } from './schemas/calendar-date.schema.ts';
@@ -71,12 +76,19 @@ import {
   ScheduledJobRunsSchema,
   ScheduledJobSchema,
 } from './schemas/scheduled-jobs.schema.ts';
+import {
+  FeatureFlagChangeResultSchema,
+  FeatureFlagListSchema,
+  FeatureFlagRefSchema,
+  FeatureFlagRuleSchema,
+  FeatureFlagSettingSchema,
+} from './schemas/feature-flags.schema.ts';
 
 /** Cross-cutting pieces used by every contract and client. */
 export const platformContract = defineServiceContract({
   service: 'platform',
   description:
-    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, and errors.',
+    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, feature flags, and errors.',
   enums: {
     PlatformErrorCode,
     ErrorAudience,
@@ -91,6 +103,8 @@ export const platformContract = defineServiceContract({
     ScheduledJobTrigger,
     ScheduledJobRunResult,
     ScheduledJobRunStart,
+    FeatureFlagSource,
+    FeatureFlagChange,
   },
   constants: {
     Pagination,
@@ -102,6 +116,7 @@ export const platformContract = defineServiceContract({
     TenantDirectoryLimits,
     TenantSagaLimits,
     ScheduledJobLimits,
+    FeatureFlagLimits,
   },
   schemas: {
     Id: IdSchema,
@@ -137,6 +152,11 @@ export const platformContract = defineServiceContract({
     ScheduledJobRef: ScheduledJobRefSchema,
     ScheduledJobRuns: ScheduledJobRunsSchema,
     ScheduledJobManualRun: ScheduledJobManualRunSchema,
+    FeatureFlagRule: FeatureFlagRuleSchema,
+    FeatureFlagSetting: FeatureFlagSettingSchema,
+    FeatureFlagList: FeatureFlagListSchema,
+    FeatureFlagRef: FeatureFlagRefSchema,
+    FeatureFlagChangeResult: FeatureFlagChangeResultSchema,
   },
   errors: { PlatformErrorCode: platformErrorCatalog },
 });

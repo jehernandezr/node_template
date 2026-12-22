@@ -10,6 +10,7 @@ import { sagasErrorCatalog } from './errors/sagas-error-catalog.ts';
 import {
   SagasTenantDirectoryRpcs,
   SagasScheduledJobRpcs,
+  SagasFeatureFlagRpcs,
   SagasTenantDirectoryDescribeRpc,
   SagasTenantMoveRpcs,
   SagasTenantSagasRpc,
@@ -51,6 +52,7 @@ export const sagasContract = defineServiceContract({
     interveneSaga: InterveneSagaRpc,
     ...SagasTenantMoveRpcs,
     ...SagasScheduledJobRpcs,
+    ...SagasFeatureFlagRpcs,
     ...SagasTenantDirectoryRpcs,
     tenantDirectoryDescribe: SagasTenantDirectoryDescribeRpc,
     tenantSagas: SagasTenantSagasRpc,

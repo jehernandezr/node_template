@@ -4,6 +4,7 @@ import {
   defineTenantDirectoryRpcs,
   defineTenantDirectoryDescribeRpc,
   defineScheduledJobRpcs,
+  defineFeatureFlagRpcs,
   defineTenantMoveRpcs,
 } from '@contracts/platform';
 import { FilesLimits } from './constants/files.constants.ts';
@@ -30,6 +31,9 @@ export const FilesTenantMoveRpcs = defineTenantMoveRpcs('files');
 
 /** The scheduled job RPCs of files, with their exact type to register and call them. */
 export const FilesScheduledJobRpcs = defineScheduledJobRpcs('files');
+
+/** The feature flag RPCs of files, with their exact type to register and call them. */
+export const FilesFeatureFlagRpcs = defineFeatureFlagRpcs('files');
 
 /** The tenant directory RPCs of files, with their exact type to register and call them. */
 export const FilesTenantDirectoryRpcs = defineTenantDirectoryRpcs('files');
@@ -77,6 +81,7 @@ export const filesContract = defineServiceContract({
   rpcs: {
     ...FilesTenantMoveRpcs,
     ...FilesScheduledJobRpcs,
+    ...FilesFeatureFlagRpcs,
     ...FilesTenantDirectoryRpcs,
     tenantDirectoryDescribe: FilesTenantDirectoryDescribeRpc,
     eraseUserData: internal.EraseFilesUserDataRpc,

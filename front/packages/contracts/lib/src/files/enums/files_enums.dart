@@ -140,6 +140,9 @@ enum FilesRpc {
   scheduledJobsList('files.jobs.list.v1'),
   scheduledJobRuns('files.jobs.runs.v1'),
   scheduledJobRun('files.jobs.run.v1'),
+  featureFlagsList('files.flags.list.v1'),
+  featureFlagPut('files.flags.put.v1'),
+  featureFlagRemove('files.flags.remove.v1'),
   eraseUserData('files.user-data.erase.v1'),
   restoreUserData('files.user-data.restore.v1');
 

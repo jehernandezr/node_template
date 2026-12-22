@@ -134,6 +134,9 @@
         { "name": "ScheduledJobsList", "value": "billing.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "billing.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "billing.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "billing.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "billing.flags.put.v1" },
+        { "name": "FeatureFlagRemove", "value": "billing.flags.remove.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "billing.tenant-directory.place.v1"
@@ -1372,6 +1375,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of billing without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "billing.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of billing, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "billing.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of billing, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "billing.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of billing; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryDescribe",

@@ -34,6 +34,9 @@ export enum ReportsRpc {
   ScheduledJobsList = 'reports.jobs.list.v1',
   ScheduledJobRuns = 'reports.jobs.runs.v1',
   ScheduledJobRun = 'reports.jobs.run.v1',
+  FeatureFlagsList = 'reports.flags.list.v1',
+  FeatureFlagPut = 'reports.flags.put.v1',
+  FeatureFlagRemove = 'reports.flags.remove.v1',
   TenantDirectoryPlace = 'reports.tenant-directory.place.v1',
   TenantDirectoryRemove = 'reports.tenant-directory.remove.v1',
 }

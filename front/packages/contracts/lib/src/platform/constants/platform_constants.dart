@@ -74,3 +74,15 @@ abstract final class ScheduledJobLimits {
   static const int readTimeoutMs = 3000;
   static const int runTimeoutMs = 3000;
 }
+
+/// `FeatureFlagLimits` constants of the `platform` contract.
+abstract final class FeatureFlagLimits {
+  static const int maxRules = 200;
+  static const int flagMaxLength = 100;
+  static const int maxTargets = 100;
+  static const int targetMaxLength = 200;
+  static const int variantMaxLength = 100;
+  static const int maxRolloutPercent = 100;
+  static const int readTimeoutMs = 3000;
+  static const int writeTimeoutMs = 3000;
+}

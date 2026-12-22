@@ -30,6 +30,9 @@ export enum TasksRpc {
   ScheduledJobsList = 'tasks.jobs.list.v1',
   ScheduledJobRuns = 'tasks.jobs.runs.v1',
   ScheduledJobRun = 'tasks.jobs.run.v1',
+  FeatureFlagsList = 'tasks.flags.list.v1',
+  FeatureFlagPut = 'tasks.flags.put.v1',
+  FeatureFlagRemove = 'tasks.flags.remove.v1',
   TenantDirectoryPlace = 'tasks.tenant-directory.place.v1',
   TenantDirectoryRemove = 'tasks.tenant-directory.remove.v1',
 }

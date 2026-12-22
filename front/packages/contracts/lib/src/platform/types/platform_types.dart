@@ -1271,6 +1271,317 @@ final class ScheduledJobManualRun {
   int get hashCode => contractHash([job, start]);
 }
 
+/// The rule of a feature flag: on or off, rollout, the users, tenants, plans and groups it names, and its variant.
+@immutable
+final class FeatureFlagRule {
+  const FeatureFlagRule({
+    required this.flag,
+    required this.enabled,
+    required this.rolloutPercent,
+    required this.users,
+    required this.tenants,
+    required this.plans,
+    required this.groups,
+    required this.variant,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory FeatureFlagRule.fromJson(Map<String, dynamic> json) {
+    try {
+      return FeatureFlagRule(
+        flag: json['flag'] as String,
+        enabled: json['enabled'] as bool,
+        rolloutPercent: (json['rolloutPercent'] as num).toInt(),
+        users: [for (final e0 in json['users'] as List<dynamic>) e0 as String],
+        tenants: [
+          for (final e0 in json['tenants'] as List<dynamic>) e0 as String,
+        ],
+        plans: [for (final e0 in json['plans'] as List<dynamic>) e0 as String],
+        groups: [
+          for (final e0 in json['groups'] as List<dynamic>) e0 as String,
+        ],
+        variant: json['variant'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid FeatureFlagRule: $error', json);
+    }
+  }
+
+  final String flag;
+
+  final bool enabled;
+
+  final int rolloutPercent;
+
+  final List<String> users;
+
+  final List<String> tenants;
+
+  final List<String> plans;
+
+  final List<String> groups;
+
+  final String? variant;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'flag': flag,
+    'enabled': enabled,
+    'rolloutPercent': rolloutPercent,
+    'users': users,
+    'tenants': tenants,
+    'plans': plans,
+    'groups': groups,
+    'variant': variant,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(FeatureFlagRule value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeatureFlagRule &&
+          contractEquals(flag, other.flag) &&
+          contractEquals(enabled, other.enabled) &&
+          contractEquals(rolloutPercent, other.rolloutPercent) &&
+          contractEquals(users, other.users) &&
+          contractEquals(tenants, other.tenants) &&
+          contractEquals(plans, other.plans) &&
+          contractEquals(groups, other.groups) &&
+          contractEquals(variant, other.variant);
+
+  @override
+  int get hashCode => contractHash([
+    flag,
+    enabled,
+    rolloutPercent,
+    users,
+    tenants,
+    plans,
+    groups,
+    variant,
+  ]);
+}
+
+/// A feature flag rule of a service and where it comes from.
+@immutable
+final class FeatureFlagSetting {
+  const FeatureFlagSetting({
+    required this.flag,
+    required this.enabled,
+    required this.rolloutPercent,
+    required this.users,
+    required this.tenants,
+    required this.plans,
+    required this.groups,
+    required this.variant,
+    required this.source,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory FeatureFlagSetting.fromJson(Map<String, dynamic> json) {
+    try {
+      return FeatureFlagSetting(
+        flag: json['flag'] as String,
+        enabled: json['enabled'] as bool,
+        rolloutPercent: (json['rolloutPercent'] as num).toInt(),
+        users: [for (final e0 in json['users'] as List<dynamic>) e0 as String],
+        tenants: [
+          for (final e0 in json['tenants'] as List<dynamic>) e0 as String,
+        ],
+        plans: [for (final e0 in json['plans'] as List<dynamic>) e0 as String],
+        groups: [
+          for (final e0 in json['groups'] as List<dynamic>) e0 as String,
+        ],
+        variant: json['variant'] as String?,
+        source: json['source'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid FeatureFlagSetting: $error', json);
+    }
+  }
+
+  final String flag;
+
+  final bool enabled;
+
+  final int rolloutPercent;
+
+  final List<String> users;
+
+  final List<String> tenants;
+
+  final List<String> plans;
+
+  final List<String> groups;
+
+  final String? variant;
+
+  final String source;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'flag': flag,
+    'enabled': enabled,
+    'rolloutPercent': rolloutPercent,
+    'users': users,
+    'tenants': tenants,
+    'plans': plans,
+    'groups': groups,
+    'variant': variant,
+    'source': source,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(FeatureFlagSetting value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeatureFlagSetting &&
+          contractEquals(flag, other.flag) &&
+          contractEquals(enabled, other.enabled) &&
+          contractEquals(rolloutPercent, other.rolloutPercent) &&
+          contractEquals(users, other.users) &&
+          contractEquals(tenants, other.tenants) &&
+          contractEquals(plans, other.plans) &&
+          contractEquals(groups, other.groups) &&
+          contractEquals(variant, other.variant) &&
+          contractEquals(source, other.source);
+
+  @override
+  int get hashCode => contractHash([
+    flag,
+    enabled,
+    rolloutPercent,
+    users,
+    tenants,
+    plans,
+    groups,
+    variant,
+    source,
+  ]);
+}
+
+/// The feature flag rules of a service, by flag, and whether an operator can change them.
+@immutable
+final class FeatureFlagList {
+  const FeatureFlagList({required this.editable, required this.flags});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory FeatureFlagList.fromJson(Map<String, dynamic> json) {
+    try {
+      return FeatureFlagList(
+        editable: json['editable'] as bool,
+        flags: [
+          for (final e0 in json['flags'] as List<dynamic>)
+            FeatureFlagSetting.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid FeatureFlagList: $error', json);
+    }
+  }
+
+  final bool editable;
+
+  final List<FeatureFlagSetting> flags;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'editable': editable,
+    'flags': [for (final e0 in flags) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(FeatureFlagList value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeatureFlagList &&
+          contractEquals(editable, other.editable) &&
+          contractEquals(flags, other.flags);
+
+  @override
+  int get hashCode => contractHash([editable, flags]);
+}
+
+/// A feature flag of a service, by name.
+@immutable
+final class FeatureFlagRef {
+  const FeatureFlagRef({required this.flag});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory FeatureFlagRef.fromJson(Map<String, dynamic> json) {
+    try {
+      return FeatureFlagRef(flag: json['flag'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid FeatureFlagRef: $error', json);
+    }
+  }
+
+  final String flag;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'flag': flag};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(FeatureFlagRef value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeatureFlagRef && contractEquals(flag, other.flag);
+
+  @override
+  int get hashCode => contractHash([flag]);
+}
+
+/// What storing or removing a feature flag rule did.
+@immutable
+final class FeatureFlagChangeResult {
+  const FeatureFlagChangeResult({required this.flag, required this.change});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory FeatureFlagChangeResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return FeatureFlagChangeResult(
+        flag: json['flag'] as String,
+        change: json['change'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid FeatureFlagChangeResult: $error', json);
+    }
+  }
+
+  final String flag;
+
+  final String change;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'flag': flag,
+    'change': change,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(FeatureFlagChangeResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeatureFlagChangeResult &&
+          contractEquals(flag, other.flag) &&
+          contractEquals(change, other.change);
+
+  @override
+  int get hashCode => contractHash([flag, change]);
+}
+
 /// Public error data, for example the URL of the tenant region.
 @immutable
 final class ProblemDetailsDetails {

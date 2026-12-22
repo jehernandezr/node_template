@@ -16,12 +16,12 @@ export class DatabaseFlagStore extends FlagStore {
   private static readonly NAMESPACE: readonly string[] = ['rules'];
 
   /**
-   * @param stored The durable rules.
+   * @param durable The durable rules.
    * @param cache The `CacheAside` of the `flags` namespace.
    * @param defaults The rules from `FEATURE_FLAGS`, used for the flags with no stored rule.
    */
   constructor(
-    private readonly stored: FlagRules,
+    private readonly durable: FlagRules,
     private readonly cache: CacheAside,
     private readonly defaults: readonly FlagRule[] = [],
   ) {
@@ -33,7 +33,7 @@ export class DatabaseFlagStore extends FlagStore {
       namespace: DatabaseFlagStore.NAMESPACE,
       params: {},
       ttlMs: DatabaseFlagStore.CACHE_TTL_MS,
-      load: () => this.stored.all(),
+      load: () => this.durable.all(),
     });
     const named = new Set(stored.map((rule) => rule.flag));
     return [
@@ -43,11 +43,27 @@ export class DatabaseFlagStore extends FlagStore {
   }
 
   /**
+   * Reads the rules an operator stored, without the cache or the defaults.
+   * @returns The stored rules, sorted by flag.
+   */
+  storedRules(): Promise<readonly FlagRule[]> {
+    return this.durable.all();
+  }
+
+  /**
+   * Returns the rules from `FEATURE_FLAGS`, including those a stored rule replaces.
+   * @returns The configured rules.
+   */
+  defaultRules(): readonly FlagRule[] {
+    return this.defaults;
+  }
+
+  /**
    * Stores the rule of a flag and invalidates the cached rules.
    * @param rule Rule to store.
    */
   async put(rule: FlagRule): Promise<void> {
-    await this.stored.put(rule);
+    await this.durable.put(rule);
     await this.cache.invalidate(DatabaseFlagStore.NAMESPACE);
   }
 
@@ -57,7 +73,7 @@ export class DatabaseFlagStore extends FlagStore {
    * @returns `true` when a rule was deleted.
    */
   async remove(flag: string): Promise<boolean> {
-    const removed = await this.stored.remove(flag);
+    const removed = await this.durable.remove(flag);
     await this.cache.invalidate(DatabaseFlagStore.NAMESPACE);
     return removed;
   }

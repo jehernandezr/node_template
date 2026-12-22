@@ -9,3 +9,4 @@ export * from './tenant-move.type.ts';
 export * from './tenant-sagas.type.ts';
 export * from './user-ref.type.ts';
 export * from './scheduled-jobs.type.ts';
+export * from './feature-flags.type.ts';

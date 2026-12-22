@@ -62,6 +62,9 @@
         { "name": "ScheduledJobsList", "value": "files.jobs.list.v1" },
         { "name": "ScheduledJobRuns", "value": "files.jobs.runs.v1" },
         { "name": "ScheduledJobRun", "value": "files.jobs.run.v1" },
+        { "name": "FeatureFlagsList", "value": "files.flags.list.v1" },
+        { "name": "FeatureFlagPut", "value": "files.flags.put.v1" },
+        { "name": "FeatureFlagRemove", "value": "files.flags.remove.v1" },
         { "name": "EraseUserData", "value": "files.user-data.erase.v1" },
         { "name": "RestoreUserData", "value": "files.user-data.restore.v1" }
       ]
@@ -589,6 +592,56 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Starts a manual run of a scheduled job of files without waiting for it; the history marks it manual."
+    },
+    {
+      "name": "featureFlagsList",
+      "id": "files.flags.list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the feature flag rules of files, configured and stored."
+    },
+    {
+      "name": "featureFlagPut",
+      "id": "files.flags.put.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRule"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Stores the rule of a feature flag of files, replacing the stored or configured one."
+    },
+    {
+      "name": "featureFlagRemove",
+      "id": "files.flags.remove.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/FeatureFlagChangeResult"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator sets the rule again or removes it; the previous rule is in the operator log.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Removes the stored rule of a feature flag of files; its configured rule, if any, applies again."
     },
     {
       "name": "tenantDirectoryPlace",

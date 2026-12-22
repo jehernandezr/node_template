@@ -14,6 +14,9 @@ export enum SagasRpc {
   ScheduledJobsList = 'sagas.jobs.list.v1',
   ScheduledJobRuns = 'sagas.jobs.runs.v1',
   ScheduledJobRun = 'sagas.jobs.run.v1',
+  FeatureFlagsList = 'sagas.flags.list.v1',
+  FeatureFlagPut = 'sagas.flags.put.v1',
+  FeatureFlagRemove = 'sagas.flags.remove.v1',
   TenantSagasList = 'sagas.sagas.list-unsettled.v1',
   InterveneSaga = 'sagas.sagas.intervene.v1',
 }
