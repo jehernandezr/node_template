@@ -11,6 +11,8 @@ export interface FileRecordState {
   readonly createdBy: UserRef;
   readonly createdAt: Date;
   readonly readyAt?: Date;
+  /** Base64 SHA-256 the upload must match. */
+  readonly sha256?: string;
   /** The uploader is erased and its files show the erased uploader until the purge anonymizes them. */
   readonly uploaderErased?: boolean;
   readonly version?: number;

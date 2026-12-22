@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import type { Clock } from '@platform/kernel';
 import type { DownloadUrlRequest } from './download-url-request.ts';
+import { InvalidFileRequestError } from './errors/invalid-file-request.error.ts';
 import { FileKeys } from './file-keys.ts';
 import { FileStorage } from './file-storage.ts';
 import { ServedLinkPurpose } from './served-link-purpose.enum.ts';
@@ -17,7 +18,11 @@ import type { UploadUrlRequest } from './upload-url-request.ts';
 export class InMemoryFileStorage extends FileStorage {
   private readonly objects = new Map<
     string,
-    { readonly bytes: Uint8Array; readonly contentType: string }
+    {
+      readonly bytes: Uint8Array;
+      readonly contentType: string;
+      readonly sha256?: string;
+    }
   >();
 
   constructor(
@@ -31,10 +36,15 @@ export class InMemoryFileStorage extends FileStorage {
     key: string,
     body: Uint8Array,
     contentType: string,
+    sha256?: string,
   ): Promise<void> {
+    if (sha256 !== undefined && FileKeys.sha256Of(body) !== sha256) {
+      throw new InvalidFileRequestError('the bytes do not match sha256');
+    }
     this.objects.set(FileKeys.key(key), {
       bytes: Uint8Array.from(body),
       contentType: FileKeys.contentType(contentType),
+      ...(sha256 === undefined ? {} : { sha256 }),
     });
   }
 
@@ -51,7 +61,12 @@ export class InMemoryFileStorage extends FileStorage {
     const object = this.objects.get(FileKeys.key(key));
     return object === undefined
       ? null
-      : { key, size: object.bytes.length, contentType: object.contentType };
+      : {
+          key,
+          size: object.bytes.length,
+          contentType: object.contentType,
+          ...(object.sha256 === undefined ? {} : { sha256: object.sha256 }),
+        };
   }
 
   override async delete(key: string): Promise<void> {
@@ -69,6 +84,7 @@ export class InMemoryFileStorage extends FileStorage {
       expiresAtMs: this.clock.now().getTime() + request.expiresInMs,
       contentType: request.contentType,
       size: request.size,
+      ...(request.sha256 === undefined ? {} : { sha256: request.sha256 }),
     });
   }
 

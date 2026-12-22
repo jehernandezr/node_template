@@ -26,4 +26,7 @@ export class FileRecordEntity extends AuditedEntity {
 
   @Column({ type: 'timestamptz', name: 'ready_at', nullable: true })
   readyAt!: Date | null;
+
+  @Column({ type: 'varchar', length: 44, name: 'sha256', nullable: true })
+  sha256!: string | null;
 }

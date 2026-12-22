@@ -52,6 +52,7 @@ export class FilesController {
       fileName: input.fileName,
       contentType: input.contentType,
       size: input.size,
+      ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
     });
   }
 

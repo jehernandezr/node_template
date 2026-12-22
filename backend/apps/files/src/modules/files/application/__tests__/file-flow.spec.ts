@@ -5,6 +5,7 @@ import {
   FilesLimits,
   type UploadIntent,
 } from '@contracts/files';
+import { FileKeys } from '@platform/files';
 import { DurationMs } from '@platform/kernel';
 import { FilesHarness } from '../../__tests__/utils/index.ts';
 
@@ -180,5 +181,51 @@ describe('file flow', () => {
         harness.inTenant(FilesHarness.TENANT, () => harness.get.execute(kept)),
       ).resolves.toMatchObject({ id: kept });
     }
+  });
+
+  it('accepts an upload that carries the checksum of its intent and rejects bytes stored without it', async () => {
+    const harness = new FilesHarness();
+    const sha256 = FileKeys.sha256Of(bytes);
+    const withSum = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.createIntent.execute({
+        tenantId: FilesHarness.TENANT,
+        actor: FilesHarness.ANA,
+        fileName: 'statement.pdf',
+        contentType: 'application/pdf',
+        size: bytes.length,
+        sha256,
+      }),
+    );
+    const bypassed = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.createIntent.execute({
+        tenantId: FilesHarness.TENANT,
+        actor: FilesHarness.ANA,
+        fileName: 'statement.pdf',
+        contentType: 'application/pdf',
+        size: bytes.length,
+        sha256,
+      }),
+    );
+    await harness.client.follow(FilesHarness.signed(withSum.upload), bytes);
+    await harness.storage.put(
+      `${FilesHarness.TENANT}/${bypassed.file.id}`,
+      bytes,
+      'application/pdf',
+    );
+
+    const ready = await harness.inTenant(FilesHarness.TENANT, () =>
+      harness.complete.execute(harness.command(withSum.file.id)),
+    );
+
+    expect(withSum.upload.headers).toContainEqual({
+      name: 'x-amz-checksum-sha256',
+      value: sha256,
+    });
+    expect(ready).toMatchObject({ status: FileStatus.Ready, sha256 });
+    await expect(
+      harness.inTenant(FilesHarness.TENANT, () =>
+        harness.complete.execute(harness.command(bypassed.file.id)),
+      ),
+    ).rejects.toMatchObject({ code: FilesErrorCode.UploadMismatch });
   });
 });

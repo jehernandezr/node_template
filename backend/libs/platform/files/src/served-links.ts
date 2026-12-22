@@ -18,6 +18,9 @@ export class ServedLinks {
   /** Shortest secret accepted, in characters. */
   static readonly MIN_SECRET_LENGTH = 32;
 
+  /** Header with the base64 SHA-256 an upload carries, the same one S3 reads. */
+  static readonly CHECKSUM_HEADER = 'x-amz-checksum-sha256';
+
   constructor(
     private readonly secret: string,
     private readonly baseUrl: string,
@@ -42,10 +45,7 @@ export class ServedLinks {
     return {
       url: url.toString(),
       method: upload ? 'PUT' : 'GET',
-      headers:
-        upload && claims.contentType !== undefined
-          ? { 'content-type': claims.contentType }
-          : {},
+      headers: upload ? ServedLinks.uploadHeaders(claims) : {},
       expiresAt: new Date(claims.expiresAtMs),
     };
   }
@@ -74,6 +74,19 @@ export class ServedLinks {
       return null;
     }
     return claims.expiresAtMs > this.clock.now().getTime() ? claims : null;
+  }
+
+  private static uploadHeaders(
+    claims: ServedLinkClaims,
+  ): Record<string, string> {
+    return {
+      ...(claims.contentType === undefined
+        ? {}
+        : { 'content-type': claims.contentType }),
+      ...(claims.sha256 === undefined
+        ? {}
+        : { [ServedLinks.CHECKSUM_HEADER]: claims.sha256 }),
+    };
   }
 
   private mac(payload: string): string {

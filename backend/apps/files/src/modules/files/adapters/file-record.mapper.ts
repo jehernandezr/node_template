@@ -23,6 +23,7 @@ export class FileRecordMapper {
       },
       createdAt: row.createdAt ?? new Date(0),
       ...(row.readyAt === null ? {} : { readyAt: row.readyAt }),
+      ...(row.sha256 === null ? {} : { sha256: row.sha256 }),
       ...(row.version === undefined ? {} : { version: row.version }),
       ...(uploaderErased ? { uploaderErased } : {}),
     });
@@ -48,6 +49,7 @@ export class FileRecordMapper {
     row.updatedBy = state.createdBy.userId;
     row.createdAt = state.createdAt;
     row.readyAt = state.readyAt ?? null;
+    row.sha256 = state.sha256 ?? null;
     if (state.version !== undefined) {
       row.version = state.version;
     }

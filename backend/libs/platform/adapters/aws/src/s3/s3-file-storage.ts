@@ -28,6 +28,7 @@ import type { AwsErrorTranslator } from '../aws-error-translator.ts';
  */
 export class S3FileStorage extends FileStorage {
   private static readonly MISSING = new Set(['NoSuchKey', 'NotFound']);
+  private static readonly CHECKSUM_HEADER = 'x-amz-checksum-sha256';
 
   constructor(
     private readonly client: S3Client,
@@ -42,12 +43,16 @@ export class S3FileStorage extends FileStorage {
     key: string,
     body: Uint8Array,
     contentType: string,
+    sha256?: string,
   ): Promise<void> {
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: FileKeys.key(key),
       Body: body,
       ContentType: FileKeys.contentType(contentType),
+      ...(sha256 === undefined
+        ? {}
+        : { ChecksumSHA256: FileKeys.sha256(sha256) }),
     });
     await this.call('put', () => this.client.send(command));
   }
@@ -56,34 +61,23 @@ export class S3FileStorage extends FileStorage {
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: FileKeys.key(key),
+      ChecksumMode: 'ENABLED',
     });
     const output = await this.call('get', () => this.client.send(command));
     if (output === null || !(output.Body instanceof Readable)) {
       return null;
     }
-    return {
-      head: {
-        key,
-        size: output.ContentLength ?? 0,
-        contentType: output.ContentType ?? 'application/octet-stream',
-      },
-      body: output.Body,
-    };
+    return { head: S3FileStorage.headOf(key, output), body: output.Body };
   }
 
   override async head(key: string): Promise<StoredFileHead | null> {
     const command = new HeadObjectCommand({
       Bucket: this.bucket,
       Key: FileKeys.key(key),
+      ChecksumMode: 'ENABLED',
     });
     const output = await this.call('head', () => this.client.send(command));
-    return output === null
-      ? null
-      : {
-          key,
-          size: output.ContentLength ?? 0,
-          contentType: output.ContentType ?? 'application/octet-stream',
-        };
+    return output === null ? null : S3FileStorage.headOf(key, output);
   }
 
   override async delete(key: string): Promise<void> {
@@ -104,10 +98,18 @@ export class S3FileStorage extends FileStorage {
       Key: FileKeys.key(key),
       ContentType: request.contentType,
       ContentLength: request.size,
+      ...(request.sha256 === undefined
+        ? {}
+        : { ChecksumSHA256: request.sha256 }),
     });
+    const signed = new Set(['content-type', 'content-length']);
+    if (request.sha256 !== undefined) {
+      signed.add(S3FileStorage.CHECKSUM_HEADER);
+    }
     const url = await getSignedUrl(this.client, command, {
       expiresIn: Math.floor(request.expiresInMs / 1000),
-      signableHeaders: new Set(['content-type', 'content-length']),
+      signableHeaders: signed,
+      unhoistableHeaders: new Set([S3FileStorage.CHECKSUM_HEADER]),
     });
     return {
       url,
@@ -115,6 +117,9 @@ export class S3FileStorage extends FileStorage {
       headers: {
         'content-type': request.contentType,
         'content-length': String(request.size),
+        ...(request.sha256 === undefined
+          ? {}
+          : { [S3FileStorage.CHECKSUM_HEADER]: request.sha256 }),
       },
       expiresAt: new Date(this.clock.now().getTime() + request.expiresInMs),
     };
@@ -140,6 +145,24 @@ export class S3FileStorage extends FileStorage {
       method: 'GET',
       headers: {},
       expiresAt: new Date(this.clock.now().getTime() + request.expiresInMs),
+    };
+  }
+
+  private static headOf(
+    key: string,
+    output: {
+      ContentLength?: number;
+      ContentType?: string;
+      ChecksumSHA256?: string;
+    },
+  ): StoredFileHead {
+    return {
+      key,
+      size: output.ContentLength ?? 0,
+      contentType: output.ContentType ?? 'application/octet-stream',
+      ...(output.ChecksumSHA256 === undefined
+        ? {}
+        : { sha256: output.ChecksumSHA256 }),
     };
   }
 

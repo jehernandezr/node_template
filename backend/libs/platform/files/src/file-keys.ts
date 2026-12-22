@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { DurationMs } from '@platform/kernel';
 import { InvalidFileKeyError } from './errors/invalid-file-key.error.ts';
 import { InvalidFileRequestError } from './errors/invalid-file-request.error.ts';
@@ -18,6 +19,9 @@ export class FileKeys {
   /** `type/subtype` with optional parameters, as in `Content-Type`. */
   static readonly CONTENT_TYPE_PATTERN =
     /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*(;\s*[a-z0-9-]+=[A-Za-z0-9._-]+)*$/i;
+
+  /** Standard base64 of a 32-byte SHA-256 digest, with its padding. */
+  static readonly SHA256 = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
 
   /**
    * Checks a storage key.
@@ -64,7 +68,7 @@ export class FileKeys {
    * Checks an upload link request.
    * @param request Media type, size and lifetime.
    * @returns The same request.
-   * @throws InvalidFileRequestError if the type is malformed, the size is not a non-negative safe integer or the lifetime is out of range.
+   * @throws InvalidFileRequestError if the type is malformed, the size is not a non-negative safe integer, the lifetime is out of range or the checksum is not a base64 SHA-256.
    */
   static upload(request: UploadUrlRequest): UploadUrlRequest {
     FileKeys.contentType(request.contentType);
@@ -72,7 +76,32 @@ export class FileKeys {
       throw new InvalidFileRequestError('size out of range');
     }
     FileKeys.ttl(request.expiresInMs);
+    if (request.sha256 !== undefined) {
+      FileKeys.sha256(request.sha256);
+    }
     return request;
+  }
+
+  /**
+   * Checks a base64 SHA-256 digest.
+   * @param sha256 Digest to check.
+   * @returns The same digest.
+   * @throws InvalidFileRequestError if it is not the base64 of 32 bytes.
+   */
+  static sha256(sha256: string): string {
+    if (!FileKeys.SHA256.test(sha256)) {
+      throw new InvalidFileRequestError('sha256 is not a base64 SHA-256');
+    }
+    return sha256;
+  }
+
+  /**
+   * The base64 SHA-256 of some bytes, as the storages and the `x-amz-checksum-sha256` header carry it.
+   * @param bytes Content.
+   * @returns The digest.
+   */
+  static sha256Of(bytes: Uint8Array): string {
+    return createHash('sha256').update(bytes).digest('base64');
   }
 
   /**

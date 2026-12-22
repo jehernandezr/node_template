@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { FileKeys } from '../../file-keys.ts';
 import { FileStorage } from '../../file-storage.ts';
 import { InMemoryFileStorage } from '../../in-memory-file-storage.ts';
 import { ServedLinks } from '../../served-links.ts';
@@ -80,6 +81,35 @@ describe('ServedLinksController', () => {
 
     expect(response.status).toBeGreaterThanOrEqual(400);
     await expect(storage.head('t1/a')).resolves.toBeNull();
+  });
+
+  it('stores an upload that carries its signed checksum and refuses one without it or with other bytes', async () => {
+    await setUp();
+    const signed = () =>
+      storage.createUploadUrl('t1/a', {
+        contentType: 'text/plain',
+        size: bytes.length,
+        expiresInMs: DurationMs.Minute,
+        sha256: FileKeys.sha256Of(bytes),
+      });
+
+    const withoutHeader = await follower.follow(await signed(), bytes, {
+      [ServedLinks.CHECKSUM_HEADER]: '',
+    });
+    const otherBytes = await follower.follow(
+      await signed(),
+      new TextEncoder().encode('RECEIPT'),
+    );
+    const before = await storage.head('t1/a');
+    const stored = await follower.follow(await signed(), bytes);
+
+    expect(withoutHeader.status).toBeGreaterThanOrEqual(400);
+    expect(otherBytes.status).toBeGreaterThanOrEqual(400);
+    expect(before).toBeNull();
+    expect(stored.status).toBe(204);
+    await expect(storage.head('t1/a')).resolves.toMatchObject({
+      sha256: FileKeys.sha256Of(bytes),
+    });
   });
 
   it('refuses a forged token, a download token used to upload and an expired link', async () => {

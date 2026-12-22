@@ -2,6 +2,7 @@ import { Controller, Get, Inject, Put, Query, Req, Res } from '@nestjs/common';
 import { HttpProblemError } from '@platform/http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
+import { FileKeys } from '../file-keys.ts';
 import { FileStorage } from '../file-storage.ts';
 import type { ServedLinkClaims } from '../served-link-claims.ts';
 import { ServedLinkPurpose } from '../served-link-purpose.enum.ts';
@@ -40,7 +41,19 @@ export class ServedLinksController {
       throw HttpProblemError.unsupportedMediaType();
     }
     const bytes = await ServedLinksController.read(request, claims.size ?? 0);
-    await this.storage.put(claims.key, bytes, claims.contentType ?? '');
+    if (
+      claims.sha256 !== undefined &&
+      (request.headers[ServedLinks.CHECKSUM_HEADER] !== claims.sha256 ||
+        FileKeys.sha256Of(bytes) !== claims.sha256)
+    ) {
+      throw HttpProblemError.malformedBody();
+    }
+    await this.storage.put(
+      claims.key,
+      bytes,
+      claims.contentType ?? '',
+      claims.sha256,
+    );
     response.statusCode = 204;
     response.end();
   }

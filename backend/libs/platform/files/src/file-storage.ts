@@ -15,11 +15,13 @@ export abstract class FileStorage {
    * @param key Storage key.
    * @param body Content.
    * @param contentType Media type.
+   * @param sha256 Base64 SHA-256 the storage checks against the body and keeps.
    */
   abstract put(
     key: string,
     body: Uint8Array,
     contentType: string,
+    sha256?: string,
   ): Promise<void>;
 
   /**

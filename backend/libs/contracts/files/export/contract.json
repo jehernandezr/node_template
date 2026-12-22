@@ -111,6 +111,11 @@
         },
         "createdBy": {
           "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+          "description": "Standard base64 of a SHA-256 digest."
         }
       },
       "required": [
@@ -138,11 +143,16 @@
           "maxLength": 255,
           "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$"
         },
-        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 }
+        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+          "description": "Standard base64 of a SHA-256 digest."
+        }
       },
       "required": ["fileName", "contentType", "size"],
       "additionalProperties": false,
-      "description": "Name, lowercase media type and exact size of the file to upload."
+      "description": "Name, lowercase media type, exact size and optional SHA-256 of the file to upload."
     },
     "FileLinkHeader": {
       "type": "object",
