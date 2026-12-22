@@ -41,6 +41,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-evidence | dev, staging, prod |
@@ -111,6 +115,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
@@ -187,6 +195,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-identity, worker-usage | dev, staging, prod |
@@ -264,6 +276,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-storage | dev, staging, prod |
@@ -348,6 +364,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MFA_RECOVERY_BASE_HOURS` | optional | schema default | - | - |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
@@ -427,6 +447,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
@@ -514,6 +538,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
@@ -588,6 +616,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
@@ -658,6 +690,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | service | api | dev |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
@@ -734,6 +770,10 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `LONG_JOBS_CLUSTER` | optional | schema default | - | - |
+| `LONG_JOBS_SECURITY_GROUPS` | optional | schema default | - | - |
+| `LONG_JOBS_SUBNETS` | optional | schema default | - | - |
+| `LONG_JOBS_TASK_DEFINITION` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-events | dev, staging, prod |

@@ -1,5 +1,6 @@
 import type { IdGenerator } from '@platform/kernel';
 import {
+  LongJobPlacement,
   LongJobStatus,
   LongJobs,
   type LongJobProgress,
@@ -45,6 +46,7 @@ export class TypeOrmLongJobs extends LongJobs {
         key,
         payload: request.payload,
         status: LongJobStatus.Queued,
+        placement: request.placement ?? LongJobPlacement.Worker,
         progressDone: 0,
         progressTotal: null,
         checkpoint: null,
@@ -223,6 +225,7 @@ export class TypeOrmLongJobs extends LongJobs {
       key: row.key,
       payload: row.payload,
       status: row.status,
+      placement: row.placement,
       progress: { done: row.progressDone, total: row.progressTotal },
       checkpoint: row.checkpoint,
       attempts: row.attempts,

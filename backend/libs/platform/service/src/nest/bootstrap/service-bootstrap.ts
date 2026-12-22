@@ -1,4 +1,9 @@
 import type { DynamicModule, NestApplicationOptions } from '@nestjs/common';
+import {
+  LongJobRunner,
+  LongJobTasks,
+  SchedulingMode,
+} from '@platform/scheduling';
 import type { ServiceDefinition } from '../../service-definition.ts';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
 import { LatticeTargetServer } from '../runtime/lattice-target-server.ts';
@@ -11,8 +16,8 @@ import type { ServiceApplicationFactory } from './service-application-factory.ts
 import type { ServiceBootstrapOptions } from './service-bootstrap-options.ts';
 
 /**
- * Startup of a service process. `main.ts` calls `http`, `worker.ts` calls `worker`, a one-off entry calls `task` and
- * `LambdaBootstrap.consumer` calls `consumer`.
+ * Startup of a service process. `main.ts` calls `http`, `worker.ts` calls `worker`, a one-off entry calls `task`, the
+ * task of a long job calls `longJob` and `LambdaBootstrap.consumer` calls `consumer`.
  */
 export class ServiceBootstrap {
   private static readonly DEFAULT_PORT = 3000;
@@ -103,6 +108,37 @@ export class ServiceBootstrap {
       options,
       QueueConsumption.None,
     );
+  }
+
+  /**
+   * Process of the task started for one long job: reads its id from `LongJobTasks.JOB_VARIABLE`, starts the service
+   * without timers or queues, adopts the job, keeps its heartbeat until it settles and stops the service.
+   * @param definition Service definition.
+   * @param options Shutdown options.
+   * @returns `true` when the job ran here, `false` when it was no longer running.
+   * @throws Error if the job id variable is missing, a fault of the task definition.
+   */
+  static async longJob(
+    definition: ServiceDefinition,
+    options: ServiceBootstrapOptions = {},
+  ): Promise<boolean> {
+    const env = options.env ?? process.env;
+    const jobId = env[LongJobTasks.JOB_VARIABLE];
+    if (jobId === undefined || jobId === '') {
+      throw new Error(
+        `${LongJobTasks.JOB_VARIABLE} is not set: the task does not know its job`,
+      );
+    }
+    const running = await ServiceBootstrap.task(definition, {
+      ...options,
+      env,
+      schedulingMode: SchedulingMode.External,
+    });
+    try {
+      return await running.app.get(LongJobRunner).adopt(jobId);
+    } finally {
+      await running.stop();
+    }
   }
 
   /**

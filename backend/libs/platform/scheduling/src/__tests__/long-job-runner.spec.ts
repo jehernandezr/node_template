@@ -2,10 +2,15 @@ import { DurationMs, type JobContext } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RecordingLogger } from '@platform/observability/test-utils';
 import { InMemoryLongJobs } from '../in-memory-long-jobs.ts';
+import { LongJobPlacement } from '../long-job-placement.enum.ts';
 import { LongJobRunner } from '../long-job-runner.ts';
 import { LongJobStatus } from '../long-job-status.enum.ts';
+import { LongJobTasks } from '../long-job-tasks.ts';
 import { LongJobs } from '../long-jobs.ts';
-import { ScriptedLongJobHandler } from './utils/index.ts';
+import {
+  RecordingLongJobTasks,
+  ScriptedLongJobHandler,
+} from './utils/index.ts';
 
 const START = new FixedClock().now();
 
@@ -250,5 +255,117 @@ describe('LongJobRunner', () => {
     clock.advance(LongJobs.RETENTION_DAYS * DurationMs.Day + 1);
     await worker.run(context());
     expect(await jobs.find(first)).toBeNull();
+  });
+
+  describe('jobs placed in a task', () => {
+    const taskJob = () =>
+      jobs.start(
+        { kind: 'transcode', payload: 'p', placement: LongJobPlacement.Task },
+        START,
+      );
+
+    it('starts the task and gives it time to start instead of running the job', async () => {
+      const tasks = new RecordingLongJobTasks();
+      const handler = new ScriptedLongJobHandler('transcode', () =>
+        Promise.resolve(),
+      );
+      const worker = new LongJobRunner(jobs, clock, logger, 1, tasks);
+      worker.register(handler);
+      const jobId = await taskJob();
+
+      await tick(worker);
+
+      expect(tasks.launched).toEqual([jobId]);
+      expect(handler.startedFrom).toHaveLength(0);
+      expect(await jobs.find(jobId)).toMatchObject({
+        status: LongJobStatus.Running,
+        attempts: 1,
+        heartbeatAt: new Date(START.getTime() + LongJobTasks.START_MS),
+      });
+    });
+
+    it('runs the job in the worker when there is nothing to start tasks', async () => {
+      const handler = new ScriptedLongJobHandler('transcode', () =>
+        Promise.resolve(),
+      );
+      const worker = runner();
+      worker.register(handler);
+      const jobId = await taskJob();
+
+      await tick(worker);
+
+      expect(handler.startedFrom).toHaveLength(1);
+      expect((await jobs.find(jobId))?.status).toBe(LongJobStatus.Succeeded);
+    });
+
+    it('puts the job back in the queue when its task does not start', async () => {
+      const worker = new LongJobRunner(
+        jobs,
+        clock,
+        logger,
+        1,
+        new RecordingLongJobTasks(new Error('no capacity')),
+      );
+      const jobId = await taskJob();
+      await taskJob();
+
+      await tick(worker);
+
+      expect(await jobs.find(jobId)).toMatchObject({
+        status: LongJobStatus.Queued,
+        attempts: 1,
+        lastError: 'Error: no capacity',
+      });
+      expect(logger.entries.at(-1)?.message).toBe(
+        'The task of a long job did not start',
+      );
+    });
+
+    it('adopts the job in its task, keeps its heartbeat and runs it to the end', async () => {
+      const tasks = new RecordingLongJobTasks();
+      const jobId = await taskJob();
+      await new LongJobRunner(jobs, clock, logger, 1, tasks).run(context());
+      const inTask = runner();
+      inTask.register(
+        new ScriptedLongJobHandler('transcode', async (_payload, job) => {
+          await job.report({ done: 1, total: 1 }, 1);
+        }),
+      );
+
+      expect(await inTask.adopt(jobId, 1)).toBe(true);
+      expect(await jobs.find(jobId)).toMatchObject({
+        status: LongJobStatus.Succeeded,
+        heartbeatAt: START,
+        progress: { done: 1, total: 1 },
+      });
+    });
+
+    it('does not adopt a job that is not running', async () => {
+      const jobId = await taskJob();
+
+      expect(await runner().adopt(jobId, 1)).toBe(false);
+      expect(await runner().adopt('missing', 1)).toBe(false);
+      expect((await jobs.find(jobId))?.status).toBe(LongJobStatus.Queued);
+    });
+  });
+
+  it('gives up a job whose attempts kept stopping before they finished', async () => {
+    const worker = runner();
+    worker.register(
+      new ScriptedLongJobHandler('statement', () => Promise.resolve()),
+    );
+    const jobId = await jobs.start({ kind: 'statement', payload: 'p' }, START);
+    for (let attempt = 0; attempt < LongJobRunner.MAX_ATTEMPTS; attempt += 1) {
+      await jobs.claim(START, START);
+      await jobs.release(jobId, null);
+    }
+
+    await tick(worker);
+
+    expect(await jobs.find(jobId)).toMatchObject({
+      status: LongJobStatus.Failed,
+      attempts: LongJobRunner.MAX_ATTEMPTS + 1,
+      lastError: 'No attempt finished: its process kept stopping',
+    });
   });
 });

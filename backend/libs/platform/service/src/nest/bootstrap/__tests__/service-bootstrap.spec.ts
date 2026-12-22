@@ -6,12 +6,15 @@ import {
   defineTopic,
 } from '@contracts/platform';
 import { SqsConsumerModule } from '@platform/adapters-aws/nest';
+import { LongJobRunner, LongJobTasks } from '@platform/scheduling';
+import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { z } from 'zod';
 import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.ts';
 import { LatticeTargetServer } from '../../runtime/lattice-target-server.ts';
 import { ServiceHostModule } from '../../runtime/service-host.module.ts';
 import { ServiceBootstrap } from '../service-bootstrap.ts';
+import { AdoptingLongJobRunner } from './utils/adopting-long-job-runner.ts';
 import { AddressedLatticeTarget } from './utils/addressed-lattice-target.ts';
 import { BootstrapStep } from './utils/bootstrap-step.enum.ts';
 import { RecordingNestApplication } from './utils/recording-nest-application.ts';
@@ -269,6 +272,49 @@ describe('ServiceBootstrap', () => {
 
       expect(running.name).toBe('identity');
       expect(running.address).toBeNull();
+    });
+  });
+
+  describe('longJob', () => {
+    const jobId = new SequentialIdGenerator().next().toString();
+
+    it.each([true, false])(
+      'adopts the job of its variable, answers %s as the runner does and stops',
+      async (running) => {
+        const runner = new AdoptingLongJobRunner(running);
+        const applications = new RecordingApplicationFactory(
+          new RecordingNestApplication(
+            steps,
+            null,
+            new Map([[LongJobRunner, runner]]),
+          ),
+        );
+
+        const adopted = await ServiceBootstrap.longJob(definition, {
+          env: { ...env, [LongJobTasks.JOB_VARIABLE]: jobId },
+          termination,
+          applications,
+        });
+
+        expect(adopted).toBe(running);
+        expect(runner.adopted).toEqual([jobId]);
+        expect(steps).toEqual([BootstrapStep.Close]);
+      },
+    );
+
+    it('refuses to start without the job variable', async () => {
+      const applications = new RecordingApplicationFactory(
+        new RecordingNestApplication(steps, null),
+      );
+
+      await expect(
+        ServiceBootstrap.longJob(definition, {
+          env,
+          termination,
+          applications,
+        }),
+      ).rejects.toThrow(LongJobTasks.JOB_VARIABLE);
+      expect(applications.requests).toEqual([]);
     });
   });
 });

@@ -1,4 +1,5 @@
 import { DurationMs } from '@platform/kernel';
+import type { LongJobPlacement } from './long-job-placement.enum.ts';
 import type { LongJobStatus } from './long-job-status.enum.ts';
 
 /** A long job to start. */
@@ -9,6 +10,8 @@ export interface LongJobRequest {
   readonly payload: unknown;
   /** Business key: starting again with the key of a job still queued or running returns that job instead. */
   readonly key?: string;
+  /** Where it runs; `Worker` when omitted. */
+  readonly placement?: LongJobPlacement;
 }
 
 /** How far a job is: `done` of `total` items, `total` unknown until the handler counts them. */
@@ -24,6 +27,7 @@ export interface LongJobRecord {
   readonly key: string | null;
   readonly payload: unknown;
   readonly status: LongJobStatus;
+  readonly placement: LongJobPlacement;
   readonly progress: LongJobProgress;
   /** The last checkpoint the handler saved, where a new attempt resumes. */
   readonly checkpoint: unknown;

@@ -33,6 +33,9 @@ workers = {
 # Size of the one-off task (migrate, and for identity signing-keys and seed).
 # one_off_task = { cpu = 512, memory = 1024 }
 
+# Own ECS task for the long jobs started with placement task (more memory, more time): the workers launch it.
+# long_jobs = { cpu = 1024, memory = 4096, files_access = false }
+
 # Non-secret values and secrets (variable name to Secrets Manager ARN, with an optional JSON key). Every
 # component and the one-off task receive them.
 environment_variables = {}

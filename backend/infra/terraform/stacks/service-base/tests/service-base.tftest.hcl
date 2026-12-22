@@ -323,6 +323,55 @@ run "fargate_api_with_realtime_and_workers" {
   }
 }
 
+run "long_jobs_get_their_task_and_the_launchers_may_start_it" {
+  command = plan
+
+  variables {
+    api       = { runtime = "fargate" }
+    workers   = { commands = { queue = "identity-commands" } }
+    long_jobs = { memory = 8192 }
+  }
+
+  assert {
+    condition     = output.components["long-job"].name == "identity-long-job" && output.long_job_task.family == "nt-dev-identity-long-job" && output.long_job_task.memory == 8192 && output.long_job_task.container == "long-job"
+    error_message = "The long job task is a component of its own, and the service stack registers its family with the size asked for."
+  }
+
+  assert {
+    condition     = sort(local.long_job_launchers) == sort(["api", "worker-commands"])
+    error_message = "Every Fargate process that claims long jobs launches their task; the task itself, one-off and migrate do not."
+  }
+
+  assert {
+    condition = alltrue([for key in ["api", "worker-commands"] : (
+      local.component_environment[key]["LONG_JOBS_TASK_DEFINITION"] == "nt-dev-identity-long-job" &&
+      local.component_environment[key]["LONG_JOBS_SUBNETS"] != "" &&
+      contains(keys(local.component_environment[key]), "LONG_JOBS_SECURITY_GROUPS") &&
+      contains(keys(local.component_environment[key]), "LONG_JOBS_CLUSTER") &&
+      contains(keys(local.policies[key]), "long-jobs")
+    )])
+    error_message = "A launcher gets the four LONG_JOBS_* variables and the grant to start the long job task."
+  }
+
+  assert {
+    condition     = !contains(keys(local.component_environment["long-job"]), "LONG_JOBS_TASK_DEFINITION") && !contains(keys(local.policies["long-job"]), "long-jobs") && !contains(keys(local.policies["migrate"]), "long-jobs")
+    error_message = "The long job task and migrate start no long job task."
+  }
+}
+
+run "without_long_jobs_nobody_launches_a_task" {
+  command = plan
+
+  variables {
+    workers = { commands = { queue = "identity-commands" } }
+  }
+
+  assert {
+    condition     = output.long_job_task == null && !contains(keys(output.components), "long-job") && !contains(keys(local.component_environment["worker-commands"]), "LONG_JOBS_CLUSTER") && !contains(keys(local.policies["worker-commands"]), "long-jobs")
+    error_message = "Without long_jobs there is no task, no variable and no grant."
+  }
+}
+
 run "files_only_where_asked" {
   command = plan
 

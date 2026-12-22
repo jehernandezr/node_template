@@ -693,6 +693,103 @@ run "a_worker_without_queue_runs_exactly_one_task" {
   }
 }
 
+run "the_long_job_task_definition_runs_long_job_mjs_with_the_job_environment" {
+  command = plan
+
+  variables {
+    service_name = "tasks"
+    api          = { route_prefixes = ["/v1/tasks"] }
+    workers      = { jobs = {} }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = {
+        service_name = "tasks"
+        components = {
+          "api" = {
+            name               = "tasks-api"
+            runtime            = "lambda"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-tasks-api"
+            role_name          = "nt-dev-tasks-api"
+            execution_role_arn = null
+            log_group_name     = "/aws/lambda/nt-dev-tasks-api"
+            security_group_id  = "sg-0tasksapi"
+            environment        = {}
+          }
+          "worker-jobs" = {
+            name               = "tasks-jobs"
+            runtime            = "fargate"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-tasks-jobs-task"
+            role_name          = "nt-dev-tasks-jobs-task"
+            execution_role_arn = "arn:aws:iam::123456789012:role/nt-dev-tasks-jobs-execution"
+            log_group_name     = "/ecs/nt-dev/tasks-jobs"
+            security_group_id  = "sg-0tasksjobs"
+            environment        = {}
+          }
+          "long-job" = {
+            name               = "tasks-long-job"
+            runtime            = "fargate"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-tasks-long-job-task"
+            role_name          = "nt-dev-tasks-long-job-task"
+            execution_role_arn = "arn:aws:iam::123456789012:role/nt-dev-tasks-long-job-execution"
+            log_group_name     = "/ecs/nt-dev/tasks-long-job"
+            security_group_id  = "sg-0taskslongjob"
+            environment        = { FILES_BUCKET = "nt-dev-files" }
+          }
+          "one-off" = {
+            name               = "tasks-one-off"
+            runtime            = "fargate"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-tasks-one-off-task"
+            role_name          = "nt-dev-tasks-one-off-task"
+            execution_role_arn = "arn:aws:iam::123456789012:role/nt-dev-tasks-one-off-execution"
+            log_group_name     = "/ecs/nt-dev/tasks-one-off"
+            security_group_id  = "sg-0tasksoneoff"
+            environment        = {}
+          }
+        }
+        fargate_environment     = { SERVICE_NAME = "tasks", AWS_REGION = "us-east-1", DB_AUTH = "iam" }
+        lambda_environment      = { SERVICE_NAME = "tasks", DB_AUTH = "iam" }
+        fargate_secrets         = { SERVICE_PEPPER = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev/tasks/pepper-AbCdEf" }
+        lambda_secret_arns      = ["arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev/tasks/pepper-AbCdEf"]
+        kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        data_security_group_ids = ["sg-0clients"]
+        enable_execute_command  = false
+        long_job_task           = { family = "nt-dev-tasks-long-job", cpu = 2048, memory = 8192, container = "long-job" }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      aws_ecs_task_definition.long_job[0].family == "nt-dev-tasks-long-job" &&
+      aws_ecs_task_definition.long_job[0].memory == "8192" &&
+      aws_ecs_task_definition.long_job[0].task_role_arn == "arn:aws:iam::123456789012:role/nt-dev-tasks-long-job-task"
+    )
+    error_message = "The long job task definition takes the family, size and role that service-base gives it."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_ecs_task_definition.long_job[0].container_definitions)[0].name == "long-job" &&
+      jsondecode(aws_ecs_task_definition.long_job[0].container_definitions)[0].command == ["node", "long-job.mjs"] &&
+      contains([for e in jsondecode(aws_ecs_task_definition.long_job[0].container_definitions)[0].environment : e.name], "FILES_BUCKET") &&
+      contains([for e in jsondecode(aws_ecs_task_definition.long_job[0].container_definitions)[0].environment : e.name], "DB_AUTH")
+    )
+    error_message = "Its container, named as the launcher overrides it, runs long-job.mjs with the Fargate and component variables."
+  }
+
+  assert {
+    condition     = contains(output.components, "long-job")
+    error_message = "service-base keeps the long job component while its task definition is registered here."
+  }
+}
+
 run "a_service_alarm_counter_alarms_on_any_count" {
   command = plan
 

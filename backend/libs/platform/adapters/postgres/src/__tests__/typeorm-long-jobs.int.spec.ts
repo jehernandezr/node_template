@@ -4,7 +4,11 @@ import {
   FixedClock,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { LongJobStatus, LongJobs } from '@platform/scheduling';
+import {
+  LongJobPlacement,
+  LongJobStatus,
+  LongJobs,
+} from '@platform/scheduling';
 import { TypeOrmLongJobs } from '../stores/typeorm-long-jobs.ts';
 import { PlatformTestDatabase } from './utils/index.ts';
 
@@ -53,6 +57,7 @@ runtime.describeIfAvailable('TypeOrmLongJobs over PostgreSQL', () => {
       kind: 'statement',
       key: 'nightly',
       payload: { month: 12 },
+      placement: LongJobPlacement.Worker,
       status: LongJobStatus.Queued,
       progress: { done: 0, total: null },
       checkpoint: null,
@@ -63,6 +68,15 @@ runtime.describeIfAvailable('TypeOrmLongJobs over PostgreSQL', () => {
       heartbeatAt: null,
       finishedAt: null,
     });
+  });
+
+  it('keeps the placement a job asked for', async () => {
+    const jobId = await jobs.start(
+      { kind: 'export', payload: null, placement: LongJobPlacement.Task },
+      START,
+    );
+
+    expect((await jobs.find(jobId))?.placement).toBe(LongJobPlacement.Task);
   });
 
   it('lists the latest jobs newest first, finished ones included', async () => {

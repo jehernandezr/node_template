@@ -1,4 +1,5 @@
 import type { IdGenerator } from '@platform/kernel';
+import { LongJobPlacement } from './long-job-placement.enum.ts';
 import { LongJobStatus } from './long-job-status.enum.ts';
 import {
   LongJobs,
@@ -41,6 +42,7 @@ export class InMemoryLongJobs extends LongJobs {
       key,
       payload: request.payload,
       status: LongJobStatus.Queued,
+      placement: request.placement ?? LongJobPlacement.Worker,
       progress: { done: 0, total: null },
       checkpoint: null,
       attempts: 0,

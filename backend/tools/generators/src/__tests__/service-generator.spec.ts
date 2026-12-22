@@ -14,6 +14,7 @@ describe('ServiceGenerator', () => {
           'apps/stock-items/project.json',
           'apps/stock-items/src/entrypoints/http.ts',
           'apps/stock-items/src/entrypoints/worker.ts',
+          'apps/stock-items/src/entrypoints/long-job.ts',
           'apps/stock-items/src/entrypoints/lambda.ts',
           'apps/stock-items/src/entrypoints/migrate.ts',
           'apps/stock-items/src/entrypoints/instrumentation.ts',

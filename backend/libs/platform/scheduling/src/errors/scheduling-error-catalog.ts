@@ -28,4 +28,9 @@ export const schedulingErrorCatalog = defineErrorCatalog(SchedulingErrorCode, {
     true,
     'An exclusive job lost its lock while it ran, so its run was aborted.',
   ),
+  [SchedulingErrorCode.TaskNotStarted]: ErrorSpecs.internal(
+    503,
+    true,
+    'The task of a long job did not start; the job goes back to the queue.',
+  ),
 });
