@@ -130,5 +130,30 @@
   "factorEmailOtp": "Código por correo",
   "factorTotp": "App de autenticación",
   "factorRecoveryCode": "Código de recuperación",
-  "factorPasskey": "Passkey"
+  "factorPasskey": "Passkey",
+
+  "codeDialogMessage": "Te enviamos un código de 6 dígitos por correo. Escríbelo para aceptar la versión {version}.",
+  "@codeDialogMessage": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "codeLabel": "Código",
+  "deviceSignatureNotice": "Este acuerdo se firma con un dispositivo registrado.",
+  "forTenantLabel": "Para la organización",
+  "withdraw": "Retirar consentimiento",
+  "withdrawDialogMessage": "Dejarás de dar tu consentimiento a «{title}» desde ahora.",
+  "@withdrawDialogMessage": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "agreementWithdrawn": "Consentimiento retirado.",
+  "withdrawnOnLabel": "Retirado el {date}",
+  "@withdrawnOnLabel": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "evidenceStoredLabel": "Comprobante guardado"
 }

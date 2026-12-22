@@ -113,7 +113,7 @@ void main() {
     });
 
     testWidgets(
-      'the account offers no profile or sections without a contract',
+      'the account offers agreements but no profile or section without a contract',
       (tester) async {
         final es = await loadEs();
         final scope = liveScope(client());
@@ -123,7 +123,7 @@ void main() {
 
         expect(find.text(es.sessionsTitle), findsWidgets);
         expect(find.text(es.securityLinkTitle), findsNothing);
-        expect(find.text(es.agreementsLinkTitle), findsNothing);
+        expect(find.text(es.agreementsLinkTitle), findsOneWidget);
         expect(find.text('Ana Pérez'), findsNothing);
       },
     );

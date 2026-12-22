@@ -533,6 +533,60 @@ abstract class AccountLocalizations {
   /// In es, this message translates to:
   /// **'Passkey'**
   String get factorPasskey;
+
+  /// No description provided for @codeDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un código de 6 dígitos por correo. Escríbelo para aceptar la versión {version}.'**
+  String codeDialogMessage(String version);
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get codeLabel;
+
+  /// No description provided for @deviceSignatureNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este acuerdo se firma con un dispositivo registrado.'**
+  String get deviceSignatureNotice;
+
+  /// No description provided for @forTenantLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Para la organización'**
+  String get forTenantLabel;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar consentimiento'**
+  String get withdraw;
+
+  /// No description provided for @withdrawDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejarás de dar tu consentimiento a «{title}» desde ahora.'**
+  String withdrawDialogMessage(String title);
+
+  /// No description provided for @agreementWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento retirado.'**
+  String get agreementWithdrawn;
+
+  /// No description provided for @withdrawnOnLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirado el {date}'**
+  String withdrawnOnLabel(String date);
+
+  /// No description provided for @evidenceStoredLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobante guardado'**
+  String get evidenceStoredLabel;
 }
 
 class _AccountLocalizationsDelegate

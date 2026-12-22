@@ -1,5 +1,7 @@
 import 'package:contracts/contracts.dart' show MfaFactor;
 
+import '../enums/account_enums.dart';
+
 /// Profile of the signed-in user.
 final class AccountProfile {
   /// Profile of the signed-in user.
@@ -63,16 +65,20 @@ final class SecurityOverview {
   final List<Passkey> passkeys;
 }
 
-/// Pending or accepted agreement. [acceptedAt] is set on acceptance.
+/// An agreement the user still has to accept, in the version in force.
 final class Agreement {
-  /// Agreement the user must or did accept.
+  /// Agreement [id] pending in [versionId].
   const Agreement({
     required this.id,
     required this.title,
     required this.version,
     required this.required,
+    required this.versionId,
+    required this.sha256,
     this.graceUntil,
-    this.acceptedAt,
+    this.method = AgreementMethod.click,
+    this.revocable = false,
+    this.forTenant = false,
   });
 
   /// Id of the agreement.
@@ -90,19 +96,79 @@ final class Agreement {
   /// Until when it may stay unaccepted, if it has a grace period.
   final DateTime? graceUntil;
 
-  /// When it was accepted, or `null` while pending.
-  final DateTime? acceptedAt;
+  /// Id of the version in force.
+  final String versionId;
 
-  /// Copies the agreement as accepted [at] that instant.
-  Agreement markAccepted(DateTime at) => Agreement(
-    id: id,
+  /// Hash of the document of the version, which the acceptance repeats.
+  final String sha256;
+
+  /// How it is accepted.
+  final AgreementMethod method;
+
+  /// Whether the consent can be withdrawn later.
+  final bool revocable;
+
+  /// Whether the user accepts it for the active tenant instead of for
+  /// themselves.
+  final bool forTenant;
+}
+
+/// An acceptance the user or the active tenant gave, in force or withdrawn.
+final class AgreementAcceptance {
+  /// Acceptance of the agreement [agreementId].
+  const AgreementAcceptance({
+    required this.agreementId,
+    required this.title,
+    required this.version,
+    required this.acceptedAt,
+    this.revocable = false,
+    this.forTenant = false,
+    this.revokedAt,
+    this.evidenceStored = false,
+  });
+
+  /// Id of the agreement.
+  final String agreementId;
+
+  /// Title shown to the user.
+  final String title;
+
+  /// Version of the text that was accepted.
+  final String version;
+
+  /// When it was accepted.
+  final DateTime acceptedAt;
+
+  /// Whether the consent can be withdrawn.
+  final bool revocable;
+
+  /// Whether it was accepted for the active tenant.
+  final bool forTenant;
+
+  /// When it was withdrawn, or null while in force.
+  final DateTime? revokedAt;
+
+  /// Whether the evidence PDF of the acceptance is already stored.
+  final bool evidenceStored;
+
+  /// Whether it is in force and can be withdrawn now.
+  bool get withdrawable => revocable && revokedAt == null;
+
+  /// Copies the acceptance as withdrawn [at] that instant.
+  AgreementAcceptance withdrawnAt(DateTime at) => AgreementAcceptance(
+    agreementId: agreementId,
     title: title,
     version: version,
-    required: required,
-    graceUntil: graceUntil,
-    acceptedAt: at,
+    acceptedAt: acceptedAt,
+    revocable: revocable,
+    forTenant: forTenant,
+    revokedAt: at,
+    evidenceStored: evidenceStored,
   );
 }
+
+/// A code emailed to accept an agreement, as the user typed it.
+typedef AgreementCode = ({String codeId, String code});
 
 /// The agreement being accepted is not pending.
 final class AgreementNotPendingException implements Exception {
@@ -116,6 +182,18 @@ final class AgreementNotPendingException implements Exception {
   String toString() => 'Agreement $agreementId is not pending.';
 }
 
+/// The typed code of an agreement was wrong, expired or already used.
+final class AgreementCodeRejectedException implements Exception {
+  /// Thrown when the code for [agreementId] is refused.
+  const AgreementCodeRejectedException(this.agreementId);
+
+  /// Id of the agreement.
+  final String agreementId;
+
+  @override
+  String toString() => 'The code for agreement $agreementId was refused.';
+}
+
 /// The agreements the user still has to accept and the ones already accepted.
 final class AgreementsOverview {
   /// Pending and accepted agreements.
@@ -124,6 +202,6 @@ final class AgreementsOverview {
   /// Agreements still to accept.
   final List<Agreement> pending;
 
-  /// Agreements already accepted.
-  final List<Agreement> accepted;
+  /// Acceptances, in force or withdrawn, newest first.
+  final List<AgreementAcceptance> accepted;
 }

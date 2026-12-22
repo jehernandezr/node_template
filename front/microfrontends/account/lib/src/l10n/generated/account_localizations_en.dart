@@ -255,4 +255,38 @@ class AccountLocalizationsEn extends AccountLocalizations {
 
   @override
   String get factorPasskey => 'Passkey';
+
+  @override
+  String codeDialogMessage(String version) {
+    return 'We emailed you a 6-digit code. Type it to accept version $version.';
+  }
+
+  @override
+  String get codeLabel => 'Code';
+
+  @override
+  String get deviceSignatureNotice =>
+      'This agreement is signed with a registered device.';
+
+  @override
+  String get forTenantLabel => 'For the organization';
+
+  @override
+  String get withdraw => 'Withdraw consent';
+
+  @override
+  String withdrawDialogMessage(String title) {
+    return 'You will stop consenting to “$title” from now on.';
+  }
+
+  @override
+  String get agreementWithdrawn => 'Consent withdrawn.';
+
+  @override
+  String withdrawnOnLabel(String date) {
+    return 'Withdrawn on $date';
+  }
+
+  @override
+  String get evidenceStoredLabel => 'Proof stored';
 }

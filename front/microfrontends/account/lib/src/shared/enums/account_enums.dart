@@ -77,4 +77,23 @@ enum AccountOperation {
 
   /// Accepting an agreement.
   acceptAgreement,
+
+  /// Emailing a code to accept an agreement.
+  sendAgreementCode,
+
+  /// Withdrawing the consent to an agreement.
+  withdrawAgreement,
+}
+
+/// How an agreement is accepted.
+enum AgreementMethod {
+  /// A confirmation in the screen.
+  click,
+
+  /// A code emailed to the user, typed in the screen.
+  code,
+
+  /// A signature with the key of a registered device, which this screen
+  /// cannot make.
+  deviceSignature,
 }

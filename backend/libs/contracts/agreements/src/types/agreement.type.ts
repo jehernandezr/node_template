@@ -126,6 +126,12 @@ export interface RevokeAgreementRequest {
 export interface AcceptanceView {
   acceptanceId: string;
   agreementId: string;
+  /** Key of the agreement. */
+  key: string;
+  /** Title of the agreement. */
+  title: string;
+  /** Whether the consent can be withdrawn. */
+  revocable: boolean;
   versionId: string;
   version: number;
   subject: AgreementSubject;

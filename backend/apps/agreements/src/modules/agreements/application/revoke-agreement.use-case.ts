@@ -72,6 +72,6 @@ export class RevokeAgreementUseCase {
         { tenantId: latest.tenantId, groupId: latest.id },
       );
     });
-    return AgreementViews.acceptance({ ...latest, revokedAt: now });
+    return AgreementViews.acceptance({ ...latest, revokedAt: now }, agreement);
   }
 }

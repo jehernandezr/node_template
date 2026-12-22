@@ -1038,12 +1038,15 @@ final class RevokeAgreementRequest {
   int get hashCode => contractHash([agreementId]);
 }
 
-/// An acceptance, if it was withdrawn, when, and its evidence PDF once stored.
+/// An acceptance with its agreement, if it was withdrawn, when, and its evidence PDF once stored.
 @immutable
 final class AcceptanceView {
   const AcceptanceView({
     required this.acceptanceId,
     required this.agreementId,
+    required this.key,
+    required this.title,
+    required this.revocable,
     required this.versionId,
     required this.version,
     required this.subject,
@@ -1060,6 +1063,9 @@ final class AcceptanceView {
       return AcceptanceView(
         acceptanceId: json['acceptanceId'] as String,
         agreementId: json['agreementId'] as String,
+        key: json['key'] as String,
+        title: json['title'] as String,
+        revocable: json['revocable'] as bool,
         versionId: json['versionId'] as String,
         version: (json['version'] as num).toInt(),
         subject: decodeEnum(
@@ -1088,6 +1094,13 @@ final class AcceptanceView {
 
   final String agreementId;
 
+  /// Stable key of the agreement, in kebab-case.
+  final String key;
+
+  final String title;
+
+  final bool revocable;
+
   final String versionId;
 
   final int version;
@@ -1108,6 +1121,9 @@ final class AcceptanceView {
   Map<String, dynamic> toJson() => <String, dynamic>{
     'acceptanceId': acceptanceId,
     'agreementId': agreementId,
+    'key': key,
+    'title': title,
+    'revocable': revocable,
     'versionId': versionId,
     'version': version,
     'subject': subject.wireCode,
@@ -1128,6 +1144,9 @@ final class AcceptanceView {
       other is AcceptanceView &&
           contractEquals(acceptanceId, other.acceptanceId) &&
           contractEquals(agreementId, other.agreementId) &&
+          contractEquals(key, other.key) &&
+          contractEquals(title, other.title) &&
+          contractEquals(revocable, other.revocable) &&
           contractEquals(versionId, other.versionId) &&
           contractEquals(version, other.version) &&
           contractEquals(subject, other.subject) &&
@@ -1141,6 +1160,9 @@ final class AcceptanceView {
   int get hashCode => contractHash([
     acceptanceId,
     agreementId,
+    key,
+    title,
+    revocable,
     versionId,
     version,
     subject,

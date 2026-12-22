@@ -18,7 +18,7 @@ class FakeAccountRepository implements AccountRepository {
     MfaStatus? mfa,
     List<Passkey>? passkeys,
     List<Agreement>? pendingAgreements,
-    List<Agreement>? acceptedAgreements,
+    List<AgreementAcceptance>? acceptedAgreements,
   }) : this._(
          behavior ?? DemoBehavior(),
          profile,
@@ -38,7 +38,7 @@ class FakeAccountRepository implements AccountRepository {
     MfaStatus? mfa,
     List<Passkey>? passkeys,
     List<Agreement>? pendingAgreements,
-    List<Agreement>? acceptedAgreements,
+    List<AgreementAcceptance>? acceptedAgreements,
   ) : _profile = profile ?? _sampleProfile(),
       _sessions = List.of(sessions ?? _sampleSessions(_behavior.now())),
       _devices = List.of(devices ?? _sampleDevices(_behavior.now())),
@@ -56,6 +56,12 @@ class FakeAccountRepository implements AccountRepository {
     '0193f1c2-0000-7000-8000-000000000003',
   ];
 
+  /// Id of the code the demo emails to accept an agreement.
+  static const String sampleCodeId = 'code-demo';
+
+  /// The code the demo accepts, as if it had been emailed.
+  static const String sampleCode = '123456';
+
   /// Ids of the sample devices: iPhone and Pixel.
   static const List<String> sampleDeviceIds = [
     '0193f1c2-0000-7000-8000-0000000000d1',
@@ -69,7 +75,7 @@ class FakeAccountRepository implements AccountRepository {
   final MfaStatus _mfa;
   final List<Passkey> _passkeys;
   final List<Agreement> _pending;
-  final List<Agreement> _accepted;
+  final List<AgreementAcceptance> _accepted;
 
   @override
   Set<AccountCapability> get capabilities => AccountCapability.values.toSet();
@@ -143,22 +149,57 @@ class FakeAccountRepository implements AccountRepository {
       _respond(() => List.of(_pending), AccountOperation.listPendingAgreements);
 
   @override
-  Future<List<Agreement>> listAcceptedAgreements() => _respond(
+  Future<List<AgreementAcceptance>> listAcceptedAgreements() => _respond(
     () => List.of(_accepted),
     AccountOperation.listAcceptedAgreements,
   );
 
   @override
-  Future<void> acceptAgreement(String agreementId) => _respond<void>(() {
-    final index = _pending.indexWhere(
-      (agreement) => agreement.id == agreementId,
-    );
-    if (index == -1) {
-      throw AgreementNotPendingException(agreementId);
-    }
-    final agreement = _pending.removeAt(index);
-    _accepted.insert(0, agreement.markAccepted(_behavior.now()));
-  }, AccountOperation.acceptAgreement);
+  Future<String> sendAgreementCode(Agreement agreement) => _respond(() {
+    _pendingOf(agreement.id);
+    return sampleCodeId;
+  }, AccountOperation.sendAgreementCode);
+
+  @override
+  Future<void> acceptAgreement(Agreement agreement, {AgreementCode? code}) =>
+      _respond<void>(() {
+        final pending = _pendingOf(agreement.id);
+        if (pending.method == AgreementMethod.code &&
+            code != (codeId: sampleCodeId, code: sampleCode)) {
+          throw AgreementCodeRejectedException(agreement.id);
+        }
+        _pending.remove(pending);
+        _accepted.insert(
+          0,
+          AgreementAcceptance(
+            agreementId: pending.id,
+            title: pending.title,
+            version: pending.version,
+            acceptedAt: _behavior.now(),
+            revocable: pending.revocable,
+            forTenant: pending.forTenant,
+          ),
+        );
+      }, AccountOperation.acceptAgreement);
+
+  @override
+  Future<void> withdrawAgreement(AgreementAcceptance acceptance) =>
+      _respond<void>(() {
+        final index = _accepted.indexWhere(
+          (a) => a.agreementId == acceptance.agreementId && a.withdrawable,
+        );
+        if (index == -1) {
+          throw StateError(
+            '${acceptance.agreementId} has no consent to withdraw',
+          );
+        }
+        _accepted[index] = _accepted[index].withdrawnAt(_behavior.now());
+      }, AccountOperation.withdrawAgreement);
+
+  Agreement _pendingOf(String agreementId) => _pending.firstWhere(
+    (agreement) => agreement.id == agreementId,
+    orElse: () => throw AgreementNotPendingException(agreementId),
+  );
 
   static AccountProfile _sampleProfile() => const AccountProfile(
     name: 'Ana Pérez',
@@ -221,25 +262,39 @@ class FakeAccountRepository implements AccountRepository {
     Agreement(
       id: 'ag-privacy',
       title: 'Política de privacidad',
-      version: '2.1',
+      version: '2',
+      versionId: 'v-privacy-2',
+      sha256: 'demo-privacy',
       required: true,
       graceUntil: now.add(const Duration(days: 14)),
     ),
     const Agreement(
       id: 'ag-marketing',
       title: 'Consentimiento de marketing',
-      version: '1.0',
+      version: '1',
+      versionId: 'v-marketing-1',
+      sha256: 'demo-marketing',
       required: false,
+      method: AgreementMethod.code,
+      revocable: true,
     ),
   ];
 
-  static List<Agreement> _sampleAccepted(DateTime now) => [
-    Agreement(
-      id: 'ag-terms',
+  static List<AgreementAcceptance> _sampleAccepted(DateTime now) => [
+    AgreementAcceptance(
+      agreementId: 'ag-terms',
       title: 'Términos de servicio',
-      version: '3.0',
-      required: true,
+      version: '3',
       acceptedAt: now.subtract(const Duration(days: 120)),
+      evidenceStored: true,
+    ),
+    AgreementAcceptance(
+      agreementId: 'ag-analytics',
+      title: 'Consentimiento de analítica',
+      version: '1',
+      acceptedAt: now.subtract(const Duration(days: 30)),
+      revocable: true,
+      evidenceStored: true,
     ),
   ];
 }

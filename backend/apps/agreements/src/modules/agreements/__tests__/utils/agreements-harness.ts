@@ -115,7 +115,10 @@ export class AgreementsHarness {
     this.transactions,
     this.clock,
   );
-  readonly acceptancesOf = new ListAcceptancesUseCase(this.acceptances);
+  readonly acceptancesOf = new ListAcceptancesUseCase(
+    this.acceptances,
+    this.catalog,
+  );
   readonly archiveEvidence = new ArchiveEvidenceUseCase(
     this.catalog,
     this.acceptances,

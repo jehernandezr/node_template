@@ -70,7 +70,7 @@ export class AcceptAgreementUseCase {
     const store = this.acceptances.storeOf(input.subject, input.context);
     const held = SubjectAcceptances.inForce(await store.list(), agreement.id);
     if (held !== null && held.version >= current.version) {
-      return AgreementViews.acceptance(held);
+      return AgreementViews.acceptance(held, agreement);
     }
     const method = agreement.definition.method;
     if (method === AcceptanceMethod.Code) {
@@ -121,7 +121,7 @@ export class AcceptAgreementUseCase {
         { tenantId: acceptance.tenantId, groupId: acceptance.id },
       );
     });
-    return AgreementViews.acceptance(acceptance);
+    return AgreementViews.acceptance(acceptance, agreement);
   }
 
   private async evidenceOf(

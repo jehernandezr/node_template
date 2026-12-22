@@ -24,15 +24,29 @@ final class AgreementsController extends ChangeNotifier {
   /// Pending and accepted agreements: loading, loaded or failed.
   AsyncValue<AgreementsOverview> get agreements => _loader.value;
 
-  /// Whether an acceptance is running.
+  /// Whether an acceptance, a code request or a withdrawal is running.
   bool get isBusy => _runner.isRunning;
 
   /// Loads both lists.
   Future<void> start() => _loader.load();
 
-  /// Accepts agreement [id] and reloads both lists.
-  Future<ActionResult<void>> accept(String id) async {
-    final result = await _runner.run(() => _repository.acceptAgreement(id));
+  /// Emails the user the code to accept [agreement] and returns its id.
+  Future<ActionResult<String>> sendCode(Agreement agreement) =>
+      _runner.run(() => _repository.sendAgreementCode(agreement));
+
+  /// Accepts [agreement], with the emailed [code] when its method asks for
+  /// one, and reloads both lists.
+  Future<ActionResult<void>> accept(
+    Agreement agreement, {
+    AgreementCode? code,
+  }) => _changed(() => _repository.acceptAgreement(agreement, code: code));
+
+  /// Withdraws the consent of [acceptance] and reloads both lists.
+  Future<ActionResult<void>> withdraw(AgreementAcceptance acceptance) =>
+      _changed(() => _repository.withdrawAgreement(acceptance));
+
+  Future<ActionResult<void>> _changed(Future<void> Function() action) async {
+    final result = await _runner.run(action);
     if (result is ActionSucceeded<void>) {
       unawaited(_loader.load(keepCurrent: true));
     }
@@ -41,11 +55,10 @@ final class AgreementsController extends ChangeNotifier {
 
   /// Future.wait rethrows the original exception, which the loader turns into an error state; a record `.wait` would wrap it in an Error.
   static Future<AgreementsOverview> _fetch(AccountRepository repository) async {
-    final [pending, accepted] = await Future.wait([
-      repository.listPendingAgreements(),
-      repository.listAcceptedAgreements(),
-    ]);
-    return AgreementsOverview(pending: pending, accepted: accepted);
+    final pending = repository.listPendingAgreements();
+    final accepted = repository.listAcceptedAgreements();
+    await Future.wait<Object>([pending, accepted]);
+    return AgreementsOverview(pending: await pending, accepted: await accepted);
   }
 
   @override

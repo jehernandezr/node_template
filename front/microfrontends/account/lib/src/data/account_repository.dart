@@ -44,9 +44,17 @@ abstract interface class AccountRepository implements ScopedResource {
   /// Lists the agreements the user still has to accept.
   Future<List<Agreement>> listPendingAgreements();
 
-  /// Lists the agreements the user already accepted.
-  Future<List<Agreement>> listAcceptedAgreements();
+  /// Lists the acceptances of the user and of the active tenant, newest
+  /// first, withdrawn ones included.
+  Future<List<AgreementAcceptance>> listAcceptedAgreements();
 
-  /// Accepts the agreement [agreementId].
-  Future<void> acceptAgreement(String agreementId);
+  /// Emails the user a code to accept [agreement] and returns its id.
+  Future<String> sendAgreementCode(Agreement agreement);
+
+  /// Accepts the version in force of [agreement], with the emailed [code]
+  /// when its method asks for one.
+  Future<void> acceptAgreement(Agreement agreement, {AgreementCode? code});
+
+  /// Withdraws the consent of [acceptance] with immediate effect.
+  Future<void> withdrawAgreement(AgreementAcceptance acceptance);
 }
