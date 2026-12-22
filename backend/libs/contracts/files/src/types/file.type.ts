@@ -15,6 +15,8 @@ export interface StoredFileView {
   createdBy: UserRef;
   /** Base64 SHA-256 the storage checked on upload, when the intent gave one. */
   sha256?: string;
+  /** When the file is deleted by its retention; absent when it is kept until deleted. */
+  deleteAfter?: string;
 }
 
 /** Request to upload a file: what the client will send. */
@@ -24,6 +26,8 @@ export interface CreateUploadIntentRequest {
   size: number;
   /** Base64 SHA-256 of the bytes; the upload must then send it in `x-amz-checksum-sha256` and match it. */
   sha256?: string;
+  /** Days to keep the file; it is deleted once they pass since the intent. */
+  retentionDays?: number;
 }
 
 /** A header the client sends with a link. */

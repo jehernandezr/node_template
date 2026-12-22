@@ -43,6 +43,26 @@ export class TypeOrmFileMaintenance extends FileMaintenance {
     return outcome.results.flatMap((shard) => shard.value);
   }
 
+  override async retainedUntil(
+    before: Date,
+    limit: number,
+  ): Promise<readonly { tenantId: string; fileId: string }[]> {
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.find(FileRecordEntity, {
+        select: { id: true, tenantId: true },
+        where: {
+          deleteAfter: LessThan(before),
+          tenantId: TenantWriteFence.unfencedTenant(),
+        },
+        order: { deleteAfter: 'ASC' },
+        take: limit,
+      }),
+    );
+    return outcome.results
+      .flatMap((shard) => shard.value)
+      .map((row) => ({ tenantId: row.tenantId, fileId: row.id }));
+  }
+
   override async readyBytesByTenant(): Promise<ReadonlyMap<string, number>> {
     const outcome = await this.maintenance.everyShard((manager) =>
       EntityQueries.aggregate(manager, FileRecordEntity, {

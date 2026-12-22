@@ -26,9 +26,19 @@ export class DeleteFileUseCase {
    * @param input Tenant, actor and file.
    * @throws FilesError `FILE.NOT_FOUND`.
    */
-  async execute(input: FileCommandInput): Promise<void> {
+  execute(input: FileCommandInput): Promise<void> {
+    return this.remove(input.tenantId, input.fileId);
+  }
+
+  /**
+   * Deletes a file of the active tenant without an actor, as its retention does.
+   * @param tenantId Tenant in the request context.
+   * @param fileId File to delete.
+   * @throws FilesError `FILE.NOT_FOUND`.
+   */
+  async remove(tenantId: string, fileId: string): Promise<void> {
     const key = await this.transactions.runInTransaction(async () => {
-      const record = await this.files.find(input.fileId);
+      const record = await this.files.find(fileId);
       if (record === null) {
         throw FilesError.notFound();
       }
@@ -36,13 +46,13 @@ export class DeleteFileUseCase {
       await this.bus.publish(
         FileDeletedEvent,
         {
-          tenantId: input.tenantId,
+          tenantId: tenantId,
           fileId: record.id,
           deletedAt: this.clock.now().toISOString(),
         },
-        { tenantId: input.tenantId, groupId: record.id },
+        { tenantId: tenantId, groupId: record.id },
       );
-      return record.storageKey(input.tenantId);
+      return record.storageKey(tenantId);
     });
     await this.storage.delete(key);
   }

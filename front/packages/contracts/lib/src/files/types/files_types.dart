@@ -22,6 +22,7 @@ final class StoredFileView {
     this.readyAt,
     required this.createdBy,
     this.sha256,
+    this.deleteAfter,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -39,6 +40,9 @@ final class StoredFileView {
             : DateTime.parse(json['readyAt'] as String),
         createdBy: UserRef.fromJson(json['createdBy'] as Map<String, dynamic>),
         sha256: json['sha256'] as String?,
+        deleteAfter: json['deleteAfter'] == null
+            ? null
+            : DateTime.parse(json['deleteAfter'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid StoredFileView: $error', json);
@@ -64,6 +68,8 @@ final class StoredFileView {
   /// Standard base64 of a SHA-256 digest.
   final String? sha256;
 
+  final DateTime? deleteAfter;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -75,6 +81,8 @@ final class StoredFileView {
     if (readyAt case final value?) 'readyAt': value.toUtc().toIso8601String(),
     'createdBy': createdBy.toJson(),
     'sha256': ?sha256,
+    if (deleteAfter case final value?)
+      'deleteAfter': value.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -92,7 +100,8 @@ final class StoredFileView {
           contractEquals(createdAt, other.createdAt) &&
           contractEquals(readyAt, other.readyAt) &&
           contractEquals(createdBy, other.createdBy) &&
-          contractEquals(sha256, other.sha256);
+          contractEquals(sha256, other.sha256) &&
+          contractEquals(deleteAfter, other.deleteAfter);
 
   @override
   int get hashCode => contractHash([
@@ -105,10 +114,11 @@ final class StoredFileView {
     readyAt,
     createdBy,
     sha256,
+    deleteAfter,
   ]);
 }
 
-/// Name, lowercase media type, exact size and optional SHA-256 of the file to upload.
+/// Name, lowercase media type, exact size, optional SHA-256 and optional retention of the file to upload.
 @immutable
 final class CreateUploadIntentRequest {
   const CreateUploadIntentRequest({
@@ -116,6 +126,7 @@ final class CreateUploadIntentRequest {
     required this.contentType,
     required this.size,
     this.sha256,
+    this.retentionDays,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -126,6 +137,9 @@ final class CreateUploadIntentRequest {
         contentType: json['contentType'] as String,
         size: (json['size'] as num).toInt(),
         sha256: json['sha256'] as String?,
+        retentionDays: json['retentionDays'] == null
+            ? null
+            : (json['retentionDays'] as num).toInt(),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid CreateUploadIntentRequest: $error', json);
@@ -141,12 +155,15 @@ final class CreateUploadIntentRequest {
   /// Standard base64 of a SHA-256 digest.
   final String? sha256;
 
+  final int? retentionDays;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'fileName': fileName,
     'contentType': contentType,
     'size': size,
     'sha256': ?sha256,
+    'retentionDays': ?retentionDays,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -160,10 +177,12 @@ final class CreateUploadIntentRequest {
           contractEquals(fileName, other.fileName) &&
           contractEquals(contentType, other.contentType) &&
           contractEquals(size, other.size) &&
-          contractEquals(sha256, other.sha256);
+          contractEquals(sha256, other.sha256) &&
+          contractEquals(retentionDays, other.retentionDays);
 
   @override
-  int get hashCode => contractHash([fileName, contentType, size, sha256]);
+  int get hashCode =>
+      contractHash([fileName, contentType, size, sha256, retentionDays]);
 }
 
 /// A header the client sends with a link, with its exact value.

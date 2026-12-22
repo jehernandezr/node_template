@@ -53,6 +53,9 @@ export class FilesController {
       contentType: input.contentType,
       size: input.size,
       ...(input.sha256 === undefined ? {} : { sha256: input.sha256 }),
+      ...(input.retentionDays === undefined
+        ? {}
+        : { retentionDays: input.retentionDays }),
     });
   }
 

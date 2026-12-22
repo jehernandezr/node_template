@@ -16,6 +16,7 @@ import { CreateUploadIntentUseCase } from './application/create-upload-intent.us
 import { ExpireAbandonedUploadsUseCase } from './application/expire-abandoned-uploads.use-case.ts';
 import { PurgeErasedUploadersUseCase } from './application/purge-erased-uploaders.use-case.ts';
 import { ReportStorageUsageUseCase } from './application/report-storage-usage.use-case.ts';
+import { DeleteRetainedFilesUseCase } from './application/delete-retained-files.use-case.ts';
 import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
 import { GetFileUseCase } from './application/get-file.use-case.ts';
@@ -23,6 +24,7 @@ import { ExpireAbandonedUploadsJob } from './handlers/expire-abandoned-uploads.j
 import { FilesInternalHandler } from './handlers/files.internal.ts';
 import { PurgeErasedUploadersJob } from './handlers/purge-erased-uploaders.job.ts';
 import { ReportStorageUsageJob } from './handlers/report-storage-usage.job.ts';
+import { DeleteRetainedFilesJob } from './handlers/delete-retained-files.job.ts';
 import { FilesController } from './handlers/files.controller.ts';
 import { FileMaintenance } from './ports/file-maintenance.ts';
 import { FileRecordRepository } from './ports/file-record.repository.ts';
@@ -72,6 +74,8 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     FilesInternalHandler,
     ReportStorageUsageUseCase,
     ReportStorageUsageJob,
+    DeleteRetainedFilesUseCase,
+    DeleteRetainedFilesJob,
   ],
 })
 export class FilesModule {

@@ -1,8 +1,9 @@
 import { AuditedEntity } from '@platform/persistence';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 
 /** `files`, in the tenant's shard. `created_by` is the uploader and this column, their home tenant. */
 @Entity({ name: 'files' })
+@Index('files_delete_after_idx', ['deleteAfter'])
 export class FileRecordEntity extends AuditedEntity {
   @Column({ type: 'varchar', length: 255, name: 'file_name', nullable: false })
   fileName!: string;
@@ -29,4 +30,7 @@ export class FileRecordEntity extends AuditedEntity {
 
   @Column({ type: 'varchar', length: 44, name: 'sha256', nullable: true })
   sha256!: string | null;
+
+  @Column({ type: 'timestamptz', name: 'delete_after', nullable: true })
+  deleteAfter!: Date | null;
 }

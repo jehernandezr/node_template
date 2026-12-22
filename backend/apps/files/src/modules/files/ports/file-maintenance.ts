@@ -10,6 +10,17 @@ export abstract class FileMaintenance {
   abstract expireAbandoned(before: Date): Promise<readonly string[]>;
 
   /**
+   * Files of every tenant whose retention ended before a moment, oldest first.
+   * @param before Files whose `deleteAfter` is before this moment are listed.
+   * @param limit Most files listed.
+   * @returns The tenant and id of each file.
+   */
+  abstract retainedUntil(
+    before: Date,
+    limit: number,
+  ): Promise<readonly { tenantId: string; fileId: string }[]>;
+
+  /**
    * Bytes the ready files of each tenant take, across every shard.
    * @returns The total of each tenant with ready files.
    */

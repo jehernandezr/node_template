@@ -55,6 +55,26 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
   }
 
   /**
+   * Files of every tenant whose retention ended before a moment, as the maintenance pass lists them.
+   * @param before Files whose `deleteAfter` is before this moment are listed.
+   * @param limit Most files listed.
+   * @returns The tenant and id of each file.
+   */
+  retainedUntil(
+    before: Date,
+    limit: number,
+  ): { tenantId: string; fileId: string }[] {
+    return [...this.rows.values()]
+      .filter(
+        (row) =>
+          row.deleteAfter !== undefined &&
+          row.deleteAfter.getTime() < before.getTime(),
+      )
+      .slice(0, limit)
+      .map((row) => ({ tenantId: row.tenantId, fileId: row.id }));
+  }
+
+  /**
    * Bytes of the ready files of each tenant, as the maintenance pass reads them.
    * @returns The total of each tenant with ready files.
    */
