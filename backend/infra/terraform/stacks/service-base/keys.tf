@@ -1,6 +1,7 @@
 # The KMS keys of @platform/keys. The data key wraps the data keys of FieldCipher, with the tenant in the encryption
 # context, so CloudTrail shows which tenant each call served; the signing key signs tokens that readers check offline
-# with its public key. Every component but migrate gets both the grant and the variable.
+# with its public key. Every component but migrate gets the grant; every component gets the variable, because migrate
+# validates the same configuration as the service.
 
 module "data_kms" {
   count  = var.keys.data ? 1 : 0

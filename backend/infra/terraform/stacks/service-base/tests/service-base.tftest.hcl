@@ -1487,7 +1487,7 @@ run "head_sampling_keeps_every_trace_in_dev_and_one_in_twenty_in_prod" {
   }
 }
 
-run "keys_reach_every_component_but_migrate" {
+run "key_grants_reach_every_component_but_migrate" {
   command = apply
 
   variables {
@@ -1502,8 +1502,8 @@ run "keys_reach_every_component_but_migrate" {
   }
 
   assert {
-    condition     = !contains(keys(local.policies["migrate"]), "keys") && !contains(keys(local.component_environment["migrate"]), "KEYS_DATA_KEY_ARN")
-    error_message = "Migrate neither encrypts fields nor signs tokens."
+    condition     = !contains(keys(local.policies["migrate"]), "keys") && length(local.component_environment["migrate"]["KEYS_DATA_KEY_ARN"]) > 0
+    error_message = "Migrate validates the service configuration with the key ARN, but may neither encrypt fields nor sign tokens."
   }
 
   assert {

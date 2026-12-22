@@ -353,7 +353,7 @@ locals {
       c.files && try(local.platform.files_bucket.malware_protection, false) ? { FILES_MALWARE_SCAN = "guardduty" } : {},
       c.files && length(local.other_files_buckets) > 0 ? { FILES_REGION_BUCKETS = jsonencode(local.other_files_buckets) } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
-      key == "migrate" ? {} : local.keys_environment,
+      local.keys_environment,
     )
   }
 
