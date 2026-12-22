@@ -1479,7 +1479,9 @@ Each record stores tenant, user, template and version, recipient, provider id, `
 - A provider failure fails the delivery so the retry job sends it again; the providers collapse the repeated push by the notification id (`apns-collapse-id`, the Android tag).
 - A Web Push token is the browser's subscription as JSON; only the browsers' push services are called (`webPushHosts`), and a subscription pointing elsewhere is dropped.
 - Keys: `NOTIFICATIONS_APNS_KEY`, `_KEY_ID`, `_TEAM_ID`, `_TOPIC` and `_URL` (the sandbox for development builds); `NOTIFICATIONS_FCM_SERVICE_ACCOUNT`; `NOTIFICATIONS_WEB_PUSH_VAPID_KEY` (the public key derives from it) and `_SUBJECT`. The secrets are created outside the stack and mapped in the `secrets` of the notifications tfvars; until then the deployed environments keep `none`.
-- Not built yet: the apps registering their tokens, identity's device-approval wake through notifications, and the record of delivery and open.
+- Device-approval wake: identity calls `notifications.push.wake-device.v1` with the device as its push target (`IDENTITY_MAILER=notifications`; memory and console only log it). notifications sends that one device a push of kind `device_approval` in the user's language, with no inbox entry and no delivery row. A failed wake is logged and does not fail the sign-in, because the app also pulls its approvals when it opens.
+- Every push carries `notificationId` and `kind` in its data, and an inbox notification also carries `tenantId`, `userId` and `deliveryId`. The app reports `delivered` and `opened` to the public `POST /v1/notifications/push-receipts`, which runs in the background without a session. Only the first report of each event counts (`delivered_at`, `opened_at` on `notification_deliveries`), an opened push counts as delivered, and an unknown tenant or delivery answers the same 204.
+- Not built yet: the apps registering their tokens and reporting their receipts.
 - The MFA push opens the verifier app on the code screen.
 
 **Real time: Socket.IO and SSE**

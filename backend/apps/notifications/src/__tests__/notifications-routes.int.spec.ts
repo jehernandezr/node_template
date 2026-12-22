@@ -4,16 +4,19 @@ import {
   NotificationsErrorCode,
   NotificationsRoute,
   NotificationType,
+  NotificationChannel,
   NotifyUserRpc,
+  PushEvent,
   TemplateParameter,
 } from '@contracts/notifications';
-import type { RouteDefinition } from '@contracts/platform';
+import { AccessKind, type RouteDefinition } from '@contracts/platform';
 import {
   ContainerRuntime,
   Eventually,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { SocketTestClient } from '@platform/realtime/test-utils';
+import { DeliveryRepository } from '../modules/dispatch/ports/delivery.repository.ts';
 import { NotificationsStreamEndpoints } from '../modules/realtime/notifications-realtime.module.ts';
 import { NotificationsTestApp } from './utils/index.ts';
 
@@ -29,7 +32,7 @@ const BEA = {
 };
 const ROUTES: readonly RouteDefinition[] = Object.values(
   notificationsContract.routes,
-);
+).filter((route) => route.access.kind === AccessKind.Authenticated);
 const UNKNOWN_NOTIFICATION = ids.next().toString();
 
 /** One valid body per route, so the response depends only on access. */
@@ -113,6 +116,65 @@ new ContainerRuntime(process.env).describeIfAvailable(
         );
 
         expect(response.status).toBe(401);
+      });
+    });
+
+    describe('push receipts', () => {
+      const refOf = (member: typeof ANA) => ({
+        userId: member.userId,
+        homeTenantId: member.tenantId,
+      });
+
+      const pushDeliveryOf = async (
+        member: typeof ANA,
+        notificationId: string,
+      ) =>
+        (
+          await app
+            .get(DeliveryRepository)
+            .forUser(refOf(member))
+            .ofNotification(notificationId)
+        ).find((delivery) => delivery.channel === NotificationChannel.Push);
+
+      it('records without a session that the push arrived and was opened', async () => {
+        const notificationId = await notify(ANA);
+        const delivery = await pushDeliveryOf(ANA, notificationId);
+
+        const response = await app
+          .anonymous()
+          .post('/v1/notifications/push-receipts', {
+            body: {
+              tenantId: ANA.tenantId,
+              userId: ANA.userId,
+              deliveryId: delivery?.id,
+              event: PushEvent.Opened,
+            },
+          });
+
+        expect(response.status).toBe(204);
+        expect(await pushDeliveryOf(ANA, notificationId)).toEqual(
+          expect.objectContaining({
+            deliveredAt: expect.any(Date),
+            openedAt: expect.any(Date),
+          }),
+        );
+      });
+
+      it('answers the same to a receipt of an unknown tenant or delivery', async () => {
+        for (const tenantId of [ANA.tenantId, ids.next().toString()]) {
+          const response = await app
+            .anonymous()
+            .post('/v1/notifications/push-receipts', {
+              body: {
+                tenantId,
+                userId: ANA.userId,
+                deliveryId: ids.next().toString(),
+                event: PushEvent.Delivered,
+              },
+            });
+
+          expect(response.status).toBe(204);
+        }
       });
     });
 

@@ -53,6 +53,36 @@ export class NotificationTexts {
     },
   };
 
+  private static readonly DEVICE_APPROVALS: Readonly<
+    Record<string, NotificationText>
+  > = {
+    es: {
+      title: 'Aprueba el nuevo dispositivo',
+      body: 'Alguien está iniciando sesión en un dispositivo nuevo. Ábrelo para aprobarlo o rechazarlo.',
+    },
+    en: {
+      title: 'Approve the new device',
+      body: 'Someone is signing in on a new device. Open this to approve or deny it.',
+    },
+  };
+
+  /**
+   * The push that asks a device to approve a new one, in a locale.
+   * @param locale Locale of the user; Spanish when unsupported.
+   * @returns The title and body.
+   */
+  static deviceApproval(locale: string): NotificationText {
+    return (
+      NotificationTexts.localized(
+        NotificationTexts.DEVICE_APPROVALS,
+        locale,
+      ) ?? {
+        title: '',
+        body: '',
+      }
+    );
+  }
+
   /**
    * Renders the title and body of a notification type in a locale.
    * @param type Notification type.
@@ -65,15 +95,27 @@ export class NotificationTexts {
     locale: string,
     parameters: ReadonlyMap<TemplateParameter, string>,
   ): NotificationText {
-    const copies =
-      NotificationTexts.COPIES[locale] ??
-      NotificationTexts.COPIES[locale.split('-')[0] ?? ''] ??
-      NotificationTexts.COPIES[NotificationTexts.FALLBACK];
+    const copies = NotificationTexts.localized(
+      NotificationTexts.COPIES,
+      locale,
+    );
     const copy = copies?.[type] ?? { title: type, body: type };
     const reference = parameters.get(TemplateParameter.Reference) ?? '';
     return {
       title: copy.title,
       body: copy.body.replace('{reference}', reference).trim() || copy.title,
     };
+  }
+
+  private static localized<T>(
+    table: Readonly<Record<string, T>>,
+    locale: string,
+  ): T | null {
+    return (
+      table[locale] ??
+      table[locale.split('-')[0] ?? ''] ??
+      table[NotificationTexts.FALLBACK] ??
+      null
+    );
   }
 }

@@ -14,6 +14,8 @@ import { LocalDispatchFacade } from '../../application/local-dispatch.facade.ts'
 import { NotifyUserUseCase } from '../../application/notify-user.use-case.ts';
 import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.ts';
 import { RetryDeliveriesUseCase } from '../../application/retry-deliveries.use-case.ts';
+import { RecordPushReceiptUseCase } from '../../application/record-push-receipt.use-case.ts';
+import { WakeDeviceUseCase } from '../../application/wake-device.use-case.ts';
 import { WithdrawNotificationUseCase } from '../../application/withdraw-notification.use-case.ts';
 import { DeliveryStatus } from '../../domain/delivery.ts';
 import { FailedDeliveries } from '../../ports/failed-deliveries.ts';
@@ -112,6 +114,13 @@ export class DispatchHarness {
       this.clock,
       this.logger,
     ),
+  );
+
+  readonly receipts = new RecordPushReceiptUseCase(this.deliveries, this.clock);
+  readonly wakeDevice = new WakeDeviceUseCase(
+    this.recipients,
+    this.push,
+    DispatchHarness.ids,
   );
 
   input(overrides: Partial<NotifyInput> = {}): NotifyInput {

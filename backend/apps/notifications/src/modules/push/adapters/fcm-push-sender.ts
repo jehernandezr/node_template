@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { PushTarget } from '@contracts/identity';
 import type { Clock } from '@platform/kernel';
 import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { PushData } from '../domain/push-data.ts';
 import type { PushMessage } from '../domain/push-message.ts';
 import { PushReceipts, type PushReceipt } from '../domain/push-receipt.ts';
 import { PushSender } from '../ports/push-sender.ts';
@@ -65,7 +66,7 @@ export class FcmPushSender extends PushSender {
           message: {
             token: target.pushToken,
             notification: { title: message.title, body: message.body },
-            data: { notificationId: message.notificationId },
+            data: PushData.of(message),
             android: { notification: { tag: message.notificationId } },
           },
         }),

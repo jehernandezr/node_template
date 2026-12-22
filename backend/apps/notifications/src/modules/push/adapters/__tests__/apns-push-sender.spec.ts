@@ -1,3 +1,4 @@
+import { PushKind } from '@contracts/notifications';
 import { createServer, type Http2Server } from 'node:http2';
 import type { AddressInfo } from 'node:net';
 import { generateKeyPairSync, verify } from 'node:crypto';
@@ -51,6 +52,7 @@ const message = {
   notificationId: ids.next().toString(),
   title: 'Invoice issued',
   body: 'Invoice F-0042 was issued.',
+  kind: PushKind.Notification,
 };
 
 describe('ApnsPushSender', () => {
@@ -96,6 +98,7 @@ describe('ApnsPushSender', () => {
     expect(request?.body).toEqual({
       aps: { alert: { title: message.title, body: message.body } },
       notificationId: message.notificationId,
+      kind: PushKind.Notification,
     });
     const token = String(request?.headers.authorization).replace('bearer ', '');
     const [header, claims, signature] = token.split('.') as [

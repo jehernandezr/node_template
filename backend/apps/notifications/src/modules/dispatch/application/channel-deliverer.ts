@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationChannel } from '@contracts/notifications';
+import { NotificationChannel, PushKind } from '@contracts/notifications';
 import { Clock } from '@platform/kernel';
 import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
 import { EmailFacade, NotificationEmailKey } from '../../email/index.ts';
@@ -78,6 +78,12 @@ export class ChannelDeliverer {
       notificationId: delivery.notificationId,
       title: delivery.title,
       body: delivery.body,
+      kind: PushKind.Notification,
+      receipt: {
+        tenantId: delivery.homeTenantId,
+        userId: delivery.userId,
+        deliveryId: delivery.id,
+      },
     });
     return {
       status:

@@ -3,6 +3,7 @@ import { createPrivateKey, type KeyObject } from 'node:crypto';
 import type { PushTarget } from '@contracts/identity';
 import type { Clock } from '@platform/kernel';
 import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { PushData } from '../domain/push-data.ts';
 import type { PushMessage } from '../domain/push-message.ts';
 import { PushReceipts, type PushReceipt } from '../domain/push-receipt.ts';
 import { PushSender } from '../ports/push-sender.ts';
@@ -83,7 +84,7 @@ export class ApnsPushSender extends PushSender {
   ): Promise<{ status: number; apnsId: string | null; reason: string | null }> {
     const body = JSON.stringify({
       aps: { alert: { title: message.title, body: message.body } },
-      notificationId: message.notificationId,
+      ...PushData.of(message),
     });
     return new Promise((resolve, reject) => {
       const request = this.connection().request({

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PushTargetSchema } from '@contracts/identity';
 import {
   IdSchema,
   pageOf,
@@ -9,6 +10,7 @@ import {
 import { NotificationsLimits } from '../constants/notifications.constants.ts';
 import {
   EmailTemplate,
+  PushEvent,
   SmsTemplate,
   TemplateParameter,
 } from '../enums/notifications.enum.ts';
@@ -32,6 +34,9 @@ import type {
   SendEmailResult,
   TemplateParameterValue,
   UnreadCount,
+  PushReceiptRequest,
+  WakeDeviceInput,
+  WakeDeviceResult,
 } from '../types/notification.type.ts';
 import {
   NotificationChannelSchema,
@@ -248,3 +253,30 @@ export const RestoreNotificationsUserResultSchema = z
   .describe(
     'Whether the user was still erased in notifications.',
   ) satisfies z.ZodType<RestoreNotificationsUserResult>;
+
+export const PushEventSchema = z
+  .enum(PushEvent)
+  .describe('What a device reports about a push.');
+
+export const PushReceiptRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    userId: IdSchema,
+    deliveryId: IdSchema,
+    event: PushEventSchema,
+  })
+  .describe(
+    'A device reports that a push arrived or that the person opened it.',
+  ) satisfies z.ZodType<PushReceiptRequest>;
+
+export const WakeDeviceInputSchema = z
+  .strictObject({ user: UserRefSchema, target: PushTargetSchema })
+  .describe(
+    'Device of the user that is asked to approve a new device.',
+  ) satisfies z.ZodType<WakeDeviceInput>;
+
+export const WakeDeviceResultSchema = z
+  .object({ sent: z.boolean() })
+  .describe(
+    'Whether the push provider accepted the wake push.',
+  ) satisfies z.ZodType<WakeDeviceResult>;

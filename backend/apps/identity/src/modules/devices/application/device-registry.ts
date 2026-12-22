@@ -189,7 +189,11 @@ export class DeviceRegistry {
     for (const device of devices) {
       const state = device.snapshot();
       if (state.verifier && state.pushToken !== undefined) {
-        await this.push.wake(state.id, state.pushToken);
+        await this.push.wake(ref, {
+          deviceId: state.id,
+          platform: state.platform,
+          pushToken: state.pushToken,
+        });
       }
     }
   }

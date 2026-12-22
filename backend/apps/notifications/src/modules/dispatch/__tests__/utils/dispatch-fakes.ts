@@ -1,6 +1,9 @@
-import type {
-  AppNotification,
-  NotificationPreferences as PreferencesView,
+import type { PushTarget } from '@contracts/identity';
+import {
+  NotificationChannel,
+  PushEvent,
+  type AppNotification,
+  type NotificationPreferences as PreferencesView,
 } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { EmailFacade, EmailRequest } from '../../../email/index.ts';
@@ -173,6 +176,25 @@ export class InMemoryDeliveries extends DeliveryRepository {
     );
   }
 
+  override async recordPushEvent(
+    deliveryId: string,
+    event: PushEvent,
+    at: Date,
+  ): Promise<boolean> {
+    const delivery = this.byId.get(deliveryId);
+    if (delivery?.channel !== NotificationChannel.Push) {
+      return false;
+    }
+    this.byId.set(deliveryId, {
+      ...delivery,
+      deliveredAt: delivery.deliveredAt ?? at,
+      ...(event === PushEvent.Opened && {
+        openedAt: delivery.openedAt ?? at,
+      }),
+    });
+    return true;
+  }
+
   override async erase(userId: string): Promise<number> {
     const mine = [...this.byId.values()].filter((d) => d.userId === userId);
     mine.forEach((d) => this.byId.delete(d.id));
@@ -225,12 +247,25 @@ export class RecordingEmail implements EmailFacade {
 }
 
 export class RecordingPush implements PushFacade {
-  readonly sent: Array<{ user: UserRef; message: PushMessage }> = [];
+  readonly sent: Array<{
+    user: UserRef;
+    message: PushMessage;
+    target?: PushTarget;
+  }> = [];
   /** What each push ends as: `Skipped` stands for the `none` push sender. */
   outcome = PushOutcome.Sent;
 
   async deliver(user: UserRef, message: PushMessage): Promise<PushOutcome> {
     this.sent.push({ user, message });
+    return this.outcome;
+  }
+
+  async deliverTo(
+    user: UserRef,
+    target: PushTarget,
+    message: PushMessage,
+  ): Promise<PushOutcome> {
+    this.sent.push({ user, message, target });
     return this.outcome;
   }
 }

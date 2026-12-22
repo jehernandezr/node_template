@@ -7,8 +7,11 @@ import { DispatchFacade } from './application/dispatch.facade.ts';
 import { EraseUserDeliveriesUseCase } from './application/erase-user-deliveries.use-case.ts';
 import { LocalDispatchFacade } from './application/local-dispatch.facade.ts';
 import { NotifyUserUseCase } from './application/notify-user.use-case.ts';
+import { RecordPushReceiptUseCase } from './application/record-push-receipt.use-case.ts';
+import { PushReceiptsController } from './handlers/push-receipts.controller.ts';
 import { RetryDeliveriesJob } from './handlers/retry-deliveries.job.ts';
 import { RetryDeliveriesUseCase } from './application/retry-deliveries.use-case.ts';
+import { WakeDeviceUseCase } from './application/wake-device.use-case.ts';
 import { WithdrawNotificationUseCase } from './application/withdraw-notification.use-case.ts';
 import { DeliveryRepository } from './ports/delivery.repository.ts';
 import { FailedDeliveries } from './ports/failed-deliveries.ts';
@@ -36,6 +39,7 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
       entities: [DeliveryEntity],
     }),
   ],
+  controllers: [PushReceiptsController],
   providers: [
     { provide: RecipientDirectory, useClass: IdentityRecipientDirectory },
     { provide: DeliveryRepository, useClass: TypeOrmDeliveryRepository },
@@ -47,6 +51,8 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
     RetryDeliveriesUseCase,
     RetryDeliveriesJob,
+    RecordPushReceiptUseCase,
+    WakeDeviceUseCase,
     DispatchInternalHandler,
   ],
   exports: [DispatchFacade, RecipientDirectory],

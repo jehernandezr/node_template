@@ -6,3 +6,4 @@ export type { OutgoingEmail } from './domain/outgoing-email.ts';
 export { MemoryIdentityMailer } from './adapters/memory-identity-mailer.ts';
 export { MemoryIdentitySmsSender } from './adapters/memory-identity-sms-sender.ts';
 export type { OutgoingSms } from './domain/outgoing-sms.ts';
+export { IdentityMailerSelector } from './adapters/identity-mailer-selector.ts';

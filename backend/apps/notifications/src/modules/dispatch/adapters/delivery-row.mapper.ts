@@ -24,6 +24,8 @@ export class DeliveryRowMapper {
       locale: row.locale,
       ...(row.providerId === null ? {} : { providerId: row.providerId }),
       ...(row.error === null ? {} : { error: row.error }),
+      ...(row.deliveredAt === null ? {} : { deliveredAt: row.deliveredAt }),
+      ...(row.openedAt === null ? {} : { openedAt: row.openedAt }),
     };
   }
 }

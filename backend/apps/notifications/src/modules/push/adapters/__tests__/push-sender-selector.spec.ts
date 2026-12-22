@@ -1,3 +1,4 @@
+import { PushKind } from '@contracts/notifications';
 import { randomBytes } from 'node:crypto';
 import { Secret } from '@platform/config';
 import { ClientPlatform } from '@contracts/identity';
@@ -14,6 +15,7 @@ const message = {
   notificationId: ids.next().toString(),
   title: 'Invoice issued',
   body: 'Invoice F-0042 was issued.',
+  kind: PushKind.Notification,
 };
 
 describe('PushSenderSelector', () => {

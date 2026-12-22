@@ -1,3 +1,4 @@
+import type { PushEvent } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { Delivery } from '../domain/delivery.ts';
 
@@ -36,6 +37,20 @@ export abstract class DeliveryRepository {
    * @returns Its deliveries, one per channel.
    */
   abstract ofNotification(notificationId: string): Promise<readonly Delivery[]>;
+
+  /**
+   * Records what a device reported about the push of a delivery. Only the first report of each event counts, and an
+   * opened push counts as delivered too.
+   * @param deliveryId Push delivery the report names.
+   * @param event Arrived or opened.
+   * @param at When it was reported.
+   * @returns Whether a push delivery of the user has that id.
+   */
+  abstract recordPushEvent(
+    deliveryId: string,
+    event: PushEvent,
+    at: Date,
+  ): Promise<boolean>;
 
   /**
    * Deletes every delivery of a user.

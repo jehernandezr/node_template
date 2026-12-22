@@ -1,3 +1,4 @@
+import { PushKind } from '@contracts/notifications';
 import {
   createDecipheriv,
   createECDH,
@@ -84,6 +85,7 @@ const message = {
   notificationId: ids.next().toString(),
   title: 'Invoice issued',
   body: 'Invoice F-0042 was issued.',
+  kind: PushKind.Notification,
 };
 const vapidKey = createECDH('prime256v1');
 vapidKey.generateKeys();
