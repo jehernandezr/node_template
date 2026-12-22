@@ -21,10 +21,11 @@ db_services = {
   sagas          = { shards = 2 }
   files          = { shards = 2 }
   agreements     = { shards = 2 }
+  webhooks       = { shards = 2 }
 }
 db_secret_recovery_window_days = 7
 
-valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api", "sagas", "files", "agreements"]
+valkey_services                 = ["identity", "tasks", "notifications", "reports", "billing", "backoffice_api", "sagas", "files", "agreements", "webhooks"]
 valkey_snapshot_retention_limit = 1
 valkey_cache_usage_limits = {
   data_storage_max_gb = 2

@@ -5163,6 +5163,7 @@
           "files:read",
           "files:write",
           "agreements:sign",
+          "webhooks:manage",
           "identity:customers:read",
           "identity:customer-access:manage"
         ],
@@ -6918,6 +6919,7 @@
                 "files:read",
                 "files:write",
                 "agreements:sign",
+                "webhooks:manage",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -6975,6 +6977,7 @@
                 "files:read",
                 "files:write",
                 "agreements:sign",
+                "webhooks:manage",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -7016,6 +7019,7 @@
                 "files:read",
                 "files:write",
                 "agreements:sign",
+                "webhooks:manage",
                 "identity:customers:read",
                 "identity:customer-access:manage"
               ]
@@ -7907,6 +7911,7 @@
               "files:read",
               "files:write",
               "agreements:sign",
+              "webhooks:manage",
               "identity:customers:read",
               "identity:customer-access:manage"
             ]

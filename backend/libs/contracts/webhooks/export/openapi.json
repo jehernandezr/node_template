@@ -1,0 +1,375 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "webhooks",
+    "version": "2",
+    "description": "Outgoing webhooks: the endpoints a tenant registers for its events, signed with Standard Webhooks."
+  },
+  "paths": {
+    "/v1/webhooks/endpoints": {
+      "get": {
+        "callId": "webhooks.endpoints.list",
+        "description": "Lists the endpoints of the tenant, without their secrets.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EndpointList" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      },
+      "post": {
+        "callId": "webhooks.endpoint.create",
+        "description": "Registers an HTTPS endpoint of the public internet for some events and returns its signing secret, shown only now.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EndpointSecretView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED, WEBHOOKS.ENDPOINT.LIMIT_REACHED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED",
+          "WEBHOOKS.ENDPOINT.LIMIT_REACHED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateEndpointRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
+    },
+    "/v1/webhooks/endpoints/{endpointId}": {
+      "delete": {
+        "callId": "webhooks.endpoint.delete",
+        "description": "Removes an endpoint; it receives nothing more.",
+        "parameters": [
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "No content." },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.NOT_FOUND"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
+    },
+    "/v1/webhooks/endpoints/{endpointId}/secret": {
+      "post": {
+        "callId": "webhooks.endpoint.secret.rotate",
+        "description": "Issues a new signing secret, shown only now; deliveries carry a signature with the previous one too for a day.",
+        "parameters": [
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EndpointSecretView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EndpointRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
+    },
+    "/v1/webhooks/endpoints/{endpointId}/enable": {
+      "post": {
+        "callId": "webhooks.endpoint.enable",
+        "description": "Enables an endpoint that was disabled after repeated failed deliveries.",
+        "parameters": [
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EndpointView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.NOT_FOUND.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.NOT_FOUND"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EndpointRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WebhookEventType": {
+        "type": "string",
+        "enum": [
+          "task.created",
+          "task.updated",
+          "task.deleted",
+          "file.ready",
+          "file.deleted"
+        ],
+        "description": "Event an endpoint receives."
+      },
+      "EndpointStatus": {
+        "type": "string",
+        "enum": ["active", "disabled"],
+        "description": "Whether the endpoint receives deliveries."
+      },
+      "EndpointView": {
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "HTTPS address the deliveries are posted to."
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WebhookEventType" },
+            "description": "Events the endpoint receives."
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 256 },
+              { "type": "null" }
+            ]
+          },
+          "status": { "$ref": "#/components/schemas/EndpointStatus" },
+          "createdAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "secretRotatedAt": {
+            "description": "When its current signing secret was issued.",
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "endpointId",
+          "url",
+          "eventTypes",
+          "description",
+          "status",
+          "createdAt",
+          "secretRotatedAt"
+        ],
+        "additionalProperties": false,
+        "description": "An endpoint of the tenant."
+      },
+      "EndpointList": {
+        "type": "object",
+        "properties": {
+          "endpoints": {
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EndpointView" }
+          }
+        },
+        "required": ["endpoints"],
+        "additionalProperties": false,
+        "description": "The endpoints of the tenant."
+      },
+      "EndpointSecretView": {
+        "type": "object",
+        "properties": {
+          "endpoint": { "$ref": "#/components/schemas/EndpointView" },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret in the `whsec_<base64>` form of Standard Webhooks; it is shown only once."
+          }
+        },
+        "required": ["endpoint", "secret"],
+        "additionalProperties": false,
+        "description": "An endpoint with its new signing secret."
+      },
+      "CreateEndpointRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS address on the public internet."
+          },
+          "eventTypes": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WebhookEventType" }
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 256 },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["url", "eventTypes", "description"],
+        "additionalProperties": false,
+        "description": "A new endpoint."
+      },
+      "EndpointRequest": {
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["endpointId"],
+        "additionalProperties": false,
+        "description": "One endpoint of the tenant."
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

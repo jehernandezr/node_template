@@ -1,4 +1,4 @@
-/** The eight services that run together in the test, by their service name. */
+/** The nine services that run together in the test, by their service name. */
 export enum PlatformService {
   Identity = 'identity',
   Tasks = 'tasks',
@@ -8,4 +8,5 @@ export enum PlatformService {
   Sagas = 'sagas',
   Files = 'files',
   Agreements = 'agreements',
+  Webhooks = 'webhooks',
 }

@@ -31,7 +31,8 @@ export const SystemRolePermissions: Readonly<
 
 /**
  * Permissions that make whoever has them an administrator, whether from a system group or one of the
- * tenant's own: with any of them sign-in always requires a second factor.
+ * tenant's own: with any of them sign-in always requires a second factor. `webhooks:manage` is one, since an endpoint
+ * sends the tenant's events to an address outside the platform.
  */
 export const AdministrativePermissions: readonly Permission[] = [
   Permission.IdentityTenantManage,
@@ -42,4 +43,5 @@ export const AdministrativePermissions: readonly Permission[] = [
   Permission.IdentityServiceAccountsManage,
   Permission.IdentityApiKeysManage,
   Permission.IdentityCustomerAccessManage,
+  Permission.WebhooksManage,
 ];

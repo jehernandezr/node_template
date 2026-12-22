@@ -195,6 +195,9 @@
   "error_billing_invoice_invalid_state": "Esa factura no admite esta operación en su estado actual.",
   "error_billing_invoice_amount_mismatch": "El monto pagado no coincide con el total de la factura.",
   "error_billing_quota_exceeded": "Alcanzaste el límite de tu plan. Cambia de plan para continuar.",
+  "error_webhooks_endpoint_not_found": "Ese endpoint no existe.",
+  "error_webhooks_endpoint_url_not_allowed": "Usa una dirección HTTPS de internet pública, sin usuario ni contraseña.",
+  "error_webhooks_endpoint_limit_reached": "Tu organización ya tiene todos los endpoints que puede. Elimina uno primero.",
 
   "errorFallback": "Algo salió mal. Intenta de nuevo."
 }

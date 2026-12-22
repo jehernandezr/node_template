@@ -41,7 +41,7 @@ import { SessionRevokedEvent } from '../events/identity.events.ts';
 import { RevokeUserSessionsRpc } from '../internal/identity.rpcs.ts';
 
 describe('identity access enums', () => {
-  it('keep the wire values the front already uses and add the identity, files, agreements and customers ones', () => {
+  it('keep the wire values the front already uses and add the identity, files, agreements, webhooks and customers ones', () => {
     expect(Object.values(Permission)).toEqual([
       'tasks:read',
       'tasks:write',
@@ -61,6 +61,7 @@ describe('identity access enums', () => {
       'files:read',
       'files:write',
       'agreements:sign',
+      'webhooks:manage',
       'identity:customers:read',
       'identity:customer-access:manage',
     ]);

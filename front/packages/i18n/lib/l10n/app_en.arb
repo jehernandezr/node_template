@@ -195,6 +195,9 @@
   "error_billing_invoice_invalid_state": "That invoice does not allow this operation in its current state.",
   "error_billing_invoice_amount_mismatch": "The amount paid does not match the total of the invoice.",
   "error_billing_quota_exceeded": "You reached your plan limit. Change plans to continue.",
+  "error_webhooks_endpoint_not_found": "That endpoint does not exist.",
+  "error_webhooks_endpoint_url_not_allowed": "Use an HTTPS address on the public internet, without a user or password.",
+  "error_webhooks_endpoint_limit_reached": "Your organization already has as many endpoints as it can. Remove one first.",
 
   "errorFallback": "Something went wrong. Try again."
 }

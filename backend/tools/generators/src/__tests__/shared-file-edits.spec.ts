@@ -43,7 +43,7 @@ describe('SharedFileEdits', () => {
     );
 
     expect(SharedFileEdits.withServiceScope(config, INVENTORY)).toContain(
-      "'agreements', 'inventory'].map(",
+      "'webhooks', 'inventory'].map(",
     );
   });
 

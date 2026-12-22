@@ -67,6 +67,11 @@ export class PlatformEnvironment {
           FILES_LINK_SECRET: randomBytes(32).toString('base64url'),
           FILES_PUBLIC_BASE_URL: this.baseUrlOf(PlatformService.Files),
         };
+      case PlatformService.Webhooks:
+        return {
+          ...shared,
+          WEBHOOKS_DATA_KEY: randomBytes(32).toString('base64url'),
+        };
       default:
         return shared;
     }

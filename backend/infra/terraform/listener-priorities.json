@@ -7,5 +7,6 @@
   "backoffice_api": 60,
   "sagas": 70,
   "files": 80,
-  "agreements": 90
+  "agreements": 90,
+  "webhooks": 100
 }

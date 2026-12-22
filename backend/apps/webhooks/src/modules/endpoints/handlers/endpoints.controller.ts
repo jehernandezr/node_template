@@ -1,0 +1,96 @@
+import {
+  CreateEndpointRoute,
+  DeleteEndpointRoute,
+  EnableEndpointRoute,
+  ListEndpointsRoute,
+  RotateEndpointSecretRoute,
+  type CreateEndpointRequest,
+  type EndpointList,
+  type EndpointRequest,
+  type EndpointSecretView,
+  type EndpointView,
+} from '@contracts/webhooks';
+import { ActingMember, type Actor } from '@platform/auth';
+import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
+import { WebhooksResource } from '../../../shared/enums/webhooks-resource.enum.ts';
+import { ManageEndpointsUseCase } from '../application/manage-endpoints.use-case.ts';
+
+/** The endpoint routes of the contract, on the endpoints of the actor's tenant. */
+@Resource(WebhooksResource.Endpoints)
+export class EndpointsController {
+  constructor(private readonly endpoints: ManageEndpointsUseCase) {}
+
+  /**
+   * The endpoints of the actor's tenant.
+   * @param actor Signed-in member or key.
+   * @returns The endpoints, without their secrets.
+   */
+  @Endpoint(ListEndpointsRoute)
+  list(@CurrentActor() actor: Actor | null): Promise<EndpointList> {
+    return this.endpoints.list(ActingMember.of(actor).tenantId);
+  }
+
+  /**
+   * Registers an endpoint in the actor's tenant.
+   * @param input Address, events and description.
+   * @param actor Signed-in member or key.
+   * @returns The endpoint and its secret, shown only now.
+   */
+  @Endpoint(CreateEndpointRoute)
+  create(
+    @Input() input: CreateEndpointRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<EndpointSecretView> {
+    return this.endpoints.create(ActingMember.of(actor).tenantId, input);
+  }
+
+  /**
+   * Removes an endpoint of the actor's tenant.
+   * @param input Endpoint.
+   * @param actor Signed-in member or key.
+   */
+  @Endpoint(DeleteEndpointRoute)
+  remove(
+    @Input() input: EndpointRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<void> {
+    return this.endpoints.remove(
+      ActingMember.of(actor).tenantId,
+      input.endpointId,
+    );
+  }
+
+  /**
+   * Issues a new signing secret for an endpoint of the actor's tenant.
+   * @param input Endpoint.
+   * @param actor Signed-in member or key.
+   * @returns The endpoint and its new secret, shown only now.
+   */
+  @Endpoint(RotateEndpointSecretRoute)
+  rotateSecret(
+    @Input() input: EndpointRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<EndpointSecretView> {
+    return this.endpoints.rotateSecret(
+      ActingMember.of(actor).tenantId,
+      input.endpointId,
+    );
+  }
+
+  /**
+   * Enables an endpoint of the actor's tenant again.
+   * @param input Endpoint.
+   * @param actor Signed-in member or key.
+   * @returns The endpoint.
+   */
+  @Endpoint(EnableEndpointRoute)
+  enable(
+    @Input() input: EndpointRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<EndpointView> {
+    return this.endpoints.enable(
+      ActingMember.of(actor).tenantId,
+      input.endpointId,
+    );
+  }
+}

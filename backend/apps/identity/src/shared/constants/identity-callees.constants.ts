@@ -1,4 +1,5 @@
 import { agreementsContract } from '@contracts/agreements';
+import { webhooksContract } from '@contracts/webhooks';
 import { billingContract } from '@contracts/billing';
 import { filesContract } from '@contracts/files';
 import { notificationsContract } from '@contracts/notifications';
@@ -18,4 +19,5 @@ export const IDENTITY_CALLEES: readonly string[] = [
   sagasContract.service,
   filesContract.service,
   agreementsContract.service,
+  webhooksContract.service,
 ];

@@ -1,4 +1,5 @@
 import { agreementsContract } from '@contracts/agreements';
+import { webhooksContract } from '@contracts/webhooks';
 import { filesContract } from '@contracts/files';
 import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
@@ -47,6 +48,7 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
     sagasContract,
     filesContract,
     agreementsContract,
+    webhooksContract,
   ],
   migrations: {
     catalog: {

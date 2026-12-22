@@ -232,6 +232,11 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'TASKS.TASK.NOT_FOUND' => l10n.error_tasks_task_not_found,
     'TASKS.TASK.VERSION_CONFLICT' => l10n.error_tasks_task_version_conflict,
     'TASKS.SEARCH.QUERY_TOO_SHORT' => l10n.error_tasks_search_query_too_short,
+    'WEBHOOKS.ENDPOINT.NOT_FOUND' => l10n.error_webhooks_endpoint_not_found,
+    'WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED' =>
+      l10n.error_webhooks_endpoint_url_not_allowed,
+    'WEBHOOKS.ENDPOINT.LIMIT_REACHED' =>
+      l10n.error_webhooks_endpoint_limit_reached,
     _ => l10n.errorFallback,
   };
 }

@@ -3,6 +3,10 @@ import {
   AgreementsTenantMoveRpcs,
 } from '@contracts/agreements';
 import {
+  WebhooksTenantDirectoryRpcs,
+  WebhooksTenantMoveRpcs,
+} from '@contracts/webhooks';
+import {
   BillingTenantDirectoryRpcs,
   BillingTenantMoveRpcs,
 } from '@contracts/billing';
@@ -41,6 +45,7 @@ export const TENANT_DIRECTORY_FOLLOWERS: readonly TenantDirectoryRpcs[] = [
   SagasTenantDirectoryRpcs,
   FilesTenantDirectoryRpcs,
   AgreementsTenantDirectoryRpcs,
+  WebhooksTenantDirectoryRpcs,
 ];
 
 /** The services that route a tenant, in the order in which a tenant move moves them, identity first. */
@@ -53,4 +58,5 @@ export const TENANT_MOVE_PARTICIPANTS: readonly TenantMoveRpcs[] = [
   SagasTenantMoveRpcs,
   FilesTenantMoveRpcs,
   AgreementsTenantMoveRpcs,
+  WebhooksTenantMoveRpcs,
 ];

@@ -14,7 +14,8 @@
     "contracts-backoffice-api",
     "contracts-sagas",
     "contracts-files",
-    "contracts-agreements"
+    "contracts-agreements",
+    "contracts-webhooks"
   ],
   "targets": {
     "typecheck": {},
