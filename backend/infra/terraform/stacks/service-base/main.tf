@@ -248,8 +248,8 @@ locals {
 
   # The tasks the pipeline registers with the new image and runs once, each with its own role and environment.
   one_off_environments = {
-    "one-off" = local.fargate_environment
-    migrate   = local.migrate_environment
+    "one-off" = merge(local.fargate_environment, local.keys_environment)
+    migrate   = merge(local.migrate_environment, local.keys_environment)
   }
 
   # SMS straight to a phone number has no ARN, so excluding every topic leaves only that: topics stay under PublishTopics.
@@ -353,7 +353,7 @@ locals {
       c.files && try(local.platform.files_bucket.malware_protection, false) ? { FILES_MALWARE_SCAN = "guardduty" } : {},
       c.files && length(local.other_files_buckets) > 0 ? { FILES_REGION_BUCKETS = jsonencode(local.other_files_buckets) } : {},
       c.queue == null ? {} : { QUEUE_URL = try(local.messaging.queue_urls[c.queue], "") },
-      key == "migrate" ? {} : local.keys_environment,
+      local.keys_environment,
     )
   }
 

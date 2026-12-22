@@ -49,13 +49,13 @@ run "plans_with_the_environment_values" {
       output.migrate_task.environment["DB_USER"] == "${var.service_name}_owner" &&
       !contains(keys(output.migrate_task.environment), "DB_READER_USER") &&
       alltrue([for instance in values(jsondecode(output.migrate_task.environment["DB_INSTANCES"])) : length(instance.replicas) == 0]) &&
-      merge({ for name, value in output.migrate_task.environment : name => value if name != "MIGRATE_SHARD_INSTANCES" }, {
+      merge({ for name, value in output.migrate_task.environment : name => value if name != "MIGRATE_SHARD_INSTANCES" && !startswith(name, "KEYS_") }, {
         DB_USER        = output.fargate_environment["DB_USER"]
         DB_READER_USER = output.fargate_environment["DB_READER_USER"]
         DB_INSTANCES   = output.fargate_environment["DB_INSTANCES"]
       }) == output.fargate_environment
     )
-    error_message = "The migrate task migrates as the owner role on the primary alone, with the environment every Fargate task of the service gets otherwise."
+    error_message = "The migrate task migrates as the owner role on the primary alone, with the environment every Fargate task of the service gets otherwise, plus the key ARNs."
   }
 
   assert {
@@ -68,8 +68,8 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = output.one_off_task.environment == output.fargate_environment && output.one_off_task.environment["DB_USER"] == "${var.service_name}_app"
-    error_message = "The one-off task runs as the app role."
+    condition     = { for name, value in output.one_off_task.environment : name => value if !startswith(name, "KEYS_") } == output.fargate_environment && output.one_off_task.environment["DB_USER"] == "${var.service_name}_app"
+    error_message = "The one-off task runs as the app role, with the Fargate environment plus the key ARNs."
   }
 
   assert {

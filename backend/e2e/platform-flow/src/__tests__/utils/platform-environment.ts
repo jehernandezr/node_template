@@ -70,7 +70,7 @@ export class PlatformEnvironment {
       case PlatformService.Webhooks:
         return {
           ...shared,
-          WEBHOOKS_DATA_KEY: randomBytes(32).toString('base64url'),
+          KEYS_LOCAL_ROOT_KEY: randomBytes(32).toString('base64url'),
         };
       default:
         return shared;
