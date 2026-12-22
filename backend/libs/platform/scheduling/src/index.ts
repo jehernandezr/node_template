@@ -19,3 +19,8 @@ export * from './one-off-job-handler.ts';
 export * from './one-off-job-status.enum.ts';
 export * from './one-off-jobs.ts';
 export * from './scheduling-job.enum.ts';
+export * from './in-memory-long-jobs.ts';
+export * from './long-job-handler.ts';
+export * from './long-job-runner.ts';
+export * from './long-job-status.enum.ts';
+export * from './long-jobs.ts';

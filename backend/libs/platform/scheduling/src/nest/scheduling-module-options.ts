@@ -2,6 +2,7 @@ import type { Abstract, Type } from '@nestjs/common';
 import type { JobLock } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
 import type { JobRunLog } from '../job-run-log.ts';
+import type { LongJobs } from '../long-jobs.ts';
 import type { OneOffJobs } from '../one-off-jobs.ts';
 import type { SchedulingMode } from '../scheduling-mode.enum.ts';
 
@@ -14,6 +15,8 @@ export interface SchedulingModuleOptions {
   readonly mode?: SchedulingMode;
   /** Time that `stop` waits for running jobs on shutdown. 10 000 ms by default. */
   readonly shutdownGraceMs?: number;
+  /** Most long jobs one process runs at once. 1 by default. */
+  readonly longJobConcurrency?: number;
 }
 
 /**
@@ -31,4 +34,6 @@ export interface SchedulingModuleExtras {
   readonly runLog?: Type<JobRunLog> | Abstract<JobRunLog>;
   /** Store of the one-off jobs; in memory when absent. */
   readonly oneOffJobs?: Type<OneOffJobs> | Abstract<OneOffJobs>;
+  /** Store of the long jobs; in memory when absent. */
+  readonly longJobs?: Type<LongJobs> | Abstract<LongJobs>;
 }
