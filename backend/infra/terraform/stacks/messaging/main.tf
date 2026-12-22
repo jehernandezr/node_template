@@ -15,6 +15,53 @@ module "messaging" {
   topology_file     = local.topology_file
   alarm_topic_arn   = local.platform.alarm_topic_arn
   max_receive_count = var.max_receive_count
+  event_rule_arns   = local.storage_events ? { (local.storage_queue) = [local.storage_rule_arn] } : {}
+}
+
+# Objects created in the files bucket, written as the CloudEvents envelope of files.storage.object-created.v1 on the
+# files-storage queue, so files completes an upload the client never completed. Only when the platform has the bucket
+# and the topology has the queue.
+locals {
+  storage_queue    = "files-storage"
+  storage_rule     = "${var.name_prefix}-files-storage-objects"
+  storage_events   = local.platform.files_bucket != null && contains([for q in jsondecode(file(local.topology_file)).queues : q.name], local.storage_queue)
+  storage_rule_arn = "arn:${data.aws_partition.common.partition}:events:${var.region}:${data.aws_caller_identity.common.account_id}:rule/${local.storage_rule}"
+}
+
+resource "aws_cloudwatch_event_rule" "storage_objects" {
+  count = local.storage_events ? 1 : 0
+
+  name        = local.storage_rule
+  description = "Objects created in the files bucket, for files to complete their uploads."
+  event_pattern = jsonencode({
+    source      = ["aws.s3"]
+    detail-type = ["Object Created"]
+    detail      = { bucket = { name = [local.platform.files_bucket.name] } }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "storage_objects" {
+  count = local.storage_events ? 1 : 0
+
+  rule = aws_cloudwatch_event_rule.storage_objects[0].name
+  arn  = module.messaging.queue_arns[local.storage_queue]
+
+  input_transformer {
+    input_paths = {
+      id   = "$.id"
+      time = "$.time"
+      key  = "$.detail.object.key"
+      size = "$.detail.object.size"
+    }
+    input_template = <<-EOT
+      {"specversion":"1.0","id":<id>,"type":"files.storage.object-created.v1","source":"aws.s3","time":<time>,"datacontenttype":"application/json","data":{"key":<key>,"size":<size>}}
+    EOT
+  }
+
+  retry_policy {
+    maximum_event_age_in_seconds = 86400
+    maximum_retry_attempts       = 185
+  }
 }
 
 # SES events queue for email tracking. The policy of the topology queues only authorizes

@@ -426,6 +426,15 @@
         "required": ["tenantId", "fileId", "deletedAt"],
         "description": "A file was deleted."
       },
+      "StorageObjectCreatedPayload": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string", "minLength": 1, "maxLength": 1024 },
+          "size": { "type": "integer", "minimum": 0, "maximum": 5368709120 }
+        },
+        "required": ["key", "size"],
+        "description": "The storage created an object under a key."
+      },
       "EraseFilesUserInput": {
         "type": "object",
         "properties": {

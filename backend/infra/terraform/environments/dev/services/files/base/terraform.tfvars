@@ -8,7 +8,7 @@ api = { runtime = "fargate", files_access = true }
 
 # The contract has no queue: one worker that consumes nothing runs the outbox relay and the jobs.
 workers = {
-  jobs = { files_access = true }
+  storage = { queue = "files-storage", files_access = true }
 }
 
 # Non-secret values.

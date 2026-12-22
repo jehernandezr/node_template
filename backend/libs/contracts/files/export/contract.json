@@ -83,7 +83,18 @@
         { "name": "FileDeleted", "value": "files.file.deleted.v1" }
       ]
     },
-    "FilesTopic": { "values": [{ "name": "Events", "value": "files-events" }] }
+    "FilesCommand": {
+      "values": [
+        {
+          "name": "StorageObjectCreated",
+          "value": "files.storage.object-created.v1"
+        }
+      ]
+    },
+    "FilesTopic": { "values": [{ "name": "Events", "value": "files-events" }] },
+    "FilesQueue": {
+      "values": [{ "name": "Storage", "value": "files-storage" }]
+    }
   },
   "constants": {
     "FilesLimits": {
@@ -95,7 +106,8 @@
       "maxUploadParts": 320,
       "uploadLinkSeconds": 900,
       "downloadLinkSeconds": 300,
-      "retentionMaxDays": 3650
+      "retentionMaxDays": 3650,
+      "storageKeyMax": 1024
     }
   },
   "schemas": {
@@ -275,6 +287,15 @@
       },
       "required": ["tenantId", "fileId", "deletedAt"],
       "description": "A file was deleted."
+    },
+    "StorageObjectCreatedPayload": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "size": { "type": "integer", "minimum": 0, "maximum": 5368709120 }
+      },
+      "required": ["key", "size"],
+      "description": "The storage created an object under a key."
     },
     "EraseFilesUserInput": {
       "type": "object",
@@ -764,7 +785,16 @@
       "description": "A file and its bytes were deleted."
     }
   ],
-  "commands": [],
+  "commands": [
+    {
+      "name": "storageObjectCreated",
+      "type": "files.storage.object-created.v1",
+      "kind": "command",
+      "version": 1,
+      "payload": { "$ref": "#/schemas/StorageObjectCreatedPayload" },
+      "description": "An object was created in the files bucket; completes the upload it belongs to."
+    }
+  ],
   "errors": {
     "FilesErrorCode": [
       {

@@ -102,6 +102,7 @@ module "kms" {
   service_principals = [
     { sid = "AllowSnsUse", services = ["sns.amazonaws.com"] },
     { sid = "AllowSqsUse", services = ["sqs.amazonaws.com"] },
+    { sid = "AllowEventBridgeUse", services = ["events.amazonaws.com"] },
   ]
   tags = var.tags
 }
@@ -169,7 +170,8 @@ resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
   })
 }
 
-# Every queue requires TLS. Queues with subscriptions also authorize their topics.
+# Every queue requires TLS. Queues with subscriptions also authorize their topics, and queues in event_rule_arns the
+# EventBridge rules that write to them.
 resource "aws_sqs_queue_policy" "this" {
   for_each = local.queues_by_name
 
@@ -197,6 +199,14 @@ resource "aws_sqs_queue_policy" "this" {
             "aws:SourceArn" = [for t in local.queue_topics[each.key] : aws_sns_topic.this[t].arn]
           }
         }
+      }] : [],
+      length(lookup(var.event_rule_arns, each.key, [])) > 0 ? [{
+        Sid       = "AllowEventBridgeRules"
+        Effect    = "Allow"
+        Principal = { Service = "events.amazonaws.com" }
+        Action    = "sqs:SendMessage"
+        Resource  = aws_sqs_queue.this[each.key].arn
+        Condition = { ArnEquals = { "aws:SourceArn" = var.event_rule_arns[each.key] } }
       }] : [],
     )
   })

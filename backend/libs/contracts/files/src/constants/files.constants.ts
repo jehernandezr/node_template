@@ -16,4 +16,6 @@ export const FilesLimits = {
   downloadLinkSeconds: 300,
   /** Longest retention an upload intent may give, in days. */
   retentionMaxDays: 3650,
+  /** Longest object key the storage reports, in characters. */
+  storageKeyMax: 1024,
 } as const;

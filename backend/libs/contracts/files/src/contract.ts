@@ -10,8 +10,10 @@ import {
 import { FilesLimits } from './constants/files.constants.ts';
 import { FileRejection, FileStatus } from './enums/files.enum.ts';
 import {
+  FilesCommand,
   FilesErrorCode,
   FilesEvent,
+  FilesQueue,
   FilesRoute,
   FilesRpc,
   FilesTopic,
@@ -21,6 +23,8 @@ import {
   FileDeletedEvent,
   FileReadyEvent,
   FilesEventsTopic,
+  FilesStorageQueue,
+  StorageObjectCreatedCommand,
 } from './events/index.ts';
 import * as http from './http/index.ts';
 import * as internal from './internal/index.ts';
@@ -54,7 +58,9 @@ export const filesContract = defineServiceContract({
     FilesRoute,
     FilesRpc,
     FilesEvent,
+    FilesCommand,
     FilesTopic,
+    FilesQueue,
   },
   constants: { FilesLimits },
   schemas: {
@@ -68,6 +74,7 @@ export const filesContract = defineServiceContract({
     FileRequest: schemas.FileRequestSchema,
     FileReadyPayload: schemas.FileReadyPayloadSchema,
     FileDeletedPayload: schemas.FileDeletedPayloadSchema,
+    StorageObjectCreatedPayload: schemas.StorageObjectCreatedPayloadSchema,
     EraseFilesUserInput: schemas.EraseFilesUserInputSchema,
     EraseFilesUserResult: schemas.EraseFilesUserResultSchema,
     RestoreFilesUserInput: schemas.RestoreFilesUserInputSchema,
@@ -90,7 +97,9 @@ export const filesContract = defineServiceContract({
     restoreUserData: internal.RestoreFilesUserDataRpc,
   },
   events: { fileReady: FileReadyEvent, fileDeleted: FileDeletedEvent },
+  commands: { storageObjectCreated: StorageObjectCreatedCommand },
   topics: { events: FilesEventsTopic },
+  queues: { storage: FilesStorageQueue },
   sends: [RecordUsageCommand],
   errors: { FilesErrorCode: filesErrorCatalog },
 });

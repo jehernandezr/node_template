@@ -54,19 +54,33 @@ export class CompleteUploadUseCase {
     if (found.status !== FileStatus.PendingUpload) {
       return CompleteUploadUseCase.viewOrReject(found);
     }
-    const key = found.storageKey(input.tenantId);
-    const uploaded = await this.uploaded(
-      key,
-      found.multipartUploadId,
-      found.size,
-    );
-    if (uploaded === null) {
+    const completed = await this.completePending(input.tenantId, found);
+    if (completed === null) {
       throw FilesError.uploadMissing();
     }
-    found.complete(uploaded);
-    return CompleteUploadUseCase.viewOrReject(
-      await this.scanAndSave(input.tenantId, key, found, true),
-    );
+    return CompleteUploadUseCase.viewOrReject(completed);
+  }
+
+  /**
+   * Completes the upload of a file once the storage reports its object, as the storage event does: the same checks
+   * as `execute`, without failing when the file is gone, already completed or rejected.
+   * @param tenantId Tenant in the request context.
+   * @param fileId File whose object was created.
+   * @returns The status of the file, or `null` when it no longer exists.
+   */
+  async completeStored(
+    tenantId: string,
+    fileId: string,
+  ): Promise<FileStatus | null> {
+    const found = await this.files.find(fileId);
+    if (found === null) {
+      return null;
+    }
+    if (found.status !== FileStatus.PendingUpload) {
+      return found.status;
+    }
+    const completed = await this.completePending(tenantId, found);
+    return (completed ?? found).status;
   }
 
   /**
@@ -93,6 +107,23 @@ export class CompleteUploadUseCase {
       false,
     );
     return saved.status;
+  }
+
+  private async completePending(
+    tenantId: string,
+    record: FileRecord,
+  ): Promise<FileRecord | null> {
+    const key = record.storageKey(tenantId);
+    const uploaded = await this.uploaded(
+      key,
+      record.multipartUploadId,
+      record.size,
+    );
+    if (uploaded === null) {
+      return null;
+    }
+    record.complete(uploaded);
+    return this.scanAndSave(tenantId, key, record, true);
   }
 
   private async scanAndSave(

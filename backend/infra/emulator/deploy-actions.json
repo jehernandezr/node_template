@@ -64,6 +64,25 @@
       ],
       "reason": "Create, read, update and delete of the response headers policy."
     },
+    "aws_cloudwatch_event_rule": {
+      "actions": [
+        "events:DeleteRule",
+        "events:DescribeRule",
+        "events:ListTagsForResource",
+        "events:PutRule",
+        "events:TagResource",
+        "events:UntagResource"
+      ],
+      "reason": "The rule that routes the objects created in the files bucket to the files-storage queue, which exists only where the platform has the files bucket: rule/<name_prefix>-files-storage-objects."
+    },
+    "aws_cloudwatch_event_target": {
+      "actions": [
+        "events:ListTargetsByRule",
+        "events:PutTargets",
+        "events:RemoveTargets"
+      ],
+      "reason": "The target of that rule: the files-storage queue, with the input transformer that writes the CloudEvents envelope."
+    },
     "aws_elasticache_serverless_cache": {
       "actions": [
         "ec2:CreateNetworkInterface",
@@ -127,6 +146,10 @@
         "lambda:UpdateEventSourceMapping"
       ],
       "reason": "The service stack maps the queue of a Lambda consumer to its function; the recorded run creates, reads and deletes one, and a change of its batch settings updates it and lists the mappings of the function."
+    },
+    "aws_s3_bucket_notification": {
+      "actions": ["s3:GetBucketNotification", "s3:PutBucketNotification"],
+      "reason": "EventBridge notifications on the files bucket, which only exists where files_cors_allowed_origins is set."
     },
     "aws_serverlessapplicationrepository_cloudformation_stack": {
       "actions": [

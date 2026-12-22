@@ -167,12 +167,12 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
 | `DB_PASSWORD` | optional | schema default | - | - |
 | `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
-| `DB_READER_USER` | optional | service-base | api, one-off, worker-jobs | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-storage | dev, staging, prod |
 | `DB_SSL` | optional | service-base | all | dev, staging, prod |
 | `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
-| `FILES_BUCKET` | optional | service-base | api, worker-jobs | dev, staging, prod |
+| `FILES_BUCKET` | optional | service-base | api, worker-storage | dev, staging, prod |
 | `FILES_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `FILES_LINK_SECRET` | optional | schema default | - | - |
 | `FILES_MALWARE_SCAN` | optional | schema default | - | - |
@@ -195,17 +195,18 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MIGRATE_SHARD_INSTANCES` | optional | service-base | migrate | dev, staging, prod |
-| `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-storage | dev, staging, prod |
 | `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
-| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-storage | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
-| `OTEL_SERVICE_NAME` | - | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-storage | dev, staging, prod |
 | `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
 | `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `QUEUE_URL` | - | service-base | worker-storage | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |

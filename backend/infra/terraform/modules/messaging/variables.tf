@@ -53,3 +53,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "event_rule_arns" {
+  description = "EventBridge rules allowed to send to a queue of the topology, by queue name: for messages that come from AWS instead of a service, such as the storage events of files."
+  type        = map(list(string))
+  default     = {}
+}

@@ -84,6 +84,22 @@
       "description": "Usage batches sent by the metering services."
     },
     {
+      "name": "files-storage",
+      "fifo": false,
+      "visibilityTimeoutSeconds": 30,
+      "maxAttempts": 10,
+      "retry": { "maxAttempts": 10, "baseMs": 1000, "maxMs": 300000 },
+      "dlq": {
+        "name": "files-storage-dlq",
+        "maxReceiveCount": 100,
+        "retentionSeconds": 1209600
+      },
+      "subscriptions": [],
+      "consumer": "files",
+      "producers": [],
+      "description": "Objects created in the files bucket, from its event notification."
+    },
+    {
       "name": "identity-access-projection",
       "fifo": false,
       "visibilityTimeoutSeconds": 30,
@@ -369,6 +385,14 @@
       "target": "files-events",
       "targetKind": "topic",
       "owner": "files"
+    },
+    {
+      "type": "files.storage.object-created.v1",
+      "kind": "command",
+      "target": "files-storage",
+      "targetKind": "queue",
+      "owner": "files",
+      "producers": []
     },
     {
       "type": "identity.api-key.created.v1",

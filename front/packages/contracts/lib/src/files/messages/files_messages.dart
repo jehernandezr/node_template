@@ -43,3 +43,29 @@ abstract final class FilesEvents {
     return null;
   }
 }
+
+/// Commands handled by the `files` contract.
+abstract final class FilesCommands {
+  /// An object was created in the files bucket; completes the upload it belongs to.
+  ///
+  /// `files.storage.object-created.v1`
+  static const storageObjectCreated =
+      MessageDescriptor<StorageObjectCreatedPayload>(
+        type: 'files.storage.object-created.v1',
+        kind: MessageKind.command,
+        version: 1,
+        validatePayload: StorageObjectCreatedPayloadSchema.validateIncoming,
+        decodePayload: StorageObjectCreatedPayload.fromJson,
+      );
+
+  /// All descriptors, in contract order.
+  static const all = <MessageDescriptor<Object?>>[storageObjectCreated];
+
+  /// Descriptor with [type], or null if this client does not know it.
+  static MessageDescriptor<Object?>? byType(String type) {
+    for (final message in all) {
+      if (message.type == type) return message;
+    }
+    return null;
+  }
+}
