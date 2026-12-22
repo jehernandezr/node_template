@@ -474,7 +474,8 @@
           "email_change",
           "invitation",
           "email_already_registered",
-          "mfa_recovery"
+          "mfa_recovery",
+          "agreement_code"
         ],
         "description": "Transactional email template."
       },

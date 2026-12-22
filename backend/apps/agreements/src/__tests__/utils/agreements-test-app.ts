@@ -9,6 +9,7 @@ import {
   type StubMember,
 } from '@platform/service/test-utils';
 import { agreementsService } from '../../agreements.service.ts';
+import { NotificationsStub } from './doubles/notifications-stub.ts';
 
 /**
  * Full agreements over real PostgreSQL and Valkey: migrates the catalog and both shards, places a tenant in each shard
@@ -23,23 +24,26 @@ export class AgreementsTestApp {
 
   readonly servers = new ServiceTestServers('agreements');
   readonly identity = new IdentityStub();
+  readonly notifications = new NotificationsStub();
   private readonly app = new ServiceTestApp({
     definition: agreementsService,
     servers: this.servers,
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
+    peers: [this.notifications],
+    peerUrls: () => ({ notifications: this.notifications.baseUrl() }),
     tenants: {
       [AgreementsTestApp.TENANT_A]: 0,
       [AgreementsTestApp.TENANT_B]: 1,
     },
   });
 
-  /** Starts the databases, identity and agreements. */
+  /** Starts the databases, identity, notifications and agreements. */
   start(): Promise<void> {
     return this.app.start();
   }
 
-  /** Stops agreements, identity and the databases. */
+  /** Stops agreements, notifications, identity and the databases. */
   stop(): Promise<void> {
     return this.app.stop();
   }

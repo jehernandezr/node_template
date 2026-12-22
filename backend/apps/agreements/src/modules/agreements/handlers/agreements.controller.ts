@@ -1,12 +1,15 @@
 import {
   AcceptAgreementRoute,
   AcceptTenantAgreementRoute,
+  IssueAcceptanceCodeRoute,
   AgreementSubject,
   ListAcceptancesRoute,
   ListPendingAgreementsRoute,
   RevokeAgreementRoute,
   RevokeTenantAgreementRoute,
   type AcceptAgreementRequest,
+  type AcceptanceCodeView,
+  type IssueAcceptanceCodeRequest,
   type AcceptanceList,
   type AcceptanceView,
   type PendingAgreements,
@@ -24,6 +27,7 @@ import {
 import { RequestContextStore } from '@platform/observability';
 import { AgreementsResource } from '../../../shared/enums/agreements-resource.enum.ts';
 import { AcceptAgreementUseCase } from '../application/accept-agreement.use-case.ts';
+import { IssueAcceptanceCodeUseCase } from '../application/issue-acceptance-code.use-case.ts';
 import { ListAcceptancesUseCase } from '../application/list-acceptances.use-case.ts';
 import { PendingAgreementsUseCase } from '../application/pending-agreements.use-case.ts';
 import { RevokeAgreementUseCase } from '../application/revoke-agreement.use-case.ts';
@@ -37,6 +41,7 @@ export class AgreementsController {
     private readonly acceptances: ListAcceptancesUseCase,
     private readonly acceptAgreement: AcceptAgreementUseCase,
     private readonly revokeAgreement: RevokeAgreementUseCase,
+    private readonly issueCode: IssueAcceptanceCodeUseCase,
     private readonly context: RequestContextStore,
   ) {}
 
@@ -130,6 +135,23 @@ export class AgreementsController {
     });
   }
 
+  /**
+   * Emails the person a code to accept a version that needs one.
+   * @param input Version to accept.
+   * @param actor Signed-in person.
+   * @returns The id of the code and when it expires.
+   */
+  @Endpoint(IssueAcceptanceCodeRoute)
+  issueAcceptanceCode(
+    @Input() input: IssueAcceptanceCodeRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<AcceptanceCodeView> {
+    return this.issueCode.execute(
+      AgreementsController.subjectOf(actor),
+      input.versionId,
+    );
+  }
+
   private acceptAs(
     subject: AgreementSubject,
     input: AcceptAgreementRequest,
@@ -142,6 +164,7 @@ export class AgreementsController {
       context,
       versionId: input.versionId,
       sha256: input.sha256,
+      code: input.code ?? null,
       evidence: {
         ip: exchange.client.ip,
         userAgent: exchange.client.userAgent ?? '',

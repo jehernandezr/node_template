@@ -13,6 +13,7 @@ import { AudienceRule } from '../domain/audience-rule.ts';
 import { AgreementCatalog } from '../ports/agreement-catalog.ts';
 import type { AcceptAgreementInput } from './accept-agreement.input.ts';
 import { AgreementViews } from './agreement-views.ts';
+import { AcceptanceCodes } from './acceptance-codes.ts';
 import { SubjectAcceptances } from './subject-acceptances.ts';
 
 /**
@@ -29,6 +30,7 @@ export class AcceptAgreementUseCase {
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly codes: AcceptanceCodes,
   ) {}
 
   /**
@@ -37,7 +39,8 @@ export class AcceptAgreementUseCase {
    * @returns The acceptance.
    * @throws AgreementsError `VERSION.NOT_FOUND`; `ACCEPTANCE.WRONG_SUBJECT` if the agreement binds the other subject;
    *   `VERSION.NOT_CURRENT` if it is not the version in force; `VERSION.HASH_MISMATCH` if the hash is not its
-   *   document's; `ACCEPTANCE.NOT_IN_AUDIENCE` if it does not apply to the person.
+   *   document's; `ACCEPTANCE.NOT_IN_AUDIENCE` if it does not apply to the person; `CODE.REQUIRED` without the code
+   *   an agreement accepted with a code needs; `CODE.INVALID` if that code does not hold.
    */
   async execute(input: AcceptAgreementInput): Promise<AcceptanceView> {
     const agreement = await this.catalog.byVersion(input.versionId);
@@ -63,6 +66,20 @@ export class AcceptAgreementUseCase {
     if (held !== null && held.version >= current.version) {
       return AgreementViews.acceptance(held);
     }
+    const method = agreement.definition.method;
+    if (method === AcceptanceMethod.Code) {
+      if (input.code === null) {
+        throw new AgreementsError(AgreementsErrorCode.CodeRequired);
+      }
+      await this.codes.spend(
+        {
+          userId: input.context.userId,
+          homeTenantId: input.context.homeTenantId,
+        },
+        current.id,
+        input.code,
+      );
+    }
     const acceptance: Acceptance = {
       id: this.ids.next().toString(),
       tenantId: SubjectAcceptances.tenantOf(input.subject, input.context),
@@ -72,7 +89,7 @@ export class AcceptAgreementUseCase {
       versionId: current.id,
       version: current.version,
       sha256: current.sha256,
-      method: AcceptanceMethod.Click,
+      method,
       acceptedAt: now,
       revokedAt: null,
       evidence: input.evidence,

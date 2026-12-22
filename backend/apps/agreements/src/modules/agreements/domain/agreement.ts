@@ -71,7 +71,8 @@ export class Agreement {
       own.type === definition.type &&
       own.subject === definition.subject &&
       own.requirement === definition.requirement &&
-      own.revocable === definition.revocable
+      own.revocable === definition.revocable &&
+      own.method === definition.method
     );
   }
 

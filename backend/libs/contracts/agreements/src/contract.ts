@@ -78,6 +78,9 @@ export const agreementsContract = defineServiceContract({
     PendingAgreements: schemas.PendingAgreementsSchema,
     CheckPendingInput: schemas.CheckPendingInputSchema,
     AcceptAgreementRequest: schemas.AcceptAgreementRequestSchema,
+    AcceptanceCodeProof: schemas.AcceptanceCodeProofSchema,
+    IssueAcceptanceCodeRequest: schemas.IssueAcceptanceCodeRequestSchema,
+    AcceptanceCodeView: schemas.AcceptanceCodeViewSchema,
     RevokeAgreementRequest: schemas.RevokeAgreementRequestSchema,
     AcceptanceView: schemas.AcceptanceViewSchema,
     AcceptanceList: schemas.AcceptanceListSchema,
@@ -91,6 +94,7 @@ export const agreementsContract = defineServiceContract({
     acceptForTenant: http.AcceptTenantAgreementRoute,
     revoke: http.RevokeAgreementRoute,
     revokeForTenant: http.RevokeTenantAgreementRoute,
+    issueCode: http.IssueAcceptanceCodeRoute,
   },
   rpcs: {
     ...AgreementsTenantMoveRpcs,

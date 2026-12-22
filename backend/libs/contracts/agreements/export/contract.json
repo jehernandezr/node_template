@@ -41,7 +41,12 @@
         { "name": "Region", "value": "region" }
       ]
     },
-    "AcceptanceMethod": { "values": [{ "name": "Click", "value": "click" }] },
+    "AcceptanceMethod": {
+      "values": [
+        { "name": "Click", "value": "click" },
+        { "name": "Code", "value": "code" }
+      ]
+    },
     "AgreementsErrorCode": {
       "values": [
         {
@@ -84,7 +89,10 @@
         {
           "name": "AcceptanceRequired",
           "value": "AGREEMENTS.ACCEPTANCE.REQUIRED"
-        }
+        },
+        { "name": "CodeRequired", "value": "AGREEMENTS.CODE.REQUIRED" },
+        { "name": "CodeInvalid", "value": "AGREEMENTS.CODE.INVALID" },
+        { "name": "CodeNotNeeded", "value": "AGREEMENTS.CODE.NOT_NEEDED" }
       ]
     },
     "AgreementsRoute": {
@@ -106,7 +114,8 @@
         {
           "name": "RevokeForTenant",
           "value": "agreements.revocation.tenant.create"
-        }
+        },
+        { "name": "IssueCode", "value": "agreements.code.create" }
       ]
     },
     "AgreementsRpc": {
@@ -171,7 +180,10 @@
       "audienceValueMax": 64,
       "audiencesMax": 20,
       "graceDaysMax": 365,
-      "userAgentMax": 512
+      "userAgentMax": 512,
+      "codeLength": 6,
+      "codeTtlMinutes": 10,
+      "codeAttemptsMax": 5
     }
   },
   "schemas": {
@@ -209,7 +221,7 @@
     },
     "AcceptanceMethod": {
       "type": "string",
-      "enum": ["click"],
+      "enum": ["click", "code"],
       "description": "How the acceptance was given."
     },
     "Audience": {
@@ -236,7 +248,8 @@
         "subject": { "$ref": "#/schemas/AgreementSubject" },
         "requirement": { "$ref": "#/schemas/AgreementRequirement" },
         "revocable": { "type": "boolean" },
-        "title": { "type": "string", "minLength": 1, "maxLength": 200 }
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "method": { "$ref": "#/schemas/AcceptanceMethod" }
       },
       "required": [
         "key",
@@ -244,7 +257,8 @@
         "subject",
         "requirement",
         "revocable",
-        "title"
+        "title",
+        "method"
       ],
       "additionalProperties": false,
       "description": "The stable part of an agreement, shared by its versions."
@@ -369,6 +383,7 @@
         "requirement": { "$ref": "#/schemas/AgreementRequirement" },
         "revocable": { "type": "boolean" },
         "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "method": { "$ref": "#/schemas/AcceptanceMethod" },
         "agreementId": {
           "$ref": "../../platform/export/contract.json#/schemas/Id"
         },
@@ -384,6 +399,7 @@
         "requirement",
         "revocable",
         "title",
+        "method",
         "agreementId",
         "versions"
       ],
@@ -438,6 +454,7 @@
           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
           "description": "BCP 47 language tag of the document."
         },
+        "method": { "$ref": "#/schemas/AcceptanceMethod" },
         "blocking": { "type": "boolean" },
         "dueAt": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
@@ -456,6 +473,7 @@
         "fileId",
         "sha256",
         "language",
+        "method",
         "blocking"
       ],
       "description": "A version to accept; blocking tells whether what it protects is already blocked, dueAt when a grace period ends."
@@ -505,11 +523,44 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
           "description": "Standard base64 of the SHA-256 of the document."
-        }
+        },
+        "code": { "$ref": "#/schemas/AcceptanceCodeProof" }
       },
       "required": ["versionId", "sha256"],
       "additionalProperties": false,
-      "description": "The version accepted and the hash of the document the person was shown."
+      "description": "The version accepted, the hash of the document the person was shown and, for an agreement accepted with a code, that code."
+    },
+    "AcceptanceCodeProof": {
+      "type": "object",
+      "properties": {
+        "codeId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "code": { "type": "string", "pattern": "^[0-9]{6}$" }
+      },
+      "required": ["codeId", "code"],
+      "additionalProperties": false,
+      "description": "The code sent to the person and the id it was issued with."
+    },
+    "IssueAcceptanceCodeRequest": {
+      "type": "object",
+      "properties": {
+        "versionId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["versionId"],
+      "additionalProperties": false,
+      "description": "The version the code accepts."
+    },
+    "AcceptanceCodeView": {
+      "type": "object",
+      "properties": {
+        "codeId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "expiresAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        }
+      },
+      "required": ["codeId", "expiresAt"],
+      "description": "The id of the code sent by email and until when it can be used."
     },
     "RevokeAgreementRequest": {
       "type": "object",
@@ -723,7 +774,9 @@
         "AGREEMENTS.VERSION.NOT_CURRENT",
         "AGREEMENTS.VERSION.HASH_MISMATCH",
         "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
-        "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT"
+        "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
+        "AGREEMENTS.CODE.REQUIRED",
+        "AGREEMENTS.CODE.INVALID"
       ],
       "access": { "kind": "authenticated" },
       "description": "Records that the person accepted the current version of an agreement that binds each person, with the evidence of the request; repeating it returns the same acceptance."
@@ -751,7 +804,9 @@
         "AGREEMENTS.VERSION.NOT_CURRENT",
         "AGREEMENTS.VERSION.HASH_MISMATCH",
         "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
-        "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT"
+        "AGREEMENTS.ACCEPTANCE.WRONG_SUBJECT",
+        "AGREEMENTS.CODE.REQUIRED",
+        "AGREEMENTS.CODE.INVALID"
       ],
       "access": { "kind": "authenticated", "permissions": ["agreements:sign"] },
       "description": "Records that a member who may sign for the active tenant accepted the current version of an agreement that binds the tenant; repeating it returns the same acceptance."
@@ -809,6 +864,33 @@
       ],
       "access": { "kind": "authenticated", "permissions": ["agreements:sign"] },
       "description": "Withdraws the active tenant’s consent to a revocable agreement, with immediate effect."
+    },
+    {
+      "name": "issueCode",
+      "id": "agreements.code.create",
+      "method": "POST",
+      "path": "/v1/agreements/versions/{versionId}/codes",
+      "version": 1,
+      "pathParams": ["versionId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/IssueAcceptanceCodeRequest" },
+      "response": { "$ref": "#/schemas/AcceptanceCodeView" },
+      "successStatus": 201,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "AGREEMENTS.VERSION.NOT_FOUND",
+        "AGREEMENTS.VERSION.NOT_CURRENT",
+        "AGREEMENTS.ACCEPTANCE.NOT_IN_AUDIENCE",
+        "AGREEMENTS.CODE.NOT_NEEDED"
+      ],
+      "access": { "kind": "authenticated" },
+      "description": "Emails the person a one-time code for the current version of an agreement accepted with a code; each call sends a new code."
     }
   ],
   "calls": [
@@ -1151,6 +1233,33 @@
         "audience": "public",
         "messageKey": "error_agreements_acceptance_required",
         "description": "Accept the pending agreements before using this."
+      },
+      {
+        "name": "CodeRequired",
+        "code": "AGREEMENTS.CODE.REQUIRED",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_code_required",
+        "description": "The agreement is accepted with a code: request one and send it with the acceptance."
+      },
+      {
+        "name": "CodeInvalid",
+        "code": "AGREEMENTS.CODE.INVALID",
+        "httpStatus": 400,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_code_invalid",
+        "description": "The code is wrong, expired or already used: request a new one."
+      },
+      {
+        "name": "CodeNotNeeded",
+        "code": "AGREEMENTS.CODE.NOT_NEEDED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_agreements_code_not_needed",
+        "description": "The agreement is accepted without a code."
       }
     ]
   }

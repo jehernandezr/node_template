@@ -56,6 +56,7 @@ describe('EmailTemplates', () => {
       new Map([[TemplateParameter.TenantName, 'Acme']]),
     ],
     [EmailTemplate.MfaRecovery, new Map([[TemplateParameter.Code, '482913']])],
+    [EmailTemplate.AgreementCode, new Map<string, string>()],
   ])(
     'refuses to render %s without a required data instead of sending it incomplete',
     (key, parameters) => {

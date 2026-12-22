@@ -1,4 +1,5 @@
 import {
+  AcceptanceMethod,
   AgreementRequirement,
   AgreementSubject,
   type AgreementType,
@@ -39,6 +40,7 @@ export class InMemoryAgreementChecker extends AgreementChecker {
         ? AgreementRequirement.Blocking
         : AgreementRequirement.Optional,
       revocable: false,
+      method: AcceptanceMethod.Click,
       title: agreement.key,
       versionId: this.ids.next().toString(),
       version: 1,

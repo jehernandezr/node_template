@@ -50,7 +50,8 @@
           "name": "EmailAlreadyRegistered",
           "value": "email_already_registered"
         },
-        { "name": "MfaRecovery", "value": "mfa_recovery" }
+        { "name": "MfaRecovery", "value": "mfa_recovery" },
+        { "name": "AgreementCode", "value": "agreement_code" }
       ]
     },
     "TemplateParameter": {
@@ -364,7 +365,8 @@
         "email_change",
         "invitation",
         "email_already_registered",
-        "mfa_recovery"
+        "mfa_recovery",
+        "agreement_code"
       ],
       "description": "Transactional email template."
     },

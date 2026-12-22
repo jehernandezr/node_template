@@ -1,3 +1,4 @@
+import { AgreementCodeTemplate } from './agreement-code.template.ts';
 import { EmailAlreadyRegisteredTemplate } from './email-already-registered.template.ts';
 import { EmailChangeTemplate } from './email-change.template.ts';
 import type { EmailTemplate } from './email-template.ts';
@@ -21,6 +22,7 @@ export class EmailTemplates {
       new InvitationTemplate(),
       new EmailAlreadyRegisteredTemplate(),
       new MfaRecoveryTemplate(),
+      new AgreementCodeTemplate(),
       new NotificationTemplate(),
     ],
   ) {

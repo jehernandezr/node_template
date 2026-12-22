@@ -37,4 +37,5 @@ export enum AudienceKind {
 /** How an acceptance was given, from least to most evidence. */
 export enum AcceptanceMethod {
   Click = 'click',
+  Code = 'code',
 }

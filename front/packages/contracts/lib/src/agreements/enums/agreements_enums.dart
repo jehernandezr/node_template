@@ -124,7 +124,8 @@ enum AudienceKind {
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
 enum AcceptanceMethod {
-  click('click');
+  click('click'),
+  code('code');
 
   const AcceptanceMethod(this.wireCode);
 
@@ -231,6 +232,30 @@ enum AgreementsErrorCode {
     httpStatus: 403,
     retryable: false,
     messageKey: 'error_agreements_acceptance_required',
+  ),
+
+  /// The agreement is accepted with a code: request one and send it with the acceptance.
+  codeRequired(
+    'AGREEMENTS.CODE.REQUIRED',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_agreements_code_required',
+  ),
+
+  /// The code is wrong, expired or already used: request a new one.
+  codeInvalid(
+    'AGREEMENTS.CODE.INVALID',
+    httpStatus: 400,
+    retryable: false,
+    messageKey: 'error_agreements_code_invalid',
+  ),
+
+  /// The agreement is accepted without a code.
+  codeNotNeeded(
+    'AGREEMENTS.CODE.NOT_NEEDED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_agreements_code_not_needed',
   );
 
   const AgreementsErrorCode(
@@ -277,7 +302,8 @@ enum AgreementsRoute {
   acceptForUser('agreements.acceptance.user.create'),
   acceptForTenant('agreements.acceptance.tenant.create'),
   revokeForUser('agreements.revocation.user.create'),
-  revokeForTenant('agreements.revocation.tenant.create');
+  revokeForTenant('agreements.revocation.tenant.create'),
+  issueCode('agreements.code.create');
 
   const AgreementsRoute(this.wireCode);
 

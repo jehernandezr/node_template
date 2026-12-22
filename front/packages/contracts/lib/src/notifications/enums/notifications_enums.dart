@@ -128,7 +128,8 @@ enum EmailTemplate {
   emailChange('email_change'),
   invitation('invitation'),
   emailAlreadyRegistered('email_already_registered'),
-  mfaRecovery('mfa_recovery');
+  mfaRecovery('mfa_recovery'),
+  agreementCode('agreement_code');
 
   const EmailTemplate(this.wireCode);
 

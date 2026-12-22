@@ -71,6 +71,7 @@ describe('notifications schemas', () => {
       'invitation',
       'email_already_registered',
       'mfa_recovery',
+      'agreement_code',
     ]);
     expect(
       validateContract(EmailTemplateSchema, EmailTemplate.MfaCode).ok,

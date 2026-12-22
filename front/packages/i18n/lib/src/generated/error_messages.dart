@@ -101,6 +101,9 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_agreements_acceptance_not_accepted,
     'AGREEMENTS.ACCEPTANCE.REQUIRED' =>
       l10n.error_agreements_acceptance_required,
+    'AGREEMENTS.CODE.REQUIRED' => l10n.error_agreements_code_required,
+    'AGREEMENTS.CODE.INVALID' => l10n.error_agreements_code_invalid,
+    'AGREEMENTS.CODE.NOT_NEEDED' => l10n.error_agreements_code_not_needed,
     'BILLING.SUBSCRIPTION.NOT_FOUND' =>
       l10n.error_billing_subscription_not_found,
     'BILLING.SUBSCRIPTION.NOT_CHANGEABLE' =>

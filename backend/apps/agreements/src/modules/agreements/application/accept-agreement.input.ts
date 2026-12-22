@@ -1,4 +1,7 @@
-import type { AgreementSubject } from '@contracts/agreements';
+import type {
+  AcceptanceCodeProof,
+  AgreementSubject,
+} from '@contracts/agreements';
 import type { AcceptanceEvidence } from '../domain/acceptance.ts';
 import type { AgreementSubjectContext } from '../domain/agreement-subject-context.ts';
 
@@ -9,4 +12,6 @@ export interface AcceptAgreementInput {
   readonly versionId: string;
   readonly sha256: string;
   readonly evidence: AcceptanceEvidence;
+  /** The emailed code, for an agreement accepted with a code. */
+  readonly code: AcceptanceCodeProof | null;
 }

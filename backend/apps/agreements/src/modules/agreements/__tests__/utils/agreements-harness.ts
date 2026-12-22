@@ -1,4 +1,5 @@
 import {
+  AcceptanceMethod,
   AgreementChange,
   AgreementRequirement,
   AgreementSubject,
@@ -12,9 +13,12 @@ import {
   FixedClock,
   InMemoryTransactionManager,
   SequentialIdGenerator,
+  SequentialRandomSource,
 } from '@platform/kernel/test-utils';
 import { RecordingMessageBus } from '@platform/messaging/test-utils';
 import { createHash } from 'node:crypto';
+import { AcceptanceCodes } from '../../application/acceptance-codes.ts';
+import { IssueAcceptanceCodeUseCase } from '../../application/issue-acceptance-code.use-case.ts';
 import { AcceptAgreementUseCase } from '../../application/accept-agreement.use-case.ts';
 import { ListAcceptancesUseCase } from '../../application/list-acceptances.use-case.ts';
 import { ListAgreementsUseCase } from '../../application/list-agreements.use-case.ts';
@@ -24,9 +28,11 @@ import { RevokeAgreementUseCase } from '../../application/revoke-agreement.use-c
 import { SubjectAcceptances } from '../../application/subject-acceptances.ts';
 import type { AcceptanceEvidence } from '../../domain/acceptance.ts';
 import type { AgreementSubjectContext } from '../../domain/agreement-subject-context.ts';
+import { InMemoryAcceptanceCodeStore } from './doubles/in-memory-acceptance-code-store.ts';
 import { InMemoryAgreementCatalog } from './doubles/in-memory-agreement-catalog.ts';
 import { InMemoryTenantAcceptanceStore } from './doubles/in-memory-tenant-acceptance-store.ts';
 import { InMemoryUserAcceptanceStore } from './doubles/in-memory-user-acceptance-store.ts';
+import { RecordingCodeMailer } from './doubles/recording-code-mailer.ts';
 
 /** The agreements use cases over in-memory stores, with a fixed clock and sequential ids. */
 export class AgreementsHarness {
@@ -54,10 +60,19 @@ export class AgreementsHarness {
   readonly catalog = new InMemoryAgreementCatalog();
   readonly users = new InMemoryUserAcceptanceStore();
   readonly tenants = new InMemoryTenantAcceptanceStore();
+  readonly codeStore = new InMemoryAcceptanceCodeStore();
+  readonly mailer = new RecordingCodeMailer();
   private readonly ids = new SequentialIdGenerator();
   private readonly acceptances = new SubjectAcceptances(
     this.users,
     this.tenants,
+  );
+  private readonly codes = new AcceptanceCodes(
+    this.codeStore,
+    this.mailer,
+    this.ids,
+    new SequentialRandomSource(),
+    this.clock,
   );
 
   readonly publish = new PublishAgreementVersionUseCase(
@@ -77,6 +92,12 @@ export class AgreementsHarness {
     this.bus,
     this.transactions,
     this.ids,
+    this.clock,
+    this.codes,
+  );
+  readonly issueCode = new IssueAcceptanceCodeUseCase(
+    this.catalog,
+    this.codes,
     this.clock,
   );
   readonly revoke = new RevokeAgreementUseCase(
@@ -114,6 +135,7 @@ export class AgreementsHarness {
       readonly change?: AgreementChange;
       readonly graceDays?: number;
       readonly audiences?: Audience[];
+      readonly method?: AcceptanceMethod;
     } = {},
   ): PublishAgreementVersionInput {
     return {
@@ -124,6 +146,7 @@ export class AgreementsHarness {
         requirement: overrides.requirement ?? AgreementRequirement.Blocking,
         revocable: overrides.revocable ?? false,
         title: 'Terms of service',
+        method: overrides.method ?? AcceptanceMethod.Click,
       },
       version: {
         fileId: this.ids.next().toString(),
@@ -155,6 +178,7 @@ export class AgreementsHarness {
       versionId: version.versionId,
       sha256: version.sha256,
       evidence: AgreementsHarness.EVIDENCE,
+      code: null,
     });
   }
 }

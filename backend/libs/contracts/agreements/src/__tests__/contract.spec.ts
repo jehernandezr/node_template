@@ -1,5 +1,6 @@
 import { agreementsContract } from '../contract.ts';
 import {
+  AcceptanceMethod,
   AgreementChange,
   AgreementRequirement,
   AgreementSubject,
@@ -27,6 +28,7 @@ const publish = (audiences: unknown[]) => ({
     requirement: AgreementRequirement.Blocking,
     revocable: false,
     title: 'Terms of service',
+    method: AcceptanceMethod.Click,
   },
   version: {
     fileId: FILE_ID,
