@@ -11,3 +11,6 @@ export * from './flag-store-selector.ts';
 export * from './database-flag-store.ts';
 export * from './flag-rules.ts';
 export * from './in-memory-flag-rules.ts';
+export * from './flags-job.enum.ts';
+export * from './log-level-flag-job.ts';
+export * from './platform-flag.enum.ts';

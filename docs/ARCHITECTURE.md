@@ -335,12 +335,12 @@ A single tool gathers logs, metrics, traces, dashboards and alerts in every envi
 
 **Log volume control**
 
-| Control                                        | Use                                                                          |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `LOG_LEVEL` (`debug`, `info`, `warn`, `error`) | Global level; in Lambda it also feeds `logging_config.application_log_level` |
-| `LOG_SAMPLE_RATE`                              | Percentage of requests that log at debug (example: 0.01)                     |
-| `LOG_DEBUG_CONTEXTS`                           | Debug only for specific modules (example: `auth,reports`)                    |
-| Feature flag `log-level`                       | Hot level change, without redeploy                                           |
+| Control                                        | Use                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `LOG_LEVEL` (`debug`, `info`, `warn`, `error`) | Global level; in Lambda it also feeds `logging_config.application_log_level`               |
+| `LOG_SAMPLE_RATE`                              | Percentage of requests that log at debug (example: 0.01)                                   |
+| `LOG_DEBUG_CONTEXTS`                           | Debug only for specific modules (example: `auth,reports`)                                  |
+| Feature flag `log-level`                       | Its `variant` sets the level of the service or of the tenants it names, without a redeploy |
 
 In AWS traces use head sampling per environment (`OTEL_TRACES_SAMPLER_ARG`: 1.0 in dev, 0.2 in staging, 0.05 in prod); the local Collector keeps every trace with an error and a percentage of the rest. Retention is 14 days in dev and 30 in prod.
 
@@ -1433,7 +1433,8 @@ export class AdvanceDunningJob extends ScheduledJob {
 - `@platform/flags`: a `FlagStore` holds rules (`FlagRule`) and `FlagEvaluator` turns them on by tenant, plan, user, group and rollout percentage. The platform runtime registers `FlagsModule` in every service. `FLAGS_STORE` selects the store: `config` reads the rules from `FEATURE_FLAGS`, `memory` is for `local` and tests, and `database` reads the `feature_flags` table of the service catalog.
 - With `database`, `DatabaseFlagStore` reads the rules through the `flags` namespace of `CacheAside` (Valkey outside `local`) for a minute at most. `put` and `remove` write `TypeOrmFlagRules` and then invalidate the namespace, so every instance sees the change on its next read; with the cache down it reads the table. A stored rule replaces the `FEATURE_FLAGS` rule of its flag, which stays as the default. A service keeps at most `FlagRules.MAX_RULES` (200) rules.
 - Flags are the `FeatureFlag` enum of the contracts. Identity resolves the user's flags into the access grant, a route requires them with `Access.authenticated({ flags: [FeatureFlag.NewReports] })` and the front reads them from the session to show or hide a microfrontend.
-- **Planned, not built**: an OpenFeature provider, and the log level as a flag.
+- A rule may carry a `variant`, the value of a flag that is more than on or off. `LogLevelFlagJob` (`flags.apply-log-level`, every 30 seconds in every instance, not exclusive) reads the `log-level` rule and sets `LogLevelOverride`, which `StructuredLogger` reads on every log: when the rule is on, its `variant` (`debug`, `info`, `warn` or `error`) is the level of the tenants it names, or of the whole service when it names none, and a tenant level wins over the service level. Its users, groups, plans and rollout do not apply. A rule that is off, missing or with an unknown level leaves `LOG_LEVEL`; each change is logged once. A process without its own timers (`SchedulingMode.External`) changes the level when its scheduler runs the job.
+- **Planned, not built**: an OpenFeature provider.
 
 **Webhooks and signatures**
 

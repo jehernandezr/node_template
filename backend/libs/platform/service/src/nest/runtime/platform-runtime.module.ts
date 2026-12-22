@@ -9,11 +9,17 @@ import {
 import { ConfigModule } from '@platform/config/nest';
 import { BloomModule } from '@platform/bloom/nest';
 import { CacheModule } from '@platform/cache/nest';
+import { FlagStore, LogLevelFlagJob } from '@platform/flags';
 import { FlagsModule } from '@platform/flags/nest';
 import { CriteriaModule } from '@platform/criteria/nest';
 import { KernelModule } from '@platform/kernel/nest';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { LoggerPort, MetricsPort, Tracing } from '@platform/observability';
+import {
+  LoggerPort,
+  LogLevelOverride,
+  MetricsPort,
+  Tracing,
+} from '@platform/observability';
 import { ObservabilityModule } from '@platform/observability/nest';
 import { FailureClassifier } from '@platform/primitives';
 import { RateLimitModule } from '@platform/rate-limit/nest';
@@ -140,6 +146,7 @@ export class PlatformRuntimeModule {
         PlatformRuntimeModule.failureClassifierProvider(),
         PlatformRuntimeModule.useCaseRunnerProvider(),
         PlatformRuntimeModule.regionsProvider(),
+        PlatformRuntimeModule.logLevelFlagProvider(),
         PlatformRuntimeModule.localOnlyAdaptersProvider(
           LocalOnlyAdapters.environmentOf(options.env),
         ),
@@ -175,6 +182,19 @@ export class PlatformRuntimeModule {
         adapters.valkey ? { factory: ValkeyBloomFilterFactory } : {},
       ),
     ];
+  }
+
+  /** The job that applies the `log-level` flag to the logger of the process. */
+  private static logLevelFlagProvider(): Provider {
+    return {
+      provide: LogLevelFlagJob,
+      useFactory: (
+        store: FlagStore,
+        override: LogLevelOverride,
+        logger: LoggerPort,
+      ) => new LogLevelFlagJob(store, override, logger),
+      inject: [FlagStore, LogLevelOverride, LoggerPort],
+    };
   }
 
   private static regionsProvider(): Provider {

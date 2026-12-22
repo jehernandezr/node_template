@@ -6,6 +6,7 @@ import { RequestContextStore } from '../../context/request-context-store.ts';
 import { Redactor } from '../../redaction/redactor.ts';
 import { Tracing } from '../../tracing/tracing.ts';
 import { LogLevel } from '../log-level.enum.ts';
+import { LogLevelOverride } from '../log-level-override.ts';
 import { StructuredLogger } from '../structured-logger.ts';
 import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.ts';
 import type { StructuredLoggerOptions } from '../structured-logger-options.ts';
@@ -19,6 +20,7 @@ interface SetupOptions {
   readonly level?: LogLevel;
   readonly debugContexts?: readonly string[];
   readonly context?: string;
+  readonly override?: LogLevelOverride;
 }
 
 function setup(options: SetupOptions = {}): {
@@ -39,6 +41,7 @@ function setup(options: SetupOptions = {}): {
     tracing,
     clock: new FixedClock(FIXED_DATE),
     ...(options.context !== undefined && { context: options.context }),
+    ...(options.override !== undefined && { override: options.override }),
   };
   return { logger: new StructuredLogger(loggerOptions), sink, store };
 }
@@ -130,6 +133,38 @@ describe('StructuredLogger', () => {
       });
 
       expect(sink.records).toHaveLength(1);
+    });
+
+    it('follows a service level set while it runs', () => {
+      const override = new LogLevelOverride();
+      const { logger, sink } = setup({ level: LogLevel.Info, override });
+
+      logger.debug('before');
+      override.set(LogLevel.Debug, new Map());
+      logger.debug('during');
+      override.clear();
+      logger.debug('after');
+
+      expect(sink.records.map((record) => record.message)).toEqual(['during']);
+    });
+
+    it('lets a tenant level win over the service level inside its requests', () => {
+      const override = new LogLevelOverride();
+      override.set(LogLevel.Error, new Map([['t-1', LogLevel.Debug]]));
+      const { logger, sink, store } = setup({ override });
+
+      store.run({ tenantId: 't-1', debugSampled: false }, () =>
+        logger.debug('tenant'),
+      );
+      store.run({ tenantId: 't-2', debugSampled: false }, () =>
+        logger.warn('other'),
+      );
+      logger.error('outside');
+
+      expect(sink.records.map((record) => record.message)).toEqual([
+        'tenant',
+        'outside',
+      ]);
     });
 
     it('does not emit debug when the request is not sampled', () => {

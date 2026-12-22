@@ -105,9 +105,13 @@ export class StructuredLogger extends LoggerPort {
   }
 
   private shouldEmit(level: LogLevel): boolean {
+    const threshold =
+      this.options.override?.levelFor(
+        this.options.contextStore.current()?.tenantId,
+      ) ?? this.options.level;
     if (
       StructuredLogger.LEVEL_RANK[level] >=
-      StructuredLogger.LEVEL_RANK[this.options.level]
+      StructuredLogger.LEVEL_RANK[threshold]
     ) {
       return true;
     }

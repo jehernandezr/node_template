@@ -19,6 +19,7 @@ export * from './health/health-summary.ts';
 export * from './logging/debug-sampler.ts';
 export * from './logging/log-field.enum.ts';
 export * from './logging/log-level.enum.ts';
+export * from './logging/log-level-override.ts';
 export * from './logging/log-record.ts';
 export * from './logging/log-sink.ts';
 export * from './logging/logger.port.ts';
