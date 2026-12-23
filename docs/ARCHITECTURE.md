@@ -1493,6 +1493,16 @@ A real provider adapter comes with the first service that invoices Colombian cus
   - `AthenaAnalyticsQueries` runs the statement from `AthenaEventSql`. Values go as execution parameters, and only the `dt` partitions of the range are read. It polls until the query ends and reads every result page. A failed, cancelled or late query is `QUERY_FAILED`.
 - The `event-analytics` Terraform module creates the events and results buckets, the Glue table with partition projection on `name` and `dt` (no crawler), and an Athena workgroup with its result location, encryption and per-query scan limit enforced.
 
+**Waiting room** (the library and its Valkey line are built; no service runs a sale yet)
+
+`@platform/waiting-room` puts a virtual queue in front of a flash sale:
+
+- `WaitingRoom.join` takes the visitor's place from the shared `QueueLine`, in order of arrival. A visitor who joins again keeps their place. They get a signed ticket.
+- From `opensAt`, the room admits `initialAdmissions` places and then `admitPerSecond`, the rate the backend can take. Admission is a function of time, so no job moves the queue and every node answers the same.
+- `check` reads the ticket without a lookup. It answers how many are ahead and the wait, or, once the place is admitted, a pass valid for `passTtlMs`.
+- The sale endpoint calls `verifyPass`. Tickets and passes are HMAC-signed with a secret of the service, so a forged, altered or foreign one is refused (`INVALID_TICKET`, `INVALID_PASS`, `PASS_EXPIRED`).
+- `ValkeyQueueLine` gives places with one Lua script (`INCR` the room, remember the visitor). The room id is a hash tag, so a room lives in one cluster slot. `InMemoryQueueLine` serves `local` and tests, and both pass one contract.
+
 **Scheduled jobs**
 
 ```ts
