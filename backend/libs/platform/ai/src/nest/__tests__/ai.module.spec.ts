@@ -1,12 +1,16 @@
 import { Test } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
+import { KernelModule } from '@platform/kernel/nest';
 import {
   EmbeddingProvider,
   SearchIndexFactory,
   SearchMode,
 } from '@platform/search';
 import { SearchModule } from '@platform/search/nest';
+import { AnthropicLlmBatches } from '../../anthropic/anthropic-llm-batches.ts';
 import { AnthropicLlmProvider } from '../../anthropic/anthropic-llm-provider.ts';
+import { LlmBatches } from '../../batches/llm-batches.ts';
+import { ScriptedLlmBatches } from '../../batches/scripted-llm-batches.ts';
 import { AiProviderKind } from '../../ai-provider-kind.enum.ts';
 import { VoyageEmbeddingProvider } from '../../embeddings/voyage-embedding-provider.ts';
 import { LlmProvider } from '../../llm/llm-provider.ts';
@@ -21,12 +25,14 @@ describe('AiModule', () => {
   it('runs on the scripted provider without a key and redacts personal data', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
+        KernelModule,
         ConfigModule.forRoot({ env: {} }),
         AiModule.forRoot({ usage: InMemoryAiUsage }),
       ],
     }).compile();
 
     expect(moduleRef.get(LlmProvider)).toBeInstanceOf(RedactingLlmProvider);
+    expect(moduleRef.get(LlmBatches)).toBeInstanceOf(ScriptedLlmBatches);
     expect(moduleRef.get(AiPrompts)).toBeInstanceOf(AiPrompts);
     await moduleRef.close();
   });
@@ -34,6 +40,7 @@ describe('AiModule', () => {
   it('uses the Claude API and gives search the Voyage embeddings when configured', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
+        KernelModule,
         ConfigModule.forRoot({
           env: {
             AI_PROVIDER: AiProviderKind.Anthropic,
@@ -52,6 +59,7 @@ describe('AiModule', () => {
     }).compile();
 
     expect(moduleRef.get(LlmProvider)).toBeInstanceOf(AnthropicLlmProvider);
+    expect(moduleRef.get(LlmBatches)).toBeInstanceOf(AnthropicLlmBatches);
     expect(moduleRef.get(EmbeddingProvider)).toBeInstanceOf(
       VoyageEmbeddingProvider,
     );
@@ -63,6 +71,7 @@ describe('AiModule', () => {
     await expect(
       Test.createTestingModule({
         imports: [
+          KernelModule,
           ConfigModule.forRoot({
             env: { AI_PROVIDER: AiProviderKind.Anthropic },
           }),

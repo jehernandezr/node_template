@@ -74,7 +74,12 @@ export class AnthropicLlmProvider extends LlmProvider {
     return AnthropicLlmProvider.replyOf(message);
   }
 
-  private static replyOf(message: BetaMessage): LlmReply {
+  /**
+   * Maps a message of the Claude API to the port's reply.
+   * @param message The message the API returned.
+   * @returns The reply, with the API's content kept to send back.
+   */
+  static replyOf(message: BetaMessage): LlmReply {
     return {
       message: {
         role: LlmRole.Assistant,
@@ -101,10 +106,17 @@ export class AnthropicLlmProvider extends LlmProvider {
     };
   }
 
-  private static paramsOf(
+  /**
+   * Maps a request of the port to the Claude API's parameters.
+   * @param request The request.
+   * @param serverFallback Whether `AiModel.Default` asks for the server-side fallback, which a batch cannot.
+   * @returns The parameters of `messages.create`.
+   */
+  static paramsOf(
     request: LlmRequest,
+    serverFallback = true,
   ): MessageCreateParamsNonStreaming {
-    const fallback = request.model === AiModel.Default;
+    const fallback = serverFallback && request.model === AiModel.Default;
     return {
       model: request.model,
       max_tokens: request.maxTokens,
@@ -198,7 +210,12 @@ export class AnthropicLlmProvider extends LlmProvider {
     return [];
   }
 
-  private static errorOf(error: unknown): AiError {
+  /**
+   * Maps a failure of the SDK to the port's error.
+   * @param error What the SDK threw.
+   * @returns `PROVIDER_UNAVAILABLE` for a connection failure, 408, 409, 429 and 5xx; `REQUEST_REJECTED` otherwise.
+   */
+  static errorOf(error: unknown): AiError {
     if (error instanceof Anthropic.APIConnectionError) {
       return AiError.providerUnavailable(error.message);
     }

@@ -12,11 +12,12 @@ export interface StubEvent {
   readonly data: unknown;
 }
 
-/** An answer the stub gives: status and JSON body, or server-sent events when `events` is set. */
+/** An answer the stub gives: status and JSON body, server-sent events when `events` is set, JSON lines with `lines`. */
 export interface StubAnswer {
   readonly status: number;
   readonly body: unknown;
   readonly events?: readonly StubEvent[];
+  readonly lines?: readonly unknown[];
 }
 
 /**
@@ -66,6 +67,15 @@ export class JsonApiStub {
         status: 404,
         headers: { 'content-type': 'application/json' },
       });
+    }
+    if (answer.lines !== undefined) {
+      return new Response(
+        answer.lines.map((line) => JSON.stringify(line)).join('\n'),
+        {
+          status: answer.status,
+          headers: { 'content-type': 'application/binary' },
+        },
+      );
     }
     if (answer.events !== undefined) {
       return new Response(
