@@ -1527,6 +1527,14 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - `PlaceTimes` turns a UTC instant into the date and time of a zone and back. Times are stored in UTC; a local time that falls in a DST gap moves forward, and one that happens twice takes the earlier instant.
 - `TypeOrmPlaceStore` keeps `places` in the tenant's shard. "Near me" uses the `cube` and `earthdistance` extensions: `earth_box` narrows the rows through a GiST index on `ll_to_earth`, and `earth_distance` keeps those inside the radius and orders them. PostGIS is not used: it has no arm64 image, and a sphere is precise enough for a radius search. `PlaceTables` gives a service the entity, the migration and the extensions its database needs. `InMemoryPlaceStore` serves local runs and tests, and both pass one contract.
 
+**Compliance screening** (the library and its local adapters are built; no service onboards regulated customers yet)
+
+`@platform/compliance` gives a regulated service the SARLAFT checks: list screening, identity verification and transaction monitoring.
+
+- `SubjectScreening.screen` checks a person or company against the sanctions and PEP lists through the `ScreeningProvider` port and gives one verdict: `match` (the same document number, or a name scoring 0.97) blocks, `possible_match` (0.85) goes to a compliance officer, `clear` lets it through. `NameMatcher` compares names word by word with Jaro-Winkler, without accents, case or order, so "BUSTAMANTE, Ramiro Alfonso Quintero" matches its listed form and a shortened name scores a little lower. `WatchlistScreeningProvider` screens against lists the service holds itself (the OFAC, UN and local PEP files) and serves local runs.
+- `IdentityVerification` is the port to a KYC provider: `start` gives the page where the customer shows the document and their face, and `find` reads the outcome. `ScriptedIdentityVerification` decides sessions by hand for local runs and tests.
+- `TransactionMonitor.check` runs `MonitoringRule`s on each movement of a customer, with the customer's recent movements from the `TransactionHistory` port, and records it. `MonitoringRules` builds the usual ones: cash at a threshold (the UIAF report from COP 10,000,000), cash split under it inside a window, a high-risk country and too many movements. An alert goes to the officer, who decides on a suspicious operation report.
+
 **Scheduled jobs**
 
 ```ts
