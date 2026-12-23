@@ -120,7 +120,7 @@ describe('MtlsClient', () => {
         const peer = (
           request.socket as import('node:tls').TLSSocket
         ).getPeerCertificate();
-        seen.push(peer.subject?.CN);
+        seen.push([peer.subject?.CN ?? []].flat().join(','));
         const chunks: Buffer[] = [];
         request.on('data', (chunk: Buffer) => chunks.push(chunk));
         request.on('end', () => {
