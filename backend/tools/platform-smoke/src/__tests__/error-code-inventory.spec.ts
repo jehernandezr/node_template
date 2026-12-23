@@ -26,6 +26,7 @@ import { approvalErrorCatalog } from '@platform/approvals';
 import { waitingRoomErrorCatalog } from '@platform/waiting-room';
 import { aiErrorCatalog } from '@platform/ai';
 import { einvoicingErrorCatalog } from '@platform/einvoicing';
+import { holdsErrorCatalog } from '@platform/holds';
 import { paymentGatewayErrorCatalog } from '@platform/payment-gateway';
 import { integrationErrorCatalog } from '@platform/integrations';
 import { ledgerErrorCatalog } from '@platform/ledger';
@@ -57,6 +58,7 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   waitingRoomErrorCatalog,
   aiErrorCatalog,
   einvoicingErrorCatalog,
+  holdsErrorCatalog,
   paymentGatewayErrorCatalog,
   integrationErrorCatalog,
   ledgerErrorCatalog,
