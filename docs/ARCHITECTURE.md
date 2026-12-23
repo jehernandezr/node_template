@@ -1439,6 +1439,18 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 
 The `partner-exchange` Terraform module creates the SFTP server, the bucket, one user per partner jailed in `partners/<name>/` and signing in with SSH keys, and the policy a service attaches to read and write there.
 
+**Electronic invoicing** (the port and its sandbox are built; no service issues yet)
+
+`@platform/einvoicing` is how a service issues DIAN electronic documents through a technology provider:
+
+- `ElectronicDocument` is a sale document or a payroll. Sale documents are invoices (also for export and contingency), the POS equivalent document, credit and debit notes, and the support document and its adjustment. A payroll is an employee's payroll or its adjustment. The enum values are the DIAN type codes, and amounts are whole minor units of pesos.
+- `ElectronicDocuments.check` refuses before sending what any provider would refuse: a number that is not a prefix plus a consecutive, a NIT that is not digits, amounts that do not add up, a repeated tax, a non-VAT tax on a support document, or a reference missing from a correction or present on anything else.
+- `ElectronicDocuments.code` computes the unique code as a SHA-384 of the fields in the order of the technical annex, with pesos to two decimals and the date and time in Colombia (UTC-5). It is the CUFE of an invoice, signed with the technical key of the numbering resolution, or the CUDE of a note or equivalent document, the CUDS of a support document (seller before issuer) and the CUNE of a payroll, all signed with the software PIN. `codeInput` gives the text before hashing, to compare with a provider.
+- `ElectronicInvoicing` is the provider port. `submit` returns the `Submission` (code, DIAN status, messages), and a DIAN rejection is a status, not an error. A type and number already submitted answers as the first time. The same number with other content is `PLATFORM.EINVOICING.DOCUMENT_CONFLICT`, and a provider that does not take the document is `PROVIDER_UNAVAILABLE`, the only retryable code. `find` follows a document DIAN left pending.
+- `SandboxElectronicInvoicing` stands in for the provider and DIAN. It accepts at once and rejects a correction whose referenced document it never accepted. One contract suite, `runElectronicInvoicingContract`, holds every adapter to the same behaviour.
+
+A real provider adapter comes with the first service that invoices Colombian customers, together with the issuer's NIT, resolution, technical key and PIN, which are secrets of that service.
+
 **Scheduled jobs**
 
 ```ts
