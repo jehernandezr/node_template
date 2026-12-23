@@ -211,6 +211,10 @@
       "@platform/service/nest": ["./libs/platform/service/src/nest/index.ts"],
       "@platform/keys": ["./libs/platform/keys/src/index.ts"],
       "@platform/pricing": ["./libs/platform/pricing/src/index.ts"],
+      "@platform/approvals": ["./libs/platform/approvals/src/index.ts"],
+      "@platform/approvals/test-utils": [
+        "./libs/platform/approvals/src/__tests__/utils/index.ts"
+      ],
       "@platform/einvoicing": ["./libs/platform/einvoicing/src/index.ts"],
       "@platform/payment-gateway": [
         "./libs/platform/payment-gateway/src/index.ts"
