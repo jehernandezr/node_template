@@ -1546,6 +1546,7 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - `ContentKeys` is the DRM key exchange (SPEKE): `DerivedContentKeys` derives each title's key id, key and IV with HKDF from one master secret, for clear-key and HLS AES-128 playback. A commercial DRM service adds the Widevine, FairPlay and PlayReady licenses.
 - `PlaybackAccess.grant` opens every file under a prefix for at most a day with cookies on the media domain. `CloudFrontPlaybackAccess` signs CloudFront cookies with a custom policy; `SignedPlaybackAccess` signs HMAC cookies and checks them for local runs.
 - `LiveIngest` is the port to live channels (MediaLive and MediaPackage, or IVS): a channel takes an encoder's RTMP or SRT push with a stream key that can be rotated, and publishes under its playback prefix. `InMemoryLiveIngest` serves local runs and `IvsLiveIngest` runs a standard low-latency IVS channel, with the protocol as a tag and the stream key read from IVS.
+- The `media-pipeline` Terraform module creates the media bucket (`uploads/` that expire, `videos/` that CloudFront reads), the on-demand MediaConvert queue, the role MediaConvert assumes, and `service_policy_json` for the service that transcodes and runs live channels.
 
 **Regulatory reports** (the library is built with DIAN format 1001; no service files reports yet)
 
