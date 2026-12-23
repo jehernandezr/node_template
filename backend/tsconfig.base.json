@@ -211,6 +211,10 @@
       "@platform/service/nest": ["./libs/platform/service/src/nest/index.ts"],
       "@platform/keys": ["./libs/platform/keys/src/index.ts"],
       "@platform/pricing": ["./libs/platform/pricing/src/index.ts"],
+      "@platform/analytics": ["./libs/platform/analytics/src/index.ts"],
+      "@platform/analytics/test-utils": [
+        "./libs/platform/analytics/src/__tests__/utils/index.ts"
+      ],
       "@platform/approvals": ["./libs/platform/approvals/src/index.ts"],
       "@platform/approvals/test-utils": [
         "./libs/platform/approvals/src/__tests__/utils/index.ts"
