@@ -1554,6 +1554,7 @@ A real provider adapter comes with the first service that invoices Colombian cus
 
 - `DianFormats` holds each version of a DIAN exogenous information format as data: its fields with kind (code, text, amount), length and whether required, the key that cannot repeat, the fields summed in the total and the reported years it covers. `forYear` picks the version of a year, so a correction of an old year is generated in the old version.
 - `DianExogenousReport.render` checks every row against the definition (required fields, digits without separators, Latin-1 text, a unique key) and writes the ISO-8859-1 XML with the `Cab` header, split into files of 5,000 records with consecutive submission numbers, named `Dmuisca_<concept><format><version><year><number>.xml` with the sending year and time of Bogota.
+- `UiafFormats` holds each UIAF annex as data (record length, field positions and kinds) and `UiafFlatReport.render` writes the fixed-width SIREL file of a month: a header with the entity code, cutoff and count, one numbered record per transaction and a trailer, every record padded with `X` to the annex length, CRLF lines in Windows-1252. A month without transactions is a header and a trailer with a zero count.
 
 **Scheduled jobs**
 

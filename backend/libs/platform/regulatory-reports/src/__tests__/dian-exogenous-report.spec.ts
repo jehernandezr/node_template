@@ -47,10 +47,16 @@ const invalid = (code: RegulatoryReportsErrorCode) =>
 describe('DianFormats', () => {
   it('picks the version that covers the reported year', () => {
     expect(DianFormats.forYear(1001, 2023)).toBe(DianFormats.PAYMENTS_1001_V9);
+    expect(DianFormats.forYear(1001, 2024)).toBe(DianFormats.PAYMENTS_1001_V10);
+    expect(
+      [1003, 1005, 1006, 1007, 1008, 1009].map(
+        (format) => DianFormats.forYear(format, 2024).version,
+      ),
+    ).toEqual([7, 8, 8, 9, 7, 7]);
     expect(() => DianFormats.forYear(1001, 2015)).toThrow(
       invalid(RegulatoryReportsErrorCode.NoVersion),
     );
-    expect(() => DianFormats.forYear(1007, 2023)).toThrow(
+    expect(() => DianFormats.forYear(1010, 2024)).toThrow(
       invalid(RegulatoryReportsErrorCode.NoVersion),
     );
   });
@@ -133,5 +139,80 @@ describe('DianExogenousReport', () => {
     expect(() => DianExogenousReport.render(v9, submission, [])).toThrow(
       invalid(RegulatoryReportsErrorCode.InvalidSubmission),
     );
+  });
+
+  it('writes version 10 without the check digit and the simplified regime amount', () => {
+    const v10 = DianFormats.PAYMENTS_1001_V10;
+    const period = {
+      ...submission,
+      periodStart: '2024-01-01',
+      periodEnd: '2024-12-31',
+    };
+    const current: ReportRow = Object.fromEntries(
+      Object.entries(company).filter(([name]) => name !== 'dv'),
+    );
+
+    const [file] = DianExogenousReport.render(v10, period, [current]);
+
+    expect(file?.content.toString('latin1')).toContain(
+      '<pagos cpt="5016" tdoc="31" nid="900555111" raz="Andean Pacific Holdings &quot;APH&quot; &amp; Co" dir="Calle 100 # 7-33" dpto="11" mun="001" pais="169" pago="12500000" pnded="0" ided="0" inded="0" retp="437500" reta="0" comun="0" ndom="0"/>',
+    );
+    expect(file?.content.toString('latin1')).toContain(
+      '<Version>10</Version><NumEnvio>7</NumEnvio><FecEnvio>2025-03-02T10:00:00</FecEnvio><FecInicial>2024-01-01</FecInicial><FecFinal>2024-12-31</FecFinal><ValorTotal>5016</ValorTotal>',
+    );
+    expect(() => DianExogenousReport.render(v10, period, [company])).toThrow(
+      'unknown fields dv',
+    );
+    expect(() =>
+      DianExogenousReport.render(v10, period, [
+        { ...current, pago: '1'.repeat(19) },
+      ]),
+    ).toThrow('pago is up to 18 digits');
+  });
+
+  it('writes the other formats of 2024 with the total and the lengths their annexes set', () => {
+    const period = {
+      ...submission,
+      periodStart: '2024-01-01',
+      periodEnd: '2024-12-31',
+    };
+    const withheld = {
+      cpt: 1302,
+      tdoc: 31,
+      nid: '900555111',
+      raz: 'Banco Andino',
+      dir: 'Calle 100 # 7-33',
+      dpto: '11',
+      mcpo: '001',
+      valor: 40_000_000,
+      ret: 1_000_000,
+    };
+    const vat = { tdoc: 31, nid: '900555111', raz: 'Banco Andino', vimp: 10 };
+
+    const [rets] = DianExogenousReport.render(
+      DianFormats.WITHHELD_1003_V7,
+      period,
+      [withheld, { ...withheld, nid: '800111222', ret: 500_000 }],
+    );
+    const [deductible] = DianExogenousReport.render(
+      DianFormats.DEDUCTIBLE_VAT_1005_V8,
+      period,
+      [vat, { ...vat, tdoc: 13, nid: '52123456' }],
+    );
+
+    expect(rets?.content.toString('latin1')).toContain(
+      '<ValorTotal>1500000</ValorTotal>',
+    );
+    expect(rets?.content.toString('latin1')).toContain(
+      '<rets cpt="1302" tdoc="31" nid="900555111" raz="Banco Andino" dir="Calle 100 # 7-33" dpto="11" mcpo="001" valor="40000000" ret="1000000"/>',
+    );
+    expect(deductible?.content.toString('latin1')).toContain(
+      '<ValorTotal>44</ValorTotal>',
+    );
+    expect(() =>
+      DianExogenousReport.render(DianFormats.WITHHELD_1003_V7, period, [
+        { ...withheld, dir: 'Cra 1' },
+      ]),
+    ).toThrow('dir is Latin-1 text of 8 to 200 characters');
   });
 });

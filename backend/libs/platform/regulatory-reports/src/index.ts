@@ -6,3 +6,5 @@ export * from './errors/regulatory-reports-error-code.enum.ts';
 export * from './report-field-kind.enum.ts';
 export * from './report-types.ts';
 export * from './submission-concept.enum.ts';
+export * from './uiaf-flat-report.ts';
+export * from './uiaf-formats.ts';

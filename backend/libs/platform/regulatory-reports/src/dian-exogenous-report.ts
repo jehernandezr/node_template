@@ -151,10 +151,15 @@ export class DianExogenousReport {
     }
     const value = typeof raw === 'number' ? String(raw) : raw.trim();
     if (field.kind === ReportFieldKind.Text) {
-      if (value.length > field.maxLength || /[^ -ÿ]/.test(value)) {
+      const minLength = field.minLength ?? 0;
+      if (
+        value.length > field.maxLength ||
+        value.length < minLength ||
+        /[^ -ÿ]/.test(value)
+      ) {
         throw RegulatoryReportsError.invalidRow(
           position,
-          `${field.name} is Latin-1 text of up to ${field.maxLength} characters`,
+          `${field.name} is Latin-1 text of ${minLength} to ${field.maxLength} characters`,
         );
       }
       return value;
