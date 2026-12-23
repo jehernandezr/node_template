@@ -9,19 +9,21 @@ import { VoyageEmbeddingProvider } from '../embeddings/voyage-embedding-provider
 import { LlmProvider } from '../llm/llm-provider.ts';
 import { ScriptedLlmProvider } from '../llm/scripted-llm-provider.ts';
 import { AiPrompts } from '../prompts/ai-prompts.ts';
+import { RedactingLlmProvider } from '../redaction/redacting-llm-provider.ts';
 import { AiToolLoop } from '../tools/ai-tool-loop.ts';
 import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiModuleOptions } from './ai-module-options.ts';
 
 /**
- * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider`, with every call's tokens sent to
- * the service's `AiUsageRecorder`, and optionally Voyage AI as the global `EmbeddingProvider`.
+ * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider`, which keeps personal data away
+ * from the model unless the service turns that off, with every call's tokens sent to the service's `AiUsageRecorder`,
+ * and optionally Voyage AI as the global `EmbeddingProvider`.
  */
 @Module({})
 export class AiModule {
   /**
    * Registers the provider, the prompt runner, the tool loop and, if asked, the embeddings.
-   * @param options The usage recorder and whether to embed with Voyage AI.
+   * @param options The usage recorder, whether to embed with Voyage AI and whether to redact personal data.
    * @returns The module.
    */
   static forRoot(options: AiModuleOptions): DynamicModule {
@@ -43,7 +45,12 @@ export class AiModule {
         { provide: AiUsageRecorder, useClass: options.usage },
         {
           provide: LlmProvider,
-          useFactory: (settings: AiSettings) => AiModule.providerOf(settings),
+          useFactory: (settings: AiSettings) => {
+            const provider = AiModule.providerOf(settings);
+            return options.redactPersonalData === false
+              ? provider
+              : new RedactingLlmProvider(provider);
+          },
           inject: [AiConfig.token],
         },
         {

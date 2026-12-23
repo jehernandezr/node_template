@@ -25,3 +25,7 @@ export * from './usage/ai-usage-recorder.ts';
 export * from './usage/in-memory-ai-usage.ts';
 export * from './ai.config.ts';
 export * from './ai-provider-kind.enum.ts';
+export * from './redaction/pii-kind.enum.ts';
+export * from './redaction/pii-redactor.ts';
+export * from './redaction/redacting-llm-provider.ts';
+export * from './redaction/redaction-session.ts';

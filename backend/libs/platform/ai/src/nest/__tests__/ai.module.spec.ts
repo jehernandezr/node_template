@@ -10,15 +10,15 @@ import { AnthropicLlmProvider } from '../../anthropic/anthropic-llm-provider.ts'
 import { AiProviderKind } from '../../ai-provider-kind.enum.ts';
 import { VoyageEmbeddingProvider } from '../../embeddings/voyage-embedding-provider.ts';
 import { LlmProvider } from '../../llm/llm-provider.ts';
-import { ScriptedLlmProvider } from '../../llm/scripted-llm-provider.ts';
 import { AiPrompts } from '../../prompts/ai-prompts.ts';
+import { RedactingLlmProvider } from '../../redaction/redacting-llm-provider.ts';
 import { InMemoryAiUsage } from '../../usage/in-memory-ai-usage.ts';
 import { AiModule } from '../ai.module.ts';
 
 const KEY = 'k'.repeat(8);
 
 describe('AiModule', () => {
-  it('runs on the scripted provider without a key', async () => {
+  it('runs on the scripted provider without a key and redacts personal data', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ env: {} }),
@@ -26,7 +26,7 @@ describe('AiModule', () => {
       ],
     }).compile();
 
-    expect(moduleRef.get(LlmProvider)).toBeInstanceOf(ScriptedLlmProvider);
+    expect(moduleRef.get(LlmProvider)).toBeInstanceOf(RedactingLlmProvider);
     expect(moduleRef.get(AiPrompts)).toBeInstanceOf(AiPrompts);
     await moduleRef.close();
   });
@@ -42,7 +42,11 @@ describe('AiModule', () => {
             SEARCH_MODE: SearchMode.Hybrid,
           },
         }),
-        AiModule.forRoot({ usage: InMemoryAiUsage, embeddings: true }),
+        AiModule.forRoot({
+          usage: InMemoryAiUsage,
+          embeddings: true,
+          redactPersonalData: false,
+        }),
         SearchModule.forRoot(),
       ],
     }).compile();

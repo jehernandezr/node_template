@@ -9,4 +9,9 @@ export interface AiModuleOptions {
    * search. It then requires `VOYAGE_API_KEY`.
    */
   readonly embeddings?: boolean;
+  /**
+   * Whether the model sees placeholders instead of the emails, phones, card and identity numbers of the conversation
+   * (`RedactingLlmProvider`). On unless a service turns it off, for example one whose prompts need the real values.
+   */
+  readonly redactPersonalData?: boolean;
 }
