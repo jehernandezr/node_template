@@ -3,6 +3,7 @@ import {
   FilesErrorCode,
   FilesEvent,
   FileStatus,
+  RecordClass,
   FilesLimits,
   type UploadIntent,
 } from '@contracts/files';
@@ -422,6 +423,30 @@ describe('file flow', () => {
           data: expect.objectContaining({ fileId: stored.id }),
         }),
       ]);
+    });
+
+    it('keeps an accounting support locked ten calendar years and shows its kind of record', async () => {
+      const harness = new FilesHarness();
+      const now = harness.clock.now();
+
+      const stored = await harness.inTenant(FilesHarness.TENANT, () =>
+        harness.storeDocument.execute({
+          tenantId: FilesHarness.TENANT,
+          createdBy: FilesHarness.ANA,
+          fileName: 'invoices-2026-11.json',
+          contentType: 'application/json',
+          contentBase64: Buffer.from(bytes).toString('base64'),
+          recordClass: RecordClass.AccountingSupport,
+        }),
+      );
+      const tenYears = new Date(now.getTime());
+      tenYears.setUTCFullYear(now.getUTCFullYear() + 10);
+
+      expect(stored).toMatchObject({
+        recordClass: RecordClass.AccountingSupport,
+        lockedUntil: tenYears.toISOString(),
+        deleteAfter: tenYears.toISOString(),
+      });
     });
 
     it('cannot be deleted until its lock ends, when its retention deletes it', async () => {

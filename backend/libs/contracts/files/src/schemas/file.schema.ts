@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema, UserRefSchema } from '@contracts/platform';
 import { FilesLimits } from '../constants/files.constants.ts';
-import { FileRejection, FileStatus } from '../enums/files.enum.ts';
+import { FileRejection, FileStatus, RecordClass } from '../enums/files.enum.ts';
 import type {
   CreateUploadIntentRequest,
   EraseFilesUserInput,
@@ -38,6 +38,12 @@ const Sha256Schema = z
   .regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/)
   .describe('Standard base64 of a SHA-256 digest.');
 
+export const RecordClassSchema = z
+  .enum(RecordClass)
+  .describe(
+    'Kind of legal record of a stored document, which sets its lock.',
+  ) satisfies z.ZodType<RecordClass>;
+
 export const FileRejectionSchema = z
   .enum(FileRejection)
   .describe('Why a file was rejected.') satisfies z.ZodType<FileRejection>;
@@ -56,6 +62,7 @@ export const StoredFileViewSchema = z
     deleteAfter: TimestampSchema.optional(),
     rejection: FileRejectionSchema.optional(),
     lockedUntil: TimestampSchema.optional(),
+    recordClass: RecordClassSchema.optional(),
   })
   .describe(
     'Metadata of a file of the organization.',
@@ -157,8 +164,14 @@ export const StoreDocumentInputSchema = z
       .base64()
       .min(1)
       .max(Math.ceil(FilesLimits.documentMaxBytes / 3) * 4),
-    lockDays: z.int().min(1).max(FilesLimits.lockMaxDays),
+    lockDays: z.int().min(1).max(FilesLimits.lockMaxDays).optional(),
+    recordClass: RecordClassSchema.optional(),
   })
+  .refine(
+    (input) =>
+      (input.lockDays === undefined) !== (input.recordClass === undefined),
+    { message: 'Give either lockDays or recordClass.' },
+  )
   .describe(
-    'A document another service generated, its tenant, the person it is about and the days of its compliance lock.',
+    'A document another service generated, its tenant, the person it is about and its compliance lock, in days or by kind of record.',
   ) satisfies z.ZodType<StoreDocumentInput>;

@@ -47,4 +47,12 @@ export class FileRecordEntity extends AuditedEntity {
 
   @Column({ type: 'timestamptz', name: 'locked_until', nullable: true })
   lockedUntil!: Date | null;
+
+  @Column({
+    type: 'varchar',
+    length: 32,
+    name: 'record_class',
+    nullable: true,
+  })
+  recordClass!: string | null;
 }

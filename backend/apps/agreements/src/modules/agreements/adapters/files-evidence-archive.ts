@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { AgreementsLimits } from '@contracts/agreements';
-import { StoreDocumentRpc } from '@contracts/files';
+import { RecordClass, StoreDocumentRpc } from '@contracts/files';
 import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { RpcOutcomeKind } from '@platform/primitives';
 import type { Acceptance } from '../domain/acceptance.ts';
 import { EvidenceArchive } from '../ports/evidence-archive.ts';
 
 /**
- * `EvidenceArchive` through `files.documents.store.v1`: files keeps the PDF under an S3 compliance lock for
- * `AgreementsLimits.evidenceLockDays`. The acceptance id is the idempotency key, so a retried delivery gets the file
+ * `EvidenceArchive` through `files.documents.store.v1`: files keeps the PDF under an S3 compliance lock for the years
+ * of `RecordClass.AgreementEvidence`. The acceptance id is the idempotency key, so a retried delivery gets the file
  * the first call stored. The person who accepted is its author, under the tenant the acceptance is kept in.
  */
 @Injectable()
@@ -33,7 +32,7 @@ export class FilesEvidenceArchive extends EvidenceArchive {
         fileName: `acceptance-${acceptance.id}.pdf`,
         contentType: 'application/pdf',
         contentBase64: Buffer.from(pdf).toString('base64'),
-        lockDays: AgreementsLimits.evidenceLockDays,
+        recordClass: RecordClass.AgreementEvidence,
       },
       { idempotencyKey: acceptance.id },
     );

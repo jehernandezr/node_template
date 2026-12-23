@@ -6,6 +6,9 @@ import { Column, Entity, Index } from 'typeorm';
 @Index('invoices_tenant_number_key', ['tenantId', 'number'], { unique: true })
 @Index('invoices_tenant_status_idx', ['tenantId', 'status', 'id'])
 @Index('invoices_collection_idx', ['nextCollectionAt'])
+@Index('invoices_unarchived_idx', ['issuedAt'], {
+  where: '"archived_file_id" IS NULL',
+})
 export class InvoiceEntity extends AuditedEntity {
   @Column({ type: 'varchar', length: 32, name: 'number', nullable: false })
   number!: string;
@@ -36,4 +39,7 @@ export class InvoiceEntity extends AuditedEntity {
 
   @Column({ type: 'timestamptz', name: 'next_collection_at', nullable: true })
   nextCollectionAt!: Date | null;
+
+  @Column({ type: 'uuid', name: 'archived_file_id', nullable: true })
+  archivedFileId!: string | null;
 }

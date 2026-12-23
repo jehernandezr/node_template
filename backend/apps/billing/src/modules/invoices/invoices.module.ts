@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { ArchiveInvoiceMonthsUseCase } from './application/archive-invoice-months.use-case.ts';
+import { ArchiveInvoiceMonthsJob } from './handlers/archive-invoice-months.job.ts';
 import { CollectInvoiceUseCase } from './application/collect-invoice.use-case.ts';
 import { CloseInvoicePeriodsJob } from './handlers/close-invoice-periods.job.ts';
 import { CloseInvoicePeriodsUseCase } from './application/close-invoice-periods.use-case.ts';
@@ -9,12 +11,14 @@ import { IssueInvoiceUseCase } from './application/issue-invoice.use-case.ts';
 import { ReconcilePaymentsUseCase } from './application/reconcile-payments.use-case.ts';
 import { RecordPaymentNoticeUseCase } from './application/record-payment-notice.use-case.ts';
 import { SettleInvoiceUseCase } from './application/settle-invoice.use-case.ts';
+import { InvoiceArchive } from './ports/invoice-archive.ts';
 import { InvoiceMaintenance } from './ports/invoice-maintenance.ts';
 import { InvoiceNumbering } from './ports/invoice-numbering.ts';
 import { InvoiceRepository } from './ports/invoice.repository.ts';
 import { InvoiceLineEntity } from './adapters/entities/invoice-line.entity.ts';
 import { InvoiceSequenceEntity } from './adapters/entities/invoice-sequence.entity.ts';
 import { InvoiceEntity } from './adapters/entities/invoice.entity.ts';
+import { FilesInvoiceArchive } from './adapters/files-invoice-archive.ts';
 import { TypeOrmInvoiceMaintenance } from './adapters/typeorm-invoice-maintenance.ts';
 import { TypeOrmInvoiceNumbering } from './adapters/typeorm-invoice-numbering.ts';
 import { TypeOrmInvoiceRepository } from './adapters/typeorm-invoice.repository.ts';
@@ -27,7 +31,10 @@ import { UsageModule } from '../usage/usage.module.ts';
 import { invoiceShardMigrations } from './adapters/migrations/index.ts';
 import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.manifest.ts';
 
-/** Invoices: period closing, numbering, charging, its result and its reconciliation with the provider settlement. */
+/**
+ * Invoices: period closing, numbering, charging, its result, its reconciliation with the provider settlement and the
+ * archive of closed months.
+ */
 @Module({
   imports: [
     PaymentsModule,
@@ -43,6 +50,7 @@ import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.mani
     { provide: InvoiceRepository, useClass: TypeOrmInvoiceRepository },
     { provide: InvoiceNumbering, useClass: TypeOrmInvoiceNumbering },
     { provide: InvoiceMaintenance, useClass: TypeOrmInvoiceMaintenance },
+    { provide: InvoiceArchive, useClass: FilesInvoiceArchive },
     IssueInvoiceUseCase,
     SettleInvoiceUseCase,
     RecordPaymentNoticeUseCase,
@@ -50,6 +58,8 @@ import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.mani
     CollectInvoiceUseCase,
     CloseInvoicePeriodsUseCase,
     CloseInvoicePeriodsJob,
+    ArchiveInvoiceMonthsUseCase,
+    ArchiveInvoiceMonthsJob,
     LocalInvoicesFacade,
     { provide: InvoicesFacade, useExisting: LocalInvoicesFacade },
     InvoicesInternalHandler,

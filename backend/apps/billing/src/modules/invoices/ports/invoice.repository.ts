@@ -61,4 +61,27 @@ export abstract class InvoiceRepository {
     to: Date,
     limit: number,
   ): Promise<readonly PaidInvoice[]>;
+
+  /**
+   * The invoices issued in a window that no archive holds yet, oldest first.
+   * @param from Start of the window.
+   * @param before End of the window, excluded.
+   * @param limit Most invoices to return.
+   * @returns The invoices, with their lines.
+   */
+  abstract unarchived(
+    from: Date,
+    before: Date,
+    limit: number,
+  ): Promise<readonly Invoice[]>;
+
+  /**
+   * Records the archive that now holds some invoices of the tenant.
+   * @param invoiceIds Invoices the archive holds.
+   * @param fileId Stored file of the archive.
+   */
+  abstract markArchived(
+    invoiceIds: readonly string[],
+    fileId: string,
+  ): Promise<void>;
 }

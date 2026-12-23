@@ -200,8 +200,7 @@
       "userAgentMax": 512,
       "codeLength": 6,
       "codeTtlMinutes": 10,
-      "codeAttemptsMax": 5,
-      "evidenceLockDays": 3650
+      "codeAttemptsMax": 5
     }
   },
   "schemas": {

@@ -5,9 +5,11 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { In, LessThanOrEqual } from 'typeorm';
+import { In, IsNull, LessThan, LessThanOrEqual } from 'typeorm';
+import { ArchiveMonth } from '../domain/archive-month.ts';
 import {
   InvoiceMaintenance,
+  type TenantArchiveMonth,
   type TenantInvoice,
 } from '../ports/invoice-maintenance.ts';
 import { InvoiceEntity } from './entities/invoice.entity.ts';
@@ -45,5 +47,39 @@ export class TypeOrmInvoiceMaintenance extends InvoiceMaintenance {
       tenantId: row.tenantId,
       invoiceId: row.id,
     }));
+  }
+
+  /**
+   * Finds in each shard the oldest invoices issued before `before` without an archive, excluding fenced tenants, and
+   * keeps one entry per tenant and month.
+   * @param before Instant the invoices were issued before.
+   * @param limit Most invoices to read per shard.
+   * @returns The tenant months of all shards, oldest first within each one.
+   */
+  override async unarchivedMonths(
+    before: Date,
+    limit: number,
+  ): Promise<readonly TenantArchiveMonth[]> {
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.find(InvoiceEntity, {
+        select: { id: true, tenantId: true, issuedAt: true },
+        where: {
+          archivedFileId: IsNull(),
+          issuedAt: LessThan(before),
+          tenantId: TenantWriteFence.unfencedTenant(),
+        },
+        order: { issuedAt: 'ASC', id: 'ASC' },
+        take: limit,
+      }),
+    );
+    const months = new Map<string, TenantArchiveMonth>();
+    for (const row of AcrossShards.rows(outcome)) {
+      const month = ArchiveMonth.of(row.issuedAt);
+      months.set(`${row.tenantId}/${month.label}`, {
+        tenantId: row.tenantId,
+        month,
+      });
+    }
+    return [...months.values()];
   }
 }

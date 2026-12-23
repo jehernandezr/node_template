@@ -23,6 +23,7 @@ import {
   UsageMetric,
   type UsageOverview,
 } from '@contracts/billing';
+import { RecordClass } from '@contracts/files';
 import { IdentityEvent, MembershipChangeKind } from '@contracts/identity';
 import {
   TenantPlacementStatus,
@@ -58,6 +59,7 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
+import { ArchiveInvoiceMonthsJob } from '../modules/invoices/handlers/archive-invoice-months.job.ts';
 import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.ts';
 import { IssueInvoiceUseCase } from '../modules/invoices/application/issue-invoice.use-case.ts';
 import { SettleInvoiceUseCase } from '../modules/invoices/application/settle-invoice.use-case.ts';
@@ -82,6 +84,7 @@ const TENANT_F = BillingTestApp.TENANT_F;
 const TENANT_G = BillingTestApp.TENANT_G;
 const TENANT_H = BillingTestApp.TENANT_H;
 const TENANT_I = BillingTestApp.TENANT_I;
+const TENANT_J = BillingTestApp.TENANT_J;
 const MISSING_PLAN = ids.next().toString();
 const UNKNOWN_ATTEMPT = ids.next().toString();
 const TODAY_UTC = `(now() AT TIME ZONE 'UTC')::date`;
@@ -787,6 +790,46 @@ new ContainerRuntime(process.env).describeIfAvailable(
           state: 'open',
         });
         expect(resolved).toMatchObject({ value: { changed: true } });
+      });
+
+      it('archives the invoices of a closed month once, under the lock of an accounting support', async () => {
+        await open(TENANT_J);
+        await issueOverdue(TENANT_J, 40);
+        const issued = await inTenant(TENANT_J, () =>
+          app.get(IssueInvoiceUseCase).execute(TENANT_J, today()),
+        );
+        await app.rowsOf(
+          TENANT_J,
+          `UPDATE invoices SET issued_at = issued_at - interval '70 days' WHERE tenant_id = '${TENANT_J}'`,
+        );
+
+        await app.get(ArchiveInvoiceMonthsJob).run(JobContexts.live());
+        await app.get(ArchiveInvoiceMonthsJob).run(JobContexts.live());
+
+        const stored = [...app.files.documents.entries()].filter(
+          ([, document]) => document.tenantId === TENANT_J,
+        );
+        const [fileId, document] = stored[0] ?? [];
+        const content = JSON.parse(
+          Buffer.from(String(document?.contentBase64), 'base64').toString(
+            'utf8',
+          ),
+        ) as { invoices: { id: string }[] };
+        expect(stored).toHaveLength(1);
+        expect(document).toMatchObject({
+          recordClass: RecordClass.AccountingSupport,
+          contentType: 'application/json',
+          createdBy: { userId: TENANT_J, homeTenantId: TENANT_J },
+        });
+        expect(content.invoices.map((invoice) => invoice.id)).toEqual([
+          issued?.id,
+        ]);
+        await expect(
+          app.rowsOf(
+            TENANT_J,
+            `SELECT archived_file_id FROM invoices WHERE tenant_id = '${TENANT_J}'`,
+          ),
+        ).resolves.toEqual([{ archived_file_id: fileId }]);
       });
 
       it('reactivates a suspended tenant when its failed invoices are paid at the same time', async () => {

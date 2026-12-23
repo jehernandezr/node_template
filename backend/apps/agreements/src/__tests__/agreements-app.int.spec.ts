@@ -6,7 +6,6 @@ import {
   AgreementType,
   AgreementsErrorCode,
   AgreementsEvent,
-  AgreementsLimits,
   AudienceKind,
   CheckPendingAgreementsRpc,
   PublishAgreementVersionRpc,
@@ -17,6 +16,7 @@ import {
   type PendingAgreements,
   type PublishAgreementVersionInput,
 } from '@contracts/agreements';
+import { RecordClass } from '@contracts/files';
 import { Permission } from '@contracts/identity';
 import { EmailTemplate } from '@contracts/notifications';
 import {
@@ -247,7 +247,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         tenantId: TENANT_B,
         createdBy: { userId: ANA, homeTenantId: TENANT_B },
         contentType: 'application/pdf',
-        lockDays: AgreementsLimits.evidenceLockDays,
+        recordClass: RecordClass.AgreementEvidence,
       });
       expect(
         Buffer.from(document?.contentBase64 ?? '', 'base64').toString('latin1'),

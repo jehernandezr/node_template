@@ -23,3 +23,15 @@ export const FilesLimits = {
   /** Longest object key the storage reports, in characters. */
   storageKeyMax: 1024,
 } as const;
+
+/**
+ * Years a document of each `RecordClass` stays under its compliance lock, counted from when it is stored. The keys are
+ * the members of `RecordClass` in camelCase. In Colombia books and papers of commerce are kept ten years (Law 962 of
+ * 2005, article 28) and tax proofs for the term the return becomes final (Tax Statute, article 632), at most six years.
+ */
+export const RecordRetentionYears = {
+  accountingBook: 10,
+  accountingSupport: 10,
+  taxRecord: 6,
+  agreementEvidence: 10,
+} as const;

@@ -19,6 +19,14 @@
         { "name": "Malware", "value": "malware" }
       ]
     },
+    "RecordClass": {
+      "values": [
+        { "name": "AccountingBook", "value": "accounting_book" },
+        { "name": "AccountingSupport", "value": "accounting_support" },
+        { "name": "TaxRecord", "value": "tax_record" },
+        { "name": "AgreementEvidence", "value": "agreement_evidence" }
+      ]
+    },
     "FilesErrorCode": {
       "values": [
         { "name": "FileNotFound", "value": "FILES.FILE.NOT_FOUND" },
@@ -114,6 +122,12 @@
       "documentMaxBytes": 131072,
       "lockMaxDays": 3650,
       "storageKeyMax": 1024
+    },
+    "RecordRetentionYears": {
+      "accountingBook": 10,
+      "accountingSupport": 10,
+      "taxRecord": 6,
+      "agreementEvidence": 10
     }
   },
   "schemas": {
@@ -126,6 +140,16 @@
       "type": "string",
       "enum": ["mismatch", "malware"],
       "description": "Why a file was rejected."
+    },
+    "RecordClass": {
+      "type": "string",
+      "enum": [
+        "accounting_book",
+        "accounting_support",
+        "tax_record",
+        "agreement_evidence"
+      ],
+      "description": "Kind of legal record of a stored document, which sets its lock."
     },
     "StoredFileView": {
       "type": "object",
@@ -164,7 +188,8 @@
         "rejection": { "$ref": "#/schemas/FileRejection" },
         "lockedUntil": {
           "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
-        }
+        },
+        "recordClass": { "$ref": "#/schemas/RecordClass" }
       },
       "required": [
         "id",
@@ -376,18 +401,18 @@
           "contentEncoding": "base64",
           "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
         },
-        "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
+        "lockDays": { "type": "integer", "minimum": 1, "maximum": 3650 },
+        "recordClass": { "$ref": "#/schemas/RecordClass" }
       },
       "required": [
         "tenantId",
         "createdBy",
         "fileName",
         "contentType",
-        "contentBase64",
-        "lockDays"
+        "contentBase64"
       ],
       "additionalProperties": false,
-      "description": "A document another service generated, its tenant, the person it is about and the days of its compliance lock."
+      "description": "A document another service generated, its tenant, the person it is about and its compliance lock, in days or by kind of record."
     }
   },
   "routes": [

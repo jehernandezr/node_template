@@ -1,4 +1,4 @@
-import type { FileRejection, FileStatus } from '@contracts/files';
+import type { FileRejection, FileStatus, RecordClass } from '@contracts/files';
 import { FileRecord } from '../domain/file-record.ts';
 import { FileRecordEntity } from './entities/file-record.entity.ts';
 
@@ -32,6 +32,9 @@ export class FileRecordMapper {
         : { rejection: row.rejection as FileRejection }),
       ...(row.deleteAfter === null ? {} : { deleteAfter: row.deleteAfter }),
       ...(row.lockedUntil === null ? {} : { lockedUntil: row.lockedUntil }),
+      ...(row.recordClass === null
+        ? {}
+        : { recordClass: row.recordClass as RecordClass }),
       ...(row.version === undefined ? {} : { version: row.version }),
       ...(uploaderErased ? { uploaderErased } : {}),
     });
@@ -62,6 +65,7 @@ export class FileRecordMapper {
     row.rejection = state.rejection ?? null;
     row.deleteAfter = state.deleteAfter ?? null;
     row.lockedUntil = state.lockedUntil ?? null;
+    row.recordClass = state.recordClass ?? null;
     if (state.version !== undefined) {
       row.version = state.version;
     }

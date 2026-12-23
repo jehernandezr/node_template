@@ -49,6 +49,30 @@ enum FileRejection {
   }
 }
 
+/// Kind of legal record of a stored document, which sets its lock.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum RecordClass {
+  accountingBook('accounting_book'),
+  accountingSupport('accounting_support'),
+  taxRecord('tax_record'),
+  agreementEvidence('agreement_evidence');
+
+  const RecordClass(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static RecordClass? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Public error codes of the `files` contract.
 ///
 /// Only includes codes with `public` audience: internal ones never

@@ -13,6 +13,8 @@ import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
 import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.ts';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.ts';
+import { ArchiveInvoiceMonthsJob } from '../../handlers/archive-invoice-months.job.ts';
+import { ArchiveInvoiceMonthsUseCase } from '../../application/archive-invoice-months.use-case.ts';
 import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.ts';
 import { CloseInvoicePeriodsUseCase } from '../../application/close-invoice-periods.use-case.ts';
 import { CollectInvoiceUseCase } from '../../application/collect-invoice.use-case.ts';
@@ -21,6 +23,7 @@ import { RecordPaymentNoticeUseCase } from '../../application/record-payment-not
 import { SettleInvoiceUseCase } from '../../application/settle-invoice.use-case.ts';
 import { Invoice } from '../../domain/invoice.ts';
 import { InMemoryInvoices } from './in-memory-invoices.ts';
+import { RecordingInvoiceArchive } from './recording-invoice-archive.ts';
 import { ScriptedPayments } from './scripted-payments.ts';
 import { SequentialInvoiceNumbering } from './sequential-invoice-numbering.ts';
 import { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.ts';
@@ -51,6 +54,7 @@ export class InvoicesHarness {
   readonly logger = new RecordingLogger();
   readonly alarms = new RecordingAlarmMetrics();
   private readonly ids = new SequentialIdGenerator();
+  readonly archive = new RecordingInvoiceArchive(this.ids);
 
   constructor(statuses: PaymentStatus[] = []) {
     this.payments = new ScriptedPayments(statuses);
@@ -136,6 +140,19 @@ export class InvoicesHarness {
         this.issueInvoice(),
         new TenantInvoiceMaintenance(InvoicesHarness.TENANT, this.invoices),
         this.collect(payments),
+        new TenantTestContext(this.logger).fanOut,
+        this.clock,
+      ),
+    );
+  }
+
+  /** The daily job that archives the invoices of closed months. */
+  archivingJob(): ArchiveInvoiceMonthsJob {
+    return new ArchiveInvoiceMonthsJob(
+      new ArchiveInvoiceMonthsUseCase(
+        new TenantInvoiceMaintenance(InvoicesHarness.TENANT, this.invoices),
+        this.invoices,
+        this.archive,
         new TenantTestContext(this.logger).fanOut,
         this.clock,
       ),

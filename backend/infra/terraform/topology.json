@@ -655,7 +655,7 @@
       "sagas",
       "tasks"
     ],
-    "billing": ["identity"],
+    "billing": ["files", "identity"],
     "files": ["billing", "identity"],
     "identity": [
       "agreements",

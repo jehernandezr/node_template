@@ -58,6 +58,23 @@ export class RendezvousInvoiceRepository extends InvoiceRepository {
     return this.inner.paidBetween(from, to, limit);
   }
 
+  /** Reads the unarchived invoices from the real repository. */
+  override unarchived(
+    from: Date,
+    before: Date,
+    limit: number,
+  ): Promise<readonly Invoice[]> {
+    return this.inner.unarchived(from, before, limit);
+  }
+
+  /** Marks the invoices archived in the real repository. */
+  override markArchived(
+    invoiceIds: readonly string[],
+    fileId: string,
+  ): Promise<void> {
+    return this.inner.markArchived(invoiceIds, fileId);
+  }
+
   /** The most transactions that were inside `any` at the same moment: 1 when a lock let them through one by one. */
   get mostAtOnce(): number {
     return this.most;

@@ -25,6 +25,7 @@ final class StoredFileView {
     this.deleteAfter,
     this.rejection,
     this.lockedUntil,
+    this.recordClass,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -55,6 +56,13 @@ final class StoredFileView {
         lockedUntil: json['lockedUntil'] == null
             ? null
             : DateTime.parse(json['lockedUntil'] as String),
+        recordClass: json['recordClass'] == null
+            ? null
+            : decodeEnum(
+                json['recordClass'],
+                RecordClass.tryParse,
+                'RecordClass',
+              ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid StoredFileView: $error', json);
@@ -86,6 +94,8 @@ final class StoredFileView {
 
   final DateTime? lockedUntil;
 
+  final RecordClass? recordClass;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -102,6 +112,7 @@ final class StoredFileView {
     if (rejection case final value?) 'rejection': value.wireCode,
     if (lockedUntil case final value?)
       'lockedUntil': value.toUtc().toIso8601String(),
+    if (recordClass case final value?) 'recordClass': value.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -122,7 +133,8 @@ final class StoredFileView {
           contractEquals(sha256, other.sha256) &&
           contractEquals(deleteAfter, other.deleteAfter) &&
           contractEquals(rejection, other.rejection) &&
-          contractEquals(lockedUntil, other.lockedUntil);
+          contractEquals(lockedUntil, other.lockedUntil) &&
+          contractEquals(recordClass, other.recordClass);
 
   @override
   int get hashCode => contractHash([
@@ -138,6 +150,7 @@ final class StoredFileView {
     deleteAfter,
     rejection,
     lockedUntil,
+    recordClass,
   ]);
 }
 
@@ -706,7 +719,7 @@ final class RestoreFilesUserResult {
   int get hashCode => contractHash([userId, restored]);
 }
 
-/// A document another service generated, its tenant, the person it is about and the days of its compliance lock.
+/// A document another service generated, its tenant, the person it is about and its compliance lock, in days or by kind of record.
 @immutable
 final class StoreDocumentInput {
   const StoreDocumentInput({
@@ -715,7 +728,8 @@ final class StoreDocumentInput {
     required this.fileName,
     required this.contentType,
     required this.contentBase64,
-    required this.lockDays,
+    this.lockDays,
+    this.recordClass,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -727,7 +741,16 @@ final class StoreDocumentInput {
         fileName: json['fileName'] as String,
         contentType: json['contentType'] as String,
         contentBase64: json['contentBase64'] as String,
-        lockDays: (json['lockDays'] as num).toInt(),
+        lockDays: json['lockDays'] == null
+            ? null
+            : (json['lockDays'] as num).toInt(),
+        recordClass: json['recordClass'] == null
+            ? null
+            : decodeEnum(
+                json['recordClass'],
+                RecordClass.tryParse,
+                'RecordClass',
+              ),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid StoreDocumentInput: $error', json);
@@ -744,7 +767,9 @@ final class StoreDocumentInput {
 
   final String contentBase64;
 
-  final int lockDays;
+  final int? lockDays;
+
+  final RecordClass? recordClass;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -753,7 +778,8 @@ final class StoreDocumentInput {
     'fileName': fileName,
     'contentType': contentType,
     'contentBase64': contentBase64,
-    'lockDays': lockDays,
+    'lockDays': ?lockDays,
+    if (recordClass case final value?) 'recordClass': value.wireCode,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -769,7 +795,8 @@ final class StoreDocumentInput {
           contractEquals(fileName, other.fileName) &&
           contractEquals(contentType, other.contentType) &&
           contractEquals(contentBase64, other.contentBase64) &&
-          contractEquals(lockDays, other.lockDays);
+          contractEquals(lockDays, other.lockDays) &&
+          contractEquals(recordClass, other.recordClass);
 
   @override
   int get hashCode => contractHash([
@@ -779,5 +806,6 @@ final class StoreDocumentInput {
     contentType,
     contentBase64,
     lockDays,
+    recordClass,
   ]);
 }
