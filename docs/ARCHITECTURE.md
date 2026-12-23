@@ -1465,6 +1465,22 @@ A real provider adapter comes with the first service that invoices Colombian cus
   - Events are verified with the SHA-256 of their listed properties, timestamp and events secret.
   - Wompi charges on approval and its API has no refunds, so `capture`, `refund`, `captureLater` and Bre-B are `UNSUPPORTED` there.
 
+**Approvals (maker-checker)** (the library and its tables are built; no service asks for approvals yet)
+
+`@platform/approvals` holds an action until enough people approve it:
+
+- `ApprovalPolicy` sets tiers per action. From an amount up, a tier needs a number of distinct approvers who hold a permission. A role's limit is the permission of the highest tier it can approve. A tier with zero approvers lets the action run at once.
+- `Approvals` is the flow for the tenant in scope:
+  - `request` opens the request with the maker, the subject, the amount and the payload the action runs with.
+  - `approve` adds an approval, and the request is `Approved` once it has enough.
+  - `reject` ends it at the first rejection.
+  - `cancel` is for the maker only.
+  - `expireDue` expires the requests that ran out of time; a service runs it from a job.
+  - `executed` records that the action ran, so it never runs twice.
+- The maker never decides on their own request, each approver counts once, and an expired request takes no decision. The errors are public (`PLATFORM.APPROVALS.*`), so the service shows them.
+- The action itself belongs to the service: when a decision returns `Approved`, it runs the action, usually as a saga, and then calls `executed`.
+- `TypeOrmApprovalRequests` keeps the requests in `approval_requests` of the service's shards with RLS. A decision is saved only at the version it was read, so of two approvers deciding at once the second gets `CONCURRENT_CHANGE` and reads again. A service opts in with `ApprovalTables`.
+
 **Scheduled jobs**
 
 ```ts
