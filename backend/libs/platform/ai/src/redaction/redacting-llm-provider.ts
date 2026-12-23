@@ -36,10 +36,63 @@ export class RedactingLlmProvider extends LlmProvider {
    */
   async complete(request: LlmRequest): Promise<LlmReply> {
     const session = new RedactionSession();
-    const messages = request.messages.map((message) =>
-      this.redactMessage(message, session),
+    const reply = await this.inner.complete(
+      this.redactRequest(request, session),
     );
-    const reply = await this.inner.complete({ ...request, messages });
+    return RedactingLlmProvider.restoreReply(reply, session);
+  }
+
+  /**
+   * Streams the turn without the personal data and restores it in each piece of text. A piece that ends inside a
+   * placeholder is held until the placeholder closes, so the client never sees half of one.
+   * @param request Model, system prompt, conversation, tools and output schema.
+   * @param onText Receives the restored text, in order.
+   * @returns The answer with the real values.
+   * @throws AiError what the inner provider throws.
+   */
+  override async stream(
+    request: LlmRequest,
+    onText: (delta: string) => void,
+  ): Promise<LlmReply> {
+    const session = new RedactionSession();
+    let held = '';
+    const reply = await this.inner.stream(
+      this.redactRequest(request, session),
+      (delta) => {
+        held += delta;
+        const open = held.lastIndexOf('[');
+        const cut =
+          open >= 0 && !held.includes(']', open) && held.length - open <= 32
+            ? open
+            : held.length;
+        if (cut > 0) {
+          onText(session.restore(held.slice(0, cut)));
+          held = held.slice(cut);
+        }
+      },
+    );
+    if (held.length > 0) {
+      onText(session.restore(held));
+    }
+    return RedactingLlmProvider.restoreReply(reply, session);
+  }
+
+  private redactRequest(
+    request: LlmRequest,
+    session: RedactionSession,
+  ): LlmRequest {
+    return {
+      ...request,
+      messages: request.messages.map((message) =>
+        this.redactMessage(message, session),
+      ),
+    };
+  }
+
+  private static restoreReply(
+    reply: LlmReply,
+    session: RedactionSession,
+  ): LlmReply {
     return {
       ...reply,
       message: {

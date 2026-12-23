@@ -3,6 +3,7 @@ import { transformJSONSchema } from '@anthropic-ai/sdk/lib/transform-json-schema
 import type {
   BetaContentBlock,
   BetaContentBlockParam,
+  BetaMessage,
   MessageCreateParamsNonStreaming,
   BetaMessageParam,
   BetaStopReason,
@@ -49,6 +50,31 @@ export class AnthropicLlmProvider extends LlmProvider {
       .catch((error: unknown) => {
         throw AnthropicLlmProvider.errorOf(error);
       });
+    return AnthropicLlmProvider.replyOf(message);
+  }
+
+  /**
+   * Streams the answer with the SDK's message stream, passing each text delta on, and returns the final message.
+   * @param request Model, system prompt, conversation, tools and output schema.
+   * @param onText Receives each text delta, in order.
+   * @returns The whole answer and its usage.
+   * @throws AiError `PROVIDER_UNAVAILABLE`, `REQUEST_REJECTED`.
+   */
+  override async stream(
+    request: LlmRequest,
+    onText: (delta: string) => void,
+  ): Promise<LlmReply> {
+    const stream = this.client.beta.messages.stream(
+      AnthropicLlmProvider.paramsOf(request),
+    );
+    stream.on('text', (delta) => onText(delta));
+    const message = await stream.finalMessage().catch((error: unknown) => {
+      throw AnthropicLlmProvider.errorOf(error);
+    });
+    return AnthropicLlmProvider.replyOf(message);
+  }
+
+  private static replyOf(message: BetaMessage): LlmReply {
     return {
       message: {
         role: LlmRole.Assistant,

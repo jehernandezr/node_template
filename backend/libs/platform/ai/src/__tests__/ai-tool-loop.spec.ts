@@ -72,6 +72,21 @@ describe('AiToolLoop', () => {
     expect(usage.entries).toHaveLength(2);
   });
 
+  it('streams the text of each turn to the client when asked', async () => {
+    const { conversation, loop } = setup([
+      ScriptedLlmProvider.toolCall('call-1', 'find_order', { orderId: '42' }),
+      ScriptedLlmProvider.text('Order 42 has shipped.'),
+    ]);
+    const deltas: string[] = [];
+
+    const outcome = await loop.run(context, conversation, (delta) =>
+      deltas.push(delta),
+    );
+
+    expect(deltas).toEqual(['Order 42 has shipped.']);
+    expect(outcome.answer).toBe('Order 42 has shipped.');
+  });
+
   it('sends a bad input, an unknown tool or a failure back as an error result', async () => {
     const { provider, loop, conversation } = setup([
       {

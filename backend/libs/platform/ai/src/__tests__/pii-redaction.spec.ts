@@ -110,4 +110,42 @@ describe('RedactingLlmProvider', () => {
       },
     ]);
   });
+
+  it('streams restored text and never cuts a placeholder in half', async () => {
+    const chunks = ['Writing to [EM', 'AIL_1] now', ', and [not a tag'];
+    class ChunkedProvider extends ScriptedLlmProvider {
+      override async stream(
+        request: Parameters<ScriptedLlmProvider['stream']>[0],
+        onText: (delta: string) => void,
+      ) {
+        const reply = await this.complete(request);
+        chunks.forEach((chunk) => onText(chunk));
+        return reply;
+      }
+    }
+    const provider = new RedactingLlmProvider(
+      new ChunkedProvider([ScriptedLlmProvider.text(chunks.join(''))]),
+    );
+    const deltas: string[] = [];
+
+    const reply = await provider.stream(
+      {
+        model: AiModel.Fast,
+        system: 'Support agent',
+        messages: [LlmMessages.user('My email is ana@x.co')],
+        maxTokens: 100,
+      },
+      (delta) => deltas.push(delta),
+    );
+
+    expect(deltas).toEqual([
+      'Writing to ',
+      'ana@x.co now',
+      ', and ',
+      '[not a tag',
+    ]);
+    expect(LlmMessages.textOf(reply.message)).toBe(
+      'Writing to ana@x.co now, and [not a tag',
+    );
+  });
 });

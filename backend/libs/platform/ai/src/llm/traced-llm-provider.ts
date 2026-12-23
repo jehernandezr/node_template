@@ -30,10 +30,31 @@ export class TracedLlmProvider extends LlmProvider {
    * @throws AiError what the inner provider throws, after recording it on the span.
    */
   complete(request: LlmRequest): Promise<LlmReply> {
+    return this.traced(request, () => this.inner.complete(request));
+  }
+
+  /**
+   * Streams the call inside its span; the span ends when the whole answer is in.
+   * @param request Model, system prompt, conversation, tools and output schema.
+   * @param onText Receives each new piece of text, in order.
+   * @returns The inner provider's answer.
+   * @throws AiError what the inner provider throws, after recording it on the span.
+   */
+  override stream(
+    request: LlmRequest,
+    onText: (delta: string) => void,
+  ): Promise<LlmReply> {
+    return this.traced(request, () => this.inner.stream(request, onText));
+  }
+
+  private traced(
+    request: LlmRequest,
+    call: () => Promise<LlmReply>,
+  ): Promise<LlmReply> {
     return this.tracing.withSpan(
       `chat ${request.model}`,
       async (span) => {
-        const reply = await this.inner.complete(request);
+        const reply = await call();
         span.setAttributes({
           [GenAiAttribute.ResponseModel]: reply.model,
           [GenAiAttribute.ResponseFinishReasons]: [reply.stopReason],
