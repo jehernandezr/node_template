@@ -21,6 +21,7 @@ import { configErrorCatalog } from '@platform/config';
 import { filesErrorCatalog } from '@platform/files';
 import { keysErrorCatalog } from '@platform/keys';
 import { pricingErrorCatalog } from '@platform/pricing';
+import { analyticsErrorCatalog } from '@platform/analytics';
 import { approvalErrorCatalog } from '@platform/approvals';
 import { einvoicingErrorCatalog } from '@platform/einvoicing';
 import { paymentGatewayErrorCatalog } from '@platform/payment-gateway';
@@ -49,6 +50,7 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   filesErrorCatalog,
   keysErrorCatalog,
   pricingErrorCatalog,
+  analyticsErrorCatalog,
   approvalErrorCatalog,
   einvoicingErrorCatalog,
   paymentGatewayErrorCatalog,
