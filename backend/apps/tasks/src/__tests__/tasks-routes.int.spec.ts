@@ -1,4 +1,4 @@
-import { Permission } from '@contracts/identity';
+import { Permission, PlanFeature } from '@contracts/identity';
 import { PlatformErrorCode, type RouteDefinition } from '@contracts/platform';
 import {
   TaskStatus,
@@ -35,6 +35,7 @@ interface TaskPage {
 const BODIES: Partial<Record<string, unknown>> = {
   [TasksRoute.CreateTask]: { title: 'Review access' },
   [TasksRoute.UpdateTask]: { title: 'Access reviewed' },
+  [TasksRoute.AskAssistant]: { question: 'What is open?' },
 };
 
 new ContainerRuntime(process.env).describeIfAvailable(
@@ -78,6 +79,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           permissions: Object.values(Permission).filter((permission) =>
             permissions.includes(permission),
           ),
+          features: [PlanFeature.AiAssistant],
         }),
       call,
     }).describe();
@@ -110,6 +112,35 @@ new ContainerRuntime(process.env).describeIfAvailable(
       expect(afterDelete.body).toMatchObject({
         code: TasksErrorCode.TaskNotFound,
       });
+    });
+
+    it('answers through the assistant only when the plan includes it', async () => {
+      const withoutFeature = await app.clientOf({
+        userId: ids.next().toString(),
+        tenantId: TENANT,
+        permissions: [Permission.TasksRead],
+      });
+      const withFeature = await app.clientOf({
+        userId: ids.next().toString(),
+        tenantId: TENANT,
+        permissions: [Permission.TasksRead],
+        features: [PlanFeature.AiAssistant],
+      });
+      const body = { question: 'What is open?' };
+
+      const refused = await withoutFeature.post('/v1/assistant/answers', {
+        body,
+      });
+      const answered = await withFeature.post('/v1/assistant/answers', {
+        body,
+      });
+
+      expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({
+        code: PlatformErrorCode.AccessFeatureNotIncluded,
+      });
+      expect(answered.status).toBe(200);
+      expect(answered.body).toEqual({ answer: '', taskIds: [] });
     });
 
     it('finds a task by the stem of a Spanish word', async () => {
