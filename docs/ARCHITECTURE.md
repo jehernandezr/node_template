@@ -778,7 +778,7 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 - `RedactingLlmProvider`, on by default in `AiModule` (`redactPersonalData: false` turns it off), replaces emails, phone numbers, card numbers that pass the Luhn check and labelled identity numbers in the conversation with placeholders such as `[EMAIL_1]` before the call, and puts the values back in the answer and the tool inputs, also across streamed pieces. Each call scans the conversation from its start, so a value keeps its placeholder across turns. Names and addresses are not detected.
 - If the model refuses a request (`stop_reason: refusal`), the server fallback (`fallbacks: "default"`) is used and the case is recorded.
 - Timeout, circuit breaker, bulkhead to respect the provider's rate limit and fallback to another adapter.
-- Record of each interaction (prompt, version, response, tools used) with configurable retention and auditing.
+- Each call of `AiPrompts` and `AiToolLoop` goes to the service's `AiInteractionLog` when `AiModule` gets one (`interactions`): tenant, user, purpose (prompt id and version), model, the last user text and the answer redacted with `PiiRedactor`, the names of the tools asked for, the stop reason and the tokens. `TypeOrmAiInteractionLog` keeps them in `ai_interactions` (`AiInteractionTables`) under the tenant of the call; `AiInteractionRetentionJob` deletes them after 90 days by default, and the service's user erasure calls `forgetUser`. Both delete across tenants in a maintenance session.
 
 **Observability and quality**
 

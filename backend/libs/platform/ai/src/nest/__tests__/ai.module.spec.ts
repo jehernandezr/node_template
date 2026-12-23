@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
+import { Clock } from '@platform/kernel';
 import { KernelModule } from '@platform/kernel/nest';
 import {
   EmbeddingProvider,
@@ -12,11 +13,15 @@ import { AnthropicLlmProvider } from '../../anthropic/anthropic-llm-provider.ts'
 import { LlmBatches } from '../../batches/llm-batches.ts';
 import { ScriptedLlmBatches } from '../../batches/scripted-llm-batches.ts';
 import { AiProviderKind } from '../../ai-provider-kind.enum.ts';
+import { AiErrorCode } from '../../errors/ai-error-code.enum.ts';
 import { VoyageEmbeddingProvider } from '../../embeddings/voyage-embedding-provider.ts';
+import { AiInteractionLog } from '../../interactions/ai-interaction-log.ts';
+import { InMemoryAiInteractionLog } from '../../interactions/in-memory-ai-interaction-log.ts';
 import { LlmProvider } from '../../llm/llm-provider.ts';
 import { AiPrompts } from '../../prompts/ai-prompts.ts';
 import { RedactingLlmProvider } from '../../redaction/redacting-llm-provider.ts';
 import { InMemoryAiUsage } from '../../usage/in-memory-ai-usage.ts';
+import { TicketSummaryPrompt } from '../../__tests__/utils/index.ts';
 import { AiModule } from '../ai.module.ts';
 
 const KEY = 'k'.repeat(8);
@@ -34,6 +39,41 @@ describe('AiModule', () => {
     expect(moduleRef.get(LlmProvider)).toBeInstanceOf(RedactingLlmProvider);
     expect(moduleRef.get(LlmBatches)).toBeInstanceOf(ScriptedLlmBatches);
     expect(moduleRef.get(AiPrompts)).toBeInstanceOf(AiPrompts);
+    await moduleRef.close();
+  });
+
+  it('keeps the calls in the interaction log the service builds', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        KernelModule,
+        ConfigModule.forRoot({ env: {} }),
+        AiModule.forRoot({
+          usage: InMemoryAiUsage,
+          interactions: {
+            useFactory: (clock: Clock) => new InMemoryAiInteractionLog(clock),
+            inject: [Clock],
+          },
+        }),
+      ],
+    }).compile();
+    const log = moduleRef.get(AiInteractionLog);
+
+    await expect(
+      moduleRef
+        .get(AiPrompts)
+        .run(
+          { tenantId: 'tenant-a', userId: null },
+          new TicketSummaryPrompt(),
+          {
+            ticket: 'Card declined',
+          },
+        ),
+    ).rejects.toMatchObject({ code: AiErrorCode.InvalidOutput });
+
+    expect(log).toBeInstanceOf(InMemoryAiInteractionLog);
+    expect(
+      log instanceof InMemoryAiInteractionLog ? log.interactions : [],
+    ).toHaveLength(1);
     await moduleRef.close();
   });
 
