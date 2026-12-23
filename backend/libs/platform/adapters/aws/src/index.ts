@@ -9,6 +9,8 @@ export * from './aws-error-translator.ts';
 export * from './aws-messaging-names.ts';
 export * from './aws-operation.enum.ts';
 export * from './cloudfront/cloudfront-playback-access.ts';
+export * from './media/ivs-live-ingest.ts';
+export * from './media/mediaconvert-transcoder.ts';
 export * from './dead-letter-attribute.enum.ts';
 export * from './delivery-action.enum.ts';
 export * from './delivery-report.ts';

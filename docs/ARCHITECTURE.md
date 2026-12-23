@@ -1542,10 +1542,11 @@ A real provider adapter comes with the first service that invoices Colombian cus
 `@platform/media` turns uploads and live feeds into adaptive streams and controls who plays them:
 
 - `EncodingLadder.for` gives the renditions of a source: H.264 and AAC from 1080p down to 360p, never above the source, with the source's aspect ratio.
-- `MediaTranscoder` is the port to the transcoder (MediaConvert in AWS): a job writes CMAF segments for every rendition and the audio under one prefix, encrypted when it has a content id. `StreamingManifests` writes the HLS multivariant and media playlists and the DASH manifest over those same files, so a video is stored once for both.
+- `MediaTranscoder` is the port to the transcoder (MediaConvert in AWS): a job writes CMAF segments for every rendition and the audio under one prefix, encrypted when it has a content id. `StreamingManifests` writes the HLS multivariant and media playlists and the DASH manifest over those same files, so a video is stored once for both. `MediaConvertTranscoder` (`@platform/adapters-aws`) runs one CMAF group that writes the segments and its own `master.m3u8` and `master.mpd`, with SAMPLE-AES under the title's static key when it is encrypted.
 - `ContentKeys` is the DRM key exchange (SPEKE): `DerivedContentKeys` derives each title's key id, key and IV with HKDF from one master secret, for clear-key and HLS AES-128 playback. A commercial DRM service adds the Widevine, FairPlay and PlayReady licenses.
 - `PlaybackAccess.grant` opens every file under a prefix for at most a day with cookies on the media domain. `CloudFrontPlaybackAccess` signs CloudFront cookies with a custom policy; `SignedPlaybackAccess` signs HMAC cookies and checks them for local runs.
-- `LiveIngest` is the port to live channels (MediaLive and MediaPackage, or IVS): a channel takes an encoder's RTMP or SRT push with a stream key that can be rotated, and publishes under its playback prefix. `InMemoryLiveIngest` serves local runs.
+- `LiveIngest` is the port to live channels (MediaLive and MediaPackage, or IVS): a channel takes an encoder's RTMP or SRT push with a stream key that can be rotated, and publishes under its playback prefix. `InMemoryLiveIngest` serves local runs and `IvsLiveIngest` runs a standard low-latency IVS channel, with the protocol as a tag and the stream key read from IVS.
+- The `media-pipeline` Terraform module creates the media bucket (`uploads/` that expire, `videos/` that CloudFront reads), the on-demand MediaConvert queue, the role MediaConvert assumes, and `service_policy_json` for the service that transcodes and runs live channels.
 
 **Regulatory reports** (the library is built with DIAN format 1001; no service files reports yet)
 
