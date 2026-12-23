@@ -242,6 +242,10 @@
       "@platform/einvoicing/test-utils": [
         "./libs/platform/einvoicing/src/__tests__/utils/index.ts"
       ],
+      "@platform/compliance": ["./libs/platform/compliance/src/index.ts"],
+      "@platform/compliance/test-utils": [
+        "./libs/platform/compliance/src/__tests__/utils/index.ts"
+      ],
       "@platform/holds": ["./libs/platform/holds/src/index.ts"],
       "@platform/holds/test-utils": [
         "./libs/platform/holds/src/__tests__/utils/index.ts"
