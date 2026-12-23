@@ -19,6 +19,7 @@ The AWS side of `@platform/media`: the bucket of the videos, the MediaConvert ro
 | `upload_retention_days`       | Days the originals are kept.                     |
 | `cloudfront_distribution_arn` | Distribution that serves `videos/`, if any.      |
 | `force_destroy`               | Lets a disposable environment delete the bucket. |
+| `permissions_boundary`        | Boundary of the MediaConvert role.               |
 
 ## Outputs
 

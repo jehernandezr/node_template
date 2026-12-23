@@ -34,6 +34,9 @@ resource "aws_s3_bucket_ownership_controls" "this" {
   }
 }
 
+# CloudFront reads videos/ through origin access control, which needs no key policy with SSE-S3; paid video is
+# protected by the content keys.
+# trivy:ignore:AVD-AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
   bucket = aws_s3_bucket.this.id
 
@@ -153,8 +156,9 @@ data "aws_iam_policy_document" "mediaconvert_trust" {
 }
 
 resource "aws_iam_role" "mediaconvert" {
-  name               = "${var.name_prefix}-mediaconvert"
-  assume_role_policy = data.aws_iam_policy_document.mediaconvert_trust.json
+  name                 = "${var.name_prefix}-mediaconvert"
+  assume_role_policy   = data.aws_iam_policy_document.mediaconvert_trust.json
+  permissions_boundary = var.permissions_boundary
 
   tags = var.tags
 }

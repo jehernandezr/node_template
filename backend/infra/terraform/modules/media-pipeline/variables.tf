@@ -31,6 +31,12 @@ variable "force_destroy" {
   default     = false
 }
 
+variable "permissions_boundary" {
+  description = "ARN of the permission boundary of the MediaConvert role: the boundary of the pipeline roles, which lets the deploy role create a role only with it. Null attaches none."
+  type        = string
+  default     = null
+}
+
 variable "tags" {
   description = "Additional tags for the module resources."
   type        = map(string)
