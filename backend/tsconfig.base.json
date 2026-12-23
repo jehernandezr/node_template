@@ -216,6 +216,10 @@
         "./libs/platform/analytics/src/__tests__/utils/index.ts"
       ],
       "@platform/approvals": ["./libs/platform/approvals/src/index.ts"],
+      "@platform/waiting-room": ["./libs/platform/waiting-room/src/index.ts"],
+      "@platform/waiting-room/test-utils": [
+        "./libs/platform/waiting-room/src/__tests__/utils/index.ts"
+      ],
       "@platform/approvals/test-utils": [
         "./libs/platform/approvals/src/__tests__/utils/index.ts"
       ],
