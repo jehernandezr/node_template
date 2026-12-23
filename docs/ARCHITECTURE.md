@@ -720,48 +720,55 @@ const results = await this.taskSearch.search({
 
 ## AI module
 
-**Planned, not built.** `backend/libs/platform/ai` gives any service AI capabilities with the same rules as the rest of the platform: ports, tenant, permissions, auditing, costs and traces. The sample service `backend/apps/assistant` is an assistant with search over the tenant's data and tools that run use cases.
+`backend/libs/platform/ai` gives any service AI capabilities with the same rules as the rest of the platform: ports, tenant, permissions and costs. Built: the `LlmProvider` port with `AnthropicLlmProvider` (Claude API through `@anthropic-ai/sdk`) and `ScriptedLlmProvider` for local runs and tests; `AiPrompts`, which runs a versioned `PromptDefinition` and validates its answer with zod; `AiToolLoop`, which runs `AiTool` use cases for the model and stops before a tool that changes data until the user confirms; the `AiUsageRecorder` port that receives each call's tokens; `VoyageEmbeddingProvider`, the real `EmbeddingProvider` of hybrid search; and `AiModule.forRoot({ usage, embeddings })` in `@platform/ai/nest`. No service mounts it yet. Not built yet: the sample service `backend/apps/assistant`, the record of each interaction, redaction of personal data, prompt evaluation in CI, OpenTelemetry spans per call and bulk jobs on the Batches API.
+
+- `AI_PROVIDER` is `scripted` by default, which answers every call with an empty text, so a service starts locally without a key; `anthropic` requires `ANTHROPIC_API_KEY`. `AI_TIMEOUT` (10 min) and `AI_MAX_RETRIES` (2) go to the SDK client.
+- With `embeddings: true` the module provides Voyage AI as the global `EmbeddingProvider`, which `SearchModule` picks up for `SEARCH_MODE=hybrid`. It needs `VOYAGE_API_KEY`; `VOYAGE_MODEL` is `voyage-4` and `VOYAGE_DIMENSIONS` (256) must match the vector column of `search_documents`. Errors are `PLATFORM.AI.*`: only `PROVIDER_UNAVAILABLE` (timeouts, 408, 409, 429, 5xx) is retryable.
 
 **Providers**
 
-| Port                                                          | Default adapter                     | Alternatives                                                                                 |
-| ------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `LlmProvider` (messages, streaming, tools, structured output) | Claude API with `@anthropic-ai/sdk` | Claude on Amazon Bedrock (`AnthropicBedrockMantle`); local model with Ollama for development |
-| `EmbeddingProvider`                                           | Voyage AI                           | Amazon Bedrock; local model                                                                  |
+| Port                                               | Default adapter                     | Alternatives                                                                              |
+| -------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `LlmProvider` (messages, tools, structured output) | Claude API with `@anthropic-ai/sdk` | `ScriptedLlmProvider` for local runs; Claude on Amazon Bedrock (`AnthropicBedrockMantle`) |
+| `EmbeddingProvider`                                | Voyage AI                           | Amazon Bedrock; local model                                                               |
 
 Models are chosen by enum, so changing model is configuration: `AiModel.Default` points to `claude-opus-5-5`; `AiModel.Fast` to `claude-haiku-5-5` for bulk classification and extraction.
 
 **Prompts, outputs and tools**
 
 ```ts
-@AiPrompt({
-  id: PromptId.SummarizeTask,
-  version: 3,
-  model: AiModel.Default,
-  effort: AiEffort.Medium,
-})
-export class SummarizeTaskPrompt extends PromptDefinition<
-  SummarizeInput,
-  TaskSummary
-> {
-  readonly output = TaskSummarySchema; // zod, validated on receipt
+export class SummarizeTaskPrompt extends PromptDefinition<SummarizeInput, TaskSummary> {
+  readonly id = PromptId.SummarizeTask;
+  readonly version = 3;
+  readonly output = TaskSummarySchema;
+  override readonly effort = AiEffort.Medium;
+
+  system(): string { ... }
+  render(input: SummarizeInput): string { ... }
 }
 
-@AiTool({ description: 'Creates a task for the current user', confirm: true })
-export class CreateTaskTool extends UseCaseTool<CreateTaskUseCase> {}
+export class CreateTaskTool extends AiTool<CreateTaskInput> {
+  readonly name = 'create_task';
+  readonly description = 'Creates a task for the current user';
+  readonly input = CreateTaskInputSchema;
+  override readonly confirm = true;
+
+  run(context: AiCallContext, input: CreateTaskInput): Promise<string> { ... }
+}
 ```
 
 - Prompts as versioned classes, with their output schema and tests.
 - Structured output with the provider's JSON format, validated with zod before reaching the use case.
-- `@AiTool` exposes an existing use case as a tool. It runs with the `Actor`, the tenant and the permissions of the user in the conversation. Tools that change data ask the user for confirmation.
-- The tool loop uses the Anthropic SDK's tool runner.
-- Streaming responses to the client over SSE.
+- An `AiTool` exposes an existing use case as a tool. It runs with the tenant and the user of the conversation, so their permissions apply. A tool with `confirm` stops `AiToolLoop`, which returns the pending call; the caller asks the user and resumes with `confirm(..., approved)`.
+- `AiToolLoop` is the platform's own loop over the `LlmProvider` port rather than the SDK's tool runner, so it works on any provider and can stop for confirmation. A bad tool input, an unknown tool or a tool that throws goes back to the model as an error result. The loop sends the model's content back unchanged, so its reasoning between tool calls is kept.
+- On `AiModel.Default`, a refusal is retried by the server on the fallback model for its category (`fallbacks: "default"`); a refusal that remains is `PLATFORM.AI.REFUSED`.
+- Streaming responses to the client over SSE is still to do.
 
 **RAG**: context comes from the tenant's hybrid search. Retrieved documents enter the model as data and never as instructions, with citations to their source.
 
 **Costs and limits**
 
-- Each call publishes `BillingEvent.UsageRecorded` with input and output tokens per tenant, user and model.
+- Each call hands its input, output and cache tokens to the service's `AiUsageRecorder`, by tenant, user, model and purpose (the prompt id and version); the service's adapter publishes them as `BillingEvent.UsageRecorded`.
 - Quotas per plan with entitlements (`Feature.AiAssistant`, `Quota.AiTokensMonthly`) and per-user limits.
 - Provider prompt caching: stable tools and system prompt go first.
 - Bulk jobs through a queue with the provider's Batches API, which costs half.
