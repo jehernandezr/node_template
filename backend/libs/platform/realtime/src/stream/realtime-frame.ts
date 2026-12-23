@@ -12,6 +12,8 @@ export interface RealtimeFrame {
 /** Frame already stored in the user's stream, with the id that orders it and allows resuming after it. */
 export interface StoredFrame extends RealtimeFrame {
   readonly id: string;
+  /** The broadcast topic it came from; absent on the user's own channel. */
+  readonly topic?: string;
 }
 
 /** Reserved values of the frames. */

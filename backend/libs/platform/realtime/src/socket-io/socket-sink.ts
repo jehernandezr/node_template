@@ -16,7 +16,12 @@ export class SocketSink implements FrameSink {
   }
 
   send(frame: StoredFrame): void {
-    this.socket.emit(frame.type, { id: frame.id, data: frame.data });
+    this.socket.emit(
+      frame.type,
+      frame.topic === undefined
+        ? { id: frame.id, data: frame.data }
+        : { id: frame.id, topic: frame.topic, data: frame.data },
+    );
   }
 
   /** Socket.IO already has its ping. */

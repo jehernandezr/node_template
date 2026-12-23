@@ -1604,6 +1604,7 @@ Real time runs on Fargate behind CloudFront and its WAF. In deployed environment
 - Horizontal scaling through the per-user stream, not the Socket.IO adapter. The transport is WebSocket only, so the load balancer does not need sticky sessions.
 - Recovery after an outage: SSE with `Last-Event-ID` and Socket.IO with `auth.lastEventId` replay the latest frames of the stream, so an MFA code arrives even if the connection dropped.
 - `notifications` decides what to send; `realtime` only delivers. Business code publishes through `RealtimePublisher`.
+- Broadcast topics: `RealtimePublisher.broadcast(tenantId, topic, frame)` appends to the channel `topic:<tenant>:<topic>` of the same stream, for what many viewers follow, such as a showtime's seat map or a live chat. A connection follows up to ten topics next to its own stream, with `?topics=a,b` on SSE or `auth.topics` on Socket.IO, if the `TopicAuthorizer` port allows each one (by default, any topic of the principal's tenant). A topic frame carries its topic and no event id (SSE `data: {"topic", "data"}`), so it never moves the resume point of the user's stream, and it is delivered only from the moment of connecting: the page loads the current state from the API. A malformed list answers 400 `PLATFORM.VALIDATION.INVALID_FORMAT` and a refused topic 403 `PLATFORM.AUTH.FORBIDDEN`.
 
 **Push inside and outside the app**
 

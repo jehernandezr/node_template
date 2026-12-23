@@ -23,6 +23,7 @@ export class RealtimeConnection {
   constructor(
     readonly id: string,
     private readonly session: RealtimeSession,
+    private readonly topics: readonly RealtimeSession[],
     private readonly sink: FrameSink,
     private readonly presence: PresenceTracker,
     private readonly revocations: StreamRevocations,
@@ -44,7 +45,10 @@ export class RealtimeConnection {
       () => void this.close(),
     );
     try {
-      await this.session.open();
+      const sessions = [this.session, ...this.topics];
+      await Promise.all(sessions.map((session) => session.subscribe()));
+      this.sink.ready();
+      await Promise.all(sessions.map((session) => session.flush()));
     } catch (error) {
       await this.close();
       throw error;
@@ -64,11 +68,15 @@ export class RealtimeConnection {
     this.closing = true;
     this.cancelHeartbeat();
     this.cancelExpiry();
-    await this.session
-      .close()
-      .catch((error: unknown) =>
-        this.report('stream unsubscribe failed', error),
-      );
+    await Promise.all(
+      [this.session, ...this.topics].map((session) =>
+        session
+          .close()
+          .catch((error: unknown) =>
+            this.report('stream unsubscribe failed', error),
+          ),
+      ),
+    );
     await this.presence
       .disconnected(this.session.channel, this.id)
       .catch((error: unknown) => this.report('presence leave failed', error));
@@ -92,6 +100,7 @@ export class RealtimeConnection {
     }
     this.sink.keepAlive();
     this.session.catchUp();
+    this.topics.forEach((topic) => topic.catchUp());
     await this.announce(heartbeatMs);
   }
 

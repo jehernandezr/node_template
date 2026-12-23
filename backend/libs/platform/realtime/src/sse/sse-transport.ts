@@ -50,11 +50,20 @@ export class SseTransport extends RealtimeTransport {
     if (principal === null) {
       return;
     }
+    const topics = await this.connections.topicsFor(
+      principal,
+      new URL(request.url ?? '/', 'http://stream').searchParams.get('topics'),
+    );
+    if (topics instanceof StreamRejection) {
+      SseTransport.refuse(response, topics);
+      return;
+    }
     const lastEventId = request.headers['last-event-id'];
     const connection = await this.connections.connect(
       principal,
       new SseResponseSink(response),
       typeof lastEventId === 'string' ? lastEventId : undefined,
+      topics,
     );
     if (response.closed) {
       await connection.close();

@@ -8,6 +8,8 @@ import { ConfigModule } from '@platform/config/nest';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
 import { PresenceTracker } from '../presence/presence-tracker.ts';
+import { TenantTopicAuthorizer } from '../auth/tenant-topic-authorizer.ts';
+import { TopicAuthorizer } from '../auth/topic-authorizer.ts';
 import { RealtimeComponents } from '../realtime-components.ts';
 import { RealtimeConfig, type RealtimeSettings } from '../realtime.config.ts';
 import { RealtimePublisher } from '../realtime-publisher.ts';
@@ -48,6 +50,9 @@ export class RealtimeModule {
           useFactory: (clock: Clock) => new InMemoryPresenceTracker(clock),
           inject: [Clock],
         }),
+        RealtimeModule.storeProvider(TopicAuthorizer, options.topicAuthorizer, {
+          useFactory: () => new TenantTopicAuthorizer(),
+        }),
         {
           provide: RealtimePublisher,
           useFactory: (
@@ -67,6 +72,7 @@ export class RealtimeModule {
             clock: Clock,
             logger: LoggerPort,
             settings: RealtimeSettings,
+            topicAuthorizer: TopicAuthorizer,
           ) =>
             new RealtimeConnections(
               stream,
@@ -77,6 +83,7 @@ export class RealtimeModule {
               logger,
               settings.REALTIME_HEARTBEAT,
               settings.REALTIME_MAX_CONNECTIONS,
+              topicAuthorizer,
             ),
           inject: [
             RealtimeStream,
@@ -86,6 +93,7 @@ export class RealtimeModule {
             Clock,
             LoggerPort,
             RealtimeConfig.token,
+            TopicAuthorizer,
           ],
         },
         {

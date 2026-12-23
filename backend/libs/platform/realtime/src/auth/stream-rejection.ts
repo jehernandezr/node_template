@@ -53,6 +53,30 @@ export class StreamRejection {
   }
 
   /**
+   * The rejection of a topic list that is malformed or too long: the client fixes its request.
+   * @returns A 400 rejection with `PLATFORM.VALIDATION.INVALID_FORMAT`.
+   */
+  static invalidTopics(): StreamRejection {
+    return new StreamRejection(
+      StreamRejectionStatus.Invalid,
+      PlatformErrorCode.ValidationInvalidFormat,
+      'Bad Request',
+    );
+  }
+
+  /**
+   * The rejection of a topic the principal may not follow.
+   * @returns A 403 rejection with `PLATFORM.AUTH.FORBIDDEN`.
+   */
+  static topicForbidden(): StreamRejection {
+    return new StreamRejection(
+      StreamRejectionStatus.Forbidden,
+      PlatformErrorCode.AuthForbidden,
+      'Forbidden',
+    );
+  }
+
+  /**
    * Whether the client should keep its session and retry later.
    * @returns True for a 503.
    */

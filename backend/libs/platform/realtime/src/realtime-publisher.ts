@@ -3,6 +3,7 @@ import type { LoggerPort } from '@platform/observability';
 import { PresenceTracker } from './presence/presence-tracker.ts';
 import type { RealtimeFrame } from './stream/realtime-frame.ts';
 import { RealtimeStream } from './stream/realtime-stream.ts';
+import { RealtimeTopics } from './stream/realtime-topics.ts';
 
 /**
  * Entry point of the service that decides what to send: writes to the user's stream and answers whether they have an
@@ -32,6 +33,22 @@ export class RealtimePublisher {
       });
       return null;
     }
+  }
+
+  /**
+   * Broadcasts a frame to everyone following a topic of a tenant, such as a showtime's seat map. Followers only get
+   * frames sent while they follow, so a page loads the current state from the API first.
+   * @param tenantId Tenant of the topic.
+   * @param topic The topic.
+   * @param frame What to send.
+   * @returns The frame id, or `null` when the stream is unavailable and the frame was dropped.
+   */
+  broadcast(
+    tenantId: string,
+    topic: string,
+    frame: RealtimeFrame,
+  ): Promise<string | null> {
+    return this.publish(RealtimeTopics.channelOf(tenantId, topic), frame);
   }
 
   /**
