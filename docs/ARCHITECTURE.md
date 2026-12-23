@@ -1451,6 +1451,20 @@ The `partner-exchange` Terraform module creates the SFTP server, the bucket, one
 
 A real provider adapter comes with the first service that invoices Colombian customers, together with the issuer's NIT, resolution, technical key and PIN, which are secrets of that service.
 
+**Customer payments** (the port, its sandbox and the Wompi adapter are built; no service takes payments yet)
+
+`@platform/payment-gateway` is how a service takes payments from its end customers. `billing` charges only the SaaS tenant, through its own `PaymentProvider`.
+
+- `PaymentGateway` creates a payment from an `IntentRequest`. The request carries the caller's reference as idempotency key, whole minor units, the customer's email, a `PaymentMethod` (card token with installments, Nequi phone, PSE bank and legal id, Daviplata, the Bancolombia button or Bre-B), a redirect URL, `captureLater` (cards only) and the customer's acceptance of the gateway's terms.
+- `find` reads a payment. `capture` takes all or part of an authorized card. `void` cancels an authorized card, or an approved one with nothing refunded. `refund` returns part or all of an approved payment, once per refund reference. `verify` checks a notification's checksum and reads the payment it reports.
+- Most methods settle later: a payment is `Pending`, with an `actionUrl` for the bank or wallet page, until the notification or `find` says how it ended. A decline is a status, not an error. A repeated reference returns the same payment, or `DUPLICATE_REFERENCE` when the amount or method differ. Only `GATEWAY_UNAVAILABLE` is retried.
+- `SandboxPaymentGateway` mirrors a Colombian gateway's sandbox. Cards end at once. Every other method waits for `complete`. Fixed tokens, phones, banks and legal ids approve or decline, and each change leaves a signed notification.
+- `WompiPaymentGateway` calls the Wompi API:
+  - Each payment is signed with the SHA-256 integrity signature (reference, amount, currency, integrity secret) and carries both acceptance tokens, which `terms` reads from `/merchants/info`.
+  - A repeated reference is looked up by reference.
+  - Events are verified with the SHA-256 of their listed properties, timestamp and events secret.
+  - Wompi charges on approval and its API has no refunds, so `capture`, `refund`, `captureLater` and Bre-B are `UNSUPPORTED` there.
+
 **Scheduled jobs**
 
 ```ts
