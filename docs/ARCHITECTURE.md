@@ -762,7 +762,7 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 - An `AiTool` exposes an existing use case as a tool. It runs with the tenant and the user of the conversation, so their permissions apply. A tool with `confirm` stops `AiToolLoop`, which returns the pending call; the caller asks the user and resumes with `confirm(..., approved)`.
 - `AiToolLoop` is the platform's own loop over the `LlmProvider` port rather than the SDK's tool runner, so it works on any provider and can stop for confirmation. A bad tool input, an unknown tool or a tool that throws goes back to the model as an error result. The loop sends the model's content back unchanged, so its reasoning between tool calls is kept.
 - On `AiModel.Default`, a refusal is retried by the server on the fallback model for its category (`fallbacks: "default"`); a refusal that remains is `PLATFORM.AI.REFUSED`.
-- Streaming responses to the client over SSE is still to do.
+- `LlmProvider.stream` passes the model's text to a callback as it is written, with the SDK's message stream on Anthropic; `AiToolLoop.run` and `confirm` take the same callback, so a route can forward the text to the client over SSE. A provider that cannot stream gives the whole text in one piece.
 
 **RAG**: context comes from the tenant's hybrid search. Retrieved documents enter the model as data and never as instructions, with citations to their source.
 
@@ -771,18 +771,18 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 - Each call hands its input, output and cache tokens to the service's `AiUsageRecorder`, by tenant, user, model and purpose (the prompt id and version); the service's adapter publishes them as `BillingEvent.UsageRecorded`.
 - Quotas per plan with entitlements (`Feature.AiAssistant`, `Quota.AiTokensMonthly`) and per-user limits.
 - Provider prompt caching: stable tools and system prompt go first.
-- Bulk jobs through a queue with the provider's Batches API, which costs half.
+- Bulk work goes through the `LlmBatches` port: `AnthropicLlmBatches` sends the requests to the Message Batches API, which answers within a day at half the price (without the server fallback, which a batch does not take), and `ScriptedLlmBatches` answers at once for local runs. A long job submits, keeps the batch id in its checkpoint and reads the results when the batch ended.
 
 **Security and resilience**
 
-- Redaction of personal data before sending, configurable per tenant.
+- `RedactingLlmProvider`, on by default in `AiModule` (`redactPersonalData: false` turns it off), replaces emails, phone numbers, card numbers that pass the Luhn check and labelled identity numbers in the conversation with placeholders such as `[EMAIL_1]` before the call, and puts the values back in the answer and the tool inputs, also across streamed pieces. Each call scans the conversation from its start, so a value keeps its placeholder across turns. Names and addresses are not detected.
 - If the model refuses a request (`stop_reason: refusal`), the server fallback (`fallbacks: "default"`) is used and the case is recorded.
 - Timeout, circuit breaker, bulkhead to respect the provider's rate limit and fallback to another adapter.
 - Record of each interaction (prompt, version, response, tools used) with configurable retention and auditing.
 
 **Observability and quality**
 
-- OpenTelemetry spans per call with model, tokens, latency and cost, visible in OpenObserve alongside the rest of the trace.
+- `TracedLlmProvider` wraps each call in a client span `chat <model>` with the OpenTelemetry GenAI attributes (provider, requested and answering model, finish reason, tokens) and no conversation content; `AiModule` adds it when `Tracing` is available. The Anthropic SDK's own spans nest under it.
 - A set of evaluation cases per prompt. CI runs them when a prompt changes and compares against the previous version.
 
 ## Resilience and Bloom filters

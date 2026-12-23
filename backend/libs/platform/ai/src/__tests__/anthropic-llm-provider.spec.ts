@@ -233,4 +233,80 @@ describe('AnthropicLlmProvider', () => {
       retryable: false,
     });
   });
+
+  it('streams the text deltas and returns the final message', async () => {
+    const stub = new JsonApiStub().on(ROUTE, {
+      status: 200,
+      body: null,
+      events: [
+        {
+          event: 'message_start',
+          data: {
+            type: 'message_start',
+            message: {
+              ...messageOf([], 'end_turn').body,
+              stop_reason: null,
+              usage: { ...usage, output_tokens: 1 },
+            },
+          },
+        },
+        {
+          event: 'content_block_start',
+          data: {
+            type: 'content_block_start',
+            index: 0,
+            content_block: { type: 'text', text: '' },
+          },
+        },
+        ...['The ticket ', 'is about ', 'a refund.'].map((text) => ({
+          event: 'content_block_delta',
+          data: {
+            type: 'content_block_delta',
+            index: 0,
+            delta: { type: 'text_delta', text },
+          },
+        })),
+        {
+          event: 'content_block_stop',
+          data: { type: 'content_block_stop', index: 0 },
+        },
+        {
+          event: 'message_delta',
+          data: {
+            type: 'message_delta',
+            delta: { stop_reason: 'end_turn', stop_details: null },
+            usage: { output_tokens: 30 },
+          },
+        },
+        { event: 'message_stop', data: { type: 'message_stop' } },
+      ],
+    });
+    const deltas: string[] = [];
+
+    const reply = await providerOver(stub).stream(request(), (delta) =>
+      deltas.push(delta),
+    );
+
+    expect(deltas).toEqual(['The ticket ', 'is about ', 'a refund.']);
+    expect(LlmMessages.textOf(reply.message)).toBe(
+      'The ticket is about a refund.',
+    );
+    expect(reply.stopReason).toBe(LlmStopReason.EndTurn);
+    expect(reply.usage.outputTokens).toBe(30);
+    expect(stub.lastBody()).toMatchObject({ stream: true });
+  });
+
+  it('turns a failed stream into a provider error', async () => {
+    const stub = new JsonApiStub().on(ROUTE, {
+      status: 529,
+      body: {
+        type: 'error',
+        error: { type: 'overloaded_error', message: 'busy' },
+      },
+    });
+
+    await expect(
+      providerOver(stub).stream(request(), () => undefined),
+    ).rejects.toMatchObject({ code: AiErrorCode.ProviderUnavailable });
+  });
 });

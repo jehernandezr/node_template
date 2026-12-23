@@ -3,6 +3,7 @@ import { transformJSONSchema } from '@anthropic-ai/sdk/lib/transform-json-schema
 import type {
   BetaContentBlock,
   BetaContentBlockParam,
+  BetaMessage,
   MessageCreateParamsNonStreaming,
   BetaMessageParam,
   BetaStopReason,
@@ -49,6 +50,36 @@ export class AnthropicLlmProvider extends LlmProvider {
       .catch((error: unknown) => {
         throw AnthropicLlmProvider.errorOf(error);
       });
+    return AnthropicLlmProvider.replyOf(message);
+  }
+
+  /**
+   * Streams the answer with the SDK's message stream, passing each text delta on, and returns the final message.
+   * @param request Model, system prompt, conversation, tools and output schema.
+   * @param onText Receives each text delta, in order.
+   * @returns The whole answer and its usage.
+   * @throws AiError `PROVIDER_UNAVAILABLE`, `REQUEST_REJECTED`.
+   */
+  override async stream(
+    request: LlmRequest,
+    onText: (delta: string) => void,
+  ): Promise<LlmReply> {
+    const stream = this.client.beta.messages.stream(
+      AnthropicLlmProvider.paramsOf(request),
+    );
+    stream.on('text', (delta) => onText(delta));
+    const message = await stream.finalMessage().catch((error: unknown) => {
+      throw AnthropicLlmProvider.errorOf(error);
+    });
+    return AnthropicLlmProvider.replyOf(message);
+  }
+
+  /**
+   * Maps a message of the Claude API to the port's reply.
+   * @param message The message the API returned.
+   * @returns The reply, with the API's content kept to send back.
+   */
+  static replyOf(message: BetaMessage): LlmReply {
     return {
       message: {
         role: LlmRole.Assistant,
@@ -75,10 +106,17 @@ export class AnthropicLlmProvider extends LlmProvider {
     };
   }
 
-  private static paramsOf(
+  /**
+   * Maps a request of the port to the Claude API's parameters.
+   * @param request The request.
+   * @param serverFallback Whether `AiModel.Default` asks for the server-side fallback, which a batch cannot.
+   * @returns The parameters of `messages.create`.
+   */
+  static paramsOf(
     request: LlmRequest,
+    serverFallback = true,
   ): MessageCreateParamsNonStreaming {
-    const fallback = request.model === AiModel.Default;
+    const fallback = serverFallback && request.model === AiModel.Default;
     return {
       model: request.model,
       max_tokens: request.maxTokens,
@@ -172,7 +210,12 @@ export class AnthropicLlmProvider extends LlmProvider {
     return [];
   }
 
-  private static errorOf(error: unknown): AiError {
+  /**
+   * Maps a failure of the SDK to the port's error.
+   * @param error What the SDK threw.
+   * @returns `PROVIDER_UNAVAILABLE` for a connection failure, 408, 409, 429 and 5xx; `REQUEST_REJECTED` otherwise.
+   */
+  static errorOf(error: unknown): AiError {
     if (error instanceof Anthropic.APIConnectionError) {
       return AiError.providerUnavailable(error.message);
     }

@@ -6,14 +6,22 @@ export interface StubRequest {
   readonly body: unknown;
 }
 
-/** An answer the stub gives: status and JSON body. */
+/** One server-sent event of a streamed answer. */
+export interface StubEvent {
+  readonly event: string;
+  readonly data: unknown;
+}
+
+/** An answer the stub gives: status and JSON body, server-sent events when `events` is set, JSON lines with `lines`. */
 export interface StubAnswer {
   readonly status: number;
   readonly body: unknown;
+  readonly events?: readonly StubEvent[];
+  readonly lines?: readonly unknown[];
 }
 
 /**
- * `fetch` double for a JSON API: answers each `METHOD path` (without the query) with the answer queued for it, the last
+ * `fetch` double for a JSON API, streamed or not: answers each `METHOD path` (without the query) with the answer queued for it, the last
  * one repeating, and records every request.
  */
 export class JsonApiStub {
@@ -59,6 +67,29 @@ export class JsonApiStub {
         status: 404,
         headers: { 'content-type': 'application/json' },
       });
+    }
+    if (answer.lines !== undefined) {
+      return new Response(
+        answer.lines.map((line) => JSON.stringify(line)).join('\n'),
+        {
+          status: answer.status,
+          headers: { 'content-type': 'application/binary' },
+        },
+      );
+    }
+    if (answer.events !== undefined) {
+      return new Response(
+        answer.events
+          .map(
+            ({ event, data }) =>
+              `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
+          )
+          .join(''),
+        {
+          status: answer.status,
+          headers: { 'content-type': 'text/event-stream' },
+        },
+      );
     }
     return new Response(JSON.stringify(answer.body), {
       status: answer.status,

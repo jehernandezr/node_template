@@ -4,7 +4,11 @@ import { LlmBlockType } from '../llm/llm-block-type.enum.ts';
 import { LlmMessages } from '../llm/llm-messages.ts';
 import { LlmProvider } from '../llm/llm-provider.ts';
 import { LlmStopReason } from '../llm/llm-stop-reason.enum.ts';
-import type { LlmToolCallBlock, LlmToolResultBlock } from '../llm/llm-types.ts';
+import type {
+  LlmRequest,
+  LlmToolCallBlock,
+  LlmToolResultBlock,
+} from '../llm/llm-types.ts';
 import type { AiCallContext } from '../prompts/ai-call-context.ts';
 import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiConversation } from './ai-conversation.ts';
@@ -30,17 +34,19 @@ export class AiToolLoop {
    * Continues a conversation whose last message is the user's.
    * @param context Tenant and user the tools run for and the usage is charged to.
    * @param conversation Model, instructions, tools and messages.
+   * @param onText When set, receives the model's text as it is written, for a client that shows it live.
    * @returns The answer, or the call that waits for confirmation.
    * @throws AiError `REFUSED` when the model declines, `TURN_LIMIT` when it keeps calling tools past `maxTurns`.
    */
   async run(
     context: AiCallContext,
     conversation: AiConversation,
+    onText: ((delta: string) => void) | null = null,
   ): Promise<AiLoopOutcome> {
     const messages = [...conversation.messages];
     const maxTurns = conversation.maxTurns ?? AiToolLoop.DEFAULT_MAX_TURNS;
     for (let turn = 0; turn < maxTurns; turn += 1) {
-      const reply = await this.provider.complete({
+      const request: LlmRequest = {
         model: conversation.model,
         system: conversation.system,
         messages: [...messages],
@@ -53,7 +59,11 @@ export class AiToolLoop {
         ...(conversation.effort === undefined
           ? {}
           : { effort: conversation.effort }),
-      });
+      };
+      const reply =
+        onText === null
+          ? await this.provider.complete(request)
+          : await this.provider.stream(request, onText);
       await this.usage.record({
         tenantId: context.tenantId,
         userId: context.userId,
@@ -94,24 +104,30 @@ export class AiToolLoop {
    * @param context Tenant and user of the conversation.
    * @param conversation The conversation with the messages `run` returned.
    * @param approved Whether the user approved the pending call.
+   * @param onText When set, receives the model's text as it is written.
    * @returns The next outcome.
    */
   async confirm(
     context: AiCallContext,
     conversation: AiConversation,
     approved: boolean,
+    onText: ((delta: string) => void) | null = null,
   ): Promise<AiLoopOutcome> {
     const last = conversation.messages.at(-1);
     const calls = last === undefined ? [] : LlmMessages.toolCallsOf(last);
-    return this.run(context, {
-      ...conversation,
-      messages: [
-        ...conversation.messages,
-        LlmMessages.toolResults(
-          await this.runAll(context, conversation, calls, approved),
-        ),
-      ],
-    });
+    return this.run(
+      context,
+      {
+        ...conversation,
+        messages: [
+          ...conversation.messages,
+          LlmMessages.toolResults(
+            await this.runAll(context, conversation, calls, approved),
+          ),
+        ],
+      },
+      onText,
+    );
   }
 
   private runAll(
