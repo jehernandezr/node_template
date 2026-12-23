@@ -1,0 +1,13 @@
+/** Stable error codes of `@platform/approvals`. */
+export enum ApprovalErrorCode {
+  UnknownAction = 'PLATFORM.APPROVALS.UNKNOWN_ACTION',
+  UnknownRequest = 'PLATFORM.APPROVALS.UNKNOWN_REQUEST',
+  SelfApproval = 'PLATFORM.APPROVALS.SELF_APPROVAL',
+  MissingPermission = 'PLATFORM.APPROVALS.MISSING_PERMISSION',
+  DuplicateApproval = 'PLATFORM.APPROVALS.DUPLICATE_APPROVAL',
+  AlreadyDecided = 'PLATFORM.APPROVALS.ALREADY_DECIDED',
+  Expired = 'PLATFORM.APPROVALS.EXPIRED',
+  NotMaker = 'PLATFORM.APPROVALS.NOT_MAKER',
+  NotApproved = 'PLATFORM.APPROVALS.NOT_APPROVED',
+  ConcurrentChange = 'PLATFORM.APPROVALS.CONCURRENT_CHANGE',
+}
