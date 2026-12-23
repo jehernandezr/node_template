@@ -10,7 +10,10 @@ export class EInvoicingError extends PlatformError {
     message: string,
     failureKind: FailureKind = FailureKind.Permanent,
   ) {
-    super(message, { failureKind });
+    super(message, {
+      failureKind,
+      retryable: failureKind !== FailureKind.Permanent,
+    });
     this.code = code;
   }
 
