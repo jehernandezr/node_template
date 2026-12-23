@@ -1,6 +1,7 @@
 export { KeysError } from './errors/keys-error.ts';
 export { KeysErrorCode } from './errors/keys-error-code.enum.ts';
 export { keysErrorCatalog } from './errors/keys-error-catalog.ts';
+export { BlindIndex } from './blind-index.ts';
 export { FieldCipher } from './field-cipher.ts';
 export { KeyManagement } from './key-management.ts';
 export type { DataKey, KeyContext } from './key-management.ts';
