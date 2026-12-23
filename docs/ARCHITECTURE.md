@@ -1545,6 +1545,13 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - `PlaybackAccess.grant` opens every file under a prefix for at most a day with cookies on the media domain. `CloudFrontPlaybackAccess` signs CloudFront cookies with a custom policy; `SignedPlaybackAccess` signs HMAC cookies and checks them for local runs.
 - `LiveIngest` is the port to live channels (MediaLive and MediaPackage, or IVS): a channel takes an encoder's RTMP or SRT push with a stream key that can be rotated, and publishes under its playback prefix. `InMemoryLiveIngest` serves local runs.
 
+**Regulatory reports** (the library is built with DIAN format 1001; no service files reports yet)
+
+`@platform/regulatory-reports` generates the files regulators take, in the version of the reported year:
+
+- `DianFormats` holds each version of a DIAN exogenous information format as data: its fields with kind (code, text, amount), length and whether required, the key that cannot repeat, the fields summed in the total and the reported years it covers. `forYear` picks the version of a year, so a correction of an old year is generated in the old version.
+- `DianExogenousReport.render` checks every row against the definition (required fields, digits without separators, Latin-1 text, a unique key) and writes the ISO-8859-1 XML with the `Cab` header, split into files of 5,000 records with consecutive submission numbers, named `Dmuisca_<concept><format><version><year><number>.xml` with the sending year and time of Bogota.
+
 **Scheduled jobs**
 
 ```ts
