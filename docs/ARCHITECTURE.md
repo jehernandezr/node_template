@@ -783,7 +783,7 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 **Observability and quality**
 
 - `TracedLlmProvider` wraps each call in a client span `chat <model>` with the OpenTelemetry GenAI attributes (provider, requested and answering model, finish reason, tokens) and no conversation content; `AiModule` adds it when `Tracing` is available. The Anthropic SDK's own spans nest under it.
-- A set of evaluation cases per prompt. CI runs them when a prompt changes and compares against the previous version.
+- Each prompt can have a `PromptEvalSuite` next to it: cases with an input and a check of the output, and the share that must pass (`minPassRate`). `PromptEvalRunner` runs them through `AiPrompts`, so a broken schema fails its case. A `*.eval.spec.ts` registers the suite with `PromptEvalGate` from `@platform/ai/test-utils`, which skips it unless `AI_EVALS=require`. The CI job `prompt-evals` runs the affected ones against the Claude API when a prompt, its cases or `@platform/ai` change, and passes with a notice when the repository has no `ANTHROPIC_API_KEY` secret.
 
 ## Resilience and Bloom filters
 
