@@ -975,6 +975,18 @@ abstract class AppLocalizations {
   /// **'Escribe al menos dos caracteres para buscar.'**
   String get error_tasks_search_query_too_short;
 
+  /// No description provided for @error_tasks_assistant_unavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El asistente no está disponible en este momento. Inténtalo de nuevo en un momento.'**
+  String get error_tasks_assistant_unavailable;
+
+  /// No description provided for @error_tasks_assistant_declined.
+  ///
+  /// In es, this message translates to:
+  /// **'El asistente no pudo responder esa pregunta.'**
+  String get error_tasks_assistant_declined;
+
   /// No description provided for @error_files_file_not_found.
   ///
   /// In es, this message translates to:

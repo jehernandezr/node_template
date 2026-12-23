@@ -156,6 +156,8 @@
   "error_tasks_task_not_found": "No encontramos esa tarea.",
   "error_tasks_task_version_conflict": "La tarea cambió mientras la editabas. Vuelve a cargarla.",
   "error_tasks_search_query_too_short": "Escribe al menos dos caracteres para buscar.",
+  "error_tasks_assistant_unavailable": "El asistente no está disponible en este momento. Inténtalo de nuevo en un momento.",
+  "error_tasks_assistant_declined": "El asistente no pudo responder esa pregunta.",
   "error_files_file_not_found": "No encontramos ese archivo.",
   "error_files_file_not_ready": "El archivo todavía se está subiendo. Espera un momento.",
   "error_files_upload_missing": "El archivo no terminó de subirse. Súbelo de nuevo.",

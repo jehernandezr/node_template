@@ -4,7 +4,7 @@
   "info": {
     "title": "tasks",
     "version": "2",
-    "description": "Organization tasks: creation, reading, search, change and deletion, and the events other services consume."
+    "description": "Organization tasks: creation, reading, search, change and deletion, an assistant that answers questions about them, and the events other services consume."
   },
   "paths": {
     "/v1/tasks": {
@@ -252,6 +252,56 @@
         ],
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["tasks:write"]
+      }
+    },
+    "/v1/assistant/answers": {
+      "post": {
+        "callId": "tasks.assistant.ask",
+        "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AssistantAnswer" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, BILLING.QUOTA.EXCEEDED, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, PLATFORM.VALIDATION.INVALID_INPUT, TASKS.ASSISTANT.UNAVAILABLE, TASKS.ASSISTANT.DECLINED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "BILLING.QUOTA.EXCEEDED",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "PLATFORM.VALIDATION.INVALID_INPUT",
+          "TASKS.ASSISTANT.UNAVAILABLE",
+          "TASKS.ASSISTANT.DECLINED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AskAssistantRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["tasks:read"]
       }
     }
   },
@@ -627,6 +677,28 @@
         },
         "required": ["userId", "restored"],
         "description": "Whether the user was still hidden in the tasks."
+      },
+      "AskAssistantRequest": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "required": ["question"],
+        "description": "A question about the tasks of the active tenant."
+      },
+      "AssistantAnswer": {
+        "type": "object",
+        "properties": {
+          "answer": { "type": "string" },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+            }
+          }
+        },
+        "required": ["answer", "taskIds"],
+        "description": "The answer of the assistant and the tasks it looked at."
       }
     },
     "securitySchemes": {

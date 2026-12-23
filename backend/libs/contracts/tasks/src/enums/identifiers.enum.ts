@@ -3,6 +3,8 @@ export enum TasksErrorCode {
   TaskNotFound = 'TASKS.TASK.NOT_FOUND',
   TaskVersionConflict = 'TASKS.TASK.VERSION_CONFLICT',
   SearchQueryTooShort = 'TASKS.SEARCH.QUERY_TOO_SHORT',
+  AssistantUnavailable = 'TASKS.ASSISTANT.UNAVAILABLE',
+  AssistantDeclined = 'TASKS.ASSISTANT.DECLINED',
 }
 
 /** Identifiers of the public routes of tasks. */
@@ -12,6 +14,7 @@ export enum TasksRoute {
   CreateTask = 'tasks.task.create',
   UpdateTask = 'tasks.task.update',
   DeleteTask = 'tasks.task.delete',
+  AskAssistant = 'tasks.assistant.ask',
 }
 
 /** Identifiers of the internal RPCs of tasks. */

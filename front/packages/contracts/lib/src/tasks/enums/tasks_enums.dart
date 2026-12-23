@@ -76,6 +76,22 @@ enum TasksErrorCode {
     httpStatus: 400,
     retryable: false,
     messageKey: 'error_tasks_search_query_too_short',
+  ),
+
+  /// The model behind the assistant did not answer; the same question can be asked again.
+  assistantUnavailable(
+    'TASKS.ASSISTANT.UNAVAILABLE',
+    httpStatus: 503,
+    retryable: true,
+    messageKey: 'error_tasks_assistant_unavailable',
+  ),
+
+  /// The assistant declined the question or could not finish its answer.
+  assistantDeclined(
+    'TASKS.ASSISTANT.DECLINED',
+    httpStatus: 422,
+    retryable: false,
+    messageKey: 'error_tasks_assistant_declined',
   );
 
   const TasksErrorCode(
@@ -121,7 +137,8 @@ enum TasksRoute {
   getTask('tasks.task.get'),
   createTask('tasks.task.create'),
   updateTask('tasks.task.update'),
-  deleteTask('tasks.task.delete');
+  deleteTask('tasks.task.delete'),
+  askAssistant('tasks.assistant.ask');
 
   const TasksRoute(this.wireCode);
 
