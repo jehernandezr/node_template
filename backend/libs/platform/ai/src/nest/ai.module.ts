@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
+import { Tracing } from '@platform/observability';
 import { EmbeddingProvider } from '@platform/search';
 import { AnthropicLlmProvider } from '../anthropic/anthropic-llm-provider.ts';
 import { AiConfig, type AiSettings } from '../ai.config.ts';
@@ -8,6 +9,7 @@ import { AiProviderKind } from '../ai-provider-kind.enum.ts';
 import { VoyageEmbeddingProvider } from '../embeddings/voyage-embedding-provider.ts';
 import { LlmProvider } from '../llm/llm-provider.ts';
 import { ScriptedLlmProvider } from '../llm/scripted-llm-provider.ts';
+import { TracedLlmProvider } from '../llm/traced-llm-provider.ts';
 import { AiPrompts } from '../prompts/ai-prompts.ts';
 import { RedactingLlmProvider } from '../redaction/redacting-llm-provider.ts';
 import { AiToolLoop } from '../tools/ai-tool-loop.ts';
@@ -16,7 +18,7 @@ import type { AiModuleOptions } from './ai-module-options.ts';
 
 /**
  * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider`, which keeps personal data away
- * from the model unless the service turns that off, with every call's tokens sent to the service's `AiUsageRecorder`,
+ * from the model unless the service turns that off and traces each call when observability is on, with every call's tokens sent to the service's `AiUsageRecorder`,
  * and optionally Voyage AI as the global `EmbeddingProvider`.
  */
 @Module({})
@@ -45,13 +47,17 @@ export class AiModule {
         { provide: AiUsageRecorder, useClass: options.usage },
         {
           provide: LlmProvider,
-          useFactory: (settings: AiSettings) => {
-            const provider = AiModule.providerOf(settings);
+          useFactory: (settings: AiSettings, tracing: unknown) => {
+            const base = AiModule.providerOf(settings);
+            const traced =
+              tracing instanceof Tracing
+                ? new TracedLlmProvider(base, tracing, settings.AI_PROVIDER)
+                : base;
             return options.redactPersonalData === false
-              ? provider
-              : new RedactingLlmProvider(provider);
+              ? traced
+              : new RedactingLlmProvider(traced);
           },
-          inject: [AiConfig.token],
+          inject: [AiConfig.token, { token: Tracing, optional: true }],
         },
         {
           provide: AiPrompts,
