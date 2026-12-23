@@ -223,6 +223,11 @@
       "@platform/approvals/test-utils": [
         "./libs/platform/approvals/src/__tests__/utils/index.ts"
       ],
+      "@platform/ai": ["./libs/platform/ai/src/index.ts"],
+      "@platform/ai/nest": ["./libs/platform/ai/src/nest/index.ts"],
+      "@platform/ai/test-utils": [
+        "./libs/platform/ai/src/__tests__/utils/index.ts"
+      ],
       "@platform/einvoicing": ["./libs/platform/einvoicing/src/index.ts"],
       "@platform/payment-gateway": [
         "./libs/platform/payment-gateway/src/index.ts"

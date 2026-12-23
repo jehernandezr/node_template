@@ -1,0 +1,70 @@
+import { Test } from '@nestjs/testing';
+import { ConfigModule } from '@platform/config/nest';
+import {
+  EmbeddingProvider,
+  SearchIndexFactory,
+  SearchMode,
+} from '@platform/search';
+import { SearchModule } from '@platform/search/nest';
+import { AnthropicLlmProvider } from '../../anthropic/anthropic-llm-provider.ts';
+import { AiProviderKind } from '../../ai-provider-kind.enum.ts';
+import { VoyageEmbeddingProvider } from '../../embeddings/voyage-embedding-provider.ts';
+import { LlmProvider } from '../../llm/llm-provider.ts';
+import { ScriptedLlmProvider } from '../../llm/scripted-llm-provider.ts';
+import { AiPrompts } from '../../prompts/ai-prompts.ts';
+import { InMemoryAiUsage } from '../../usage/in-memory-ai-usage.ts';
+import { AiModule } from '../ai.module.ts';
+
+const KEY = 'k'.repeat(8);
+
+describe('AiModule', () => {
+  it('runs on the scripted provider without a key', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({ env: {} }),
+        AiModule.forRoot({ usage: InMemoryAiUsage }),
+      ],
+    }).compile();
+
+    expect(moduleRef.get(LlmProvider)).toBeInstanceOf(ScriptedLlmProvider);
+    expect(moduleRef.get(AiPrompts)).toBeInstanceOf(AiPrompts);
+    await moduleRef.close();
+  });
+
+  it('uses the Claude API and gives search the Voyage embeddings when configured', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          env: {
+            AI_PROVIDER: AiProviderKind.Anthropic,
+            ANTHROPIC_API_KEY: KEY,
+            VOYAGE_API_KEY: KEY,
+            SEARCH_MODE: SearchMode.Hybrid,
+          },
+        }),
+        AiModule.forRoot({ usage: InMemoryAiUsage, embeddings: true }),
+        SearchModule.forRoot(),
+      ],
+    }).compile();
+
+    expect(moduleRef.get(LlmProvider)).toBeInstanceOf(AnthropicLlmProvider);
+    expect(moduleRef.get(EmbeddingProvider)).toBeInstanceOf(
+      VoyageEmbeddingProvider,
+    );
+    expect(moduleRef.get(SearchIndexFactory)).toBeDefined();
+    await moduleRef.close();
+  });
+
+  it('does not start on Anthropic without its key', async () => {
+    await expect(
+      Test.createTestingModule({
+        imports: [
+          ConfigModule.forRoot({
+            env: { AI_PROVIDER: AiProviderKind.Anthropic },
+          }),
+          AiModule.forRoot({ usage: InMemoryAiUsage }),
+        ],
+      }).compile(),
+    ).rejects.toThrow(/ANTHROPIC_API_KEY/);
+  });
+});

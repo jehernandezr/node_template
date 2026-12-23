@@ -1,0 +1,179 @@
+import { z } from 'zod';
+import { AiError } from '../errors/ai-error.ts';
+import { LlmBlockType } from '../llm/llm-block-type.enum.ts';
+import { LlmMessages } from '../llm/llm-messages.ts';
+import { LlmProvider } from '../llm/llm-provider.ts';
+import { LlmStopReason } from '../llm/llm-stop-reason.enum.ts';
+import type { LlmToolCallBlock, LlmToolResultBlock } from '../llm/llm-types.ts';
+import type { AiCallContext } from '../prompts/ai-call-context.ts';
+import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import type { AiConversation } from './ai-conversation.ts';
+import type { AiLoopOutcome } from './ai-loop-outcome.ts';
+import type { AiTool } from './ai-tool.ts';
+
+/**
+ * Runs a conversation with tools: it calls the model, runs the tools it asks for and sends every result back in one
+ * message, until the model answers or a tool needs the user's confirmation. A tool input that breaks its schema, an
+ * unknown tool or a tool that throws goes back to the model as an error result, so it can correct itself.
+ */
+export class AiToolLoop {
+  static readonly DEFAULT_MAX_TURNS = 10;
+  static readonly DEFAULT_MAX_TOKENS = 16_000;
+  static readonly DECLINED = 'The user declined this action.';
+
+  constructor(
+    private readonly provider: LlmProvider,
+    private readonly usage: AiUsageRecorder,
+  ) {}
+
+  /**
+   * Continues a conversation whose last message is the user's.
+   * @param context Tenant and user the tools run for and the usage is charged to.
+   * @param conversation Model, instructions, tools and messages.
+   * @returns The answer, or the call that waits for confirmation.
+   * @throws AiError `REFUSED` when the model declines, `TURN_LIMIT` when it keeps calling tools past `maxTurns`.
+   */
+  async run(
+    context: AiCallContext,
+    conversation: AiConversation,
+  ): Promise<AiLoopOutcome> {
+    const messages = [...conversation.messages];
+    const maxTurns = conversation.maxTurns ?? AiToolLoop.DEFAULT_MAX_TURNS;
+    for (let turn = 0; turn < maxTurns; turn += 1) {
+      const reply = await this.provider.complete({
+        model: conversation.model,
+        system: conversation.system,
+        messages: [...messages],
+        maxTokens: conversation.maxTokens ?? AiToolLoop.DEFAULT_MAX_TOKENS,
+        tools: conversation.tools.map((tool) => ({
+          name: tool.name,
+          description: tool.description,
+          inputSchema: z.toJSONSchema(tool.input),
+        })),
+        ...(conversation.effort === undefined
+          ? {}
+          : { effort: conversation.effort }),
+      });
+      await this.usage.record({
+        tenantId: context.tenantId,
+        userId: context.userId,
+        purpose: conversation.purpose,
+        model: reply.model,
+        usage: reply.usage,
+      });
+      if (reply.stopReason === LlmStopReason.Refusal) {
+        throw AiError.refused(reply.refusalCategory ?? 'unknown');
+      }
+      messages.push(reply.message);
+      const calls = LlmMessages.toolCallsOf(reply.message);
+      if (reply.stopReason !== LlmStopReason.ToolUse || calls.length === 0) {
+        return {
+          answer: LlmMessages.textOf(reply.message),
+          pending: null,
+          messages,
+        };
+      }
+      const pending = calls.find(
+        (call) => AiToolLoop.toolOf(conversation, call)?.confirm === true,
+      );
+      if (pending !== undefined) {
+        return { answer: null, pending, messages };
+      }
+      messages.push(
+        LlmMessages.toolResults(
+          await this.runAll(context, conversation, calls, true),
+        ),
+      );
+    }
+    throw AiError.turnLimit(maxTurns);
+  }
+
+  /**
+   * Resumes a conversation that waits for confirmation: runs the calls of the last model message, the confirmed one
+   * only if the user approved it, and continues the loop.
+   * @param context Tenant and user of the conversation.
+   * @param conversation The conversation with the messages `run` returned.
+   * @param approved Whether the user approved the pending call.
+   * @returns The next outcome.
+   */
+  async confirm(
+    context: AiCallContext,
+    conversation: AiConversation,
+    approved: boolean,
+  ): Promise<AiLoopOutcome> {
+    const last = conversation.messages.at(-1);
+    const calls = last === undefined ? [] : LlmMessages.toolCallsOf(last);
+    return this.run(context, {
+      ...conversation,
+      messages: [
+        ...conversation.messages,
+        LlmMessages.toolResults(
+          await this.runAll(context, conversation, calls, approved),
+        ),
+      ],
+    });
+  }
+
+  private runAll(
+    context: AiCallContext,
+    conversation: AiConversation,
+    calls: readonly LlmToolCallBlock[],
+    approved: boolean,
+  ): Promise<LlmToolResultBlock[]> {
+    return Promise.all(
+      calls.map((call) => this.runOne(context, conversation, call, approved)),
+    );
+  }
+
+  private async runOne(
+    context: AiCallContext,
+    conversation: AiConversation,
+    call: LlmToolCallBlock,
+    approved: boolean,
+  ): Promise<LlmToolResultBlock> {
+    const tool = AiToolLoop.toolOf(conversation, call);
+    if (tool === null) {
+      return AiToolLoop.result(call, `Unknown tool ${call.name}.`, true);
+    }
+    if (tool.confirm && !approved) {
+      return AiToolLoop.result(call, AiToolLoop.DECLINED, true);
+    }
+    const input = tool.input.safeParse(call.input);
+    if (!input.success) {
+      return AiToolLoop.result(call, z.prettifyError(input.error), true);
+    }
+    try {
+      return AiToolLoop.result(
+        call,
+        await tool.run(context, input.data),
+        false,
+      );
+    } catch (error) {
+      return AiToolLoop.result(
+        call,
+        error instanceof Error ? error.message : String(error),
+        true,
+      );
+    }
+  }
+
+  private static toolOf(
+    conversation: AiConversation,
+    call: LlmToolCallBlock,
+  ): AiTool | null {
+    return conversation.tools.find((tool) => tool.name === call.name) ?? null;
+  }
+
+  private static result(
+    call: LlmToolCallBlock,
+    content: string,
+    isError: boolean,
+  ): LlmToolResultBlock {
+    return {
+      type: LlmBlockType.ToolResult,
+      callId: call.id,
+      content,
+      isError,
+    };
+  }
+}
