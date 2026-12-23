@@ -28,6 +28,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       artifact: ${{ steps.filter.outputs.artifact }}
       deploy: ${{ steps.filter.outputs.deploy }}
+      prompts: ${{ steps.filter.outputs.prompts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,6 +108,12 @@ jobs:
               - '.nvmrc'
               - '.github/workflows/ci.yml'
               - '.github/workflows/deploy.yml'
+            # Everything that changes what a prompt evaluation sends or checks.
+            prompts:
+              - 'backend/**/prompts/**'
+              - 'backend/**/*.prompt.ts'
+              - 'backend/**/*.eval.spec.ts'
+              - 'backend/libs/platform/ai/**'
 
   # Lint, typecheck, analysis and format of the affected projects, with the structure and template checks. It
   # builds nothing and runs no test: those are the jobs below, which run at the same time.
@@ -256,6 +263,45 @@ jobs:
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - run: pnpm nx affected -t test --exclude='tag:lang:dart'
+
+  # The prompt evaluations (`*.eval.spec.ts`) against the Claude API, when a prompt or its cases change. Without the
+  # `ANTHROPIC_API_KEY` secret, as on a fork, the job says so and passes.
+  prompt-evals:
+    name: Prompt evaluations
+    needs: changes
+    if: needs.changes.outputs.prompts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      - name: Run the affected prompt evaluations
+        env:
+          AI_EVALS: require
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::No ANTHROPIC_API_KEY secret: the prompt evaluations are skipped."
+            exit 0
+          fi
+          pnpm nx affected -t test --exclude='tag:lang:dart' --skip-nx-cache -- --testPathPatterns='\.eval\.spec\.ts$' --passWithNoTests
 
   front:
     name: Front tests
@@ -774,6 +820,7 @@ jobs:
       - analysis
       - build
       - unit
+      - prompt-evals
       - front
       - e2e
       - test-int-projects

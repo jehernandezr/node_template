@@ -177,12 +177,25 @@ describe('CI workflow', () => {
       'emulator-deploy',
       'front',
       'guards',
+      'prompt-evals',
       'terraform',
       'test-int',
       'test-int-projects',
       'unit',
       'web-deferred',
     ]);
+  });
+
+  it('runs the prompt evaluations against the model only when a prompt changes and the key exists', () => {
+    const evals = ci.job('prompt-evals');
+    assert.match(evals, /if: needs\.changes\.outputs\.prompts == 'true'/);
+    assert.match(evals, /AI_EVALS: require/);
+    assert.match(
+      evals,
+      /ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_API_KEY \}\}/,
+    );
+    assert.match(evals, /if \[ -z "\$ANTHROPIC_API_KEY" \]/);
+    assert.match(evals, /--testPathPatterns='\\\.eval\\\.spec\\\.ts\$'/);
   });
 
   it('smokes the service artifacts natively on ARM64 when their inputs change, and ci-ok waits for it', () => {
