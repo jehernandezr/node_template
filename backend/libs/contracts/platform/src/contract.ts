@@ -4,6 +4,7 @@ import { MoneyLimits } from './constants/money.constants.ts';
 import { Pagination } from './constants/pagination.constants.ts';
 import { TenantDirectoryLimits } from './constants/tenant-directory.constants.ts';
 import { TenantMoveLimits } from './constants/tenant-move.constants.ts';
+import { ReconciliationLimits } from './constants/reconciliation.constants.ts';
 import { ScheduledJobLimits } from './constants/scheduled-jobs.constants.ts';
 import { FeatureFlagLimits } from './constants/feature-flags.constants.ts';
 import { TenantSagaLimits } from './constants/tenant-sagas.constants.ts';
@@ -82,6 +83,17 @@ import {
   ScheduledJobSchema,
 } from './schemas/scheduled-jobs.schema.ts';
 import {
+  ReconciliationExceptionAssignmentSchema,
+  ReconciliationExceptionChangeSchema,
+  ReconciliationExceptionListSchema,
+  ReconciliationExceptionResolutionSchema,
+  ReconciliationExceptionSchema,
+} from './schemas/reconciliation.schema.ts';
+import {
+  ReconciliationExceptionState,
+  ReconciliationSide,
+} from './enums/reconciliation.enum.ts';
+import {
   FeatureFlagChangeResultSchema,
   FeatureFlagListSchema,
   FeatureFlagRefSchema,
@@ -93,7 +105,7 @@ import {
 export const platformContract = defineServiceContract({
   service: 'platform',
   description:
-    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, feature flags, and errors.',
+    'Contract kit and cross-cutting pieces: identifiers, pagination, amounts, dates, user references, tenant directory and move, scheduled jobs, reconciliation exceptions, feature flags, and errors.',
   enums: {
     PlatformErrorCode,
     ErrorAudience,
@@ -109,6 +121,8 @@ export const platformContract = defineServiceContract({
     ScheduledJobRunResult,
     ScheduledJobRunStart,
     LongJobState,
+    ReconciliationSide,
+    ReconciliationExceptionState,
     FeatureFlagSource,
     FeatureFlagChange,
   },
@@ -122,6 +136,7 @@ export const platformContract = defineServiceContract({
     TenantDirectoryLimits,
     TenantSagaLimits,
     ScheduledJobLimits,
+    ReconciliationLimits,
     FeatureFlagLimits,
   },
   schemas: {
@@ -162,6 +177,11 @@ export const platformContract = defineServiceContract({
     LongJobList: LongJobListSchema,
     LongJobRef: LongJobRefSchema,
     LongJobCancellation: LongJobCancellationSchema,
+    ReconciliationException: ReconciliationExceptionSchema,
+    ReconciliationExceptionList: ReconciliationExceptionListSchema,
+    ReconciliationExceptionAssignment: ReconciliationExceptionAssignmentSchema,
+    ReconciliationExceptionResolution: ReconciliationExceptionResolutionSchema,
+    ReconciliationExceptionChange: ReconciliationExceptionChangeSchema,
     FeatureFlagRule: FeatureFlagRuleSchema,
     FeatureFlagSetting: FeatureFlagSettingSchema,
     FeatureFlagList: FeatureFlagListSchema,

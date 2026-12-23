@@ -6,6 +6,7 @@ import { CloseInvoicePeriodsUseCase } from './application/close-invoice-periods.
 import { LocalInvoicesFacade } from './application/local-invoices.facade.ts';
 import { InvoicesFacade } from './application/invoices.facade.ts';
 import { IssueInvoiceUseCase } from './application/issue-invoice.use-case.ts';
+import { ReconcilePaymentsUseCase } from './application/reconcile-payments.use-case.ts';
 import { RecordPaymentNoticeUseCase } from './application/record-payment-notice.use-case.ts';
 import { SettleInvoiceUseCase } from './application/settle-invoice.use-case.ts';
 import { InvoiceMaintenance } from './ports/invoice-maintenance.ts';
@@ -26,7 +27,7 @@ import { UsageModule } from '../usage/usage.module.ts';
 import { invoiceShardMigrations } from './adapters/migrations/index.ts';
 import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.manifest.ts';
 
-/** Invoices: period closing, numbering, charging and its result. */
+/** Invoices: period closing, numbering, charging, its result and its reconciliation with the provider settlement. */
 @Module({
   imports: [
     PaymentsModule,
@@ -45,6 +46,7 @@ import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.mani
     IssueInvoiceUseCase,
     SettleInvoiceUseCase,
     RecordPaymentNoticeUseCase,
+    ReconcilePaymentsUseCase,
     CollectInvoiceUseCase,
     CloseInvoicePeriodsUseCase,
     CloseInvoicePeriodsJob,

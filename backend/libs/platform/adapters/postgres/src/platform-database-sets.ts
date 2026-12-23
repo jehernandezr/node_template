@@ -17,6 +17,8 @@ import { FeatureFlagEntity } from './entities/feature-flag.entity.ts';
 import { CreateLongJobs1794800001107 } from './migrations/catalog/1794800001107-CreateLongJobs.ts';
 import { AddLongJobPlacement1794800001108 } from './migrations/catalog/1794800001108-AddLongJobPlacement.ts';
 import { LongJobEntity } from './entities/long-job.entity.ts';
+import { ReconciliationExceptionEntity } from './entities/reconciliation-exception.entity.ts';
+import { CreateReconciliationExceptions1794800001109 } from './migrations/catalog/1794800001109-CreateReconciliationExceptions.ts';
 import { JobRunEntity } from './entities/job-run.entity.ts';
 import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';
 import { CreateTenantWriteFences1794800001002 } from './migrations/shard/1794800001002-CreateTenantWriteFences.ts';
@@ -57,6 +59,7 @@ export const platformCatalogEntities: readonly EntityClass[] = [
   OneOffJobEntity,
   FeatureFlagEntity,
   LongJobEntity,
+  ReconciliationExceptionEntity,
 ];
 
 /** Migrations of each shard: the functions and `audit_log` of `@platform/persistence` and the platform tables. */
@@ -81,4 +84,5 @@ export const platformCatalogMigrations: readonly MigrationClass[] = [
   CreateFeatureFlags1794800001106,
   CreateLongJobs1794800001107,
   AddLongJobPlacement1794800001108,
+  CreateReconciliationExceptions1794800001109,
 ];

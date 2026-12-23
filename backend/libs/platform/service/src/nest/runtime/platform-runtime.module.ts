@@ -48,6 +48,7 @@ import type {
 import { AdapterCapability } from './adapter-capability.ts';
 import { DatabaseIamAuth } from './database-iam-auth.ts';
 import { InternalApiCapability } from './internal-api-capability.ts';
+import { ReconciliationRpcsModule } from './reconciliation-rpcs.module.ts';
 import { ScheduledJobRpcsModule } from './scheduled-job-rpcs.module.ts';
 import { FeatureFlagRpcsModule } from './feature-flag-rpcs.module.ts';
 import { LocalOnlyAdapters } from './local-only-adapters.ts';
@@ -133,6 +134,7 @@ export class PlatformRuntimeModule {
         new InternalApiCapability(definition, adapters).module(),
         ScheduledJobRpcsModule.forContract(definition.contract),
         FeatureFlagRpcsModule.forContract(definition.contract),
+        ReconciliationRpcsModule.forContract(definition.contract),
         SchedulingModule.forRoot({
           mode: options.schedulingMode ?? SchedulingMode.InProcess,
           logger: LoggerPort,

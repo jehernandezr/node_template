@@ -5,14 +5,21 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 
 /// Asks for the reason of an operator action, which the API records in the
-/// audit log. Pops with the trimmed reason, or with null when the operator
-/// cancels.
+/// audit log, or for another short text an action needs. Pops with the
+/// trimmed text, or with null when the operator cancels.
 class ReasonDialog extends StatefulWidget {
-  /// Dialog titled [title], the name of the action the reason is given for.
-  const ReasonDialog({super.key, required this.title});
+  /// Dialog titled [title], the name of the action the text is given for,
+  /// with [help] and [label] in place of those of a reason when given.
+  const ReasonDialog({super.key, required this.title, this.help, this.label});
 
   /// Name of the action.
   final String title;
+
+  /// Text above the field, the reason help when null.
+  final String? help;
+
+  /// Label of the field, the reason label when null.
+  final String? label;
 
   @override
   State<ReasonDialog> createState() => _ReasonDialogState();
@@ -38,7 +45,7 @@ class _ReasonDialogState extends State<ReasonDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.reasonHelp),
+          Text(widget.help ?? l10n.reasonHelp),
           const SizedBox(height: AppSpacing.md),
           TextField(
             key: const Key('reason-field'),
@@ -47,7 +54,9 @@ class _ReasonDialogState extends State<ReasonDialog> {
             minLines: 2,
             maxLines: 4,
             textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(labelText: l10n.reasonLabel),
+            decoration: InputDecoration(
+              labelText: widget.label ?? l10n.reasonLabel,
+            ),
             onChanged: (_) => setState(() {}),
           ),
         ],

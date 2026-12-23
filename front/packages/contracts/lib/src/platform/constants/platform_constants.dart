@@ -77,6 +77,16 @@ abstract final class ScheduledJobLimits {
   static const int cancelTimeoutMs = 3000;
 }
 
+/// `ReconciliationLimits` constants of the `platform` contract.
+abstract final class ReconciliationLimits {
+  static const int maxExceptions = 100;
+  static const int fieldMaxLength = 200;
+  static const int resolutionMaxLength = 1000;
+  static const String amountPattern = '^-?\\d{1,30}(\\.\\d{1,18})?\$';
+  static const int readTimeoutMs = 3000;
+  static const int writeTimeoutMs = 3000;
+}
+
 /// `FeatureFlagLimits` constants of the `platform` contract.
 abstract final class FeatureFlagLimits {
   static const int maxRules = 200;

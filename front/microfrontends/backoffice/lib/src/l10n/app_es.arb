@@ -729,5 +729,97 @@
         "type": "int"
       }
     }
+  },
+  "navReconciliation": "Conciliación",
+  "reconciliationTitle": "Conciliación",
+  "reconciliationSubtitle": "Los movimientos que cada servicio no pudo cruzar con los extractos externos, hasta que alguien los explique.",
+  "reconciliationService": "{service}: {count, plural, =0{sin excepciones abiertas} =1{1 excepción abierta} other{{count} excepciones abiertas}}",
+  "reconciliationUnavailable": "{service} no respondió.",
+  "reconciliationEmpty": "Todo cuadró.",
+  "reconciliationInternal": "Registro propio",
+  "reconciliationExternal": "Línea del extracto",
+  "reconciliationHeading": "{side} · {amount} {currency}",
+  "reconciliationMovement": "Movimiento {movementId}",
+  "reconciliationReference": "Referencia {reference}",
+  "reconciliationDates": "El {movementDate} · abierta desde {createdAt}",
+  "reconciliationRun": "Corrida {run}",
+  "reconciliationUnassigned": "Nadie la trabaja aún",
+  "reconciliationOwner": "La trabaja {owner}",
+  "reconciliationAssign": "Asignar",
+  "reconciliationAssignHelp": "La persona que va a averiguar qué explica este movimiento.",
+  "reconciliationOwnerLabel": "Responsable",
+  "reconciliationAssigned": "Excepción asignada.",
+  "reconciliationResolve": "Resolver",
+  "reconciliationResolveHelp": "Qué explica el movimiento o cómo se corrigió. Queda guardado con la excepción.",
+  "reconciliationResolutionLabel": "Resolución",
+  "reconciliationResolved": "Excepción resuelta.",
+  "reconciliationNoLongerOpen": "La excepción ya no estaba abierta.",
+  "@reconciliationService": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reconciliationUnavailable": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationHeading": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationMovement": {
+    "placeholders": {
+      "movementId": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationDates": {
+    "placeholders": {
+      "movementDate": {
+        "type": "String"
+      },
+      "createdAt": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationRun": {
+    "placeholders": {
+      "run": {
+        "type": "String"
+      }
+    }
+  },
+  "@reconciliationOwner": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
   }
 }

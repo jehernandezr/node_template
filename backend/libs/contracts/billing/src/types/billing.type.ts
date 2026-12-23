@@ -187,6 +187,35 @@ export interface MarkInvoicePaidInput {
   attemptId?: string;
 }
 
+/** One line of the provider settlement report: a charge it paid out, with the invoice number billing sent as reference. */
+export interface SettlementLine {
+  lineId: string;
+  amount: MoneyAmount;
+  settledAt: string;
+  /** Merchant reference of the charge, `null` when the provider dropped it. */
+  reference: string | null;
+}
+
+export interface ReconcilePaymentsInput {
+  tenantId: string;
+  /** Name of the run; calling it again with a later report closes the exceptions it now explains. */
+  run: string;
+  /** Start of the window of paid invoices to reconcile. */
+  from: string;
+  /** End of the window, inclusive. */
+  to: string;
+  lines: SettlementLine[];
+}
+
+/** What a reconciliation run matched and the exceptions it opened and closed. */
+export interface ReconcilePaymentsResult {
+  matched: number;
+  unmatchedInvoices: number;
+  unmatchedLines: number;
+  opened: number;
+  closed: number;
+}
+
 export interface MarkInvoiceFailedInput {
   tenantId: string;
   invoiceId: string;

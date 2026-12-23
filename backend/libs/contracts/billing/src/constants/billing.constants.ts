@@ -19,6 +19,12 @@ export const BillingLimits = {
   failureReasonMaxLength: 200,
   /** Open invoices the billing summary of a tenant lists, newest first. */
   maxOpenInvoicesInSummary: 20,
+  /** Settlement lines one reconciliation call carries. */
+  maxSettlementLines: 1_000,
+  /** Paid invoices one reconciliation reads; a wider window is split into several runs. */
+  maxReconciledInvoices: 5_000,
+  /** Name of a reconciliation run, such as `gateway-2026-12-22`. */
+  reconciliationRunMaxLength: 100,
 } as const;
 
 /**

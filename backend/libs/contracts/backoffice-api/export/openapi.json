@@ -4,7 +4,7 @@
   "info": {
     "title": "backoffice-api",
     "version": "2",
-    "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, and reads and changes the feature flags, through the internal API of every service for platform staff."
+    "description": "Backoffice BFF: reads the company list and console and changes company status, lists and runs the scheduled jobs, lists and cancels the long jobs, reads and changes the feature flags, and works the reconciliation exceptions, through the internal API of every service for platform staff."
   },
   "paths": {
     "/v1/companies": {
@@ -943,6 +943,176 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": []
       }
+    },
+    "/v1/reconciliation": {
+      "get": {
+        "callId": "backoffice-api.reconciliation.list",
+        "description": "Lists the open reconciliation exceptions of every service that reconciles.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationOverview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/reconciliation/{service}/exceptions/{exceptionId}/assign": {
+      "post": {
+        "callId": "backoffice-api.reconciliation.assign",
+        "description": "Gives an open reconciliation exception of a service to a person.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "exceptionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ReconciliationExceptionChange"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignReconciliationExceptionRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
+    "/v1/reconciliation/{service}/exceptions/{exceptionId}/resolve": {
+      "post": {
+        "callId": "backoffice-api.reconciliation.resolve",
+        "description": "Closes an open reconciliation exception of a service with what explains it.",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "exceptionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ReconciliationExceptionChange"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveReconciliationExceptionRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
     }
   },
   "components": {
@@ -1330,6 +1500,60 @@
         "required": ["service", "flag", "reason"],
         "additionalProperties": false,
         "description": "The stored feature flag rule to remove from a service and why."
+      },
+      "ServiceReconciliationExceptions": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "available": { "type": "boolean" },
+          "exceptions": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "../../platform/export/openapi.json#/components/schemas/ReconciliationException"
+            }
+          }
+        },
+        "required": ["service", "available", "exceptions"],
+        "additionalProperties": false,
+        "description": "The open reconciliation exceptions of one service, empty and unavailable when it did not answer."
+      },
+      "ReconciliationOverview": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceReconciliationExceptions"
+            }
+          }
+        },
+        "required": ["services"],
+        "additionalProperties": false,
+        "description": "The open reconciliation exceptions of every service that reconciles."
+      },
+      "AssignReconciliationExceptionRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "ownerId": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["service", "exceptionId", "ownerId"],
+        "additionalProperties": false,
+        "description": "Gives an open reconciliation exception of a service to a person."
+      },
+      "ResolveReconciliationExceptionRequest": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "exceptionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "resolution": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "required": ["service", "exceptionId", "resolution"],
+        "additionalProperties": false,
+        "description": "Closes an open reconciliation exception of a service with what explains it."
       }
     },
     "securitySchemes": {

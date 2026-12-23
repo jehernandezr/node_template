@@ -146,6 +146,22 @@
         {
           "name": "TenantDirectoryRemove",
           "value": "billing.tenant-directory.remove.v1"
+        },
+        {
+          "name": "ReconcilePayments",
+          "value": "billing.payments.reconcile.v1"
+        },
+        {
+          "name": "ReconciliationExceptionsList",
+          "value": "billing.reconciliation.exceptions-list.v1"
+        },
+        {
+          "name": "ReconciliationExceptionAssign",
+          "value": "billing.reconciliation.exceptions-assign.v1"
+        },
+        {
+          "name": "ReconciliationExceptionResolve",
+          "value": "billing.reconciliation.exceptions-resolve.v1"
         }
       ]
     },
@@ -198,7 +214,10 @@
       "maxPlans": 20,
       "paymentReferenceMaxLength": 120,
       "failureReasonMaxLength": 200,
-      "maxOpenInvoicesInSummary": 20
+      "maxOpenInvoicesInSummary": 20,
+      "maxSettlementLines": 1000,
+      "maxReconciledInvoices": 5000,
+      "reconciliationRunMaxLength": 100
     },
     "UsageAggregation": {
       "users": "max",
@@ -858,6 +877,89 @@
       "additionalProperties": false,
       "description": "Marks an invoice as failed after a declined charge."
     },
+    "SettlementLine": {
+      "type": "object",
+      "properties": {
+        "lineId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amount": {
+          "$ref": "../../platform/export/contract.json#/schemas/MoneyAmount"
+        },
+        "settledAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "reference": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 32 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["lineId", "amount", "settledAt", "reference"],
+      "additionalProperties": false,
+      "description": "A charge the provider paid out, with the invoice number billing sent as reference."
+    },
+    "ReconcilePaymentsInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "run": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "from": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "to": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "lines": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": { "$ref": "#/schemas/SettlementLine" }
+        }
+      },
+      "required": ["tenantId", "run", "from", "to", "lines"],
+      "additionalProperties": false,
+      "description": "The settlement report of a window, to reconcile against the invoices paid in it."
+    },
+    "ReconcilePaymentsResult": {
+      "type": "object",
+      "properties": {
+        "matched": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unmatchedInvoices": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unmatchedLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "opened": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "closed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "matched",
+        "unmatchedInvoices",
+        "unmatchedLines",
+        "opened",
+        "closed"
+      ],
+      "additionalProperties": false,
+      "description": "What a reconciliation run matched and the exceptions it opened and closed."
+    },
     "InvoiceStateResult": {
       "type": "object",
       "properties": {
@@ -1459,6 +1561,70 @@
       "errors": [],
       "timeoutMs": 3000,
       "description": "Removes the stored rule of a feature flag of billing; its configured rule, if any, applies again."
+    },
+    {
+      "name": "reconcilePayments",
+      "id": "billing.payments.reconcile.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/ReconcilePaymentsInput" },
+      "output": { "$ref": "#/schemas/ReconcilePaymentsResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A run only records exceptions and running it again with the same report changes nothing: there is nothing to undo.",
+      "errors": [],
+      "timeoutMs": 5000,
+      "description": "Matches the settlement lines of a window with the invoices paid in it and keeps the rest as exceptions."
+    },
+    {
+      "name": "reconciliationExceptionsList",
+      "id": "billing.reconciliation.exceptions-list.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ReconciliationExceptionList"
+      },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the open reconciliation exceptions of billing, oldest first."
+    },
+    {
+      "name": "reconciliationExceptionAssign",
+      "id": "billing.reconciliation.exceptions-assign.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ReconciliationExceptionAssignment"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ReconciliationExceptionChange"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator corrects an owner by assigning again; a resolution is a note on a closed exception and the next run reopens nothing it does not see.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Gives an open reconciliation exception of billing to a person."
+    },
+    {
+      "name": "reconciliationExceptionResolve",
+      "id": "billing.reconciliation.exceptions-resolve.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/ReconciliationExceptionResolution"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/ReconciliationExceptionChange"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An operator corrects an owner by assigning again; a resolution is a note on a closed exception and the next run reopens nothing it does not see.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Closes an open reconciliation exception of billing with what explains it."
     },
     {
       "name": "tenantDirectoryDescribe",

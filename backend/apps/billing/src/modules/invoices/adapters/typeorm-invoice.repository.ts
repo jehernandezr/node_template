@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { InvoiceStatus } from '@contracts/billing';
-import { IdGenerator } from '@platform/kernel';
+import { InvoiceStatus, type Currency } from '@contracts/billing';
+import { IdGenerator, Money } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { In, type EntityManager } from 'typeorm';
+import { Between, In, type EntityManager } from 'typeorm';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
+  type PaidInvoice,
 } from '../ports/invoice.repository.ts';
 import type { Invoice } from '../domain/invoice.ts';
 import { InvoiceLineEntity } from './entities/invoice-line.entity.ts';
@@ -78,6 +79,32 @@ export class TypeOrmInvoiceRepository
         status === undefined ? { tenantId } : { tenantId, status },
       ),
     );
+  }
+
+  async paidBetween(
+    from: Date,
+    to: Date,
+    limit: number,
+  ): Promise<readonly PaidInvoice[]> {
+    const tenantId = this.tenantId();
+    const rows = await this.read((manager) =>
+      manager.find(InvoiceEntity, {
+        where: {
+          tenantId,
+          status: InvoiceStatus.Paid,
+          paidAt: Between(from, to),
+        },
+        order: { paidAt: 'ASC', id: 'ASC' },
+        take: limit,
+      }),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      number: row.number,
+      totalMinor: Money.minorUnitsOf(row.totalMinor),
+      currency: row.currency as Currency,
+      paidAt: row.paidAt ?? from,
+    }));
   }
 
   private async withLines(

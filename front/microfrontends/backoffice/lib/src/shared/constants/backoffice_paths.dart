@@ -36,6 +36,9 @@ abstract final class BackofficePaths {
   /// Segment of the agreements, child of [root].
   static const String agreementsSegment = 'agreements';
 
+  /// Segment of the reconciliation exceptions, child of [root].
+  static const String reconciliationSegment = 'reconciliation';
+
   /// Name of the service path parameter of a job.
   static const String serviceParam = 'service';
 
@@ -68,6 +71,9 @@ abstract final class BackofficePaths {
 
   /// Agreements and their versions.
   static const String agreements = '$root/$agreementsSegment';
+
+  /// Open reconciliation exceptions of every service.
+  static const String reconciliation = '$root/$reconciliationSegment';
 
   /// Detail of the tenant [id].
   static String tenant(String id) => '$tenants/${Uri.encodeComponent(id)}';

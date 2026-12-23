@@ -184,6 +184,15 @@ enum BackofficeOperation {
 
   /// Publishing a version of an agreement.
   publishAgreementVersion,
+
+  /// Listing the open reconciliation exceptions of every service.
+  listReconciliationExceptions,
+
+  /// Giving a reconciliation exception to a person.
+  assignReconciliationException,
+
+  /// Resolving a reconciliation exception.
+  resolveReconciliationException,
 }
 
 /// Sections of the backoffice, one per entry of its section navigation.
@@ -211,6 +220,18 @@ enum BackofficeSection {
 
   /// The agreements people and tenants accept.
   agreements,
+
+  /// The reconciliation exceptions of every service.
+  reconciliation,
+}
+
+/// The side of a reconciliation an unmatched movement comes from.
+enum ReconciliationSideKind {
+  /// The service's own records, such as paid invoices.
+  internal,
+
+  /// A statement from outside, such as a provider settlement line.
+  external,
 }
 
 /// What started a run of a scheduled job.

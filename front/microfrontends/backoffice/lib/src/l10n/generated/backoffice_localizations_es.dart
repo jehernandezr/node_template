@@ -880,4 +880,102 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String agreementsFieldGraceError(int max) {
     return 'Un número entero de 0 a $max.';
   }
+
+  @override
+  String get navReconciliation => 'Conciliación';
+
+  @override
+  String get reconciliationTitle => 'Conciliación';
+
+  @override
+  String get reconciliationSubtitle =>
+      'Los movimientos que cada servicio no pudo cruzar con los extractos externos, hasta que alguien los explique.';
+
+  @override
+  String reconciliationService(String service, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count excepciones abiertas',
+      one: '1 excepción abierta',
+      zero: 'sin excepciones abiertas',
+    );
+    return '$service: $_temp0';
+  }
+
+  @override
+  String reconciliationUnavailable(String service) {
+    return '$service no respondió.';
+  }
+
+  @override
+  String get reconciliationEmpty => 'Todo cuadró.';
+
+  @override
+  String get reconciliationInternal => 'Registro propio';
+
+  @override
+  String get reconciliationExternal => 'Línea del extracto';
+
+  @override
+  String reconciliationHeading(String side, String amount, String currency) {
+    return '$side · $amount $currency';
+  }
+
+  @override
+  String reconciliationMovement(String movementId) {
+    return 'Movimiento $movementId';
+  }
+
+  @override
+  String reconciliationReference(String reference) {
+    return 'Referencia $reference';
+  }
+
+  @override
+  String reconciliationDates(String movementDate, String createdAt) {
+    return 'El $movementDate · abierta desde $createdAt';
+  }
+
+  @override
+  String reconciliationRun(String run) {
+    return 'Corrida $run';
+  }
+
+  @override
+  String get reconciliationUnassigned => 'Nadie la trabaja aún';
+
+  @override
+  String reconciliationOwner(String owner) {
+    return 'La trabaja $owner';
+  }
+
+  @override
+  String get reconciliationAssign => 'Asignar';
+
+  @override
+  String get reconciliationAssignHelp =>
+      'La persona que va a averiguar qué explica este movimiento.';
+
+  @override
+  String get reconciliationOwnerLabel => 'Responsable';
+
+  @override
+  String get reconciliationAssigned => 'Excepción asignada.';
+
+  @override
+  String get reconciliationResolve => 'Resolver';
+
+  @override
+  String get reconciliationResolveHelp =>
+      'Qué explica el movimiento o cómo se corrigió. Queda guardado con la excepción.';
+
+  @override
+  String get reconciliationResolutionLabel => 'Resolución';
+
+  @override
+  String get reconciliationResolved => 'Excepción resuelta.';
+
+  @override
+  String get reconciliationNoLongerOpen => 'La excepción ya no estaba abierta.';
 }

@@ -3087,3 +3087,529 @@ extension RemoveServiceFlagRequestValidation on RemoveServiceFlagRequest {
   List<FieldError> validate() =>
       RemoveServiceFlagRequestSchema.validate(toJson());
 }
+
+/// Validator for [ServiceReconciliationExceptions] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ServiceReconciliationExceptionsSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value87 = json['service'];
+      if (value87 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value87.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value87.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('available')) {
+      final value88 = json['available'];
+      if (value88 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'available'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'available'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('exceptions')) {
+      final value89 = json['exceptions'];
+      if (value89 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'exceptions'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value89.length > 100) {
+          addFieldError(
+            errors,
+            joinPath(path, 'exceptions'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i90 = 0; i90 < value89.length; i90++) {
+          final item91 = value89[i90];
+          ReconciliationExceptionSchema.check(
+            item91,
+            joinPath(joinPath(path, 'exceptions'), '$i90'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'exceptions'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'service', 'available', 'exceptions'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ServiceReconciliationExceptions] against its contract.
+extension ServiceReconciliationExceptionsValidation
+    on ServiceReconciliationExceptions {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      ServiceReconciliationExceptionsSchema.validate(toJson());
+}
+
+/// Validator for [ReconciliationOverview] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ReconciliationOverviewSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('services')) {
+      final value92 = json['services'];
+      if (value92 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'services'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value92.length > 16) {
+          addFieldError(
+            errors,
+            joinPath(path, 'services'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i93 = 0; i93 < value92.length; i93++) {
+          final item94 = value92[i93];
+          ServiceReconciliationExceptionsSchema.check(
+            item94,
+            joinPath(joinPath(path, 'services'), '$i93'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'services'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'services'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ReconciliationOverview] against its contract.
+extension ReconciliationOverviewValidation on ReconciliationOverview {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      ReconciliationOverviewSchema.validate(toJson());
+}
+
+/// Validator for [AssignReconciliationExceptionRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class AssignReconciliationExceptionRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value95 = json['service'];
+      if (value95 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value95.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value95.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('exceptionId')) {
+      final value96 = json['exceptionId'];
+      if (value96 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'exceptionId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value96.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'exceptionId'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value96.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'exceptionId'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'exceptionId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('ownerId')) {
+      final value97 = json['ownerId'];
+      if (value97 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'ownerId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value97.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'ownerId'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value97.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'ownerId'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'ownerId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'service', 'exceptionId', 'ownerId'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [AssignReconciliationExceptionRequest] against its contract.
+extension AssignReconciliationExceptionRequestValidation
+    on AssignReconciliationExceptionRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      AssignReconciliationExceptionRequestSchema.validate(toJson());
+}
+
+/// Validator for [ResolveReconciliationExceptionRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ResolveReconciliationExceptionRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('service')) {
+      final value98 = json['service'];
+      if (value98 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'service'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value98.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value98.length > 64) {
+          addFieldError(
+            errors,
+            joinPath(path, 'service'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'service'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('exceptionId')) {
+      final value99 = json['exceptionId'];
+      if (value99 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'exceptionId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value99.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'exceptionId'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value99.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'exceptionId'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'exceptionId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('resolution')) {
+      final value100 = json['resolution'];
+      if (value100 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'resolution'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value100.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'resolution'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value100.length > 1000) {
+          addFieldError(
+            errors,
+            joinPath(path, 'resolution'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'resolution'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'service',
+        'exceptionId',
+        'resolution',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ResolveReconciliationExceptionRequest] against its contract.
+extension ResolveReconciliationExceptionRequestValidation
+    on ResolveReconciliationExceptionRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      ResolveReconciliationExceptionRequestSchema.validate(toJson());
+}

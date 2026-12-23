@@ -818,3 +818,70 @@ final class AgreementDraft {
   /// Days a major change waits before it blocks.
   final int graceDays;
 }
+
+/// An open reconciliation exception: a movement a run left unmatched, with
+/// the person who works it.
+final class ReconciliationExceptionSummary {
+  /// Exception [exceptionId] of [run] for [movementId].
+  const ReconciliationExceptionSummary({
+    required this.exceptionId,
+    required this.run,
+    required this.side,
+    required this.movementId,
+    required this.amount,
+    required this.currency,
+    required this.movementDate,
+    required this.reference,
+    required this.ownerId,
+    required this.createdAt,
+  });
+
+  /// Id of the exception.
+  final String exceptionId;
+
+  /// Name of the run that opened it.
+  final String run;
+
+  /// Side the movement comes from.
+  final ReconciliationSideKind side;
+
+  /// Id of the movement on its side, such as an invoice or a settlement line.
+  final String movementId;
+
+  /// Signed decimal amount, as the service sends it.
+  final String amount;
+
+  /// ISO 4217 code of [amount].
+  final String currency;
+
+  /// When the movement happened.
+  final DateTime movementDate;
+
+  /// Reference the movement carries, null without one.
+  final String? reference;
+
+  /// Person who works it, null while nobody does.
+  final String? ownerId;
+
+  /// When the run opened it.
+  final DateTime createdAt;
+}
+
+/// The open reconciliation exceptions of one service.
+final class ServiceReconciliationSummary {
+  /// Exceptions of [service]; [available] is false when it did not answer.
+  const ServiceReconciliationSummary({
+    required this.service,
+    required this.available,
+    required this.exceptions,
+  });
+
+  /// Name of the service.
+  final String service;
+
+  /// Whether the service answered.
+  final bool available;
+
+  /// Its open exceptions, oldest first.
+  final List<ReconciliationExceptionSummary> exceptions;
+}
