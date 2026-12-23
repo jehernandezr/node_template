@@ -1481,6 +1481,18 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - The action itself belongs to the service: when a decision returns `Approved`, it runs the action, usually as a saga, and then calls `executed`.
 - `TypeOrmApprovalRequests` keeps the requests in `approval_requests` of the service's shards with RLS. A decision is saved only at the version it was read, so of two approvers deciding at once the second gets `CONCURRENT_CHANGE` and reads again. A service opts in with `ApprovalTables`.
 
+**Event analytics** (the library, its AWS adapters and the `event-analytics` module are built; no service records events yet)
+
+`@platform/analytics` is for events that arrive by the million, such as player heartbeats or video plays. `reports` projections serve business reports and are not built for this volume.
+
+- `EventRecorder` buffers `AnalyticsEvent`s in the process and writes them through the `EventBatchWriter` port as one newline-delimited JSON batch per event name and UTC day. The path is `events/name=<event>/dt=<yyyy-mm-dd>/<batch id>.ndjson`. It flushes when the buffer is full and when asked. A batch the lake refused stays buffered (`STORE_UNAVAILABLE`, retryable).
+- `AnalyticsQueries.count` counts the events of one name and tenant in `[from, to)` per hour or day, optionally per attribute value.
+- Adapters:
+  - `InMemoryEventLake` and `InMemoryAnalyticsQueries` serve `local` and tests, and read the same batch files.
+  - `S3EventBatchWriter` (`@platform/adapters-aws`) puts each batch in the events bucket.
+  - `AthenaAnalyticsQueries` runs the statement from `AthenaEventSql`. Values go as execution parameters, and only the `dt` partitions of the range are read. It polls until the query ends and reads every result page. A failed, cancelled or late query is `QUERY_FAILED`.
+- The `event-analytics` Terraform module creates the events and results buckets, the Glue table with partition projection on `name` and `dt` (no crawler), and an Athena workgroup with its result location, encryption and per-query scan limit enforced.
+
 **Scheduled jobs**
 
 ```ts
