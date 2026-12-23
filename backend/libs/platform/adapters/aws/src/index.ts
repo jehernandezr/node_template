@@ -40,6 +40,7 @@ export * from './kms/kms-keys-factory.ts';
 export * from './kms/kms-token-signer.ts';
 export * from './secrets/secrets-manager-secret-initializer.ts';
 export * from './secrets/secrets-manager-secret-source.ts';
+export * from './s3/s3-file-exchange.ts';
 export * from './s3/s3-file-storage.ts';
 export * from './s3/s3-file-storage-factory.ts';
 export * from './s3/s3-region-file-copier.ts';
