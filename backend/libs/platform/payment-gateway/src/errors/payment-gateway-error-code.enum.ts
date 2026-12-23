@@ -1,0 +1,10 @@
+/** Stable error codes of `@platform/payment-gateway`. */
+export enum PaymentGatewayErrorCode {
+  InvalidRequest = 'PLATFORM.PAYMENT_GATEWAY.INVALID_REQUEST',
+  DuplicateReference = 'PLATFORM.PAYMENT_GATEWAY.DUPLICATE_REFERENCE',
+  UnknownIntent = 'PLATFORM.PAYMENT_GATEWAY.UNKNOWN_INTENT',
+  InvalidTransition = 'PLATFORM.PAYMENT_GATEWAY.INVALID_TRANSITION',
+  Unsupported = 'PLATFORM.PAYMENT_GATEWAY.UNSUPPORTED',
+  InvalidNotification = 'PLATFORM.PAYMENT_GATEWAY.INVALID_NOTIFICATION',
+  GatewayUnavailable = 'PLATFORM.PAYMENT_GATEWAY.GATEWAY_UNAVAILABLE',
+}

@@ -212,6 +212,12 @@
       "@platform/keys": ["./libs/platform/keys/src/index.ts"],
       "@platform/pricing": ["./libs/platform/pricing/src/index.ts"],
       "@platform/einvoicing": ["./libs/platform/einvoicing/src/index.ts"],
+      "@platform/payment-gateway": [
+        "./libs/platform/payment-gateway/src/index.ts"
+      ],
+      "@platform/payment-gateway/test-utils": [
+        "./libs/platform/payment-gateway/src/__tests__/utils/index.ts"
+      ],
       "@platform/einvoicing/test-utils": [
         "./libs/platform/einvoicing/src/__tests__/utils/index.ts"
       ],

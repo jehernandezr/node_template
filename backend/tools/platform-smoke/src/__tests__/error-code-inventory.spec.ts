@@ -22,6 +22,7 @@ import { filesErrorCatalog } from '@platform/files';
 import { keysErrorCatalog } from '@platform/keys';
 import { pricingErrorCatalog } from '@platform/pricing';
 import { einvoicingErrorCatalog } from '@platform/einvoicing';
+import { paymentGatewayErrorCatalog } from '@platform/payment-gateway';
 import { integrationErrorCatalog } from '@platform/integrations';
 import { ledgerErrorCatalog } from '@platform/ledger';
 import { reconciliationErrorCatalog } from '@platform/reconciliation';
@@ -48,6 +49,7 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   keysErrorCatalog,
   pricingErrorCatalog,
   einvoicingErrorCatalog,
+  paymentGatewayErrorCatalog,
   integrationErrorCatalog,
   ledgerErrorCatalog,
   reconciliationErrorCatalog,
