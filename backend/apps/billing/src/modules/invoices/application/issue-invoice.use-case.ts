@@ -10,10 +10,12 @@ import { InvoiceComposer } from '../domain/invoice-composer.ts';
 import { InvoiceNumbering } from '../ports/invoice-numbering.ts';
 import { InvoiceRepository } from '../ports/invoice.repository.ts';
 import { Invoice, type InvoiceState } from '../domain/invoice.ts';
+import { InvoiceBooks } from './invoice-books.ts';
 
 /**
  * Closes the expired period of the subscription and issues its invoice with the next sequence number, all in one
- * transaction with `billing.invoice.issued.v1`. An ending trial is not invoiced.
+ * transaction with `billing.invoice.issued.v1` and its entry in the tenant's book. An ending trial is not
+ * invoiced.
  */
 @Injectable()
 export class IssueInvoiceUseCase {
@@ -25,6 +27,7 @@ export class IssueInvoiceUseCase {
     private readonly subscriptions: SubscriptionsFacade,
     private readonly usage: UsageFacade,
     private readonly bus: MessageBus,
+    private readonly books: InvoiceBooks,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -63,6 +66,7 @@ export class IssueInvoiceUseCase {
       });
       await this.invoices.insert(invoice);
       const state = invoice.snapshot();
+      await this.books.issued(state);
       await this.bus.publish(
         InvoiceIssuedEvent,
         {

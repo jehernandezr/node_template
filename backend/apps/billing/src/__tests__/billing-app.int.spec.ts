@@ -24,6 +24,7 @@ import {
   type UsageOverview,
 } from '@contracts/billing';
 import { RecordClass } from '@contracts/files';
+import { Ledger } from '@platform/ledger';
 import { IdentityEvent, MembershipChangeKind } from '@contracts/identity';
 import {
   TenantPlacementStatus,
@@ -61,6 +62,7 @@ import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { ArchiveInvoiceMonthsJob } from '../modules/invoices/handlers/archive-invoice-months.job.ts';
 import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.ts';
+import { InvoiceBooks } from '../modules/invoices/application/invoice-books.ts';
 import { IssueInvoiceUseCase } from '../modules/invoices/application/issue-invoice.use-case.ts';
 import { SettleInvoiceUseCase } from '../modules/invoices/application/settle-invoice.use-case.ts';
 import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.ts';
@@ -790,6 +792,18 @@ new ContainerRuntime(process.env).describeIfAvailable(
           state: 'open',
         });
         expect(resolved).toMatchObject({ value: { changed: true } });
+        const trial = await inTenant(TENANT_I, () =>
+          app.get(Ledger).trialBalance(today()),
+        );
+        expect(
+          Object.fromEntries(
+            trial.map((row) => [row.accountCode, row.balanceMinor]),
+          ),
+        ).toEqual({
+          [`111005.${total.currency}`]: total.amountMinor,
+          [`130505.${total.currency}`]: 0,
+          [`4155.${total.currency}`]: total.amountMinor,
+        });
       });
 
       it('archives the invoices of a closed month once, under the lock of an accounting support', async () => {
@@ -901,6 +915,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           rendezvous,
           app.get(SubscriptionsFacade),
           app.get(MessageBus),
+          app.get(InvoiceBooks),
           app.get(TransactionManager),
         );
 
