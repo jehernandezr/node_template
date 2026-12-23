@@ -1427,6 +1427,18 @@ The `files` service stores the metadata (`files` table: tenant, owner, name, typ
 - `FILES_MALWARE_SCAN` picks the scanner: `none` (the default; every object is clean) or `guardduty` (needs `FILES_STORAGE=s3`), which reads the `GuardDutyMalwareScanStatus` tag GuardDuty Malware Protection for S3 writes on each object (`S3TagMalwareScanner`). The `files-bucket` Terraform module turns on that protection plan with `malware_protection`; staging and prod set `files_malware_protection = true`, and service-base then sets `FILES_MALWARE_SCAN=guardduty`.
 - The storage event is the second trigger of step 3, for a client that uploads and never calls complete: the files bucket sends its events to EventBridge, and the rule `<name_prefix>-files-storage-objects` (messaging stack) writes each `Object Created` as the CloudEvents envelope of `files.storage.object-created.v1` (key and size) on the `files-storage` queue. No service sends that command; the queue policy lets only that rule write to it. `StorageEventsConsumer` takes the tenant and the file from the key (`<tenantId>/<fileId>`, anything else is ignored) and completes the upload in that tenant as step 3 does, without failing the delivery when the file is gone, done or rejected. Concurrent completions meet at the row version: the loser is retried and finds the file done. The `storage` worker of files consumes that queue. The in-memory storage sends no events, so locally only the client completes.
 
+**Partner integrations** (the kit is built; no partner is wired yet)
+
+`@platform/integrations` holds what a service needs to talk to a bank, a payroll operator or a tax authority. It has no Nest wiring, and each service composes the pieces for its partner:
+
+- Codecs: `FixedWidthCodec` and `DelimitedCodec` encode and decode records from a `RecordLayout` of fields (text, digits, amount in minor units with a trailing sign, date). A fixed-width file uses CRLF lines. A delimited file follows RFC 4180. A value that does not fit raises `PLATFORM.INTEGRATIONS.FIELD_OVERFLOW` instead of being cut.
+- Signing: `Jws` signs and verifies detached JWS with RS256, PS256, ES256 or HS256, and each key is pinned to its algorithm. `PgpCodec` is the port for OpenPGP files. `SandboxPgpCodec` is its local adapter, an HMAC-sealed armored envelope; a real OpenPGP adapter comes with the first partner that requires it.
+- Exchange: `FileExchange` puts, lists, gets, moves and removes the files of a partner folder. There are three adapters, all held to one contract suite: `S3FileExchange` (`@platform/adapters-aws`) over the bucket that AWS Transfer Family serves by SFTP, `LocalDirectoryFileExchange` and `InMemoryFileExchange`. The local ones stand in for the partner sandbox.
+- Windows: `ExchangeWindow` says whether an instant falls in a partner's window (opening and closing time in its time zone, weekdays, holidays). `ExchangeWindowJob` is a `ScheduledJob` that runs its work only inside the window.
+- mTLS: `MtlsClient` calls a partner with a client certificate and the partner's CA pinned.
+
+The `partner-exchange` Terraform module creates the SFTP server, the bucket, one user per partner jailed in `partners/<name>/` and signing in with SSH keys, and the policy a service attaches to read and write there.
+
 **Scheduled jobs**
 
 ```ts
