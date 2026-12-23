@@ -232,6 +232,8 @@ String errorMessageFor(AppLocalizations l10n, String code) {
     'TASKS.TASK.NOT_FOUND' => l10n.error_tasks_task_not_found,
     'TASKS.TASK.VERSION_CONFLICT' => l10n.error_tasks_task_version_conflict,
     'TASKS.SEARCH.QUERY_TOO_SHORT' => l10n.error_tasks_search_query_too_short,
+    'TASKS.ASSISTANT.UNAVAILABLE' => l10n.error_tasks_assistant_unavailable,
+    'TASKS.ASSISTANT.DECLINED' => l10n.error_tasks_assistant_declined,
     'WEBHOOKS.ENDPOINT.NOT_FOUND' => l10n.error_webhooks_endpoint_not_found,
     'WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED' =>
       l10n.error_webhooks_endpoint_url_not_allowed,

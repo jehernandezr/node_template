@@ -160,4 +160,39 @@ abstract final class TasksRoutes {
     encodeRequest: DeleteTaskRequest.encode,
     validateRequest: DeleteTaskRequestSchema.validate,
   );
+
+  /// Answers a question about the tasks of the active tenant, searching them with the permissions of the user.
+  ///
+  /// `POST /v1/assistant/answers`
+  static const askAssistant =
+      RouteDescriptor<AskAssistantRequest, AssistantAnswer>(
+        id: 'tasks.assistant.ask',
+        method: HttpMethod.post,
+        path: '/v1/assistant/answers',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'BILLING.QUOTA.EXCEEDED',
+          'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED',
+          'PLATFORM.VALIDATION.INVALID_INPUT',
+          'TASKS.ASSISTANT.UNAVAILABLE',
+          'TASKS.ASSISTANT.DECLINED',
+        ],
+        requiresAuth: true,
+        permissions: <String>['tasks:read'],
+        platformRoles: <String>[],
+        features: <String>['ai_assistant'],
+        encodeRequest: AskAssistantRequest.encode,
+        validateRequest: AskAssistantRequestSchema.validate,
+        validateResponse: AssistantAnswerSchema.validateIncoming,
+        decodeResponse: AssistantAnswer.fromJson,
+      );
 }

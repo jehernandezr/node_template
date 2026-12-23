@@ -7,6 +7,7 @@ import {
   TasksTenantDirectoryRpcs,
   TasksTenantMoveRpcs,
 } from '@contracts/tasks';
+import { AiModule } from '@platform/ai/nest';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
 import { QuotasModule } from '@platform/quotas/nest';
@@ -18,10 +19,14 @@ import {
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
 import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.ts';
+import { LoggedAiUsage } from './modules/tasks/adapters/logged-ai-usage.ts';
 import { TasksModule } from './modules/tasks/tasks.module.ts';
 // generated:modules:imports
 
-/** Root module of tasks: the tasks of each tenant, their search and its internal RPCs over the platform runtime. */
+/**
+ * Root module of tasks: the tasks of each tenant, their search, the assistant over them and its internal RPCs over the
+ * platform runtime.
+ */
 @Module({
   imports: [
     RemoteIdentityAuthModule,
@@ -36,6 +41,7 @@ import { TasksModule } from './modules/tasks/tasks.module.ts';
       counters: ValkeyUsageCounterStore,
     }),
     QuotasModule,
+    AiModule.forRoot({ usage: LoggedAiUsage }),
     TasksModule,
     TenantMoveModule.forFeature({
       rpcs: TasksTenantMoveRpcs,

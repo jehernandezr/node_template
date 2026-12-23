@@ -1,3 +1,4 @@
+import { AiToolLoop, InMemoryAiUsage, type LlmProvider } from '@platform/ai';
 import { CursorCodec, IdCursor } from '@platform/criteria';
 import type { UserRef } from '@contracts/platform';
 import type { ListTaskChangesInput, ListTasksRequest } from '@contracts/tasks';
@@ -13,6 +14,7 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
+import { AskAssistantUseCase } from '../../application/ask-assistant.use-case.ts';
 import { CreateTaskUseCase } from '../../application/create-task.use-case.ts';
 import { DeleteTaskUseCase } from '../../application/delete-task.use-case.ts';
 import { GetTaskUseCase } from '../../application/get-task.use-case.ts';
@@ -124,6 +126,27 @@ export class TasksHarness {
     execute: (input: ListTaskChangesInput) =>
       this.inTenant(input.tenantId, () => this.listChanges.execute(input)),
   };
+
+  /**
+   * The assistant over a model, asking as Ana in the given tenant as the HTTP entry opens it.
+   * @param provider The model.
+   * @returns The use case, bound to the tenant at each call.
+   */
+  assistant(provider: LlmProvider) {
+    const useCase = new AskAssistantUseCase(
+      new AiToolLoop(provider, new InMemoryAiUsage()),
+      this.listTasks,
+    );
+    return {
+      execute: (tenantId: string, question: string) =>
+        this.inTenant(tenantId, () =>
+          useCase.execute(
+            { tenantId, userId: TasksHarness.ANA.userId },
+            question,
+          ),
+        ),
+    };
+  }
 
   /** Creates a task by Ana in the main tenant. */
   aTask(title = 'Prepare the meeting', description = 'With the client') {

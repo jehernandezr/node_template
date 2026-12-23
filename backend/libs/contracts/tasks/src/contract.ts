@@ -47,7 +47,7 @@ export const TasksTenantDirectoryRpcs = defineTenantDirectoryRpcs('tasks');
 export const tasksContract = defineServiceContract({
   service: 'tasks',
   description:
-    'Organization tasks: creation, reading, search, change and deletion, and the events other services consume.',
+    'Organization tasks: creation, reading, search, change and deletion, an assistant that answers questions about them, and the events other services consume.',
   enums: {
     TaskStatus,
     TaskField,
@@ -78,6 +78,8 @@ export const tasksContract = defineServiceContract({
     EraseTasksUserResult: schemas.EraseTasksUserResultSchema,
     RestoreTasksUserInput: schemas.RestoreTasksUserInputSchema,
     RestoreTasksUserResult: schemas.RestoreTasksUserResultSchema,
+    AskAssistantRequest: schemas.AskAssistantRequestSchema,
+    AssistantAnswer: schemas.AssistantAnswerSchema,
   },
   routes: {
     listTasks: http.ListTasksRoute,
@@ -85,6 +87,7 @@ export const tasksContract = defineServiceContract({
     createTask: http.CreateTaskRoute,
     updateTask: http.UpdateTaskRoute,
     deleteTask: http.DeleteTaskRoute,
+    askAssistant: http.AskAssistantRoute,
   },
   rpcs: {
     listChanges: internal.ListTaskChangesRpc,

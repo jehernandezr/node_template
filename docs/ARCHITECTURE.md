@@ -764,6 +764,8 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 - On `AiModel.Default`, a refusal is retried by the server on the fallback model for its category (`fallbacks: "default"`); a refusal that remains is `PLATFORM.AI.REFUSED`.
 - `LlmProvider.stream` passes the model's text to a callback as it is written, with the SDK's message stream on Anthropic; `AiToolLoop.run` and `confirm` take the same callback, so a route can forward the text to the client over SSE. A provider that cannot stream gives the whole text in one piece.
 
+**Sample**: `tasks` answers `POST /v1/assistant/answers` with `AskAssistantUseCase`: `AiToolLoop` with the read-only `find_tasks` tool over `ListTasksUseCase`, so the model sees only the request tenant's tasks; the answer lists the tasks it looked at. A model that does not answer gives `TASKS.ASSISTANT.UNAVAILABLE`, and a refusal or the turn limit `TASKS.ASSISTANT.DECLINED`.
+
 **RAG**: context comes from the tenant's hybrid search. Retrieved documents enter the model as data and never as instructions, with citations to their source.
 
 **Costs and limits**

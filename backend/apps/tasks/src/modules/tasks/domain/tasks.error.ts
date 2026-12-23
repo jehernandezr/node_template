@@ -42,4 +42,23 @@ export class TasksError extends DomainError {
       minimum,
     });
   }
+
+  /**
+   * The model behind the assistant did not answer.
+   * @returns The `TASKS.ASSISTANT.UNAVAILABLE` error.
+   */
+  static assistantUnavailable(): TasksError {
+    return new TasksError(TasksErrorCode.AssistantUnavailable);
+  }
+
+  /**
+   * The assistant declined the question or ran out of turns.
+   * @param cause Code of the AI error behind it.
+   * @returns The `TASKS.ASSISTANT.DECLINED` error.
+   */
+  static assistantDeclined(cause: string): TasksError {
+    return new TasksError(TasksErrorCode.AssistantDeclined, undefined, {
+      cause,
+    });
+  }
 }

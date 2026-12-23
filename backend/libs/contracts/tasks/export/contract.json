@@ -3,7 +3,7 @@
   "formatVersion": 2,
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "service": "tasks",
-  "description": "Organization tasks: creation, reading, search, change and deletion, and the events other services consume.",
+  "description": "Organization tasks: creation, reading, search, change and deletion, an assistant that answers questions about them, and the events other services consume.",
   "enums": {
     "TaskStatus": {
       "values": [
@@ -29,7 +29,12 @@
         {
           "name": "SearchQueryTooShort",
           "value": "TASKS.SEARCH.QUERY_TOO_SHORT"
-        }
+        },
+        {
+          "name": "AssistantUnavailable",
+          "value": "TASKS.ASSISTANT.UNAVAILABLE"
+        },
+        { "name": "AssistantDeclined", "value": "TASKS.ASSISTANT.DECLINED" }
       ]
     },
     "TasksRoute": {
@@ -38,7 +43,8 @@
         { "name": "GetTask", "value": "tasks.task.get" },
         { "name": "CreateTask", "value": "tasks.task.create" },
         { "name": "UpdateTask", "value": "tasks.task.update" },
-        { "name": "DeleteTask", "value": "tasks.task.delete" }
+        { "name": "DeleteTask", "value": "tasks.task.delete" },
+        { "name": "AskAssistant", "value": "tasks.assistant.ask" }
       ]
     },
     "TasksRpc": {
@@ -99,6 +105,7 @@
       "descriptionMax": 5000,
       "searchQueryMin": 2,
       "searchQueryMax": 200,
+      "questionMax": 2000,
       "maxChangedFields": 3
     }
   },
@@ -449,6 +456,26 @@
       },
       "required": ["userId", "restored"],
       "description": "Whether the user was still hidden in the tasks."
+    },
+    "AskAssistantRequest": {
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["question"],
+      "description": "A question about the tasks of the active tenant."
+    },
+    "AssistantAnswer": {
+      "type": "object",
+      "properties": {
+        "answer": { "type": "string" },
+        "taskIds": {
+          "type": "array",
+          "items": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+        }
+      },
+      "required": ["answer", "taskIds"],
+      "description": "The answer of the assistant and the tasks it looked at."
     }
   },
   "routes": [
@@ -584,6 +611,38 @@
       ],
       "access": { "kind": "authenticated", "permissions": ["tasks:write"] },
       "description": "Soft deletes a task."
+    },
+    {
+      "name": "askAssistant",
+      "id": "tasks.assistant.ask",
+      "method": "POST",
+      "path": "/v1/assistant/answers",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/AskAssistantRequest" },
+      "response": { "$ref": "#/schemas/AssistantAnswer" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "BILLING.QUOTA.EXCEEDED",
+        "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+        "PLATFORM.VALIDATION.INVALID_INPUT",
+        "TASKS.ASSISTANT.UNAVAILABLE",
+        "TASKS.ASSISTANT.DECLINED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["tasks:read"],
+        "features": ["ai_assistant"]
+      },
+      "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user."
     }
   ],
   "calls": [
@@ -986,6 +1045,24 @@
         "audience": "public",
         "messageKey": "error_tasks_search_query_too_short",
         "description": "The search text is shorter than the allowed minimum."
+      },
+      {
+        "name": "AssistantUnavailable",
+        "code": "TASKS.ASSISTANT.UNAVAILABLE",
+        "httpStatus": 503,
+        "retryable": true,
+        "audience": "public",
+        "messageKey": "error_tasks_assistant_unavailable",
+        "description": "The model behind the assistant did not answer; the same question can be asked again."
+      },
+      {
+        "name": "AssistantDeclined",
+        "code": "TASKS.ASSISTANT.DECLINED",
+        "httpStatus": 422,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_tasks_assistant_declined",
+        "description": "The assistant declined the question or could not finish its answer."
       }
     ]
   }

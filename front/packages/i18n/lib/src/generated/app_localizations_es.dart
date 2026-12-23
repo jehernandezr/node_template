@@ -557,6 +557,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe al menos dos caracteres para buscar.';
 
   @override
+  String get error_tasks_assistant_unavailable =>
+      'El asistente no está disponible en este momento. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get error_tasks_assistant_declined =>
+      'El asistente no pudo responder esa pregunta.';
+
+  @override
   String get error_files_file_not_found => 'No encontramos ese archivo.';
 
   @override

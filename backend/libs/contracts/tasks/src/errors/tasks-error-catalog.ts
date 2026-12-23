@@ -20,4 +20,14 @@ export const tasksErrorCatalog = defineErrorCatalog(C, {
     false,
     'The search text is shorter than the allowed minimum.',
   ),
+  [C.AssistantUnavailable]: pub(
+    503,
+    true,
+    'The model behind the assistant did not answer; the same question can be asked again.',
+  ),
+  [C.AssistantDeclined]: pub(
+    422,
+    false,
+    'The assistant declined the question or could not finish its answer.',
+  ),
 });

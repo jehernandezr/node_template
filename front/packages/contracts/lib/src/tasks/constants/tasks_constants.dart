@@ -9,5 +9,6 @@ abstract final class TasksLimits {
   static const int descriptionMax = 5000;
   static const int searchQueryMin = 2;
   static const int searchQueryMax = 200;
+  static const int questionMax = 2000;
   static const int maxChangedFields = 3;
 }
