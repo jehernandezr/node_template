@@ -2,7 +2,8 @@ import type { TranscodeJob, TranscodeRequest } from './media-types.ts';
 
 /**
  * Port to the service that turns an uploaded video into CMAF segments (AWS Elemental MediaConvert in AWS). The job
- * writes every rendition and the audio under the output prefix, in the layout of `StreamingManifests`.
+ * writes every rendition, the audio and the HLS and DASH manifests under the output prefix; players start at
+ * `master.m3u8` or `master.mpd`.
  */
 export abstract class MediaTranscoder {
   /**
