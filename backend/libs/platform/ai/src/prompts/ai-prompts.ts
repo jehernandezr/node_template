@@ -4,19 +4,32 @@ import { AiModel } from '../llm/ai-model.enum.ts';
 import { LlmMessages } from '../llm/llm-messages.ts';
 import { LlmProvider } from '../llm/llm-provider.ts';
 import { LlmStopReason } from '../llm/llm-stop-reason.enum.ts';
-import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import { AiCallRecorder } from '../interactions/ai-call-recorder.ts';
+import type { AiInteractionLog } from '../interactions/ai-interaction-log.ts';
+import type { LlmRequest } from '../llm/llm-types.ts';
+import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiCallContext } from './ai-call-context.ts';
 import type { PromptDefinition } from './prompt-definition.ts';
 
 /**
  * Runs a `PromptDefinition`: asks the model for JSON in the shape of the prompt's output schema, validates the answer
- * with zod before it reaches the use case and records the tokens for the tenant.
+ * with zod before it reaches the use case, records the tokens for the tenant and, with a log, the redacted call.
  */
 export class AiPrompts {
+  private readonly recorder: AiCallRecorder;
+
+  /**
+   * @param provider The model.
+   * @param usage Where the tokens of each call go.
+   * @param interactions Where each call is kept, redacted; `null` keeps none.
+   */
   constructor(
     private readonly provider: LlmProvider,
-    private readonly usage: AiUsageRecorder,
-  ) {}
+    usage: AiUsageRecorder,
+    interactions: AiInteractionLog | null = null,
+  ) {
+    this.recorder = new AiCallRecorder(usage, interactions);
+  }
 
   /**
    * Asks the model for the prompt's structured answer to an input and checks it against the output schema.
@@ -32,21 +45,21 @@ export class AiPrompts {
     prompt: PromptDefinition<Input, Output>,
     input: Input,
   ): Promise<Output> {
-    const reply = await this.provider.complete({
+    const request: LlmRequest = {
       model: prompt.model ?? AiModel.Default,
       system: prompt.system(),
       messages: [LlmMessages.user(prompt.render(input))],
       maxTokens: prompt.maxTokens,
       outputSchema: z.toJSONSchema(prompt.output),
       ...(prompt.effort === null ? {} : { effort: prompt.effort }),
-    });
-    await this.usage.record({
-      tenantId: context.tenantId,
-      userId: context.userId,
-      purpose: `${prompt.id}@${prompt.version}`,
-      model: reply.model,
-      usage: reply.usage,
-    });
+    };
+    const reply = await this.provider.complete(request);
+    await this.recorder.record(
+      context,
+      `${prompt.id}@${prompt.version}`,
+      request,
+      reply,
+    );
     if (reply.stopReason === LlmStopReason.Refusal) {
       throw AiError.refused(reply.refusalCategory ?? 'unknown');
     }

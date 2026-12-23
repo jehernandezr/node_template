@@ -8,6 +8,7 @@ import { AnthropicLlmBatches } from '../anthropic/anthropic-llm-batches.ts';
 import { AnthropicLlmProvider } from '../anthropic/anthropic-llm-provider.ts';
 import { AiConfig, type AiSettings } from '../ai.config.ts';
 import { AiProviderKind } from '../ai-provider-kind.enum.ts';
+import { AiInteractionLog } from '../interactions/ai-interaction-log.ts';
 import { LlmBatches } from '../batches/llm-batches.ts';
 import { ScriptedLlmBatches } from '../batches/scripted-llm-batches.ts';
 import { VoyageEmbeddingProvider } from '../embeddings/voyage-embedding-provider.ts';
@@ -21,16 +22,16 @@ import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiModuleOptions } from './ai-module-options.ts';
 
 /**
- * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider`, `LlmBatches` for work nobody waits
- * for, which keeps personal data away
- * from the model unless the service turns that off and traces each call when observability is on, with every call's tokens sent to the service's `AiUsageRecorder`,
- * and optionally Voyage AI as the global `EmbeddingProvider`.
+ * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider` and `LlmBatches` for work nobody
+ * waits for. The provider keeps personal data away from the model unless the service turns that off and traces each
+ * call when observability is on. Every call's tokens go to the service's `AiUsageRecorder` and, when it has one, the
+ * redacted call to its `AiInteractionLog`. Optionally, Voyage AI is the global `EmbeddingProvider`.
  */
 @Module({})
 export class AiModule {
   /**
    * Registers the provider, the batches, the prompt runner, the tool loop and, if asked, the embeddings.
-   * @param options The usage recorder, whether to embed with Voyage AI and whether to redact personal data.
+   * @param options The usage recorder, the interaction log, whether to embed with Voyage AI and whether to redact personal data.
    * @returns The module.
    */
   static forRoot(options: AiModuleOptions): DynamicModule {
@@ -44,6 +45,10 @@ export class AiModule {
             },
           ]
         : [];
+    const interactions: Provider[] =
+      options.interactions === undefined
+        ? []
+        : [{ ...options.interactions, provide: AiInteractionLog }];
     return {
       module: AiModule,
       global: true,
@@ -78,17 +83,32 @@ export class AiModule {
           },
           inject: [AiConfig.token, LlmProvider, IdGenerator],
         },
+        ...interactions,
         {
           provide: AiPrompts,
-          useFactory: (provider: LlmProvider, usage: AiUsageRecorder) =>
-            new AiPrompts(provider, usage),
-          inject: [LlmProvider, AiUsageRecorder],
+          useFactory: (
+            provider: LlmProvider,
+            usage: AiUsageRecorder,
+            log: unknown,
+          ) => new AiPrompts(provider, usage, AiModule.logOf(log)),
+          inject: [
+            LlmProvider,
+            AiUsageRecorder,
+            { token: AiInteractionLog, optional: true },
+          ],
         },
         {
           provide: AiToolLoop,
-          useFactory: (provider: LlmProvider, usage: AiUsageRecorder) =>
-            new AiToolLoop(provider, usage),
-          inject: [LlmProvider, AiUsageRecorder],
+          useFactory: (
+            provider: LlmProvider,
+            usage: AiUsageRecorder,
+            log: unknown,
+          ) => new AiToolLoop(provider, usage, AiModule.logOf(log)),
+          inject: [
+            LlmProvider,
+            AiUsageRecorder,
+            { token: AiInteractionLog, optional: true },
+          ],
         },
         ...embeddings,
       ],
@@ -97,9 +117,14 @@ export class AiModule {
         LlmBatches,
         AiPrompts,
         AiToolLoop,
+        ...(options.interactions === undefined ? [] : [AiInteractionLog]),
         ...(options.embeddings === true ? [EmbeddingProvider] : []),
       ],
     };
+  }
+
+  private static logOf(log: unknown): AiInteractionLog | null {
+    return log instanceof AiInteractionLog ? log : null;
   }
 
   private static providerOf(settings: AiSettings): LlmProvider {

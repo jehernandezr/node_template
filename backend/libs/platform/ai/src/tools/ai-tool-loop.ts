@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { AiError } from '../errors/ai-error.ts';
+import { AiCallRecorder } from '../interactions/ai-call-recorder.ts';
+import type { AiInteractionLog } from '../interactions/ai-interaction-log.ts';
 import { LlmBlockType } from '../llm/llm-block-type.enum.ts';
 import { LlmMessages } from '../llm/llm-messages.ts';
 import { LlmProvider } from '../llm/llm-provider.ts';
@@ -10,7 +12,7 @@ import type {
   LlmToolResultBlock,
 } from '../llm/llm-types.ts';
 import type { AiCallContext } from '../prompts/ai-call-context.ts';
-import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiConversation } from './ai-conversation.ts';
 import type { AiLoopOutcome } from './ai-loop-outcome.ts';
 import type { AiTool } from './ai-tool.ts';
@@ -25,10 +27,20 @@ export class AiToolLoop {
   static readonly DEFAULT_MAX_TOKENS = 16_000;
   static readonly DECLINED = 'The user declined this action.';
 
+  private readonly recorder: AiCallRecorder;
+
+  /**
+   * @param provider The model.
+   * @param usage Where the tokens of each call go.
+   * @param interactions Where each call is kept, redacted; `null` keeps none.
+   */
   constructor(
     private readonly provider: LlmProvider,
-    private readonly usage: AiUsageRecorder,
-  ) {}
+    usage: AiUsageRecorder,
+    interactions: AiInteractionLog | null = null,
+  ) {
+    this.recorder = new AiCallRecorder(usage, interactions);
+  }
 
   /**
    * Continues a conversation whose last message is the user's.
@@ -64,13 +76,7 @@ export class AiToolLoop {
         onText === null
           ? await this.provider.complete(request)
           : await this.provider.stream(request, onText);
-      await this.usage.record({
-        tenantId: context.tenantId,
-        userId: context.userId,
-        purpose: conversation.purpose,
-        model: reply.model,
-        usage: reply.usage,
-      });
+      await this.recorder.record(context, conversation.purpose, request, reply);
       if (reply.stopReason === LlmStopReason.Refusal) {
         throw AiError.refused(reply.refusalCategory ?? 'unknown');
       }
