@@ -1510,6 +1510,15 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - The sale endpoint calls `verifyPass`. Tickets and passes are HMAC-signed with a secret of the service, so a forged, altered or foreign one is refused (`INVALID_TICKET`, `INVALID_PASS`, `PASS_EXPIRED`).
 - `ValkeyQueueLine` gives places with one Lua script (`INCR` the room, remember the visitor). The room id is a hash tag, so a room lives in one cluster slot. `InMemoryQueueLine` serves `local` and tests, and both pass one contract.
 
+**Holds with expiry** (the library and its adapters are built; no service sells seats yet)
+
+`@platform/holds` keeps a scarce unit (a seat, stock, funds) for one buyer while they pay, and then takes it for good:
+
+- `Holds.hold` locks every unit of the request for the buyer, or none, for one second to one hour. A unit another buyer holds is `UNIT_HELD`, a unit already sold is `UNIT_TAKEN`, and asking again for units the buyer holds extends the hold.
+- The locks live in the `UnitLocks` port, where they expire on their own: an abandoned checkout frees its units without a job. `ValkeyUnitLocks` keeps one key per unit with `PX`, and each call is one Lua script, so the units are locked together. The tenant and the resource are a hash tag, so a showtime lives in one cluster slot.
+- `Holds.confirm` checks the buyer still holds every unit (`HOLD_EXPIRED` otherwise), takes them for the owner record in the `UnitClaims` port and drops the locks. `TypeOrmUnitClaims` writes one row per unit in `unit_claims`, under a unique index on tenant, resource and unit. If a hold ran out while its buyer paid and another buyer confirmed first, the index lets one of them win and the other gets `UNIT_TAKEN`.
+- `Holds.availability` tells each unit's state (`free`, `held`, `taken`) for a seat map, and `Holds.free` gives back the units of a cancelled booking. `HoldTables` gives a service the entity and the migration. The in-memory adapters serve local runs and tests, and both pairs pass one contract per port.
+
 **Scheduled jobs**
 
 ```ts
