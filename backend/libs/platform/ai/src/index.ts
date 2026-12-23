@@ -12,6 +12,8 @@ export * from './errors/ai-error-catalog.ts';
 export * from './errors/ai-error-code.enum.ts';
 export * from './interactions/ai-interaction.ts';
 export * from './interactions/ai-interaction-log.ts';
+export * from './interactions/ai-interaction-retention-job.ts';
+export * from './interactions/ai-job.enum.ts';
 export * from './interactions/in-memory-ai-interaction-log.ts';
 export * from './llm/ai-effort.enum.ts';
 export * from './llm/ai-model.enum.ts';

@@ -89,7 +89,7 @@ export class AiModule {
           useFactory: (
             provider: LlmProvider,
             usage: AiUsageRecorder,
-            log: unknown,
+            log: AiInteractionLog | undefined,
           ) => new AiPrompts(provider, usage, AiModule.logOf(log)),
           inject: [
             LlmProvider,
@@ -102,7 +102,7 @@ export class AiModule {
           useFactory: (
             provider: LlmProvider,
             usage: AiUsageRecorder,
-            log: unknown,
+            log: AiInteractionLog | undefined,
           ) => new AiToolLoop(provider, usage, AiModule.logOf(log)),
           inject: [
             LlmProvider,
@@ -123,8 +123,10 @@ export class AiModule {
     };
   }
 
-  private static logOf(log: unknown): AiInteractionLog | null {
-    return log instanceof AiInteractionLog ? log : null;
+  private static logOf(
+    log: AiInteractionLog | undefined,
+  ): AiInteractionLog | null {
+    return log ?? null;
   }
 
   private static providerOf(settings: AiSettings): LlmProvider {

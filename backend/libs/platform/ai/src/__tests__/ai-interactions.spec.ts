@@ -1,5 +1,6 @@
 import { DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { AiInteractionRetentionJob } from '../interactions/ai-interaction-retention-job.ts';
 import { InMemoryAiInteractionLog } from '../interactions/in-memory-ai-interaction-log.ts';
 import { AiModel } from '../llm/ai-model.enum.ts';
 import { LlmMessages } from '../llm/llm-messages.ts';
@@ -110,5 +111,27 @@ describe('AI interaction log', () => {
     await expect(log.forgetUser('user-1')).resolves.toBe(1);
 
     expect(log.interactions.map((entry) => entry.userId)).toEqual(['user-2']);
+  });
+
+  it('runs the retention every hour, deleting what is older than 90 days by default', async () => {
+    const clock = new FixedClock();
+    const log = new InMemoryAiInteractionLog(clock);
+    const prompts = new AiPrompts(
+      new ScriptedLlmProvider([
+        ScriptedLlmProvider.text(SUMMARY),
+        ScriptedLlmProvider.text(SUMMARY),
+      ]),
+      new InMemoryAiUsage(),
+      log,
+    );
+    const job = new AiInteractionRetentionJob(log, clock);
+    await prompts.run(ANA, new TicketSummaryPrompt(), { ticket: 'old' });
+    clock.advance(90 * DurationMs.Day + DurationMs.Hour);
+    await prompts.run(BETO, new TicketSummaryPrompt(), { ticket: 'new' });
+
+    await job.run();
+
+    expect(log.interactions.map((entry) => entry.userId)).toEqual(['user-2']);
+    expect(job.exclusive).toBe(true);
   });
 });
