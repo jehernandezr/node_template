@@ -29,6 +29,7 @@ import { einvoicingErrorCatalog } from '@platform/einvoicing';
 import { complianceErrorCatalog } from '@platform/compliance';
 import { holdsErrorCatalog } from '@platform/holds';
 import { mediaErrorCatalog } from '@platform/media';
+import { regulatoryReportsErrorCatalog } from '@platform/regulatory-reports';
 import { placesErrorCatalog } from '@platform/places';
 import { paymentGatewayErrorCatalog } from '@platform/payment-gateway';
 import { integrationErrorCatalog } from '@platform/integrations';
@@ -64,6 +65,7 @@ const LIBRARY_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] = [
   complianceErrorCatalog,
   holdsErrorCatalog,
   mediaErrorCatalog,
+  regulatoryReportsErrorCatalog,
   placesErrorCatalog,
   paymentGatewayErrorCatalog,
   integrationErrorCatalog,

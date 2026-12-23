@@ -251,6 +251,9 @@
         "./libs/platform/holds/src/__tests__/utils/index.ts"
       ],
       "@platform/media": ["./libs/platform/media/src/index.ts"],
+      "@platform/regulatory-reports": [
+        "./libs/platform/regulatory-reports/src/index.ts"
+      ],
       "@platform/integrations": ["./libs/platform/integrations/src/index.ts"],
       "@platform/integrations/test-utils": [
         "./libs/platform/integrations/src/__tests__/utils/index.ts"
