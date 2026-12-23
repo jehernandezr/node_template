@@ -1535,6 +1535,16 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - `IdentityVerification` is the port to a KYC provider: `start` gives the page where the customer shows the document and their face, and `find` reads the outcome. `ScriptedIdentityVerification` decides sessions by hand for local runs and tests.
 - `TransactionMonitor.check` runs `MonitoringRule`s on each movement of a customer, with the customer's recent movements from the `TransactionHistory` port, and records it. `MonitoringRules` builds the usual ones: cash at a threshold (the UIAF report from COP 10,000,000), cash split under it inside a window, a high-risk country and too many movements. An alert goes to the officer, who decides on a suspicious operation report.
 
+**Media pipeline** (the library, its local adapters and the CloudFront signer are built; no service streams video yet)
+
+`@platform/media` turns uploads and live feeds into adaptive streams and controls who plays them:
+
+- `EncodingLadder.for` gives the renditions of a source: H.264 and AAC from 1080p down to 360p, never above the source, with the source's aspect ratio.
+- `MediaTranscoder` is the port to the transcoder (MediaConvert in AWS): a job writes CMAF segments for every rendition and the audio under one prefix, encrypted when it has a content id. `StreamingManifests` writes the HLS multivariant and media playlists and the DASH manifest over those same files, so a video is stored once for both.
+- `ContentKeys` is the DRM key exchange (SPEKE): `DerivedContentKeys` derives each title's key id, key and IV with HKDF from one master secret, for clear-key and HLS AES-128 playback. A commercial DRM service adds the Widevine, FairPlay and PlayReady licenses.
+- `PlaybackAccess.grant` opens every file under a prefix for at most a day with cookies on the media domain. `CloudFrontPlaybackAccess` signs CloudFront cookies with a custom policy; `SignedPlaybackAccess` signs HMAC cookies and checks them for local runs.
+- `LiveIngest` is the port to live channels (MediaLive and MediaPackage, or IVS): a channel takes an encoder's RTMP or SRT push with a stream key that can be rotated, and publishes under its playback prefix. `InMemoryLiveIngest` serves local runs.
+
 **Scheduled jobs**
 
 ```ts
