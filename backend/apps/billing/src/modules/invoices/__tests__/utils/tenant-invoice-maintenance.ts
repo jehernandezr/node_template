@@ -1,5 +1,7 @@
+import { ArchiveMonth } from '../../domain/archive-month.ts';
 import {
   InvoiceMaintenance,
+  type TenantArchiveMonth,
   type TenantInvoice,
 } from '../../ports/invoice-maintenance.ts';
 import type { InMemoryInvoices } from './in-memory-invoices.ts';
@@ -23,5 +25,23 @@ export class TenantInvoiceMaintenance extends InvoiceMaintenance {
         tenantId: this.tenantId,
         invoiceId: invoice.snapshot().id,
       }));
+  }
+
+  override async unarchivedMonths(
+    before: Date,
+    limit: number,
+  ): Promise<readonly TenantArchiveMonth[]> {
+    const months = new Map<string, TenantArchiveMonth>();
+    for (const invoice of this.invoices.all().slice(0, limit)) {
+      const state = invoice.snapshot();
+      if (
+        state.issuedAt < before &&
+        this.invoices.archiveOf(state.id) === null
+      ) {
+        const month = ArchiveMonth.of(state.issuedAt);
+        months.set(month.label, { tenantId: this.tenantId, month });
+      }
+    }
+    return [...months.values()];
   }
 }

@@ -9,6 +9,7 @@ import { Invoice } from '../../domain/invoice.ts';
 /** Invoices of one tenant kept in memory as snapshots, so a change is only seen once saved. */
 export class InMemoryInvoices extends InvoiceRepository {
   private readonly stored = new Map<string, Invoice>();
+  private readonly archives = new Map<string, string>();
 
   override async insert(invoice: Invoice): Promise<void> {
     this.stored.set(
@@ -66,6 +67,44 @@ export class InMemoryInvoices extends InvoiceRepository {
       )
       .sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime())
       .slice(0, limit);
+  }
+
+  override async unarchived(
+    from: Date,
+    before: Date,
+    limit: number,
+  ): Promise<readonly Invoice[]> {
+    return [...this.stored.values()]
+      .filter((invoice) => {
+        const state = invoice.snapshot();
+        return (
+          !this.archives.has(state.id) &&
+          state.issuedAt >= from &&
+          state.issuedAt < before
+        );
+      })
+      .sort(
+        (a, b) =>
+          a.snapshot().issuedAt.getTime() - b.snapshot().issuedAt.getTime(),
+      )
+      .slice(0, limit)
+      .map((invoice) => Invoice.rehydrate(invoice.snapshot()));
+  }
+
+  override async markArchived(
+    invoiceIds: readonly string[],
+    fileId: string,
+  ): Promise<void> {
+    for (const invoiceId of invoiceIds) {
+      if (this.stored.has(invoiceId) && !this.archives.has(invoiceId)) {
+        this.archives.set(invoiceId, fileId);
+      }
+    }
+  }
+
+  /** The file of the archive that holds an invoice, or `null` while none does. */
+  archiveOf(invoiceId: string): string | null {
+    return this.archives.get(invoiceId) ?? null;
   }
 
   /** The stored state of an invoice. */

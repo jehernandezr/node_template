@@ -14,11 +14,12 @@ import { billingService } from '../../billing.service.ts';
 import { SeedPlansUseCase } from '../../modules/plans/application/seed-plans.use-case.ts';
 import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.ts';
 import { DemoPlanCatalog } from './demo-plan-catalog.ts';
+import { FilesStub } from './files-stub.ts';
 
 /**
  * Full billing on real PostgreSQL and Valkey, with the demo plan catalog seeded and tenants placed on both shards. The fake
  * charge provider leaves charges pending: the tests resolve them with `mark-paid` and `mark-failed`, as the provider
- * webhook would. No job runs on a timer: the tests run each job when the rows it reads are arranged.
+ * webhook would. A stub stands in for files, which keeps the archives. No job runs on a timer: the tests run each job when the rows it reads are arranged.
  */
 export class BillingTestApp {
   private static readonly ids = new SequentialIdGenerator();
@@ -31,16 +32,20 @@ export class BillingTestApp {
   static readonly TENANT_G = BillingTestApp.ids.next().toString();
   static readonly TENANT_H = BillingTestApp.ids.next().toString();
   static readonly TENANT_I = BillingTestApp.ids.next().toString();
+  static readonly TENANT_J = BillingTestApp.ids.next().toString();
   static readonly TRIAL_DAYS = 14;
   static readonly GRACE_DAYS = 7;
 
   readonly servers = new ServiceTestServers('billing');
   readonly identity = new IdentityStub();
+  readonly files = new FilesStub();
   private readonly app = new ServiceTestApp({
     definition: billingService,
     servers: this.servers,
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
+    peers: [this.files],
+    peerUrls: () => ({ files: this.files.baseUrl() }),
     schedulingMode: SchedulingMode.External,
     tenants: {
       [BillingTestApp.TENANT_A]: 0,
@@ -52,6 +57,7 @@ export class BillingTestApp {
       [BillingTestApp.TENANT_G]: 1,
       [BillingTestApp.TENANT_H]: 0,
       [BillingTestApp.TENANT_I]: 1,
+      [BillingTestApp.TENANT_J]: 0,
     },
     environment: () => ({
       BILLING_TRIAL_DAYS: String(BillingTestApp.TRIAL_DAYS),
@@ -61,13 +67,13 @@ export class BillingTestApp {
     }),
   });
 
-  /** Starts the databases, identity and billing, and seeds the plan catalog. */
+  /** Starts the databases, identity, the files stub and billing, and seeds the plan catalog. */
   async start(): Promise<void> {
     await this.app.start();
     await this.get(SeedPlansUseCase).execute();
   }
 
-  /** Stops billing, identity and the databases. */
+  /** Stops billing, the files stub, identity and the databases. */
   stop(): Promise<void> {
     return this.app.stop();
   }

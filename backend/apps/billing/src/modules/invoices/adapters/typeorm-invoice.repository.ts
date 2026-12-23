@@ -2,7 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InvoiceStatus, type Currency } from '@contracts/billing';
 import { IdGenerator, Money } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { Between, In, type EntityManager } from 'typeorm';
+import {
+  Between,
+  In,
+  IsNull,
+  LessThan,
+  MoreThanOrEqual,
+  And,
+  type EntityManager,
+} from 'typeorm';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
@@ -105,6 +113,43 @@ export class TypeOrmInvoiceRepository
       currency: row.currency as Currency,
       paidAt: row.paidAt ?? from,
     }));
+  }
+
+  async unarchived(
+    from: Date,
+    before: Date,
+    limit: number,
+  ): Promise<readonly Invoice[]> {
+    const tenantId = this.tenantId();
+    return this.readPrimary(async (manager) => {
+      const rows = await manager.find(InvoiceEntity, {
+        where: {
+          tenantId,
+          archivedFileId: IsNull(),
+          issuedAt: And(MoreThanOrEqual(from), LessThan(before)),
+        },
+        order: { issuedAt: 'ASC', id: 'ASC' },
+        take: limit,
+      });
+      return this.withLines(manager, rows);
+    });
+  }
+
+  async markArchived(
+    invoiceIds: readonly string[],
+    fileId: string,
+  ): Promise<void> {
+    if (invoiceIds.length === 0) {
+      return;
+    }
+    const tenantId = this.tenantId();
+    await this.write((manager) =>
+      manager.update(
+        InvoiceEntity,
+        { tenantId, id: In([...invoiceIds]), archivedFileId: IsNull() },
+        { archivedFileId: fileId },
+      ),
+    );
   }
 
   private async withLines(
