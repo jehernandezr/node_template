@@ -18,10 +18,10 @@ const text = (name: string, maxLength: number): ReportField => ({
   maxLength,
   required: false,
 });
-const amount = (name: string): ReportField => ({
+const amount = (name: string, maxLength = 20): ReportField => ({
   name,
   kind: ReportFieldKind.Amount,
-  maxLength: 20,
+  maxLength,
   required: true,
 });
 
@@ -73,9 +73,53 @@ export class DianFormats {
     source: 'DIAN Resolution 000068 of 2016, annex 15',
   };
 
+  /**
+   * Format 1001 version 10, payments and withholdings, from annex 18 of Resolution 000162 of 2023. It drops the check
+   * digit and the simplified regime amount of version 9 and caps amounts at 18 digits.
+   */
+  static readonly PAYMENTS_1001_V10: DianFormatDefinition = {
+    format: 1001,
+    version: 10,
+    firstYear: 2024,
+    lastYear: null,
+    element: 'pagos',
+    fields: [
+      code('cpt', 4, true),
+      code('tdoc', 2, true),
+      {
+        name: 'nid',
+        kind: ReportFieldKind.Text,
+        maxLength: 20,
+        required: true,
+      },
+      text('apl1', 60),
+      text('apl2', 60),
+      text('nom1', 60),
+      text('nom2', 60),
+      text('raz', 450),
+      text('dir', 200),
+      code('dpto', 2, false),
+      code('mun', 3, false),
+      code('pais', 4, true),
+      amount('pago', 18),
+      amount('pnded', 18),
+      amount('ided', 18),
+      amount('inded', 18),
+      amount('retp', 18),
+      amount('reta', 18),
+      amount('comun', 18),
+      amount('ndom', 18),
+    ],
+    keyFields: ['cpt', 'tdoc', 'nid'],
+    totalFields: ['pago', 'pnded'],
+    maxRecords: 5000,
+    source: 'DIAN Resolution 000162 of 2023, annex 18',
+  };
+
   /** Every known definition. */
   static readonly ALL: readonly DianFormatDefinition[] = [
     DianFormats.PAYMENTS_1001_V9,
+    DianFormats.PAYMENTS_1001_V10,
   ];
 
   /**
