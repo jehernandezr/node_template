@@ -3,12 +3,13 @@ import type { SubmissionConcept } from './submission-concept.enum.ts';
 
 /**
  * One field of a report row. A code is digits, kept with its leading zeros (DANE codes); an amount is a whole number of
- * pesos, positive or zero; a text is Latin-1.
+ * pesos, positive or zero; a text is Latin-1, with a minimum length when the annex sets one.
  */
 export interface ReportField {
   readonly name: string;
   readonly kind: ReportFieldKind;
   readonly maxLength: number;
+  readonly minLength?: number;
   readonly required: boolean;
 }
 
