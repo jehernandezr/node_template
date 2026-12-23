@@ -3,6 +3,7 @@ import {
   InvoiceLineKind,
   SubscriptionStatus,
 } from '@contracts/billing';
+import { InMemoryLedger } from '@platform/ledger';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import {
@@ -18,6 +19,7 @@ import { ArchiveInvoiceMonthsUseCase } from '../../application/archive-invoice-m
 import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.ts';
 import { CloseInvoicePeriodsUseCase } from '../../application/close-invoice-periods.use-case.ts';
 import { CollectInvoiceUseCase } from '../../application/collect-invoice.use-case.ts';
+import { InvoiceBooks } from '../../application/invoice-books.ts';
 import { IssueInvoiceUseCase } from '../../application/issue-invoice.use-case.ts';
 import { RecordPaymentNoticeUseCase } from '../../application/record-payment-notice.use-case.ts';
 import { SettleInvoiceUseCase } from '../../application/settle-invoice.use-case.ts';
@@ -55,6 +57,8 @@ export class InvoicesHarness {
   readonly alarms = new RecordingAlarmMetrics();
   private readonly ids = new SequentialIdGenerator();
   readonly archive = new RecordingInvoiceArchive(this.ids);
+  readonly ledger = new InMemoryLedger();
+  readonly books = new InvoiceBooks(this.ledger, this.ids);
 
   constructor(statuses: PaymentStatus[] = []) {
     this.payments = new ScriptedPayments(statuses);
@@ -104,6 +108,7 @@ export class InvoicesHarness {
       this.subscriptions,
       this.usage,
       this.bus,
+      this.books,
       this.transactions,
       this.ids,
       this.clock,
@@ -117,6 +122,7 @@ export class InvoicesHarness {
       this.invoices,
       this.subscriptions,
       this.bus,
+      this.books,
       this.transactions,
     );
   }

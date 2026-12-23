@@ -12,10 +12,11 @@ import { SubscriptionsFacade } from '../../subscriptions/index.ts';
 import { CollectionRetrySchedule } from '../domain/collection-retry-schedule.ts';
 import { InvoiceRepository } from '../ports/invoice.repository.ts';
 import type { Invoice, InvoiceState } from '../domain/invoice.ts';
+import { InvoiceBooks } from './invoice-books.ts';
 
 /**
- * Applies the result of a charge to the invoice and the subscription: a payment settles it and reactivates a past-due
- * subscription that no longer owes another failed invoice; a rejection schedules the retry and leaves the subscription
+ * Applies the result of a charge to the invoice, its book and the subscription: a payment settles it, posts it and
+ * reactivates a past-due subscription that no longer owes another failed invoice; a rejection schedules the retry and leaves the subscription
  * past due. Each change first takes the subscription with `FOR UPDATE`: two concurrent payments of different invoices
  * see each other and the second one reactivates. Repeating the same result does not publish again.
  */
@@ -25,6 +26,7 @@ export class SettleInvoiceUseCase {
     private readonly invoices: InvoiceRepository,
     private readonly subscriptions: SubscriptionsFacade,
     private readonly bus: MessageBus,
+    private readonly books: InvoiceBooks,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -47,6 +49,7 @@ export class SettleInvoiceUseCase {
       }
       await this.invoices.update(invoice);
       const state = invoice.snapshot();
+      await this.books.paid(state, paidAt);
       await this.bus.publish(
         InvoicePaidEvent,
         {

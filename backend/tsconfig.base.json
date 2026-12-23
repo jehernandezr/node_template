@@ -211,6 +211,10 @@
       "@platform/service/nest": ["./libs/platform/service/src/nest/index.ts"],
       "@platform/keys": ["./libs/platform/keys/src/index.ts"],
       "@platform/pricing": ["./libs/platform/pricing/src/index.ts"],
+      "@platform/ledger": ["./libs/platform/ledger/src/index.ts"],
+      "@platform/ledger/test-utils": [
+        "./libs/platform/ledger/src/__tests__/utils/index.ts"
+      ],
       "@platform/reconciliation": [
         "./libs/platform/reconciliation/src/index.ts"
       ],
