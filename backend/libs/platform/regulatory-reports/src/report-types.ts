@@ -49,3 +49,29 @@ export interface ReportFile {
   readonly content: Buffer;
   readonly records: number;
 }
+
+/** One field of a fixed-width record: its positions, from 1 and inclusive, as the annex numbers them. */
+export interface FixedWidthField {
+  readonly name: string;
+  readonly kind: ReportFieldKind;
+  readonly start: number;
+  readonly end: number;
+  readonly required: boolean;
+}
+
+/**
+ * One UIAF report sent through SIREL as a fixed-width text file, as its technical annex defines it: the length of every
+ * record and the fields of a detail record after its consecutive number.
+ */
+export interface UiafFormatDefinition {
+  readonly name: string;
+  readonly recordLength: number;
+  readonly fields: readonly FixedWidthField[];
+  readonly source: string;
+}
+
+/** A submission to the UIAF: the code the UIAF gave the reporting entity and the last day of the reported month. */
+export interface UiafSubmission {
+  readonly entityCode: string;
+  readonly cutoff: string;
+}
