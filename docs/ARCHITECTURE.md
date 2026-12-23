@@ -1519,6 +1519,14 @@ A real provider adapter comes with the first service that invoices Colombian cus
 - `Holds.confirm` checks the buyer still holds every unit (`HOLD_EXPIRED` otherwise), takes them for the owner record in the `UnitClaims` port and drops the locks. `TypeOrmUnitClaims` writes one row per unit in `unit_claims`, under a unique index on tenant, resource and unit. If a hold ran out while its buyer paid and another buyer confirmed first, the index lets one of them win and the other gets `UNIT_TAKEN`.
 - `Holds.availability` tells each unit's state (`free`, `held`, `taken`) for a seat map, and `Holds.free` gives back the units of a cancelled booking. `HoldTables` gives a service the entity and the migration. The in-memory adapters serve local runs and tests, and both pairs pass one contract per port.
 
+**Places and time zones** (the library and its adapter are built; no service stores places yet)
+
+`@platform/places` keeps the countries, regions, cities and venues of a tenant, each with an IANA time zone and, when known, its coordinates:
+
+- `PlaceDirectory.save` checks the name, the ISO country code, the zone and the coordinates (`INVALID_PLACE`, `UNKNOWN_TIME_ZONE`). `children` lists the places under a parent, and `near` finds the places within up to 500 km of a point, closest first, optionally of one kind.
+- `PlaceTimes` turns a UTC instant into the date and time of a zone and back. Times are stored in UTC; a local time that falls in a DST gap moves forward, and one that happens twice takes the earlier instant.
+- `TypeOrmPlaceStore` keeps `places` in the tenant's shard. "Near me" uses the `cube` and `earthdistance` extensions: `earth_box` narrows the rows through a GiST index on `ll_to_earth`, and `earth_distance` keeps those inside the radius and orders them. PostGIS is not used: it has no arm64 image, and a sphere is precise enough for a radius search. `PlaceTables` gives a service the entity, the migration and the extensions its database needs. `InMemoryPlaceStore` serves local runs and tests, and both pass one contract.
+
 **Scheduled jobs**
 
 ```ts
