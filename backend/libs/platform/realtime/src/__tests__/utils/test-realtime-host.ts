@@ -9,7 +9,7 @@ import type {
 export class TestRealtimeHost implements RealtimeHost {
   private readonly routes = new Map<string, StreamRequestHandler>();
   readonly server: Server = createServer((request, response) => {
-    const handler = this.routes.get(request.url ?? '');
+    const handler = this.routes.get((request.url ?? '').split('?')[0] ?? '');
     if (request.method === 'GET' && typeof handler === 'function') {
       handler(request, response);
       return;

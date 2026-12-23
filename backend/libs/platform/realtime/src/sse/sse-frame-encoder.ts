@@ -11,6 +11,9 @@ export class SseFrameEncoder {
    * @returns The event text.
    */
   static frame(frame: StoredFrame): string {
+    if (frame.topic !== undefined) {
+      return `event: ${frame.type}\ndata: ${JSON.stringify({ topic: frame.topic, data: frame.data })}\n\n`;
+    }
     return `id: ${frame.id}\nevent: ${frame.type}\ndata: ${JSON.stringify(frame.data)}\n\n`;
   }
 

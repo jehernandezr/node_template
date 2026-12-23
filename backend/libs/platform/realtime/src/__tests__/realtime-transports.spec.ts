@@ -1,4 +1,5 @@
-import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { PlatformErrorCode } from '@contracts/platform';
+import { Eventually, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
@@ -16,6 +17,7 @@ import {
   type MountedTransports,
 } from './utils/index.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
+import { SseTestClient } from './utils/sse-test-client.ts';
 
 const SSE_PATH = '/v1/notifications/stream';
 const NAMESPACE = '/notifications';
@@ -84,6 +86,76 @@ describe('realtime transports in one process', () => {
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({
       code: 'PLATFORM.AUTH.UNAUTHENTICATED',
+    });
+  });
+
+  describe('broadcast topics', () => {
+    it('answers 400 to an SSE request with a malformed topic', async () => {
+      const response = await fetch(`${host.url()}${SSE_PATH}?topics=Bad`, {
+        headers: { authorization: `Bearer ${mounted.auth.token()}` },
+      });
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({
+        code: PlatformErrorCode.ValidationInvalidFormat,
+      });
+    });
+
+    it('streams a topic broadcast over SSE without an event id', async () => {
+      const client = new SseTestClient();
+      await client.open(`${host.url()}${SSE_PATH}?topics=seats`, {
+        authorization: `Bearer ${mounted.auth.token()}`,
+      });
+
+      await mounted.publisher.broadcast(RealtimeTestAuth.TENANT_ID, 'seats', {
+        type: 'seat.held',
+        data: { seat: 'A1' },
+      });
+      await Eventually.until(() => client.body.includes('seat.held'));
+      client.close();
+
+      expect(client.body).toContain(
+        'event: seat.held\ndata: {"topic":"seats","data":{"seat":"A1"}}',
+      );
+      expect(client.frames).toEqual([]);
+    });
+
+    it('emits a topic broadcast over Socket.IO marked with the topic', async () => {
+      const client = new SocketTestClient();
+      await client.open(
+        `${host.url()}${NAMESPACE}`,
+        mounted.auth.token(),
+        undefined,
+        undefined,
+        ['seats'],
+      );
+
+      await mounted.publisher.broadcast(RealtimeTestAuth.TENANT_ID, 'seats', {
+        type: 'seat.held',
+        data: { seat: 'B2' },
+      });
+      await Eventually.until(() => client.topicFrames.length > 0);
+      client.close();
+
+      expect(client.topicFrames).toEqual([
+        { topic: 'seats', type: 'seat.held', data: { seat: 'B2' } },
+      ]);
+    });
+
+    it('refuses a Socket.IO handshake with a malformed topic', async () => {
+      const client = new SocketTestClient();
+      await client.open(
+        `${host.url()}${NAMESPACE}`,
+        mounted.auth.token(),
+        undefined,
+        undefined,
+        'Bad',
+      );
+      client.close();
+
+      expect(client.connectErrorData).toMatchObject({
+        code: PlatformErrorCode.ValidationInvalidFormat,
+      });
     });
   });
 

@@ -17,6 +17,12 @@ export interface SocketIoTransportOptions {
 interface HandshakeAuth {
   readonly token?: unknown;
   readonly lastEventId?: unknown;
+  readonly topics?: unknown;
+}
+
+interface AcceptedSocket {
+  readonly principal: StreamPrincipal;
+  readonly topics: readonly string[];
 }
 
 /**
@@ -54,8 +60,16 @@ export class SocketIoTransport extends RealtimeTransport {
         return;
       }
       this.authenticate(socket)
-        .then((principal) => {
-          socket.data = principal;
+        .then(async (principal) => {
+          const topics = await this.connections.topicsFor(
+            principal,
+            (socket.handshake.auth as HandshakeAuth).topics,
+          );
+          if (topics instanceof StreamRejection) {
+            next(SocketIoTransport.refused(topics));
+            return;
+          }
+          socket.data = { principal, topics };
           next();
         })
         .catch((error: unknown) => next(SocketIoTransport.refusal(error)));
@@ -111,10 +125,12 @@ export class SocketIoTransport extends RealtimeTransport {
    */
   private async serve(socket: Socket): Promise<void> {
     const auth = socket.handshake.auth as HandshakeAuth;
+    const accepted = socket.data as AcceptedSocket;
     const connection = await this.connections.connect(
-      socket.data as StreamPrincipal,
+      accepted.principal,
       new SocketSink(socket),
       typeof auth.lastEventId === 'string' ? auth.lastEventId : undefined,
+      accepted.topics,
     );
     if (socket.disconnected) {
       await connection.close();

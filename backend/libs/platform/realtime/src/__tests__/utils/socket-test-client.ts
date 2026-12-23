@@ -4,12 +4,15 @@ import type { ReceivedFrame } from './received-frame.ts';
 
 interface EmittedFrame {
   readonly id: string;
+  readonly topic?: string;
   readonly data: unknown;
 }
 
 /** Test Socket.IO client that stores each frame and reconnects with the id of the last one received. */
 export class SocketTestClient {
   readonly frames: ReceivedFrame[] = [];
+  readonly topicFrames: Array<{ topic: string; type: string; data: unknown }> =
+    [];
   disconnected = false;
   connectError: string | undefined;
   connectErrorData: unknown;
@@ -20,16 +23,23 @@ export class SocketTestClient {
     token: string,
     lastEventId?: string,
     origin?: string,
+    topics?: unknown,
   ): Promise<void> {
     this.socket = io(url, {
       transports: ['websocket'],
       reconnection: false,
       forceNew: true,
       ...(origin === undefined ? {} : { extraHeaders: { Origin: origin } }),
-      auth: { token, ...(lastEventId === undefined ? {} : { lastEventId }) },
+      auth: {
+        token,
+        ...(lastEventId === undefined ? {} : { lastEventId }),
+        ...(topics === undefined ? {} : { topics }),
+      },
     });
     this.socket.onAny((type: string, frame?: EmittedFrame) => {
-      if (frame !== undefined) {
+      if (frame?.topic !== undefined) {
+        this.topicFrames.push({ topic: frame.topic, type, data: frame.data });
+      } else if (frame !== undefined) {
         this.frames.push({ id: frame.id, type, data: frame.data });
       }
     });
