@@ -15,6 +15,7 @@ workspace:
   - microfrontends/reports
   - microfrontends/tasks
   - microfrontends/verifier
+  - microfrontends/webhooks
   - packages/api
   - packages/auth
   - packages/contracts

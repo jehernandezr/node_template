@@ -1,0 +1,98 @@
+{
+  "@@locale": "es",
+  "screenTitle": "Webhooks",
+  "@screenTitle": {
+    "description": "Title of the endpoints list and of the menu entry."
+  },
+  "detailTitle": "Endpoint",
+  "@detailTitle": {
+    "description": "Title of the page of one endpoint."
+  },
+  "emptyTitle": "No hay endpoints",
+  "emptyMessage": "Registra una dirección HTTPS para recibir los eventos de tu empresa.",
+  "loadError": "No se pudieron cargar los datos.",
+  "addEndpoint": "Agregar endpoint",
+  "formTitle": "Nuevo endpoint",
+  "urlLabel": "Dirección HTTPS",
+  "urlInvalid": "Escribe una dirección que empiece por https://.",
+  "descriptionLabel": "Descripción (opcional)",
+  "eventsLabel": "Eventos",
+  "eventsRequired": "Elige al menos un evento.",
+  "register": "Registrar",
+  "endpointCreated": "Endpoint registrado.",
+  "secretTitle": "Secreto de firma",
+  "secretMessage": "Guárdalo ahora: no se vuelve a mostrar. Con él verificas la firma de cada entrega.",
+  "copySecret": "Copiar",
+  "secretCopied": "Secreto copiado.",
+  "statusActive": "Activo",
+  "statusDisabled": "Desactivado",
+  "eventTaskCreated": "Tarea creada",
+  "eventTaskUpdated": "Tarea actualizada",
+  "eventTaskDeleted": "Tarea eliminada",
+  "eventFileReady": "Archivo listo",
+  "eventFileDeleted": "Archivo eliminado",
+  "deliveryPending": "Pendiente",
+  "deliveryDelivered": "Entregada",
+  "deliveryFailed": "Fallida",
+  "createdLabel": "Creado el {date}",
+  "@createdLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rotatedLabel": "Secreto rotado el {date}",
+  "@rotatedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rotateSecret": "Rotar secreto",
+  "rotateConfirmTitle": "¿Rotar el secreto?",
+  "rotateConfirmMessage": "El secreto anterior sigue siendo válido durante {hours} horas, para que alcances a cambiarlo.",
+  "@rotateConfirmMessage": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "enable": "Activar",
+  "endpointEnabled": "Endpoint activado.",
+  "delete": "Eliminar",
+  "deleteConfirmTitle": "¿Eliminar el endpoint?",
+  "deleteConfirmMessage": "Las entregas pendientes se abandonan y no se vuelven a enviar.",
+  "endpointDeleted": "Endpoint eliminado.",
+  "disabledNotice": "El endpoint está desactivado: no recibe eventos y no se pueden reenviar sus entregas.",
+  "deliveriesTitle": "Entregas recientes",
+  "deliveriesEmpty": "Aún no hay entregas.",
+  "attemptsLabel": "{count, plural, =1{1 intento} other{{count} intentos}}",
+  "@attemptsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastAttemptLabel": "Último intento: {date}",
+  "@lastAttemptLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "responseLabel": "Respuesta HTTP {status}",
+  "@responseLabel": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "replay": "Reenviar",
+  "deliveryReplayed": "La entrega se enviará de nuevo."
+}
