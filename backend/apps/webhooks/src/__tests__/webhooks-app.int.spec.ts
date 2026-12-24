@@ -165,6 +165,50 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ]);
     });
 
+    it('sends a failed delivery again and refuses one that has not failed', async () => {
+      const client = await app.clientOf({
+        userId: ANA,
+        tenantId: TENANT_B,
+        ...MANAGER,
+      });
+      const { endpoint } = (
+        await client.post('/v1/webhooks/endpoints', { body: ENDPOINT })
+      ).body as EndpointSecretView;
+      const messageId = ids.next().toString();
+      await app.get(RecordDeliveriesUseCase).execute({
+        messageId,
+        tenantId: TENANT_B,
+        type: TasksEvent.TaskCreated,
+        time: new FixedClock().now().toISOString(),
+        data: { taskId: messageId },
+      });
+      const [listed] = (
+        (
+          await client.get(
+            `/v1/webhooks/endpoints/${endpoint.endpointId}/deliveries`,
+          )
+        ).body as DeliveryList
+      ).deliveries;
+      const path = `/v1/webhooks/endpoints/${endpoint.endpointId}/deliveries/${listed?.deliveryId}/replay`;
+
+      const pending = await client.post(path);
+      const store = app.get(DeliveryStore).forTenant(TENANT_B);
+      const delivery = await store.find(listed?.deliveryId ?? '');
+      delivery?.abandon('endpoint removed');
+      await (delivery && store.save(delivery));
+      const replayed = await client.post(path);
+
+      expect(pending.body).toMatchObject({
+        code: WebhooksErrorCode.DeliveryNotFailed,
+      });
+      expect(replayed.status).toBe(200);
+      expect(replayed.body).toMatchObject({
+        deliveryId: listed?.deliveryId,
+        status: DeliveryStatus.Pending,
+        attempts: 0,
+      });
+    });
+
     it('requires the permission and the plan feature', async () => {
       const withoutFeature = await app.clientOf({
         userId: BEA,

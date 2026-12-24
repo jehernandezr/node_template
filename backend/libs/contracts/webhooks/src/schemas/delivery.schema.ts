@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
 import { WebhooksLimits } from '../constants/webhooks.constants.ts';
 import { DeliveryStatus } from '../enums/webhooks.enum.ts';
-import type { DeliveryList, DeliveryView } from '../types/delivery.type.ts';
+import type {
+  DeliveryList,
+  DeliveryView,
+  EndpointDeliveryRequest,
+} from '../types/delivery.type.ts';
 import { WebhookEventTypeSchema } from './endpoint.schema.ts';
 
 export const DeliveryStatusSchema = z
@@ -38,6 +42,12 @@ export const DeliveryViewSchema = z
   .describe(
     'One event sent to one endpoint.',
   ) satisfies z.ZodType<DeliveryView>;
+
+export const EndpointDeliveryRequestSchema = z
+  .strictObject({ endpointId: IdSchema, deliveryId: IdSchema })
+  .describe(
+    'One delivery of one endpoint of the tenant.',
+  ) satisfies z.ZodType<EndpointDeliveryRequest>;
 
 export const DeliveryListSchema = z
   .strictObject({

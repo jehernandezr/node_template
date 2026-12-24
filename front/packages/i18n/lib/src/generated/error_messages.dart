@@ -239,6 +239,9 @@ String errorMessageFor(AppLocalizations l10n, String code) {
       l10n.error_webhooks_endpoint_url_not_allowed,
     'WEBHOOKS.ENDPOINT.LIMIT_REACHED' =>
       l10n.error_webhooks_endpoint_limit_reached,
+    'WEBHOOKS.ENDPOINT.DISABLED' => l10n.error_webhooks_endpoint_disabled,
+    'WEBHOOKS.DELIVERY.NOT_FOUND' => l10n.error_webhooks_delivery_not_found,
+    'WEBHOOKS.DELIVERY.NOT_FAILED' => l10n.error_webhooks_delivery_not_failed,
     _ => l10n.errorFallback,
   };
 }

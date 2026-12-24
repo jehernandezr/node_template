@@ -1239,6 +1239,24 @@ abstract class AppLocalizations {
   /// **'Tu organización ya tiene todos los endpoints que puede. Elimina uno primero.'**
   String get error_webhooks_endpoint_limit_reached;
 
+  /// No description provided for @error_webhooks_endpoint_disabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese endpoint está desactivado. Actívalo primero.'**
+  String get error_webhooks_endpoint_disabled;
+
+  /// No description provided for @error_webhooks_delivery_not_found.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa entrega no existe en el endpoint.'**
+  String get error_webhooks_delivery_not_found;
+
+  /// No description provided for @error_webhooks_delivery_not_failed.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se puede reenviar una entrega fallida.'**
+  String get error_webhooks_delivery_not_failed;
+
   /// No description provided for @errorFallback.
   ///
   /// In es, this message translates to:

@@ -59,6 +59,15 @@ export class TypeOrmDeliveryStore
     return rows.map((row) => TypeOrmDeliveryStore.deliveryOf(row));
   }
 
+  async find(deliveryId: string): Promise<WebhookDelivery | null> {
+    const row = await this.read((manager) =>
+      manager.findOne(WebhookDeliveryEntity, {
+        where: { id: deliveryId, tenantId: this.tenantId() },
+      }),
+    );
+    return row === null ? null : TypeOrmDeliveryStore.deliveryOf(row);
+  }
+
   async save(delivery: WebhookDelivery): Promise<void> {
     const { id, ...changes } = TypeOrmDeliveryStore.rowOf(delivery);
     await this.write((manager) =>

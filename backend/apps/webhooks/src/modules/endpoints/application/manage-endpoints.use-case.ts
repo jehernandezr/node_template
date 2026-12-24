@@ -3,6 +3,7 @@ import {
   WebhooksLimits,
   type CreateEndpointRequest,
   type DeliveryList,
+  type DeliveryView,
   type EndpointList,
   type EndpointSecretView,
   type EndpointView,
@@ -19,7 +20,10 @@ import { DeliveryStore } from '../ports/delivery-store.ts';
 import { EndpointStore } from '../ports/endpoint-store.ts';
 import { EndpointViews } from './endpoint-views.ts';
 
-/** What a tenant does with its endpoints: list, register, remove, rotate the secret, enable again and see deliveries. */
+/**
+ * What a tenant does with its endpoints: list, register, remove, rotate the secret, enable again, see deliveries and
+ * send a failed one again.
+ */
 @Injectable()
 export class ManageEndpointsUseCase {
   private static readonly SECRET_PREFIX = 'whsec_';
@@ -139,6 +143,41 @@ export class ManageEndpointsUseCase {
         EndpointViews.ofDelivery(delivery),
       ),
     };
+  }
+
+  /**
+   * Sends a failed delivery of an active endpoint again, from its first attempt.
+   * @param tenantId Tenant.
+   * @param endpointId Endpoint.
+   * @param deliveryId Delivery.
+   * @returns The delivery, pending again.
+   * @throws WebhooksError `WEBHOOKS.ENDPOINT.NOT_FOUND`, `WEBHOOKS.ENDPOINT.DISABLED`, `WEBHOOKS.DELIVERY.NOT_FOUND`
+   * or `WEBHOOKS.DELIVERY.NOT_FAILED`.
+   */
+  replay(
+    tenantId: string,
+    endpointId: string,
+    deliveryId: string,
+  ): Promise<DeliveryView> {
+    const deliveries = this.deliveries.forTenant(tenantId);
+    return this.transactions.runInTransaction(async () => {
+      const endpoint = await this.endpoints
+        .forTenant(tenantId)
+        .find(endpointId);
+      if (endpoint === null) {
+        throw WebhooksError.endpointNotFound();
+      }
+      if (!endpoint.isActive()) {
+        throw WebhooksError.endpointDisabled();
+      }
+      const delivery = await deliveries.find(deliveryId);
+      if (delivery === null || delivery.snapshot().endpointId !== endpointId) {
+        throw WebhooksError.deliveryNotFound();
+      }
+      delivery.replay(this.clock.now());
+      await deliveries.save(delivery);
+      return EndpointViews.ofDelivery(delivery);
+    });
   }
 
   private change(

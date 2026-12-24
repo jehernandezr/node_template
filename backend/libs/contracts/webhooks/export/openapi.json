@@ -283,6 +283,71 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["webhooks:manage"]
       }
+    },
+    "/v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay": {
+      "post": {
+        "callId": "webhooks.endpoint.delivery.replay",
+        "description": "Sends a failed delivery again from its first attempt, with the same `webhook-id` and body, so the endpoint can tell it apart from a new event.",
+        "parameters": [
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DeliveryView" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.ACCESS.FEATURE_NOT_INCLUDED, WEBHOOKS.ENDPOINT.NOT_FOUND, WEBHOOKS.ENDPOINT.DISABLED, WEBHOOKS.DELIVERY.NOT_FOUND, WEBHOOKS.DELIVERY.NOT_FAILED.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+          "WEBHOOKS.ENDPOINT.NOT_FOUND",
+          "WEBHOOKS.ENDPOINT.DISABLED",
+          "WEBHOOKS.DELIVERY.NOT_FOUND",
+          "WEBHOOKS.DELIVERY.NOT_FAILED"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointDeliveryRequest"
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": ["webhooks:manage"]
+      }
     }
   },
   "components": {
@@ -494,6 +559,20 @@
         "required": ["deliveries"],
         "additionalProperties": false,
         "description": "The latest deliveries of an endpoint, newest first."
+      },
+      "EndpointDeliveryRequest": {
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "deliveryId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["endpointId", "deliveryId"],
+        "additionalProperties": false,
+        "description": "One delivery of one endpoint of the tenant."
       }
     },
     "securitySchemes": {

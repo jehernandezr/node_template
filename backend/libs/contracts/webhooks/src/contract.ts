@@ -66,6 +66,7 @@ export const webhooksContract = defineServiceContract({
     DeliveryStatus: schemas.DeliveryStatusSchema,
     DeliveryView: schemas.DeliveryViewSchema,
     DeliveryList: schemas.DeliveryListSchema,
+    EndpointDeliveryRequest: schemas.EndpointDeliveryRequestSchema,
   },
   routes: {
     listEndpoints: http.ListEndpointsRoute,
@@ -74,6 +75,7 @@ export const webhooksContract = defineServiceContract({
     rotateSecret: http.RotateEndpointSecretRoute,
     enableEndpoint: http.EnableEndpointRoute,
     listDeliveries: http.ListDeliveriesRoute,
+    replayDelivery: http.ReplayDeliveryRoute,
   },
   queues: { events: WebhooksEventsQueue },
   rpcs: {

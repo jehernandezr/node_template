@@ -27,6 +27,13 @@ export abstract class DeliveryStore {
   ): Promise<readonly WebhookDelivery[]>;
 
   /**
+   * A delivery of the tenant.
+   * @param deliveryId Delivery.
+   * @returns The delivery, or `null` when the tenant has none with that id.
+   */
+  abstract find(deliveryId: string): Promise<WebhookDelivery | null>;
+
+  /**
    * Stores the changes of a delivery of the tenant.
    * @param delivery Delivery.
    */

@@ -100,6 +100,30 @@ enum WebhooksErrorCode {
     httpStatus: 409,
     retryable: false,
     messageKey: 'error_webhooks_endpoint_limit_reached',
+  ),
+
+  /// The endpoint is disabled; enable it first.
+  endpointDisabled(
+    'WEBHOOKS.ENDPOINT.DISABLED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_webhooks_endpoint_disabled',
+  ),
+
+  /// The delivery does not exist in the endpoint.
+  deliveryNotFound(
+    'WEBHOOKS.DELIVERY.NOT_FOUND',
+    httpStatus: 404,
+    retryable: false,
+    messageKey: 'error_webhooks_delivery_not_found',
+  ),
+
+  /// Only a failed delivery can be sent again.
+  deliveryNotFailed(
+    'WEBHOOKS.DELIVERY.NOT_FAILED',
+    httpStatus: 409,
+    retryable: false,
+    messageKey: 'error_webhooks_delivery_not_failed',
   );
 
   const WebhooksErrorCode(
@@ -167,7 +191,8 @@ enum WebhooksRoute {
   deleteEndpoint('webhooks.endpoint.delete'),
   rotateSecret('webhooks.endpoint.secret.rotate'),
   enableEndpoint('webhooks.endpoint.enable'),
-  listDeliveries('webhooks.endpoint.deliveries.list');
+  listDeliveries('webhooks.endpoint.deliveries.list'),
+  replayDelivery('webhooks.endpoint.delivery.replay');
 
   const WebhooksRoute(this.wireCode);
 

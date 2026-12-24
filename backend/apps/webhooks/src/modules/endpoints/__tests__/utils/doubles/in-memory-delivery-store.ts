@@ -45,6 +45,15 @@ export class InMemoryDeliveryStore extends DeliveryStore {
       .map((row) => InMemoryDeliveryStore.copy(row));
   }
 
+  override async find(deliveryId: string): Promise<WebhookDelivery | null> {
+    const tenant = this.tenant();
+    const row = this.rows.find(
+      (candidate) =>
+        candidate.id === deliveryId && candidate.snapshot().tenantId === tenant,
+    );
+    return row === undefined ? null : InMemoryDeliveryStore.copy(row);
+  }
+
   override async save(delivery: WebhookDelivery): Promise<void> {
     const tenant = this.tenant();
     const index = this.rows.findIndex(

@@ -727,5 +727,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu organización ya tiene todos los endpoints que puede. Elimina uno primero.';
 
   @override
+  String get error_webhooks_endpoint_disabled =>
+      'Ese endpoint está desactivado. Actívalo primero.';
+
+  @override
+  String get error_webhooks_delivery_not_found =>
+      'Esa entrega no existe en el endpoint.';
+
+  @override
+  String get error_webhooks_delivery_not_failed =>
+      'Solo se puede reenviar una entrega fallida.';
+
+  @override
   String get errorFallback => 'Algo salió mal. Intenta de nuevo.';
 }

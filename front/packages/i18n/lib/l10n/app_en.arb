@@ -200,6 +200,9 @@
   "error_webhooks_endpoint_not_found": "That endpoint does not exist.",
   "error_webhooks_endpoint_url_not_allowed": "Use an HTTPS address on the public internet, without a user or password.",
   "error_webhooks_endpoint_limit_reached": "Your organization already has as many endpoints as it can. Remove one first.",
+  "error_webhooks_endpoint_disabled": "That endpoint is disabled. Enable it first.",
+  "error_webhooks_delivery_not_found": "That delivery does not exist in the endpoint.",
+  "error_webhooks_delivery_not_failed": "Only a failed delivery can be sent again.",
 
   "errorFallback": "Something went wrong. Try again."
 }

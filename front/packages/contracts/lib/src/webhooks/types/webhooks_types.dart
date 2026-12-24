@@ -427,3 +427,48 @@ final class DeliveryList {
   @override
   int get hashCode => contractHash([deliveries]);
 }
+
+/// One delivery of one endpoint of the tenant.
+@immutable
+final class EndpointDeliveryRequest {
+  const EndpointDeliveryRequest({
+    required this.endpointId,
+    required this.deliveryId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory EndpointDeliveryRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return EndpointDeliveryRequest(
+        endpointId: json['endpointId'] as String,
+        deliveryId: json['deliveryId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid EndpointDeliveryRequest: $error', json);
+    }
+  }
+
+  final String endpointId;
+
+  final String deliveryId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'endpointId': endpointId,
+    'deliveryId': deliveryId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(EndpointDeliveryRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EndpointDeliveryRequest &&
+          contractEquals(endpointId, other.endpointId) &&
+          contractEquals(deliveryId, other.deliveryId);
+
+  @override
+  int get hashCode => contractHash([endpointId, deliveryId]);
+}

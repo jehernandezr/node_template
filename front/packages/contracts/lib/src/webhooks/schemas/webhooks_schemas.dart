@@ -1044,3 +1044,106 @@ extension DeliveryListValidation on DeliveryList {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => DeliveryListSchema.validate(toJson());
 }
+
+/// Validator for [EndpointDeliveryRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class EndpointDeliveryRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('endpointId')) {
+      final value32 = json['endpointId'];
+      if (value32 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'endpointId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value32)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'endpointId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'endpointId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('deliveryId')) {
+      final value33 = json['deliveryId'];
+      if (value33 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'deliveryId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value33)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deliveryId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'deliveryId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'endpointId', 'deliveryId'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [EndpointDeliveryRequest] against its contract.
+extension EndpointDeliveryRequestValidation on EndpointDeliveryRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      EndpointDeliveryRequestSchema.validate(toJson());
+}
