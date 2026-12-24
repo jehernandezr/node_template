@@ -6,6 +6,7 @@ import 'package:mf_notifications/mf_notifications.dart'
 import 'package:mf_reports/mf_reports.dart' show reportsManifest;
 import 'package:mf_tasks/mf_tasks.dart' show tasksManifest;
 import 'package:mf_verifier/mf_verifier.dart' show verifierManifest;
+import 'package:mf_webhooks/mf_webhooks.dart' show webhooksManifest;
 import 'package:shell_core/shell_core.dart';
 import 'package:shell_host/shell_host.dart';
 import 'package:utils/utils.dart';
@@ -20,6 +21,7 @@ final List<MicrofrontendManifest> mobileManifests = [
   reportsManifest,
   assistantManifest,
   verifierManifest,
+  webhooksManifest,
 ];
 
 /// The mobile shell: [mobileManifests] in the [MobileShellScaffold] frame.

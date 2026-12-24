@@ -30,6 +30,8 @@ dependencies:
     path: ../../microfrontends/tasks
   mf_verifier:
     path: ../../microfrontends/verifier
+  mf_webhooks:
+    path: ../../microfrontends/webhooks
   shell_core:
     path: ../../packages/shell_core
   shell_host:
