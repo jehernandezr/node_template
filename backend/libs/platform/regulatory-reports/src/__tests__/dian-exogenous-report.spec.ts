@@ -12,8 +12,8 @@ const submission = {
   concept: SubmissionConcept.Insert,
   number: 7,
   sentAt: clock.now(),
-  periodStart: '2023-01-01',
-  periodEnd: '2023-12-31',
+  periodStart: '2017-01-01',
+  periodEnd: '2017-12-31',
 };
 const company: ReportRow = {
   cpt: 5016,
@@ -46,13 +46,16 @@ const invalid = (code: RegulatoryReportsErrorCode) =>
 
 describe('DianFormats', () => {
   it('picks the version that covers the reported year', () => {
-    expect(DianFormats.forYear(1001, 2023)).toBe(DianFormats.PAYMENTS_1001_V9);
+    expect(DianFormats.forYear(1001, 2017)).toBe(DianFormats.PAYMENTS_1001_V9);
     expect(DianFormats.forYear(1001, 2024)).toBe(DianFormats.PAYMENTS_1001_V10);
     expect(
       [1003, 1005, 1006, 1007, 1008, 1009].map(
         (format) => DianFormats.forYear(format, 2024).version,
       ),
     ).toEqual([7, 8, 8, 9, 7, 7]);
+    expect(() => DianFormats.forYear(1001, 2020)).toThrow(
+      invalid(RegulatoryReportsErrorCode.NoVersion),
+    );
     expect(() => DianFormats.forYear(1001, 2015)).toThrow(
       invalid(RegulatoryReportsErrorCode.NoVersion),
     );
@@ -78,9 +81,9 @@ describe('DianExogenousReport', () => {
       [
         '<?xml version="1.0" encoding="ISO-8859-1"?>',
         '<mas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xsd/1001.xsd">',
-        '<Cab><Ano>2025</Ano><CodCpt>1</CodCpt><Formato>1001</Formato><Version>9</Version><NumEnvio>7</NumEnvio><FecEnvio>2025-03-02T10:00:00</FecEnvio><FecInicial>2023-01-01</FecInicial><FecFinal>2023-12-31</FecFinal><ValorTotal>15750000</ValorTotal><CantReg>2</CantReg></Cab>',
-        '<pagos cpt="5016" tdoc="31" nid="900555111" dv="3" raz="Andean Pacific Holdings &quot;APH&quot; &amp; Co" dir="Calle 100 # 7-33" dpto="11" mun="001" pais="169" pago="12500000" pnded="0" ided="0" inded="0" retp="437500" reta="0" comun="0" simp="0" ndom="0"/>',
-        '<pagos cpt="5002" tdoc="13" nid="52123456" apl1="Méndez" nom1="Carolina" dir="Carrera 43A # 1-50" dpto="05" mun="001" pais="169" pago="3000000" pnded="250000" ided="0" inded="0" retp="0" reta="0" comun="0" simp="0" ndom="0"/>',
+        '<Cab><Ano>2025</Ano><CodCpt>1</CodCpt><Formato>1001</Formato><Version>9</Version><NumEnvio>7</NumEnvio><FecEnvio>2025-03-02T10:00:00</FecEnvio><FecInicial>2017-01-01</FecInicial><FecFinal>2017-12-31</FecFinal><ValorTotal>10018</ValorTotal><CantReg>2</CantReg></Cab>',
+        '<pagos cpt="5016" tdoc="31" nid="900555111" dv="3" raz="Andean Pacific Holdings &quot;APH&quot; &amp; Co" dir="Calle 100 # 7-33" dpto="11" mun="001" pais="169" pago="12500000" pnded="0" ided="0" inded="0" retp="437500" reta="0" comun="0" simp="0" ndom="0" rcree="0" rasumc="0"/>',
+        '<pagos cpt="5002" tdoc="13" nid="52123456" apl1="Méndez" nom1="Carolina" dir="Carrera 43A # 1-50" dpto="05" mun="001" pais="169" pago="3000000" pnded="250000" ided="0" inded="0" retp="0" reta="0" comun="0" simp="0" ndom="0" rcree="0" rasumc="0"/>',
         '</mas>',
         '',
       ].join('\n'),
@@ -129,7 +132,7 @@ describe('DianExogenousReport', () => {
     ).toThrow(invalid(RegulatoryReportsErrorCode.InvalidRow));
     for (const bad of [
       { ...submission, number: 0 },
-      { ...submission, periodEnd: '2022-12-31' },
+      { ...submission, periodEnd: '2016-12-31' },
       { ...submission, periodStart: '2024-01-01', periodEnd: '2024-12-31' },
     ]) {
       expect(() => DianExogenousReport.render(v9, bad, [company])).toThrow(

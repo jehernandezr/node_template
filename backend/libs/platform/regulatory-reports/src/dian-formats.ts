@@ -57,12 +57,12 @@ const balanceFields: readonly ReportField[] = [
  * report of an old year is still generated with the format of that year.
  */
 export class DianFormats {
-  /** Format 1001 version 9, payments and withholdings, from the annex of Resolution 000068 of 2016. */
+  /** Format 1001 version 9, payments and withholdings of tax year 2017, from annex 15 of Resolution 000068 of 2016. */
   static readonly PAYMENTS_1001_V9: DianFormatDefinition = {
     format: 1001,
     version: 9,
-    firstYear: 2016,
-    lastYear: 2023,
+    firstYear: 2017,
+    lastYear: 2017,
     element: 'pagos',
     fields: [
       code('cpt', 4, true),
@@ -92,9 +92,11 @@ export class DianFormats {
       amount('comun'),
       amount('simp'),
       amount('ndom'),
+      amount('rcree'),
+      amount('rasumc'),
     ],
     keyFields: ['cpt', 'tdoc', 'nid'],
-    totalFields: ['pago', 'pnded'],
+    totalFields: ['cpt'],
     maxRecords: 5000,
     source: 'DIAN Resolution 000068 of 2016, annex 15',
   };
