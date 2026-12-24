@@ -197,4 +197,39 @@ abstract final class WebhooksRoutes {
     validateResponse: DeliveryListSchema.validateIncoming,
     decodeResponse: DeliveryList.fromJson,
   );
+
+  /// Sends a failed delivery again from its first attempt, with the same `webhook-id` and body, so the endpoint can tell it apart from a new event.
+  ///
+  /// `POST /v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay`
+  static const replayDelivery =
+      RouteDescriptor<EndpointDeliveryRequest, DeliveryView>(
+        id: 'webhooks.endpoint.delivery.replay',
+        method: HttpMethod.post,
+        path: '/v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay',
+        version: 1,
+        pathParams: <String>['endpointId', 'deliveryId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED',
+          'WEBHOOKS.ENDPOINT.NOT_FOUND',
+          'WEBHOOKS.ENDPOINT.DISABLED',
+          'WEBHOOKS.DELIVERY.NOT_FOUND',
+          'WEBHOOKS.DELIVERY.NOT_FAILED',
+        ],
+        requiresAuth: true,
+        permissions: <String>['webhooks:manage'],
+        platformRoles: <String>[],
+        features: <String>['webhooks'],
+        encodeRequest: EndpointDeliveryRequest.encode,
+        validateRequest: EndpointDeliveryRequestSchema.validate,
+        validateResponse: DeliveryViewSchema.validateIncoming,
+        decodeResponse: DeliveryView.fromJson,
+      );
 }

@@ -25,6 +25,9 @@ export enum WebhooksErrorCode {
   EndpointNotFound = 'WEBHOOKS.ENDPOINT.NOT_FOUND',
   UrlNotAllowed = 'WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED',
   LimitReached = 'WEBHOOKS.ENDPOINT.LIMIT_REACHED',
+  EndpointDisabled = 'WEBHOOKS.ENDPOINT.DISABLED',
+  DeliveryNotFound = 'WEBHOOKS.DELIVERY.NOT_FOUND',
+  DeliveryNotFailed = 'WEBHOOKS.DELIVERY.NOT_FAILED',
 }
 
 /** Identifiers of the public routes of webhooks. */
@@ -35,6 +38,7 @@ export enum WebhooksRoute {
   RotateSecret = 'webhooks.endpoint.secret.rotate',
   EnableEndpoint = 'webhooks.endpoint.enable',
   ListDeliveries = 'webhooks.endpoint.deliveries.list',
+  ReplayDelivery = 'webhooks.endpoint.delivery.replay',
 }
 
 /** Queues of webhooks. */

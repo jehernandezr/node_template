@@ -13,7 +13,11 @@ import {
   WebhooksErrorCode as E,
   WebhooksRoute,
 } from '../enums/identifiers.enum.ts';
-import { DeliveryListSchema } from '../schemas/delivery.schema.ts';
+import {
+  DeliveryListSchema,
+  DeliveryViewSchema,
+  EndpointDeliveryRequestSchema,
+} from '../schemas/delivery.schema.ts';
 import {
   CreateEndpointRequestSchema,
   EndpointListSchema,
@@ -106,4 +110,23 @@ export const ListDeliveriesRoute = defineRoute({
   access: ACCESS,
   description:
     'Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer.',
+});
+
+/** `POST /v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay`: sends a failed delivery again. */
+export const ReplayDeliveryRoute = defineRoute({
+  id: WebhooksRoute.ReplayDelivery,
+  method: HttpMethod.Post,
+  path: '/v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay',
+  request: EndpointDeliveryRequestSchema,
+  response: DeliveryViewSchema,
+  errors: [
+    ...GUARD_ERRORS,
+    E.EndpointNotFound,
+    E.EndpointDisabled,
+    E.DeliveryNotFound,
+    E.DeliveryNotFailed,
+  ],
+  access: ACCESS,
+  description:
+    'Sends a failed delivery again from its first attempt, with the same `webhook-id` and body, so the endpoint can tell it apart from a new event.',
 });

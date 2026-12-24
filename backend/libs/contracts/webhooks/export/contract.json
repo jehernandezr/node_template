@@ -34,7 +34,10 @@
           "name": "UrlNotAllowed",
           "value": "WEBHOOKS.ENDPOINT.URL_NOT_ALLOWED"
         },
-        { "name": "LimitReached", "value": "WEBHOOKS.ENDPOINT.LIMIT_REACHED" }
+        { "name": "LimitReached", "value": "WEBHOOKS.ENDPOINT.LIMIT_REACHED" },
+        { "name": "EndpointDisabled", "value": "WEBHOOKS.ENDPOINT.DISABLED" },
+        { "name": "DeliveryNotFound", "value": "WEBHOOKS.DELIVERY.NOT_FOUND" },
+        { "name": "DeliveryNotFailed", "value": "WEBHOOKS.DELIVERY.NOT_FAILED" }
       ]
     },
     "WebhooksQueue": {
@@ -50,6 +53,10 @@
         {
           "name": "ListDeliveries",
           "value": "webhooks.endpoint.deliveries.list"
+        },
+        {
+          "name": "ReplayDelivery",
+          "value": "webhooks.endpoint.delivery.replay"
         }
       ]
     },
@@ -307,6 +314,20 @@
       "required": ["deliveries"],
       "additionalProperties": false,
       "description": "The latest deliveries of an endpoint, newest first."
+    },
+    "EndpointDeliveryRequest": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "deliveryId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["endpointId", "deliveryId"],
+      "additionalProperties": false,
+      "description": "One delivery of one endpoint of the tenant."
     }
   },
   "routes": [
@@ -485,6 +506,38 @@
         "features": ["webhooks"]
       },
       "description": "Lists the latest deliveries of an endpoint, newest first, with their attempts and the last answer."
+    },
+    {
+      "name": "replayDelivery",
+      "id": "webhooks.endpoint.delivery.replay",
+      "method": "POST",
+      "path": "/v1/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/replay",
+      "version": 1,
+      "pathParams": ["endpointId", "deliveryId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/EndpointDeliveryRequest" },
+      "response": { "$ref": "#/schemas/DeliveryView" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
+        "WEBHOOKS.ENDPOINT.NOT_FOUND",
+        "WEBHOOKS.ENDPOINT.DISABLED",
+        "WEBHOOKS.DELIVERY.NOT_FOUND",
+        "WEBHOOKS.DELIVERY.NOT_FAILED"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "permissions": ["webhooks:manage"],
+        "features": ["webhooks"]
+      },
+      "description": "Sends a failed delivery again from its first attempt, with the same `webhook-id` and body, so the endpoint can tell it apart from a new event."
     }
   ],
   "calls": [
@@ -823,6 +876,33 @@
         "audience": "public",
         "messageKey": "error_webhooks_endpoint_limit_reached",
         "description": "The tenant already has as many endpoints as allowed."
+      },
+      {
+        "name": "EndpointDisabled",
+        "code": "WEBHOOKS.ENDPOINT.DISABLED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_webhooks_endpoint_disabled",
+        "description": "The endpoint is disabled; enable it first."
+      },
+      {
+        "name": "DeliveryNotFound",
+        "code": "WEBHOOKS.DELIVERY.NOT_FOUND",
+        "httpStatus": 404,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_webhooks_delivery_not_found",
+        "description": "The delivery does not exist in the endpoint."
+      },
+      {
+        "name": "DeliveryNotFailed",
+        "code": "WEBHOOKS.DELIVERY.NOT_FAILED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_webhooks_delivery_not_failed",
+        "description": "Only a failed delivery can be sent again."
       }
     ]
   }

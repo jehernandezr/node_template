@@ -4,6 +4,7 @@ import {
   type WebhookEventType,
 } from '@contracts/webhooks';
 import { DurationMs } from '@platform/kernel';
+import { WebhooksError } from './webhooks.error.ts';
 
 /** The stored state of a delivery. `body` is the exact JSON the endpoint receives and the signature covers. */
 export interface WebhookDeliveryState {
@@ -136,6 +137,24 @@ export class WebhookDelivery {
           : null,
     };
     return delivered;
+  }
+
+  /**
+   * Sends a failed delivery again: it is pending from now, with the whole retry schedule ahead and the same id and
+   * body, so the endpoint can recognize it.
+   * @param at Time of the request.
+   * @throws WebhooksError `WEBHOOKS.DELIVERY.NOT_FAILED` when it is pending or delivered.
+   */
+  replay(at: Date): void {
+    if (this.state.status !== DeliveryStatus.Failed) {
+      throw WebhooksError.deliveryNotFailed(this.state.status);
+    }
+    this.state = {
+      ...this.state,
+      status: DeliveryStatus.Pending,
+      attempts: 0,
+      nextAttemptAt: at,
+    };
   }
 
   /**

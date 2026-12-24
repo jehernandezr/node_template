@@ -16,6 +16,12 @@ export interface DeliveryView {
   lastError: string | null;
 }
 
+/** One delivery of one endpoint of the tenant. */
+export interface EndpointDeliveryRequest {
+  endpointId: string;
+  deliveryId: string;
+}
+
 export interface DeliveryList {
   deliveries: DeliveryView[];
 }

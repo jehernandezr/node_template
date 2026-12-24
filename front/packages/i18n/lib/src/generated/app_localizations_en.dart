@@ -727,5 +727,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your organization already has as many endpoints as it can. Remove one first.';
 
   @override
+  String get error_webhooks_endpoint_disabled =>
+      'That endpoint is disabled. Enable it first.';
+
+  @override
+  String get error_webhooks_delivery_not_found =>
+      'That delivery does not exist in the endpoint.';
+
+  @override
+  String get error_webhooks_delivery_not_failed =>
+      'Only a failed delivery can be sent again.';
+
+  @override
   String get errorFallback => 'Something went wrong. Try again.';
 }

@@ -4,9 +4,12 @@ import {
   EnableEndpointRoute,
   ListDeliveriesRoute,
   ListEndpointsRoute,
+  ReplayDeliveryRoute,
   RotateEndpointSecretRoute,
   type CreateEndpointRequest,
   type DeliveryList,
+  type DeliveryView,
+  type EndpointDeliveryRequest,
   type EndpointList,
   type EndpointRequest,
   type EndpointSecretView,
@@ -110,6 +113,24 @@ export class EndpointsController {
     return this.endpoints.deliveriesOf(
       ActingMember.of(actor).tenantId,
       input.endpointId,
+    );
+  }
+
+  /**
+   * Sends a failed delivery of an endpoint of the actor's tenant again.
+   * @param input Endpoint and delivery.
+   * @param actor Signed-in member or key.
+   * @returns The delivery, pending again.
+   */
+  @Endpoint(ReplayDeliveryRoute)
+  replay(
+    @Input() input: EndpointDeliveryRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<DeliveryView> {
+    return this.endpoints.replay(
+      ActingMember.of(actor).tenantId,
+      input.endpointId,
+      input.deliveryId,
     );
   }
 }

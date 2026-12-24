@@ -5,6 +5,7 @@ import {
   WebhookEventType,
 } from '@contracts/webhooks';
 import { DurationMs } from '@platform/kernel';
+import { WebhooksErrorCode } from '@contracts/webhooks';
 import { StandardWebhooksScheme } from '@platform/webhooks';
 import { WebhookDelivery } from '../domain/webhook-delivery.ts';
 import { WebhookEndpoint } from '../domain/webhook-endpoint.ts';
@@ -234,5 +235,70 @@ describe('deliveries', () => {
     await expect(
       h.endpoints.deliveriesOf(OTHER_TENANT, crm.endpoint.endpointId),
     ).rejects.toThrow();
+  });
+
+  describe('replay', () => {
+    const failed = async () => {
+      const crm = await register();
+      await h.record.execute(h.event());
+      h.sender.next = { status: null, error: 'connection refused' };
+      await h.send.execute();
+      for (const delay of WebhookDelivery.RETRY_DELAYS_MS) {
+        h.clock.advance(delay);
+        await h.send.execute();
+      }
+      return { endpointId: crm.endpoint.endpointId, deliveryId: stored().id };
+    };
+
+    it('sends a failed delivery again with the same id and the whole schedule ahead', async () => {
+      const { endpointId, deliveryId } = await failed();
+      h.sender.next = { status: 200, error: null };
+      h.clock.advance(DurationMs.Hour);
+
+      const view = await h.endpoints.replay(TENANT, endpointId, deliveryId);
+      await h.send.execute();
+
+      expect(view).toMatchObject({
+        deliveryId,
+        status: DeliveryStatus.Pending,
+        attempts: 0,
+        nextAttemptAt: h.clock.now().toISOString(),
+      });
+      expect(h.sender.requests.at(-1)?.headers['webhook-id']).toBe(deliveryId);
+      expect(stored()).toMatchObject({
+        status: DeliveryStatus.Delivered,
+        attempts: 1,
+        lastResponseStatus: 200,
+      });
+    });
+
+    it('refuses a delivery that did not fail, one of another endpoint or tenant, and a disabled endpoint', async () => {
+      const { endpointId, deliveryId } = await failed();
+      const other = await register([WebhookEventType.TaskCreated]);
+      const code = (call: Promise<unknown>) =>
+        call.then(
+          () => null,
+          (error: { code: string }) => error.code,
+        );
+
+      expect(
+        await code(
+          h.endpoints.replay(TENANT, other.endpoint.endpointId, deliveryId),
+        ),
+      ).toBe(WebhooksErrorCode.DeliveryNotFound);
+      expect(
+        await code(h.endpoints.replay(OTHER_TENANT, endpointId, deliveryId)),
+      ).toBe(WebhooksErrorCode.EndpointNotFound);
+      await h.endpoints.replay(TENANT, endpointId, deliveryId);
+      expect(
+        await code(h.endpoints.replay(TENANT, endpointId, deliveryId)),
+      ).toBe(WebhooksErrorCode.DeliveryNotFailed);
+      const endpoint = await h.store.forTenant(TENANT).find(endpointId);
+      endpoint?.disable();
+      await (endpoint && h.store.forTenant(TENANT).save(endpoint));
+      expect(
+        await code(h.endpoints.replay(TENANT, endpointId, deliveryId)),
+      ).toBe(WebhooksErrorCode.EndpointDisabled);
+    });
   });
 });

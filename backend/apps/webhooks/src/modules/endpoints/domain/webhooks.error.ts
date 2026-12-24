@@ -31,6 +31,33 @@ export class WebhooksError extends DomainError {
   }
 
   /**
+   * The endpoint is disabled, so it receives nothing until it is enabled.
+   * @returns The `WEBHOOKS.ENDPOINT.DISABLED` error.
+   */
+  static endpointDisabled(): WebhooksError {
+    return new WebhooksError(WebhooksErrorCode.EndpointDisabled);
+  }
+
+  /**
+   * The delivery does not exist in the endpoint.
+   * @returns The `WEBHOOKS.DELIVERY.NOT_FOUND` error.
+   */
+  static deliveryNotFound(): WebhooksError {
+    return new WebhooksError(WebhooksErrorCode.DeliveryNotFound);
+  }
+
+  /**
+   * The delivery is pending or delivered, so there is nothing to send again.
+   * @param status Where it stands.
+   * @returns The `WEBHOOKS.DELIVERY.NOT_FAILED` error.
+   */
+  static deliveryNotFailed(status: string): WebhooksError {
+    return new WebhooksError(WebhooksErrorCode.DeliveryNotFailed, undefined, {
+      status,
+    });
+  }
+
+  /**
    * The tenant already has the most endpoints allowed.
    * @param max The limit.
    * @returns The `WEBHOOKS.ENDPOINT.LIMIT_REACHED` error.
