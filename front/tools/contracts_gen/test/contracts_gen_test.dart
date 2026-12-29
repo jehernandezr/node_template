@@ -462,6 +462,13 @@ void main() {
       expect(plain, isNot(contains('allowsGuests')));
     });
 
+    test('skip a signed webhook route: only its sender calls it', () {
+      final files = gen(
+        routed(access: const {'kind': 'signed', 'source': 'gateway'}),
+      );
+      expect(files.keys, isNot(contains('sample/http/sample_routes.dart')));
+    });
+
     test('generate the events of each service with their payload', () {
       final messages = gen(routed())['sample/messages/sample_messages.dart']!;
       expect(messages, contains('abstract final class SampleEvents {'));

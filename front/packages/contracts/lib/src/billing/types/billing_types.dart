@@ -2134,7 +2134,7 @@ final class ReconcilePaymentsResult {
   ]);
 }
 
-/// Invoice status after the RPC.
+/// Invoice status after the payment notice.
 @immutable
 final class InvoiceStateResult {
   const InvoiceStateResult({required this.invoiceId, required this.status});

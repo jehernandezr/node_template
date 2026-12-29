@@ -11,6 +11,7 @@ import {
   EnvironmentAllowance,
   envJson,
   envNumber,
+  secret,
   serviceConfigSchema,
 } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
@@ -61,6 +62,8 @@ const PlanCatalogSchema = envJson(
  * business decision of whoever uses the template (the local environment uses 14 and 7). So are the plans:
  * `BILLING_PLAN_CATALOG` is the JSON list of plans the seed task restores by `code`, and `BILLING_TRIAL_PLAN` the code
  * a new tenant's subscription opens with, which must be in the catalog when one is given.
+ * `BILLING_PAYMENT_WEBHOOK_SECRET` is the Standard Webhooks secret the payment provider signs its notices with; without
+ * it, billing refuses every notice.
  */
 export const billingConfigSchema = serviceConfigSchema
   .extend({
@@ -79,6 +82,7 @@ export const billingConfigSchema = serviceConfigSchema
     BILLING_FAKE_PAYMENT_OUTCOME: z
       .enum(FakePaymentOutcome)
       .default(FakePaymentOutcome.Approved),
+    BILLING_PAYMENT_WEBHOOK_SECRET: secret({ minLength: 32 }).optional(),
   })
   .superRefine((config, ctx) => {
     PAYMENT_PROVIDER.check(

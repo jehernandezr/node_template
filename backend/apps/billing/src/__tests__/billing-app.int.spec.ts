@@ -11,8 +11,8 @@ import {
   type InvoicePage,
   InvoiceStatus,
   ListInvoiceChangesRpc,
-  MarkInvoiceFailedRpc,
-  MarkInvoicePaidRpc,
+  RecordPaymentFailedRoute,
+  RecordPaymentPaidRoute,
   ReconcilePaymentsRpc,
   BillingReconciliationRpcs,
   OpenAccountRpc,
@@ -375,7 +375,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         total: { amountMinor: 189_000, currency: 'COP' },
       });
 
-      const failed = await app.internal().invoke(MarkInvoiceFailedRpc, {
+      const failed = await app.notify(RecordPaymentFailedRoute, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
         failedAt: app.get(Clock).now().toISOString(),
@@ -385,7 +385,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .get(IssueInvoiceUseCase)
           .execute(TENANT_A, app.get(Clock).now().toISOString().slice(0, 10)),
       );
-      await app.internal().invoke(MarkInvoiceFailedRpc, {
+      await app.notify(RecordPaymentFailedRoute, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
         failedAt: app.get(Clock).now().toISOString(),
@@ -407,7 +407,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         body: { planId: plans.items[0]?.id },
       });
 
-      expect(failed).toMatchObject({ value: { status: InvoiceStatus.Failed } });
+      expect(failed).toMatchObject({ status: InvoiceStatus.Failed });
       expect(suspended.status).toBe(SubscriptionStatus.Suspended);
       await expect(
         app.rowsOf(
@@ -423,7 +423,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         code: BillingErrorCode.SubscriptionNotChangeable,
       });
 
-      const paid = await app.internal().invoke(MarkInvoicePaidRpc, {
+      const paid = await app.notify(RecordPaymentPaidRoute, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
         paidAt: app.get(Clock).now().toISOString(),
@@ -432,7 +432,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
       const stillOwing = (await owner.get('/v1/billing/subscription'))
         .body as Subscription;
-      await app.internal().invoke(MarkInvoicePaidRpc, {
+      await app.notify(RecordPaymentPaidRoute, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
         paidAt: app.get(Clock).now().toISOString(),
@@ -445,7 +445,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const reactivated = (await owner.get('/v1/billing/subscription'))
         .body as Subscription;
 
-      expect(paid).toMatchObject({ value: { status: InvoiceStatus.Paid } });
+      expect(paid).toMatchObject({ status: InvoiceStatus.Paid });
       expect(stillOwing.status).toBe(SubscriptionStatus.Suspended);
       expect(reactivated.status).toBe(SubscriptionStatus.Active);
       const [entitlements] = (
@@ -626,7 +626,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           TENANT_F,
           `SELECT id FROM invoices WHERE tenant_id = '${TENANT_F}' AND status = '${InvoiceStatus.Issued}'`,
         );
-        await app.internal().invoke(MarkInvoiceFailedRpc, {
+        await app.notify(RecordPaymentFailedRoute, {
           tenantId: TENANT_F,
           invoiceId: String(invoice?.id),
           failedAt: app.get(Clock).now().toISOString(),
@@ -657,7 +657,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         ]);
       });
 
-      it('refuses a payment for an amount other than the total and keeps the reference of each charge once', async () => {
+      it('refuses an unsigned notice and a payment for an amount other than the total, and keeps the reference of each charge once', async () => {
         await open(TENANT_G);
         await issueOverdue(TENANT_G, 40);
         const issued = await inTenant(TENANT_G, () =>
@@ -670,7 +670,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           reference: 'gateway-9001',
         };
 
-        const short = await app.internal().invoke(MarkInvoicePaidRpc, {
+        const short = await app.notify(RecordPaymentPaidRoute, {
           ...paid,
           amount: {
             amountMinor: Number(issued?.totalMinor) - 1,
@@ -681,25 +681,30 @@ new ContainerRuntime(process.env).describeIfAvailable(
           amountMinor: Number(issued?.totalMinor),
           currency: String(issued?.currency),
         };
-        const exact = await app.internal().invoke(MarkInvoicePaidRpc, {
+        const unsigned = await app
+          .anonymous()
+          .post(RecordPaymentPaidRoute.path, {
+            body: { ...paid, amount: total },
+          });
+        const exact = await app.notify(RecordPaymentPaidRoute, {
           ...paid,
           amount: total,
         });
-        await app.internal().invoke(MarkInvoicePaidRpc, {
+        await app.notify(RecordPaymentPaidRoute, {
           ...paid,
           reference: 'gateway-9002',
           amount: total,
         });
-        await app.internal().invoke(MarkInvoicePaidRpc, {
+        await app.notify(RecordPaymentPaidRoute, {
           ...paid,
           amount: total,
         });
 
+        expect(unsigned.status).toBe(401);
         expect(short).toMatchObject({
-          kind: RpcOutcomeKind.BusinessError,
           code: BillingErrorCode.InvoiceAmountMismatch,
         });
-        expect(exact).toMatchObject({ value: { status: InvoiceStatus.Paid } });
+        expect(exact).toMatchObject({ status: InvoiceStatus.Paid });
         await expect(attemptsOf(TENANT_G, String(issued?.id))).resolves.toEqual(
           [
             {
@@ -729,7 +734,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           amountMinor: Number(issued?.totalMinor),
           currency: String(issued?.currency),
         };
-        await app.internal().invoke(MarkInvoicePaidRpc, {
+        await app.notify(RecordPaymentPaidRoute, {
           tenantId: TENANT_I,
           invoiceId: String(issued?.id),
           paidAt: now.toISOString(),
@@ -856,7 +861,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const owed = [await issue(), await issue(), await issue()];
         await Promise.all(
           owed.map((invoice) =>
-            app.internal().invoke(MarkInvoiceFailedRpc, {
+            app.notify(RecordPaymentFailedRoute, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
               failedAt: app.get(Clock).now().toISOString(),
@@ -870,7 +875,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
         await Promise.all(
           owed.map((invoice) =>
-            app.internal().invoke(MarkInvoicePaidRpc, {
+            app.notify(RecordPaymentPaidRoute, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
               paidAt: app.get(Clock).now().toISOString(),
@@ -896,7 +901,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           );
         const owed = [await issue(), await issue()];
         for (const invoice of owed) {
-          await app.internal().invoke(MarkInvoiceFailedRpc, {
+          await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_E,
             invoiceId: String(invoice?.id),
             failedAt: app.get(Clock).now().toISOString(),
@@ -938,7 +943,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const owed = await inTenant(TENANT_G, () =>
           app.get(IssueInvoiceUseCase).execute(TENANT_G, today()),
         );
-        await app.internal().invoke(MarkInvoiceFailedRpc, {
+        await app.notify(RecordPaymentFailedRoute, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
           failedAt: app.get(Clock).now().toISOString(),
@@ -952,7 +957,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT id FROM invoices WHERE tenant_id = '${TENANT_G}'`,
         );
 
-        await app.internal().invoke(MarkInvoicePaidRpc, {
+        await app.notify(RecordPaymentPaidRoute, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
           paidAt: app.get(Clock).now().toISOString(),
@@ -1015,8 +1020,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
             reason: 'insufficient_funds',
           };
 
-          await app.internal().invoke(MarkInvoiceFailedRpc, notice);
-          await app.internal().invoke(MarkInvoiceFailedRpc, notice);
+          await app.notify(RecordPaymentFailedRoute, notice);
+          await app.notify(RecordPaymentFailedRoute, notice);
 
           await expect(failuresOf(String(invoice?.id))).resolves.toEqual([
             { failed_attempts: 1 },
@@ -1047,7 +1052,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
               .failed(TENANT_H, invoiceId, app.get(Clock).now(), 1),
           );
 
-          await app.internal().invoke(MarkInvoiceFailedRpc, {
+          await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: app.get(Clock).now().toISOString(),
@@ -1065,7 +1070,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('applies a late notice to the attempt it names and leaves the retry in flight to its own notice', async () => {
           const invoice = await issueToH();
           const invoiceId = String(invoice?.id);
-          await app.internal().invoke(MarkInvoiceFailedRpc, {
+          await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: app.get(Clock).now().toISOString(),
@@ -1076,14 +1081,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
           );
           await app.get(CloseInvoicePeriodsJob).run(JobContexts.live());
 
-          const late = await app.internal().invoke(MarkInvoiceFailedRpc, {
+          const late = await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: app.get(Clock).now().toISOString(),
             attemptId: await attemptIdOf(invoiceId, 1),
           });
           const failuresAfterLate = await failuresOf(invoiceId);
-          const paid = await app.internal().invoke(MarkInvoicePaidRpc, {
+          const paid = await app.notify(RecordPaymentPaidRoute, {
             tenantId: TENANT_H,
             invoiceId,
             attemptId: await attemptIdOf(invoiceId, 2),
@@ -1095,11 +1100,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
             },
           });
 
-          expect(late).toMatchObject({
-            value: { status: InvoiceStatus.Failed },
-          });
+          expect(late).toMatchObject({ status: InvoiceStatus.Failed });
           expect(failuresAfterLate).toEqual([{ failed_attempts: 1 }]);
-          expect(paid).toMatchObject({ value: { status: InvoiceStatus.Paid } });
+          expect(paid).toMatchObject({ status: InvoiceStatus.Paid });
           await expect(attemptsOf(TENANT_H, invoiceId)).resolves.toEqual([
             { attempt: 1, status: 'declined', reference: null, reason: null },
             {
@@ -1114,7 +1117,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('refuses a late approval of a declined attempt and leaves the retry the job reserved to its own notice', async () => {
           const invoice = await issueToH();
           const invoiceId = String(invoice?.id);
-          await app.internal().invoke(MarkInvoiceFailedRpc, {
+          await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: app.get(Clock).now().toISOString(),
@@ -1129,7 +1132,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             `UPDATE payment_attempts SET status = 'requested' WHERE invoice_id = '${invoiceId}' AND attempt = 2`,
           );
 
-          const refused = await app.internal().invoke(MarkInvoicePaidRpc, {
+          const refused = await app.notify(RecordPaymentPaidRoute, {
             tenantId: TENANT_H,
             invoiceId,
             attemptId: await attemptIdOf(invoiceId, 1),
@@ -1159,7 +1162,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('refuses a notice about an attempt that is not one of the invoice', async () => {
           const invoice = await issueToH();
 
-          const refused = await app.internal().invoke(MarkInvoiceFailedRpc, {
+          const refused = await app.notify(RecordPaymentFailedRoute, {
             tenantId: TENANT_H,
             invoiceId: String(invoice?.id),
             failedAt: app.get(Clock).now().toISOString(),

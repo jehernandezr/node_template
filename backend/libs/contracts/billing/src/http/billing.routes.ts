@@ -5,13 +5,20 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
-import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.ts';
+import {
+  BillingErrorCode,
+  BillingRoute,
+  BillingWebhookSource,
+} from '../enums/identifiers.enum.ts';
 import {
   ChangePlanRequestSchema,
   GetInvoiceRequestSchema,
   InvoicePageSchema,
   InvoiceSchema,
+  InvoiceStateResultSchema,
   ListInvoicesRequestSchema,
+  MarkInvoiceFailedInputSchema,
+  MarkInvoicePaidInputSchema,
   PlanCatalogSchema,
   SubscriptionSchema,
   UsageOverviewSchema,
@@ -91,4 +98,44 @@ export const GetInvoiceRoute = defineRoute({
   errors: [...SessionGuardErrors, BillingErrorCode.InvoiceNotFound],
   access: Access.authenticated({ permissions: [Permission.BillingRead] }),
   description: 'Gets an invoice with its lines.',
+});
+
+/**
+ * `POST /v1/billing/payment-notices/paid`: the payment provider reports a charge it settled. Signed by the provider; the
+ * amount must be the invoice total, and repeating the notice changes nothing.
+ */
+export const RecordPaymentPaidRoute = defineRoute({
+  id: BillingRoute.RecordPaymentPaid,
+  method: HttpMethod.Post,
+  path: '/v1/billing/payment-notices/paid',
+  request: MarkInvoicePaidInputSchema,
+  response: InvoiceStateResultSchema,
+  errors: [
+    PlatformErrorCode.ValidationInvalidInput,
+    BillingErrorCode.InvoiceNotFound,
+    BillingErrorCode.InvoiceInvalidState,
+    BillingErrorCode.InvoiceAmountMismatch,
+  ],
+  access: Access.signed(BillingWebhookSource.PaymentProvider),
+  description:
+    'Marks an invoice as paid with the provider reference and the amount charged, which must be its total.',
+});
+
+/**
+ * `POST /v1/billing/payment-notices/failed`: the payment provider reports a declined charge. Signed by the provider;
+ * repeating the notice does not use up a retry.
+ */
+export const RecordPaymentFailedRoute = defineRoute({
+  id: BillingRoute.RecordPaymentFailed,
+  method: HttpMethod.Post,
+  path: '/v1/billing/payment-notices/failed',
+  request: MarkInvoiceFailedInputSchema,
+  response: InvoiceStateResultSchema,
+  errors: [
+    PlatformErrorCode.ValidationInvalidInput,
+    BillingErrorCode.InvoiceNotFound,
+    BillingErrorCode.InvoiceInvalidState,
+  ],
+  access: Access.signed(BillingWebhookSource.PaymentProvider),
+  description: 'Marks an invoice as failed after a declined charge.',
 });

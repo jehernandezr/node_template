@@ -2,6 +2,6 @@
 export enum FakePaymentOutcome {
   Approved = 'approved',
   Declined = 'declined',
-  /** The charge stays pending: the result arrives later through `mark-paid` or `mark-failed`, like a webhook. */
+  /** The charge stays pending: the result arrives later through a signed payment notice. */
   Pending = 'pending',
 }

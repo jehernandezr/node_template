@@ -15,23 +15,42 @@ describe('HttpProviders.signatureVerifier', () => {
     const clock = new FixedClock();
 
     expect(
-      HttpProviders.signatureVerifier({ contract }, null, clock).knows(
-        'gateway',
-      ),
+      HttpProviders.signatureVerifier([], null, clock).knows('gateway'),
     ).toBe(false);
     expect(() =>
       HttpProviders.signatureVerifier(
-        { contract, webhookSources: WebhookDoublesModule.SOURCES },
+        WebhookDoublesModule.SOURCES,
         null,
         clock,
       ),
     ).toThrow('need a ReplayGuard');
     expect(
       HttpProviders.signatureVerifier(
-        { contract, webhookSources: WebhookDoublesModule.SOURCES },
+        WebhookDoublesModule.SOURCES,
         new InMemoryReplayGuard(clock),
         clock,
       ).knows('gateway'),
     ).toBe(true);
+  });
+
+  it('builds the senders from the factory with its injected values', () => {
+    const options = {
+      contract,
+      webhookSources: {
+        inject: ['secret'],
+        useFactory: (secret: string) =>
+          WebhookDoublesModule.SOURCES.map((source) => ({
+            ...source,
+            secrets: [secret],
+          })),
+      },
+    };
+
+    const [source] = HttpProviders.sourcesOf(options, [
+      WebhookDoublesModule.SECRET,
+    ] as never[]);
+
+    expect(source?.secrets).toEqual([WebhookDoublesModule.SECRET]);
+    expect(HttpProviders.sourcesOf({ contract }, [])).toEqual([]);
   });
 });

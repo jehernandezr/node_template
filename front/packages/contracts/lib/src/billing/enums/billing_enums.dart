@@ -278,7 +278,9 @@ enum BillingRoute {
   listPlans('billing.plan.list'),
   changePlan('billing.subscription.change-plan'),
   listInvoices('billing.invoice.list'),
-  getInvoice('billing.invoice.get');
+  getInvoice('billing.invoice.get'),
+  recordPaymentPaid('billing.payment-notice.paid'),
+  recordPaymentFailed('billing.payment-notice.failed');
 
   const BillingRoute(this.wireCode);
 
@@ -304,8 +306,6 @@ enum BillingRpc {
   getEntitlements('billing.entitlements.get.v1'),
   checkQuota('billing.quotas.check.v1'),
   summarizeUsage('billing.usage.summary.v1'),
-  markInvoicePaid('billing.invoices.mark-paid.v1'),
-  markInvoiceFailed('billing.invoices.mark-failed.v1'),
   listInvoiceChanges('billing.invoices.list-changes.v1'),
   tenantMoveSync('billing.tenant-move.sync.v1'),
   tenantMoveFinalize('billing.tenant-move.finalize.v1'),

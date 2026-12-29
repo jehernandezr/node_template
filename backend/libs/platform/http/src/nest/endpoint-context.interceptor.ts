@@ -4,6 +4,7 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
+import { AccessKind } from '@contracts/platform';
 import { ActorGuards, type Actor } from '@platform/auth';
 import { ActorType, RequestContextStore } from '@platform/observability';
 import type { RequestContextInit } from '@platform/observability';
@@ -24,7 +25,8 @@ import { HttpRequestKey } from './http-metadata-key.enum.ts';
 import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
- * Opens the route's `RequestContext` with the tenant and the actor, applies the time cap, writes
+ * Opens the route's `RequestContext` with the tenant and the actor, or, on a signed webhook route, with the top-level
+ * `tenantId` of its verified body, as an internal RPC does with its input; applies the time cap, writes
  * `Api-Version` and the deprecation headers, and handles the web channel session cookie.
  */
 @Injectable()
@@ -55,6 +57,7 @@ export class EndpointContextInterceptor implements NestInterceptor {
       }),
       debugSampled: current?.debugSampled ?? false,
       ...EndpointContextInterceptor.actorFields(call.actor ?? null),
+      ...EndpointContextInterceptor.signedTenant(call, request.body),
     };
     return new Observable<unknown>((subscriber) =>
       this.store.run(init, () =>
@@ -141,6 +144,22 @@ export class EndpointContextInterceptor implements NestInterceptor {
       return null;
     }
     return typeof value.sessionToken === 'string' ? value.sessionToken : null;
+  }
+
+  private static signedTenant(
+    call: EndpointCall,
+    body: unknown,
+  ): Pick<RequestContextInit, 'tenantId'> {
+    if (
+      call.route.access.kind !== AccessKind.Signed ||
+      typeof body !== 'object' ||
+      body === null ||
+      !('tenantId' in body) ||
+      typeof body.tenantId !== 'string'
+    ) {
+      return {};
+    }
+    return { tenantId: body.tenantId };
   }
 
   private static actorFields(

@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
+import {
+  ValkeyReplayGuard,
+  ValkeyUsageCounterStore,
+} from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   billingContract,
@@ -7,6 +10,7 @@ import {
   BillingTenantDirectoryRpcs,
   BillingTenantMoveRpcs,
 } from '@contracts/billing';
+import { AppConfig } from '@platform/config';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
 import { RemoteIdentityAuthModule } from '@platform/service/nest';
@@ -15,6 +19,7 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
+import { BillingSettings } from './billing.settings.ts';
 import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.ts';
 import { AccountsModule } from './modules/accounts/accounts.module.ts';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module.ts';
@@ -32,6 +37,12 @@ import { UsageModule } from './modules/usage/usage.module.ts';
     HttpModule.forRoot({
       contract: billingContract,
       catalogs: BILLING_ERROR_CATALOGS,
+      webhookSources: {
+        inject: [AppConfig],
+        useFactory: (config: AppConfig) =>
+          new BillingSettings(config).webhookSources(),
+      },
+      replayGuard: ValkeyReplayGuard,
     }),
     ValkeyMeteringModule,
     MeteringModule.forRoot({

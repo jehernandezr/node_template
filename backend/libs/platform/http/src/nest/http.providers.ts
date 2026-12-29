@@ -1,4 +1,4 @@
-import type { Provider } from '@nestjs/common';
+import type { InjectionToken, Provider } from '@nestjs/common';
 import { ProblemDetailsFactory } from '@contracts/platform';
 import {
   AccessEvaluator,
@@ -14,6 +14,7 @@ import {
   InMemoryReplayGuard,
   ReplayGuard,
   SignatureVerifier,
+  type WebhookSource,
 } from '@platform/webhooks';
 import { ApiVersionPolicy } from '../api-version.policy.ts';
 import { EndpointAuthorizer } from '../endpoint-authorizer.ts';
@@ -77,9 +78,21 @@ export class HttpProviders {
       { provide: JsonBodyReader, useFactory: () => new JsonBodyReader() },
       {
         provide: SignatureVerifier,
-        useFactory: (replays: ReplayGuard | null, clock: Clock) =>
-          HttpProviders.signatureVerifier(options, replays ?? null, clock),
-        inject: [{ token: ReplayGuard, optional: true }, Clock],
+        useFactory: (
+          replays: ReplayGuard | null,
+          clock: Clock,
+          ...dependencies: never[]
+        ) =>
+          HttpProviders.signatureVerifier(
+            HttpProviders.sourcesOf(options, dependencies),
+            replays ?? null,
+            clock,
+          ),
+        inject: [
+          { token: options.replayGuard ?? ReplayGuard, optional: true },
+          Clock,
+          ...HttpProviders.sourceDependencies(options),
+        ],
       },
       {
         provide: OriginPolicy,
@@ -132,19 +145,43 @@ export class HttpProviders {
   }
 
   /**
+   * The webhook senders of the options: the list itself, or what its factory builds from [dependencies].
+   * @param options Module options.
+   * @param dependencies Values of the factory's `inject` tokens, in order.
+   * @returns The senders.
+   */
+  static sourcesOf(
+    options: HttpModuleOptions,
+    dependencies: never[],
+  ): readonly WebhookSource[] {
+    const sources = options.webhookSources ?? [];
+    return 'useFactory' in sources
+      ? sources.useFactory(...dependencies)
+      : sources;
+  }
+
+  private static sourceDependencies(
+    options: HttpModuleOptions,
+  ): InjectionToken[] {
+    const sources = options.webhookSources;
+    return sources !== undefined && 'inject' in sources
+      ? [...sources.inject]
+      : [];
+  }
+
+  /**
    * Builds the verifier of the service's webhook senders.
-   * @param options Module options with the senders.
+   * @param sources The senders.
    * @param replays The service's `ReplayGuard`, or `null` when it provides none.
    * @param clock Source of now.
    * @returns The verifier.
    * @throws Error when the service declares senders without a `ReplayGuard`.
    */
   static signatureVerifier(
-    options: HttpModuleOptions,
+    sources: readonly WebhookSource[],
     replays: ReplayGuard | null,
     clock: Clock,
   ): SignatureVerifier {
-    const sources = options.webhookSources ?? [];
     if (sources.length > 0 && replays === null) {
       throw new Error(
         'HttpModule webhookSources need a ReplayGuard provider, such as ValkeyReplayGuard',
