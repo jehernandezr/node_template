@@ -43,4 +43,5 @@ export enum BackofficeApiRoute {
   ListReconciliationExceptions = 'backoffice-api.reconciliation.list',
   AssignReconciliationException = 'backoffice-api.reconciliation.assign',
   ResolveReconciliationException = 'backoffice-api.reconciliation.resolve',
+  ReconcileBillingPayments = 'backoffice-api.reconciliation.billing-payments',
 }

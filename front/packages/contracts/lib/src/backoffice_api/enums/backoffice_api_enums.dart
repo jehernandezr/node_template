@@ -66,7 +66,8 @@ enum BackofficeApiRoute {
   publishAgreementVersion('backoffice-api.agreement.publish'),
   listReconciliationExceptions('backoffice-api.reconciliation.list'),
   assignReconciliationException('backoffice-api.reconciliation.assign'),
-  resolveReconciliationException('backoffice-api.reconciliation.resolve');
+  resolveReconciliationException('backoffice-api.reconciliation.resolve'),
+  reconcileBillingPayments('backoffice-api.reconciliation.billing-payments');
 
   const BackofficeApiRoute(this.wireCode);
 
