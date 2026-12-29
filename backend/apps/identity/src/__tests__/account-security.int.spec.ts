@@ -163,9 +163,11 @@ runtime.describeIfAvailable('account security over HTTP', () => {
       },
     });
     const regenerated = await me.post('/v1/me/mfa/recovery-codes');
+    const enrolled = await me.get('/v1/me/mfa');
     const again = await me.post('/v1/me/mfa/totp');
     const removed = await me.delete('/v1/me/mfa/totp');
     const removedTwice = await me.delete('/v1/me/mfa/totp');
+    const left = await me.get('/v1/me/mfa');
 
     expect(codes).toHaveLength(10);
     expect(mfa.methods).toEqual(['device_otp', 'totp', 'recovery_code']);
@@ -178,7 +180,11 @@ runtime.describeIfAvailable('account security over HTTP', () => {
     expect(again.body).toMatchObject({
       code: IdentityErrorCode.MfaFactorAlreadyEnrolled,
     });
+    expect(enrolled.body).toEqual({
+      factors: ['device_otp', 'totp', 'recovery_code'],
+    });
     expect(removed.status).toBe(204);
+    expect(left.body).toEqual({ factors: ['device_otp', 'recovery_code'] });
     expect(removedTwice.body).toMatchObject({
       code: IdentityErrorCode.MfaFactorNotEnrolled,
     });

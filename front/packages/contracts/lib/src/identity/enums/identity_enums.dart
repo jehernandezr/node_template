@@ -1171,6 +1171,7 @@ enum IdentityRoute {
   updatePushToken('identity.devices.push-token'),
   pullDeviceApprovals('identity.device-approvals.pull'),
   denyDeviceApproval('identity.device-approvals.deny'),
+  listMfaFactors('identity.mfa.factors'),
   startTotpEnrollment('identity.mfa.totp-start'),
   confirmTotpEnrollment('identity.mfa.totp-confirm'),
   removeTotp('identity.mfa.totp-remove'),

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/account_data.dart';
 import 'package:mf_account/src/data/api_account_repository.dart';
 import 'package:mf_account/src/data/fake_account_repository.dart';
-import 'package:mf_account/src/shared/enums/account_enums.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
 
@@ -34,7 +33,7 @@ void main() {
       expect(repository.isDisposed, isTrue);
     });
 
-    test('live mode talks to the API without security', () {
+    test('live mode talks to the API and cannot register a passkey', () {
       final scope = liveScope(
         ApiClient(
           transport: ScriptedTransport(),
@@ -47,10 +46,7 @@ void main() {
       final repository = scope.repository(AccountData.repository);
 
       expect(repository, isA<ApiAccountRepository>());
-      expect(
-        repository.capabilities,
-        isNot(contains(AccountCapability.security)),
-      );
+      expect(repository.canRegisterPasskey, isFalse);
     });
   });
 }

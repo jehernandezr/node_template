@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
 import '../data/account_repository.dart';
-import '../shared/enums/account_enums.dart';
 import 'step_up_gate.dart';
 
 /// State and actions of the trusted devices screen.
@@ -29,10 +28,6 @@ final class DevicesController extends ChangeNotifier {
 
   /// Whether a removal is running.
   bool get isBusy => _runner.isRunning;
-
-  /// Whether the repository can withdraw the trust of a device.
-  bool get canRemoveTrust =>
-      _repository.capabilities.contains(AccountCapability.deviceTrust);
 
   /// Loads the devices.
   Future<void> start() => _loader.load();

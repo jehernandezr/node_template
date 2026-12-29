@@ -8,12 +8,11 @@ import 'account_repository.dart';
 
 /// Repository over the `identity` and `agreements` APIs.
 ///
-/// Sessions and devices use the generated [IdentityRoutes] and agreements the
+/// The account uses the generated [IdentityRoutes] and agreements the
 /// generated [AgreementsRoutes], with [ApiClient], which validates each
-/// request before calling over HTTP. What no contract covers yet (profile,
-/// device trust, security) is not in [capabilities] and throws
-/// [UnsupportedError]: it never answers made-up data as if it came from the
-/// server.
+/// request before calling over HTTP. Registering a passkey needs WebAuthn,
+/// which the shell does not offer yet, so [canRegisterPasskey] is false and
+/// [addPasskey] throws [UnsupportedError] instead of answering made-up data.
 class ApiAccountRepository implements AccountRepository {
   /// Repository over the identity and agreements APIs through [client].
   ApiAccountRepository({required this.client});
@@ -22,9 +21,16 @@ class ApiAccountRepository implements AccountRepository {
   final ApiClient client;
 
   @override
-  Set<AccountCapability> get capabilities => const {
-    AccountCapability.agreements,
-  };
+  bool get canRegisterPasskey => false;
+
+  /// Second factors from the strongest; the first one the user has is the
+  /// method the security screen shows.
+  static const _strongestFirst = [
+    MfaFactor.totp,
+    MfaFactor.passkey,
+    MfaFactor.deviceOtp,
+    MfaFactor.emailOtp,
+  ];
 
   /// Walks the pages of a listing until they run out or the limit is reached.
   Future<List<T>> _collect<T>(
@@ -71,23 +77,56 @@ class ApiAccountRepository implements AccountRepository {
   });
 
   @override
-  Future<void> removeDeviceTrust(String deviceId) =>
-      _unsupported(AccountCapability.deviceTrust);
+  Future<void> removeDeviceTrust(String deviceId) => client.send(
+    IdentityRoutes.untrustDevice,
+    UntrustDeviceRequest(deviceId: deviceId),
+  );
 
   @override
-  Future<AccountProfile> loadProfile() =>
-      _unsupported(AccountCapability.profile);
+  Future<AccountProfile> loadProfile() async {
+    final profile = await client.send(IdentityRoutes.getProfile, const Empty());
+    final tenant = await client.send(IdentityRoutes.getTenant, const Empty());
+    return AccountProfile(
+      name: profile.displayName,
+      email: profile.email,
+      tenantName: tenant.name,
+    );
+  }
 
   @override
-  Future<SecurityOverview> loadSecurity() =>
-      _unsupported(AccountCapability.security);
+  Future<SecurityOverview> loadSecurity() async {
+    final mfa = await client.send(IdentityRoutes.listMfaFactors, const Empty());
+    final passkeys = await _collect((query) async {
+      final page = await client.send(IdentityRoutes.listPasskeys, query);
+      return (items: page.items, next: page.nextCursor);
+    });
+    final method = _strongestFirst.where(mfa.factors.contains).firstOrNull;
+    return SecurityOverview(
+      mfa: MfaStatus(enabled: method != null, method: method),
+      passkeys: [
+        for (final passkey in passkeys)
+          Passkey(
+            id: passkey.id,
+            name: passkey.name,
+            createdAt: passkey.createdAt,
+          ),
+      ],
+    );
+  }
 
   @override
-  Future<void> addPasskey() => _unsupported(AccountCapability.security);
+  Future<void> addPasskey() => Future<void>.error(
+    UnsupportedError('passkey registration needs WebAuthn in the shell'),
+  );
 
   @override
-  Future<List<String>> regenerateRecoveryCodes() =>
-      _unsupported(AccountCapability.security);
+  Future<List<String>> regenerateRecoveryCodes() async {
+    final result = await client.send(
+      IdentityRoutes.regenerateRecoveryCodes,
+      const Empty(),
+    );
+    return result.codes;
+  }
 
   @override
   Future<List<Agreement>> listPendingAgreements() async {
@@ -180,9 +219,4 @@ class ApiAccountRepository implements AccountRepository {
 
   @override
   void dispose() {}
-
-  static Future<T> _unsupported<T>(AccountCapability capability) =>
-      Future<T>.error(
-        UnsupportedError('identity has no contract for ${capability.name} yet'),
-      );
 }

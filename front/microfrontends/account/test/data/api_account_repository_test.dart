@@ -116,24 +116,92 @@ void main() {
     expect(transport.requests.single.uri.path, '/v1/me/devices');
   });
 
-  test(
-    'operations without a contract fail instead of inventing data',
-    () async {
-      expect(repository.capabilities, {AccountCapability.agreements});
-      await expectLater(repository.loadProfile(), throwsUnsupportedError);
-      await expectLater(repository.loadSecurity(), throwsUnsupportedError);
-      await expectLater(
-        repository.regenerateRecoveryCodes(),
-        throwsUnsupportedError,
+  group('account', () {
+    test('reads the profile and the name of the active tenant', () async {
+      transport
+        ..json(200, {
+          'id': _id,
+          'email': 'ana@example.com',
+          'emailVerifiedAt': null,
+          'displayName': 'Ana Gómez',
+          'locale': 'es',
+          'status': 'active',
+          'homeTenantId': _id,
+          'lastTenantId': null,
+        })
+        ..json(200, {
+          'id': _id,
+          'slug': 'acme',
+          'name': 'Acme',
+          'region': 'co',
+          'kind': 'organization',
+          'status': 'active',
+          'customerSignUp': 'closed',
+          'customerGuests': 'closed',
+          'customerGuestRetentionDays': null,
+        });
+
+      final profile = await repository.loadProfile();
+
+      expect(
+        (profile.name, profile.email, profile.tenantName),
+        ('Ana Gómez', 'ana@example.com', 'Acme'),
       );
+      expect(transport.requests.map((request) => request.uri.path), [
+        '/v1/me',
+        '/v1/tenant',
+      ]);
+    });
+
+    test('shows the strongest factor and every passkey', () async {
+      transport
+        ..json(200, {
+          'factors': ['device_otp', 'totp', 'recovery_code'],
+        })
+        ..json(200, {
+          'items': [
+            {
+              'id': _id,
+              'name': 'MacBook',
+              'createdAt': '2026-11-12T10:00:00.000Z',
+              'lastUsedAt': null,
+              'backedUp': true,
+            },
+          ],
+          'nextCursor': null,
+        });
+
+      final security = await repository.loadSecurity();
+
+      expect(security.mfa.method, MfaFactor.totp);
+      expect(security.mfa.enabled, isTrue);
+      expect(security.passkeys.single.name, 'MacBook');
+      expect(transport.requests.last.uri.path, '/v1/me/passkeys');
+    });
+
+    test('untrusts a device and regenerates the recovery codes', () async {
+      transport
+        ..empty(204)
+        ..json(201, {
+          'codes': ['abcde-12345', 'fghij-67890'],
+        });
+
+      await repository.removeDeviceTrust(_id);
+      final codes = await repository.regenerateRecoveryCodes();
+
+      expect(codes, ['abcde-12345', 'fghij-67890']);
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'POST /v1/me/devices/$_id/untrust',
+        'POST /v1/me/mfa/recovery-codes',
+      ]);
+    });
+
+    test('does not register a passkey without WebAuthn', () async {
+      expect(repository.canRegisterPasskey, isFalse);
       await expectLater(repository.addPasskey(), throwsUnsupportedError);
-      await expectLater(
-        repository.removeDeviceTrust(_id),
-        throwsUnsupportedError,
-      );
       expect(transport.requests, isEmpty);
-    },
-  );
+    });
+  });
 
   group('agreements', () {
     const agreementId = '0193f1c2-0000-7000-8000-0000000000a1';

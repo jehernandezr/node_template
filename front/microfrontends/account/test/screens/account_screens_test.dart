@@ -87,45 +87,42 @@ void main() {
     expect(find.text('Safari en iPhone'), findsOneWidget);
   });
 
-  group('in live mode', () {
-    ApiClient client() => ApiClient(
-      transport: ScriptedTransport(),
-      baseUri: Uri.parse('https://api.example.com'),
-      accessToken: () async => 'token',
-    );
-
-    testWidgets('security, without a contract, is shown as unavailable', (
-      tester,
-    ) async {
+  testWidgets(
+    'in live mode security shows the factor and passkeys without registering one',
+    (tester) async {
       final es = await loadEs();
-      final scope = liveScope(client());
+      final transport = ScriptedTransport()
+        ..json(200, {
+          'factors': ['email_otp', 'recovery_code', 'passkey'],
+        })
+        ..json(200, {
+          'items': [
+            {
+              'id': '0193f1c2-0000-7000-8000-000000000001',
+              'name': 'MacBook',
+              'createdAt': '2026-11-12T10:00:00.000Z',
+              'lastUsedAt': null,
+              'backedUp': true,
+            },
+          ],
+          'nextCursor': null,
+        });
+      final scope = liveScope(
+        ApiClient(
+          transport: transport,
+          baseUri: Uri.parse('https://api.example.com'),
+          accessToken: () async => 'token',
+        ),
+      );
       addTearDown(scope.dispose);
       await tester.pumpWidget(
         testApp(AccountScreens.security(scope), session: testSession()),
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const ValueKey('account-security-unavailable')),
-        findsOneWidget,
-      );
-      expect(find.text(es.sectionUnavailableMessage), findsOneWidget);
-    });
-
-    testWidgets(
-      'the account offers agreements but no profile or section without a contract',
-      (tester) async {
-        final es = await loadEs();
-        final scope = liveScope(client());
-        addTearDown(scope.dispose);
-        await tester.pumpWidget(testApp(AccountScreens.overview(scope)));
-        await tester.pumpAndSettle();
-
-        expect(find.text(es.sessionsTitle), findsWidgets);
-        expect(find.text(es.securityLinkTitle), findsNothing);
-        expect(find.text(es.agreementsLinkTitle), findsOneWidget);
-        expect(find.text('Ana Pérez'), findsNothing);
-      },
-    );
-  });
+      expect(find.text('MacBook'), findsOneWidget);
+      expect(find.text(es.passkeyAdd), findsNothing);
+      expect(find.text(es.recoveryRegenerate), findsOneWidget);
+    },
+  );
 }

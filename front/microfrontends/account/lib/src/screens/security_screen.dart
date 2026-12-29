@@ -57,7 +57,9 @@ class SecurityScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               _PasskeysCard(
                 passkeys: overview.passkeys,
-                onAdd: () => _addPasskey(context, controller),
+                onAdd: controller.canAddPasskey
+                    ? () => _addPasskey(context, controller)
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               _RecoveryCard(
@@ -77,12 +79,7 @@ class SecurityScreen extends StatelessWidget {
     final result = await controller.addPasskey();
     if (!context.mounted) return;
     final l10n = AccountLocalizations.of(context);
-    showActionResult(
-      context,
-      result,
-      success: l10n.passkeyAdded,
-      failure: l10n.actionFailed,
-    );
+    showActionResult(context, result, success: l10n.passkeyAdded);
   }
 
   /// The codes are shown once, so they open a dialog the user must read.
@@ -93,12 +90,7 @@ class SecurityScreen extends StatelessWidget {
     final result = await controller.regenerateCodes();
     if (!context.mounted) return;
     final l10n = AccountLocalizations.of(context);
-    showActionResult(
-      context,
-      result,
-      success: l10n.recoveryRegenerated,
-      failure: l10n.actionFailed,
-    );
+    showActionResult(context, result, success: l10n.recoveryRegenerated);
     if (result is ActionSucceeded<List<String>>) {
       await context.showLocalizedDialog<void>(
         builder: (dialogContext) => _RecoveryCodesDialog(codes: result.value),
@@ -137,10 +129,10 @@ class _MfaCard extends StatelessWidget {
 }
 
 class _PasskeysCard extends StatelessWidget {
-  const _PasskeysCard({required this.passkeys, required this.onAdd});
+  const _PasskeysCard({required this.passkeys, this.onAdd});
 
   final List<Passkey> passkeys;
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -157,11 +149,12 @@ class _PasskeysCard extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               Text(l10n.passkeysTitle, style: theme.textTheme.titleMedium),
-              AppButton(
-                label: l10n.passkeyAdd,
-                variant: AppButtonVariant.secondary,
-                onPressed: onAdd,
-              ),
+              if (onAdd case final add?)
+                AppButton(
+                  label: l10n.passkeyAdd,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: add,
+                ),
             ],
           ),
           if (passkeys.isEmpty)

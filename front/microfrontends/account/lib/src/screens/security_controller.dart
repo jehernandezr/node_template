@@ -26,6 +26,9 @@ final class SecurityController extends ChangeNotifier {
   /// MFA and passkeys: loading, loaded or failed.
   AsyncValue<SecurityOverview> get overview => _loader.value;
 
+  /// Whether the repository can register a passkey here.
+  bool get canAddPasskey => _repository.canRegisterPasskey;
+
   /// Whether an action is running.
   bool get isBusy => _runner.isRunning;
 

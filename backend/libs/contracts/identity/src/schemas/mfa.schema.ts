@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { TimestampSchema } from '@contracts/platform';
 import { IdentityLimits } from '../constants/identity.constants.ts';
 import type {
+  MfaFactors,
   MfaRecoveryConfirmRequest,
   MfaRecoveryStarted,
   MfaRecoveryStartRequest,
@@ -9,9 +10,15 @@ import type {
   TotpConfirmRequest,
   TotpEnrollment,
 } from '../types/mfa.type.ts';
-import { MfaTokenFieldSchema } from './auth.schema.ts';
+import { MfaFactorSchema, MfaTokenFieldSchema } from './auth.schema.ts';
 import { DevicePublicKeyFieldSchema } from './device.schema.ts';
 import { ActionTokenFieldSchema } from './user.schema.ts';
+
+export const MfaFactorsSchema = z
+  .object({ factors: z.array(MfaFactorSchema).min(1) })
+  .describe(
+    'Second factors the user can present now.',
+  ) satisfies z.ZodType<MfaFactors>;
 
 export const TotpEnrollmentSchema = z
   .object({

@@ -6,7 +6,7 @@ import '../shared/types/account_types.dart';
 import 'account_repository.dart';
 
 /// In-memory repository with sample data for the demo mode, which serves
-/// every capability. Latency, programmed failures and the clock come from
+/// every operation. Latency, programmed failures and the clock come from
 /// [DemoBehavior].
 class FakeAccountRepository implements AccountRepository {
   /// Demo repository with sample data and the failures of `DemoBehavior`.
@@ -78,7 +78,7 @@ class FakeAccountRepository implements AccountRepository {
   final List<AgreementAcceptance> _accepted;
 
   @override
-  Set<AccountCapability> get capabilities => AccountCapability.values.toSet();
+  bool get canRegisterPasskey => true;
 
   /// Whether the scope already released this repository.
   bool get isDisposed => _behavior.isDisposed;

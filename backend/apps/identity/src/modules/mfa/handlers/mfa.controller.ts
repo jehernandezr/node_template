@@ -21,11 +21,13 @@ import {
   StartTotpEnrollmentRoute,
   ConfirmTotpEnrollmentRoute,
   RemoveTotpRoute,
+  ListMfaFactorsRoute,
   RegenerateRecoveryCodesRoute,
   StartMfaRecoveryRoute,
   ConfirmMfaRecoveryRoute,
   type MfaChallenge,
   type MfaChallengeRequest,
+  type MfaFactors,
   type MfaRecoveryConfirmRequest,
   type MfaRecoveryStartRequest,
   type MfaRecoveryStarted,
@@ -42,6 +44,7 @@ import { IdentityResource } from '../../../shared/enums/identity-resource.enum.t
 import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
 import { ManageMfaFactorsUseCase } from '../application/manage-mfa-factors.use-case.ts';
+import { MfaMethodCatalog } from '../application/mfa-method-catalog.ts';
 import { MfaRecoveryUseCase } from '../application/mfa-recovery.use-case.ts';
 import { RequestMfaChallengeUseCase } from '../application/request-mfa-challenge.use-case.ts';
 import { StepUpUseCase } from '../application/step-up.use-case.ts';
@@ -55,6 +58,7 @@ export class MfaController {
     private readonly verify: VerifyMfaUseCase,
     private readonly stepUp: StepUpUseCase,
     private readonly factors: ManageMfaFactorsUseCase,
+    private readonly methods: MfaMethodCatalog,
     private readonly recovery: MfaRecoveryUseCase,
     private readonly delivery: SessionDelivery,
   ) {}
@@ -164,6 +168,22 @@ export class MfaController {
   @Endpoint(RemoveTotpRoute)
   async removeTotp(@CurrentActor() actor: Actor | null): Promise<void> {
     await this.factors.removeTotp(ActingUser.refOf(ActingUser.of(actor)));
+  }
+
+  /**
+   * Lists the second factors the caller can present now.
+   * @param actor Caller.
+   * @returns The factors, in the order a sign-in offers them.
+   */
+  @Endpoint(ListMfaFactorsRoute)
+  async listMfaFactors(
+    @CurrentActor() actor: Actor | null,
+  ): Promise<MfaFactors> {
+    return {
+      factors: await this.methods.offered(
+        ActingUser.refOf(ActingUser.of(actor)),
+      ),
+    };
   }
 
   /**
