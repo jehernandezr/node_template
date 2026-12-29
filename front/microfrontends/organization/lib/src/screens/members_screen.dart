@@ -69,6 +69,13 @@ class MembersScreen extends StatelessWidget {
                         onPressed: () =>
                             context.go(OrganizationPaths.invitations),
                       ),
+                    if (context.can(OrganizationAccess.serviceAccounts))
+                      AppButton(
+                        label: l10n.serviceAccountsTitle,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () =>
+                            context.go(OrganizationPaths.serviceAccounts),
+                      ),
                     if (context.can(OrganizationAccess.settings))
                       AppButton(
                         label: l10n.settingsTitle,
@@ -83,23 +90,27 @@ class MembersScreen extends StatelessWidget {
                     child: Text(l10n.membersEmpty),
                   ),
                 for (final member in members.items)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: _MemberCard(
-                      member: member,
-                      groups: members.groupNames(member.groupIds),
-                      onEditGroups: manage && !controller.isBusy
-                          ? () => _editGroups(
-                              context,
-                              controller,
-                              members,
-                              member,
-                            )
-                          : null,
-                      onRemove: manage && !controller.isBusy
-                          ? () => _remove(context, controller, member)
-                          : null,
-                    ),
+                  ItemCard(
+                    title: member.displayName,
+                    lines: [
+                      member.email,
+                      l10n.groupsOf(members.groupNames(member.groupIds)),
+                    ],
+                    actions: [
+                      if (manage && !controller.isBusy) ...[
+                        (
+                          l10n.memberEditGroups,
+                          Icons.group_outlined,
+                          () =>
+                              _editGroups(context, controller, members, member),
+                        ),
+                        (
+                          l10n.memberRemove,
+                          Icons.person_remove_outlined,
+                          () => _remove(context, controller, member),
+                        ),
+                      ],
+                    ],
                   ),
               ],
             ),
@@ -126,10 +137,10 @@ class MembersScreen extends StatelessWidget {
       ),
     );
     if (choice == null || !context.mounted) return;
-    final result = await controller.setGroups(member, choice.ids);
-    if (context.mounted) {
-      showActionResult(context, result, success: l10n.memberGroupsUpdated);
-    }
+    await context.report(
+      controller.setGroups(member, choice.ids),
+      l10n.memberGroupsUpdated,
+    );
   }
 
   Future<void> _remove(
@@ -138,72 +149,13 @@ class MembersScreen extends StatelessWidget {
     MemberSummary member,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    final confirmed = await context.showLocalizedDialog<List<String>>(
-      builder: (dialogContext) => FieldsDialog(
-        title: l10n.memberRemove,
-        message: l10n.memberRemoveMessage(member.displayName),
-        submitLabel: l10n.memberRemove,
-      ),
-    );
-    if (confirmed == null || !context.mounted) return;
-    final result = await controller.remove(member);
-    if (context.mounted) {
-      showActionResult(context, result, success: l10n.memberRemoved);
+    if (!await context.confirm(
+          l10n.memberRemove,
+          l10n.memberRemoveMessage(member.displayName),
+        ) ||
+        !context.mounted) {
+      return;
     }
-  }
-}
-
-class _MemberCard extends StatelessWidget {
-  const _MemberCard({
-    required this.member,
-    required this.groups,
-    required this.onEditGroups,
-    required this.onRemove,
-  });
-
-  final MemberSummary member;
-  final List<String> groups;
-  final VoidCallback? onEditGroups;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = OrganizationLocalizations.of(context);
-    final theme = Theme.of(context);
-    return AppCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(member.displayName, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(member.email),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  groups.isEmpty
-                      ? l10n.noGroups
-                      : l10n.groupsLine(groups.join(', ')),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          if (onEditGroups != null)
-            IconButton(
-              tooltip: l10n.memberEditGroups,
-              icon: const Icon(Icons.group_outlined),
-              onPressed: onEditGroups,
-            ),
-          if (onRemove != null)
-            IconButton(
-              tooltip: l10n.memberRemove,
-              icon: const Icon(Icons.person_remove_outlined),
-              onPressed: onRemove,
-            ),
-        ],
-      ),
-    );
+    await context.report(controller.remove(member), l10n.memberRemoved);
   }
 }

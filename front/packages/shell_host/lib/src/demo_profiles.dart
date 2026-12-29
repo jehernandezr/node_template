@@ -43,6 +43,8 @@ enum DemoProfile {
         Permission.identityGroupsManage,
         Permission.identityRolesManage,
         Permission.identityInvitationsManage,
+        Permission.identityServiceAccountsManage,
+        Permission.identityApiKeysManage,
         Permission.identityTenantManage,
       },
       features: {PlanFeature.aiAssistant, PlanFeature.billing},

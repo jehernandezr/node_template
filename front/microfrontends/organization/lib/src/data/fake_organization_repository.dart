@@ -36,6 +36,13 @@ final class FakeOrganizationRepository implements OrganizationRepository {
   static const String sampleInvitationId =
       '0193f1c2-0000-7000-8000-0000000000c1';
 
+  /// Id of the sample service account.
+  static const String sampleServiceAccountId =
+      '0193f1c2-0000-7000-8000-0000000000f1';
+
+  /// Id of the sample live API key.
+  static const String sampleApiKeyId = '0193f1c2-0000-7000-8000-0000000000f2';
+
   /// Ids of the sample roles: owner, admin and member, all system roles.
   static const List<String> sampleRoleIds = [
     '0193f1c2-0000-7000-8000-0000000000e1',
@@ -97,6 +104,8 @@ final class FakeOrganizationRepository implements OrganizationRepository {
   final List<RoleSummary> _roles = List.of(_sampleRoles);
   final List<MemberSummary> _members;
   final List<InvitationSummary> _invitations;
+  final List<ServiceAccountSummary> _accounts = [_sampleAccount];
+  final List<ApiKeySummary> _keys = [_sampleKey];
   String _tenantName = 'Organización demo';
 
   /// Whether the scope already released this repository.
@@ -199,16 +208,20 @@ final class FakeOrganizationRepository implements OrganizationRepository {
     String roleId,
     String name,
     List<String> permissions,
-  ) => _respond<void>(() {
-    final index = _roles.indexWhere((role) => role.id == roleId);
-    if (index == -1) throw StateError('$roleId is not a role');
-    _roles[index] = RoleSummary(
-      id: roleId,
-      name: name,
-      systemRole: _roles[index].systemRole,
-      permissions: List.of(permissions),
-    );
-  }, OrganizationOperation.updateRole);
+  ) => _respond<void>(
+    () => _replace<RoleSummary>(
+      _roles,
+      roleId,
+      (role) => role.id == roleId,
+      (role) => RoleSummary(
+        id: roleId,
+        name: name,
+        systemRole: role.systemRole,
+        permissions: List.of(permissions),
+      ),
+    ),
+    OrganizationOperation.updateRole,
+  );
 
   @override
   Future<void> deleteRole(String roleId) => _respond<void>(
@@ -219,11 +232,12 @@ final class FakeOrganizationRepository implements OrganizationRepository {
   void _replaceGroup(
     String groupId,
     GroupSummary Function(GroupSummary group) change,
-  ) {
-    final index = _groups.indexWhere((group) => group.id == groupId);
-    if (index == -1) throw StateError('$groupId is not a group');
-    _groups[index] = change(_groups[index]);
-  }
+  ) => _replace<GroupSummary>(
+    _groups,
+    groupId,
+    (group) => group.id == groupId,
+    change,
+  );
 
   static GroupSummary _group(
     GroupSummary group, {
@@ -241,22 +255,164 @@ final class FakeOrganizationRepository implements OrganizationRepository {
       '0193f1c2-0000-7000-8002-${'$seed'.padLeft(12, '0')}';
 
   @override
+  Future<List<ServiceAccountSummary>> listServiceAccounts() => _respond(
+    () => List.of(_accounts),
+    OrganizationOperation.listServiceAccounts,
+  );
+
+  @override
+  Future<void> createServiceAccount(
+    String name,
+    List<Permission> permissions,
+  ) => _respond<void>(
+    () => _accounts.add(
+      ServiceAccountSummary(
+        id: _nextId(_accounts.length + 0xc0),
+        name: name,
+        permissions: List.of(permissions),
+        status: ServiceAccountStatus.active,
+        pinnedApiVersion: null,
+        createdAt: _behavior.now(),
+      ),
+    ),
+    OrganizationOperation.createServiceAccount,
+  );
+
+  @override
+  Future<void> updateServiceAccount(
+    String accountId,
+    String name,
+    List<Permission> permissions,
+  ) => _respond<void>(
+    () => _replace<ServiceAccountSummary>(
+      _accounts,
+      accountId,
+      (account) => account.id == accountId,
+      (account) => ServiceAccountSummary(
+        id: account.id,
+        name: name,
+        permissions: List.of(permissions),
+        status: account.status,
+        pinnedApiVersion: account.pinnedApiVersion,
+        createdAt: account.createdAt,
+      ),
+    ),
+    OrganizationOperation.updateServiceAccount,
+  );
+
+  @override
+  Future<void> deleteServiceAccount(String accountId) => _respond<void>(() {
+    _accounts.removeWhere((account) => account.id == accountId);
+    _keys.removeWhere((key) => key.serviceAccountId == accountId);
+  }, OrganizationOperation.deleteServiceAccount);
+
+  @override
+  Future<List<ApiKeySummary>> listApiKeys(String accountId) => _respond(
+    () => [
+      for (final key in _keys)
+        if (key.serviceAccountId == accountId) key,
+    ],
+    OrganizationOperation.listApiKeys,
+  );
+
+  @override
+  Future<CreatedApiKey> createApiKey(
+    String accountId,
+    ApiKeyEnvironment environment,
+  ) => _respond(
+    () => _issueKey(accountId, environment),
+    OrganizationOperation.createApiKey,
+  );
+
+  @override
+  Future<CreatedApiKey> rotateApiKey(String apiKeyId) => _respond(() {
+    final old = _replaceKey(apiKeyId, ApiKeyStatus.rotated);
+    return _issueKey(old.serviceAccountId, old.environment);
+  }, OrganizationOperation.rotateApiKey);
+
+  @override
+  Future<void> revokeApiKey(String apiKeyId) => _respond<void>(
+    () => _replaceKey(apiKeyId, ApiKeyStatus.revoked),
+    OrganizationOperation.revokeApiKey,
+  );
+
+  CreatedApiKey _issueKey(String accountId, ApiKeyEnvironment environment) {
+    final key = ApiKeySummary(
+      id: _nextId(_keys.length + 0xd0),
+      serviceAccountId: accountId,
+      prefix:
+          'DEMO${environment.name.toUpperCase()}'
+          '${String.fromCharCode(0x41 + _keys.length % 26) * 4}',
+      environment: environment,
+      status: ApiKeyStatus.active,
+      expiresAt: null,
+      validUntil: null,
+      allowedCidrs: const [],
+      lastUsedAt: null,
+      createdAt: _behavior.now(),
+    );
+    _keys.add(key);
+    return CreatedApiKey(apiKey: key, secret: '${key.prefix}.$sampleSecret');
+  }
+
+  /// Body of every demo secret, after the key prefix.
+  static const String sampleSecret = 'shown-once-in-the-demo';
+
+  ApiKeySummary _replaceKey(String apiKeyId, ApiKeyStatus status) =>
+      _replace<ApiKeySummary>(
+        _keys,
+        apiKeyId,
+        (key) => key.id == apiKeyId,
+        (key) => ApiKeySummary(
+          id: key.id,
+          serviceAccountId: key.serviceAccountId,
+          prefix: key.prefix,
+          environment: key.environment,
+          status: status,
+          expiresAt: key.expiresAt,
+          validUntil: key.validUntil,
+          allowedCidrs: key.allowedCidrs,
+          lastUsedAt: key.lastUsedAt,
+          createdAt: key.createdAt,
+        ),
+      );
+
+  /// Replaces the item of [items] that [matches] with its [change] and
+  /// returns the item it replaced; [id] names it when none matches.
+  static T _replace<T>(
+    List<T> items,
+    String id,
+    bool Function(T item) matches,
+    T Function(T item) change,
+  ) {
+    final index = items.indexWhere(matches);
+    if (index == -1) throw StateError('$id is unknown');
+    final old = items[index];
+    items[index] = change(old);
+    return old;
+  }
+
+  @override
   Future<void> setMemberGroups(String userId, List<String> groupIds) =>
-      _respond<void>(() {
-        final index = _memberIndex(userId);
-        final member = _members[index];
-        _members[index] = MemberSummary(
-          userId: member.userId,
-          email: member.email,
-          displayName: member.displayName,
-          groupIds: List.of(groupIds),
-          joinedAt: member.joinedAt,
-        );
-      }, OrganizationOperation.setMemberGroups);
+      _respond<void>(
+        () => _replace<MemberSummary>(
+          _members,
+          userId,
+          (member) => member.userId == userId,
+          (member) => MemberSummary(
+            userId: member.userId,
+            email: member.email,
+            displayName: member.displayName,
+            groupIds: List.of(groupIds),
+            joinedAt: member.joinedAt,
+          ),
+        ),
+        OrganizationOperation.setMemberGroups,
+      );
 
   @override
   Future<void> removeMember(String userId) => _respond<void>(
-    () => _members.removeAt(_memberIndex(userId)),
+    () => _members.removeWhere((member) => member.userId == userId),
     OrganizationOperation.removeMember,
   );
 
@@ -284,25 +440,44 @@ final class FakeOrganizationRepository implements OrganizationRepository {
       }, OrganizationOperation.invite);
 
   @override
-  Future<void> revokeInvitation(String invitationId) => _respond<void>(() {
-    final index = _invitations.indexWhere((i) => i.id == invitationId);
-    if (index == -1) throw StateError('$invitationId is not an invitation');
-    final invitation = _invitations[index];
-    _invitations[index] = InvitationSummary(
-      id: invitation.id,
-      email: invitation.email,
-      groupIds: invitation.groupIds,
-      status: InvitationStatus.revoked,
-      expiresAt: invitation.expiresAt,
-      invitedBy: invitation.invitedBy,
-    );
-  }, OrganizationOperation.revokeInvitation);
+  Future<void> revokeInvitation(String invitationId) => _respond<void>(
+    () => _replace<InvitationSummary>(
+      _invitations,
+      invitationId,
+      (invitation) => invitation.id == invitationId,
+      (invitation) => InvitationSummary(
+        id: invitation.id,
+        email: invitation.email,
+        groupIds: invitation.groupIds,
+        status: InvitationStatus.revoked,
+        expiresAt: invitation.expiresAt,
+        invitedBy: invitation.invitedBy,
+      ),
+    ),
+    OrganizationOperation.revokeInvitation,
+  );
 
-  int _memberIndex(String userId) {
-    final index = _members.indexWhere((m) => m.userId == userId);
-    if (index == -1) throw StateError('$userId is not a member');
-    return index;
-  }
+  static final ServiceAccountSummary _sampleAccount = ServiceAccountSummary(
+    id: sampleServiceAccountId,
+    name: 'Integración ERP',
+    permissions: const [Permission.tasksRead, Permission.tasksWrite],
+    status: ServiceAccountStatus.active,
+    pinnedApiVersion: null,
+    createdAt: DateTime.utc(2026, 5, 4),
+  );
+
+  static final ApiKeySummary _sampleKey = ApiKeySummary(
+    id: sampleApiKeyId,
+    serviceAccountId: sampleServiceAccountId,
+    prefix: 'DEMOLIVEAAAA',
+    environment: ApiKeyEnvironment.live,
+    status: ApiKeyStatus.active,
+    expiresAt: null,
+    validUntil: null,
+    allowedCidrs: const [],
+    lastUsedAt: DateTime.utc(2026, 12, 20),
+    createdAt: DateTime.utc(2026, 5, 4),
+  );
 
   static List<MemberSummary> _sampleMembers() => [
     MemberSummary(

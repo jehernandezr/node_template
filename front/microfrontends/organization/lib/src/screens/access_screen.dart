@@ -1,5 +1,4 @@
-import 'package:contracts/contracts.dart'
-    show GroupSummary, Permission, RoleSummary;
+import 'package:contracts/contracts.dart' show GroupSummary, RoleSummary;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
@@ -31,11 +30,6 @@ class AccessScreen extends StatelessWidget {
   /// The shell's step-up, for the roles of a group and the role changes.
   final Future<bool> Function() requestStepUp;
 
-  static final List<PickOption> _permissionOptions = [
-    for (final permission in Permission.values)
-      (id: permission.wireCode, label: permission.wireCode),
-  ];
-
   @override
   Widget build(BuildContext context) => ControllerBuilder<AccessController>(
     key: ObjectKey(repository),
@@ -63,7 +57,7 @@ class AccessScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                _SectionHeader(
+                SectionHeader(
                   title: l10n.groupsLabel,
                   actionLabel: l10n.groupCreate,
                   onAction: groups
@@ -71,11 +65,11 @@ class AccessScreen extends StatelessWidget {
                       : null,
                 ),
                 for (final group in catalog.groups)
-                  _AccessCard(
+                  ItemCard(
                     title: group.name,
                     lines: [
                       l10n.groupMembers(group.memberCount),
-                      _names(l10n, catalog.roleNames(group.roleIds)),
+                      l10n.rolesOf(catalog.roleNames(group.roleIds)),
                     ],
                     actions: [
                       if (groups)
@@ -99,13 +93,13 @@ class AccessScreen extends StatelessWidget {
                     ],
                   ),
                 const SizedBox(height: AppSpacing.lg),
-                _SectionHeader(
+                SectionHeader(
                   title: l10n.rolesLabel,
                   actionLabel: l10n.roleCreate,
                   onAction: roles ? () => _editRole(context, controller) : null,
                 ),
                 for (final role in catalog.roles)
-                  _AccessCard(
+                  ItemCard(
                     title: role.name,
                     lines: [
                       if (role.systemRole != null) l10n.systemLabel,
@@ -134,17 +128,14 @@ class AccessScreen extends StatelessWidget {
     },
   );
 
-  static String _names(OrganizationLocalizations l10n, List<String> names) =>
-      names.isEmpty ? l10n.noRoles : l10n.rolesLine(names.join(', '));
-
   Future<void> _createGroup(
     BuildContext context,
     AccessController controller,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    final name = await _askName(context, l10n.groupCreate, '');
+    final name = await context.askName(l10n.groupCreate, '');
     if (name == null || !context.mounted) return;
-    await _report(context, controller.createGroup(name), l10n.groupSaved);
+    await context.report(controller.createGroup(name), l10n.groupSaved);
   }
 
   Future<void> _renameGroup(
@@ -153,13 +144,9 @@ class AccessScreen extends StatelessWidget {
     GroupSummary group,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    final name = await _askName(context, l10n.groupRename, group.name);
+    final name = await context.askName(l10n.groupRename, group.name);
     if (name == null || !context.mounted) return;
-    await _report(
-      context,
-      controller.renameGroup(group, name),
-      l10n.groupSaved,
-    );
+    await context.report(controller.renameGroup(group, name), l10n.groupSaved);
   }
 
   Future<void> _deleteGroup(
@@ -168,15 +155,14 @@ class AccessScreen extends StatelessWidget {
     GroupSummary group,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    if (!await _confirm(
-      context,
+    if (!await context.confirm(
       l10n.groupDelete,
       l10n.groupDeleteMessage(group.name),
     )) {
       return;
     }
     if (!context.mounted) return;
-    await _report(context, controller.deleteGroup(group), l10n.groupDeleted);
+    await context.report(controller.deleteGroup(group), l10n.groupDeleted);
   }
 
   Future<void> _setRoles(
@@ -196,8 +182,7 @@ class AccessScreen extends StatelessWidget {
       ),
     );
     if (picked == null || !context.mounted) return;
-    await _report(
-      context,
+    await context.report(
       controller.setGroupRoles(group, picked.ids),
       l10n.groupSaved,
     );
@@ -215,7 +200,7 @@ class AccessScreen extends StatelessWidget {
         title: role == null ? l10n.roleCreate : l10n.roleEdit,
         submitLabel: role == null ? l10n.roleCreate : l10n.roleEdit,
         optionsLabel: l10n.permissionsLabel,
-        options: _permissionOptions,
+        options: PickDialog.permissionOptions,
         selected: role?.permissions ?? const [],
         textLabel: l10n.nameLabel,
         textKey: 'role-name',
@@ -223,8 +208,7 @@ class AccessScreen extends StatelessWidget {
       ),
     );
     if (picked == null || !context.mounted) return;
-    await _report(
-      context,
+    await context.report(
       role == null
           ? controller.createRole(picked.text, picked.ids)
           : controller.updateRole(role, picked.text, picked.ids),
@@ -238,132 +222,13 @@ class AccessScreen extends StatelessWidget {
     RoleSummary role,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    if (!await _confirm(
-      context,
+    if (!await context.confirm(
       l10n.roleDelete,
       l10n.roleDeleteMessage(role.name),
     )) {
       return;
     }
     if (!context.mounted) return;
-    await _report(context, controller.deleteRole(role), l10n.roleDeleted);
-  }
-
-  static Future<String?> _askName(
-    BuildContext context,
-    String title,
-    String initial,
-  ) async {
-    final l10n = OrganizationLocalizations.of(context);
-    final values = await context.showLocalizedDialog<List<String>>(
-      builder: (dialogContext) => FieldsDialog(
-        title: title,
-        submitLabel: title,
-        fields: [
-          DialogField(
-            key: 'access-name',
-            label: l10n.nameLabel,
-            initialValue: initial,
-          ),
-        ],
-      ),
-    );
-    return values?.single;
-  }
-
-  static Future<bool> _confirm(
-    BuildContext context,
-    String title,
-    String message,
-  ) async =>
-      await context.showLocalizedDialog<List<String>>(
-        builder: (dialogContext) =>
-            FieldsDialog(title: title, message: message, submitLabel: title),
-      ) !=
-      null;
-
-  static Future<void> _report(
-    BuildContext context,
-    Future<ActionResult<void>> action,
-    String success,
-  ) async {
-    final result = await action;
-    if (context.mounted) showActionResult(context, result, success: success);
-  }
-}
-
-typedef _Action = (String label, IconData icon, VoidCallback onPressed);
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String title;
-  final String actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: AppSpacing.sm,
-    runSpacing: AppSpacing.sm,
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleMedium),
-      if (onAction case final action?)
-        AppButton(
-          label: actionLabel,
-          variant: AppButtonVariant.secondary,
-          onPressed: action,
-        ),
-    ],
-  );
-}
-
-class _AccessCard extends StatelessWidget {
-  const _AccessCard({
-    required this.title,
-    required this.lines,
-    required this.actions,
-  });
-
-  final String title;
-  final List<String> lines;
-  final List<_Action> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: AppCard(
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  for (final line in lines)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(line, style: theme.textTheme.bodySmall),
-                    ),
-                ],
-              ),
-            ),
-            for (final (label, icon, onPressed) in actions)
-              IconButton(
-                tooltip: label,
-                icon: Icon(icon),
-                onPressed: onPressed,
-              ),
-          ],
-        ),
-      ),
-    );
+    await context.report(controller.deleteRole(role), l10n.roleDeleted);
   }
 }

@@ -407,6 +407,120 @@ abstract class OrganizationLocalizations {
   /// In es, this message translates to:
   /// **'Del sistema'**
   String get systemLabel;
+
+  /// No description provided for @serviceAccountsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas de servicio'**
+  String get serviceAccountsTitle;
+
+  /// No description provided for @accountsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay cuentas de servicio.'**
+  String get accountsEmpty;
+
+  /// No description provided for @accountCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cuenta'**
+  String get accountCreate;
+
+  /// No description provided for @accountEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cuenta'**
+  String get accountEdit;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se revocarán las llaves de {name}.'**
+  String accountDeleteMessage(String name);
+
+  /// No description provided for @accountSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta guardada'**
+  String get accountSaved;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivada'**
+  String get accountDisabled;
+
+  /// No description provided for @keyCreateLive.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva llave de producción'**
+  String get keyCreateLive;
+
+  /// No description provided for @keyCreateTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva llave de prueba'**
+  String get keyCreateTest;
+
+  /// No description provided for @keyRotate.
+  ///
+  /// In es, this message translates to:
+  /// **'Rotar llave'**
+  String get keyRotate;
+
+  /// No description provided for @keyRevoke.
+  ///
+  /// In es, this message translates to:
+  /// **'Revocar llave'**
+  String get keyRevoke;
+
+  /// No description provided for @keyRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'Llave revocada'**
+  String get keyRevoked;
+
+  /// No description provided for @keyLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{environment, select, live{Producción} other{Prueba}} · {status, select, active{Activa} rotated{Rotada} other{Revocada}}'**
+  String keyLine(String environment, String status);
+
+  /// No description provided for @keyLastUsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Último uso: {date}'**
+  String keyLastUsed(String date);
+
+  /// No description provided for @keySecretTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda la llave'**
+  String get keySecretTitle;
+
+  /// No description provided for @keySecretMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cópiala ahora: no se volverá a mostrar.\n\n{secret}'**
+  String keySecretMessage(String secret);
+
+  /// No description provided for @keySecretDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya la guardé'**
+  String get keySecretDone;
 }
 
 class _OrganizationLocalizationsDelegate

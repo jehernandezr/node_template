@@ -158,9 +158,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(_es.invitationRevoke));
+      await tester.tap(find.byTooltip(_es.invitationRevoke));
       await tester.pumpAndSettle();
-      expect(find.text(_es.invitationRevoke), findsNothing);
+      expect(find.byTooltip(_es.invitationRevoke), findsNothing);
       expect(find.textContaining(_es.invitationRevokedStatus), findsOneWidget);
     });
   });
@@ -223,7 +223,7 @@ void main() {
       expect(find.text(_es.roleCreate), findsNothing);
       await tester.tap(find.text(_es.groupCreate));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('access-name')), 'Ventas');
+      await tester.enterText(find.byKey(const Key('item-name')), 'Ventas');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(AppButton, _es.groupCreate).last);
       await tester.pumpAndSettle();
@@ -248,6 +248,72 @@ void main() {
       expect(find.text('Propietarios'), findsOneWidget);
       expect(find.byTooltip(_es.groupRoles), findsNothing);
       expect(find.byTooltip(_es.roleEdit), findsNothing);
+      await expectAccessible(tester);
+    });
+  });
+
+  group(ServiceAccountsScreen, () {
+    testWidgets('a new key shows its secret once after a step-up', (
+      tester,
+    ) async {
+      var stepUps = 0;
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        ServiceAccountsScreen(
+          repository: FakeOrganizationRepository(),
+          requestStepUp: () async {
+            stepUps++;
+            return true;
+          },
+        ),
+        session: SessionBuilder().withPermissions([
+          Permission.identityServiceAccountsManage,
+          Permission.identityApiKeysManage,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Integración ERP'), findsOneWidget);
+      expect(find.text('DEMOLIVEAAAA'), findsOneWidget);
+
+      await tester.tap(find.byTooltip(_es.keyCreateTest));
+      await tester.pumpAndSettle();
+      expect(stepUps, 1);
+      expect(
+        find.textContaining(FakeOrganizationRepository.sampleSecret),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(_es.keySecretDone));
+      await tester.pumpAndSettle();
+      expect(find.text('DEMOTESTBBBB'), findsOneWidget);
+
+      await tester.tap(find.byTooltip(_es.keyRevoke).first);
+      await tester.pumpAndSettle();
+      expect(find.text(_es.keyRevoked), findsOneWidget);
+      expect(find.text(_es.keyLine('live', 'revoked')), findsOneWidget);
+    });
+
+    testWidgets('creates an account with its permissions', (tester) async {
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        ServiceAccountsScreen(
+          repository: FakeOrganizationRepository(),
+          requestStepUp: () async => true,
+        ),
+        session: SessionBuilder().withPermissions([
+          Permission.identityServiceAccountsManage,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(_es.keyCreateLive), findsNothing);
+      await tester.tap(find.text(_es.accountCreate));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('account-name')), 'Informes');
+      await tester.tap(find.byKey(const ValueKey('reports:read')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, _es.accountCreate).last);
+      await tester.pumpAndSettle();
+      expect(find.text(_es.accountSaved), findsOneWidget);
+      expect(find.text('Informes'), findsOneWidget);
       await expectAccessible(tester);
     });
   });
@@ -279,6 +345,7 @@ void main() {
       OrganizationPaths.members,
       OrganizationPaths.invitations,
       OrganizationPaths.access,
+      OrganizationPaths.serviceAccounts,
       OrganizationPaths.settings,
     ]) {
       await tester.pumpWidget(

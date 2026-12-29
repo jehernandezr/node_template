@@ -13,6 +13,7 @@ import '../l10n/generated/organization_localizations.dart';
 import 'access_screen.dart';
 import 'invitations_screen.dart';
 import 'members_screen.dart';
+import 'service_accounts_screen.dart';
 import 'settings_screen.dart';
 
 /// Builds each organization screen for a [MicrofrontendScope]. The
@@ -38,6 +39,14 @@ abstract final class OrganizationScreens {
   /// Route `/organization/access`.
   static Widget access(MicrofrontendScope scope) => _withTexts(
     AccessScreen(
+      repository: _repository(scope),
+      requestStepUp: scope.services.requestStepUp,
+    ),
+  );
+
+  /// Route `/organization/service-accounts`.
+  static Widget serviceAccounts(MicrofrontendScope scope) => _withTexts(
+    ServiceAccountsScreen(
       repository: _repository(scope),
       requestStepUp: scope.services.requestStepUp,
     ),

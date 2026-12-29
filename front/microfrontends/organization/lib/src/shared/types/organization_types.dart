@@ -1,4 +1,5 @@
-import 'package:contracts/contracts.dart' show GroupSummary, RoleSummary;
+import 'package:contracts/contracts.dart'
+    show ApiKeySummary, GroupSummary, RoleSummary, ServiceAccountSummary;
 
 /// One choice of a pick dialog: its [id] and the [label] shown.
 typedef PickOption = ({String id, String label});
@@ -54,3 +55,9 @@ final class AccessCatalog {
     for (final role in roles) (id: role.id, label: role.name),
   ];
 }
+
+/// A service account with its API keys.
+typedef ServiceAccountKeys = ({
+  ServiceAccountSummary account,
+  List<ApiKeySummary> keys,
+});

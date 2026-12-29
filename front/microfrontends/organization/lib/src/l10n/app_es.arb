@@ -106,5 +106,55 @@
   "permissionsLabel": "Permisos",
   "roleSaved": "Rol guardado",
   "roleDeleted": "Rol eliminado",
-  "systemLabel": "Del sistema"
+  "systemLabel": "Del sistema",
+  "serviceAccountsTitle": "Cuentas de servicio",
+  "accountsEmpty": "Aún no hay cuentas de servicio.",
+  "accountCreate": "Nueva cuenta",
+  "accountEdit": "Editar cuenta",
+  "accountDelete": "Eliminar cuenta",
+  "accountDeleteMessage": "Se revocarán las llaves de {name}.",
+  "@accountDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSaved": "Cuenta guardada",
+  "accountDeleted": "Cuenta eliminada",
+  "accountDisabled": "Desactivada",
+  "keyCreateLive": "Nueva llave de producción",
+  "keyCreateTest": "Nueva llave de prueba",
+  "keyRotate": "Rotar llave",
+  "keyRevoke": "Revocar llave",
+  "keyRevoked": "Llave revocada",
+  "keyLine": "{environment, select, live{Producción} other{Prueba}} · {status, select, active{Activa} rotated{Rotada} other{Revocada}}",
+  "@keyLine": {
+    "placeholders": {
+      "environment": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "keyLastUsed": "Último uso: {date}",
+  "@keyLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "keySecretTitle": "Guarda la llave",
+  "keySecretMessage": "Cópiala ahora: no se volverá a mostrar.\n\n{secret}",
+  "@keySecretMessage": {
+    "placeholders": {
+      "secret": {
+        "type": "String"
+      }
+    }
+  },
+  "keySecretDone": "Ya la guardé"
 }
