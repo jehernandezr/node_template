@@ -480,6 +480,14 @@ void main() {
       expect(repo.startStepUpCount, 0);
     });
 
+    test('switchTenant without a session throws SignedOutException', () {
+      expect(
+        () => manager.switchTenant('0193f1c2-0000-7000-8000-0000000000b2'),
+        throwsA(isA<SignedOutException>()),
+      );
+      expect(repo.lastSwitchTenant, isNull);
+    });
+
     test('a logout during the verification drops the new token', () async {
       await signIn(tokens('access-1', t0.add(const Duration(minutes: 15))));
       final gate = Completer<void>();

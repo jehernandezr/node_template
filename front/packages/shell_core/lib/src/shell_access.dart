@@ -18,6 +18,7 @@ final class ShellPaths {
     this.stepUp,
     this.signUp = '/sign-up',
     this.passwordReset = '/password-reset',
+    this.tenants = '/tenants',
   });
 
   /// Sign-in page. Anonymous sessions go here.
@@ -34,6 +35,10 @@ final class ShellPaths {
 
   /// Page that sets a new password with an emailed code.
   final String passwordReset;
+
+  /// Page where a signed-in user switches company or accepts an invitation.
+  /// Access checks never redirect to it, so it is not in [contains].
+  final String tenants;
 
   /// Whether [path] is one of these pages.
   bool contains(String path) =>

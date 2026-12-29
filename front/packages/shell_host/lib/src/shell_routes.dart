@@ -10,9 +10,10 @@ import 'pages/login_page.dart';
 import 'pages/password_reset_page.dart';
 import 'pages/sign_up_page.dart';
 import 'pages/step_up_page.dart';
+import 'pages/tenants_page.dart';
 
-/// The shell's own routes: root, login, forbidden, step-up, sign-up and
-/// password reset.
+/// The shell's own routes: root, login, forbidden, step-up, sign-up, password
+/// reset and companies.
 final class ShellRoutes {
   /// Routes of the shell over its manifests and session.
   ShellRoutes({
@@ -35,8 +36,9 @@ final class ShellRoutes {
   final Clock _clock;
   final IdentityConnection? _connection;
 
-  /// The routes, in this order: root, login, forbidden, step-up, sign-up and
-  /// password reset. The last two exist only with the identity connection. Throws [StateError] when the paths have no
+  /// The routes, in this order: root, login, forbidden, step-up, sign-up,
+  /// password reset and companies. The last three exist only with the
+  /// identity connection; companies needs a session. Throws [StateError] when the paths have no
   /// step-up page.
   List<RouteBase> build() {
     final stepUpPath = _paths.stepUp;
@@ -84,6 +86,12 @@ final class ShellRoutes {
             connection: connection,
             loginPath: _paths.login,
           ),
+        ),
+        GoRoute(
+          path: _paths.tenants,
+          redirect: (context, state) =>
+              _session.value.isAuthenticated ? null : _paths.login,
+          builder: (context, state) => TenantsPage(connection: connection),
         ),
       ],
     ];

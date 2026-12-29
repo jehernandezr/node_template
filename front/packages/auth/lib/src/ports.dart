@@ -40,6 +40,10 @@ abstract interface class AuthRepository {
   /// `POST /v1/me/step-up/verify`: verifies the step-up and returns the
   /// new access token and the session's new `mfaVerifiedAt`.
   Future<StepUpResult> verifyStepUp(StepUpVerifyRequest request);
+
+  /// `POST /v1/me/tenant-switch`: moves the current session to another tenant
+  /// the user belongs to and returns its tokens.
+  Future<SessionTokens> switchTenant(SwitchTenantRequest request);
 }
 
 /// Persistent storage of the session token.

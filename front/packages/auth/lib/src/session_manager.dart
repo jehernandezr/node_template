@@ -258,6 +258,27 @@ class SessionManager {
     return result;
   }
 
+  /// Moves the open session to [tenantId], a tenant the user belongs to, and
+  /// adopts its tokens.
+  ///
+  /// First waits for an in-flight refresh, so its token does not later replace
+  /// the new tenant's. Throws [SignedOutException] without a session or if
+  /// there was a [logout] in the meantime, and [ApiErrorException] when
+  /// identity refuses, such as `IDENTITY.TENANT.NOT_MEMBER`.
+  Future<void> switchTenant(String tenantId) async {
+    if (_tokens == null) throw const SignedOutException();
+    final inFlight = _inFlightRefresh;
+    if (inFlight != null) {
+      await inFlight.then<void>((_) {}, onError: (Object _) {});
+    }
+    final generation = _generation;
+    if (_tokens == null) throw const SignedOutException();
+    final tokens = await _repository.switchTenant(
+      SwitchTenantRequest(tenantId: tenantId),
+    );
+    await _adopt(tokens, generation: generation);
+  }
+
   /// Closes the local session when the API rejected [accessToken] with a code
   /// from [invalidationCodes] (revoked session, revoked token, suspended user or tenant)
   /// on any authenticated route. Returns whether it closed it.

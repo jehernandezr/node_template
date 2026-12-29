@@ -46,6 +46,11 @@ models of its own. The secure storage and hardware key adapters
   be sent again) and `PasswordResetFlow` (email, then the code with the new
   password) call the public identity routes through `ApiClient`; they keep the
   step, whether a call is running and the code of the last error.
+  `TenantsFlow` does the same over the session: it lists the user's companies,
+  accepts an invitation by its emailed code and moves the session to another
+  company with `IdentityConnection.switchTenant`, which calls
+  `SessionManager.switchTenant` (`POST /v1/me/tenant-switch`) and reloads the
+  access.
 - **Flows**: `SignInFlow` (credentials, method and second factor
   code) and `StepUpFlow` (additional step of an open session) are
   `ChangeNotifier`s with the state of each step and the rule of what resets

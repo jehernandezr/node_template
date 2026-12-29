@@ -97,6 +97,7 @@ final class ShellRouterFactory {
       ('stepUp', _paths.stepUp),
       ('signUp', _paths.signUp),
       ('passwordReset', _paths.passwordReset),
+      ('tenants', _paths.tenants),
     ]) {
       if (path != null && _registry.manifestForPath(path) != null) {
         throw StateError(

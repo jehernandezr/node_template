@@ -82,6 +82,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 - Contract routes with no client in the front: 108 of the 181 routes of `package:contracts`.
   - Account: the profile, the password and email changes, removing and untrusting a device, passkeys, TOTP enrollment, recovery codes, MFA recovery and account deletion. The account screens show these as unavailable in live mode.
   - Sign-in pages: sign-up, email verification, password reset, passkey sign-in, accepting an invitation, and listing and switching tenants. `auth` only signs in, verifies a second factor, refreshes, signs out and steps up.
+- Companies page: a signed-in user lists their companies at `/tenants`, switches the session to another one (`POST /v1/me/tenant-switch`, then the access reloads and the shell goes home) and accepts an invitation by its emailed code; the web and mobile bars link to it in live mode.
   - Tenant administration: members, invitations, roles, groups, API keys, service accounts and the tenant settings have no microfrontend.
   - Customers of a business: no staff screen for the customer catalog, rule sets, groups and grants, and no customer-facing front; no decision says whether the template ships one or leaves it to each business.
   - Files: no screen uploads or downloads a file.

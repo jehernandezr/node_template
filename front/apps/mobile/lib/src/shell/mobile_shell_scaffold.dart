@@ -64,6 +64,13 @@ class MobileShellScaffold extends StatelessWidget {
           ],
           selectedIndex: menu.selectedIndex < 0 ? 0 : menu.selectedIndex,
           actions: [
+            if (host.connection != null)
+              IconButton(
+                key: const ValueKey('shell-tenants'),
+                tooltip: l10n.tenantsTitle,
+                icon: const Icon(Icons.business),
+                onPressed: () => host.router.go(ShellHost.paths.tenants),
+              ),
             IconButton(
               tooltip: l10n.actionSignOut,
               icon: const Icon(Icons.logout),

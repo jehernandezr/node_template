@@ -48,6 +48,12 @@
   "passwordResetDone": "Your password changed. Sign in with the new one.",
   "backToSignIn": "Back to sign in",
 
+  "tenantsTitle": "Your companies",
+  "tenantsCurrent": "Current",
+  "tenantsSwitch": "Switch",
+  "tenantsInvitation": "Accept an invitation",
+  "tenantsInvitationAccept": "Accept",
+
   "goHome": "Go to home",
   "loading": "Loading",
 

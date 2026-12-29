@@ -83,4 +83,8 @@ final class ApiAuthRepository implements AuthRepository {
   @override
   Future<StepUpResult> verifyStepUp(StepUpVerifyRequest request) =>
       sessionClient.send(IdentityRoutes.verifyStepUp, request);
+
+  @override
+  Future<SessionTokens> switchTenant(SwitchTenantRequest request) =>
+      sessionClient.send(IdentityRoutes.switchTenant, request);
 }

@@ -189,6 +189,14 @@ final class IdentityConnection {
     return future;
   }
 
+  /// Moves the session to [tenantId] and publishes the access it has there.
+  ///
+  /// Throws the errors of `SessionManager.switchTenant` and of the access load.
+  Future<void> switchTenant(String tenantId) async {
+    await sessionManager.switchTenant(tenantId);
+    await reloadAccess();
+  }
+
   /// Signs out on the server and locally.
   Future<void> signOut() => sessionManager.logout();
 
