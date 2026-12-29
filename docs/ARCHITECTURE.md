@@ -53,7 +53,7 @@ backend/                       backend: all its external dependencies in backend
   infra/rehearsal/             emulator CLI, emulator deploy and artifact smoke
 front/                         Flutter pub workspace
   apps/{web,mobile}/           shells
-  microfrontends/              account, assistant, backoffice, billing, notifications, reports, tasks, verifier
+  microfrontends/              account, assistant, backoffice, billing, notifications, organization, reports, tasks, verifier, webhooks
   packages/                    api, auth, contracts, i18n, shell_core, shell_host, test_utils, tokens, ui, utils
   tools/                       contracts_gen, new_microfrontend, nx-plugin, check_deferred_chunks.dart and check_microfrontend_boundaries.dart
 docs/                          ARCHITECTURE.md, decisions.md and the generated tables

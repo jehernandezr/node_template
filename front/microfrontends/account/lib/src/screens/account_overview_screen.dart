@@ -11,7 +11,6 @@ import '../shared/enums/account_enums.dart';
 import '../shared/types/account_types.dart';
 import '../shared/utils/account_paths.dart';
 import 'account_overview_controller.dart';
-import 'step_up_gate.dart';
 import 'widgets/account_widgets.dart';
 
 /// Profile summary with its name and email edits, links to the account

@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shell_core/shell_core.dart';
 import 'package:utils/utils.dart';
+
+import 'access_rule.dart';
+import 'shell_access.dart';
+import 'user_session.dart';
 
 /// Asks for a recent second factor before a sensitive action.
 ///
-/// The account never verifies codes itself: the shell runs the MFA flow and
+/// A microfrontend never verifies codes itself: the shell runs the MFA flow and
 /// updates `UserSession.mfaVerifiedAt`, so after a yes the [rule] passes and
 /// the API stops answering `IDENTITY.MFA.STEP_UP_REQUIRED`.
 final class StepUpGate {

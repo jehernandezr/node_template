@@ -24,6 +24,8 @@ dependencies:
     path: ../../microfrontends/assistant
   mf_notifications:
     path: ../../microfrontends/notifications
+  mf_organization:
+    path: ../../microfrontends/organization
   mf_reports:
     path: ../../microfrontends/reports
   mf_tasks:

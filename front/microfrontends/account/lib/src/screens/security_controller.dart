@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:contracts/contracts.dart' show TotpEnrollment;
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
+import 'package:shell_core/shell_core.dart';
 
 import '../data/account_repository.dart';
 import '../shared/types/account_types.dart';
-import 'step_up_gate.dart';
 
 /// State and actions of the security screen. Every action asks for a step-up.
 final class SecurityController extends ChangeNotifier {

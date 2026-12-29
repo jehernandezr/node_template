@@ -15,8 +15,6 @@ import '../shared/enums/account_enums.dart';
 import '../shared/types/account_types.dart';
 import '../shared/utils/account_paths.dart';
 import 'security_controller.dart';
-import 'step_up_gate.dart';
-import 'widgets/account_widgets.dart';
 
 /// MFA with the authenticator app, password, passkeys and recovery codes. Every change asks for a recent second
 /// factor first.

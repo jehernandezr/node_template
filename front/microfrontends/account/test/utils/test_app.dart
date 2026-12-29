@@ -3,7 +3,6 @@ import 'package:contracts/contracts.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mf_account/src/l10n/generated/account_localizations.dart';
-import 'package:mf_account/src/screens/step_up_gate.dart';
 import 'package:mf_account/src/shared/constants/account_access.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';

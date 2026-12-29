@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 import 'package:utils/utils.dart' show formatDateTime;
+import 'package:shell_core/shell_core.dart';
 
 import '../data/account_repository.dart';
 import '../l10n/account_labels.dart';
@@ -11,7 +12,6 @@ import '../shared/constants/account_access.dart';
 import '../shared/enums/account_enums.dart';
 import '../shared/utils/account_paths.dart';
 import 'sessions_controller.dart';
-import 'step_up_gate.dart';
 import 'widgets/account_widgets.dart';
 
 /// Active sessions with remote sign-out.

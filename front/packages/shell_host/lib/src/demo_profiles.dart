@@ -10,7 +10,8 @@ enum DemoProfile {
   /// Customer without the assistant plan: the assistant stays hidden.
   customerNoAssistant,
 
-  /// Tenant admin: tasks, billing and the AI assistant plan.
+  /// Tenant admin: tasks, billing, the organization and the AI assistant
+  /// plan.
   tenantAdmin,
 
   /// Platform superadmin: no tenant, sees the backoffice.
@@ -37,6 +38,10 @@ enum DemoProfile {
         Permission.tasksWrite,
         Permission.billingRead,
         Permission.billingWrite,
+        Permission.identityMembersRead,
+        Permission.identityMembersManage,
+        Permission.identityInvitationsManage,
+        Permission.identityTenantManage,
       },
       features: {PlanFeature.aiAssistant, PlanFeature.billing},
     ),

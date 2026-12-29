@@ -10,6 +10,7 @@ export 'src/components/app_card.dart';
 export 'src/components/async_value_view.dart';
 export 'src/components/empty_state.dart';
 export 'src/components/error_view.dart';
+export 'src/components/fields_dialog.dart';
 export 'src/components/loading_view.dart';
 export 'src/components/meta_line.dart';
 export 'src/components/show_action_result.dart';
