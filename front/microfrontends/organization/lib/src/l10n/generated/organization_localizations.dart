@@ -521,6 +521,174 @@ abstract class OrganizationLocalizations {
   /// In es, this message translates to:
   /// **'Ya la guardé'**
   String get keySecretDone;
+
+  /// No description provided for @customerAccessTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso de clientes'**
+  String get customerAccessTitle;
+
+  /// No description provided for @customerPermissionsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos de clientes'**
+  String get customerPermissionsLabel;
+
+  /// No description provided for @customerPermissionAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo permiso'**
+  String get customerPermissionAdd;
+
+  /// No description provided for @customerPermissionKeyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave, como orders:place'**
+  String get customerPermissionKeyLabel;
+
+  /// No description provided for @customerPermissionDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get customerPermissionDescriptionLabel;
+
+  /// No description provided for @customerPermissionEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar descripción'**
+  String get customerPermissionEdit;
+
+  /// No description provided for @customerPermissionDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar permiso'**
+  String get customerPermissionDelete;
+
+  /// No description provided for @customerPermissionDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'{key} sale del catálogo. Una clave que aún usa un conjunto o una concesión se queda.'**
+  String customerPermissionDeleteMessage(String key);
+
+  /// No description provided for @customerPermissionSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso guardado'**
+  String get customerPermissionSaved;
+
+  /// No description provided for @customerPermissionDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso eliminado'**
+  String get customerPermissionDeleted;
+
+  /// No description provided for @customerRuleSetsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Conjuntos de reglas'**
+  String get customerRuleSetsLabel;
+
+  /// No description provided for @customerRuleSetCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo conjunto'**
+  String get customerRuleSetCreate;
+
+  /// No description provided for @customerRuleSetEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar conjunto'**
+  String get customerRuleSetEdit;
+
+  /// No description provided for @customerRuleSetDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar conjunto'**
+  String get customerRuleSetDelete;
+
+  /// No description provided for @customerRuleSetDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos que tienen {name} pierden sus permisos.'**
+  String customerRuleSetDeleteMessage(String name);
+
+  /// No description provided for @customerRuleSetSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Conjunto guardado'**
+  String get customerRuleSetSaved;
+
+  /// No description provided for @customerRuleSetDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Conjunto eliminado'**
+  String get customerRuleSetDeleted;
+
+  /// No description provided for @customerGroupsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de clientes'**
+  String get customerGroupsLabel;
+
+  /// No description provided for @customerGroupCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo grupo de clientes'**
+  String get customerGroupCreate;
+
+  /// No description provided for @customerGroupEveryCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los clientes'**
+  String get customerGroupEveryCustomer;
+
+  /// No description provided for @customerGroupOptionsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién pertenece'**
+  String get customerGroupOptionsLabel;
+
+  /// No description provided for @customerGroupRuleSets.
+  ///
+  /// In es, this message translates to:
+  /// **'Conjuntos de reglas'**
+  String get customerGroupRuleSets;
+
+  /// No description provided for @customerGroupDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar grupo de clientes'**
+  String get customerGroupDelete;
+
+  /// No description provided for @customerGroupDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus clientes pierden lo que {name} les da.'**
+  String customerGroupDeleteMessage(String name);
+
+  /// No description provided for @customerGroupSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de clientes guardado'**
+  String get customerGroupSaved;
+
+  /// No description provided for @customerGroupDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de clientes eliminado'**
+  String get customerGroupDeleted;
+
+  /// No description provided for @ruleSetsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Conjuntos: {names}'**
+  String ruleSetsLine(String names);
+
+  /// No description provided for @noRuleSets.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conjuntos'**
+  String get noRuleSets;
 }
 
 class _OrganizationLocalizationsDelegate

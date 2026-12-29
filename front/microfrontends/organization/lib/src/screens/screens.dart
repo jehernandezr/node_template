@@ -3,6 +3,7 @@
 library;
 
 export 'access_screen.dart';
+export 'customer_access_screen.dart';
 export 'invitations_screen.dart';
 export 'members_screen.dart';
 export 'organization_screens.dart';

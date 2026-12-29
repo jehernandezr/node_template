@@ -189,6 +189,10 @@ extension OrganizationTexts on OrganizationLocalizations {
   /// The role [names] as one line, or that there are none.
   String rolesOf(List<String> names) =>
       names.isEmpty ? noRoles : rolesLine(names.join(', '));
+
+  /// The rule set [names] as one line, or that there are none.
+  String ruleSetsOf(List<String> names) =>
+      names.isEmpty ? noRuleSets : ruleSetsLine(names.join(', '));
 }
 
 /// Heading of a list section with an optional action button.

@@ -75,4 +75,43 @@ enum OrganizationOperation {
 
   /// Revoking an invitation.
   revokeInvitation,
+
+  /// Listing the customer permissions.
+  listCustomerPermissions,
+
+  /// Defining a customer permission.
+  defineCustomerPermission,
+
+  /// Deleting a customer permission.
+  deleteCustomerPermission,
+
+  /// Listing the customer rule sets.
+  listCustomerRuleSets,
+
+  /// Creating a customer rule set.
+  createCustomerRuleSet,
+
+  /// Changing a customer rule set.
+  updateCustomerRuleSet,
+
+  /// Deleting a customer rule set.
+  deleteCustomerRuleSet,
+
+  /// Listing the customer groups.
+  listCustomerGroups,
+
+  /// Creating a customer group.
+  createCustomerGroup,
+
+  /// Deleting a customer group.
+  deleteCustomerGroup,
+
+  /// Listing the grants of a customer group.
+  listGroupGrants,
+
+  /// Giving a rule set to a customer group.
+  grantRuleSet,
+
+  /// Taking back a customer grant.
+  revokeCustomerGrant,
 }

@@ -265,4 +265,96 @@ class OrganizationLocalizationsEs extends OrganizationLocalizations {
 
   @override
   String get keySecretDone => 'Ya la guardé';
+
+  @override
+  String get customerAccessTitle => 'Acceso de clientes';
+
+  @override
+  String get customerPermissionsLabel => 'Permisos de clientes';
+
+  @override
+  String get customerPermissionAdd => 'Nuevo permiso';
+
+  @override
+  String get customerPermissionKeyLabel => 'Clave, como orders:place';
+
+  @override
+  String get customerPermissionDescriptionLabel => 'Descripción';
+
+  @override
+  String get customerPermissionEdit => 'Cambiar descripción';
+
+  @override
+  String get customerPermissionDelete => 'Eliminar permiso';
+
+  @override
+  String customerPermissionDeleteMessage(String key) {
+    return '$key sale del catálogo. Una clave que aún usa un conjunto o una concesión se queda.';
+  }
+
+  @override
+  String get customerPermissionSaved => 'Permiso guardado';
+
+  @override
+  String get customerPermissionDeleted => 'Permiso eliminado';
+
+  @override
+  String get customerRuleSetsLabel => 'Conjuntos de reglas';
+
+  @override
+  String get customerRuleSetCreate => 'Nuevo conjunto';
+
+  @override
+  String get customerRuleSetEdit => 'Editar conjunto';
+
+  @override
+  String get customerRuleSetDelete => 'Eliminar conjunto';
+
+  @override
+  String customerRuleSetDeleteMessage(String name) {
+    return 'Los grupos que tienen $name pierden sus permisos.';
+  }
+
+  @override
+  String get customerRuleSetSaved => 'Conjunto guardado';
+
+  @override
+  String get customerRuleSetDeleted => 'Conjunto eliminado';
+
+  @override
+  String get customerGroupsLabel => 'Grupos de clientes';
+
+  @override
+  String get customerGroupCreate => 'Nuevo grupo de clientes';
+
+  @override
+  String get customerGroupEveryCustomer => 'Todos los clientes';
+
+  @override
+  String get customerGroupOptionsLabel => 'Quién pertenece';
+
+  @override
+  String get customerGroupRuleSets => 'Conjuntos de reglas';
+
+  @override
+  String get customerGroupDelete => 'Eliminar grupo de clientes';
+
+  @override
+  String customerGroupDeleteMessage(String name) {
+    return 'Sus clientes pierden lo que $name les da.';
+  }
+
+  @override
+  String get customerGroupSaved => 'Grupo de clientes guardado';
+
+  @override
+  String get customerGroupDeleted => 'Grupo de clientes eliminado';
+
+  @override
+  String ruleSetsLine(String names) {
+    return 'Conjuntos: $names';
+  }
+
+  @override
+  String get noRuleSets => 'Sin conjuntos';
 }

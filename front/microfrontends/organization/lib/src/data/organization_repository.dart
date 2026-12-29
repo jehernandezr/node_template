@@ -3,6 +3,10 @@ import 'package:contracts/contracts.dart'
         ApiKeyEnvironment,
         ApiKeySummary,
         CreatedApiKey,
+        CustomerGrant,
+        CustomerGroup,
+        CustomerPermissionDefinition,
+        CustomerRuleSet,
         GroupSummary,
         InvitationSummary,
         MemberSummary,
@@ -13,7 +17,8 @@ import 'package:contracts/contracts.dart'
 import 'package:shell_core/shell_core.dart';
 
 /// Access to the organization of the session: its settings, members, groups,
-/// roles, invitations, service accounts and API keys. Screens depend only on this interface.
+/// roles, invitations, service accounts, API keys and what its customers may
+/// do. Screens depend only on this interface.
 ///
 /// The scope of the identity disposes it (see `ScopedResource`).
 abstract interface class OrganizationRepository implements ScopedResource {
@@ -100,4 +105,49 @@ abstract interface class OrganizationRepository implements ScopedResource {
 
   /// Revokes the pending invitation [invitationId].
   Future<void> revokeInvitation(String invitationId);
+
+  /// The business's catalog of customer permissions.
+  Future<List<CustomerPermissionDefinition>> listCustomerPermissions();
+
+  /// Adds [key] to the catalog with [description], or changes the
+  /// description of a key it has.
+  Future<void> defineCustomerPermission(String key, String description);
+
+  /// Removes [key] from the catalog; a key a rule set or grant uses stays.
+  Future<void> deleteCustomerPermission(String key);
+
+  /// Every customer rule set of the business.
+  Future<List<CustomerRuleSet>> listCustomerRuleSets();
+
+  /// Creates a rule set named [name] with the catalog keys [permissions].
+  Future<void> createCustomerRuleSet(String name, List<String> permissions);
+
+  /// Replaces the name and keys of the rule set [ruleSetId].
+  Future<void> updateCustomerRuleSet(
+    String ruleSetId,
+    String name,
+    List<String> permissions,
+  );
+
+  /// Deletes the rule set [ruleSetId] and the grants that give it.
+  Future<void> deleteCustomerRuleSet(String ruleSetId);
+
+  /// Every customer group of the business.
+  Future<List<CustomerGroup>> listCustomerGroups();
+
+  /// Creates a customer group named [name]; with [everyCustomer] it holds
+  /// every customer without members.
+  Future<void> createCustomerGroup(String name, {required bool everyCustomer});
+
+  /// Deletes the customer group [groupId] and its grants.
+  Future<void> deleteCustomerGroup(String groupId);
+
+  /// The grants given to the customer group [groupId].
+  Future<List<CustomerGrant>> listGroupGrants(String groupId);
+
+  /// Gives the rule set [ruleSetId] to the customer group [groupId].
+  Future<void> grantRuleSet(String groupId, String ruleSetId);
+
+  /// Takes back the grant [grantId].
+  Future<void> revokeCustomerGrant(String grantId);
 }

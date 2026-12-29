@@ -3,6 +3,7 @@ import 'package:contracts/contracts.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_organization/src/data/fake_organization_repository.dart';
 import 'package:mf_organization/src/screens/access_controller.dart';
+import 'package:mf_organization/src/screens/customer_access_controller.dart';
 import 'package:mf_organization/src/screens/invitations_controller.dart';
 import 'package:mf_organization/src/screens/members_controller.dart';
 import 'package:mf_organization/src/screens/service_accounts_controller.dart';
@@ -15,6 +16,29 @@ import 'package:ui/ui.dart';
 import '../utils/organization_test_app.dart';
 
 void main() {
+  group(CustomerAccessController, () {
+    test('gives a group exactly the chosen rule sets', () async {
+      final repository = FakeOrganizationRepository();
+      final controller = CustomerAccessController(repository);
+      addTearDown(controller.dispose);
+      await controller.start();
+      await controller.saveRuleSet(null, 'Lectores', ['orders:read']);
+      await pumpEventQueue();
+      var catalog = controller.catalog.valueOrNull!;
+      final group = catalog.groups.single;
+      final readers = catalog.ruleSets.firstWhere((r) => r.name == 'Lectores');
+
+      final result = await controller.setGroupRuleSets(catalog, group, [
+        readers.id,
+      ]);
+      await pumpEventQueue();
+
+      expect(result, isA<ActionSucceeded<void>>());
+      catalog = controller.catalog.valueOrNull!;
+      expect(catalog.ruleSetNamesOf(group.id), ['Lectores']);
+    });
+  });
+
   group(MembersController, () {
     test('loads the members with the names of their groups', () async {
       final controller = MembersController(

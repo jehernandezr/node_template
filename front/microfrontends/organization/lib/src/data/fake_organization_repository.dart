@@ -107,6 +107,21 @@ final class FakeOrganizationRepository implements OrganizationRepository {
   final List<ServiceAccountSummary> _accounts = [_sampleAccount];
   final List<ApiKeySummary> _keys = [_sampleKey];
   String _tenantName = 'Organización demo';
+  final List<CustomerPermissionDefinition> _customerPermissions = List.of(
+    _sampleCustomerPermissions,
+  );
+  final List<CustomerRuleSet> _ruleSets = [_sampleRuleSet];
+  final List<CustomerGroup> _customerGroups = [_sampleCustomerGroup];
+  late final List<CustomerGrant> _grants = [
+    CustomerGrant(
+      id: _nextId(0x300),
+      subject: CustomerGrantSubject.group,
+      subjectId: _sampleCustomerGroup.id,
+      ruleSetId: _sampleRuleSet.id,
+      createdAt: DateTime.utc(2026, 9, 1),
+    ),
+  ];
+  int _customerSeed = 0x301;
 
   /// Whether the scope already released this repository.
   bool get isDisposed => _behavior.isDisposed;
@@ -455,6 +470,177 @@ final class FakeOrganizationRepository implements OrganizationRepository {
       ),
     ),
     OrganizationOperation.revokeInvitation,
+  );
+
+  @override
+  Future<List<CustomerPermissionDefinition>> listCustomerPermissions() =>
+      _respond(
+        () => List.of(_customerPermissions),
+        OrganizationOperation.listCustomerPermissions,
+      );
+
+  @override
+  Future<void> defineCustomerPermission(String key, String description) =>
+      _respond<void>(() {
+        final defined = CustomerPermissionDefinition(
+          key: key,
+          description: description,
+        );
+        final index = _customerPermissions.indexWhere(
+          (item) => item.key == key,
+        );
+        if (index == -1) {
+          _customerPermissions.add(defined);
+        } else {
+          _customerPermissions[index] = defined;
+        }
+      }, OrganizationOperation.defineCustomerPermission);
+
+  @override
+  Future<void> deleteCustomerPermission(String key) => _respond<void>(() {
+    final used =
+        _ruleSets.any((ruleSet) => ruleSet.permissions.contains(key)) ||
+        _grants.any((grant) => grant.permission == key);
+    if (used) {
+      throw ApiErrorException(
+        ProblemDetails(
+          type: 'about:blank',
+          title: 'Customer permission in use',
+          status: 409,
+          code: IdentityErrorCode.customerAccessPermissionInUse.code,
+        ),
+      );
+    }
+    _customerPermissions.removeWhere((item) => item.key == key);
+  }, OrganizationOperation.deleteCustomerPermission);
+
+  @override
+  Future<List<CustomerRuleSet>> listCustomerRuleSets() => _respond(
+    () => List.of(_ruleSets),
+    OrganizationOperation.listCustomerRuleSets,
+  );
+
+  @override
+  Future<void> createCustomerRuleSet(String name, List<String> permissions) =>
+      _respond<void>(
+        () => _ruleSets.add(
+          CustomerRuleSet(
+            id: _nextId(_customerSeed++),
+            name: name,
+            permissions: List.of(permissions),
+          ),
+        ),
+        OrganizationOperation.createCustomerRuleSet,
+      );
+
+  @override
+  Future<void> updateCustomerRuleSet(
+    String ruleSetId,
+    String name,
+    List<String> permissions,
+  ) => _respond<void>(
+    () => _replace<CustomerRuleSet>(
+      _ruleSets,
+      ruleSetId,
+      (ruleSet) => ruleSet.id == ruleSetId,
+      (ruleSet) => CustomerRuleSet(
+        id: ruleSet.id,
+        name: name,
+        permissions: List.of(permissions),
+      ),
+    ),
+    OrganizationOperation.updateCustomerRuleSet,
+  );
+
+  @override
+  Future<void> deleteCustomerRuleSet(String ruleSetId) => _respond<void>(() {
+    _ruleSets.removeWhere((ruleSet) => ruleSet.id == ruleSetId);
+    _grants.removeWhere((grant) => grant.ruleSetId == ruleSetId);
+  }, OrganizationOperation.deleteCustomerRuleSet);
+
+  @override
+  Future<List<CustomerGroup>> listCustomerGroups() => _respond(
+    () => List.of(_customerGroups),
+    OrganizationOperation.listCustomerGroups,
+  );
+
+  @override
+  Future<void> createCustomerGroup(
+    String name, {
+    required bool everyCustomer,
+  }) => _respond<void>(
+    () => _customerGroups.add(
+      CustomerGroup(
+        id: _nextId(_customerSeed++),
+        name: name,
+        everyCustomer: everyCustomer,
+      ),
+    ),
+    OrganizationOperation.createCustomerGroup,
+  );
+
+  @override
+  Future<void> deleteCustomerGroup(String groupId) => _respond<void>(() {
+    _customerGroups.removeWhere((group) => group.id == groupId);
+    _grants.removeWhere((grant) => grant.subjectId == groupId);
+  }, OrganizationOperation.deleteCustomerGroup);
+
+  @override
+  Future<List<CustomerGrant>> listGroupGrants(String groupId) => _respond(
+    () => [
+      for (final grant in _grants)
+        if (grant.subject == CustomerGrantSubject.group &&
+            grant.subjectId == groupId)
+          grant,
+    ],
+    OrganizationOperation.listGroupGrants,
+  );
+
+  @override
+  Future<void> grantRuleSet(String groupId, String ruleSetId) => _respond<void>(
+    () => _grants.add(
+      CustomerGrant(
+        id: _nextId(_customerSeed++),
+        subject: CustomerGrantSubject.group,
+        subjectId: groupId,
+        ruleSetId: ruleSetId,
+        createdAt: _behavior.now(),
+      ),
+    ),
+    OrganizationOperation.grantRuleSet,
+  );
+
+  @override
+  Future<void> revokeCustomerGrant(String grantId) => _respond<void>(
+    () => _grants.removeWhere((grant) => grant.id == grantId),
+    OrganizationOperation.revokeCustomerGrant,
+  );
+
+  static const List<CustomerPermissionDefinition> _sampleCustomerPermissions = [
+    CustomerPermissionDefinition(
+      key: 'orders:place',
+      description: 'Hacer pedidos',
+    ),
+    CustomerPermissionDefinition(
+      key: 'orders:read',
+      description: 'Ver sus pedidos',
+    ),
+    CustomerPermissionDefinition(
+      key: 'invoices:read',
+      description: 'Ver sus facturas',
+    ),
+  ];
+
+  static final CustomerRuleSet _sampleRuleSet = CustomerRuleSet(
+    id: _nextId(0x200),
+    name: 'Compradores',
+    permissions: const ['orders:place', 'orders:read'],
+  );
+
+  static final CustomerGroup _sampleCustomerGroup = CustomerGroup(
+    id: _nextId(0x201),
+    name: 'Clientes registrados',
+    everyCustomer: true,
   );
 
   static final ServiceAccountSummary _sampleAccount = ServiceAccountSummary(
