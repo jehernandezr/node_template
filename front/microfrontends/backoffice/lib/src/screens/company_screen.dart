@@ -24,7 +24,6 @@ class CompanyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BackofficePage(
     title: BackofficeLocalizations.of(context).tenantDetailTitle,
-    showSections: false,
     slivers: [
       SliverToBoxAdapter(
         child: CompanyConsoleSection(

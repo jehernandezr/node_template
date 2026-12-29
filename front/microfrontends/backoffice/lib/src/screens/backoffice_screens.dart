@@ -28,23 +28,16 @@ import 'tenants_screen.dart';
 /// deferred chunk).
 abstract final class BackofficeScreens {
   /// Overview cards.
-  static Widget overview(MicrofrontendScope scope) =>
-      _localized(OverviewScreen(repository: _repository(scope)));
+  static Widget overview(MicrofrontendScope scope) => _localized(
+    OverviewScreen(repository: scope.repository(BackofficeData.overview)),
+  );
 
   /// Company list.
   static Widget tenants(MicrofrontendScope scope) => _localized(
     TenantsScreen(repository: scope.repository(CompanyConsoleData.repository)),
   );
 
-  /// Company list of live mode, without the section navigation.
-  static Widget liveTenants(MicrofrontendScope scope) => _localized(
-    TenantsScreen(
-      repository: scope.repository(CompanyConsoleData.repository),
-      showSections: false,
-    ),
-  );
-
-  /// Page of the company [tenantId] in live mode.
+  /// Page of the company [tenantId] in live mode: its console.
   static Widget company(MicrofrontendScope scope, String tenantId) =>
       _localized(
         CompanyScreen(
@@ -63,112 +56,79 @@ abstract final class BackofficeScreens {
         ),
       );
 
-  /// Saga list. [live] hides the section navigation.
-  static Widget sagas(MicrofrontendScope scope, {bool live = false}) =>
+  /// Saga list.
+  static Widget sagas(MicrofrontendScope scope) => _localized(
+    SagasScreen(repository: scope.repository(BackofficeData.sagas)),
+  );
+
+  /// Detail of the saga [sagaId].
+  static Widget sagaDetail(MicrofrontendScope scope, String sagaId) =>
       _localized(
-        SagasScreen(
-          showSections: !live,
+        SagaDetailScreen(
+          sagaId: sagaId,
           repository: scope.repository(BackofficeData.sagas),
         ),
       );
 
-  /// Detail of the saga [sagaId]. [live] hides the section navigation.
-  static Widget sagaDetail(
-    MicrofrontendScope scope,
-    String sagaId, {
-    bool live = false,
-  }) => _localized(
-    SagaDetailScreen(
-      sagaId: sagaId,
-      showSections: !live,
-      repository: scope.repository(BackofficeData.sagas),
-    ),
-  );
-
   /// Dead-letter queues, with the messages of [queue] when it is not null.
-  /// [live] hides the section navigation. The key makes a change of queue
-  /// build a new screen.
-  static Widget dlq(
-    MicrofrontendScope scope, {
-    String? queue,
-    bool live = false,
-  }) => _localized(
+  /// The key makes a change of queue build a new screen.
+  static Widget dlq(MicrofrontendScope scope, {String? queue}) => _localized(
     DlqScreen(
       key: ValueKey('dlq:${queue ?? ''}'),
       queue: queue,
-      showSections: !live,
       repository: scope.repository(BackofficeData.deadLetters),
     ),
   );
 
   /// Scheduled jobs of every service, with the runs of [job] of [service]
-  /// when both are given. [live] hides the section navigation, as the live
-  /// company list does. The key makes a change of job build a new screen.
+  /// when both are given. The key makes a change of job build a new screen.
   static Widget jobs(
     MicrofrontendScope scope, {
     String? service,
     String? job,
-    bool live = false,
   }) => _localized(
     JobsScreen(
       key: ValueKey('jobs:${service ?? ''}/${job ?? ''}'),
       service: service,
       job: job,
-      showSections: !live,
       repository: scope.repository(ScheduledJobsData.repository),
     ),
   );
 
   /// Long jobs of [service], or only the service picker when it is null.
-  /// [live] hides the section navigation. The key makes a change of service
-  /// build a new screen.
-  static Widget longJobs(
-    MicrofrontendScope scope, {
-    String? service,
-    bool live = false,
-  }) => _localized(
-    LongJobsScreen(
-      key: ValueKey('long-jobs:${service ?? ''}'),
-      service: service,
-      showSections: !live,
-      repository: scope.repository(ScheduledJobsData.repository),
-    ),
-  );
+  /// The key makes a change of service build a new screen.
+  static Widget longJobs(MicrofrontendScope scope, {String? service}) =>
+      _localized(
+        LongJobsScreen(
+          key: ValueKey('long-jobs:${service ?? ''}'),
+          service: service,
+          repository: scope.repository(ScheduledJobsData.repository),
+        ),
+      );
 
   /// Feature flag rules of [service], or only the service picker when it is
-  /// null. [live] hides the section navigation. The key makes a change of
-  /// service build a new screen.
-  static Widget flags(
-    MicrofrontendScope scope, {
-    String? service,
-    bool live = false,
-  }) => _localized(
-    FlagsScreen(
-      key: ValueKey('flags:${service ?? ''}'),
-      service: service,
-      showSections: !live,
-      repository: scope.repository(FeatureFlagsData.repository),
-    ),
+  /// null. The key makes a change of service build a new
+  /// screen.
+  static Widget flags(MicrofrontendScope scope, {String? service}) =>
+      _localized(
+        FlagsScreen(
+          key: ValueKey('flags:${service ?? ''}'),
+          service: service,
+          repository: scope.repository(FeatureFlagsData.repository),
+        ),
+      );
+
+  /// Agreements and their versions.
+  static Widget agreements(MicrofrontendScope scope) => _localized(
+    AgreementsScreen(repository: scope.repository(AgreementsData.repository)),
   );
 
-  /// Agreements and their versions. [live] hides the section navigation.
-  static Widget agreements(MicrofrontendScope scope, {bool live = false}) =>
-      _localized(
-        AgreementsScreen(
-          showSections: !live,
-          repository: scope.repository(AgreementsData.repository),
-        ),
-      );
-
-  /// Open reconciliation exceptions of every service. [live] hides the
-  /// section navigation.
-  static Widget reconciliation(MicrofrontendScope scope, {bool live = false}) =>
-      _localized(
-        ReconciliationScreen(
-          showSections: !live,
-          repository: scope.repository(ReconciliationData.repository),
-        ),
-      );
+  /// Open reconciliation exceptions of every service.
+  static Widget reconciliation(MicrofrontendScope scope) => _localized(
+    ReconciliationScreen(
+      repository: scope.repository(ReconciliationData.repository),
+    ),
+  );
 
   static BackofficeRepository _repository(MicrofrontendScope scope) =>
       scope.repository(BackofficeData.repository);

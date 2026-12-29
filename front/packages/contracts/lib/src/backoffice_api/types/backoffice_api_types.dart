@@ -1504,8 +1504,8 @@ final class DeadLetterQueueRequest {
 
 /// Counts of the region: tenants, sagas that need a person and dead-lettered messages.
 @immutable
-final class BackofficeOverview {
-  const BackofficeOverview({
+final class RegionOverview {
+  const RegionOverview({
     required this.tenants,
     required this.tenantsPartial,
     required this.sagasNeedingIntervention,
@@ -1513,9 +1513,9 @@ final class BackofficeOverview {
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory BackofficeOverview.fromJson(Map<String, dynamic> json) {
+  factory RegionOverview.fromJson(Map<String, dynamic> json) {
     try {
-      return BackofficeOverview(
+      return RegionOverview(
         tenants: (json['tenants'] as num).toInt(),
         tenantsPartial: json['tenantsPartial'] as bool,
         sagasNeedingIntervention: (json['sagasNeedingIntervention'] as num)
@@ -1523,7 +1523,7 @@ final class BackofficeOverview {
         deadLetterMessages: (json['deadLetterMessages'] as num).toInt(),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid BackofficeOverview: $error', json);
+      throw FormatException('Invalid RegionOverview: $error', json);
     }
   }
 
@@ -1544,13 +1544,12 @@ final class BackofficeOverview {
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(BackofficeOverview value) =>
-      value.toJson();
+  static Map<String, dynamic> encode(RegionOverview value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BackofficeOverview &&
+      other is RegionOverview &&
           contractEquals(tenants, other.tenants) &&
           contractEquals(tenantsPartial, other.tenantsPartial) &&
           contractEquals(

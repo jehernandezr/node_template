@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { BackofficeOverview } from '@contracts/backoffice-api';
+import type { RegionOverview } from '@contracts/backoffice-api';
 import { DeadLetterQueues } from '@platform/messaging';
 import { RegionCounts } from '../ports/region-counts.ts';
 
@@ -15,7 +15,7 @@ export class OverviewUseCase {
    * The counts of the region, read in parallel.
    * @returns Tenants, sagas that need a person and dead-lettered messages.
    */
-  async execute(): Promise<BackofficeOverview> {
+  async execute(): Promise<RegionOverview> {
     const [tenants, sagas, queues] = await Promise.all([
       this.counts.tenants(),
       this.counts.sagasNeedingIntervention(),

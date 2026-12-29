@@ -18,17 +18,10 @@ import 'sliver_gap.dart';
 /// everyone; the versions already published never change.
 class AgreementsScreen extends StatelessWidget {
   /// Agreements screen backed by [repository].
-  const AgreementsScreen({
-    super.key,
-    required this.repository,
-    this.showSections = true,
-  });
+  const AgreementsScreen({super.key, required this.repository});
 
   /// Data source of the screen.
   final AgreementsRepository repository;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<AgreementsController>(
@@ -38,7 +31,6 @@ class AgreementsScreen extends StatelessWidget {
       return BackofficePage(
         title: l10n.agreementsTitle,
         subtitle: l10n.agreementsSubtitle,
-        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(
             child: Align(

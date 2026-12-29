@@ -3811,10 +3811,10 @@ extension DeadLetterQueueRequestValidation on DeadLetterQueueRequest {
       DeadLetterQueueRequestSchema.validate(toJson());
 }
 
-/// Validator for [BackofficeOverview] generated from the contract JSON Schema.
+/// Validator for [RegionOverview] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
-abstract final class BackofficeOverviewSchema {
+abstract final class RegionOverviewSchema {
   /// Errors in [json], or an empty list if it matches the contract.
   static List<FieldError> validate(Object? json, {String path = ''}) {
     final errors = <FieldError>[];
@@ -3979,10 +3979,10 @@ abstract final class BackofficeOverviewSchema {
   }
 }
 
-/// Validation of [BackofficeOverview] against its contract.
-extension BackofficeOverviewValidation on BackofficeOverview {
+/// Validation of [RegionOverview] against its contract.
+extension RegionOverviewValidation on RegionOverview {
   /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => BackofficeOverviewSchema.validate(toJson());
+  List<FieldError> validate() => RegionOverviewSchema.validate(toJson());
 }
 
 /// Validator for [RedriveDeadLetterQueueRequest] generated from the contract JSON Schema.

@@ -17,17 +17,10 @@ import 'sliver_gap.dart';
 /// Saga list with a status filter. Sagas that need a person are highlighted.
 class SagasScreen extends StatelessWidget {
   /// Sagas screen backed by [repository].
-  const SagasScreen({
-    super.key,
-    required this.repository,
-    this.showSections = true,
-  });
+  const SagasScreen({super.key, required this.repository});
 
   /// Data source of the screen.
   final SagasRepository repository;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<SagasController>(
@@ -36,7 +29,6 @@ class SagasScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.sagasTitle,
-        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(
             child: Align(

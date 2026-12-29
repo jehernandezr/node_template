@@ -115,7 +115,7 @@ export const backofficeApiContract = defineServiceContract({
     ResolveReconciliationExceptionRequest:
       schemas.ResolveReconciliationExceptionRequestSchema,
     DeadLetterQueueRequest: schemas.DeadLetterQueueRequestSchema,
-    BackofficeOverview: schemas.BackofficeOverviewSchema,
+    RegionOverview: schemas.RegionOverviewSchema,
     RedriveDeadLetterQueueRequest: schemas.RedriveDeadLetterQueueRequestSchema,
   },
   routes: {

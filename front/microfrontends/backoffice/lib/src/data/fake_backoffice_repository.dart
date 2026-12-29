@@ -6,6 +6,7 @@ import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'backoffice_repository.dart';
 import 'dead_letters_repository.dart';
+import 'overview_repository.dart';
 import 'sagas_repository.dart';
 
 /// In-memory repository with fixed seed data. Writes change only this instance.
@@ -14,7 +15,11 @@ import 'sagas_repository.dart';
 /// [DemoBehavior] it receives; each call is tagged with its
 /// [BackofficeOperation] so a failure can target one of them.
 final class FakeBackofficeRepository
-    implements BackofficeRepository, SagasRepository, DeadLettersRepository {
+    implements
+        BackofficeRepository,
+        OverviewRepository,
+        SagasRepository,
+        DeadLettersRepository {
   /// Demo repository with sample data and the failures of [_behavior].
   FakeBackofficeRepository({required this._behavior})
     : _tenants = List.of(_seedTenants),

@@ -45,28 +45,15 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test('the live manifest serves the company pages, the sagas, the dead-letter queues, the jobs, the long jobs, the flags, the agreements and the reconciliation only', () {
+  test('the live manifest serves the same pages as the demo one', () {
     expect(backofficeLiveManifest.id, backofficeManifest.id);
     expect(backofficeLiveManifest.modes, {ShellMode.live});
     expect(backofficeLiveManifest.menu.single.path, '/backoffice');
     expect(backofficeLiveManifest.access, BackofficeAccess.microfrontend);
-    expect(_screens(backofficeLiveManifest.screens).keys, [
-      '/backoffice',
-      '/backoffice/tenants',
-      '/backoffice/tenants/:id',
-      '/backoffice/sagas',
-      '/backoffice/sagas/:id',
-      '/backoffice/dlq',
-      '/backoffice/dlq/:queue',
-      '/backoffice/jobs',
-      '/backoffice/jobs/:service/:job',
-      '/backoffice/long-jobs',
-      '/backoffice/long-jobs/:service',
-      '/backoffice/flags',
-      '/backoffice/flags/:service',
-      '/backoffice/agreements',
-      '/backoffice/reconciliation',
-    ]);
+    expect(
+      _screens(backofficeLiveManifest.screens).keys,
+      _screens(backofficeManifest.screens).keys,
+    );
     final routes = backofficeLiveManifest.buildRoutes(
       harness.loader.page,
       harness.newScope,

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 
-import '../data/backoffice_repository.dart';
+import '../data/overview_repository.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import '../shared/constants/backoffice_access.dart';
 import '../shared/constants/backoffice_paths.dart';
@@ -20,7 +20,7 @@ class OverviewScreen extends StatelessWidget {
   const OverviewScreen({super.key, required this.repository});
 
   /// Data source of the screen.
-  final BackofficeRepository repository;
+  final OverviewRepository repository;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<OverviewController>(

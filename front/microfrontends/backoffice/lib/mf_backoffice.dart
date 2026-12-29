@@ -23,18 +23,35 @@ const List<MenuEntry> _menu = [
   ),
 ];
 
-/// Manifest of the demo shell. Routes live under `/backoffice`.
+/// Manifest of the demo shell. Routes live under `/backoffice`, with the demo
+/// tenant detail at `/backoffice/tenants/:id`.
 ///
 /// Any platform role enters with a recent second factor; without one the shell
-/// sends the user to its step-up page. Sagas and dead-letter queues are not
-/// for `finance`; their actions are only for `superAdmin` and `support`.
+/// sends the user to its step-up page. Sagas, dead-letter queues, jobs and
+/// flags are not for `finance`; their actions are only for `superAdmin` and
+/// `support`.
 final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
   access: BackofficeAccess.microfrontend,
   modes: const {ShellMode.demo},
   menu: _menu,
-  screens: [
+  screens: _BackofficeRoutes.of(live: false),
+);
+
+/// Manifest of the live shell: the same screens over the backoffice API, with
+/// each company's console at `/backoffice/tenants/:id`.
+final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
+  id: backofficeId,
+  platforms: {AppPlatform.web},
+  access: BackofficeAccess.microfrontend,
+  modes: const {ShellMode.live},
+  menu: _menu,
+  screens: _BackofficeRoutes.of(live: true),
+);
+
+abstract final class _BackofficeRoutes {
+  static List<ScreenRoute> of({required bool live}) => [
     ScreenRoute.deferred(
       BackofficePaths.root,
       library: screens.loadLibrary,
@@ -48,10 +65,12 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
             ScreenRoute.deferred(
               ':${BackofficePaths.idParam}',
               library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.tenantDetail(
-                scope,
-                params.require(BackofficePaths.idParam),
-              ),
+              build: (scope, params) {
+                final id = params.require(BackofficePaths.idParam);
+                return live
+                    ? screens.BackofficeScreens.company(scope, id)
+                    : screens.BackofficeScreens.tenantDetail(scope, id);
+              },
             ),
           ],
         ),
@@ -149,151 +168,5 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
         ),
       ],
     ),
-  ],
-);
-
-/// Manifest of the live shell: the screens the backoffice API serves, the
-/// company list at `/backoffice` and `/backoffice/tenants`, and each company's
-/// console at `/backoffice/tenants/:id`, the scheduled jobs of every
-/// service at `/backoffice/jobs`, the long jobs of each service at
-/// `/backoffice/long-jobs`, the feature flags of each service at
-/// `/backoffice/flags`, the agreements at `/backoffice/agreements`, the
-/// reconciliation exceptions at `/backoffice/reconciliation` and the
-/// unfinished sagas of the region at `/backoffice/sagas` and the dead-letter
-/// queues at `/backoffice/dlq`. The overview stays in the demo shell until
-/// the API publishes it.
-final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
-  id: backofficeId,
-  platforms: {AppPlatform.web},
-  access: BackofficeAccess.microfrontend,
-  modes: const {ShellMode.live},
-  menu: _menu,
-  screens: [
-    ScreenRoute.deferred(
-      BackofficePaths.root,
-      library: screens.loadLibrary,
-      build: (scope, params) => screens.BackofficeScreens.liveTenants(scope),
-      routes: [
-        ScreenRoute.deferred(
-          BackofficePaths.tenantsSegment,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.liveTenants(scope),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.idParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.company(
-                scope,
-                params.require(BackofficePaths.idParam),
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.sagasSegment,
-          access: BackofficeAccess.operationsRead,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.sagas(scope, live: true),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.idParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.sagaDetail(
-                scope,
-                params.require(BackofficePaths.idParam),
-                live: true,
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.dlqSegment,
-          access: BackofficeAccess.operationsRead,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.dlq(scope, live: true),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.queueParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.dlq(
-                scope,
-                queue: params[BackofficePaths.queueParam],
-                live: true,
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.jobsSegment,
-          access: BackofficeAccess.operationsRead,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.jobs(scope, live: true),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.serviceParam}/:${BackofficePaths.jobParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.jobs(
-                scope,
-                service: params[BackofficePaths.serviceParam],
-                job: params[BackofficePaths.jobParam],
-                live: true,
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.longJobsSegment,
-          access: BackofficeAccess.operationsRead,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.longJobs(scope, live: true),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.serviceParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.longJobs(
-                scope,
-                service: params[BackofficePaths.serviceParam],
-                live: true,
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.flagsSegment,
-          access: BackofficeAccess.operationsRead,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.flags(scope, live: true),
-          routes: [
-            ScreenRoute.deferred(
-              ':${BackofficePaths.serviceParam}',
-              library: screens.loadLibrary,
-              build: (scope, params) => screens.BackofficeScreens.flags(
-                scope,
-                service: params[BackofficePaths.serviceParam],
-                live: true,
-              ),
-            ),
-          ],
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.agreementsSegment,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.agreements(scope, live: true),
-        ),
-        ScreenRoute.deferred(
-          BackofficePaths.reconciliationSegment,
-          library: screens.loadLibrary,
-          build: (scope, params) =>
-              screens.BackofficeScreens.reconciliation(scope, live: true),
-        ),
-      ],
-    ),
-  ],
-);
+  ];
+}

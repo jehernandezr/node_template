@@ -1,6 +1,6 @@
 import {
   GetOverviewRoute,
-  type BackofficeOverview,
+  type RegionOverview,
 } from '@contracts/backoffice-api';
 import { Endpoint, Resource } from '@platform/http/nest';
 import { BackofficeApiResource } from '../../../shared/enums/backoffice-api-resource.enum.ts';
@@ -16,7 +16,7 @@ export class OverviewController {
    * @returns Tenants, sagas that need a person and dead-lettered messages.
    */
   @Endpoint(GetOverviewRoute)
-  getOverview(): Promise<BackofficeOverview> {
+  getOverview(): Promise<RegionOverview> {
     return this.overview.execute();
   }
 }

@@ -593,7 +593,7 @@
       "additionalProperties": false,
       "description": "A dead-letter queue."
     },
-    "BackofficeOverview": {
+    "RegionOverview": {
       "type": "object",
       "properties": {
         "tenants": {
@@ -1374,7 +1374,7 @@
       "request": {
         "$ref": "../../platform/export/contract.json#/schemas/Empty"
       },
-      "response": { "$ref": "#/schemas/BackofficeOverview" },
+      "response": { "$ref": "#/schemas/RegionOverview" },
       "successStatus": 200,
       "errors": [
         "IDENTITY.SESSION.REVOKED",

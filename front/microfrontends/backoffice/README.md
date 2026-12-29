@@ -4,7 +4,7 @@ Platform backoffice microfrontend. Web only and only for platform roles (`Platfo
 
 ## Routes
 
-There is one manifest per shell mode, with the same id and menu; a shell registers only the one of its mode. `backofficeManifest` (demo) declares every screen below, nested under `/backoffice`. `backofficeLiveManifest` (live) declares only what the backoffice API serves: the company list at `/backoffice` and `/backoffice/tenants`, and the company page (`CompanyScreen`, the console without plan, users or audit) at `/backoffice/tenants/:id`, all without the section navigation. Each screen owns its single top bar (`AppPage`); section navigation goes inside the page.
+There is one manifest per shell mode, with the same id and menu; a shell registers only the one of its mode. `backofficeManifest` (demo) declares every screen below, nested under `/backoffice`. `backofficeLiveManifest` (live) declares the same routes over the backoffice API, with the company page (`CompanyScreen`, the console without plan, users or audit) at `/backoffice/tenants/:id` in place of the demo tenant detail. Each screen owns its single top bar (`AppPage`); section navigation goes inside the page.
 
 | Route | Screen | Extra access |
 | --- | --- | --- |
@@ -41,14 +41,14 @@ lib/src/
     constants/  routes (BackofficePaths) and access rules
     types/      read models (Tenant, Saga, AuditEntry, ...)
     utils/      formatTimestamp
-  data/         BackofficeRepository (interface, ScopedResource) and FakeBackofficeRepository
+  data/         repository interfaces (ScopedResource), their Api* adapters and FakeBackofficeRepository
   screens/      screens and common widgets (BackofficePage, AsyncBody, AuditTimeline)
   l10n/         ARB, generated code and enum labels
 ```
 
 ## Data
 
-`BackofficeRepository` is the contract and implements `ScopedResource`: the scope creates it with `scope.get(...)` and releases it when the identity changes. `FakeBackofficeRepository` keeps the data in memory, one instance per identity, and throws `ApiErrorException` with codes from `PlatformErrorCode`. `package:contracts` does not publish its operations (overview, plan, users and audit) yet, so it is demo only. `DeadLettersRepository` holds the dead-letter queues and their redrive, which asks for a reason: `ApiDeadLettersRepository` in live, over `/v1/dead-letter-queues`, and `FakeBackofficeRepository` in demo. `SagasRepository` holds the sagas of the region and the manual actions: `ApiSagasRepository` in live, over `GET /v1/sagas`, `GET /v1/sagas/{sagaId}` and the company intervene route, and `FakeBackofficeRepository` in demo. `CompanyConsoleRepository` covers what the backoffice API publishes (company list, console, status change, move and saga intervention): `ApiCompanyConsoleRepository` in live and `FakeCompanyConsoleRepository` in demo.
+Each repository is an interface that implements `ScopedResource`: the scope creates it with `scope.get(...)` and releases it when the identity changes. `FakeBackofficeRepository` implements the demo ones, keeps the data in memory, one instance per identity, and throws `ApiErrorException` with codes from `PlatformErrorCode`. `BackofficeRepository` holds the demo tenant detail (plan, users and audit), which `package:contracts` does not publish, so it is demo only. `OverviewRepository` holds the counts of the overview: `ApiOverviewRepository` in live, over `GET /v1/overview`. `DeadLettersRepository` holds the dead-letter queues and their redrive, which asks for a reason: `ApiDeadLettersRepository` in live, over `/v1/dead-letter-queues`, and `FakeBackofficeRepository` in demo. `SagasRepository` holds the sagas of the region and the manual actions: `ApiSagasRepository` in live, over `GET /v1/sagas`, `GET /v1/sagas/{sagaId}` and the company intervene route, and `FakeBackofficeRepository` in demo. `CompanyConsoleRepository` covers what the backoffice API publishes (company list, console, status change, move and saga intervention): `ApiCompanyConsoleRepository` in live and `FakeCompanyConsoleRepository` in demo.
 
 Loading, error and data states are shown with `AsyncValueView`; action errors, with `showActionError` from `package:ui`.
 

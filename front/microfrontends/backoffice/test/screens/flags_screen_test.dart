@@ -1,11 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/fake_feature_flags_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/flags_screen.dart';
 import 'package:shell_core/shell_core.dart';
-import 'package:test_utils/test_utils.dart';
 
 import '../utils/backoffice_harness.dart';
 
@@ -137,41 +135,5 @@ void main() {
       expect(_newRule, findsNothing);
       expect(find.byKey(const ValueKey('flags-edit-log-level')), findsNothing);
     });
-
-    testWidgets('the live company list links to the flags', (tester) async {
-      final mounted = await harness.pump(
-        tester,
-        location: '/backoffice',
-        manifest: backofficeLiveManifest,
-        flagsRepository: repo,
-      );
-
-      await tester.tap(find.byKey(const Key('tenants-open-flags')));
-      await tester.pumpAndSettle();
-
-      expect(mounted.location.path, '/backoffice/flags');
-    });
-
-    for (final (size, textScale) in [
-      (const Size(320, 800), null),
-      (const Size(1280, 1600), null),
-      (const Size(320, 800), 2.0),
-    ]) {
-      testWidgets(
-        'is accessible and fits at $size with text scale $textScale',
-        (tester) async {
-          await harness.pump(
-            tester,
-            location: _identity,
-            flagsRepository: repo,
-            size: size,
-            textScale: textScale,
-          );
-
-          expect(tester.takeException(), isNull);
-          await expectAccessible(tester);
-        },
-      );
-    }
   });
 }

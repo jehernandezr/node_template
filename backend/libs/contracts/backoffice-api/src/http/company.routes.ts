@@ -15,7 +15,7 @@ import {
 import { SagaInterventionResultSchema } from '@contracts/sagas';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
-  BackofficeOverviewSchema,
+  RegionOverviewSchema,
   ChangeCompanyStatusRequestSchema,
   CompanyConsoleSchema,
   CompanyPageSchema,
@@ -192,7 +192,7 @@ export const GetOverviewRoute = defineRoute({
   method: HttpMethod.Get,
   path: '/v1/overview',
   request: EmptySchema,
-  response: BackofficeOverviewSchema,
+  response: RegionOverviewSchema,
   errors: [...SessionGuardErrors, PlatformErrorCode.AuthForbidden],
   access: Access.authenticated({ platformRoles: Object.values(PlatformRole) }),
   description:

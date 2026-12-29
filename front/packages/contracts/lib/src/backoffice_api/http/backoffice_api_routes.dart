@@ -823,7 +823,7 @@ abstract final class BackofficeApiRoutes {
   /// Counts the tenants, the sagas that need a person and the dead-lettered messages of the region.
   ///
   /// `GET /v1/overview`
-  static const getOverview = RouteDescriptor<Empty, BackofficeOverview>(
+  static const getOverview = RouteDescriptor<Empty, RegionOverview>(
     id: 'backoffice-api.overview.get',
     method: HttpMethod.get,
     path: '/v1/overview',
@@ -845,8 +845,8 @@ abstract final class BackofficeApiRoutes {
     platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
     encodeRequest: Empty.encode,
     validateRequest: EmptySchema.validate,
-    validateResponse: BackofficeOverviewSchema.validateIncoming,
-    decodeResponse: BackofficeOverview.fromJson,
+    validateResponse: RegionOverviewSchema.validateIncoming,
+    decodeResponse: RegionOverview.fromJson,
   );
 
   /// Lists the dead-letter queues with their message counts.

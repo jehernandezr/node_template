@@ -1331,7 +1331,7 @@
             "description": "Successful response.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BackofficeOverview" }
+                "schema": { "$ref": "#/components/schemas/RegionOverview" }
               }
             }
           },
@@ -1975,7 +1975,7 @@
         "additionalProperties": false,
         "description": "A dead-letter queue."
       },
-      "BackofficeOverview": {
+      "RegionOverview": {
         "type": "object",
         "properties": {
           "tenants": {

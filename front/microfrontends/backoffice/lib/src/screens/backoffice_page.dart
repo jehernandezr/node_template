@@ -13,7 +13,6 @@ class BackofficePage extends StatelessWidget {
     required this.title,
     required this.slivers,
     this.subtitle,
-    this.showSections = true,
   });
 
   /// Title of the page.
@@ -21,9 +20,6 @@ class BackofficePage extends StatelessWidget {
 
   /// Secondary text, if any.
   final String? subtitle;
-
-  /// Whether the section navigation shows; a mode with one section hides it.
-  final bool showSections;
 
   /// Content below the navigation. Use [SliverList] for long lists and
   /// [SliverToBoxAdapter] for a single block.
@@ -44,12 +40,10 @@ class BackofficePage extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 sliver: SliverMainAxisGroup(
                   slivers: [
-                    if (showSections) ...[
-                      const SliverToBoxAdapter(child: BackofficeSectionNav()),
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: AppSpacing.md),
-                      ),
-                    ],
+                    const SliverToBoxAdapter(child: BackofficeSectionNav()),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.md),
+                    ),
                     if (text != null) ...[
                       SliverToBoxAdapter(
                         child: Text(

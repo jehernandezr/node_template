@@ -24,19 +24,17 @@ void main() {
   });
 
   group(CompanyScreen, () {
-    testWidgets('the live root lists the companies without the sections', (
-      tester,
-    ) async {
+    testWidgets('the live company list shows the sections', (tester) async {
       await harness.pump(
         tester,
         manifest: backofficeLiveManifest,
-        location: '/backoffice',
+        location: '/backoffice/tenants',
         consoleRepository: console,
       );
 
       expect(find.byType(TenantsScreen), findsOneWidget);
       expect(find.text('Acme Logística'), findsOneWidget);
-      expect(find.byKey(const Key('backoffice-nav-sagas')), findsNothing);
+      expect(find.byKey(const Key('backoffice-nav-sagas')), findsOneWidget);
     });
 
     testWidgets('a live company page shows the company and its console', (
@@ -58,7 +56,7 @@ void main() {
       expect(find.text(_es.tenantStatusActive), findsOneWidget);
       expect(find.byKey(const Key('company-suspend')), findsOneWidget);
       expect(find.byKey(const Key('company-move')), findsOneWidget);
-      expect(find.byKey(const Key('backoffice-nav-overview')), findsNothing);
+      expect(find.byKey(const Key('backoffice-nav-overview')), findsOneWidget);
     });
 
     testWidgets('finance sees the company without its actions', (tester) async {
