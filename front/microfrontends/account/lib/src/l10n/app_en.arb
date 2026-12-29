@@ -152,5 +152,23 @@
       "date": {"type": "String"}
     }
   },
-  "evidenceStoredLabel": "Proof stored"
+  "evidenceStoredLabel": "Proof stored",
+  "profileRename": "Change name",
+  "profileNameLabel": "Name",
+  "profileRenamed": "Name updated",
+  "emailChange": "Change email",
+  "emailNewLabel": "New email",
+  "emailCodeMessage": "We emailed a 6-digit code to {email}. Type it to confirm the change.",
+  "@emailCodeMessage": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "emailChanged": "Email updated",
+  "passwordTitle": "Password",
+  "passwordDescription": "Change it if you think someone else knows it.",
+  "passwordChange": "Change password",
+  "passwordCurrentLabel": "Current password",
+  "passwordNewLabel": "New password",
+  "passwordChanged": "Password updated"
 }

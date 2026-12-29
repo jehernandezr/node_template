@@ -23,6 +23,7 @@ abstract final class AccountScreens {
     AccountOverviewScreen(
       repository: scope.repository(AccountData.repository),
       onSignOut: () => scope.services.signOut(),
+      requestStepUp: scope.services.requestStepUp,
     ),
   );
 

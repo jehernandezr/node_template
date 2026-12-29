@@ -15,6 +15,19 @@ abstract interface class AccountRepository implements ScopedResource {
   /// Loads the name, email and organization of the user.
   Future<AccountProfile> loadProfile();
 
+  /// Changes the display name of the user.
+  Future<void> updateName(String name);
+
+  /// Emails a code to [email] that confirms it as the new address.
+  Future<void> requestEmailChange(String email);
+
+  /// Makes the requested address the email of the user with its emailed
+  /// [code].
+  Future<void> confirmEmailChange(String code);
+
+  /// Replaces the [current] password with [next].
+  Future<void> changePassword({required String current, required String next});
+
   /// Active sessions, the current one included.
   Future<List<SessionSummary>> listSessions();
 

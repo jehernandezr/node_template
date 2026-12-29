@@ -127,10 +127,7 @@ void main() {
         ),
       );
 
-      expect(
-        (wrong as ActionFailed<void>).error,
-        isA<AgreementCodeRejectedException>(),
-      );
+      expect((wrong as ActionFailed<void>).error, isA<CodeRejectedException>());
       expect(right, isA<ActionSucceeded<void>>());
     });
 

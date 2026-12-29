@@ -57,11 +57,11 @@ class AgreementsScreen extends StatelessWidget {
         _report(context, sent, null);
         return;
       }
-      final typed = await context.showLocalizedDialog<String>(
-        builder: (dialogContext) => _CodeDialog(agreement: agreement),
+      final typed = await context.showLocalizedDialog<List<String>>(
+        builder: (dialogContext) => _codeDialog(dialogContext, agreement),
       );
       if (typed == null || !context.mounted) return;
-      code = (codeId: sent.value, code: typed);
+      code = (codeId: sent.value, code: typed.single);
     } else {
       final accepted = await context.showLocalizedDialog<bool>(
         builder: (dialogContext) => _ReviewDialog(agreement: agreement),
@@ -97,6 +97,25 @@ class AgreementsScreen extends StatelessWidget {
       );
     }
   }
+
+  static Widget _codeDialog(BuildContext context, Agreement agreement) {
+    final l10n = AccountLocalizations.of(context);
+    return FieldsDialog(
+      title: agreement.title,
+      message: l10n.codeDialogMessage(agreement.version),
+      submitLabel: l10n.accept,
+      fields: [
+        DialogField(
+          key: 'agreement-code',
+          label: l10n.codeLabel,
+          keyboardType: TextInputType.number,
+          isValid: _isCode,
+        ),
+      ],
+    );
+  }
+
+  static bool _isCode(String value) => RegExp(r'^\d{6}$').hasMatch(value);
 
   static void _report<T>(
     BuildContext context,
@@ -214,63 +233,6 @@ class _ReviewDialog extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _CodeDialog extends StatefulWidget {
-  const _CodeDialog({required this.agreement});
-
-  final Agreement agreement;
-
-  @override
-  State<_CodeDialog> createState() => _CodeDialogState();
-}
-
-class _CodeDialogState extends State<_CodeDialog> {
-  final TextEditingController _code = TextEditingController();
-
-  bool get _valid => RegExp(r'^\d{6}$').hasMatch(_code.text.trim());
-
-  @override
-  void dispose() {
-    _code.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AccountLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.agreement.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.codeDialogMessage(widget.agreement.version)),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            key: const Key('agreement-code'),
-            controller: _code,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.codeLabel),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).actionCancel),
-        ),
-        AppButton(
-          label: l10n.accept,
-          onPressed: _valid
-              ? () => Navigator.of(context).pop(_code.text.trim())
-              : null,
-        ),
-      ],
-    );
-  }
 }
 
 class _WithdrawDialog extends StatelessWidget {

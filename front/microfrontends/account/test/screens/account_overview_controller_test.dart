@@ -7,10 +7,16 @@ import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
 import 'package:ui/ui.dart';
 
+import '../utils/recording_step_up.dart';
+import '../utils/test_app.dart';
+
 void main() {
   group(AccountOverviewController, () {
     test('start loads the sample profile', () async {
-      final controller = AccountOverviewController(FakeAccountRepository());
+      final controller = AccountOverviewController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(),
+      );
       addTearDown(controller.dispose);
 
       await controller.start();
@@ -26,12 +32,64 @@ void main() {
         );
       final controller = AccountOverviewController(
         FakeAccountRepository(behavior: behavior),
+        stepUp: testStepUpGate(),
       );
       addTearDown(controller.dispose);
 
       await controller.start();
 
       expect(controller.profile, isA<AsyncError<AccountProfile>>());
+    });
+
+    test('renaming reloads the profile with the new name', () async {
+      final controller = AccountOverviewController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final result = await controller.rename('Ana María');
+      await pumpEventQueue();
+
+      expect(result, isA<ActionSucceeded<void>>());
+      expect(controller.profile.valueOrNull?.name, 'Ana María');
+    });
+
+    test('the emailed code confirms the new address', () async {
+      final stepUp = RecordingStepUp();
+      final controller = AccountOverviewController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(request: stepUp.call),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final sent = await controller.requestEmailChange('ana@nuevo.com');
+      final wrong = await controller.confirmEmailChange('000000');
+      final right = await controller.confirmEmailChange(
+        FakeAccountRepository.sampleCode,
+      );
+      await pumpEventQueue();
+
+      expect(stepUp.calls, 1);
+      expect(sent, isA<ActionSucceeded<void>>());
+      expect((wrong as ActionFailed<void>).error, isA<CodeRejectedException>());
+      expect(right, isA<ActionSucceeded<void>>());
+      expect(controller.profile.valueOrNull?.email, 'ana@nuevo.com');
+    });
+
+    test('a declined step-up skips the email change', () async {
+      final controller = AccountOverviewController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(request: RecordingStepUp(answer: false).call),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final result = await controller.requestEmailChange('ana@nuevo.com');
+
+      expect(result, isA<ActionSkipped<void>>());
     });
   });
 }

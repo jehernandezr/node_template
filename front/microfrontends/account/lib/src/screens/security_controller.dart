@@ -45,6 +45,17 @@ final class SecurityController extends ChangeNotifier {
     return result;
   }
 
+  /// Replaces the [current] password with [next] after a step-up.
+  Future<ActionResult<void>> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    if (!await _stepUp.ensure()) return const ActionSkipped();
+    return _runner.run(
+      () => _repository.changePassword(current: current, next: next),
+    );
+  }
+
   /// Generates new recovery codes after a step-up and returns them.
   Future<ActionResult<List<String>>> regenerateCodes() async {
     if (!await _stepUp.ensure()) return const ActionSkipped();

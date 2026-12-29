@@ -279,4 +279,46 @@ class AccountLocalizationsEs extends AccountLocalizations {
 
   @override
   String get evidenceStoredLabel => 'Comprobante guardado';
+
+  @override
+  String get profileRename => 'Cambiar nombre';
+
+  @override
+  String get profileNameLabel => 'Nombre';
+
+  @override
+  String get profileRenamed => 'Nombre actualizado';
+
+  @override
+  String get emailChange => 'Cambiar correo';
+
+  @override
+  String get emailNewLabel => 'Correo nuevo';
+
+  @override
+  String emailCodeMessage(String email) {
+    return 'Te enviamos un código de 6 dígitos a $email. Escríbelo para confirmar el cambio.';
+  }
+
+  @override
+  String get emailChanged => 'Correo actualizado';
+
+  @override
+  String get passwordTitle => 'Contraseña';
+
+  @override
+  String get passwordDescription =>
+      'Cámbiala si crees que otra persona la conoce.';
+
+  @override
+  String get passwordChange => 'Cambiar contraseña';
+
+  @override
+  String get passwordCurrentLabel => 'Contraseña actual';
+
+  @override
+  String get passwordNewLabel => 'Contraseña nueva';
+
+  @override
+  String get passwordChanged => 'Contraseña actualizada';
 }

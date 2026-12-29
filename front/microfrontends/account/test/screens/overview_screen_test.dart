@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/fake_account_repository.dart';
 import 'package:mf_account/src/screens/screens.dart';
@@ -25,6 +26,7 @@ void main() {
         AccountOverviewScreen(
           repository: FakeAccountRepository(),
           onSignOut: () async {},
+          requestStepUp: approveStepUp,
         ),
       ),
     );
@@ -50,6 +52,7 @@ void main() {
         AccountOverviewScreen(
           repository: _FailingRepository(Exception('boom')),
           onSignOut: () async {},
+          requestStepUp: approveStepUp,
         ),
       ),
     );
@@ -69,6 +72,7 @@ void main() {
         AccountOverviewScreen(
           repository: _FailingRepository(testApiError()),
           onSignOut: () async {},
+          requestStepUp: approveStepUp,
         ),
       ),
     );
@@ -93,14 +97,77 @@ void main() {
         AccountOverviewScreen(
           repository: FakeAccountRepository(),
           onSignOut: () async => signOuts++,
+          requestStepUp: approveStepUp,
         ),
       ),
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text(shared.actionSignOut), 100);
+    await tester.ensureVisible(find.text(shared.actionSignOut));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(shared.actionSignOut));
     await tester.pumpAndSettle();
     expect(signOuts, 1);
+  });
+
+  testWidgets('renames the user from the profile card', (tester) async {
+    final es = await loadEs();
+    final shared = await loadSharedEs();
+    await tester.pumpWidget(
+      testApp(
+        AccountOverviewScreen(
+          repository: FakeAccountRepository(),
+          onSignOut: () async {},
+          requestStepUp: approveStepUp,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.profileRename));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Ana María');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(shared.actionSave));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana María'), findsOneWidget);
+    expect(find.text(es.profileRenamed), findsOneWidget);
+  });
+
+  testWidgets('changes the email with the code sent to the new address', (
+    tester,
+  ) async {
+    final es = await loadEs();
+    var stepUps = 0;
+    await tester.pumpWidget(
+      testApp(
+        AccountOverviewScreen(
+          repository: FakeAccountRepository(),
+          onSignOut: () async {},
+          requestStepUp: () async {
+            stepUps++;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.emailChange));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('email-new')), 'ana@nuevo.com');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, es.emailChange).last);
+    await tester.pumpAndSettle();
+    expect(find.text(es.emailCodeMessage('ana@nuevo.com')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('email-code')),
+      FakeAccountRepository.sampleCode,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, es.emailChange).last);
+    await tester.pumpAndSettle();
+    expect(stepUps, 1);
+    expect(find.text('ana@nuevo.com'), findsOneWidget);
+    expect(find.text(es.emailChanged), findsOneWidget);
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {
@@ -109,6 +176,7 @@ void main() {
         AccountOverviewScreen(
           repository: FakeAccountRepository(),
           onSignOut: () async {},
+          requestStepUp: approveStepUp,
         ),
       ),
     );
@@ -125,6 +193,7 @@ void main() {
         AccountOverviewScreen(
           repository: FakeAccountRepository(),
           onSignOut: () async {},
+          requestStepUp: approveStepUp,
         ),
       ),
       widths: const [320, 800, 1280],

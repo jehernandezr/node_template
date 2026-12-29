@@ -19,6 +19,13 @@ final class AccountProfile {
 
   /// Name of the current organization.
   final String tenantName;
+
+  /// This profile with [name] or [email] replaced.
+  AccountProfile copyWith({String? name, String? email}) => AccountProfile(
+    name: name ?? this.name,
+    email: email ?? this.email,
+    tenantName: tenantName,
+  );
 }
 
 /// Two-step verification (MFA) status. [method] is the factor the user has
@@ -182,16 +189,16 @@ final class AgreementNotPendingException implements Exception {
   String toString() => 'Agreement $agreementId is not pending.';
 }
 
-/// The typed code of an agreement was wrong, expired or already used.
-final class AgreementCodeRejectedException implements Exception {
-  /// Thrown when the code for [agreementId] is refused.
-  const AgreementCodeRejectedException(this.agreementId);
+/// A typed emailed code was wrong, expired or already used.
+final class CodeRejectedException implements Exception {
+  /// Thrown when the code for [subject] is refused.
+  const CodeRejectedException(this.subject);
 
-  /// Id of the agreement.
-  final String agreementId;
+  /// What the code confirms: an agreement id or a new email address.
+  final String subject;
 
   @override
-  String toString() => 'The code for agreement $agreementId was refused.';
+  String toString() => 'The code for $subject was refused.';
 }
 
 /// The agreements the user still has to accept and the ones already accepted.

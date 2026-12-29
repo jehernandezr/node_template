@@ -153,6 +153,46 @@ void main() {
       ]);
     });
 
+    test('edits the name, the email and the password', () async {
+      transport
+        ..json(200, {
+          'id': _id,
+          'email': 'ana@example.com',
+          'emailVerifiedAt': null,
+          'displayName': 'Ana María',
+          'locale': 'es',
+          'status': 'active',
+          'homeTenantId': _id,
+          'lastTenantId': null,
+        })
+        ..empty(202)
+        ..empty(204)
+        ..empty(204);
+
+      await repository.updateName('Ana María');
+      await repository.requestEmailChange('ana@new.example.com');
+      await repository.confirmEmailChange('123456');
+      await repository.changePassword(current: 'old-pass', next: 'new-pass');
+
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'PATCH /v1/me',
+        'POST /v1/me/email-changes',
+        'POST /v1/me/email-changes/confirm',
+        'POST /v1/me/password',
+      ]);
+      expect(jsonDecode(transport.requests.first.body!), {
+        'displayName': 'Ana María',
+      });
+    });
+
+    test('a malformed new email never reaches the transport', () async {
+      await expectLater(
+        repository.requestEmailChange('not-an-email'),
+        throwsA(isA<ContractViolationException>()),
+      );
+      expect(transport.requests, isEmpty);
+    });
+
     test('shows the strongest factor and every passkey', () async {
       transport
         ..json(200, {

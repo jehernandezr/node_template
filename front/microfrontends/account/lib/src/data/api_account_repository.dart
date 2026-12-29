@@ -94,6 +94,33 @@ class ApiAccountRepository implements AccountRepository {
   }
 
   @override
+  Future<void> updateName(String name) => client.send(
+    IdentityRoutes.updateProfile,
+    UpdateProfileRequest(displayName: name),
+  );
+
+  @override
+  Future<void> requestEmailChange(String email) => client.send(
+    IdentityRoutes.requestEmailChange,
+    EmailChangeRequest(newEmail: email),
+  );
+
+  @override
+  Future<void> confirmEmailChange(String code) => client.send(
+    IdentityRoutes.confirmEmailChange,
+    EmailChangeConfirmRequest(token: code),
+  );
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => client.send(
+    IdentityRoutes.changePassword,
+    ChangePasswordRequest(currentPassword: current, newPassword: next),
+  );
+
+  @override
   Future<SecurityOverview> loadSecurity() async {
     final mfa = await client.send(IdentityRoutes.listMfaFactors, const Empty());
     final passkeys = await _collect((query) async {

@@ -82,7 +82,6 @@ The owner's decisions for this repository, newest first, and the pending work in
 - Contract routes with no client in the front: 108 of the 181 routes of `package:contracts`.
   - Account: the profile, the password and email changes, removing and untrusting a device, passkeys, TOTP enrollment, recovery codes, MFA recovery and account deletion. The account screens show these as unavailable in live mode.
   - Sign-in pages: sign-up, email verification, password reset, passkey sign-in, accepting an invitation, and listing and switching tenants. `auth` only signs in, verifies a second factor, refreshes, signs out and steps up.
-- Companies page: a signed-in user lists their companies at `/tenants`, switches the session to another one (`POST /v1/me/tenant-switch`, then the access reloads and the shell goes home) and accepts an invitation by its emailed code; the web and mobile bars link to it in live mode.
   - Tenant administration: members, invitations, roles, groups, API keys, service accounts and the tenant settings have no microfrontend.
   - Customers of a business: no staff screen for the customer catalog, rule sets, groups and grants, and no customer-facing front; no decision says whether the template ships one or leaves it to each business.
   - Files: no screen uploads or downloads a file.
@@ -110,6 +109,8 @@ Fixes, in that order:
 - Stale docs and configuration: the ARCHITECTURE sentences, the tasks, billing, notifications and verifier READMEs and code docs are current; the rule table gives `claude.code.15`, `claude.git.4` and `claude.git.5` their checks (ceiling 489); `backend/.env.example` names every configuration variable and `env-example.spec.ts` keeps it so, and `tracked-files.spec.mjs` fails on a tracked `.env` file. The `signing-keys` one-off task stays out of the configuration coverage: it reads two variables, and `service-base.tftest.hcl` already asserts its exact environment.
 - Account in live mode: `GET /v1/me/mfa` lists the caller's second factors, and `mf_account` reads the profile, the tenant name, the factors and passkeys, untrusts devices and regenerates recovery codes over `IdentityRoutes`. With every section served, the per-section capabilities and the "not available" page are gone; only `canRegisterPasskey` stays, false in live mode until the shell has WebAuthn. API errors on the account actions show the message of their code.
 - Sign-in pages: the shell adds sign-up with the emailed verification code and password reset, linked from the login, over `SignUpFlow` and `PasswordResetFlow` in `auth`. Passkey sign-in waits for WebAuthn; invitations and tenant switching come next.
+- Companies page: a signed-in user lists their companies at `/tenants`, switches the session to another one (`POST /v1/me/tenant-switch`, then the access reloads and the shell goes home) and accepts an invitation by its emailed code; the web and mobile bars link to it in live mode.
+- Account edits: the overview changes the display name (`PATCH /v1/me`) and the email, after a step-up, with the code emailed to the new address; security changes the password after a step-up. One `FieldsDialog` in the account widgets asks for the values of every edit and the agreement code.
 
 ## Working agreements
 

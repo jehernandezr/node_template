@@ -65,6 +65,23 @@ void main() {
       expect(controller.overview.valueOrNull!.passkeys, hasLength(2));
     });
 
+    test('changing the password asks for a step-up first', () async {
+      final stepUp = RecordingStepUp();
+      final controller = SecurityController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(request: stepUp.call),
+      );
+      addTearDown(controller.dispose);
+
+      final result = await controller.changePassword(
+        current: 'old-pass',
+        next: 'new-pass',
+      );
+
+      expect(stepUp.calls, 1);
+      expect(result, isA<ActionSucceeded<void>>());
+    });
+
     test('a declined step-up skips adding a passkey', () async {
       final stepUp = RecordingStepUp(answer: false);
       final controller = SecurityController(
