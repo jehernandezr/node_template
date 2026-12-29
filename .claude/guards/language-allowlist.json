@@ -94,6 +94,11 @@
       "file": "front/microfrontends/account/lib/src/shared/constants/account_constants.dart",
       "text": "'es': 'Cuenta'",
       "reason": "menu label in the Spanish locale"
+    },
+    {
+      "file": "front/microfrontends/organization/lib/src/shared/constants/organization_paths.dart",
+      "text": "'es': 'Organización'",
+      "reason": "menu label in the Spanish locale"
     }
   ]
 }

@@ -1,0 +1,53 @@
+{
+  "@@locale": "es",
+  "screenTitle": "Organización",
+  "loadError": "No se pudieron cargar los datos.",
+  "membersEmpty": "La organización no tiene miembros.",
+  "groupsLine": "Grupos: {names}",
+  "@groupsLine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noGroups": "Sin grupos",
+  "groupsLabel": "Grupos",
+  "emailLabel": "Correo",
+  "memberEditGroups": "Cambiar grupos",
+  "memberGroupsUpdated": "Grupos actualizados",
+  "memberRemove": "Quitar de la organización",
+  "memberRemoveMessage": "{name} perderá el acceso a la organización.",
+  "@memberRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Miembro quitado",
+  "invitationsTitle": "Invitaciones",
+  "invitationsEmpty": "No hay invitaciones.",
+  "invite": "Invitar",
+  "invitationSent": "Invitación enviada",
+  "invitationRevoke": "Revocar",
+  "invitationRevoked": "Invitación revocada",
+  "invitationExpires": "Vence el {date}",
+  "@invitationExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationPending": "Pendiente",
+  "invitationAccepted": "Aceptada",
+  "invitationRevokedStatus": "Revocada",
+  "invitationExpired": "Vencida",
+  "settingsTitle": "Ajustes",
+  "settingsName": "Nombre",
+  "settingsSlug": "Identificador",
+  "settingsRegion": "Región",
+  "settingsRename": "Cambiar nombre",
+  "settingsRenamed": "Nombre actualizado"
+}

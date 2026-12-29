@@ -1,0 +1,126 @@
+import 'package:contracts/contracts.dart' show InvitationStatus;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mf_organization/src/data/fake_organization_repository.dart';
+import 'package:mf_organization/src/screens/invitations_controller.dart';
+import 'package:mf_organization/src/screens/members_controller.dart';
+import 'package:mf_organization/src/screens/settings_controller.dart';
+import 'package:mf_organization/src/shared/enums/organization_operation.dart';
+import 'package:shell_core/shell_core.dart';
+import 'package:test_utils/test_utils.dart';
+import 'package:ui/ui.dart';
+
+import '../utils/organization_test_app.dart';
+
+void main() {
+  group(MembersController, () {
+    test('loads the members with the names of their groups', () async {
+      final controller = MembersController(
+        FakeOrganizationRepository(),
+        stepUp: OrganizationTestApp.stepUp(),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start();
+
+      final members = controller.members.valueOrNull!;
+      expect(members.items, hasLength(3));
+      expect(members.groupNames(members.items[1].groupIds), [
+        'Administradores',
+        'Miembros',
+      ]);
+    });
+
+    test('a failed load is an error and a later start recovers', () async {
+      final behavior = DemoBehavior()
+        ..failNext(
+          const FakeFailure(),
+          operation: OrganizationOperation.listGroups,
+        );
+      final controller = MembersController(
+        FakeOrganizationRepository(behavior: behavior),
+        stepUp: OrganizationTestApp.stepUp(),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start();
+      expect(controller.members, isA<AsyncError<Object?>>());
+
+      await controller.start();
+      expect(controller.members.valueOrNull, isNotNull);
+    });
+
+    test('changes groups and removes members after a step-up', () async {
+      final calls = <int>[];
+      final controller = MembersController(
+        FakeOrganizationRepository(),
+        stepUp: OrganizationTestApp.stepUp(calls: calls),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+      final members = controller.members.valueOrNull!.items;
+
+      await controller.setGroups(members[1], const []);
+      await controller.remove(members[2]);
+      await pumpEventQueue();
+
+      expect(calls, hasLength(2));
+      final now = controller.members.valueOrNull!.items;
+      expect(now, hasLength(2));
+      expect(now[1].groupIds, isEmpty);
+    });
+
+    test('a declined step-up changes nothing', () async {
+      final controller = MembersController(
+        FakeOrganizationRepository(),
+        stepUp: OrganizationTestApp.stepUp(answer: false),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final result = await controller.remove(
+        controller.members.valueOrNull!.items.first,
+      );
+      await pumpEventQueue();
+
+      expect(result, isA<ActionSkipped<void>>());
+      expect(controller.members.valueOrNull!.items, hasLength(3));
+    });
+  });
+
+  group(InvitationsController, () {
+    test('invites after a step-up and revokes without one', () async {
+      final calls = <int>[];
+      final controller = InvitationsController(
+        FakeOrganizationRepository(),
+        stepUp: OrganizationTestApp.stepUp(calls: calls),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      await controller.invite('nueva@ejemplo.com', const []);
+      await pumpEventQueue();
+      final pending = controller.invitations.valueOrNull!.items.last;
+      await controller.revoke(pending);
+      await pumpEventQueue();
+
+      expect(calls, hasLength(1));
+      final invitations = controller.invitations.valueOrNull!.items;
+      expect(invitations.first.email, 'nueva@ejemplo.com');
+      expect(invitations.last.status, InvitationStatus.revoked);
+    });
+  });
+
+  group(SettingsController, () {
+    test('renames the organization and reloads it', () async {
+      final controller = SettingsController(FakeOrganizationRepository());
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final result = await controller.rename('Acme');
+      await pumpEventQueue();
+
+      expect(result, isA<ActionSucceeded<void>>());
+      expect(controller.tenant.valueOrNull?.name, 'Acme');
+    });
+  });
+}

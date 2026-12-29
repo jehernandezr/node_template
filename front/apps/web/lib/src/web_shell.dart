@@ -6,6 +6,7 @@ import 'package:mf_backoffice/mf_backoffice.dart'
 import 'package:mf_billing/mf_billing.dart' show billingManifest;
 import 'package:mf_notifications/mf_notifications.dart'
     show notificationsManifest;
+import 'package:mf_organization/mf_organization.dart' show organizationManifest;
 import 'package:mf_reports/mf_reports.dart' show reportsManifest;
 import 'package:mf_tasks/mf_tasks.dart' show tasksManifest;
 import 'package:mf_webhooks/mf_webhooks.dart' show webhooksManifest;
@@ -26,6 +27,7 @@ final List<MicrofrontendManifest> webManifests = [
   assistantManifest,
   billingManifest,
   webhooksManifest,
+  organizationManifest,
   backofficeManifest,
   backofficeLiveManifest,
 ];

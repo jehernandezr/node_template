@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
+import 'package:shell_core/shell_core.dart';
 
 import '../data/account_repository.dart';
 import '../shared/types/account_types.dart';
-import 'step_up_gate.dart';
 
 /// State and actions of the account overview: the profile, its name and its
 /// email, and its deletion. Changing the email and deleting the account ask

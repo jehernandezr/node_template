@@ -1,0 +1,53 @@
+{
+  "@@locale": "en",
+  "screenTitle": "Organization",
+  "loadError": "The data could not be loaded.",
+  "membersEmpty": "The organization has no members.",
+  "groupsLine": "Groups: {names}",
+  "@groupsLine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noGroups": "No groups",
+  "groupsLabel": "Groups",
+  "emailLabel": "Email",
+  "memberEditGroups": "Change groups",
+  "memberGroupsUpdated": "Groups updated",
+  "memberRemove": "Remove from the organization",
+  "memberRemoveMessage": "{name} will lose access to the organization.",
+  "@memberRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Member removed",
+  "invitationsTitle": "Invitations",
+  "invitationsEmpty": "There are no invitations.",
+  "invite": "Invite",
+  "invitationSent": "Invitation sent",
+  "invitationRevoke": "Revoke",
+  "invitationRevoked": "Invitation revoked",
+  "invitationExpires": "Expires on {date}",
+  "@invitationExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationPending": "Pending",
+  "invitationAccepted": "Accepted",
+  "invitationRevokedStatus": "Revoked",
+  "invitationExpired": "Expired",
+  "settingsTitle": "Settings",
+  "settingsName": "Name",
+  "settingsSlug": "Identifier",
+  "settingsRegion": "Region",
+  "settingsRename": "Change name",
+  "settingsRenamed": "Name updated"
+}
