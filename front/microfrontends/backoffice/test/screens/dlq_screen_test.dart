@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart' hide SagaStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/dlq_screen.dart';
@@ -21,7 +22,7 @@ const _queue = 'notifications-tasks-events';
 const _queuePath = '/backoffice/dlq/notifications-tasks-events';
 
 Finder get _redrive => find.byKey(const Key('dlq-redrive'));
-Finder get _confirm => find.byKey(const Key('dlq-redrive-confirm'));
+Finder get _confirm => find.byKey(const Key('reason-confirm'));
 
 void main() {
   late BackofficeHarness harness;
@@ -37,6 +38,21 @@ void main() {
   });
 
   group(DlqScreen, () {
+    testWidgets('the live company list links to the queues', (tester) async {
+      final mounted = await harness.pump(
+        tester,
+        location: '/backoffice',
+        manifest: backofficeLiveManifest,
+        repository: repo,
+      );
+
+      await tester.tap(find.byKey(const Key('tenants-open-dlq')));
+      await tester.pumpAndSettle();
+
+      expect(mounted.location.path, '/backoffice/dlq');
+      expect(find.text('billing-events'), findsOneWidget);
+    });
+
     testWidgets('lists the queues and asks for a selection', (tester) async {
       await harness.pump(tester, location: '/backoffice/dlq', repository: repo);
 
@@ -79,6 +95,8 @@ void main() {
 
       await tester.tap(_redrive);
       await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reason-field')), 'motivo');
+      await tester.pump();
       await tester.tap(_confirm);
       await tester.pumpAndSettle();
 
@@ -105,6 +123,8 @@ void main() {
 
       await tester.tap(_redrive);
       await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reason-field')), 'motivo');
+      await tester.pump();
       await tester.tap(_confirm);
       await tester.pumpAndSettle();
 
@@ -127,6 +147,8 @@ void main() {
 
       await tester.tap(_redrive);
       await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reason-field')), 'motivo');
+      await tester.pump();
       await tester.tap(_confirm);
       await tester.pumpAndSettle();
 

@@ -5,6 +5,7 @@ import 'package:shell_core/shell_core.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'backoffice_repository.dart';
+import 'dead_letters_repository.dart';
 import 'sagas_repository.dart';
 
 /// In-memory repository with fixed seed data. Writes change only this instance.
@@ -13,7 +14,7 @@ import 'sagas_repository.dart';
 /// [DemoBehavior] it receives; each call is tagged with its
 /// [BackofficeOperation] so a failure can target one of them.
 final class FakeBackofficeRepository
-    implements BackofficeRepository, SagasRepository {
+    implements BackofficeRepository, SagasRepository, DeadLettersRepository {
   /// Demo repository with sample data and the failures of [_behavior].
   FakeBackofficeRepository({required this._behavior})
     : _tenants = List.of(_seedTenants),
@@ -121,15 +122,22 @@ final class FakeBackofficeRepository
       );
 
   @override
-  Future<int> redrive(String queue) => _behavior.respond(() {
-    final messages = _queues[queue];
-    if (messages == null) {
-      throw _problem(PlatformErrorCode.resourceNotFound, 'Queue not found');
-    }
-    final moved = messages.length;
-    messages.clear();
-    return moved;
-  }, operation: BackofficeOperation.redrive);
+  Future<int> redrive(String queue, {required String reason}) =>
+      _behavior.respond(() {
+        if (reason.trim().isEmpty) {
+          throw _problem(
+            PlatformErrorCode.validationRequired,
+            'A reason is required',
+          );
+        }
+        final messages = _queues[queue];
+        if (messages == null) {
+          throw _problem(PlatformErrorCode.resourceNotFound, 'Queue not found');
+        }
+        final moved = messages.length;
+        messages.clear();
+        return moved;
+      }, operation: BackofficeOperation.redrive);
 
   static ApiErrorException _problem(PlatformErrorCode code, String title) =>
       ApiErrorException(

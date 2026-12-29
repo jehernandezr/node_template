@@ -1010,7 +1010,7 @@ A tenant's business has its own customers, apart from the staff who run it. The 
 
 ## Company console (PaaS)
 
-The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them, list the companies, suspend, reactivate or move one and act on its stopped sagas, and in the `backoffice` microfrontend the company list (by slug, with search, a status filter, one more page at a time and a notice when the page is partial), the console panel of the tenant detail and the buttons of those actions exist; viewing as a user of the company does not. The microfrontend has one manifest per shell mode. `backofficeManifest` serves the demo shell with every screen. `backofficeLiveManifest` serves the live shell with the screens the backoffice API publishes: the company list at `/backoffice` and `/backoffice/tenants`, and the company page at `/backoffice/tenants/:id`, which shows the console without the plan, users and audit of the demo detail. The overview, sagas and dead-letter queues have no contract yet and stay in the demo shell.
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Partly built: the `describe`, `summary` and saga list calls, the BFF routes that read them, list the companies, suspend, reactivate or move one and act on its stopped sagas, and in the `backoffice` microfrontend the company list (by slug, with search, a status filter, one more page at a time and a notice when the page is partial), the console panel of the tenant detail and the buttons of those actions exist; viewing as a user of the company does not. The microfrontend has one manifest per shell mode. `backofficeManifest` serves the demo shell with every screen. `backofficeLiveManifest` serves the live shell with the screens the backoffice API publishes: the company list at `/backoffice` and `/backoffice/tenants`, and the company page at `/backoffice/tenants/:id`, which shows the console without the plan, users and audit of the demo detail. It also has the sagas of the region at `/backoffice/sagas` and the dead-letter queues at `/backoffice/dlq`, read through the `DeadLetterQueues` port of `@platform/messaging` (`SqsDeadLetterQueues` on AWS, `InMemoryDeadLetterQueues` without it). The overview has no contract yet and stays in the demo shell.
 
 **What a company page shows**
 
@@ -1276,7 +1276,7 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 - Real exponential backoff: the dispatcher computes `base · 2^attempt + jitter` and applies it with `ChangeMessageVisibility`, because SQS on its own retries at a fixed interval.
 - Permanent errors (validation, corrupt message) go straight to the DLQ without spending retries.
-- Each DLQ has an alarm, a backoffice view and inspection and redrive with `StartMessageMoveTask`.
+- Each DLQ has an alarm, a backoffice view and inspection and redrive with `StartMessageMoveTask` (`SqsDeadLetterQueues`, served by backoffice-api under `/v1/dead-letter-queues`; a FIFO queue is redriven message by message).
 
 **Additional guarantees**
 
@@ -2253,8 +2253,8 @@ Every service also runs the outbox relay, the retention of the outbox and of `pr
 
 Every queue in `topology.json` has its DLQ. A message reaches the DLQ when its handler failed with a non-retryable error or ran out of attempts.
 
-1. Read the message from the DLQ and look up its `traceid` in the logs in OpenObserve: the consumer log gives the error code. Its trace may be missing outside `dev`, where traces are sampled.
-2. If the error was transient (a dependency was down), redrive the DLQ to its queue with the SQS console or `aws sqs start-message-move-task`. The consumer processes it only once: `processed_messages` recognizes an already completed message.
+1. Read the message from the DLQ (the backoffice `/backoffice/dlq` page shows the first ones with their error) and look up its `traceid` in the logs in OpenObserve: the consumer log gives the error code. Its trace may be missing outside `dev`, where traces are sampled.
+2. If the error was transient (a dependency was down), redrive the DLQ to its queue from the backoffice page, which asks for a reason, or with the SQS console or `aws sqs start-message-move-task`. The consumer processes it only once: `processed_messages` recognizes an already completed message.
 3. If the error was in the content (`PLATFORM.MESSAGING.INVALID_ENVELOPE`, `IDEMPOTENCY_CONFLICT`), do not redrive it: fix the producer and discard the message.
 
 #### Sagas

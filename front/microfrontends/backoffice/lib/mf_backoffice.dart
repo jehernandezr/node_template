@@ -159,9 +159,9 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
 /// `/backoffice/long-jobs`, the feature flags of each service at
 /// `/backoffice/flags`, the agreements at `/backoffice/agreements`, the
 /// reconciliation exceptions at `/backoffice/reconciliation` and the
-/// unfinished sagas of the region at `/backoffice/sagas`. The overview and
-/// the dead-letter queues stay in the demo shell until the API publishes
-/// them.
+/// unfinished sagas of the region at `/backoffice/sagas` and the dead-letter
+/// queues at `/backoffice/dlq`. The overview stays in the demo shell until
+/// the API publishes it.
 final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
@@ -203,6 +203,24 @@ final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
               build: (scope, params) => screens.BackofficeScreens.sagaDetail(
                 scope,
                 params.require(BackofficePaths.idParam),
+                live: true,
+              ),
+            ),
+          ],
+        ),
+        ScreenRoute.deferred(
+          BackofficePaths.dlqSegment,
+          access: BackofficeAccess.operationsRead,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.dlq(scope, live: true),
+          routes: [
+            ScreenRoute.deferred(
+              ':${BackofficePaths.queueParam}',
+              library: screens.loadLibrary,
+              build: (scope, params) => screens.BackofficeScreens.dlq(
+                scope,
+                queue: params[BackofficePaths.queueParam],
                 live: true,
               ),
             ),

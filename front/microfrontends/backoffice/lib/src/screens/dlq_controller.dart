@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
-import '../data/backoffice_repository.dart';
+import '../data/dead_letters_repository.dart';
 import '../shared/types/backoffice_types.dart';
 
 /// State of the dead-letter queues: the list of queues and, when one is
 /// selected, its messages.
 final class DlqController extends ChangeNotifier {
   /// Controller over [repository], starting on [queue] when given.
-  DlqController(BackofficeRepository repository, {String? queue})
+  DlqController(DeadLettersRepository repository, {String? queue})
     : _repository = repository,
       _queue = queue,
       _queuesLoader = AsyncLoader<List<DeadLetterQueue>>(
@@ -25,7 +25,7 @@ final class DlqController extends ChangeNotifier {
     _runner.addListener(notifyListeners);
   }
 
-  final BackofficeRepository _repository;
+  final DeadLettersRepository _repository;
   final String? _queue;
   final AsyncLoader<List<DeadLetterQueue>> _queuesLoader;
   final AsyncLoader<List<DeadLetterMessage>>? _messagesLoader;
@@ -53,15 +53,18 @@ final class DlqController extends ChangeNotifier {
   Future<void> reloadMessages() =>
       _messagesLoader?.load() ?? Future<void>.value();
 
-  /// Moves every message of [queue] back to its source queue and, on success,
+  /// Moves every message of [queue] back to its source queue, giving [reason]
+  /// for the log, and, on success,
   /// reloads the queues and the messages. Returns how many moved, or
   /// [ActionSkipped] when there is no selected queue.
   ///
   /// Reloads keep the current lists on screen, so the spinner does not replace the rows that were just redriven.
-  Future<ActionResult<int>> redrive() async {
+  Future<ActionResult<int>> redrive(String reason) async {
     final selected = _queue;
     if (selected == null) return const ActionSkipped<int>();
-    final result = await _runner.run(() => _repository.redrive(selected));
+    final result = await _runner.run(
+      () => _repository.redrive(selected, reason: reason),
+    );
     if (result is ActionSucceeded<int>) await _loadAll(keepCurrent: true);
     return result;
   }

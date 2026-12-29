@@ -86,12 +86,18 @@ abstract final class BackofficeScreens {
   );
 
   /// Dead-letter queues, with the messages of [queue] when it is not null.
-  /// The key makes a change of queue build a new screen.
-  static Widget dlq(MicrofrontendScope scope, {String? queue}) => _localized(
+  /// [live] hides the section navigation. The key makes a change of queue
+  /// build a new screen.
+  static Widget dlq(
+    MicrofrontendScope scope, {
+    String? queue,
+    bool live = false,
+  }) => _localized(
     DlqScreen(
       key: ValueKey('dlq:${queue ?? ''}'),
       queue: queue,
-      repository: _repository(scope),
+      showSections: !live,
+      repository: scope.repository(BackofficeData.deadLetters),
     ),
   );
 

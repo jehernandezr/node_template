@@ -56,6 +56,12 @@ class TenantsScreen extends StatelessWidget {
                       label: Text(l10n.navSagas),
                     ),
                     TextButton.icon(
+                      key: const Key('tenants-open-dlq'),
+                      onPressed: () => context.go(BackofficePaths.dlq),
+                      icon: const Icon(Icons.inbox_outlined),
+                      label: Text(l10n.navDlq),
+                    ),
+                    TextButton.icon(
                       key: const Key('tenants-open-jobs'),
                       onPressed: () => context.go(BackofficePaths.jobs),
                       icon: const Icon(Icons.schedule_outlined),
