@@ -156,6 +156,9 @@ class SessionManager {
       ),
     );
     await _adoptResponse(response, generation: generation);
+    if (response.deviceId case final deviceId?) {
+      await _deviceKeys?.rememberDeviceId(deviceId);
+    }
     return response;
   }
 

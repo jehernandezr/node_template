@@ -100,6 +100,7 @@ final class ShellHost {
         backofficeApi: connection?.backofficeApiClient,
         onSignOut: () => host.signOut(),
         onStepUp: () => host.requestStepUp(),
+        onSignDevice: connection?.deviceSigner?.sign,
       ),
     );
     final routes = ShellRoutes(

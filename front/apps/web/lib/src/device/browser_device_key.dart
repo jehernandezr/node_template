@@ -24,6 +24,7 @@ final class BrowserDeviceKey implements DeviceKeyPort {
   static const String _database = 'device-key';
   static const String _store = 'keys';
   static const String _entry = 'device';
+  static const String _idKey = 'device-key.id';
 
   Future<JSObject>? _pair;
 
@@ -48,6 +49,15 @@ final class BrowserDeviceKey implements DeviceKeyPort {
         .toDart;
     return (signature! as JSArrayBuffer).toDart.asUint8List();
   }
+
+  /// The id lives in local storage: it is not secret, the key proves the
+  /// device.
+  @override
+  Future<String?> deviceId() async => web.window.localStorage.getItem(_idKey);
+
+  @override
+  Future<void> rememberDeviceId(String deviceId) async =>
+      web.window.localStorage.setItem(_idKey, deviceId);
 
   Future<JSObject> _keyPair() => _pair ??= _loadOrCreate();
 

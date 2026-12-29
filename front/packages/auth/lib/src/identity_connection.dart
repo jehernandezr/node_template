@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'api_auth_repository.dart';
 import 'backoffice_tokens.dart';
+import 'device_signer.dart';
 import 'ports.dart';
 import 'session_manager.dart';
 import 'session_transport.dart';
@@ -98,6 +99,7 @@ final class IdentityConnection {
       loadAccess: () =>
           apiClient.send(IdentityRoutes.getSessionAccess, const Empty()),
       transport: transport,
+      deviceSigner: deviceKeys == null ? null : DeviceSigner(deviceKeys),
     );
   }
 
@@ -110,6 +112,7 @@ final class IdentityConnection {
     required this._loadAccess,
     this.backofficeApiClient,
     this._transport,
+    this.deviceSigner,
   }) {
     _lastState = sessionManager.state;
     _states = sessionManager.states.listen(_onState);
@@ -129,6 +132,10 @@ final class IdentityConnection {
 
   /// Session and tokens.
   final SessionManager sessionManager;
+
+  /// Signer of the requests this device sends with its key, or null when the
+  /// platform has no device key.
+  final DeviceSigner? deviceSigner;
 
   /// API client with the session.
   ///

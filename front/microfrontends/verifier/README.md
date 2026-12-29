@@ -9,8 +9,8 @@ its context, a countdown and the "No fui yo" action.
 - Entry: `VerifierScreens.main(scope)` (`lib/src/screens/verifier_screens.dart`). It gets the
   repository with `scope.repository(VerifierData.repository)`: one repository per user and
   tenant, which the scope closes when it ends.
-- Data: `VerifierData` (`lib/src/data/verifier_data.dart`) provides `VerifierRepository`. Only
-  `FakeVerifierRepository` exists, for demo mode.
+- Data: `VerifierData` (`lib/src/data/verifier_data.dart`) provides `VerifierRepository`:
+  `FakeVerifierRepository` in demo mode and `ApiVerifierRepository` in live mode.
 - Controller: `VerifierController` (`lib/src/screens/verifier_controller.dart`) follows the pending
   challenge, denies it and exposes a sealed state `VerifierState`
   (`lib/src/screens/verifier_state.dart`): loading, no challenge, challenge, denying, blocked or
@@ -27,12 +27,14 @@ its context, a countdown and the "No fui yo" action.
 
 ## Device key
 
-The device key is the `DeviceKeyPort` port from `auth`. The verifier only serves
-demo mode (`modes: {ShellMode.demo}`): the device approval routes of `identity` take requests
-signed by the device key, and the native key adapters do not exist yet (decisions item 17), so the
-in-memory repository signs with `DemoDeviceKey`, which never reaches a real server. With those
-adapters, the real repository will receive the shell's adapter (Secure Enclave, Keystore or
-WebCrypto) and the manifest will also declare `ShellMode.live`.
+The device key is the `DeviceKeyPort` port from `auth`. The MFA verification that registers the
+key answers the id the device signs with, and the key adapter keeps it. In live mode
+`ApiVerifierRepository` pulls the approvals of this device every `verifierPullInterval` and denies
+them, each request signed through `ShellServices.signDeviceRequest` (`DeviceSigner` in `auth`);
+the pull carries the code, so the device shows it as is. The web shell has a key
+(`BrowserDeviceKey`, WebCrypto); the mobile shell has none until the native adapters exist
+(decisions item 17), so there the verifier has nothing to pull. Demo mode signs with
+`DemoDeviceKey`, which never reaches a real server.
 
 The manifest accepts the `verifier?challenge=<id>` link (`deepLinks`).
 

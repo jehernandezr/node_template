@@ -95,4 +95,10 @@ abstract interface class DeviceKeyPort {
 
   /// Signs [data] with the device private key.
   Future<List<int>> sign(List<int> data);
+
+  /// Id the server gave this device at its last registration, or null.
+  Future<String?> deviceId();
+
+  /// Keeps [deviceId], the id the server gave this device, for later starts.
+  Future<void> rememberDeviceId(String deviceId);
 }

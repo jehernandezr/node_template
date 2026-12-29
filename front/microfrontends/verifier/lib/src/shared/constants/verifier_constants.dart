@@ -30,3 +30,7 @@ const Duration verifierTick = Duration(seconds: 1);
 /// Seconds left at which the countdown announces that the code is about to
 /// expire. It announces once, not every second.
 const int verifierWarningSeconds = 10;
+
+/// How often the live repository asks the identity service for approvals,
+/// until push notifications wake it.
+const Duration verifierPullInterval = Duration(seconds: 5);
