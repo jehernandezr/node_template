@@ -46,9 +46,6 @@ enum SagaStatus {
   /// Running its steps.
   running,
 
-  /// Waiting for the reply of a step.
-  waitingReply,
-
   /// Paused before retrying a step.
   suspended,
 
@@ -90,6 +87,9 @@ enum SagaStepStatus {
 
   /// Answered with an error.
   failed,
+
+  /// Timed out or answered something unexpected: it may have applied.
+  uncertain,
 }
 
 /// Manual actions an operator can apply to a saga. Each one needs a reason.
@@ -127,9 +127,6 @@ enum BackofficeOperation {
 
   /// Loading one saga.
   saga,
-
-  /// Loading the audit of a saga.
-  sagaAudit,
 
   /// Applying a manual action to a saga.
   applySagaAction,

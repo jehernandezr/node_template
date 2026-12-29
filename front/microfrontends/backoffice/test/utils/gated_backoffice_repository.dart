@@ -2,16 +2,19 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/sagas_repository.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:mf_backoffice/src/shared/types/backoffice_types.dart';
 
 /// Forwards every call to [_inner], records the order in which calls start
 /// and can hold the answer of a call until the test releases it. It controls
 /// the order of responses and proves that two loads run in parallel.
-final class GatedBackofficeRepository implements BackofficeRepository {
+final class GatedBackofficeRepository
+    implements BackofficeRepository, SagasRepository {
   GatedBackofficeRepository(this._inner);
 
-  final BackofficeRepository _inner;
+  final FakeBackofficeRepository _inner;
   final Map<BackofficeOperation, Queue<Completer<void>>> _gates = {};
   final List<BackofficeOperation> _started = [];
 
@@ -64,18 +67,13 @@ final class GatedBackofficeRepository implements BackofficeRepository {
       _call(BackofficeOperation.saga, () => _inner.saga(id));
 
   @override
-  Future<List<AuditEntry>> sagaAudit(String sagaId) =>
-      _call(BackofficeOperation.sagaAudit, () => _inner.sagaAudit(sagaId));
-
-  @override
   Future<void> applySagaAction({
-    required String sagaId,
+    required Saga saga,
     required SagaManualAction action,
     required String reason,
   }) => _call(
     BackofficeOperation.applySagaAction,
-    () =>
-        _inner.applySagaAction(sagaId: sagaId, action: action, reason: reason),
+    () => _inner.applySagaAction(saga: saga, action: action, reason: reason),
   );
 
   @override

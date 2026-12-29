@@ -1,16 +1,19 @@
-import 'package:contracts/contracts.dart' hide SagaStatus;
+import 'package:contracts/contracts.dart'
+    hide SagaStatus, SagaStep, SagaStepStatus;
 import 'package:shell_core/shell_core.dart';
 
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'backoffice_repository.dart';
+import 'sagas_repository.dart';
 
 /// In-memory repository with fixed seed data. Writes change only this instance.
 ///
 /// Latency, scheduled failures, the clock and the disposal state come from the
 /// [DemoBehavior] it receives; each call is tagged with its
 /// [BackofficeOperation] so a failure can target one of them.
-final class FakeBackofficeRepository implements BackofficeRepository {
+final class FakeBackofficeRepository
+    implements BackofficeRepository, SagasRepository {
   /// Demo repository with sample data and the failures of [_behavior].
   FakeBackofficeRepository({required this._behavior})
     : _tenants = List.of(_seedTenants),
@@ -18,16 +21,12 @@ final class FakeBackofficeRepository implements BackofficeRepository {
         for (final e in _seedTenantAudit.entries) e.key: List.of(e.value),
       },
       _sagas = List.of(_seedSagas),
-      _sagaAudit = {
-        for (final e in _seedSagaAudit.entries) e.key: List.of(e.value),
-      },
       _queues = {for (final e in _seedQueues.entries) e.key: List.of(e.value)};
 
   final DemoBehavior _behavior;
   final List<Tenant> _tenants;
   final Map<String, List<AuditEntry>> _tenantAudit;
   final List<Saga> _sagas;
-  final Map<String, List<AuditEntry>> _sagaAudit;
   final Map<String, List<DeadLetterMessage>> _queues;
 
   /// Whether the scope already released this repository.
@@ -80,53 +79,29 @@ final class FakeBackofficeRepository implements BackofficeRepository {
   }, operation: BackofficeOperation.saga);
 
   @override
-  Future<List<AuditEntry>> sagaAudit(String sagaId) => _behavior.respond(
-    () => _newestFirst(_sagaAudit[sagaId] ?? const []),
-    operation: BackofficeOperation.sagaAudit,
-  );
-
-  @override
   Future<void> applySagaAction({
-    required String sagaId,
+    required Saga saga,
     required SagaManualAction action,
     required String reason,
   }) => _behavior.respond(() {
-    final trimmed = reason.trim();
-    if (trimmed.isEmpty) {
+    if (reason.trim().isEmpty) {
       throw _problem(
         PlatformErrorCode.validationRequired,
         'A reason is required',
       );
     }
-    final index = _sagas.indexWhere((s) => s.id == sagaId);
+    final index = _sagas.indexWhere((s) => s.id == saga.id);
     if (index == -1) {
       throw _problem(PlatformErrorCode.resourceNotFound, 'Saga not found');
     }
-
-    final saga = _sagas[index];
-    final next = switch (action) {
-      SagaManualAction.retryStep => saga.copyWith(status: SagaStatus.running),
-      SagaManualAction.forceCompensation => saga.copyWith(
-        status: SagaStatus.compensating,
-      ),
-      SagaManualAction.markResolved => saga.copyWith(
-        status: SagaStatus.completed,
-      ),
-    };
-    final now = _behavior.now();
-    _sagas[index] = next.copyWith(updatedAt: now);
-    _sagaAudit
-        .putIfAbsent(sagaId, () => [])
-        .add(
-          AuditEntry(
-            occurredAt: now,
-            actor: _operator,
-            action: 'saga.${action.name}',
-            entity: 'saga:$sagaId',
-            traceId: saga.traceId,
-            detail: trimmed,
-          ),
-        );
+    _sagas[index] = _sagas[index].copyWith(
+      status: switch (action) {
+        SagaManualAction.retryStep => SagaStatus.running,
+        SagaManualAction.forceCompensation => SagaStatus.compensating,
+        SagaManualAction.markResolved => SagaStatus.resolved,
+      },
+      updatedAt: _behavior.now(),
+    );
   }, operation: BackofficeOperation.applySagaAction);
 
   @override
@@ -168,8 +143,6 @@ final class FakeBackofficeRepository implements BackofficeRepository {
 
   static List<AuditEntry> _newestFirst(List<AuditEntry> entries) =>
       List.of(entries)..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
-
-  static const _operator = 'operador.soporte';
 }
 
 final _t0 = DateTime(2026, 11, 10, 14, 5);
@@ -373,7 +346,7 @@ final List<Saga> _seedSagas = [
   Saga(
     id: 's-105',
     type: 'TenantOnboarding',
-    status: SagaStatus.waitingReply,
+    status: SagaStatus.running,
     tenantId: 't-005',
     traceId: 'e5f60718293a4b5c6d7e8f90123456ab',
     updatedAt: DateTime(2026, 11, 11, 7, 58),
@@ -393,18 +366,6 @@ final List<Saga> _seedSagas = [
     ],
   ),
 ];
-
-final Map<String, List<AuditEntry>> _seedSagaAudit = {
-  's-104': [
-    AuditEntry(
-      occurredAt: DateTime(2026, 11, 11, 3, 16),
-      actor: 'sistema',
-      action: 'saga.compensation_failed',
-      entity: 'saga:s-104',
-      traceId: 'd4e5f60718293a4b5c6d7e8f9012345a',
-    ),
-  ],
-};
 
 final Map<String, List<DeadLetterMessage>> _seedQueues = {
   'notifications-tasks-events': [

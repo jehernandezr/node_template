@@ -244,11 +244,22 @@ export class TypeOrmSagaStore extends SagaStore {
   }
 
   /** The unfinished sagas of the store's tenant, newest first, from every shard of the set. */
-  override async unsettled(limit: number): Promise<SagaInstance[]> {
-    const tenantId = this.tenantId();
+  override unsettled(limit: number): Promise<SagaInstance[]> {
+    return this.unsettledWhere({ tenantId: this.tenantId() }, limit);
+  }
+
+  /** The unfinished sagas of every tenant, newest first, from every shard of the set. */
+  override unsettledInRegion(limit: number): Promise<SagaInstance[]> {
+    return this.unsettledWhere({}, limit);
+  }
+
+  private async unsettledWhere(
+    scope: { tenantId?: string },
+    limit: number,
+  ): Promise<SagaInstance[]> {
     const outcome = await this.deps.database.everyShard((manager) =>
       manager.find(SagaInstanceEntity, {
-        where: { tenantId, status: Not(In([...SETTLED_STATUSES])) },
+        where: { ...scope, status: Not(In([...SETTLED_STATUSES])) },
         order: { createdAt: 'DESC', id: 'DESC' },
         take: limit,
       }),

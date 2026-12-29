@@ -204,6 +204,223 @@
         },
         "required": ["sagaId", "status"],
         "description": "The saga after the intervention."
+      },
+      "RegionSaga": {
+        "type": "object",
+        "properties": {
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "type": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "suspended",
+              "compensating",
+              "completed",
+              "compensated",
+              "compensation_failed",
+              "requires_intervention",
+              "resolved"
+            ]
+          },
+          "direction": { "type": "string", "enum": ["forward", "compensate"] },
+          "currentStep": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastErrorCode": {
+            "anyOf": [
+              { "type": "string", "minLength": 1, "maxLength": 120 },
+              { "type": "null" }
+            ]
+          },
+          "startedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "updatedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "tenantId": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "sagaId",
+          "type",
+          "status",
+          "direction",
+          "currentStep",
+          "attempts",
+          "lastErrorCode",
+          "startedAt",
+          "updatedAt",
+          "tenantId"
+        ],
+        "additionalProperties": false,
+        "description": "An unfinished saga of the region with its tenant, null outside any tenant."
+      },
+      "RegionSagas": {
+        "type": "object",
+        "properties": {
+          "sagas": {
+            "maxItems": 50,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RegionSaga" }
+          }
+        },
+        "required": ["sagas"],
+        "additionalProperties": false,
+        "description": "The unfinished sagas of every tenant, newest first."
+      },
+      "SagaStep": {
+        "type": "object",
+        "properties": {
+          "stepIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "call": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "direction": { "type": "string", "enum": ["forward", "compensate"] },
+          "status": {
+            "type": "string",
+            "enum": ["dispatched", "succeeded", "failed", "uncertain"]
+          },
+          "errorCode": {
+            "anyOf": [
+              { "type": "string", "minLength": 1, "maxLength": 120 },
+              { "type": "null" }
+            ]
+          },
+          "startedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "stepIndex",
+          "call",
+          "direction",
+          "status",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ],
+        "additionalProperties": false,
+        "description": "One entry of a saga step journal."
+      },
+      "SagaDetail": {
+        "type": "object",
+        "properties": {
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "type": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "suspended",
+              "compensating",
+              "completed",
+              "compensated",
+              "compensation_failed",
+              "requires_intervention",
+              "resolved"
+            ]
+          },
+          "direction": { "type": "string", "enum": ["forward", "compensate"] },
+          "currentStep": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastErrorCode": {
+            "anyOf": [
+              { "type": "string", "minLength": 1, "maxLength": 120 },
+              { "type": "null" }
+            ]
+          },
+          "startedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "updatedAt": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Timestamp"
+          },
+          "tenantId": {
+            "anyOf": [
+              {
+                "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+              },
+              { "type": "null" }
+            ]
+          },
+          "traceId": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+              { "type": "null" }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SagaStep" }
+          }
+        },
+        "required": [
+          "sagaId",
+          "type",
+          "status",
+          "direction",
+          "currentStep",
+          "attempts",
+          "lastErrorCode",
+          "startedAt",
+          "updatedAt",
+          "tenantId",
+          "traceId",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "A saga with its trace and its step journal, in run order."
+      },
+      "SagaDetailLookup": {
+        "type": "object",
+        "properties": {
+          "saga": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/SagaDetail" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["saga"],
+        "additionalProperties": false,
+        "description": "A saga with its steps, or null when it does not exist."
       }
     },
     "securitySchemes": {

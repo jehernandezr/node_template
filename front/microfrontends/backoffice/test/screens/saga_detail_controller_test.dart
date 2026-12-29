@@ -1,6 +1,5 @@
-import 'dart:async';
-
-import 'package:contracts/contracts.dart' hide SagaStatus;
+import 'package:contracts/contracts.dart'
+    hide SagaStatus, SagaStep, SagaStepStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/screens/saga_detail_controller.dart';
@@ -24,27 +23,15 @@ void main() {
   });
 
   group(SagaDetailController, () {
-    test('loads the saga and its audit log in parallel', () async {
-      final gated = GatedBackofficeRepository(fake);
-      final sagaGate = gated.holdNext(BackofficeOperation.saga);
-      final auditGate = gated.holdNext(BackofficeOperation.sagaAudit);
-      final controller = SagaDetailController(gated, sagaId: 's-102');
+    test('loads the saga with its steps', () async {
+      final controller = SagaDetailController(fake, sagaId: 's-102');
       addTearDown(controller.dispose);
 
-      unawaited(controller.start());
-      await pumpEventQueue();
+      await controller.start();
 
-      expect(gated.started, [
-        BackofficeOperation.saga,
-        BackofficeOperation.sagaAudit,
-      ]);
-
-      sagaGate.complete();
-      auditGate.complete();
-      await pumpEventQueue();
-
-      final data = (controller.detail as AsyncData<SagaWithAudit>).value;
-      expect(data.saga?.id, 's-102');
+      final saga = (controller.detail as AsyncData<Saga?>).value;
+      expect(saga?.id, 's-102');
+      expect(saga?.steps, isNotEmpty);
     });
 
     test('an unknown saga loads with a null saga', () async {
@@ -53,25 +40,24 @@ void main() {
 
       await controller.start();
 
-      final data = (controller.detail as AsyncData<SagaWithAudit>).value;
-      expect(data.saga, isNull);
+      expect((controller.detail as AsyncData<Saga?>).value, isNull);
     });
 
-    test('applying a valid action completes the saga and audits it', () async {
+    test('resolving the saga reloads it resolved at the clock time', () async {
       final controller = SagaDetailController(fake, sagaId: 's-102');
       addTearDown(controller.dispose);
       await controller.start();
 
       final result = await controller.apply(
+        _loaded(controller),
         SagaManualAction.markResolved,
         'ok',
       );
 
       expect(result, isA<ActionSucceeded<void>>());
-      final data = (controller.detail as AsyncData<SagaWithAudit>).value;
-      expect(data.saga?.status, SagaStatus.completed);
-      expect(data.audit.first.detail, 'ok');
-      expect(data.audit.first.occurredAt, clock.now());
+      final saga = _loaded(controller);
+      expect(saga.status, SagaStatus.resolved);
+      expect(saga.updatedAt, clock.now());
     });
 
     test(
@@ -82,6 +68,7 @@ void main() {
         await controller.start();
 
         final result = await controller.apply(
+          _loaded(controller),
           SagaManualAction.markResolved,
           '   ',
         );
@@ -93,7 +80,7 @@ void main() {
           (error as ApiErrorException).problem.code,
           PlatformErrorCode.validationRequired.code,
         );
-        expect(controller.detail, isA<AsyncData<SagaWithAudit>>());
+        expect(controller.detail, isA<AsyncData<Saga?>>());
       },
     );
 
@@ -107,6 +94,7 @@ void main() {
       await controller.start();
 
       final result = await controller.apply(
+        _loaded(controller),
         SagaManualAction.retryStep,
         'reintento',
       );
@@ -121,10 +109,15 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final first = controller.apply(SagaManualAction.retryStep, 'primero');
+      final first = controller.apply(
+        _loaded(controller),
+        SagaManualAction.retryStep,
+        'primero',
+      );
 
       expect(controller.isBusy, isTrue);
       final second = await controller.apply(
+        _loaded(controller),
         SagaManualAction.markResolved,
         'segundo',
       );
@@ -141,7 +134,11 @@ void main() {
       final controller = SagaDetailController(gated, sagaId: 's-102');
       await controller.start();
 
-      final pending = controller.apply(SagaManualAction.retryStep, 'motivo');
+      final pending = controller.apply(
+        _loaded(controller),
+        SagaManualAction.retryStep,
+        'motivo',
+      );
       controller.dispose();
       gate.complete();
 
@@ -149,3 +146,6 @@ void main() {
     });
   });
 }
+
+Saga _loaded(SagaDetailController controller) =>
+    (controller.detail as AsyncData<Saga?>).value!;

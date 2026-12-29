@@ -50,6 +50,12 @@ class TenantsScreen extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   children: [
                     TextButton.icon(
+                      key: const Key('tenants-open-sagas'),
+                      onPressed: () => context.go(BackofficePaths.sagas),
+                      icon: const Icon(Icons.account_tree_outlined),
+                      label: Text(l10n.navSagas),
+                    ),
+                    TextButton.icon(
                       key: const Key('tenants-open-jobs'),
                       onPressed: () => context.go(BackofficePaths.jobs),
                       icon: const Icon(Icons.schedule_outlined),

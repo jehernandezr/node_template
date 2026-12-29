@@ -3,32 +3,37 @@ import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 import 'package:utils/utils.dart' show formatDateTime;
 
-import '../data/backoffice_repository.dart';
+import '../data/sagas_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import '../shared/constants/backoffice_access.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 import 'async_sliver.dart';
-import 'audit_timeline.dart';
 import 'backoffice_page.dart';
 import 'saga_detail_controller.dart';
 import 'reason_dialog.dart';
 import 'sliver_gap.dart';
 
-/// Saga detail: step timeline, manual actions (each with a reason) and audit.
+/// Saga detail: step timeline and manual actions, each with a reason. The
+/// backend logs who acted and why.
 ///
-/// The manual actions appear only for `superAdmin` and `support`.
+/// The manual actions appear only for `superAdmin` and `support`, and only on
+/// a saga that belongs to a company.
 class SagaDetailScreen extends StatelessWidget {
-  /// Detail of one saga with its steps, audit and manual actions.
+  /// Detail of one saga with its steps and manual actions.
   const SagaDetailScreen({
     super.key,
     required this.repository,
     required this.sagaId,
+    this.showSections = true,
   });
 
   /// Data source of the screen.
-  final BackofficeRepository repository;
+  final SagasRepository repository;
+
+  /// Whether the section navigation shows.
+  final bool showSections;
 
   /// Id of the saga shown.
   final String sagaId;
@@ -41,12 +46,13 @@ class SagaDetailScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.sagaDetailTitle,
+        showSections: showSections,
         slivers: [
-          AsyncSliver<SagaWithAudit>(
+          AsyncSliver<Saga?>(
             value: controller.detail,
             onRetry: controller.start,
-            data: (data) => [
-              _SagaDetailSlivers(data: data, controller: controller),
+            data: (saga) => [
+              _SagaDetailSlivers(saga: saga, controller: controller),
             ],
           ),
         ],
@@ -56,16 +62,16 @@ class SagaDetailScreen extends StatelessWidget {
 }
 
 class _SagaDetailSlivers extends StatelessWidget {
-  const _SagaDetailSlivers({required this.data, required this.controller});
+  const _SagaDetailSlivers({required this.saga, required this.controller});
 
-  final SagaWithAudit data;
+  final Saga? saga;
   final SagaDetailController controller;
 
   @override
   Widget build(BuildContext context) {
     final l10n = BackofficeLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final saga = data.saga;
+    final saga = this.saga;
     if (saga == null) {
       return SliverToBoxAdapter(
         child: EmptyState(
@@ -95,21 +101,13 @@ class _SagaDetailSlivers extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) => _StepTile(step: saga.steps[index]),
           ),
-        SliverToBoxAdapter(
-          child: AccessGate(
-            rule: BackofficeAccess.operationsWrite,
-            child: _ManualActions(controller: controller),
+        if (saga.tenantId != null)
+          SliverToBoxAdapter(
+            child: AccessGate(
+              rule: BackofficeAccess.operationsWrite,
+              child: _ManualActions(saga: saga, controller: controller),
+            ),
           ),
-        ),
-        const SliverGap(AppSpacing.lg),
-        SliverToBoxAdapter(
-          child: Semantics(
-            header: true,
-            child: Text(l10n.auditTitle, style: textTheme.titleMedium),
-          ),
-        ),
-        const SliverGap(AppSpacing.sm),
-        AuditTimeline(entries: data.audit),
       ],
     );
   }
@@ -142,7 +140,7 @@ class _SagaSummary extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.sagaTypeLine(saga.type)),
-          Text(l10n.sagaTenantLine(saga.tenantId)),
+          Text(l10n.sagaTenantLine(saga.tenantId ?? l10n.valueNone)),
           Text(
             l10n.sagaCurrentStepLine(saga.currentOperation ?? l10n.valueNone),
           ),
@@ -151,10 +149,11 @@ class _SagaSummary extends StatelessWidget {
               formatDateTime(saga.updatedAt, locale: context.localeTag),
             ),
           ),
-          SelectableText(
-            l10n.traceIdLine(saga.traceId),
-            style: textTheme.labelSmall,
-          ),
+          if (saga.traceId case final traceId?)
+            SelectableText(
+              l10n.traceIdLine(traceId),
+              style: textTheme.labelSmall,
+            ),
         ],
       ),
     );
@@ -202,8 +201,9 @@ class _StepTile extends StatelessWidget {
 }
 
 class _ManualActions extends StatelessWidget {
-  const _ManualActions({required this.controller});
+  const _ManualActions({required this.saga, required this.controller});
 
+  final Saga saga;
   final SagaDetailController controller;
 
   @override
@@ -245,7 +245,7 @@ class _ManualActions extends StatelessWidget {
       ),
     );
     if (reason == null || !context.mounted) return;
-    final result = await controller.apply(action, reason);
+    final result = await controller.apply(saga, action, reason);
     if (!context.mounted) return;
     showActionResult(
       context,

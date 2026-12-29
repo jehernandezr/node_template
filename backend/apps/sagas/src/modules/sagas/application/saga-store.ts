@@ -107,6 +107,13 @@ export abstract class SagaStore {
   abstract unsettled(limit: number): Promise<SagaInstance[]>;
 
   /**
+   * Sagas of every tenant that have not finished, with the same order as `unsettled`. It walks every shard.
+   * @param limit Maximum instances.
+   * @returns The instances.
+   */
+  abstract unsettledInRegion(limit: number): Promise<SagaInstance[]>;
+
+  /**
    * Takes the lease for `token` until `until` if it is free or expired.
    * @param id Saga id.
    * @param token Token of the run.

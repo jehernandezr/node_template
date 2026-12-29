@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:contracts/contracts.dart' hide SagaStatus;
+import 'package:contracts/contracts.dart'
+    hide SagaStatus, SagaStep, SagaStepStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
@@ -81,27 +82,24 @@ void main() {
       await expectLater(repo.overview(), throwsA(isA<DemoDisposedException>()));
     });
 
-    test(
-      'a saga action is audited with the clock time and the reason',
-      () async {
-        clock.advance(const Duration(hours: 3));
+    test('a saga action changes its status at the clock time', () async {
+      clock.advance(const Duration(hours: 3));
 
-        await repo.applySagaAction(
-          sagaId: 's-102',
-          action: SagaManualAction.markResolved,
-          reason: 'ok',
-        );
+      await repo.applySagaAction(
+        saga: (await repo.saga('s-102'))!,
+        action: SagaManualAction.markResolved,
+        reason: 'ok',
+      );
 
-        final audit = await repo.sagaAudit('s-102');
-        expect(audit.first.occurredAt, clock.now());
-        expect(audit.first.detail, 'ok');
-      },
-    );
+      final saga = await repo.saga('s-102');
+      expect(saga?.status, SagaStatus.resolved);
+      expect(saga?.updatedAt, clock.now());
+    });
 
     test('a blank reason is rejected with a validation code', () async {
       await expectLater(
         repo.applySagaAction(
-          sagaId: 's-102',
+          saga: (await repo.saga('s-102'))!,
           action: SagaManualAction.retryStep,
           reason: '   ',
         ),
@@ -118,7 +116,14 @@ void main() {
     test('an unknown saga is reported as not found', () async {
       await expectLater(
         repo.applySagaAction(
-          sagaId: 'no-existe',
+          saga: Saga(
+            id: 'no-existe',
+            type: 'TenantOnboarding',
+            status: SagaStatus.requiresIntervention,
+            tenantId: 't-001',
+            steps: const [],
+            updatedAt: clock.now(),
+          ),
           action: SagaManualAction.markResolved,
           reason: 'ok',
         ),

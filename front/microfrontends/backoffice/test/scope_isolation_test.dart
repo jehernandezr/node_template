@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/sagas_repository.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
@@ -19,21 +20,21 @@ void main() {
     final first = harness.newScope();
     final second = harness.newScope();
 
-    BackofficeRepository create(ShellServices _) =>
+    SagasRepository create(ShellServices _) =>
         FakeBackofficeRepository(behavior: DemoBehavior());
-    final repoFirst = first.get<BackofficeRepository>(create);
-    final repoSecond = second.get<BackofficeRepository>(create);
+    final repoFirst = first.get<SagasRepository>(create);
+    final repoSecond = second.get<SagasRepository>(create);
 
-    expect(identical(first.get<BackofficeRepository>(create), repoFirst), true);
+    expect(identical(first.get<SagasRepository>(create), repoFirst), true);
     expect(identical(repoFirst, repoSecond), isFalse);
 
     await repoFirst.applySagaAction(
-      sagaId: 's-102',
+      saga: (await repoFirst.saga('s-102'))!,
       action: SagaManualAction.markResolved,
       reason: 'Resolved by support',
     );
 
-    expect((await repoFirst.saga('s-102'))?.status, SagaStatus.completed);
+    expect((await repoFirst.saga('s-102'))?.status, SagaStatus.resolved);
     expect(
       (await repoSecond.saga('s-102'))?.status,
       SagaStatus.requiresIntervention,
@@ -65,9 +66,9 @@ void main() {
   ) async {
     final previous = harness.newScope();
     final resolved = FakeBackofficeRepository(behavior: DemoBehavior());
-    previous.get<BackofficeRepository>((_) => resolved);
+    previous.get<SagasRepository>((_) => resolved);
     await resolved.applySagaAction(
-      sagaId: 's-102',
+      saga: (await resolved.saga('s-102'))!,
       action: SagaManualAction.markResolved,
       reason: 'Resuelto',
     );
@@ -77,14 +78,14 @@ void main() {
       location: '/backoffice/sagas/s-102',
       scope: previous,
     );
-    expect(find.text(_es.sagaStatusCompleted), findsOneWidget);
+    expect(find.text(_es.sagaStatusResolved), findsOneWidget);
 
     await harness.pump(
       tester,
       location: '/backoffice/sagas/s-102',
       scope: harness.newScope(),
     );
-    expect(find.text(_es.sagaStatusCompleted), findsNothing);
+    expect(find.text(_es.sagaStatusResolved), findsNothing);
     expect(find.text(_es.sagaStatusRequiresIntervention), findsOneWidget);
   });
 }

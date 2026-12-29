@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import type { TenantDirectoryRef, TenantSagas } from '@contracts/platform';
 import {
+  DescribeSagaRpc,
   GetSagaRpc,
   InterveneSagaRpc,
+  ListRegionSagasRpc,
   SagasTenantSagasRpc,
   type GetSagaRequest,
   type InterveneSagaRequest,
+  type RegionSagas,
+  type SagaDetailLookup,
   type SagaInterventionResult,
   type SagaLookup,
 } from '@contracts/sagas';
@@ -17,8 +21,8 @@ import { ListUnsettledSagasUseCase } from '../application/list-unsettled-sagas.u
 import { ReadSagaUseCase } from '../application/read-saga.use-case.ts';
 
 /**
- * Internal RPCs of the sagas service: one saga by its id, the unsettled sagas of a tenant and an operator's decision on
- * a stopped one.
+ * Internal RPCs of the sagas service: one saga by its id, the unsettled sagas of a tenant or of the region, one saga
+ * with its steps and an operator's decision on a stopped one.
  */
 @Injectable()
 export class SagasInternalHandler {
@@ -67,6 +71,29 @@ export class SagasInternalHandler {
   ): Promise<HandlerResult<TenantSagas>> {
     return {
       outcome: RpcOutcome.success(await this.unsettled.execute(input)),
+    };
+  }
+
+  /**
+   * Lists the unfinished sagas of every tenant, for the backoffice.
+   * @returns The sagas with their tenant, newest first.
+   */
+  @InternalHandler(ListRegionSagasRpc)
+  async listRegion(): Promise<HandlerResult<RegionSagas>> {
+    return { outcome: RpcOutcome.success(await this.unsettled.region()) };
+  }
+
+  /**
+   * Reads a saga with its trace and steps, for the backoffice.
+   * @param input Saga id.
+   * @returns The saga, or `null` inside when it does not exist.
+   */
+  @InternalHandler(DescribeSagaRpc)
+  async describeSaga(
+    input: GetSagaRequest,
+  ): Promise<HandlerResult<SagaDetailLookup>> {
+    return {
+      outcome: RpcOutcome.success(await this.unsettled.describe(input.sagaId)),
     };
   }
 }

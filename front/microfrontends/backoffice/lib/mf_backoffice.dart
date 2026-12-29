@@ -157,9 +157,11 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
 /// console at `/backoffice/tenants/:id`, the scheduled jobs of every
 /// service at `/backoffice/jobs`, the long jobs of each service at
 /// `/backoffice/long-jobs`, the feature flags of each service at
-/// `/backoffice/flags`, the agreements at `/backoffice/agreements` and the
-/// reconciliation exceptions at `/backoffice/reconciliation`. The overview, sagas and dead-letter queues
-/// stay in the demo shell until the API publishes them.
+/// `/backoffice/flags`, the agreements at `/backoffice/agreements`, the
+/// reconciliation exceptions at `/backoffice/reconciliation` and the
+/// unfinished sagas of the region at `/backoffice/sagas`. The overview and
+/// the dead-letter queues stay in the demo shell until the API publishes
+/// them.
 final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
@@ -184,6 +186,24 @@ final MicrofrontendManifest backofficeLiveManifest = MicrofrontendManifest(
               build: (scope, params) => screens.BackofficeScreens.company(
                 scope,
                 params.require(BackofficePaths.idParam),
+              ),
+            ),
+          ],
+        ),
+        ScreenRoute.deferred(
+          BackofficePaths.sagasSegment,
+          access: BackofficeAccess.operationsRead,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.BackofficeScreens.sagas(scope, live: true),
+          routes: [
+            ScreenRoute.deferred(
+              ':${BackofficePaths.idParam}',
+              library: screens.loadLibrary,
+              build: (scope, params) => screens.BackofficeScreens.sagaDetail(
+                scope,
+                params.require(BackofficePaths.idParam),
+                live: true,
               ),
             ),
           ],

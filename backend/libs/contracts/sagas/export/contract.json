@@ -52,7 +52,9 @@
         { "name": "FeatureFlagPut", "value": "sagas.flags.put.v1" },
         { "name": "FeatureFlagRemove", "value": "sagas.flags.remove.v1" },
         { "name": "TenantSagasList", "value": "sagas.sagas.list-unsettled.v1" },
-        { "name": "InterveneSaga", "value": "sagas.sagas.intervene.v1" }
+        { "name": "InterveneSaga", "value": "sagas.sagas.intervene.v1" },
+        { "name": "ListRegionSagas", "value": "sagas.sagas.list-region.v1" },
+        { "name": "DescribeSaga", "value": "sagas.sagas.describe.v1" }
       ]
     },
     "SagasRoute": {
@@ -69,6 +71,14 @@
         { "name": "Retry", "value": "retry" },
         { "name": "Compensate", "value": "compensate" },
         { "name": "Resolve", "value": "resolve" }
+      ]
+    },
+    "SagaStepStatus": {
+      "values": [
+        { "name": "Dispatched", "value": "dispatched" },
+        { "name": "Succeeded", "value": "succeeded" },
+        { "name": "Failed", "value": "failed" },
+        { "name": "Uncertain", "value": "uncertain" }
       ]
     }
   },
@@ -212,6 +222,209 @@
       },
       "required": ["sagaId", "status"],
       "description": "The saga after the intervention."
+    },
+    "RegionSaga": {
+      "type": "object",
+      "properties": {
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "type": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "suspended",
+            "compensating",
+            "completed",
+            "compensated",
+            "compensation_failed",
+            "requires_intervention",
+            "resolved"
+          ]
+        },
+        "direction": { "type": "string", "enum": ["forward", "compensate"] },
+        "currentStep": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastErrorCode": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 120 },
+            { "type": "null" }
+          ]
+        },
+        "startedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "updatedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "tenantId": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "sagaId",
+        "type",
+        "status",
+        "direction",
+        "currentStep",
+        "attempts",
+        "lastErrorCode",
+        "startedAt",
+        "updatedAt",
+        "tenantId"
+      ],
+      "additionalProperties": false,
+      "description": "An unfinished saga of the region with its tenant, null outside any tenant."
+    },
+    "RegionSagas": {
+      "type": "object",
+      "properties": {
+        "sagas": {
+          "maxItems": 50,
+          "type": "array",
+          "items": { "$ref": "#/schemas/RegionSaga" }
+        }
+      },
+      "required": ["sagas"],
+      "additionalProperties": false,
+      "description": "The unfinished sagas of every tenant, newest first."
+    },
+    "SagaStep": {
+      "type": "object",
+      "properties": {
+        "stepIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "call": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "direction": { "type": "string", "enum": ["forward", "compensate"] },
+        "status": {
+          "type": "string",
+          "enum": ["dispatched", "succeeded", "failed", "uncertain"]
+        },
+        "errorCode": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 120 },
+            { "type": "null" }
+          ]
+        },
+        "startedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "stepIndex",
+        "call",
+        "direction",
+        "status",
+        "errorCode",
+        "startedAt",
+        "finishedAt"
+      ],
+      "additionalProperties": false,
+      "description": "One entry of a saga step journal."
+    },
+    "SagaDetail": {
+      "type": "object",
+      "properties": {
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "type": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "suspended",
+            "compensating",
+            "completed",
+            "compensated",
+            "compensation_failed",
+            "requires_intervention",
+            "resolved"
+          ]
+        },
+        "direction": { "type": "string", "enum": ["forward", "compensate"] },
+        "currentStep": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastErrorCode": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 120 },
+            { "type": "null" }
+          ]
+        },
+        "startedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "updatedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
+        },
+        "tenantId": {
+          "anyOf": [
+            { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+            { "type": "null" }
+          ]
+        },
+        "traceId": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+            { "type": "null" }
+          ]
+        },
+        "steps": { "type": "array", "items": { "$ref": "#/schemas/SagaStep" } }
+      },
+      "required": [
+        "sagaId",
+        "type",
+        "status",
+        "direction",
+        "currentStep",
+        "attempts",
+        "lastErrorCode",
+        "startedAt",
+        "updatedAt",
+        "tenantId",
+        "traceId",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "description": "A saga with its trace and its step journal, in run order."
+    },
+    "SagaDetailLookup": {
+      "type": "object",
+      "properties": {
+        "saga": {
+          "anyOf": [{ "$ref": "#/schemas/SagaDetail" }, { "type": "null" }]
+        }
+      },
+      "required": ["saga"],
+      "additionalProperties": false,
+      "description": "A saga with its steps, or null when it does not exist."
     }
   },
   "routes": [
@@ -266,6 +479,30 @@
       "errors": ["SAGAS.SAGA.NOT_FOUND", "SAGAS.SAGA.NOT_STOPPED"],
       "timeoutMs": 5000,
       "description": "Retries, compensates or resolves a saga of a tenant that waits for a person."
+    },
+    {
+      "name": "listRegionSagas",
+      "id": "sagas.sagas.list-region.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": { "$ref": "#/schemas/RegionSagas" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Lists the unfinished sagas of every tenant, newest first, with their tenant."
+    },
+    {
+      "name": "describeSaga",
+      "id": "sagas.sagas.describe.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/GetSagaRequest" },
+      "output": { "$ref": "#/schemas/SagaDetailLookup" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Gets a saga with its steps, or null when it does not exist."
     },
     {
       "name": "tenantMoveSync",

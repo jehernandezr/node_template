@@ -134,9 +134,6 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
   String get sagaStatusRunning => 'En ejecución';
 
   @override
-  String get sagaStatusWaitingReply => 'Esperando respuesta';
-
-  @override
   String get sagaStatusSuspended => 'Suspendida';
 
   @override
@@ -168,6 +165,9 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
 
   @override
   String get stepStatusSucceeded => 'Correcto';
+
+  @override
+  String get stepStatusUncertain => 'Incierto';
 
   @override
   String get stepStatusFailed => 'Fallido';

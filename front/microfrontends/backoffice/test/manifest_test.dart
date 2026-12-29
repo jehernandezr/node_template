@@ -45,7 +45,7 @@ void main() {
     expect(backofficeManifest.hasLifecycle, isFalse);
   });
 
-  test('the live manifest serves the company pages, the jobs, the long jobs, the flags, the agreements and the reconciliation only', () {
+  test('the live manifest serves the company pages, the sagas, the jobs, the long jobs, the flags, the agreements and the reconciliation only', () {
     expect(backofficeLiveManifest.id, backofficeManifest.id);
     expect(backofficeLiveManifest.modes, {ShellMode.live});
     expect(backofficeLiveManifest.menu.single.path, '/backoffice');
@@ -54,6 +54,8 @@ void main() {
       '/backoffice',
       '/backoffice/tenants',
       '/backoffice/tenants/:id',
+      '/backoffice/sagas',
+      '/backoffice/sagas/:id',
       '/backoffice/jobs',
       '/backoffice/jobs/:service/:job',
       '/backoffice/long-jobs',

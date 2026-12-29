@@ -432,6 +432,33 @@ export function runSagaStoreContract(
         }));
     });
 
+    describe('unsettledInRegion', () => {
+      it('lists the unfinished sagas of every tenant, newest first', () =>
+        inStore(async () => {
+          await harness.store.create(
+            saga(1)
+              .with({ createdAt: at(1_000) })
+              .build(),
+          );
+          await harness.store.create(
+            saga(2)
+              .with({
+                createdAt: at(2_000),
+                context: { tenantId: id(99) },
+              })
+              .build(),
+          );
+          await harness.store.create(
+            saga(3)
+              .with({ status: SagaStatus.Completed, createdAt: at(3_000) })
+              .build(),
+          );
+          const listed = await harness.store.unsettledInRegion(10);
+          expect(listed.map((instance) => instance.id)).toEqual([id(2), id(1)]);
+          expect(listed[0]?.tenantId).toBe(id(99));
+        }));
+    });
+
     describe('purge', () => {
       it('deletes only old sagas that finished successfully, with their log', () =>
         inStore(async () => {

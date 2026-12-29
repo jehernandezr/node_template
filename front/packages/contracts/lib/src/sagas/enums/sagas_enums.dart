@@ -51,7 +51,9 @@ enum SagasRpc {
   featureFlagPut('sagas.flags.put.v1'),
   featureFlagRemove('sagas.flags.remove.v1'),
   tenantSagasList('sagas.sagas.list-unsettled.v1'),
-  interveneSaga('sagas.sagas.intervene.v1');
+  interveneSaga('sagas.sagas.intervene.v1'),
+  listRegionSagas('sagas.sagas.list-region.v1'),
+  describeSaga('sagas.sagas.describe.v1');
 
   const SagasRpc(this.wireCode);
 
@@ -104,6 +106,30 @@ enum SagaIntervention {
 
   /// Value whose `wireCode` is [code], or null if unknown.
   static SagaIntervention? tryParse(String code) {
+    for (final value in values) {
+      if (value.wireCode == code) return value;
+    }
+    return null;
+  }
+}
+
+/// Enum `SagaStepStatus` of the `sagas` contract.
+///
+/// [tryParse] returns null for values this client does not know,
+/// so a new backend value is ignored instead of breaking.
+enum SagaStepStatus {
+  dispatched('dispatched'),
+  succeeded('succeeded'),
+  failed('failed'),
+  uncertain('uncertain');
+
+  const SagaStepStatus(this.wireCode);
+
+  /// Value used by the backend.
+  final String wireCode;
+
+  /// Value whose `wireCode` is [code], or null if unknown.
+  static SagaStepStatus? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

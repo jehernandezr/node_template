@@ -90,6 +90,10 @@ export class InMemorySagaStore extends SagaStore {
       .map((entry) => InMemorySagaStore.copyEntry(entry));
   }
 
+  override unsettledInRegion(limit: number): Promise<SagaInstance[]> {
+    return this.unsettled(limit);
+  }
+
   override async unsettled(limit: number): Promise<SagaInstance[]> {
     const settled: readonly SagaStatus[] = [
       SagaStatus.Completed,

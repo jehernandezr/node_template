@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
-import '../data/backoffice_repository.dart';
+import '../data/sagas_repository.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 
@@ -13,7 +13,7 @@ final class SagasController extends ChangeNotifier {
     _loader.addListener(notifyListeners);
   }
 
-  final BackofficeRepository _repository;
+  final SagasRepository _repository;
   late final AsyncLoader<List<Saga>> _loader;
   SagaStatus? _status;
 

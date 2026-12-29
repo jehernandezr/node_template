@@ -86,7 +86,7 @@ void main() {
       expect(find.text(_es.notFound), findsOneWidget);
     });
 
-    testWidgets('confirming needs a reason and records it in the audit log', (
+    testWidgets('confirming needs a reason and applies the action', (
       tester,
     ) async {
       await harness.pump(
@@ -110,12 +110,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect((await fake.saga('s-102'))?.status, SagaStatus.compensating);
-      await tester.scrollUntilVisible(
-        find.text(_reason),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text(_reason), findsOneWidget);
       expect(find.text(_es.sagaActionDone), findsOneWidget);
     });
 
