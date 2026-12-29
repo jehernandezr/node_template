@@ -55,6 +55,12 @@
   "passwordResetDone": "Tu contraseña cambió. Entra con la nueva.",
   "backToSignIn": "Volver a entrar",
 
+  "tenantsTitle": "Tus empresas",
+  "tenantsCurrent": "Actual",
+  "tenantsSwitch": "Cambiar",
+  "tenantsInvitation": "Aceptar una invitación",
+  "tenantsInvitationAccept": "Aceptar",
+
   "goHome": "Ir al inicio",
   "loading": "Cargando",
 

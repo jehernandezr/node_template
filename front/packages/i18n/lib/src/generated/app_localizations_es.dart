@@ -148,6 +148,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backToSignIn => 'Volver a entrar';
 
   @override
+  String get tenantsTitle => 'Tus empresas';
+
+  @override
+  String get tenantsCurrent => 'Actual';
+
+  @override
+  String get tenantsSwitch => 'Cambiar';
+
+  @override
+  String get tenantsInvitation => 'Aceptar una invitación';
+
+  @override
+  String get tenantsInvitationAccept => 'Aceptar';
+
+  @override
   String get goHome => 'Ir al inicio';
 
   @override

@@ -59,6 +59,13 @@ class WebShellScaffold extends StatelessWidget {
               ),
           ],
           actions: [
+            if (host.connection != null)
+              IconButton(
+                key: const ValueKey('shell-tenants'),
+                tooltip: l10n.tenantsTitle,
+                icon: const Icon(Icons.business),
+                onPressed: () => host.router.go(ShellHost.paths.tenants),
+              ),
             IconButton(
               tooltip: l10n.actionSignOut,
               icon: const Icon(Icons.logout),

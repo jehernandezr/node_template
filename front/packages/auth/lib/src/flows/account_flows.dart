@@ -2,7 +2,9 @@ import 'package:api/api.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
-/// Step of a public account flow: the form, the emailed code, or done.
+import '../identity_connection.dart';
+
+/// Step of an account flow: the form, the emailed code, or done.
 enum AccountStep {
   /// The first form: the account details or the email.
   form,
@@ -14,14 +16,14 @@ enum AccountStep {
   done,
 }
 
-/// Shared state of the public account flows over identity, which need no
-/// session: one [step], whether a call is [busy], and the code of the last
-/// error.
+/// Shared state of the account flows over identity: one [step], whether a
+/// call is [busy], and the code of the last error.
 abstract base class AccountFlow extends ChangeNotifier {
-  /// Flow over the public identity routes of [client].
+  /// Flow over the identity routes of [client].
   AccountFlow(this.client);
 
-  /// Client of the identity API; these routes carry no access token.
+  /// Client of the identity API: without a token for the public flows, the
+  /// session's for [TenantsFlow].
   final ApiClient client;
 
   AccountStep _step = AccountStep.form;
@@ -149,4 +151,45 @@ final class PasswordResetFlow extends AccountFlow {
         ),
         next: AccountStep.done,
       );
+}
+
+/// The companies of the signed-in user: lists them ([load]), moves the session
+/// to one ([switchTo], then the step is done) and accepts an invitation with
+/// the code identity emailed ([accept]), which adds its company to the list.
+final class TenantsFlow extends AccountFlow {
+  /// Companies of the session of [connection].
+  TenantsFlow(this._connection) : super(_connection.apiClient);
+
+  final IdentityConnection _connection;
+  List<MyTenantSummary> _tenants = const [];
+
+  /// Companies the user belongs to, as last loaded.
+  List<MyTenantSummary> get tenants => _tenants;
+
+  /// Id of the company the session is in, or null without a session.
+  String? get currentTenantId => _connection.access.value?.tenantId;
+
+  /// Reads the companies of the user.
+  Future<bool> load() => run(_read);
+
+  /// Moves the session to [tenantId] and finishes the flow.
+  Future<bool> switchTo(String tenantId) =>
+      run(() => _connection.switchTenant(tenantId), next: AccountStep.done);
+
+  /// Accepts the invitation of [code] and reads the companies again.
+  Future<bool> accept(String code) => run(() async {
+    await client.send(
+      IdentityRoutes.acceptInvitation,
+      AcceptInvitationRequest(token: code),
+    );
+    await _read();
+  });
+
+  Future<void> _read() async {
+    final page = await client.send(
+      IdentityRoutes.listMyTenants,
+      const PageQuery(limit: Pagination.maxLimit),
+    );
+    _tenants = page.items;
+  }
 }

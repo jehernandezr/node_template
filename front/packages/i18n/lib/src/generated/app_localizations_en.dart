@@ -150,6 +150,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToSignIn => 'Back to sign in';
 
   @override
+  String get tenantsTitle => 'Your companies';
+
+  @override
+  String get tenantsCurrent => 'Current';
+
+  @override
+  String get tenantsSwitch => 'Switch';
+
+  @override
+  String get tenantsInvitation => 'Accept an invitation';
+
+  @override
+  String get tenantsInvitationAccept => 'Accept';
+
+  @override
   String get goHome => 'Go to home';
 
   @override

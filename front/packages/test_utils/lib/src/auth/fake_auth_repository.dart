@@ -149,4 +149,18 @@ class FakeAuthRepository implements AuthRepository {
           code: code.code,
         ),
       );
+
+  /// Tokens that [switchTenant] returns. If there are none, throws
+  /// `IDENTITY.TENANT.NOT_MEMBER`.
+  SessionTokens? switchTenantResult;
+
+  /// Last tenant switch received.
+  SwitchTenantRequest? lastSwitchTenant;
+
+  @override
+  Future<SessionTokens> switchTenant(SwitchTenantRequest request) async {
+    lastSwitchTenant = request;
+    return switchTenantResult ??
+        (throw apiError(IdentityErrorCode.tenantNotMember));
+  }
 }

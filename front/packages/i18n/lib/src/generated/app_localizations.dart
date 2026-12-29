@@ -357,6 +357,36 @@ abstract class AppLocalizations {
   /// **'Volver a entrar'**
   String get backToSignIn;
 
+  /// No description provided for @tenantsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus empresas'**
+  String get tenantsTitle;
+
+  /// No description provided for @tenantsCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Actual'**
+  String get tenantsCurrent;
+
+  /// No description provided for @tenantsSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get tenantsSwitch;
+
+  /// No description provided for @tenantsInvitation.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar una invitación'**
+  String get tenantsInvitation;
+
+  /// No description provided for @tenantsInvitationAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get tenantsInvitationAccept;
+
   /// No description provided for @goHome.
   ///
   /// In es, this message translates to:

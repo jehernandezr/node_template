@@ -9,17 +9,19 @@ final class FlowHarness {
   /// Harness whose API client answers through [transport]; by default every
   /// call fails as unavailable.
   FlowHarness({HttpTransport? transport}) : repo = FakeAuthRepository() {
+    final manager = SessionManager(
+      repository: repo,
+      tokenStore: FakeTokenStore(),
+      clock: () => now,
+    );
     connection = IdentityConnection.withParts(
-      sessionManager: SessionManager(
-        repository: repo,
-        tokenStore: FakeTokenStore(),
-        clock: () => now,
-      ),
+      sessionManager: manager,
       apiClient: ApiClient(
         transport: transport ?? ScriptedTransport.unavailable(),
         baseUri: Uri.parse('https://api.example.com'),
+        accessToken: manager.accessToken,
       ),
-      loadAccess: () async => _access(),
+      loadAccess: () async => _access(tenantId),
     );
   }
 
@@ -34,8 +36,14 @@ final class FlowHarness {
     methods: [MfaFactor.totp, MfaFactor.emailOtp],
   );
 
+  /// Company of the session the access reports.
+  static const String homeTenant = '0193f1c2-0000-7000-8000-0000000000b1';
+
   final FakeAuthRepository repo;
   late final IdentityConnection connection;
+
+  /// Company the next access load reports; a switch test changes it.
+  String tenantId = homeTenant;
 
   /// Opens a session in the manager and publishes its access, as a finished
   /// sign-in does. The step-up needs an open session.
@@ -75,6 +83,12 @@ final class FlowHarness {
       ..stepUpChallengeResult = challenge;
   }
 
+  /// Makes a tenant switch succeed and the access report [target] from then on.
+  void acceptSwitchTo(String target) {
+    repo.switchTenantResult = _tokens('a3');
+    tenantId = target;
+  }
+
   /// Makes the step-up verification succeed with `mfaVerifiedAt` [now].
   void acceptStepUp() {
     repo.stepUpVerifyResult = StepUpResult(
@@ -91,9 +105,9 @@ final class FlowHarness {
     sessionToken: 'session-$access',
   );
 
-  static SessionAccess _access() => SessionAccess(
+  static SessionAccess _access(String tenantId) => SessionAccess(
     userId: '0193f1c2-0000-7000-8000-0000000000a1',
-    tenantId: '0193f1c2-0000-7000-8000-0000000000b1',
+    tenantId: tenantId,
     sessionId: '0193f1c2-0000-7000-8000-0000000000c1',
     permissions: const [Permission.tasksRead],
     roles: const [],
