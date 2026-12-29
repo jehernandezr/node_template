@@ -1,10 +1,16 @@
 import type {
   TenantDirectoryEntry,
+  TenantSaga,
+  TenantSagaDirection,
   TenantMoveReturn,
   TenantSagaStatus,
   UserRef,
 } from '@contracts/platform';
-import type { SagaIntervention, SagaType } from '../enums/identifiers.enum.ts';
+import type {
+  SagaIntervention,
+  SagaStepStatus,
+  SagaType,
+} from '../enums/identifiers.enum.ts';
 
 /** What tenant onboarding needs to create, place, bill, activate and welcome a tenant. */
 export interface TenantOnboardingState {
@@ -59,4 +65,38 @@ export interface SagaInterventionResult {
 /** Answer of `sagas.sagas.get.v1`: the saga, or null when it does not exist. */
 export interface SagaLookup {
   saga: SagaSummary | null;
+}
+
+/** An unfinished saga of the region, with the tenant it runs for: `null` for a saga outside any tenant. */
+export interface RegionSaga extends TenantSaga {
+  tenantId: string | null;
+}
+
+/** Answer of `sagas.sagas.list-region.v1`: the unfinished sagas of every tenant, newest first. */
+export interface RegionSagas {
+  sagas: RegionSaga[];
+}
+
+/** One entry of a saga's step journal. */
+export interface SagaStep {
+  stepIndex: number;
+  /** Internal call the step makes. */
+  call: string;
+  direction: TenantSagaDirection;
+  status: SagaStepStatus;
+  errorCode: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+/** A saga with its trace and its step journal, in run order. */
+export interface SagaDetail extends RegionSaga {
+  /** Trace id of the request that started it, `null` when there was no trace. */
+  traceId: string | null;
+  steps: SagaStep[];
+}
+
+/** Answer of `sagas.sagas.describe.v1`: the saga, or null when it does not exist. */
+export interface SagaDetailLookup {
+  saga: SagaDetail | null;
 }

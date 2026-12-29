@@ -1,4 +1,9 @@
-import { SagaType } from '@contracts/sagas';
+import {
+  RegionSagasSchema,
+  SagaDetailLookupSchema,
+  SagaStepStatus,
+  SagaType,
+} from '@contracts/sagas';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   TenantSagaDirection,
@@ -6,7 +11,11 @@ import {
   TenantSagasSchema,
   TenantSagaStatus,
 } from '@contracts/platform';
-import { SagaStatus, StepDirection } from '../../domain/saga.enum.ts';
+import {
+  SagaStatus,
+  StepDirection,
+  StepStatus,
+} from '../../domain/saga.enum.ts';
 import { ListUnsettledSagasUseCase } from '../list-unsettled-sagas.use-case.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/stores/in-memory-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
@@ -88,5 +97,68 @@ describe('ListUnsettledSagasUseCase', () => {
 
     expect(view.sagas).toHaveLength(TenantSagaLimits.maxListed);
     expect(view.sagas[0]?.sagaId).toBe(id(TenantSagaLimits.maxListed + 1));
+  });
+
+  it('lists the unsettled sagas of every tenant with their tenant', async () => {
+    const other = ids.nth(200).toString();
+    await store.create(
+      instances
+        .aSaga()
+        .with({ id: id(1), context: { tenantId: other }, createdAt: at(1) })
+        .build(),
+    );
+
+    const view = await sagas.region();
+
+    expect(RegionSagasSchema.parse(view)).toEqual(view);
+    expect(view.sagas.map((saga) => [saga.sagaId, saga.tenantId])).toEqual([
+      [id(1), other],
+    ]);
+  });
+
+  it('describes a saga with its trace and its steps', async () => {
+    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+    const saga = instances
+      .aSaga()
+      .with({
+        id: id(1),
+        context: {
+          tenantId: TENANT,
+          traceparent: `00-${traceId}-00f067aa0ba902b7-01`,
+        },
+      })
+      .build();
+    await store.create(saga);
+    await store.tryAcquireLease(id(1), 'token', at(60_000), clock.now());
+    await store.commitStep({
+      instance: saga,
+      expectedVersion: 0,
+      leaseToken: 'token',
+      step: instances.aStep(id(1), 0, {
+        status: StepStatus.Failed,
+        errorCode: 'BILLING.INVOICES.NOT_FOUND',
+        finishedAt: at(10),
+      }),
+    });
+
+    const view = await sagas.describe(id(1));
+
+    expect(SagaDetailLookupSchema.parse(view)).toEqual(view);
+    expect(view.saga?.traceId).toBe(traceId);
+    expect(view.saga?.steps).toEqual([
+      {
+        stepIndex: 0,
+        call: 'svc.step0.v1',
+        direction: TenantSagaDirection.Forward,
+        status: SagaStepStatus.Failed,
+        errorCode: 'BILLING.INVOICES.NOT_FOUND',
+        startedAt: clock.now().toISOString(),
+        finishedAt: at(10).toISOString(),
+      },
+    ]);
+  });
+
+  it('describes a missing saga as null', async () => {
+    expect(await sagas.describe(id(9))).toEqual({ saga: null });
   });
 });

@@ -43,6 +43,10 @@ import {
   ReconcileBillingPaymentsRoute,
   ResolveReconciliationExceptionRoute,
 } from './http/reconciliation.routes.ts';
+import {
+  GetRegionSagaRoute,
+  ListRegionSagasRoute,
+} from './http/sagas.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
@@ -128,6 +132,8 @@ export const backofficeApiContract = defineServiceContract({
     assignReconciliationException: AssignReconciliationExceptionRoute,
     resolveReconciliationException: ResolveReconciliationExceptionRoute,
     reconcileBillingPayments: ReconcileBillingPaymentsRoute,
+    listRegionSagas: ListRegionSagasRoute,
+    getRegionSaga: GetRegionSagaRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

@@ -116,7 +116,9 @@
         {
           "name": "ReconcileBillingPayments",
           "value": "backoffice-api.reconciliation.billing-payments"
-        }
+        },
+        { "name": "ListRegionSagas", "value": "backoffice-api.saga.list" },
+        { "name": "GetRegionSaga", "value": "backoffice-api.saga.get" }
       ]
     }
   },
@@ -1221,6 +1223,71 @@
         "platformRoles": ["super_admin", "finance"]
       },
       "description": "Reconciles the settlement report of a window against the invoices the tenant paid in it."
+    },
+    {
+      "name": "listRegionSagas",
+      "id": "backoffice-api.saga.list",
+      "method": "GET",
+      "path": "/v1/sagas",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": {
+        "$ref": "../../sagas/export/contract.json#/schemas/RegionSagas"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Lists the unfinished sagas of every company in the region."
+    },
+    {
+      "name": "getRegionSaga",
+      "id": "backoffice-api.saga.get",
+      "method": "GET",
+      "path": "/v1/sagas/{sagaId}",
+      "version": 1,
+      "pathParams": ["sagaId"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../sagas/export/contract.json#/schemas/GetSagaRequest"
+      },
+      "response": {
+        "$ref": "../../sagas/export/contract.json#/schemas/SagaDetail"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Reads a saga with its trace and its steps."
     }
   ],
   "calls": [

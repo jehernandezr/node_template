@@ -1,6 +1,7 @@
 import { defineServiceContract } from '@contracts/platform';
 import {
   SagaIntervention,
+  SagaStepStatus,
   SagaType,
   SagasErrorCode,
   SagasRpc,
@@ -16,7 +17,12 @@ import {
   SagasTenantSagasRpc,
 } from './contract-rpcs.ts';
 import { GetSagaRoute } from './http/saga.routes.ts';
-import { GetSagaRpc, InterveneSagaRpc } from './internal/saga.rpcs.ts';
+import {
+  DescribeSagaRpc,
+  GetSagaRpc,
+  InterveneSagaRpc,
+  ListRegionSagasRpc,
+} from './internal/saga.rpcs.ts';
 import * as schemas from './schemas/index.ts';
 
 export * from './contract-rpcs.ts';
@@ -32,6 +38,7 @@ export const sagasContract = defineServiceContract({
     SagasRoute,
     SagasErrorCode,
     SagaIntervention,
+    SagaStepStatus,
   },
   schemas: {
     SagaType: schemas.SagaTypeSchema,
@@ -45,11 +52,18 @@ export const sagasContract = defineServiceContract({
     SagaIntervention: schemas.SagaInterventionSchema,
     InterveneSagaRequest: schemas.InterveneSagaRequestSchema,
     SagaInterventionResult: schemas.SagaInterventionResultSchema,
+    RegionSaga: schemas.RegionSagaSchema,
+    RegionSagas: schemas.RegionSagasSchema,
+    SagaStep: schemas.SagaStepSchema,
+    SagaDetail: schemas.SagaDetailSchema,
+    SagaDetailLookup: schemas.SagaDetailLookupSchema,
   },
   routes: { getSaga: GetSagaRoute },
   rpcs: {
     getSaga: GetSagaRpc,
     interveneSaga: InterveneSagaRpc,
+    listRegionSagas: ListRegionSagasRpc,
+    describeSaga: DescribeSagaRpc,
     ...SagasTenantMoveRpcs,
     ...SagasScheduledJobRpcs,
     ...SagasFeatureFlagRpcs,

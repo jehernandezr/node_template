@@ -362,3 +362,391 @@ final class SagaInterventionResult {
   @override
   int get hashCode => contractHash([sagaId, status]);
 }
+
+/// An unfinished saga of the region with its tenant, null outside any tenant.
+@immutable
+final class RegionSaga {
+  const RegionSaga({
+    required this.sagaId,
+    required this.type,
+    required this.status,
+    required this.direction,
+    required this.currentStep,
+    required this.attempts,
+    required this.lastErrorCode,
+    required this.startedAt,
+    required this.updatedAt,
+    required this.tenantId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RegionSaga.fromJson(Map<String, dynamic> json) {
+    try {
+      return RegionSaga(
+        sagaId: json['sagaId'] as String,
+        type: json['type'] as String,
+        status: json['status'] as String,
+        direction: json['direction'] as String,
+        currentStep: (json['currentStep'] as num).toInt(),
+        attempts: (json['attempts'] as num).toInt(),
+        lastErrorCode: json['lastErrorCode'] as String?,
+        startedAt: DateTime.parse(json['startedAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        tenantId: json['tenantId'] as String?,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RegionSaga: $error', json);
+    }
+  }
+
+  final String sagaId;
+
+  final String type;
+
+  final String status;
+
+  final String direction;
+
+  final int currentStep;
+
+  final int attempts;
+
+  final String? lastErrorCode;
+
+  final DateTime startedAt;
+
+  final DateTime updatedAt;
+
+  final String? tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'sagaId': sagaId,
+    'type': type,
+    'status': status,
+    'direction': direction,
+    'currentStep': currentStep,
+    'attempts': attempts,
+    'lastErrorCode': lastErrorCode,
+    'startedAt': startedAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'tenantId': tenantId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RegionSaga value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RegionSaga &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(type, other.type) &&
+          contractEquals(status, other.status) &&
+          contractEquals(direction, other.direction) &&
+          contractEquals(currentStep, other.currentStep) &&
+          contractEquals(attempts, other.attempts) &&
+          contractEquals(lastErrorCode, other.lastErrorCode) &&
+          contractEquals(startedAt, other.startedAt) &&
+          contractEquals(updatedAt, other.updatedAt) &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([
+    sagaId,
+    type,
+    status,
+    direction,
+    currentStep,
+    attempts,
+    lastErrorCode,
+    startedAt,
+    updatedAt,
+    tenantId,
+  ]);
+}
+
+/// The unfinished sagas of every tenant, newest first.
+@immutable
+final class RegionSagas {
+  const RegionSagas({required this.sagas});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RegionSagas.fromJson(Map<String, dynamic> json) {
+    try {
+      return RegionSagas(
+        sagas: [
+          for (final e0 in json['sagas'] as List<dynamic>)
+            RegionSaga.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RegionSagas: $error', json);
+    }
+  }
+
+  final List<RegionSaga> sagas;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'sagas': [for (final e0 in sagas) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RegionSagas value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RegionSagas && contractEquals(sagas, other.sagas);
+
+  @override
+  int get hashCode => contractHash([sagas]);
+}
+
+/// One entry of a saga step journal.
+@immutable
+final class SagaStep {
+  const SagaStep({
+    required this.stepIndex,
+    required this.call,
+    required this.direction,
+    required this.status,
+    required this.errorCode,
+    required this.startedAt,
+    required this.finishedAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SagaStep.fromJson(Map<String, dynamic> json) {
+    try {
+      return SagaStep(
+        stepIndex: (json['stepIndex'] as num).toInt(),
+        call: json['call'] as String,
+        direction: json['direction'] as String,
+        status: json['status'] as String,
+        errorCode: json['errorCode'] as String?,
+        startedAt: DateTime.parse(json['startedAt'] as String),
+        finishedAt: json['finishedAt'] == null
+            ? null
+            : DateTime.parse(json['finishedAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SagaStep: $error', json);
+    }
+  }
+
+  final int stepIndex;
+
+  final String call;
+
+  final String direction;
+
+  final String status;
+
+  final String? errorCode;
+
+  final DateTime startedAt;
+
+  final DateTime? finishedAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'stepIndex': stepIndex,
+    'call': call,
+    'direction': direction,
+    'status': status,
+    'errorCode': errorCode,
+    'startedAt': startedAt.toUtc().toIso8601String(),
+    'finishedAt': switch (finishedAt) {
+      final value? => value.toUtc().toIso8601String(),
+      null => null,
+    },
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SagaStep value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SagaStep &&
+          contractEquals(stepIndex, other.stepIndex) &&
+          contractEquals(call, other.call) &&
+          contractEquals(direction, other.direction) &&
+          contractEquals(status, other.status) &&
+          contractEquals(errorCode, other.errorCode) &&
+          contractEquals(startedAt, other.startedAt) &&
+          contractEquals(finishedAt, other.finishedAt);
+
+  @override
+  int get hashCode => contractHash([
+    stepIndex,
+    call,
+    direction,
+    status,
+    errorCode,
+    startedAt,
+    finishedAt,
+  ]);
+}
+
+/// A saga with its trace and its step journal, in run order.
+@immutable
+final class SagaDetail {
+  const SagaDetail({
+    required this.sagaId,
+    required this.type,
+    required this.status,
+    required this.direction,
+    required this.currentStep,
+    required this.attempts,
+    required this.lastErrorCode,
+    required this.startedAt,
+    required this.updatedAt,
+    required this.tenantId,
+    required this.traceId,
+    required this.steps,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SagaDetail.fromJson(Map<String, dynamic> json) {
+    try {
+      return SagaDetail(
+        sagaId: json['sagaId'] as String,
+        type: json['type'] as String,
+        status: json['status'] as String,
+        direction: json['direction'] as String,
+        currentStep: (json['currentStep'] as num).toInt(),
+        attempts: (json['attempts'] as num).toInt(),
+        lastErrorCode: json['lastErrorCode'] as String?,
+        startedAt: DateTime.parse(json['startedAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        tenantId: json['tenantId'] as String?,
+        traceId: json['traceId'] as String?,
+        steps: [
+          for (final e0 in json['steps'] as List<dynamic>)
+            SagaStep.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SagaDetail: $error', json);
+    }
+  }
+
+  final String sagaId;
+
+  final String type;
+
+  final String status;
+
+  final String direction;
+
+  final int currentStep;
+
+  final int attempts;
+
+  final String? lastErrorCode;
+
+  final DateTime startedAt;
+
+  final DateTime updatedAt;
+
+  final String? tenantId;
+
+  final String? traceId;
+
+  final List<SagaStep> steps;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'sagaId': sagaId,
+    'type': type,
+    'status': status,
+    'direction': direction,
+    'currentStep': currentStep,
+    'attempts': attempts,
+    'lastErrorCode': lastErrorCode,
+    'startedAt': startedAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'tenantId': tenantId,
+    'traceId': traceId,
+    'steps': [for (final e0 in steps) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SagaDetail value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SagaDetail &&
+          contractEquals(sagaId, other.sagaId) &&
+          contractEquals(type, other.type) &&
+          contractEquals(status, other.status) &&
+          contractEquals(direction, other.direction) &&
+          contractEquals(currentStep, other.currentStep) &&
+          contractEquals(attempts, other.attempts) &&
+          contractEquals(lastErrorCode, other.lastErrorCode) &&
+          contractEquals(startedAt, other.startedAt) &&
+          contractEquals(updatedAt, other.updatedAt) &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(traceId, other.traceId) &&
+          contractEquals(steps, other.steps);
+
+  @override
+  int get hashCode => contractHash([
+    sagaId,
+    type,
+    status,
+    direction,
+    currentStep,
+    attempts,
+    lastErrorCode,
+    startedAt,
+    updatedAt,
+    tenantId,
+    traceId,
+    steps,
+  ]);
+}
+
+/// A saga with its steps, or null when it does not exist.
+@immutable
+final class SagaDetailLookup {
+  const SagaDetailLookup({required this.saga});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory SagaDetailLookup.fromJson(Map<String, dynamic> json) {
+    try {
+      return SagaDetailLookup(
+        saga: json['saga'] == null
+            ? null
+            : SagaDetail.fromJson(json['saga'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid SagaDetailLookup: $error', json);
+    }
+  }
+
+  final SagaDetail? saga;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'saga': switch (saga) {
+      final value? => value.toJson(),
+      null => null,
+    },
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(SagaDetailLookup value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SagaDetailLookup && contractEquals(saga, other.saga);
+
+  @override
+  int get hashCode => contractHash([saga]);
+}

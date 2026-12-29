@@ -5,4 +5,5 @@ export enum BackofficeApiResource {
   Flags = 'flags',
   Agreements = 'agreements',
   Reconciliation = 'reconciliation',
+  Sagas = 'sagas',
 }

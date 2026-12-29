@@ -758,4 +758,65 @@ abstract final class BackofficeApiRoutes {
         validateResponse: ReconcilePaymentsResultSchema.validateIncoming,
         decodeResponse: ReconcilePaymentsResult.fromJson,
       );
+
+  /// Lists the unfinished sagas of every company in the region.
+  ///
+  /// `GET /v1/sagas`
+  static const listRegionSagas = RouteDescriptor<Empty, RegionSagas>(
+    id: 'backoffice-api.saga.list',
+    method: HttpMethod.get,
+    path: '/v1/sagas',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+      'PLATFORM.DEPENDENCY.UNAVAILABLE',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: RegionSagasSchema.validateIncoming,
+    decodeResponse: RegionSagas.fromJson,
+  );
+
+  /// Reads a saga with its trace and its steps.
+  ///
+  /// `GET /v1/sagas/{sagaId}`
+  static const getRegionSaga = RouteDescriptor<GetSagaRequest, SagaDetail>(
+    id: 'backoffice-api.saga.get',
+    method: HttpMethod.get,
+    path: '/v1/sagas/{sagaId}',
+    version: 1,
+    pathParams: <String>['sagaId'],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+      'PLATFORM.DEPENDENCY.UNAVAILABLE',
+      'PLATFORM.RESOURCE.NOT_FOUND',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
+    encodeRequest: GetSagaRequest.encode,
+    validateRequest: GetSagaRequestSchema.validate,
+    validateResponse: SagaDetailSchema.validateIncoming,
+    decodeResponse: SagaDetail.fromJson,
+  );
 }

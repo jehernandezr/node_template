@@ -21,6 +21,8 @@ export enum SagasRpc {
   FeatureFlagRemove = 'sagas.flags.remove.v1',
   TenantSagasList = 'sagas.sagas.list-unsettled.v1',
   InterveneSaga = 'sagas.sagas.intervene.v1',
+  ListRegionSagas = 'sagas.sagas.list-region.v1',
+  DescribeSaga = 'sagas.sagas.describe.v1',
 }
 
 /** Error codes of the sagas service. */
@@ -49,4 +51,15 @@ export enum SagaType {
   TenantOnboarding = 'identity.tenant-onboarding',
   DeleteAccount = 'identity.delete-account',
   MoveTenant = 'identity.move-tenant',
+}
+
+/** Outcome of one attempt at a saga step. */
+export enum SagaStepStatus {
+  /** Sent; the answer is not known yet. */
+  Dispatched = 'dispatched',
+  Succeeded = 'succeeded',
+  /** Refused for good: the call was not applied. */
+  Failed = 'failed',
+  /** Timed out or answered something unexpected: the call may have applied. */
+  Uncertain = 'uncertain',
 }
