@@ -7,6 +7,10 @@ export const TasksLimits = {
   searchQueryMax: 200,
   /** Longest question to the assistant. */
   questionMax: 2000,
+  /** Longest earlier answer a question may carry as history. */
+  answerMax: 8000,
+  /** Most earlier exchanges a question may carry; the client keeps the newest. */
+  historyMax: 20,
   /** Cap on the changed fields an event reports: they are those of `TaskField`. */
   maxChangedFields: 3,
 } as const;

@@ -970,15 +970,64 @@ final class RestoreTasksUserResult {
   int get hashCode => contractHash([userId, restored]);
 }
 
-/// A question about the tasks of the active tenant.
+/// An earlier question of the conversation and the answer it got.
+@immutable
+final class AssistantExchange {
+  const AssistantExchange({required this.question, required this.answer});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AssistantExchange.fromJson(Map<String, dynamic> json) {
+    try {
+      return AssistantExchange(
+        question: json['question'] as String,
+        answer: json['answer'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid AssistantExchange: $error', json);
+    }
+  }
+
+  final String question;
+
+  final String answer;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'question': question,
+    'answer': answer,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AssistantExchange value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantExchange &&
+          contractEquals(question, other.question) &&
+          contractEquals(answer, other.answer);
+
+  @override
+  int get hashCode => contractHash([question, answer]);
+}
+
+/// A question about the tasks of the active tenant, after the earlier exchanges of its conversation, oldest first.
 @immutable
 final class AskAssistantRequest {
-  const AskAssistantRequest({required this.question});
+  const AskAssistantRequest({required this.question, this.history});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory AskAssistantRequest.fromJson(Map<String, dynamic> json) {
     try {
-      return AskAssistantRequest(question: json['question'] as String);
+      return AskAssistantRequest(
+        question: json['question'] as String,
+        history: json['history'] == null
+            ? null
+            : [
+                for (final e0 in json['history'] as List<dynamic>)
+                  AssistantExchange.fromJson(e0 as Map<String, dynamic>),
+              ],
+      );
     } on TypeError catch (error) {
       throw FormatException('Invalid AskAssistantRequest: $error', json);
     }
@@ -986,8 +1035,14 @@ final class AskAssistantRequest {
 
   final String question;
 
+  final List<AssistantExchange>? history;
+
   /// JSON of the object; omits null optional fields.
-  Map<String, dynamic> toJson() => <String, dynamic>{'question': question};
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'question': question,
+    if (history case final value?)
+      'history': [for (final e0 in value) e0.toJson()],
+  };
 
   /// Same as [toJson], for use as a constant tear-off.
   static Map<String, dynamic> encode(AskAssistantRequest value) =>
@@ -996,24 +1051,65 @@ final class AskAssistantRequest {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is AskAssistantRequest && contractEquals(question, other.question);
+      other is AskAssistantRequest &&
+          contractEquals(question, other.question) &&
+          contractEquals(history, other.history);
 
   @override
-  int get hashCode => contractHash([question]);
+  int get hashCode => contractHash([question, history]);
+}
+
+/// A task the assistant looked at.
+@immutable
+final class AssistantTaskRef {
+  const AssistantTaskRef({required this.id, required this.title});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AssistantTaskRef.fromJson(Map<String, dynamic> json) {
+    try {
+      return AssistantTaskRef(
+        id: json['id'] as String,
+        title: json['title'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid AssistantTaskRef: $error', json);
+    }
+  }
+
+  final String id;
+
+  final String title;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'id': id, 'title': title};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AssistantTaskRef value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantTaskRef &&
+          contractEquals(id, other.id) &&
+          contractEquals(title, other.title);
+
+  @override
+  int get hashCode => contractHash([id, title]);
 }
 
 /// The answer of the assistant and the tasks it looked at.
 @immutable
 final class AssistantAnswer {
-  const AssistantAnswer({required this.answer, required this.taskIds});
+  const AssistantAnswer({required this.answer, required this.tasks});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory AssistantAnswer.fromJson(Map<String, dynamic> json) {
     try {
       return AssistantAnswer(
         answer: json['answer'] as String,
-        taskIds: [
-          for (final e0 in json['taskIds'] as List<dynamic>) e0 as String,
+        tasks: [
+          for (final e0 in json['tasks'] as List<dynamic>)
+            AssistantTaskRef.fromJson(e0 as Map<String, dynamic>),
         ],
       );
     } on TypeError catch (error) {
@@ -1023,12 +1119,12 @@ final class AssistantAnswer {
 
   final String answer;
 
-  final List<String> taskIds;
+  final List<AssistantTaskRef> tasks;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'answer': answer,
-    'taskIds': taskIds,
+    'tasks': [for (final e0 in tasks) e0.toJson()],
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -1039,8 +1135,8 @@ final class AssistantAnswer {
       identical(this, other) ||
       other is AssistantAnswer &&
           contractEquals(answer, other.answer) &&
-          contractEquals(taskIds, other.taskIds);
+          contractEquals(tasks, other.tasks);
 
   @override
-  int get hashCode => contractHash([answer, taskIds]);
+  int get hashCode => contractHash([answer, tasks]);
 }

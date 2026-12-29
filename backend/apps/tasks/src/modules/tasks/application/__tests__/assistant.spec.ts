@@ -1,5 +1,10 @@
 import { TasksErrorCode } from '@contracts/tasks';
-import { LlmBlockType, ScriptedLlmProvider } from '@platform/ai';
+import {
+  LlmBlockType,
+  LlmMessages,
+  LlmRole,
+  ScriptedLlmProvider,
+} from '@platform/ai';
 import {
   TasksHarness,
   UnavailableLlmProvider,
@@ -17,13 +22,13 @@ describe('AskAssistantUseCase', () => {
       ScriptedLlmProvider.text('You have to prepare the meeting.'),
     ]);
 
-    const answer = await harness
-      .assistant(model)
-      .execute(TasksHarness.TENANT, 'What do I have about the meeting?');
+    const answer = await harness.assistant(model).execute(TasksHarness.TENANT, {
+      question: 'What do I have about the meeting?',
+    });
 
     expect(answer).toEqual({
       answer: 'You have to prepare the meeting.',
-      taskIds: [meeting.id],
+      tasks: [{ id: meeting.id, title: 'Prepare the meeting' }],
     });
     const results = model.requests.at(-1)?.messages.at(-1)?.content ?? [];
     expect(results).toEqual([
@@ -38,6 +43,29 @@ describe('AskAssistantUseCase', () => {
     ]);
   });
 
+  it('sends the earlier exchanges before the question, oldest first', async () => {
+    const harness = new TasksHarness();
+    const model = new ScriptedLlmProvider([
+      ScriptedLlmProvider.text('Yes, tomorrow.'),
+    ]);
+
+    await harness.assistant(model).execute(TasksHarness.TENANT, {
+      question: 'Is it due soon?',
+      history: [{ question: 'What is my task?', answer: 'The meeting.' }],
+    });
+
+    expect(
+      model.requests[0]?.messages.map((message) => [
+        message.role,
+        LlmMessages.textOf(message),
+      ]),
+    ).toEqual([
+      [LlmRole.User, 'What is my task?'],
+      [LlmRole.Assistant, 'The meeting.'],
+      [LlmRole.User, 'Is it due soon?'],
+    ]);
+  });
+
   it('only shows the model the tasks of the tenant that asks', async () => {
     const harness = new TasksHarness();
     await harness.aTask('Prepare the meeting');
@@ -48,9 +76,9 @@ describe('AskAssistantUseCase', () => {
 
     const answer = await harness
       .assistant(model)
-      .execute(TasksHarness.OTHER_TENANT, 'What are my tasks?');
+      .execute(TasksHarness.OTHER_TENANT, { question: 'What are my tasks?' });
 
-    expect(answer.taskIds).toEqual([]);
+    expect(answer.tasks).toEqual([]);
   });
 
   it('says the assistant is unavailable when the model does not answer', async () => {
@@ -59,7 +87,7 @@ describe('AskAssistantUseCase', () => {
     await expect(
       harness
         .assistant(new UnavailableLlmProvider())
-        .execute(TasksHarness.TENANT, 'What are my tasks?'),
+        .execute(TasksHarness.TENANT, { question: 'What are my tasks?' }),
     ).rejects.toMatchObject({ code: TasksErrorCode.AssistantUnavailable });
   });
 
@@ -71,7 +99,7 @@ describe('AskAssistantUseCase', () => {
         .assistant(
           new ScriptedLlmProvider([ScriptedLlmProvider.refusal('cyber')]),
         )
-        .execute(TasksHarness.TENANT, 'What are my tasks?'),
+        .execute(TasksHarness.TENANT, { question: 'What are my tasks?' }),
     ).rejects.toMatchObject({ code: TasksErrorCode.AssistantDeclined });
   });
 });

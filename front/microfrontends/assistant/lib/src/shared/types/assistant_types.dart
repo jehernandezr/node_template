@@ -123,16 +123,17 @@ final class AssistantTextChunk extends AssistantChunk {
   final String text;
 }
 
-/// Last chunk: citations and token usage of the answer.
+/// Last chunk: citations and, when the source reports it, token usage of
+/// the answer.
 final class AssistantFinalChunk extends AssistantChunk {
   /// Last piece of an answer, with its [citations] and [usage].
-  const AssistantFinalChunk({required this.citations, required this.usage});
+  const AssistantFinalChunk({required this.citations, this.usage});
 
   /// Sources the answer cites.
   final List<Citation> citations;
 
-  /// Tokens the answer used.
-  final TokenUsage usage;
+  /// Tokens the answer used; null when the source does not report them.
+  final TokenUsage? usage;
 }
 
 /// A tool that modifies data and needs the user's permission to run.
