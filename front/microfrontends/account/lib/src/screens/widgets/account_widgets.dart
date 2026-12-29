@@ -160,21 +160,22 @@ final class DialogField {
 }
 
 /// Dialog with text [fields] that pops their values, in order, when every one
-/// is valid, or null on cancel.
+/// is valid, or null on cancel. Without fields it is a confirmation that pops
+/// an empty list.
 class FieldsDialog extends StatefulWidget {
   /// Dialog titled [title] with [fields] and a [submitLabel] button.
   const FieldsDialog({
     super.key,
     required this.title,
-    required this.fields,
     required this.submitLabel,
+    this.fields = const [],
     this.message,
   });
 
   /// Title of the dialog.
   final String title;
 
-  /// Text above the fields, if any.
+  /// Text above the fields, if any; it can be selected and copied.
   final String? message;
 
   /// The fields, in the order of the popped values.
@@ -225,7 +226,7 @@ class _FieldsDialogState extends State<FieldsDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (message != null) ...[
-            Text(message),
+            SelectableText(message),
             const SizedBox(height: AppSpacing.md),
           ],
           for (final (index, field) in widget.fields.indexed)

@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
@@ -63,10 +62,15 @@ class AgreementsScreen extends StatelessWidget {
       if (typed == null || !context.mounted) return;
       code = (codeId: sent.value, code: typed.single);
     } else {
-      final accepted = await context.showLocalizedDialog<bool>(
-        builder: (dialogContext) => _ReviewDialog(agreement: agreement),
+      final accepted = await context.showLocalizedDialog<List<String>>(
+        builder: (dialogContext) => FieldsDialog(
+          title: agreement.title,
+          message: AccountLocalizations.of(dialogContext)
+              .reviewDialogMessage(agreement.version),
+          submitLabel: AccountLocalizations.of(dialogContext).accept,
+        ),
       );
-      if (accepted != true || !context.mounted) return;
+      if (accepted == null || !context.mounted) return;
       code = null;
     }
     final result = await controller.accept(agreement, code: code);
@@ -84,10 +88,17 @@ class AgreementsScreen extends StatelessWidget {
     AgreementsController controller,
     AgreementAcceptance acceptance,
   ) async {
-    final confirmed = await context.showLocalizedDialog<bool>(
-      builder: (dialogContext) => _WithdrawDialog(acceptance: acceptance),
+    final confirmed = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) {
+        final l10n = AccountLocalizations.of(dialogContext);
+        return FieldsDialog(
+          title: l10n.withdraw,
+          message: l10n.withdrawDialogMessage(acceptance.title),
+          submitLabel: l10n.withdraw,
+        );
+      },
     );
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed == null || !context.mounted) return;
     final result = await controller.withdraw(acceptance);
     if (context.mounted) {
       _report(
@@ -207,56 +218,6 @@ class _AgreementsList extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _ReviewDialog extends StatelessWidget {
-  const _ReviewDialog({required this.agreement});
-
-  final Agreement agreement;
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(agreement.title),
-    content: Text(
-      AccountLocalizations.of(context).reviewDialogMessage(agreement.version),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(false),
-        child: Text(AppLocalizations.of(context).actionCancel),
-      ),
-      AppButton(
-        label: AccountLocalizations.of(context).accept,
-        onPressed: () => Navigator.of(context).pop(true),
-      ),
-    ],
-  );
-}
-
-class _WithdrawDialog extends StatelessWidget {
-  const _WithdrawDialog({required this.acceptance});
-
-  final AgreementAcceptance acceptance;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AccountLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.withdraw),
-      content: Text(l10n.withdrawDialogMessage(acceptance.title)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(AppLocalizations.of(context).actionCancel),
-        ),
-        AppButton(
-          key: const Key('agreement-withdraw-confirm'),
-          label: l10n.withdraw,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
     );
   }
 }

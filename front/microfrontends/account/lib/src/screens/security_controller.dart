@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:contracts/contracts.dart' show TotpEnrollment;
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
@@ -38,11 +39,24 @@ final class SecurityController extends ChangeNotifier {
   /// Registers a passkey after a step-up and reloads the summary.
   Future<ActionResult<void>> addPasskey() async {
     if (!await _stepUp.ensure()) return const ActionSkipped();
-    final result = await _runner.run(_repository.addPasskey);
-    if (result is ActionSucceeded<void>) {
-      unawaited(_loader.load(keepCurrent: true));
-    }
-    return result;
+    return _reloadAfter(_repository.addPasskey);
+  }
+
+  /// Creates the secret of an authenticator app after a step-up.
+  Future<ActionResult<TotpEnrollment>> startTotp() async {
+    if (!await _stepUp.ensure()) return const ActionSkipped();
+    return _runner.run(_repository.startTotpEnrollment);
+  }
+
+  /// Activates the authenticator app with its first [code], reloads the
+  /// summary and returns the new recovery codes.
+  Future<ActionResult<List<String>>> confirmTotp(String code) =>
+      _reloadAfter(() => _repository.confirmTotpEnrollment(code));
+
+  /// Removes the authenticator app after a step-up and reloads the summary.
+  Future<ActionResult<void>> removeTotp() async {
+    if (!await _stepUp.ensure()) return const ActionSkipped();
+    return _reloadAfter(_repository.removeTotp);
   }
 
   /// Replaces the [current] password with [next] after a step-up.
@@ -60,6 +74,14 @@ final class SecurityController extends ChangeNotifier {
   Future<ActionResult<List<String>>> regenerateCodes() async {
     if (!await _stepUp.ensure()) return const ActionSkipped();
     return _runner.run(_repository.regenerateRecoveryCodes);
+  }
+
+  Future<ActionResult<T>> _reloadAfter<T>(Future<T> Function() action) async {
+    final result = await _runner.run(action);
+    if (result is ActionSucceeded<T>) {
+      unawaited(_loader.load(keepCurrent: true));
+    }
+    return result;
   }
 
   @override

@@ -42,7 +42,9 @@ class FakeAccountRepository implements AccountRepository {
   ) : _profile = profile ?? _sampleProfile(),
       _sessions = List.of(sessions ?? _sampleSessions(_behavior.now())),
       _devices = List.of(devices ?? _sampleDevices(_behavior.now())),
-      _mfa = mfa ?? const MfaStatus(enabled: true, method: MfaFactor.totp),
+      _factors = List.of(
+        mfa?.factors ?? const [MfaFactor.totp, MfaFactor.recoveryCode],
+      ),
       _passkeys = List.of(passkeys ?? _samplePasskeys(_behavior.now())),
       _pending = List.of(pendingAgreements ?? _samplePending(_behavior.now())),
       _accepted = List.of(
@@ -63,6 +65,9 @@ class FakeAccountRepository implements AccountRepository {
   /// been emailed.
   static const String sampleCode = '123456';
 
+  /// Secret of the demo authenticator app.
+  static const String sampleTotpSecret = 'JBSWY3DPEHPK3PXP';
+
   /// Ids of the sample devices: iPhone and Pixel.
   static const List<String> sampleDeviceIds = [
     '0193f1c2-0000-7000-8000-0000000000d1',
@@ -74,7 +79,7 @@ class FakeAccountRepository implements AccountRepository {
   String? _requestedEmail;
   final List<SessionSummary> _sessions;
   final List<DeviceSummary> _devices;
-  final MfaStatus _mfa;
+  final List<MfaFactor> _factors;
   final List<Passkey> _passkeys;
   final List<Agreement> _pending;
   final List<AgreementAcceptance> _accepted;
@@ -152,9 +157,38 @@ class FakeAccountRepository implements AccountRepository {
 
   @override
   Future<SecurityOverview> loadSecurity() => _respond(
-    () => SecurityOverview(mfa: _mfa, passkeys: List.of(_passkeys)),
+    () => SecurityOverview(
+      mfa: MfaStatus(List.of(_factors)),
+      passkeys: List.of(_passkeys),
+    ),
     AccountOperation.loadSecurity,
   );
+
+  @override
+  Future<TotpEnrollment> startTotpEnrollment() => _respond(
+    () => const TotpEnrollment(
+      secret: sampleTotpSecret,
+      otpauthUri: 'otpauth://totp/Demo:ana?secret=$sampleTotpSecret',
+    ),
+    AccountOperation.startTotpEnrollment,
+  );
+
+  @override
+  Future<List<String>> confirmTotpEnrollment(String code) => _respond(() {
+    if (code != sampleCode) throw const CodeRejectedException('totp');
+    _factors.add(MfaFactor.totp);
+    return _recoveryCodes();
+  }, AccountOperation.confirmTotpEnrollment);
+
+  @override
+  Future<void> removeTotp() => _respond<void>(
+    () => _factors.remove(MfaFactor.totp),
+    AccountOperation.removeTotp,
+  );
+
+  @override
+  Future<void> deleteAccount() =>
+      _respond<void>(() {}, AccountOperation.deleteAccount);
 
   @override
   Future<void> addPasskey() => _respond<void>(() {
@@ -169,10 +203,11 @@ class FakeAccountRepository implements AccountRepository {
   }, AccountOperation.addPasskey);
 
   @override
-  Future<List<String>> regenerateRecoveryCodes() => _respond(
-    () => List.generate(8, (index) => 'AB${100 + index}-CD${200 + index}'),
-    AccountOperation.regenerateRecoveryCodes,
-  );
+  Future<List<String>> regenerateRecoveryCodes() =>
+      _respond(_recoveryCodes, AccountOperation.regenerateRecoveryCodes);
+
+  static List<String> _recoveryCodes() =>
+      List.generate(8, (index) => 'AB${100 + index}-CD${200 + index}');
 
   @override
   Future<List<Agreement>> listPendingAgreements() =>

@@ -170,6 +170,30 @@ void main() {
     expect(find.text(es.emailChanged), findsOneWidget);
   });
 
+  testWidgets('a confirmed deletion signs out', (tester) async {
+    final es = await loadEs();
+    var signOuts = 0;
+    await tester.pumpWidget(
+      testApp(
+        AccountOverviewScreen(
+          repository: FakeAccountRepository(),
+          onSignOut: () async => signOuts++,
+          requestStepUp: approveStepUp,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(es.accountDelete), 100);
+    await tester.ensureVisible(find.text(es.accountDelete));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.accountDelete));
+    await tester.pumpAndSettle();
+    expect(find.text(es.accountDeleteMessage), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, es.accountDelete).last);
+    await tester.pumpAndSettle();
+    expect(signOuts, 1);
+  });
+
   testWidgets('meets the accessibility guidelines', (tester) async {
     await tester.pumpWidget(
       testApp(

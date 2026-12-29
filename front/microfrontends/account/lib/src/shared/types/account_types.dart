@@ -28,17 +28,29 @@ final class AccountProfile {
   );
 }
 
-/// Two-step verification (MFA) status. [method] is the factor the user has
-/// enabled.
+/// Two-step verification (MFA) status: the second factors the user has.
 final class MfaStatus {
-  /// Second factor status: whether it is [enabled] and with which [method].
-  const MfaStatus({required this.enabled, this.method});
+  /// Status with the [factors] of the user.
+  const MfaStatus(this.factors);
 
-  /// Whether a second factor is enabled.
-  final bool enabled;
+  /// Second factors of the user, recovery codes included.
+  final List<MfaFactor> factors;
 
-  /// Method in use, if any.
-  final MfaFactor? method;
+  static const _strongestFirst = [
+    MfaFactor.totp,
+    MfaFactor.passkey,
+    MfaFactor.deviceOtp,
+    MfaFactor.emailOtp,
+  ];
+
+  /// The strongest factor the user has, the one the screen shows.
+  MfaFactor? get method => _strongestFirst.where(factors.contains).firstOrNull;
+
+  /// Whether a second factor other than recovery codes is enabled.
+  bool get enabled => method != null;
+
+  /// Whether an authenticator app (TOTP) is enrolled.
+  bool get hasTotp => factors.contains(MfaFactor.totp);
 }
 
 /// Passkey registered by the user.

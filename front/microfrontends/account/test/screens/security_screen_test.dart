@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart' show Key;
+import 'package:contracts/contracts.dart' show MfaFactor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/fake_account_repository.dart';
 import 'package:mf_account/src/screens/screens.dart';
+import 'package:mf_account/src/shared/types/account_types.dart';
 import 'package:test_utils/test_utils.dart';
 import 'package:ui/ui.dart';
 
@@ -81,6 +83,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(stepUps, 1);
     expect(find.text(es.passwordChanged), findsOneWidget);
+  });
+
+  testWidgets('sets up the authenticator app and shows the codes once', (
+    tester,
+  ) async {
+    final es = await loadEs();
+    await tester.pumpWidget(
+      testApp(
+        SecurityScreen(
+          requestStepUp: approveStepUp,
+          repository: FakeAccountRepository(
+            mfa: const MfaStatus([MfaFactor.emailOtp]),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.totpEnroll));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(es.totpSetupMessage(FakeAccountRepository.sampleTotpSecret)),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const Key('totp-code')),
+      FakeAccountRepository.sampleCode,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, es.totpEnroll).last);
+    await tester.pumpAndSettle();
+    expect(find.text(es.recoveryCodesTitle), findsOneWidget);
+    await tester.tap(find.text((await loadSharedEs()).close));
+    await tester.pumpAndSettle();
+    expect(find.text(es.totpRemove), findsOneWidget);
+  });
+
+  testWidgets('removes the authenticator app after a confirmation', (
+    tester,
+  ) async {
+    final es = await loadEs();
+    await tester.pumpWidget(
+      testApp(
+        SecurityScreen(
+          requestStepUp: approveStepUp,
+          repository: FakeAccountRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.totpRemove));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, es.totpRemove).last);
+    await tester.pumpAndSettle();
+    expect(find.text(es.totpRemoved), findsOneWidget);
+    expect(find.text(es.totpEnroll), findsOneWidget);
   });
 
   testWidgets('regenerating codes requests MFA and shows the new ones', (

@@ -8,7 +8,8 @@ import '../shared/types/account_types.dart';
 import 'step_up_gate.dart';
 
 /// State and actions of the account overview: the profile, its name and its
-/// email. Changing the email asks for a step-up.
+/// email, and its deletion. Changing the email and deleting the account ask
+/// for a step-up.
 final class AccountOverviewController extends ChangeNotifier {
   /// Controller over [repository] that asks for a step-up before changing the
   /// email; call `start` once.
@@ -49,6 +50,12 @@ final class AccountOverviewController extends ChangeNotifier {
   /// Confirms the new email with its [code] and reloads the profile.
   Future<ActionResult<void>> confirmEmailChange(String code) =>
       _reloadAfter(() => _repository.confirmEmailChange(code));
+
+  /// Starts the deletion of the account after a step-up.
+  Future<ActionResult<void>> deleteAccount() async {
+    if (!await _stepUp.ensure()) return const ActionSkipped();
+    return _runner.run(_repository.deleteAccount);
+  }
 
   Future<ActionResult<void>> _reloadAfter(
     Future<void> Function() action,

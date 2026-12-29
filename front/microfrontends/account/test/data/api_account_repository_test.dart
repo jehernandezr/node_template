@@ -236,6 +236,38 @@ void main() {
       ]);
     });
 
+    test('enrolls and removes the authenticator app', () async {
+      transport
+        ..json(201, {
+          'secret': 'JBSWY3DPEHPK3PXP',
+          'otpauthUri': 'otpauth://totp/Acme:ana?secret=JBSWY3DPEHPK3PXP',
+        })
+        ..json(200, {
+          'codes': ['abcde-12345'],
+        })
+        ..empty(204);
+
+      final enrollment = await repository.startTotpEnrollment();
+      final codes = await repository.confirmTotpEnrollment('123456');
+      await repository.removeTotp();
+
+      expect(enrollment.secret, 'JBSWY3DPEHPK3PXP');
+      expect(codes, ['abcde-12345']);
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'POST /v1/me/mfa/totp',
+        'POST /v1/me/mfa/totp/confirm',
+        'DELETE /v1/me/mfa/totp',
+      ]);
+    });
+
+    test('starts the deletion of the account', () async {
+      transport.json(202, {'sagaId': _id});
+
+      await repository.deleteAccount();
+
+      expect(transport.requests.single.uri.path, '/v1/me/deletion');
+    });
+
     test('does not register a passkey without WebAuthn', () async {
       expect(repository.canRegisterPasskey, isFalse);
       await expectLater(repository.addPasskey(), throwsUnsupportedError);

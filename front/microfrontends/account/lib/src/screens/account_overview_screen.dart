@@ -56,6 +56,7 @@ class AccountOverviewScreen extends StatelessWidget {
               busy: controller.isBusy,
               onRename: () => _rename(context, controller, profile),
               onChangeEmail: () => _changeEmail(context, controller),
+              onDelete: () => _delete(context, controller),
               onSignOut: onSignOut,
             ),
           ),
@@ -86,6 +87,27 @@ class AccountOverviewScreen extends StatelessWidget {
     if (context.mounted) {
       showActionResult(context, result, success: l10n.profileRenamed);
     }
+  }
+
+  /// The deletion ends every session of the user, so a started deletion
+  /// signs out here too.
+  Future<void> _delete(
+    BuildContext context,
+    AccountOverviewController controller,
+  ) async {
+    final l10n = AccountLocalizations.of(context);
+    final confirmed = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) => FieldsDialog(
+        title: l10n.accountDelete,
+        message: l10n.accountDeleteMessage,
+        submitLabel: l10n.accountDelete,
+      ),
+    );
+    if (confirmed == null || !context.mounted) return;
+    final result = await controller.deleteAccount();
+    if (!context.mounted) return;
+    showActionResult(context, result);
+    if (result is ActionSucceeded<void>) await onSignOut();
   }
 
   /// The address is confirmed with the code emailed to it, so a sent code
@@ -143,6 +165,7 @@ class _OverviewList extends StatelessWidget {
     required this.busy,
     required this.onRename,
     required this.onChangeEmail,
+    required this.onDelete,
     required this.onSignOut,
   });
 
@@ -150,6 +173,7 @@ class _OverviewList extends StatelessWidget {
   final bool busy;
   final VoidCallback onRename;
   final VoidCallback onChangeEmail;
+  final VoidCallback onDelete;
   final Future<void> Function() onSignOut;
 
   @override
@@ -195,6 +219,12 @@ class _OverviewList extends StatelessWidget {
             label: AppLocalizations.of(context).actionSignOut,
             variant: AppButtonVariant.secondary,
             onPressed: () => onSignOut(),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: l10n.accountDelete,
+            variant: AppButtonVariant.danger,
+            onPressed: busy ? null : onDelete,
           ),
         ],
       ),

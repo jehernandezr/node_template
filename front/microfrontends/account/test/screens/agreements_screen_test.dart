@@ -65,7 +65,7 @@ void main() {
     expect(find.textContaining(es.evidenceStoredLabel), findsWidgets);
     await tester.tap(find.text(es.withdraw));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('agreement-withdraw-confirm')));
+    await tester.tap(find.widgetWithText(AppButton, es.withdraw).last);
     await tester.pumpAndSettle();
     expect(find.text(es.agreementWithdrawn), findsOneWidget);
     expect(find.text(es.withdraw), findsNothing);

@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart' show TotpEnrollment;
 import 'package:go_router/go_router.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,7 @@ import 'security_controller.dart';
 import 'step_up_gate.dart';
 import 'widgets/account_widgets.dart';
 
-/// MFA, password, passkeys and recovery codes. Every change asks for a recent second
+/// MFA with the authenticator app, password, passkeys and recovery codes. Every change asks for a recent second
 /// factor first.
 class SecurityScreen extends StatelessWidget {
   /// Security screen backed by [repository].
@@ -54,7 +55,14 @@ class SecurityScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              _MfaCard(mfa: overview.mfa),
+              _MfaCard(
+                mfa: overview.mfa,
+                onToggleTotp: controller.isBusy
+                    ? null
+                    : () => overview.mfa.hasTotp
+                          ? _removeTotp(context, controller)
+                          : _enrollTotp(context, controller),
+              ),
               const SizedBox(height: AppSpacing.md),
               _PasswordCard(
                 onChange: controller.isBusy
@@ -87,6 +95,63 @@ class SecurityScreen extends StatelessWidget {
     if (!context.mounted) return;
     final l10n = AccountLocalizations.of(context);
     showActionResult(context, result, success: l10n.passkeyAdded);
+  }
+
+  /// The first code of the app proves it holds the secret; the recovery
+  /// codes it returns are shown once, as on a regeneration.
+  Future<void> _enrollTotp(
+    BuildContext context,
+    SecurityController controller,
+  ) async {
+    final l10n = AccountLocalizations.of(context);
+    final started = await controller.startTotp();
+    if (!context.mounted) return;
+    if (started is! ActionSucceeded<TotpEnrollment>) {
+      showActionResult(context, started);
+      return;
+    }
+    final code = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) => FieldsDialog(
+        title: l10n.totpEnroll,
+        message: l10n.totpSetupMessage(started.value.secret),
+        submitLabel: l10n.totpEnroll,
+        fields: [
+          DialogField(
+            key: 'totp-code',
+            label: l10n.codeLabel,
+            keyboardType: TextInputType.number,
+          ),
+        ],
+      ),
+    );
+    if (code == null || !context.mounted) return;
+    final result = await controller.confirmTotp(code.single);
+    if (!context.mounted) return;
+    showActionResult(context, result, success: l10n.totpEnabled);
+    if (result is ActionSucceeded<List<String>>) {
+      await context.showLocalizedDialog<void>(
+        builder: (dialogContext) => _RecoveryCodesDialog(codes: result.value),
+      );
+    }
+  }
+
+  Future<void> _removeTotp(
+    BuildContext context,
+    SecurityController controller,
+  ) async {
+    final l10n = AccountLocalizations.of(context);
+    final confirmed = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) => FieldsDialog(
+        title: l10n.totpRemove,
+        message: l10n.totpRemoveMessage,
+        submitLabel: l10n.totpRemove,
+      ),
+    );
+    if (confirmed == null || !context.mounted) return;
+    final result = await controller.removeTotp();
+    if (context.mounted) {
+      showActionResult(context, result, success: l10n.totpRemoved);
+    }
   }
 
   Future<void> _changePassword(
@@ -140,9 +205,10 @@ class SecurityScreen extends StatelessWidget {
 }
 
 class _MfaCard extends StatelessWidget {
-  const _MfaCard({required this.mfa});
+  const _MfaCard({required this.mfa, required this.onToggleTotp});
 
   final MfaStatus mfa;
+  final VoidCallback? onToggleTotp;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +227,14 @@ class _MfaCard extends StatelessWidget {
                     method == null ? '' : mfaFactorLabel(l10n, method),
                   )
                 : l10n.mfaDisabled,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: mfa.hasTotp ? l10n.totpRemove : l10n.totpEnroll,
+            variant: mfa.hasTotp
+                ? AppButtonVariant.danger
+                : AppButtonVariant.secondary,
+            onPressed: onToggleTotp,
           ),
         ],
       ),

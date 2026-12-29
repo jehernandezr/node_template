@@ -23,15 +23,6 @@ class ApiAccountRepository implements AccountRepository {
   @override
   bool get canRegisterPasskey => false;
 
-  /// Second factors from the strongest; the first one the user has is the
-  /// method the security screen shows.
-  static const _strongestFirst = [
-    MfaFactor.totp,
-    MfaFactor.passkey,
-    MfaFactor.deviceOtp,
-    MfaFactor.emailOtp,
-  ];
-
   /// Walks the pages of a listing until they run out or the limit is reached.
   Future<List<T>> _collect<T>(
     Future<({List<T> items, String? next})> Function(PageQuery query) fetch,
@@ -127,9 +118,8 @@ class ApiAccountRepository implements AccountRepository {
       final page = await client.send(IdentityRoutes.listPasskeys, query);
       return (items: page.items, next: page.nextCursor);
     });
-    final method = _strongestFirst.where(mfa.factors.contains).firstOrNull;
     return SecurityOverview(
-      mfa: MfaStatus(enabled: method != null, method: method),
+      mfa: MfaStatus(mfa.factors),
       passkeys: [
         for (final passkey in passkeys)
           Passkey(
@@ -139,6 +129,28 @@ class ApiAccountRepository implements AccountRepository {
           ),
       ],
     );
+  }
+
+  @override
+  Future<TotpEnrollment> startTotpEnrollment() =>
+      client.send(IdentityRoutes.startTotpEnrollment, const Empty());
+
+  @override
+  Future<List<String>> confirmTotpEnrollment(String code) async {
+    final result = await client.send(
+      IdentityRoutes.confirmTotpEnrollment,
+      TotpConfirmRequest(code: code),
+    );
+    return result.codes;
+  }
+
+  @override
+  Future<void> removeTotp() =>
+      client.send(IdentityRoutes.removeTotp, const Empty());
+
+  @override
+  Future<void> deleteAccount() async {
+    await client.send(IdentityRoutes.startAccountDeletion, const Empty());
   }
 
   @override
