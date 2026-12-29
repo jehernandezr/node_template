@@ -678,26 +678,49 @@
         "required": ["userId", "restored"],
         "description": "Whether the user was still hidden in the tasks."
       },
+      "AssistantExchange": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "answer": { "type": "string", "maxLength": 8000 }
+        },
+        "required": ["question", "answer"],
+        "description": "An earlier question of the conversation and the answer it got."
+      },
       "AskAssistantRequest": {
         "type": "object",
         "properties": {
-          "question": { "type": "string", "minLength": 1, "maxLength": 2000 }
+          "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "history": {
+            "maxItems": 20,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssistantExchange" }
+          }
         },
         "required": ["question"],
-        "description": "A question about the tasks of the active tenant."
+        "description": "A question about the tasks of the active tenant, after the earlier exchanges of its conversation, oldest first."
+      },
+      "AssistantTaskRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "title": { "type": "string" }
+        },
+        "required": ["id", "title"],
+        "description": "A task the assistant looked at."
       },
       "AssistantAnswer": {
         "type": "object",
         "properties": {
           "answer": { "type": "string" },
-          "taskIds": {
+          "tasks": {
             "type": "array",
-            "items": {
-              "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
-            }
+            "items": { "$ref": "#/components/schemas/AssistantTaskRef" }
           }
         },
-        "required": ["answer", "taskIds"],
+        "required": ["answer", "tasks"],
         "description": "The answer of the assistant and the tasks it looked at."
       }
     },

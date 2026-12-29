@@ -10,5 +10,7 @@ abstract final class TasksLimits {
   static const int searchQueryMin = 2;
   static const int searchQueryMax = 200;
   static const int questionMax = 2000;
+  static const int answerMax = 8000;
+  static const int historyMax = 20;
   static const int maxChangedFields = 3;
 }

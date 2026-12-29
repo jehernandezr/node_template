@@ -140,7 +140,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         code: PlatformErrorCode.AccessFeatureNotIncluded,
       });
       expect(answered.status).toBe(200);
-      expect(answered.body).toEqual({ answer: '', taskIds: [] });
+      expect(answered.body).toEqual({ answer: '', tasks: [] });
     });
 
     it('finds a task by the stem of a Spanish word', async () => {

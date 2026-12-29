@@ -1,7 +1,11 @@
 import { AiToolLoop, InMemoryAiUsage, type LlmProvider } from '@platform/ai';
 import { CursorCodec, IdCursor } from '@platform/criteria';
 import type { UserRef } from '@contracts/platform';
-import type { ListTaskChangesInput, ListTasksRequest } from '@contracts/tasks';
+import type {
+  AskAssistantRequest,
+  ListTaskChangesInput,
+  ListTasksRequest,
+} from '@contracts/tasks';
 import {
   FixedClock,
   InMemoryTransactionManager,
@@ -138,11 +142,11 @@ export class TasksHarness {
       this.listTasks,
     );
     return {
-      execute: (tenantId: string, question: string) =>
+      execute: (tenantId: string, request: AskAssistantRequest) =>
         this.inTenant(tenantId, () =>
           useCase.execute(
             { tenantId, userId: TasksHarness.ANA.userId },
-            question,
+            request,
           ),
         ),
     };

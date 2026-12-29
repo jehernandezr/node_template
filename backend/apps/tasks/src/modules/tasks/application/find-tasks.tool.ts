@@ -1,4 +1,8 @@
-import { TaskStatus, TasksLimits } from '@contracts/tasks';
+import {
+  TaskStatus,
+  TasksLimits,
+  type AssistantTaskRef,
+} from '@contracts/tasks';
 import { AiTool, type AiCallContext } from '@platform/ai';
 import { z } from 'zod';
 import type { ListTasksUseCase } from './list-tasks.use-case.ts';
@@ -26,19 +30,19 @@ export class FindTasksTool extends AiTool<z.infer<typeof FindTasksInput>> {
   readonly description =
     'Searches the tasks of the organization by text, or lists the newest ones, optionally only those in one status. Returns their id, title, status and description.';
   readonly input = FindTasksInput;
-  private readonly shown = new Set<string>();
+  private readonly shown = new Map<string, AssistantTaskRef>();
 
   constructor(private readonly listTasks: ListTasksUseCase) {
     super();
   }
 
-  /** The ids of the tasks the model was shown, in the order it first saw them. */
-  get seen(): string[] {
-    return [...this.shown];
+  /** The tasks the model was shown, in the order it first saw them. */
+  get seen(): AssistantTaskRef[] {
+    return [...this.shown.values()];
   }
 
   /**
-   * Lists or searches the tasks of the request's tenant and remembers their ids.
+   * Lists or searches the tasks of the request's tenant and remembers their ids and titles.
    * @param _context Tenant and user of the conversation; the request context already carries them.
    * @param input Search text and status, both optional.
    * @returns The tasks as JSON for the model.
@@ -53,7 +57,9 @@ export class FindTasksTool extends AiTool<z.infer<typeof FindTasksInput>> {
       limit: FindTasksTool.LIMIT,
     });
     for (const task of page.items) {
-      this.shown.add(task.id);
+      if (!this.shown.has(task.id)) {
+        this.shown.set(task.id, { id: task.id, title: task.title });
+      }
     }
     return JSON.stringify({
       tasks: page.items.map(({ id, title, status, description }) => ({

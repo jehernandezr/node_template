@@ -78,7 +78,9 @@ export const tasksContract = defineServiceContract({
     EraseTasksUserResult: schemas.EraseTasksUserResultSchema,
     RestoreTasksUserInput: schemas.RestoreTasksUserInputSchema,
     RestoreTasksUserResult: schemas.RestoreTasksUserResultSchema,
+    AssistantExchange: schemas.AssistantExchangeSchema,
     AskAssistantRequest: schemas.AskAssistantRequestSchema,
+    AssistantTaskRef: schemas.AssistantTaskRefSchema,
     AssistantAnswer: schemas.AssistantAnswerSchema,
   },
   routes: {

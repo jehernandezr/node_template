@@ -2420,10 +2420,10 @@ extension RestoreTasksUserResultValidation on RestoreTasksUserResult {
       RestoreTasksUserResultSchema.validate(toJson());
 }
 
-/// Validator for [AskAssistantRequest] generated from the contract JSON Schema.
+/// Validator for [AssistantExchange] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
-abstract final class AskAssistantRequestSchema {
+abstract final class AssistantExchangeSchema {
   /// Errors in [json], or an empty list if it matches the contract.
   static List<FieldError> validate(Object? json, {String path = ''}) {
     final errors = <FieldError>[];
@@ -2487,6 +2487,133 @@ abstract final class AskAssistantRequestSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
+    if (json.containsKey('answer')) {
+      final value72 = json['answer'];
+      if (value72 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'answer'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value72.length > 8000) {
+          addFieldError(
+            errors,
+            joinPath(path, 'answer'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'answer'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [AssistantExchange] against its contract.
+extension AssistantExchangeValidation on AssistantExchange {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => AssistantExchangeSchema.validate(toJson());
+}
+
+/// Validator for [AskAssistantRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class AskAssistantRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('question')) {
+      final value73 = json['question'];
+      if (value73 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'question'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value73.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'question'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value73.length > 2000) {
+          addFieldError(
+            errors,
+            joinPath(path, 'question'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'question'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('history')) {
+      final value74 = json['history'];
+      if (value74 is! List) {
+        addFieldError(
+          errors,
+          joinPath(path, 'history'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value74.length > 20) {
+          addFieldError(
+            errors,
+            joinPath(path, 'history'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        for (var i75 = 0; i75 < value74.length; i75++) {
+          final item76 = value74[i75];
+          AssistantExchangeSchema.check(
+            item76,
+            joinPath(joinPath(path, 'history'), '$i75'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
+        }
+      }
+    }
   }
 }
 
@@ -2494,6 +2621,91 @@ abstract final class AskAssistantRequestSchema {
 extension AskAssistantRequestValidation on AskAssistantRequest {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => AskAssistantRequestSchema.validate(toJson());
+}
+
+/// Validator for [AssistantTaskRef] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class AssistantTaskRefSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('id')) {
+      final value77 = json['id'];
+      if (value77 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'id'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value77)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'id'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'id'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('title')) {
+      final value78 = json['title'];
+      if (value78 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'title'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {}
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'title'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [AssistantTaskRef] against its contract.
+extension AssistantTaskRefValidation on AssistantTaskRef {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => AssistantTaskRefSchema.validate(toJson());
 }
 
 /// Validator for [AssistantAnswer] generated from the contract JSON Schema.
@@ -2533,8 +2745,8 @@ abstract final class AssistantAnswerSchema {
       return;
     }
     if (json.containsKey('answer')) {
-      final value72 = json['answer'];
-      if (value72 is! String) {
+      final value79 = json['answer'];
+      if (value79 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'answer'),
@@ -2548,38 +2760,29 @@ abstract final class AssistantAnswerSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
-    if (json.containsKey('taskIds')) {
-      final value73 = json['taskIds'];
-      if (value73 is! List) {
+    if (json.containsKey('tasks')) {
+      final value80 = json['tasks'];
+      if (value80 is! List) {
         addFieldError(
           errors,
-          joinPath(path, 'taskIds'),
+          joinPath(path, 'tasks'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        for (var i74 = 0; i74 < value73.length; i74++) {
-          final item75 = value73[i74];
-          if (item75 is! String) {
-            addFieldError(
-              errors,
-              joinPath(joinPath(path, 'taskIds'), '$i74'),
-              PlatformErrorCode.validationInvalidType.code,
-            );
-          } else {
-            if (!_pattern0.hasMatch(item75)) {
-              addFieldError(
-                errors,
-                joinPath(joinPath(path, 'taskIds'), '$i74'),
-                PlatformErrorCode.validationInvalidFormat.code,
-              );
-            }
-          }
+        for (var i81 = 0; i81 < value80.length; i81++) {
+          final item82 = value80[i81];
+          AssistantTaskRefSchema.check(
+            item82,
+            joinPath(joinPath(path, 'tasks'), '$i81'),
+            errors,
+            acceptUnknownEnums: acceptUnknownEnums,
+          );
         }
       }
     } else {
       addFieldError(
         errors,
-        joinPath(path, 'taskIds'),
+        joinPath(path, 'tasks'),
         PlatformErrorCode.validationRequired.code,
       );
     }

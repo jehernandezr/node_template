@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { AssistantAnswer } from '@contracts/tasks';
+import type { AskAssistantRequest, AssistantAnswer } from '@contracts/tasks';
 import {
   AiError,
   AiErrorCode,
@@ -33,16 +33,16 @@ export class AskAssistantUseCase {
   ) {}
 
   /**
-   * Answers a question about the tasks of the context's tenant.
+   * Answers a question about the tasks of the context's tenant, following the earlier exchanges of its conversation.
    * @param context Tenant and user the question is asked for.
-   * @param question The question.
+   * @param request The question and the earlier exchanges, oldest first.
    * @returns The answer and the tasks the model looked at.
    * @throws TasksError `TASKS.ASSISTANT.UNAVAILABLE` when the model does not answer, `TASKS.ASSISTANT.DECLINED` when
    *   it declines or does not finish.
    */
   async execute(
     context: AiCallContext,
-    question: string,
+    request: AskAssistantRequest,
   ): Promise<AssistantAnswer> {
     const tool = new FindTasksTool(this.listTasks);
     try {
@@ -51,10 +51,16 @@ export class AskAssistantUseCase {
         model: AiModel.Default,
         system: AskAssistantUseCase.SYSTEM,
         tools: [tool],
-        messages: [LlmMessages.user(question)],
+        messages: [
+          ...(request.history ?? []).flatMap((exchange) => [
+            LlmMessages.user(exchange.question),
+            LlmMessages.assistant(exchange.answer),
+          ]),
+          LlmMessages.user(request.question),
+        ],
         maxTurns: AskAssistantUseCase.MAX_TURNS,
       });
-      return { answer: outcome.answer ?? '', taskIds: tool.seen };
+      return { answer: outcome.answer ?? '', tasks: tool.seen };
     } catch (error) {
       throw AskAssistantUseCase.publicError(error);
     }
