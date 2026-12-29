@@ -104,6 +104,10 @@ Second pass, the same day, contrasting each finding against the code again:
 - Not gaps: the RPCs with no direct caller that are compensations (restore, close, deactivate, discard, reactivate, withdraw) run by the saga engine by id; `identity.api-keys.authenticate.v1` is called by id from the API key resolver; every service has its Terraform; the gap table of `docs/architectures/README.md` matches the code; test coverage is enforced by CI.
 - Order of the fixes: first the stale docs and the rule table, then `.env.example` and the one-off task schemas in the configuration coverage, then the backend wiring (the payment provider route and the reconcile job, `revoke-for-user` in a tool), and last the front clients, starting with account and the sign-in pages.
 
+Fixes, in that order:
+
+- Stale docs and configuration: the ARCHITECTURE sentences, the tasks, billing, notifications and verifier READMEs and code docs are current; the rule table gives `claude.code.15`, `claude.git.4` and `claude.git.5` their checks (ceiling 489); `backend/.env.example` names every configuration variable and `env-example.spec.ts` keeps it so, and `tracked-files.spec.mjs` fails on a tracked `.env` file. The `signing-keys` one-off task stays out of the configuration coverage: it reads two variables, and `service-base.tftest.hcl` already asserts its exact environment.
+
 ## Working agreements
 
 - Develop everything, deploy nothing: no `terraform apply`, no real AWS deploy.

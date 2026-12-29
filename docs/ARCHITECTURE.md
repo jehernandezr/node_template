@@ -721,7 +721,7 @@ const results = await this.taskSearch.search({
 
 ## AI module
 
-`backend/libs/platform/ai` gives any service AI capabilities with the same rules as the rest of the platform: ports, tenant, permissions and costs. Built: the `LlmProvider` port with `AnthropicLlmProvider` (Claude API through `@anthropic-ai/sdk`) and `ScriptedLlmProvider` for local runs and tests; `AiPrompts`, which runs a versioned `PromptDefinition` and validates its answer with zod; `AiToolLoop`, which runs `AiTool` use cases for the model and stops before a tool that changes data until the user confirms; the `AiUsageRecorder` port that receives each call's tokens; `VoyageEmbeddingProvider`, the real `EmbeddingProvider` of hybrid search; and `AiModule.forRoot({ usage, embeddings })` in `@platform/ai/nest`. No service mounts it yet. Not built yet: the sample service `backend/apps/assistant`, the record of each interaction, redaction of personal data, prompt evaluation in CI, OpenTelemetry spans per call and bulk jobs on the Batches API.
+`backend/libs/platform/ai` gives any service AI capabilities with the same rules as the rest of the platform: ports, tenant, permissions and costs. Built: the `LlmProvider` port with `AnthropicLlmProvider` (Claude API through `@anthropic-ai/sdk`) and `ScriptedLlmProvider` for local runs and tests; `AiPrompts`, which runs a versioned `PromptDefinition` and validates its answer with zod; `AiToolLoop`, which runs `AiTool` use cases for the model and stops before a tool that changes data until the user confirms; the `AiUsageRecorder` port that receives each call's tokens; `VoyageEmbeddingProvider`, the real `EmbeddingProvider` of hybrid search; and `AiModule.forRoot({ usage, embeddings })` in `@platform/ai/nest`. `tasks` mounts it for the sample below. The record of each interaction, the redaction of personal data, the prompt evaluations, the OpenTelemetry spans and the bulk jobs on the Batches API are described after the sample.
 
 - `AI_PROVIDER` is `scripted` by default, which answers every call with an empty text, so a service starts locally without a key; `anthropic` requires `ANTHROPIC_API_KEY`. `AI_TIMEOUT` (10 min) and `AI_MAX_RETRIES` (2) go to the SDK client.
 - With `embeddings: true` the module provides Voyage AI as the global `EmbeddingProvider`, which `SearchModule` picks up for `SEARCH_MODE=hybrid`. It needs `VOYAGE_API_KEY`; `VOYAGE_MODEL` is `voyage-4` and `VOYAGE_DIMENSIONS` (256) must match the vector column of `search_documents`. Errors are `PLATFORM.AI.*`: only `PROVIDER_UNAVAILABLE` (timeouts, 408, 409, 429, 5xx) is retryable.
@@ -958,7 +958,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 **Customers of a tenant's business**
 
-A tenant's business has its own customers, apart from the staff who run it. The `customers` module of `identity` builds accounts and sessions (G13a), the access a business gives its customers (G13b), one login across businesses (G13c) and guests who buy without an account (G13d); the rest is planned.
+A tenant's business has its own customers, apart from the staff who run it. The `customers` module of `identity` builds accounts and sessions (G13a), the access a business gives its customers (G13b), one login across businesses (G13c) and guests who buy without an account (G13d), sign-in with an SMS code (G13e) and sign-in with Google or Apple (G13f).
 
 - A customer account belongs to one business and lives in that tenant's shard: `customer_accounts`, with RLS by `tenant_id` and the email unique within the business. The same email can hold separate accounts at several businesses, each with its own password until the customer joins them under one login.
 - A business opts in with `PATCH /v1/tenant { customerSignUp: 'open' }`; a new tenant starts `closed`. `POST /v1/customer/sign-up` names the business by its slug and answers `202` whether or not the email already has an account there, which receives an "already registered" email instead of the verification one. A business that does not take sign-ups, is not active or is unknown answers `IDENTITY.CUSTOMER.SIGN_UP_CLOSED`. The emailed token is confirmed at `POST /v1/customer/email-verifications/confirm`.
@@ -1105,7 +1105,7 @@ backend/libs/contracts/
     export/contract.json generated, committed to git
 ```
 
-Contracts exist for `platform`, `identity`, `tasks`, `notifications`, `reports` and `billing`. The projects carry the tags `type:contracts` and `scope:<service>`.
+Contracts exist for `platform`, `identity`, `tasks`, `notifications`, `reports`, `billing`, `files`, `agreements`, `sagas`, `webhooks` and `backoffice-api`. The projects carry the tags `type:contracts` and `scope:<service>`.
 
 **`@contracts/platform` kit**
 

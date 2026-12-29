@@ -1,6 +1,6 @@
 # mf_notifications
 
-Notifications microfrontend: inbox, preferences per type and channel, and quiet hours. It meets the contract of.
+Notifications microfrontend: inbox, preferences per type and channel, and quiet hours. It serves demo and live mode.
 
 ## Routes
 
@@ -31,7 +31,7 @@ Both routes require a signed-in session (manifest rule); there are no notificati
 - `NotificationsData.repository` (a `RepositoryBinding`, in `lib/src/data/notifications_data.dart`) is the only access to the repository. It is obtained with `scope.repository(NotificationsData.repository)`; this way the lifecycle and the screens receive the same instance for the identity.
 - `NotificationsRepository` (interface) is a `ScopedResource`. When the identity changes, the scope closes and calls `dispose()`, which ends `live()` and `watchUnreadCount()`.
 - `FakeNotificationsRepository` implements it in memory. It receives a `DemoBehavior` for latency and failures programmed per operation; `push(...)` simulates a live notification (in production, SSE or Socket.IO).
-- There is no notifications contract in `package:contracts` yet, so only demo mode exists.
+- In live mode `ApiNotificationsRepository` calls the notifications API and follows new notifications over server-sent events; `ApiPushDevices` registers the browser for web push.
 - Shared types and enums in `lib/src/shared/{enums,constants,types}`.
 
 ## Events

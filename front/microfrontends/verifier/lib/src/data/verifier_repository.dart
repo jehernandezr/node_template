@@ -5,9 +5,9 @@ import '../shared/types/login_challenge.dart';
 /// Source of login challenges for this device.
 ///
 /// The screen depends only on this interface. The fake implementation lives in
-/// `fake_verifier_repository.dart`. There is no backend contract for login
-/// challenges yet, so there is no real implementation: when `package:contracts`
-/// exposes the operations, it will use `ApiClient`. The scope that owns the
+/// `fake_verifier_repository.dart`. The real one, over the device approval
+/// routes of `IdentityRoutes`, waits for the native device key adapters. The
+/// scope that owns the
 /// repository calls `dispose` when the identity changes.
 abstract interface class VerifierRepository implements ScopedResource {
   /// Emits the pending challenge, or null when there is none.
