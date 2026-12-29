@@ -42,6 +42,10 @@ models of its own. The secure storage and hardware key adapters
   (`SessionInvalidationTransport`) notifies the manager when an authenticated
   route rejects the token with an invalidation code, and
   `markMfaVerified` publishes the `mfaVerifiedAt` of an additional step.
+- **Account flows**: `SignUpFlow` (details, then the emailed code, which can
+  be sent again) and `PasswordResetFlow` (email, then the code with the new
+  password) call the public identity routes through `ApiClient`; they keep the
+  step, whether a call is running and the code of the last error.
 - **Flows**: `SignInFlow` (credentials, method and second factor
   code) and `StepUpFlow` (additional step of an open session) are
   `ChangeNotifier`s with the state of each step and the rule of what resets

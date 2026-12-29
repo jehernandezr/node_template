@@ -98,6 +98,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaVerify => 'Verify';
 
   @override
+  String get signInDisplayName => 'Name';
+
+  @override
+  String get signUpTitle => 'Create account';
+
+  @override
+  String get signUpAction => 'Create account';
+
+  @override
+  String get signUpLink => 'No account yet? Create one';
+
+  @override
+  String signUpCodeMessage(String email) {
+    return 'We sent a code to $email. Type it to confirm your email.';
+  }
+
+  @override
+  String get signUpResend => 'Send another code';
+
+  @override
+  String get signUpResent => 'We sent you a new code.';
+
+  @override
+  String get signUpDone => 'Your email is confirmed. You can sign in now.';
+
+  @override
+  String get passwordResetTitle => 'Reset password';
+
+  @override
+  String get passwordResetLink => 'Forgot your password?';
+
+  @override
+  String get passwordResetAction => 'Send code';
+
+  @override
+  String get passwordResetCodeMessage =>
+      'If the email has an account, we sent it a code. Type it with your new password.';
+
+  @override
+  String get passwordResetNewPassword => 'New password';
+
+  @override
+  String get passwordResetConfirm => 'Change password';
+
+  @override
+  String get passwordResetDone =>
+      'Your password changed. Sign in with the new one.';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
   String get goHome => 'Go to home';
 
   @override

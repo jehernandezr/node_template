@@ -50,7 +50,7 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('es'));
 
   group('ShellRoutes', () {
-    test('builds the four routes in order', () {
+    test('builds the four routes in order without a connection', () {
       final harness = _RoutesHarness(UserSession.anonymous());
       addTearDown(harness.dispose);
 

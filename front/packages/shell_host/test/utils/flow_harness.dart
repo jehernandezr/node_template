@@ -6,7 +6,9 @@ import 'package:test_utils/test_utils.dart';
 /// An `IdentityConnection` over a `FakeAuthRepository`, with helpers that
 /// script the sign-in and step-up answers the forms need.
 final class FlowHarness {
-  FlowHarness() : repo = FakeAuthRepository() {
+  /// Harness whose API client answers through [transport]; by default every
+  /// call fails as unavailable.
+  FlowHarness({HttpTransport? transport}) : repo = FakeAuthRepository() {
     connection = IdentityConnection.withParts(
       sessionManager: SessionManager(
         repository: repo,
@@ -14,7 +16,7 @@ final class FlowHarness {
         clock: () => now,
       ),
       apiClient: ApiClient(
-        transport: ScriptedTransport.unavailable(),
+        transport: transport ?? ScriptedTransport.unavailable(),
         baseUri: Uri.parse('https://api.example.com'),
       ),
       loadAccess: () async => _access(),

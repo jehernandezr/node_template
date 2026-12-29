@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import 'mfa_code_entry.dart';
-import 'mfa_error_text.dart';
+import 'auth_error_text.dart';
 import 'mfa_method_picker.dart';
 import 'mfa_state_step.dart';
 
@@ -94,7 +94,7 @@ class _StepUpFormState extends State<StepUpForm> {
                 onVerify: _verify,
               ),
             },
-            MfaErrorText(
+            AuthErrorText(
               textKey: const ValueKey('step-up-error'),
               code: state.errorCode,
             ),

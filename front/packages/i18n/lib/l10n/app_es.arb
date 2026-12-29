@@ -31,6 +31,29 @@
   "mfaMethodRecoveryCode": "Código de recuperación",
   "mfaCode": "Código de verificación",
   "mfaVerify": "Verificar",
+  "signInDisplayName": "Nombre",
+  "signUpTitle": "Crear cuenta",
+  "signUpAction": "Crear cuenta",
+  "signUpLink": "¿No tienes cuenta? Crea una",
+  "signUpCodeMessage": "Te enviamos un código a {email}. Escríbelo para confirmar tu correo.",
+  "@signUpCodeMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpResend": "Enviar otro código",
+  "signUpResent": "Te enviamos un código nuevo.",
+  "signUpDone": "Tu correo está confirmado. Ya puedes entrar.",
+  "passwordResetTitle": "Restablecer contraseña",
+  "passwordResetLink": "¿Olvidaste tu contraseña?",
+  "passwordResetAction": "Enviar código",
+  "passwordResetCodeMessage": "Si el correo tiene una cuenta, te enviamos un código. Escríbelo con tu nueva contraseña.",
+  "passwordResetNewPassword": "Nueva contraseña",
+  "passwordResetConfirm": "Cambiar contraseña",
+  "passwordResetDone": "Tu contraseña cambió. Entra con la nueva.",
+  "backToSignIn": "Volver a entrar",
 
   "goHome": "Ir al inicio",
   "loading": "Cargando",

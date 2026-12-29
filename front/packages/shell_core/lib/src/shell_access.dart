@@ -16,6 +16,8 @@ final class ShellPaths {
     this.login = '/login',
     this.forbidden = '/forbidden',
     this.stepUp,
+    this.signUp = '/sign-up',
+    this.passwordReset = '/password-reset',
   });
 
   /// Sign-in page. Anonymous sessions go here.
@@ -27,9 +29,19 @@ final class ShellPaths {
   /// Page that asks for a second factor, or null when the shell has none.
   final String? stepUp;
 
+  /// Page that creates an account.
+  final String signUp;
+
+  /// Page that sets a new password with an emailed code.
+  final String passwordReset;
+
   /// Whether [path] is one of these pages.
   bool contains(String path) =>
-      path == login || path == forbidden || path == stepUp;
+      path == login ||
+      path == forbidden ||
+      path == stepUp ||
+      path == signUp ||
+      path == passwordReset;
 
   /// Where [decision] sends a request for [location], or null to let it
   /// through.
