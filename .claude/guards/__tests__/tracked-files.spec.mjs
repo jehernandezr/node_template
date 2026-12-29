@@ -9,16 +9,29 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 /** Machine state that tools leave in the working tree and that is never source. */
 const MACHINE_STATE = [/(^|\/)\.terraform\//, /(^|\/)\.terraform\.d\//];
 
+/** Local environment files: only the documented `.env.example` is source. */
+const ENV_FILE = /(^|\/)\.env(\.(?!example$)[^/]+)?$/;
+
+const TRACKED = execFileSync('git', ['ls-files'], {
+  cwd: ROOT,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+}).split('\n');
+
 describe('tracked files', () => {
   it('track no terraform plugin cache or checkpoint state', () => {
-    const tracked = execFileSync('git', ['ls-files'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-    })
-      .split('\n')
-      .filter((path) => MACHINE_STATE.some((pattern) => pattern.test(path)));
+    assert.deepEqual(
+      TRACKED.filter((path) =>
+        MACHINE_STATE.some((pattern) => pattern.test(path)),
+      ),
+      [],
+    );
+  });
 
-    assert.deepEqual(tracked, []);
+  it('track no environment file but .env.example', () => {
+    assert.deepEqual(
+      TRACKED.filter((path) => ENV_FILE.test(path)),
+      [],
+    );
   });
 });

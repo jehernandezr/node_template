@@ -9,9 +9,8 @@ its context, a countdown and the "No fui yo" action.
 - Entry: `VerifierScreens.main(scope)` (`lib/src/screens/verifier_screens.dart`). It gets the
   repository with `scope.repository(VerifierData.repository)`: one repository per user and
   tenant, which the scope closes when it ends.
-- Data: `VerifierData` (`lib/src/data/verifier_data.dart`) provides `VerifierRepository`. Today
-  only `FakeVerifierRepository` exists, which only works in demo mode; the real API
-  adapter comes later.
+- Data: `VerifierData` (`lib/src/data/verifier_data.dart`) provides `VerifierRepository`. Only
+  `FakeVerifierRepository` exists, for demo mode.
 - Controller: `VerifierController` (`lib/src/screens/verifier_controller.dart`) follows the pending
   challenge, denies it and exposes a sealed state `VerifierState`
   (`lib/src/screens/verifier_state.dart`): loading, no challenge, challenge, denying, blocked or
@@ -29,9 +28,10 @@ its context, a countdown and the "No fui yo" action.
 ## Device key
 
 The device key is the `DeviceKeyPort` port from `auth`. The verifier only serves
-demo mode (`modes: {ShellMode.demo}`): sign-in challenges have no contract yet, so the
-in-memory repository signs with `DemoDeviceKey`, which never reaches a real server. When there is
-a contract, the real repository will receive the shell's adapter (Secure Enclave, Keystore or
+demo mode (`modes: {ShellMode.demo}`): the device approval routes of `identity` take requests
+signed by the device key, and the native key adapters do not exist yet (decisions item 17), so the
+in-memory repository signs with `DemoDeviceKey`, which never reaches a real server. With those
+adapters, the real repository will receive the shell's adapter (Secure Enclave, Keystore or
 WebCrypto) and the manifest will also declare `ShellMode.live`.
 
 The manifest accepts the `verifier?challenge=<id>` link (`deepLinks`).
