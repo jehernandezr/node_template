@@ -103,4 +103,92 @@ class OrganizationLocalizationsEn extends OrganizationLocalizations {
 
   @override
   String get settingsRenamed => 'Name updated';
+
+  @override
+  String get accessTitle => 'Groups and roles';
+
+  @override
+  String get rolesLabel => 'Roles';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get groupCreate => 'New group';
+
+  @override
+  String get groupRename => 'Rename';
+
+  @override
+  String get groupDelete => 'Delete group';
+
+  @override
+  String groupDeleteMessage(String name) {
+    return 'Its members will lose the roles of $name.';
+  }
+
+  @override
+  String get groupRoles => 'Change roles';
+
+  @override
+  String groupMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rolesLine(String names) {
+    return 'Roles: $names';
+  }
+
+  @override
+  String get noRoles => 'No roles';
+
+  @override
+  String get groupSaved => 'Group saved';
+
+  @override
+  String get groupDeleted => 'Group deleted';
+
+  @override
+  String get roleCreate => 'New role';
+
+  @override
+  String get roleEdit => 'Edit role';
+
+  @override
+  String get roleDelete => 'Delete role';
+
+  @override
+  String roleDeleteMessage(String name) {
+    return 'Groups with $name will lose its permissions.';
+  }
+
+  @override
+  String rolePermissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get permissionsLabel => 'Permissions';
+
+  @override
+  String get roleSaved => 'Role saved';
+
+  @override
+  String get roleDeleted => 'Role deleted';
+
+  @override
+  String get systemLabel => 'System';
 }

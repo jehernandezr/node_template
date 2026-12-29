@@ -10,7 +10,7 @@ import '../data/organization_repository.dart';
 import '../l10n/generated/organization_localizations.dart';
 import '../shared/constants/organization_access.dart';
 import '../shared/constants/organization_paths.dart';
-import '../shared/types/grouped_items.dart';
+import '../shared/types/organization_types.dart';
 import 'invitations_controller.dart';
 import 'widgets/organization_widgets.dart';
 
@@ -96,16 +96,19 @@ class InvitationsScreen extends StatelessWidget {
     GroupedItems<InvitationSummary> invitations,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    final choice = await context.showLocalizedDialog<Membership>(
-      builder: (dialogContext) => MembershipDialog(
+    final choice = await context.showLocalizedDialog<Picked>(
+      builder: (dialogContext) => PickDialog(
         title: l10n.invite,
         submitLabel: l10n.invite,
-        groups: invitations.groups,
-        askEmail: true,
+        optionsLabel: l10n.groupsLabel,
+        options: invitations.groupOptions,
+        textLabel: l10n.emailLabel,
+        textKey: 'invitation-email',
+        keyboardType: TextInputType.emailAddress,
       ),
     );
     if (choice == null || !context.mounted) return;
-    final result = await controller.invite(choice.email, choice.groupIds);
+    final result = await controller.invite(choice.text, choice.ids);
     if (context.mounted) {
       showActionResult(context, result, success: l10n.invitationSent);
     }

@@ -10,6 +10,7 @@ import 'package:shell_core/shell_core.dart';
 import '../data/organization_data.dart';
 import '../data/organization_repository.dart';
 import '../l10n/generated/organization_localizations.dart';
+import 'access_screen.dart';
 import 'invitations_screen.dart';
 import 'members_screen.dart';
 import 'settings_screen.dart';
@@ -29,6 +30,14 @@ abstract final class OrganizationScreens {
   /// Route `/organization/invitations`.
   static Widget invitations(MicrofrontendScope scope) => _withTexts(
     InvitationsScreen(
+      repository: _repository(scope),
+      requestStepUp: scope.services.requestStepUp,
+    ),
+  );
+
+  /// Route `/organization/access`.
+  static Widget access(MicrofrontendScope scope) => _withTexts(
+    AccessScreen(
       repository: _repository(scope),
       requestStepUp: scope.services.requestStepUp,
     ),

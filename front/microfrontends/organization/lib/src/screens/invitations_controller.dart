@@ -6,7 +6,7 @@ import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 
 import '../data/organization_repository.dart';
-import '../shared/types/grouped_items.dart';
+import '../shared/types/organization_types.dart';
 
 /// State and actions of the invitations screen. Sending one asks for a
 /// step-up; revoking one does not.

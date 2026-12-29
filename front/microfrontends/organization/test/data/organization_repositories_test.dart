@@ -93,6 +93,48 @@ void main() {
       });
     });
 
+    test('changes groups and roles on their routes', () async {
+      Map<String, Object?> group() => {
+        'id': _id,
+        'name': 'Ventas',
+        'system': false,
+        'roleIds': <String>[],
+        'memberCount': 0,
+      };
+      Map<String, Object?> role() => {
+        'id': _id,
+        'name': 'Lector',
+        'systemRole': null,
+        'permissions': ['tasks:read'],
+      };
+      transport
+        ..json(201, group())
+        ..json(200, group())
+        ..empty(204)
+        ..empty(204)
+        ..json(201, role())
+        ..json(200, role())
+        ..empty(204);
+
+      await repository.createGroup('Ventas');
+      await repository.renameGroup(_id, 'Ventas');
+      await repository.setGroupRoles(_id, [_id]);
+      await repository.deleteGroup(_id);
+      await repository.createRole('Lector', ['tasks:read']);
+      await repository.updateRole(_id, 'Lector', ['tasks:read']);
+      await repository.deleteRole(_id);
+
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'POST /v1/tenant/groups',
+        'PATCH /v1/tenant/groups/$_id',
+        'PUT /v1/tenant/groups/$_id/roles',
+        'DELETE /v1/tenant/groups/$_id',
+        'POST /v1/tenant/roles',
+        'PATCH /v1/tenant/roles/$_id',
+        'DELETE /v1/tenant/roles/$_id',
+      ]);
+    });
+
     test('a malformed email never reaches the transport', () async {
       await expectLater(
         repository.invite('not-an-email', const []),

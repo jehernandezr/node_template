@@ -49,5 +49,62 @@
   "settingsSlug": "Identifier",
   "settingsRegion": "Region",
   "settingsRename": "Change name",
-  "settingsRenamed": "Name updated"
+  "settingsRenamed": "Name updated",
+  "accessTitle": "Groups and roles",
+  "rolesLabel": "Roles",
+  "nameLabel": "Name",
+  "groupCreate": "New group",
+  "groupRename": "Rename",
+  "groupDelete": "Delete group",
+  "groupDeleteMessage": "Its members will lose the roles of {name}.",
+  "@groupDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRoles": "Change roles",
+  "groupMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@groupMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolesLine": "Roles: {names}",
+  "@rolesLine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoles": "No roles",
+  "groupSaved": "Group saved",
+  "groupDeleted": "Group deleted",
+  "roleCreate": "New role",
+  "roleEdit": "Edit role",
+  "roleDelete": "Delete role",
+  "roleDeleteMessage": "Groups with {name} will lose its permissions.",
+  "@roleDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rolePermissions": "{count, plural, =1{1 permission} other{{count} permissions}}",
+  "@rolePermissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsLabel": "Permissions",
+  "roleSaved": "Role saved",
+  "roleDeleted": "Role deleted",
+  "systemLabel": "System"
 }

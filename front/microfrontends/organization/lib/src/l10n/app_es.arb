@@ -49,5 +49,62 @@
   "settingsSlug": "Identificador",
   "settingsRegion": "Región",
   "settingsRename": "Cambiar nombre",
-  "settingsRenamed": "Nombre actualizado"
+  "settingsRenamed": "Nombre actualizado",
+  "accessTitle": "Grupos y roles",
+  "rolesLabel": "Roles",
+  "nameLabel": "Nombre",
+  "groupCreate": "Nuevo grupo",
+  "groupRename": "Cambiar nombre",
+  "groupDelete": "Eliminar grupo",
+  "groupDeleteMessage": "Sus miembros perderán los roles de {name}.",
+  "@groupDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRoles": "Cambiar roles",
+  "groupMembers": "{count, plural, =1{1 miembro} other{{count} miembros}}",
+  "@groupMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolesLine": "Roles: {names}",
+  "@rolesLine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoles": "Sin roles",
+  "groupSaved": "Grupo guardado",
+  "groupDeleted": "Grupo eliminado",
+  "roleCreate": "Nuevo rol",
+  "roleEdit": "Editar rol",
+  "roleDelete": "Eliminar rol",
+  "roleDeleteMessage": "Los grupos con {name} perderán sus permisos.",
+  "@roleDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rolePermissions": "{count, plural, =1{1 permiso} other{{count} permisos}}",
+  "@rolePermissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsLabel": "Permisos",
+  "roleSaved": "Rol guardado",
+  "roleDeleted": "Rol eliminado",
+  "systemLabel": "Del sistema"
 }

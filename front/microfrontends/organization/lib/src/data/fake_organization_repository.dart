@@ -36,31 +36,65 @@ final class FakeOrganizationRepository implements OrganizationRepository {
   static const String sampleInvitationId =
       '0193f1c2-0000-7000-8000-0000000000c1';
 
-  static const List<GroupSummary> _groups = [
+  /// Ids of the sample roles: owner, admin and member, all system roles.
+  static const List<String> sampleRoleIds = [
+    '0193f1c2-0000-7000-8000-0000000000e1',
+    '0193f1c2-0000-7000-8000-0000000000e2',
+    '0193f1c2-0000-7000-8000-0000000000e3',
+  ];
+
+  static const List<GroupSummary> _sampleGroups = [
     GroupSummary(
       id: '0193f1c2-0000-7000-8000-0000000000a1',
       name: 'Propietarios',
       system: true,
-      roleIds: [],
+      roleIds: ['0193f1c2-0000-7000-8000-0000000000e1'],
       memberCount: 1,
     ),
     GroupSummary(
       id: '0193f1c2-0000-7000-8000-0000000000a2',
       name: 'Administradores',
       system: true,
-      roleIds: [],
+      roleIds: ['0193f1c2-0000-7000-8000-0000000000e2'],
       memberCount: 1,
     ),
     GroupSummary(
       id: '0193f1c2-0000-7000-8000-0000000000a3',
       name: 'Miembros',
       system: true,
-      roleIds: [],
+      roleIds: ['0193f1c2-0000-7000-8000-0000000000e3'],
       memberCount: 2,
     ),
   ];
 
+  static final List<RoleSummary> _sampleRoles = [
+    RoleSummary(
+      id: sampleRoleIds[0],
+      name: 'Propietario',
+      systemRole: TenantRole.owner,
+      permissions: [for (final p in Permission.values) p.wireCode],
+    ),
+    RoleSummary(
+      id: sampleRoleIds[1],
+      name: 'Administrador',
+      systemRole: TenantRole.admin,
+      permissions: [
+        Permission.identityMembersRead.wireCode,
+        Permission.identityMembersManage.wireCode,
+        Permission.identityInvitationsManage.wireCode,
+      ],
+    ),
+    RoleSummary(
+      id: sampleRoleIds[2],
+      name: 'Miembro',
+      systemRole: TenantRole.member,
+      permissions: [Permission.tasksRead.wireCode],
+    ),
+  ];
+
   final DemoBehavior _behavior;
+  final List<GroupSummary> _groups = List.of(_sampleGroups);
+  final List<RoleSummary> _roles = List.of(_sampleRoles);
   final List<MemberSummary> _members;
   final List<InvitationSummary> _invitations;
   String _tenantName = 'Organización demo';
@@ -107,6 +141,106 @@ final class FakeOrganizationRepository implements OrganizationRepository {
       _respond(() => List.of(_groups), OrganizationOperation.listGroups);
 
   @override
+  Future<void> createGroup(String name) => _respond<void>(
+    () => _groups.add(
+      GroupSummary(
+        id: _nextId(_groups.length),
+        name: name,
+        system: false,
+        roleIds: const [],
+        memberCount: 0,
+      ),
+    ),
+    OrganizationOperation.createGroup,
+  );
+
+  @override
+  Future<void> renameGroup(String groupId, String name) => _respond<void>(
+    () => _replaceGroup(groupId, (group) => _group(group, name: name)),
+    OrganizationOperation.renameGroup,
+  );
+
+  @override
+  Future<void> deleteGroup(String groupId) => _respond<void>(
+    () => _groups.removeWhere((group) => group.id == groupId),
+    OrganizationOperation.deleteGroup,
+  );
+
+  @override
+  Future<void> setGroupRoles(String groupId, List<String> roleIds) =>
+      _respond<void>(
+        () => _replaceGroup(
+          groupId,
+          (group) => _group(group, roleIds: List.of(roleIds)),
+        ),
+        OrganizationOperation.setGroupRoles,
+      );
+
+  @override
+  Future<List<RoleSummary>> listRoles() =>
+      _respond(() => List.of(_roles), OrganizationOperation.listRoles);
+
+  @override
+  Future<void> createRole(String name, List<String> permissions) =>
+      _respond<void>(
+        () => _roles.add(
+          RoleSummary(
+            id: _nextId(_roles.length + 0x40),
+            name: name,
+            systemRole: null,
+            permissions: List.of(permissions),
+          ),
+        ),
+        OrganizationOperation.createRole,
+      );
+
+  @override
+  Future<void> updateRole(
+    String roleId,
+    String name,
+    List<String> permissions,
+  ) => _respond<void>(() {
+    final index = _roles.indexWhere((role) => role.id == roleId);
+    if (index == -1) throw StateError('$roleId is not a role');
+    _roles[index] = RoleSummary(
+      id: roleId,
+      name: name,
+      systemRole: _roles[index].systemRole,
+      permissions: List.of(permissions),
+    );
+  }, OrganizationOperation.updateRole);
+
+  @override
+  Future<void> deleteRole(String roleId) => _respond<void>(
+    () => _roles.removeWhere((role) => role.id == roleId),
+    OrganizationOperation.deleteRole,
+  );
+
+  void _replaceGroup(
+    String groupId,
+    GroupSummary Function(GroupSummary group) change,
+  ) {
+    final index = _groups.indexWhere((group) => group.id == groupId);
+    if (index == -1) throw StateError('$groupId is not a group');
+    _groups[index] = change(_groups[index]);
+  }
+
+  static GroupSummary _group(
+    GroupSummary group, {
+    String? name,
+    List<String>? roleIds,
+  }) => GroupSummary(
+    id: group.id,
+    name: name ?? group.name,
+    system: group.system,
+    roleIds: roleIds ?? group.roleIds,
+    memberCount: group.memberCount,
+  );
+
+  static String _nextId(int seed) =>
+      '0193f1c2-0000-7000-8002-${'$seed'.padLeft(12, '0')}';
+
+  @override
   Future<void> setMemberGroups(String userId, List<String> groupIds) =>
       _respond<void>(() {
         final index = _memberIndex(userId);
@@ -139,7 +273,7 @@ final class FakeOrganizationRepository implements OrganizationRepository {
         _invitations.insert(
           0,
           InvitationSummary(
-            id: '0193f1c2-0000-7000-8001-${'$next'.padLeft(12, '0')}',
+            id: _nextId(next + 0x80),
             email: email,
             groupIds: List.of(groupIds),
             status: InvitationStatus.pending,

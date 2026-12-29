@@ -40,6 +40,8 @@ enum DemoProfile {
         Permission.billingWrite,
         Permission.identityMembersRead,
         Permission.identityMembersManage,
+        Permission.identityGroupsManage,
+        Permission.identityRolesManage,
         Permission.identityInvitationsManage,
         Permission.identityTenantManage,
       },
