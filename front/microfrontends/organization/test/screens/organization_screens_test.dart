@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Key, Locale, ValueKey;
+import 'package:material_ui/material_ui.dart' show Key, Locale, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:mf_organization/src/data/fake_organization_repository.dart';
@@ -135,7 +135,7 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, _es.invite));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byKey(const Key('membership-email')),
+        find.byKey(const Key('invitation-email')),
         'otra@ejemplo.com',
       );
       await tester.tap(
@@ -165,6 +165,93 @@ void main() {
     });
   });
 
+  group(AccessScreen, () {
+    testWidgets('creates a role with its permissions after a step-up', (
+      tester,
+    ) async {
+      var stepUps = 0;
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        AccessScreen(
+          repository: FakeOrganizationRepository(),
+          requestStepUp: () async {
+            stepUps++;
+            return true;
+          },
+        ),
+        session: SessionBuilder().withPermissions([
+          Permission.identityMembersRead,
+          Permission.identityGroupsManage,
+          Permission.identityRolesManage,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(_es.rolesLine('Administrador')), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(_es.roleCreate), 100);
+      await tester.ensureVisible(find.text(_es.roleCreate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_es.roleCreate));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('role-name')), 'Lector');
+      await tester.tap(find.byKey(const ValueKey('tasks:read')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, _es.roleCreate).last);
+      await tester.pumpAndSettle();
+      expect(stepUps, 1);
+      expect(find.text(_es.roleSaved), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Lector'), 100);
+      expect(find.text(_es.rolePermissions(1)), findsNWidgets(2));
+    });
+
+    testWidgets('creates a group without a step-up', (tester) async {
+      var stepUps = 0;
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        AccessScreen(
+          repository: FakeOrganizationRepository(),
+          requestStepUp: () async {
+            stepUps++;
+            return true;
+          },
+        ),
+        session: SessionBuilder().withPermissions([
+          Permission.identityMembersRead,
+          Permission.identityGroupsManage,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(_es.roleCreate), findsNothing);
+      await tester.tap(find.text(_es.groupCreate));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('access-name')), 'Ventas');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, _es.groupCreate).last);
+      await tester.pumpAndSettle();
+      expect(stepUps, 0);
+      expect(find.text('Ventas'), findsOneWidget);
+    });
+
+    testWidgets('a reader sees groups and roles without actions', (
+      tester,
+    ) async {
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        AccessScreen(
+          repository: FakeOrganizationRepository(),
+          requestStepUp: () async => true,
+        ),
+        session: SessionBuilder().withPermissions([
+          Permission.identityMembersRead,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Propietarios'), findsOneWidget);
+      expect(find.byTooltip(_es.groupRoles), findsNothing);
+      expect(find.byTooltip(_es.roleEdit), findsNothing);
+      await expectAccessible(tester);
+    });
+  });
+
   group(SettingsScreen, () {
     testWidgets('renames the organization', (tester) async {
       final shared = await _shared();
@@ -191,6 +278,7 @@ void main() {
     for (final location in [
       OrganizationPaths.members,
       OrganizationPaths.invitations,
+      OrganizationPaths.access,
       OrganizationPaths.settings,
     ]) {
       await tester.pumpWidget(

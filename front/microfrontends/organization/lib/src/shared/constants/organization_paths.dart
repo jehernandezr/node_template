@@ -28,11 +28,17 @@ abstract final class OrganizationPaths {
   /// Segment of the invitations, child of [members].
   static const String invitationsSegment = 'invitations';
 
+  /// Segment of the groups and roles, child of [members].
+  static const String accessSegment = 'access';
+
   /// Segment of the settings, child of [members].
   static const String settingsSegment = 'settings';
 
   /// The pending invitations.
   static const String invitations = '$members/$invitationsSegment';
+
+  /// The groups and roles.
+  static const String access = '$members/$accessSegment';
 
   /// The organization settings.
   static const String settings = '$members/$settingsSegment';

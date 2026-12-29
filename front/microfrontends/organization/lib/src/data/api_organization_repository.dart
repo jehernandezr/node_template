@@ -56,6 +56,65 @@ final class ApiOrganizationRepository implements OrganizationRepository {
   });
 
   @override
+  Future<void> createGroup(String name) async {
+    await client.send(
+      IdentityRoutes.createGroup,
+      CreateGroupRequest(name: name),
+    );
+  }
+
+  @override
+  Future<void> renameGroup(String groupId, String name) async {
+    await client.send(
+      IdentityRoutes.updateGroup,
+      UpdateGroupRequest(groupId: groupId, name: name),
+    );
+  }
+
+  @override
+  Future<void> deleteGroup(String groupId) => client.send(
+    IdentityRoutes.deleteGroup,
+    DeleteGroupRequest(groupId: groupId),
+  );
+
+  @override
+  Future<void> setGroupRoles(String groupId, List<String> roleIds) =>
+      client.send(
+        IdentityRoutes.setGroupRoles,
+        SetGroupRolesRequest(groupId: groupId, roleIds: roleIds),
+      );
+
+  @override
+  Future<List<RoleSummary>> listRoles() => _collect((query) async {
+    final page = await client.send(IdentityRoutes.listRoles, query);
+    return (items: page.items, next: page.nextCursor);
+  });
+
+  @override
+  Future<void> createRole(String name, List<String> permissions) async {
+    await client.send(
+      IdentityRoutes.createRole,
+      CreateRoleRequest(name: name, permissions: permissions),
+    );
+  }
+
+  @override
+  Future<void> updateRole(
+    String roleId,
+    String name,
+    List<String> permissions,
+  ) async {
+    await client.send(
+      IdentityRoutes.updateRole,
+      UpdateRoleRequest(roleId: roleId, name: name, permissions: permissions),
+    );
+  }
+
+  @override
+  Future<void> deleteRole(String roleId) =>
+      client.send(IdentityRoutes.deleteRole, DeleteRoleRequest(roleId: roleId));
+
+  @override
   Future<void> setMemberGroups(String userId, List<String> groupIds) =>
       client.send(
         IdentityRoutes.setMemberGroups,

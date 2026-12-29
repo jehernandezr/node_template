@@ -15,6 +15,18 @@ abstract final class OrganizationAccess {
     Permission.identityMembersManage,
   ]);
 
+  /// Creating, renaming and deleting groups and choosing their roles.
+  static final AccessRule manageGroups = AccessRule.permissions([
+    Permission.identityMembersRead,
+    Permission.identityGroupsManage,
+  ]);
+
+  /// Creating, changing and deleting roles.
+  static final AccessRule manageRoles = AccessRule.permissions([
+    Permission.identityMembersRead,
+    Permission.identityRolesManage,
+  ]);
+
   /// Listing, sending and revoking invitations.
   static final AccessRule invitations = AccessRule.permissions([
     Permission.identityInvitationsManage,
@@ -26,7 +38,7 @@ abstract final class OrganizationAccess {
   ]);
 
   /// A recent second factor, which the API asks for before every change to
-  /// the members and before an invitation.
+  /// the members, an invitation, the roles of a group and a role change.
   static final AccessRule stepUp = AccessRule.mfa(
     const Duration(minutes: MfaRules.stepUpMaxAgeMinutes),
   );

@@ -1,6 +1,7 @@
 import 'package:contracts/contracts.dart' show InvitationStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_organization/src/data/fake_organization_repository.dart';
+import 'package:mf_organization/src/screens/access_controller.dart';
 import 'package:mf_organization/src/screens/invitations_controller.dart';
 import 'package:mf_organization/src/screens/members_controller.dart';
 import 'package:mf_organization/src/screens/settings_controller.dart';
@@ -121,6 +122,52 @@ void main() {
 
       expect(result, isA<ActionSucceeded<void>>());
       expect(controller.tenant.valueOrNull?.name, 'Acme');
+    });
+  });
+
+  group(AccessController, () {
+    test(
+      'edits groups and roles, asking a step-up only where the API does',
+      () async {
+        final calls = <int>[];
+        final controller = AccessController(
+          FakeOrganizationRepository(),
+          stepUp: OrganizationTestApp.stepUp(calls: calls),
+        );
+        addTearDown(controller.dispose);
+        await controller.start();
+
+        await controller.createGroup('Ventas');
+        await pumpEventQueue();
+        final sales = controller.catalog.valueOrNull!.groups.last;
+        await controller.setGroupRoles(sales, [
+          FakeOrganizationRepository.sampleRoleIds[2],
+        ]);
+        await controller.createRole('Lector', ['tasks:read']);
+        await pumpEventQueue();
+        final reader = controller.catalog.valueOrNull!.roles.last;
+        await controller.updateRole(reader, 'Lector', const []);
+        await controller.deleteRole(reader);
+        await controller.deleteGroup(sales);
+        await pumpEventQueue();
+
+        expect(calls, hasLength(3));
+        final catalog = controller.catalog.valueOrNull!;
+        expect(catalog.groups, hasLength(3));
+        expect(catalog.roles, hasLength(3));
+      },
+    );
+
+    test('names the roles of each group', () async {
+      final controller = AccessController(
+        FakeOrganizationRepository(),
+        stepUp: OrganizationTestApp.stepUp(),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+
+      final catalog = controller.catalog.valueOrNull!;
+      expect(catalog.roleNames(catalog.groups[1].roleIds), ['Administrador']);
     });
   });
 }

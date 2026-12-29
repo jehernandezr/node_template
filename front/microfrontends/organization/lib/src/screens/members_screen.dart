@@ -8,7 +8,7 @@ import '../data/organization_repository.dart';
 import '../l10n/generated/organization_localizations.dart';
 import '../shared/constants/organization_access.dart';
 import '../shared/constants/organization_paths.dart';
-import '../shared/types/grouped_items.dart';
+import '../shared/types/organization_types.dart';
 import 'members_controller.dart';
 import 'widgets/organization_widgets.dart';
 
@@ -57,6 +57,11 @@ class MembersScreen extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
+                    AppButton(
+                      label: l10n.accessTitle,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => context.go(OrganizationPaths.access),
+                    ),
                     if (context.can(OrganizationAccess.invitations))
                       AppButton(
                         label: l10n.invitationsTitle,
@@ -111,16 +116,17 @@ class MembersScreen extends StatelessWidget {
     MemberSummary member,
   ) async {
     final l10n = OrganizationLocalizations.of(context);
-    final choice = await context.showLocalizedDialog<Membership>(
-      builder: (dialogContext) => MembershipDialog(
+    final choice = await context.showLocalizedDialog<Picked>(
+      builder: (dialogContext) => PickDialog(
         title: l10n.memberEditGroups,
         submitLabel: l10n.memberEditGroups,
-        groups: members.groups,
+        optionsLabel: l10n.groupsLabel,
+        options: members.groupOptions,
         selected: member.groupIds,
       ),
     );
     if (choice == null || !context.mounted) return;
-    final result = await controller.setGroups(member, choice.groupIds);
+    final result = await controller.setGroups(member, choice.ids);
     if (context.mounted) {
       showActionResult(context, result, success: l10n.memberGroupsUpdated);
     }

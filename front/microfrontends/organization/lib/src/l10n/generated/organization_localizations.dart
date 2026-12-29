@@ -275,6 +275,138 @@ abstract class OrganizationLocalizations {
   /// In es, this message translates to:
   /// **'Nombre actualizado'**
   String get settingsRenamed;
+
+  /// No description provided for @accessTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos y roles'**
+  String get accessTitle;
+
+  /// No description provided for @rolesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Roles'**
+  String get rolesLabel;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get nameLabel;
+
+  /// No description provided for @groupCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo grupo'**
+  String get groupCreate;
+
+  /// No description provided for @groupRename.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar nombre'**
+  String get groupRename;
+
+  /// No description provided for @groupDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar grupo'**
+  String get groupDelete;
+
+  /// No description provided for @groupDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus miembros perderán los roles de {name}.'**
+  String groupDeleteMessage(String name);
+
+  /// No description provided for @groupRoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar roles'**
+  String get groupRoles;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 miembro} other{{count} miembros}}'**
+  String groupMembers(int count);
+
+  /// No description provided for @rolesLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Roles: {names}'**
+  String rolesLine(String names);
+
+  /// No description provided for @noRoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin roles'**
+  String get noRoles;
+
+  /// No description provided for @groupSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo guardado'**
+  String get groupSaved;
+
+  /// No description provided for @groupDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo eliminado'**
+  String get groupDeleted;
+
+  /// No description provided for @roleCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo rol'**
+  String get roleCreate;
+
+  /// No description provided for @roleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rol'**
+  String get roleEdit;
+
+  /// No description provided for @roleDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar rol'**
+  String get roleDelete;
+
+  /// No description provided for @roleDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos con {name} perderán sus permisos.'**
+  String roleDeleteMessage(String name);
+
+  /// No description provided for @rolePermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 permiso} other{{count} permisos}}'**
+  String rolePermissions(int count);
+
+  /// No description provided for @permissionsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos'**
+  String get permissionsLabel;
+
+  /// No description provided for @roleSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol guardado'**
+  String get roleSaved;
+
+  /// No description provided for @roleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol eliminado'**
+  String get roleDeleted;
+
+  /// No description provided for @systemLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Del sistema'**
+  String get systemLabel;
 }
 
 class _OrganizationLocalizationsDelegate

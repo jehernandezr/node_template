@@ -1,26 +1,24 @@
-import 'package:contracts/contracts.dart' show GroupSummary;
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../../l10n/generated/organization_localizations.dart';
+import '../../shared/types/organization_types.dart';
 
-/// What a [MembershipDialog] pops: the typed email, empty when it asks for
-/// none, and the chosen groups.
-typedef Membership = ({String email, List<String> groupIds});
-
-/// Dialog that picks the groups of a member and, for an invitation, the
-/// email. Pops a [Membership], or null on cancel.
-class MembershipDialog extends StatefulWidget {
-  /// Dialog titled [title] over [groups], with [selected] ticked; with
-  /// [askEmail] it also asks for the email.
-  const MembershipDialog({
+/// Dialog that ticks some of [options] and, with a [textLabel], asks for a
+/// text such as an email or a name. Pops a [Picked], or null on cancel.
+class PickDialog extends StatefulWidget {
+  /// Dialog titled [title] over [options], with [selected] ticked.
+  const PickDialog({
     super.key,
     required this.title,
     required this.submitLabel,
-    required this.groups,
+    required this.optionsLabel,
+    required this.options,
     this.selected = const [],
-    this.askEmail = false,
+    this.textLabel,
+    this.textKey = 'pick-text',
+    this.initialText = '',
+    this.keyboardType,
   });
 
   /// Title of the dialog.
@@ -29,34 +27,48 @@ class MembershipDialog extends StatefulWidget {
   /// Label of the button that pops the choice.
   final String submitLabel;
 
-  /// Every group of the organization.
-  final List<GroupSummary> groups;
+  /// Heading above the options.
+  final String optionsLabel;
 
-  /// Groups ticked when the dialog opens.
+  /// Every option.
+  final List<PickOption> options;
+
+  /// Ids ticked when the dialog opens.
   final List<String> selected;
 
-  /// Whether the dialog also asks for an email.
-  final bool askEmail;
+  /// Label of the text field; without one the dialog asks for no text.
+  final String? textLabel;
+
+  /// Key of the text field.
+  final String textKey;
+
+  /// Text the field starts with.
+  final String initialText;
+
+  /// Keyboard of the text field, the platform default when null.
+  final TextInputType? keyboardType;
 
   @override
-  State<MembershipDialog> createState() => _MembershipDialogState();
+  State<PickDialog> createState() => _PickDialogState();
 }
 
-class _MembershipDialogState extends State<MembershipDialog> {
-  final TextEditingController _email = TextEditingController();
+class _PickDialogState extends State<PickDialog> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initialText,
+  );
   late final Set<String> _selected = {...widget.selected};
 
-  bool get _valid => !widget.askEmail || _email.text.trim().isNotEmpty;
+  bool get _valid => widget.textLabel == null || _text.text.trim().isNotEmpty;
 
   @override
   void dispose() {
-    _email.dispose();
+    _text.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = OrganizationLocalizations.of(context);
+    final textLabel = widget.textLabel;
     return AlertDialog(
       title: Text(widget.title),
       content: SingleChildScrollView(
@@ -64,31 +76,31 @@ class _MembershipDialogState extends State<MembershipDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.askEmail) ...[
+            if (textLabel != null) ...[
               TextField(
-                key: const Key('membership-email'),
-                controller: _email,
+                key: Key(widget.textKey),
+                controller: _text,
                 autofocus: true,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: l10n.emailLabel),
+                keyboardType: widget.keyboardType,
+                decoration: InputDecoration(labelText: textLabel),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.md),
             ],
             Text(
-              l10n.groupsLabel,
+              widget.optionsLabel,
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            for (final group in widget.groups)
+            for (final option in widget.options)
               CheckboxListTile(
-                key: ValueKey(group.id),
+                key: ValueKey(option.id),
                 contentPadding: EdgeInsets.zero,
-                title: Text(group.name),
-                value: _selected.contains(group.id),
+                title: Text(option.label),
+                value: _selected.contains(option.id),
                 onChanged: (checked) => setState(
                   () => checked == true
-                      ? _selected.add(group.id)
-                      : _selected.remove(group.id),
+                      ? _selected.add(option.id)
+                      : _selected.remove(option.id),
                 ),
               ),
           ],
@@ -102,11 +114,11 @@ class _MembershipDialogState extends State<MembershipDialog> {
         AppButton(
           label: widget.submitLabel,
           onPressed: _valid
-              ? () => Navigator.of(context).pop<Membership>((
-                  email: _email.text.trim(),
-                  groupIds: [
-                    for (final group in widget.groups)
-                      if (_selected.contains(group.id)) group.id,
+              ? () => Navigator.of(context).pop<Picked>((
+                  text: _text.text.trim(),
+                  ids: [
+                    for (final option in widget.options)
+                      if (_selected.contains(option.id)) option.id,
                   ],
                 ))
               : null,

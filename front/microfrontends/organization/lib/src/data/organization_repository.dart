@@ -1,5 +1,10 @@
 import 'package:contracts/contracts.dart'
-    show GroupSummary, InvitationSummary, MemberSummary, TenantSummary;
+    show
+        GroupSummary,
+        InvitationSummary,
+        MemberSummary,
+        RoleSummary,
+        TenantSummary;
 import 'package:shell_core/shell_core.dart';
 
 /// Access to the organization of the session: its settings, members, groups
@@ -18,6 +23,30 @@ abstract interface class OrganizationRepository implements ScopedResource {
 
   /// Every group of the organization.
   Future<List<GroupSummary>> listGroups();
+
+  /// Creates a group named [name] with no roles.
+  Future<void> createGroup(String name);
+
+  /// Renames the group [groupId].
+  Future<void> renameGroup(String groupId, String name);
+
+  /// Deletes the group [groupId].
+  Future<void> deleteGroup(String groupId);
+
+  /// Replaces the roles of the group [groupId] with [roleIds].
+  Future<void> setGroupRoles(String groupId, List<String> roleIds);
+
+  /// Every role of the organization, the system ones included.
+  Future<List<RoleSummary>> listRoles();
+
+  /// Creates a role named [name] with the [permissions] wire codes.
+  Future<void> createRole(String name, List<String> permissions);
+
+  /// Replaces the name and permissions of the role [roleId].
+  Future<void> updateRole(String roleId, String name, List<String> permissions);
+
+  /// Deletes the role [roleId].
+  Future<void> deleteRole(String roleId);
 
   /// Replaces the groups of the member [userId] with [groupIds].
   Future<void> setMemberGroups(String userId, List<String> groupIds);
