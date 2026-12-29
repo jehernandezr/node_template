@@ -492,6 +492,7 @@
           "name": "DenyDeviceApproval",
           "value": "identity.device-approvals.deny"
         },
+        { "name": "ListMfaFactors", "value": "identity.mfa.factors" },
         { "name": "StartTotpEnrollment", "value": "identity.mfa.totp-start" },
         {
           "name": "ConfirmTotpEnrollment",
@@ -2000,6 +2001,18 @@
       "required": ["code"],
       "additionalProperties": false,
       "description": "First code from the authenticator app to confirm the TOTP."
+    },
+    "MfaFactors": {
+      "type": "object",
+      "properties": {
+        "factors": {
+          "minItems": 1,
+          "type": "array",
+          "items": { "$ref": "#/schemas/MfaFactor" }
+        }
+      },
+      "required": ["factors"],
+      "description": "Second factors the user can present now."
     },
     "RecoveryCodes": {
       "type": "object",
@@ -5243,6 +5256,31 @@
       ],
       "access": { "kind": "authenticated" },
       "description": "Confirms the TOTP with the first code and returns the recovery codes."
+    },
+    {
+      "name": "listMfaFactors",
+      "id": "identity.mfa.factors",
+      "method": "GET",
+      "path": "/v1/me/mfa",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/MfaFactors" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS"
+      ],
+      "access": { "kind": "authenticated" },
+      "description": "Lists the second factors the caller can present now: the device or email code, TOTP, recovery codes and passkeys."
     },
     {
       "name": "removeTotp",

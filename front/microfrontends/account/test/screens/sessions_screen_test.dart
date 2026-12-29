@@ -133,9 +133,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final shared = await loadSharedEs();
       await tester.tap(find.text(es.sessionClose).first);
       await tester.pumpAndSettle();
-      expect(find.textContaining(es.actionFailed), findsOneWidget);
+      expect(
+        find.textContaining(shared.error_platform_auth_forbidden),
+        findsOneWidget,
+      );
       expect(find.text('Safari en iPhone'), findsOneWidget);
     },
   );

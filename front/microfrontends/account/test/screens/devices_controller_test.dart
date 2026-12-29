@@ -10,11 +10,6 @@ import 'package:ui/ui.dart';
 import '../utils/recording_step_up.dart';
 import '../utils/test_app.dart';
 
-final class _NoTrustRepository extends FakeAccountRepository {
-  @override
-  Set<AccountCapability> get capabilities => {AccountCapability.profile};
-}
-
 void main() {
   group(DevicesController, () {
     test('start loads the two sample devices', () async {
@@ -104,22 +99,6 @@ void main() {
       );
 
       expect(result, isA<ActionFailed<void>>());
-    });
-
-    test('canRemoveTrust follows the repository capabilities', () {
-      final full = DevicesController(
-        FakeAccountRepository(),
-        stepUp: testStepUpGate(),
-      );
-      addTearDown(full.dispose);
-      final limited = DevicesController(
-        _NoTrustRepository(),
-        stepUp: testStepUpGate(),
-      );
-      addTearDown(limited.dispose);
-
-      expect(full.canRemoveTrust, isTrue);
-      expect(limited.canRemoveTrust, isFalse);
     });
   });
 }

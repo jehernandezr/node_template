@@ -52,12 +52,7 @@ class SessionsScreen extends StatelessWidget {
             final result = await controller.closeSession(id);
             if (!context.mounted) return;
             final l10n = AccountLocalizations.of(context);
-            showActionResult(
-              context,
-              result,
-              success: l10n.sessionClosed,
-              failure: l10n.actionFailed,
-            );
+            showActionResult(context, result, success: l10n.sessionClosed);
           },
           onCloseOthers: () async {
             final result = await controller.closeOthers();
@@ -70,7 +65,6 @@ class SessionsScreen extends StatelessWidget {
                 ActionSucceeded<int>(:final value) => l10n.othersClosed(value),
                 ActionFailed<int>() || ActionSkipped<int>() => null,
               },
-              failure: l10n.actionFailed,
             );
           },
         ),

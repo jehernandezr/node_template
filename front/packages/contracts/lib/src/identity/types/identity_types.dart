@@ -2566,6 +2566,44 @@ final class TotpConfirmRequest {
   int get hashCode => contractHash([code]);
 }
 
+/// Second factors the user can present now.
+@immutable
+final class MfaFactors {
+  const MfaFactors({required this.factors});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory MfaFactors.fromJson(Map<String, dynamic> json) {
+    try {
+      return MfaFactors(
+        factors: [
+          for (final e0 in json['factors'] as List<dynamic>)
+            ?MfaFactor.tryParse(e0 as String),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid MfaFactors: $error', json);
+    }
+  }
+
+  final List<MfaFactor> factors;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'factors': [for (final e0 in factors) e0.wireCode],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(MfaFactors value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MfaFactors && contractEquals(factors, other.factors);
+
+  @override
+  int get hashCode => contractHash([factors]);
+}
+
 /// Recovery codes, shown only once.
 @immutable
 final class RecoveryCodes {

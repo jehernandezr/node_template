@@ -877,6 +877,34 @@ abstract final class IdentityRoutes {
         decodeResponse: RecoveryCodes.fromJson,
       );
 
+  /// Lists the second factors the caller can present now: the device or email code, TOTP, recovery codes and passkeys.
+  ///
+  /// `GET /v1/me/mfa`
+  static const listMfaFactors = RouteDescriptor<Empty, MfaFactors>(
+    id: 'identity.mfa.factors',
+    method: HttpMethod.get,
+    path: '/v1/me/mfa',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>[],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: MfaFactorsSchema.validateIncoming,
+    decodeResponse: MfaFactors.fromJson,
+  );
+
   /// Removes the TOTP from the account and sends a security alert.
   ///
   /// `DELETE /v1/me/mfa/totp`

@@ -48,17 +48,11 @@ class DevicesScreen extends StatelessWidget {
         onRetry: controller.start,
         data: (devices) => _DevicesList(
           devices: devices,
-          canRemoveTrust: controller.canRemoveTrust,
           onRemove: (id) async {
             final result = await controller.removeTrust(id);
             if (!context.mounted) return;
             final l10n = AccountLocalizations.of(context);
-            showActionResult(
-              context,
-              result,
-              success: l10n.deviceRemoved,
-              failure: l10n.actionFailed,
-            );
+            showActionResult(context, result, success: l10n.deviceRemoved);
           },
         ),
       ),
@@ -67,14 +61,9 @@ class DevicesScreen extends StatelessWidget {
 }
 
 class _DevicesList extends StatelessWidget {
-  const _DevicesList({
-    required this.devices,
-    required this.canRemoveTrust,
-    required this.onRemove,
-  });
+  const _DevicesList({required this.devices, required this.onRemove});
 
   final List<DeviceSummary> devices;
-  final bool canRemoveTrust;
   final ValueChanged<String> onRemove;
 
   @override
@@ -103,13 +92,11 @@ class _DevicesList extends StatelessWidget {
                 badge: device.verifier
                     ? StatusBadge(label: l10n.verifierBadge)
                     : null,
-                trailing: canRemoveTrust
-                    ? AppButton(
-                        label: l10n.deviceRemove,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () => onRemove(device.id),
-                      )
-                    : null,
+                trailing: AppButton(
+                  label: l10n.deviceRemove,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => onRemove(device.id),
+                ),
               ),
             ),
         ],

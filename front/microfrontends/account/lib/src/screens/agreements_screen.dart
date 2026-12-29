@@ -102,12 +102,7 @@ class AgreementsScreen extends StatelessWidget {
     BuildContext context,
     ActionResult<T> result,
     String? success,
-  ) => showActionResult(
-    context,
-    result,
-    success: success,
-    failure: AccountLocalizations.of(context).actionFailed,
-  );
+  ) => showActionResult(context, result, success: success);
 }
 
 class _AgreementsList extends StatelessWidget {

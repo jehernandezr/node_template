@@ -7,6 +7,7 @@ import {
 import { MfaRules } from '../constants/identity.constants.ts';
 import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
+  MfaFactorsSchema,
   MfaRecoveryConfirmRequestSchema,
   MfaRecoveryStartedSchema,
   MfaRecoveryStartRequestSchema,
@@ -19,6 +20,18 @@ import { SessionGuardErrors } from './session-guard.errors.ts';
 
 const stepUp = Access.authenticated({
   mfaMaxAgeMinutes: MfaRules.stepUpMaxAgeMinutes,
+});
+
+/** `GET /v1/me/mfa`: the second factors of the caller. */
+export const ListMfaFactorsRoute = defineRoute({
+  id: IdentityRoute.ListMfaFactors,
+  method: HttpMethod.Get,
+  path: '/v1/me/mfa',
+  response: MfaFactorsSchema,
+  errors: [...SessionGuardErrors],
+  access: Access.authenticated(),
+  description:
+    'Lists the second factors the caller can present now: the device or email code, TOTP, recovery codes and passkeys.',
 });
 
 /** `POST /v1/me/mfa/totp`: creates the TOTP secret. Requires recent MFA. */

@@ -96,6 +96,7 @@ export enum IdentityRoute {
   UpdatePushToken = 'identity.devices.push-token',
   PullDeviceApprovals = 'identity.device-approvals.pull',
   DenyDeviceApproval = 'identity.device-approvals.deny',
+  ListMfaFactors = 'identity.mfa.factors',
   StartTotpEnrollment = 'identity.mfa.totp-start',
   ConfirmTotpEnrollment = 'identity.mfa.totp-confirm',
   RemoveTotp = 'identity.mfa.totp-remove',

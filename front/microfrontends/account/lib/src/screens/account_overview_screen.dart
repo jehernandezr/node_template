@@ -11,8 +11,7 @@ import '../shared/utils/account_paths.dart';
 import 'account_overview_controller.dart';
 import 'widgets/account_widgets.dart';
 
-/// Profile summary with links to the account sections and sign-out. The
-/// profile and the sections the repository does not serve are left out.
+/// Profile summary with links to the account sections and sign-out.
 class AccountOverviewScreen extends StatelessWidget {
   /// Overview of the account backed by [repository].
   const AccountOverviewScreen({
@@ -33,32 +32,21 @@ class AccountOverviewScreen extends StatelessWidget {
         create: (context) => AccountOverviewController(repository)..start(),
         builder: (context, controller) => AppPage(
           title: AccountLocalizations.of(context).overviewTitle,
-          body: AsyncValueView<AccountProfile?>(
+          body: AsyncValueView<AccountProfile>(
             value: controller.profile,
             errorMessage: AccountLocalizations.of(context).loadError,
             onRetry: controller.start,
-            data: (profile) => _OverviewList(
-              profile: profile,
-              showSecurity: controller.can(AccountCapability.security),
-              showAgreements: controller.can(AccountCapability.agreements),
-              onSignOut: onSignOut,
-            ),
+            data: (profile) =>
+                _OverviewList(profile: profile, onSignOut: onSignOut),
           ),
         ),
       );
 }
 
 class _OverviewList extends StatelessWidget {
-  const _OverviewList({
-    required this.profile,
-    required this.showSecurity,
-    required this.showAgreements,
-    required this.onSignOut,
-  });
+  const _OverviewList({required this.profile, required this.onSignOut});
 
-  final AccountProfile? profile;
-  final bool showSecurity;
-  final bool showAgreements;
+  final AccountProfile profile;
   final Future<void> Function() onSignOut;
 
   @override
@@ -68,10 +56,8 @@ class _OverviewList extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          if (profile case final profile?) ...[
-            _ProfileCard(profile: profile),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          _ProfileCard(profile: profile),
+          const SizedBox(height: AppSpacing.md),
           Text(
             l10n.manageSection,
             style: Theme.of(context).textTheme.titleMedium,
@@ -87,18 +73,16 @@ class _OverviewList extends StatelessWidget {
             message: l10n.devicesLinkMessage,
             section: AccountSection.devices,
           ),
-          if (showSecurity)
-            _SectionLink(
-              title: l10n.securityLinkTitle,
-              message: l10n.securityLinkMessage,
-              section: AccountSection.security,
-            ),
-          if (showAgreements)
-            _SectionLink(
-              title: l10n.agreementsLinkTitle,
-              message: l10n.agreementsLinkMessage,
-              section: AccountSection.agreements,
-            ),
+          _SectionLink(
+            title: l10n.securityLinkTitle,
+            message: l10n.securityLinkMessage,
+            section: AccountSection.security,
+          ),
+          _SectionLink(
+            title: l10n.agreementsLinkTitle,
+            message: l10n.agreementsLinkMessage,
+            section: AccountSection.agreements,
+          ),
           const SizedBox(height: AppSpacing.lg),
           AppButton(
             label: AppLocalizations.of(context).actionSignOut,

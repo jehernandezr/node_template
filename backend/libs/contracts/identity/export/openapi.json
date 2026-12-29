@@ -1349,6 +1349,43 @@
         "x-permissions": []
       }
     },
+    "/v1/me/mfa": {
+      "get": {
+        "callId": "identity.mfa.factors",
+        "description": "Lists the second factors the caller can present now: the device or email code, TOTP, recovery codes and passkeys.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MfaFactors" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/me/mfa/recovery-codes": {
       "post": {
         "callId": "identity.mfa.recovery-codes",
@@ -6227,6 +6264,18 @@
         "required": ["code"],
         "additionalProperties": false,
         "description": "First code from the authenticator app to confirm the TOTP."
+      },
+      "MfaFactors": {
+        "type": "object",
+        "properties": {
+          "factors": {
+            "minItems": 1,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MfaFactor" }
+          }
+        },
+        "required": ["factors"],
+        "description": "Second factors the user can present now."
       },
       "RecoveryCodes": {
         "type": "object",

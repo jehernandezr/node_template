@@ -1,3 +1,10 @@
+import type { MfaFactor } from '../enums/auth.enum.ts';
+
+/** Second factors the signed-in user can present now, in the order a sign-in offers them. */
+export interface MfaFactors {
+  factors: MfaFactor[];
+}
+
 /** TOTP enrollment: the secret and the URI the authenticator app scans. */
 export interface TotpEnrollment {
   /** Secret in base32. The client shows it only once. */
