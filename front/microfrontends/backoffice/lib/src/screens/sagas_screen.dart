@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../data/backoffice_repository.dart';
+import '../data/sagas_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
 import '../shared/constants/backoffice_paths.dart';
@@ -17,10 +17,17 @@ import 'sliver_gap.dart';
 /// Saga list with a status filter. Sagas that need a person are highlighted.
 class SagasScreen extends StatelessWidget {
   /// Sagas screen backed by [repository].
-  const SagasScreen({super.key, required this.repository});
+  const SagasScreen({
+    super.key,
+    required this.repository,
+    this.showSections = true,
+  });
 
   /// Data source of the screen.
-  final BackofficeRepository repository;
+  final SagasRepository repository;
+
+  /// Whether the section navigation shows.
+  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<SagasController>(
@@ -29,6 +36,7 @@ class SagasScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.sagasTitle,
+        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(
             child: Align(
@@ -118,8 +126,8 @@ class _SagaTile extends StatelessWidget {
               MetaLine(
                 parts: [
                   sagaStatusLabel(l10n, saga.status),
-                  saga.tenantId,
-                  saga.currentOperation ?? l10n.valueNone,
+                  saga.tenantId ?? l10n.valueNone,
+                  ?saga.currentOperation,
                 ],
                 style: textTheme.bodySmall?.copyWith(color: foreground),
               ),

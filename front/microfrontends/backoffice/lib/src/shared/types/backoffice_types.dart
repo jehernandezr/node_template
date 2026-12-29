@@ -128,9 +128,9 @@ class Saga {
     required this.type,
     required this.status,
     required this.tenantId,
-    required this.traceId,
     required this.steps,
     required this.updatedAt,
+    this.traceId,
   });
 
   /// Id of the saga.
@@ -142,13 +142,14 @@ class Saga {
   /// Status of the saga.
   final SagaStatus status;
 
-  /// Tenant it works on.
-  final String tenantId;
+  /// Tenant it works on, null for a saga outside any tenant.
+  final String? tenantId;
 
-  /// Trace of the saga.
-  final String traceId;
+  /// Trace of the request that started it, null when there was none or the
+  /// list did not carry it.
+  final String? traceId;
 
-  /// Steps run so far.
+  /// Steps run so far; empty in a list, where only the detail carries them.
   final List<SagaStep> steps;
 
   /// When it last changed.
@@ -230,18 +231,6 @@ class BackofficeOverview {
 
   /// Messages in dead-letter queues.
   final int deadLetterMessages;
-}
-
-/// A saga with its audit log, loaded together by the detail screen.
-final class SagaWithAudit {
-  /// Saga with its audit log.
-  const SagaWithAudit({required this.saga, required this.audit});
-
-  /// Null when the saga does not exist.
-  final Saga? saga;
-
-  /// Audit entries of the saga.
-  final List<AuditEntry> audit;
 }
 
 /// A tenant with its audit log, loaded together by the detail screen.

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/sagas_repository.dart';
 import 'package:mf_backoffice/src/data/company_console_repository.dart';
 import 'package:mf_backoffice/src/data/agreements_repository.dart';
 import 'package:mf_backoffice/src/data/feature_flags_repository.dart';
@@ -71,7 +72,8 @@ final class BackofficeHarness {
   /// When [repository], [consoleRepository], [jobsRepository],
   /// [flagsRepository], [agreementsRepository] or [reconciliationRepository]
   /// is set, the scope returns
-  /// it instead of the demo one. [size] and [textScale] set the surface and the text scale. With
+  /// it instead of the demo one; a [repository] that also holds the sagas
+  /// serves them too. [size] and [textScale] set the surface and the text scale. With
   /// [settle] false it only waits for the deferred library, so a screen that
   /// stays loading can be inspected.
   Future<MountedBackoffice> pump(
@@ -96,6 +98,9 @@ final class BackofficeHarness {
     final identity = scope ?? newScope(current);
     if (repository != null) {
       identity.get<BackofficeRepository>((_) => repository);
+      if (repository is SagasRepository) {
+        identity.get<SagasRepository>((_) => repository as SagasRepository);
+      }
     }
     if (consoleRepository != null) {
       identity.get<CompanyConsoleRepository>((_) => consoleRepository);

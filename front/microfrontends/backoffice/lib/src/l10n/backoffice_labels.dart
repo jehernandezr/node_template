@@ -26,7 +26,6 @@ String regionLabel(BackofficeLocalizations l10n, TenantRegion region) =>
 String sagaStatusLabel(BackofficeLocalizations l10n, SagaStatus status) =>
     switch (status) {
       SagaStatus.running => l10n.sagaStatusRunning,
-      SagaStatus.waitingReply => l10n.sagaStatusWaitingReply,
       SagaStatus.suspended => l10n.sagaStatusSuspended,
       SagaStatus.completed => l10n.sagaStatusCompleted,
       SagaStatus.compensating => l10n.sagaStatusCompensating,
@@ -51,6 +50,7 @@ String stepStatusLabel(BackofficeLocalizations l10n, SagaStepStatus status) =>
       SagaStepStatus.dispatched => l10n.stepStatusDispatched,
       SagaStepStatus.succeeded => l10n.stepStatusSucceeded,
       SagaStepStatus.failed => l10n.stepStatusFailed,
+      SagaStepStatus.uncertain => l10n.stepStatusUncertain,
     };
 
 /// Label of a company status change in the user's language.

@@ -342,12 +342,6 @@ abstract class BackofficeLocalizations {
   /// **'En ejecución'**
   String get sagaStatusRunning;
 
-  /// No description provided for @sagaStatusWaitingReply.
-  ///
-  /// In es, this message translates to:
-  /// **'Esperando respuesta'**
-  String get sagaStatusWaitingReply;
-
   /// No description provided for @sagaStatusSuspended.
   ///
   /// In es, this message translates to:
@@ -413,6 +407,12 @@ abstract class BackofficeLocalizations {
   /// In es, this message translates to:
   /// **'Correcto'**
   String get stepStatusSucceeded;
+
+  /// No description provided for @stepStatusUncertain.
+  ///
+  /// In es, this message translates to:
+  /// **'Incierto'**
+  String get stepStatusUncertain;
 
   /// No description provided for @stepStatusFailed.
   ///

@@ -31,7 +31,15 @@ abstract final class CompanyConsoleMapper {
 
   /// The status of a saga after an intervention, or null when unknown.
   static SagaStatus? interventionStatus(api.SagaStatus status) =>
-      _statuses[api.TenantSagaStatus.tryParse(status.wireCode)];
+      sagaStatus(status.wireCode);
+
+  /// The saga status of the wire code [code], or null when unknown.
+  static SagaStatus? sagaStatus(String code) =>
+      _statuses[api.TenantSagaStatus.tryParse(code)];
+
+  /// The saga direction of the wire code [code], or null when unknown.
+  static SagaDirection? sagaDirection(String code) =>
+      _directions[api.TenantSagaDirection.tryParse(code)];
 
   /// The page of companies of [page].
   static CompanyPage page(api.CompanyPage page) => CompanyPage(
@@ -119,8 +127,8 @@ abstract final class CompanyConsoleMapper {
   static CompanySaga saga(api.TenantSaga source) => CompanySaga(
     id: source.sagaId,
     type: source.type,
-    status: _statuses[api.TenantSagaStatus.tryParse(source.status)],
-    direction: _directions[api.TenantSagaDirection.tryParse(source.direction)],
+    status: sagaStatus(source.status),
+    direction: sagaDirection(source.direction),
     currentStep: source.currentStep,
     attempts: source.attempts,
     lastErrorCode: source.lastErrorCode,

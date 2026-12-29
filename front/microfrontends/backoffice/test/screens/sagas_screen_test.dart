@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart' hide SagaStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/sagas_screen.dart';
@@ -35,6 +36,24 @@ void main() {
   });
 
   group(SagasScreen, () {
+    testWidgets('the live company list links to the sagas', (tester) async {
+      final mounted = await harness.pump(
+        tester,
+        location: '/backoffice',
+        manifest: backofficeLiveManifest,
+        repository: fake,
+      );
+
+      await tester.tap(find.byKey(const Key('tenants-open-sagas')));
+      await tester.pumpAndSettle();
+
+      expect(mounted.location.path, '/backoffice/sagas');
+      expect(
+        find.byKey(const ValueKey('saga-highlight-s-102')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('highlights the sagas that need a person', (tester) async {
       await harness.pump(
         tester,

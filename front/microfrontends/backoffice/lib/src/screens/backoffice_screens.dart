@@ -63,15 +63,27 @@ abstract final class BackofficeScreens {
         ),
       );
 
-  /// Saga list.
-  static Widget sagas(MicrofrontendScope scope) =>
-      _localized(SagasScreen(repository: _repository(scope)));
-
-  /// Detail of the saga [sagaId].
-  static Widget sagaDetail(MicrofrontendScope scope, String sagaId) =>
+  /// Saga list. [live] hides the section navigation.
+  static Widget sagas(MicrofrontendScope scope, {bool live = false}) =>
       _localized(
-        SagaDetailScreen(sagaId: sagaId, repository: _repository(scope)),
+        SagasScreen(
+          showSections: !live,
+          repository: scope.repository(BackofficeData.sagas),
+        ),
       );
+
+  /// Detail of the saga [sagaId]. [live] hides the section navigation.
+  static Widget sagaDetail(
+    MicrofrontendScope scope,
+    String sagaId, {
+    bool live = false,
+  }) => _localized(
+    SagaDetailScreen(
+      sagaId: sagaId,
+      showSections: !live,
+      repository: scope.repository(BackofficeData.sagas),
+    ),
+  );
 
   /// Dead-letter queues, with the messages of [queue] when it is not null.
   /// The key makes a change of queue build a new screen.
