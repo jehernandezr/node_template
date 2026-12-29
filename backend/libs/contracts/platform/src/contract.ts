@@ -71,6 +71,13 @@ import {
 } from './schemas/tenant-sagas.schema.ts';
 import { UserRefSchema } from './schemas/user-ref.schema.ts';
 import {
+  DeadLetteredMessageSchema,
+  DeadLetteredMessagesSchema,
+  DeadLetterQueueListSchema,
+  DeadLetterQueueSummarySchema,
+  DeadLetterRedriveSchema,
+} from './schemas/dead-letters.schema.ts';
+import {
   LongJobCancellationSchema,
   LongJobListSchema,
   LongJobRefSchema,
@@ -167,6 +174,11 @@ export const platformContract = defineServiceContract({
     TenantDirectoryDescription: TenantDirectoryDescriptionSchema,
     TenantSaga: TenantSagaSchema,
     TenantSagas: TenantSagasSchema,
+    DeadLetterQueueSummary: DeadLetterQueueSummarySchema,
+    DeadLetterQueueList: DeadLetterQueueListSchema,
+    DeadLetteredMessage: DeadLetteredMessageSchema,
+    DeadLetteredMessages: DeadLetteredMessagesSchema,
+    DeadLetterRedrive: DeadLetterRedriveSchema,
     ScheduledJobRun: ScheduledJobRunSchema,
     ScheduledJob: ScheduledJobSchema,
     ScheduledJobList: ScheduledJobListSchema,

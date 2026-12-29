@@ -1468,3 +1468,85 @@ final class ResolveReconciliationExceptionRequest {
   @override
   int get hashCode => contractHash([service, exceptionId, resolution]);
 }
+
+/// A dead-letter queue.
+@immutable
+final class DeadLetterQueueRequest {
+  const DeadLetterQueueRequest({required this.queue});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetterQueueRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetterQueueRequest(queue: json['queue'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetterQueueRequest: $error', json);
+    }
+  }
+
+  /// Logical name of a dead-letter queue.
+  final String queue;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'queue': queue};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetterQueueRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetterQueueRequest && contractEquals(queue, other.queue);
+
+  @override
+  int get hashCode => contractHash([queue]);
+}
+
+/// A redrive of a dead-letter queue and why the operator asks for it.
+@immutable
+final class RedriveDeadLetterQueueRequest {
+  const RedriveDeadLetterQueueRequest({
+    required this.queue,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RedriveDeadLetterQueueRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return RedriveDeadLetterQueueRequest(
+        queue: json['queue'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid RedriveDeadLetterQueueRequest: $error',
+        json,
+      );
+    }
+  }
+
+  /// Logical name of a dead-letter queue.
+  final String queue;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'queue': queue,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RedriveDeadLetterQueueRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RedriveDeadLetterQueueRequest &&
+          contractEquals(queue, other.queue) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([queue, reason]);
+}

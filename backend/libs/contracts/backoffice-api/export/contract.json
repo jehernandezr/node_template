@@ -118,7 +118,19 @@
           "value": "backoffice-api.reconciliation.billing-payments"
         },
         { "name": "ListRegionSagas", "value": "backoffice-api.saga.list" },
-        { "name": "GetRegionSaga", "value": "backoffice-api.saga.get" }
+        { "name": "GetRegionSaga", "value": "backoffice-api.saga.get" },
+        {
+          "name": "ListDeadLetterQueues",
+          "value": "backoffice-api.dead-letter.list"
+        },
+        {
+          "name": "ListDeadLetteredMessages",
+          "value": "backoffice-api.dead-letter.messages.list"
+        },
+        {
+          "name": "RedriveDeadLetterQueue",
+          "value": "backoffice-api.dead-letter.redrive"
+        }
       ]
     }
   },
@@ -564,6 +576,37 @@
       "required": ["service", "exceptionId", "resolution"],
       "additionalProperties": false,
       "description": "Closes an open reconciliation exception of a service with what explains it."
+    },
+    "DeadLetterQueueRequest": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Logical name of a dead-letter queue."
+        }
+      },
+      "required": ["queue"],
+      "additionalProperties": false,
+      "description": "A dead-letter queue."
+    },
+    "RedriveDeadLetterQueueRequest": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Logical name of a dead-letter queue."
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["queue", "reason"],
+      "additionalProperties": false,
+      "description": "A redrive of a dead-letter queue and why the operator asks for it."
     }
   },
   "routes": [
@@ -1288,6 +1331,97 @@
         "platformRoles": ["super_admin", "support", "finance", "read_only"]
       },
       "description": "Reads a saga with its trace and its steps."
+    },
+    {
+      "name": "listDeadLetterQueues",
+      "id": "backoffice-api.dead-letter.list",
+      "method": "GET",
+      "path": "/v1/dead-letter-queues",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/DeadLetterQueueList"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "read_only"]
+      },
+      "description": "Lists the dead-letter queues with their message counts."
+    },
+    {
+      "name": "listDeadLetteredMessages",
+      "id": "backoffice-api.dead-letter.messages.list",
+      "method": "GET",
+      "path": "/v1/dead-letter-queues/{queue}/messages",
+      "version": 1,
+      "pathParams": ["queue"],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DeadLetterQueueRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/DeadLetteredMessages"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "read_only"]
+      },
+      "description": "Reads the first messages held in a dead-letter queue."
+    },
+    {
+      "name": "redriveDeadLetterQueue",
+      "id": "backoffice-api.dead-letter.redrive",
+      "method": "POST",
+      "path": "/v1/dead-letter-queues/{queue}/redrive",
+      "version": 1,
+      "pathParams": ["queue"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RedriveDeadLetterQueueRequest" },
+      "response": {
+        "$ref": "../../platform/export/contract.json#/schemas/DeadLetterRedrive"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support"]
+      },
+      "description": "Moves the messages of a dead-letter queue back to its source."
     }
   ],
   "calls": [

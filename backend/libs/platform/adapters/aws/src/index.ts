@@ -22,6 +22,7 @@ export * from './sns-sqs-envelope-publisher.ts';
 export * from './sns-sqs-message-bus.ts';
 export * from './sqs-consumer-config.ts';
 export * from './sqs-dead-letter-redriver.ts';
+export * from './sqs-dead-letter-queues.ts';
 export * from './sqs-delivery.ts';
 export * from './sqs-delivery-mapper.ts';
 export * from './sqs-delivery-processor.ts';

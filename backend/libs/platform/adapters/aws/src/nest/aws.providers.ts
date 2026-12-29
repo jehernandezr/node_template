@@ -27,6 +27,7 @@ import { SesEmailClient } from '../ses/ses-email-client.ts';
 import { SnsSmsClient } from '../sns/sns-sms-client.ts';
 import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
 import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
+import { SqsDeadLetterQueues } from '../sqs-dead-letter-queues.ts';
 import type { AwsModuleOptions } from './aws-module-options.ts';
 import { AwsLifecycle } from './aws-lifecycle.ts';
 import {
@@ -144,6 +145,21 @@ export class AwsProviders {
         ) => new SnsSqsEnvelopePublisher(sns, sqs, names, errors),
         inject: [SNS_CLIENT, SQS_CLIENT, AwsMessagingNames, AwsErrorTranslator],
       },
+      {
+        provide: SqsDeadLetterQueues,
+        useFactory: (
+          sqs: SQSClient,
+          names: AwsMessagingNames,
+          settings: AwsSettings,
+          errors: AwsErrorTranslator,
+        ) => new SqsDeadLetterQueues(sqs, names, settings, errors),
+        inject: [
+          SQS_CLIENT,
+          AwsMessagingNames,
+          AwsConfig.token,
+          AwsErrorTranslator,
+        ],
+      },
     ];
     if (options.messaging !== undefined) {
       const { topology, source } = options.messaging;
@@ -224,6 +240,7 @@ export class AwsProviders {
       AwsErrorTranslator,
       AwsMessagingNames,
       SnsSqsEnvelopePublisher,
+      SqsDeadLetterQueues,
       AwsCredentialsProvider,
     ];
     if (options.messaging !== undefined) {

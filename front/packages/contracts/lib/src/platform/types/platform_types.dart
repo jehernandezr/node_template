@@ -951,6 +951,246 @@ final class TenantSagas {
   int get hashCode => contractHash([tenantId, sagas]);
 }
 
+/// A dead-letter queue and its approximate message count.
+@immutable
+final class DeadLetterQueueSummary {
+  const DeadLetterQueueSummary({required this.queue, required this.messages});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetterQueueSummary.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetterQueueSummary(
+        queue: json['queue'] as String,
+        messages: (json['messages'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetterQueueSummary: $error', json);
+    }
+  }
+
+  /// Logical name of a dead-letter queue.
+  final String queue;
+
+  final int messages;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'queue': queue,
+    'messages': messages,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetterQueueSummary value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetterQueueSummary &&
+          contractEquals(queue, other.queue) &&
+          contractEquals(messages, other.messages);
+
+  @override
+  int get hashCode => contractHash([queue, messages]);
+}
+
+/// The dead-letter queues of the region.
+@immutable
+final class DeadLetterQueueList {
+  const DeadLetterQueueList({required this.queues});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetterQueueList.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetterQueueList(
+        queues: [
+          for (final e0 in json['queues'] as List<dynamic>)
+            DeadLetterQueueSummary.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetterQueueList: $error', json);
+    }
+  }
+
+  final List<DeadLetterQueueSummary> queues;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'queues': [for (final e0 in queues) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetterQueueList value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetterQueueList && contractEquals(queues, other.queues);
+
+  @override
+  int get hashCode => contractHash([queues]);
+}
+
+/// A message held in a dead-letter queue, with the error it landed with.
+@immutable
+final class DeadLetteredMessage {
+  const DeadLetteredMessage({
+    required this.messageId,
+    required this.type,
+    required this.error,
+    required this.errorCode,
+    required this.receiveCount,
+    required this.sentAt,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetteredMessage.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetteredMessage(
+        messageId: json['messageId'] as String,
+        type: json['type'] as String?,
+        error: json['error'] as String?,
+        errorCode: json['errorCode'] as String?,
+        receiveCount: (json['receiveCount'] as num).toInt(),
+        sentAt: DateTime.parse(json['sentAt'] as String),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetteredMessage: $error', json);
+    }
+  }
+
+  final String messageId;
+
+  final String? type;
+
+  final String? error;
+
+  final String? errorCode;
+
+  final int receiveCount;
+
+  final DateTime sentAt;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'messageId': messageId,
+    'type': type,
+    'error': error,
+    'errorCode': errorCode,
+    'receiveCount': receiveCount,
+    'sentAt': sentAt.toUtc().toIso8601String(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetteredMessage value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetteredMessage &&
+          contractEquals(messageId, other.messageId) &&
+          contractEquals(type, other.type) &&
+          contractEquals(error, other.error) &&
+          contractEquals(errorCode, other.errorCode) &&
+          contractEquals(receiveCount, other.receiveCount) &&
+          contractEquals(sentAt, other.sentAt);
+
+  @override
+  int get hashCode =>
+      contractHash([messageId, type, error, errorCode, receiveCount, sentAt]);
+}
+
+/// The first messages held in a dead-letter queue.
+@immutable
+final class DeadLetteredMessages {
+  const DeadLetteredMessages({required this.queue, required this.messages});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetteredMessages.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetteredMessages(
+        queue: json['queue'] as String,
+        messages: [
+          for (final e0 in json['messages'] as List<dynamic>)
+            DeadLetteredMessage.fromJson(e0 as Map<String, dynamic>),
+        ],
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetteredMessages: $error', json);
+    }
+  }
+
+  /// Logical name of a dead-letter queue.
+  final String queue;
+
+  final List<DeadLetteredMessage> messages;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'queue': queue,
+    'messages': [for (final e0 in messages) e0.toJson()],
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetteredMessages value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetteredMessages &&
+          contractEquals(queue, other.queue) &&
+          contractEquals(messages, other.messages);
+
+  @override
+  int get hashCode => contractHash([queue, messages]);
+}
+
+/// How many messages a redrive moved back to their source queue.
+@immutable
+final class DeadLetterRedrive {
+  const DeadLetterRedrive({required this.queue, required this.moved});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeadLetterRedrive.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeadLetterRedrive(
+        queue: json['queue'] as String,
+        moved: (json['moved'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeadLetterRedrive: $error', json);
+    }
+  }
+
+  /// Logical name of a dead-letter queue.
+  final String queue;
+
+  final int moved;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'queue': queue,
+    'moved': moved,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeadLetterRedrive value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeadLetterRedrive &&
+          contractEquals(queue, other.queue) &&
+          contractEquals(moved, other.moved);
+
+  @override
+  int get hashCode => contractHash([queue, moved]);
+}
+
 /// A finished run of a scheduled job: trigger, result, times, failed items and error.
 @immutable
 final class ScheduledJobRun {

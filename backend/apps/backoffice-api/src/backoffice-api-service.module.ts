@@ -20,6 +20,7 @@ import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module
 import { AgreementsModule } from './modules/agreements/agreements.module.ts';
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module.ts';
 import { SagasModule } from './modules/sagas/sagas.module.ts';
+import { DeadLettersModule } from './modules/dead-letters/dead-letters.module.ts';
 // generated:modules:imports
 
 /**
@@ -56,6 +57,7 @@ import { SagasModule } from './modules/sagas/sagas.module.ts';
     AgreementsModule,
     ReconciliationModule,
     SagasModule,
+    DeadLettersModule,
     // generated:modules
   ],
 })

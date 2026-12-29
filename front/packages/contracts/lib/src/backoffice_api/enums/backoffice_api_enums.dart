@@ -69,7 +69,10 @@ enum BackofficeApiRoute {
   resolveReconciliationException('backoffice-api.reconciliation.resolve'),
   reconcileBillingPayments('backoffice-api.reconciliation.billing-payments'),
   listRegionSagas('backoffice-api.saga.list'),
-  getRegionSaga('backoffice-api.saga.get');
+  getRegionSaga('backoffice-api.saga.get'),
+  listDeadLetterQueues('backoffice-api.dead-letter.list'),
+  listDeadLetteredMessages('backoffice-api.dead-letter.messages.list'),
+  redriveDeadLetterQueue('backoffice-api.dead-letter.redrive');
 
   const BackofficeApiRoute(this.wireCode);
 
