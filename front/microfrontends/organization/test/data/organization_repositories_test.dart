@@ -135,6 +135,80 @@ void main() {
       ]);
     });
 
+    test('changes the customer access on its routes', () async {
+      Map<String, Object?> ruleSet() => {
+        'id': _id,
+        'name': 'Compradores',
+        'permissions': ['orders:place'],
+      };
+      transport
+        ..json(200, {'key': 'orders:place', 'description': 'Hacer pedidos'})
+        ..empty(204)
+        ..json(201, ruleSet())
+        ..json(200, ruleSet())
+        ..empty(204)
+        ..json(201, {'id': _id, 'name': 'Todos', 'everyCustomer': true})
+        ..empty(204)
+        ..json(200, {
+          'items': [
+            {
+              'id': _id,
+              'subject': 'group',
+              'subjectId': _id,
+              'ruleSetId': _id,
+              'createdAt': '2026-12-01T00:00:00.000Z',
+            },
+          ],
+        })
+        ..json(201, {
+          'id': _id,
+          'subject': 'group',
+          'subjectId': _id,
+          'ruleSetId': _id,
+          'createdAt': '2026-12-01T00:00:00.000Z',
+        })
+        ..empty(204);
+
+      await repository.defineCustomerPermission(
+        'orders:place',
+        'Hacer pedidos',
+      );
+      await repository.deleteCustomerPermission('orders:place');
+      await repository.createCustomerRuleSet('Compradores', ['orders:place']);
+      await repository.updateCustomerRuleSet(_id, 'Compradores', [
+        'orders:place',
+      ]);
+      await repository.deleteCustomerRuleSet(_id);
+      await repository.createCustomerGroup('Todos', everyCustomer: true);
+      await repository.deleteCustomerGroup(_id);
+      final grants = await repository.listGroupGrants(_id);
+      await repository.grantRuleSet(_id, _id);
+      await repository.revokeCustomerGrant(_id);
+
+      expect(grants.single.ruleSetId, _id);
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'PUT /v1/customer-access/permissions/orders%3Aplace',
+        'DELETE /v1/customer-access/permissions/orders%3Aplace',
+        'POST /v1/customer-access/rule-sets',
+        'PUT /v1/customer-access/rule-sets/$_id',
+        'DELETE /v1/customer-access/rule-sets/$_id',
+        'POST /v1/customer-access/groups',
+        'DELETE /v1/customer-access/groups/$_id',
+        'GET /v1/customer-access/grants',
+        'POST /v1/customer-access/grants',
+        'DELETE /v1/customer-access/grants/$_id',
+      ]);
+      expect(transport.requests[7].uri.queryParameters, {
+        'subject': 'group',
+        'subjectId': _id,
+      });
+      expect(jsonDecode(transport.requests[8].body as String), {
+        'subject': 'group',
+        'subjectId': _id,
+        'ruleSetId': _id,
+      });
+    });
+
     test('changes service accounts and API keys on their routes', () async {
       Map<String, Object?> account() => {
         'id': _id,
@@ -211,6 +285,26 @@ void main() {
   });
 
   group(FakeOrganizationRepository, () {
+    test('keeps the customer access changes and refuses to drop a key in '
+        'use', () async {
+      final repository = FakeOrganizationRepository();
+      final group = (await repository.listCustomerGroups()).single;
+      final ruleSet = (await repository.listCustomerRuleSets()).single;
+
+      await expectLater(
+        repository.deleteCustomerPermission('orders:place'),
+        throwsA(isA<ApiErrorException>()),
+      );
+      await repository.deleteCustomerPermission('invoices:read');
+      await repository.deleteCustomerRuleSet(ruleSet.id);
+
+      expect((await repository.listCustomerPermissions()).map((p) => p.key), [
+        'orders:place',
+        'orders:read',
+      ]);
+      expect(await repository.listGroupGrants(group.id), isEmpty);
+    });
+
     test('keeps the changes to members and invitations', () async {
       final repository = FakeOrganizationRepository();
       final member = FakeOrganizationRepository.sampleMemberIds[1];

@@ -1,5 +1,13 @@
 import 'package:contracts/contracts.dart'
-    show ApiKeySummary, GroupSummary, RoleSummary, ServiceAccountSummary;
+    show
+        ApiKeySummary,
+        CustomerGrant,
+        CustomerGroup,
+        CustomerPermissionDefinition,
+        CustomerRuleSet,
+        GroupSummary,
+        RoleSummary,
+        ServiceAccountSummary;
 
 /// One choice of a pick dialog: its [id] and the [label] shown.
 typedef PickOption = ({String id, String label});
@@ -61,3 +69,58 @@ typedef ServiceAccountKeys = ({
   ServiceAccountSummary account,
   List<ApiKeySummary> keys,
 });
+
+/// What the customers of the business may do: the permission catalog, the
+/// rule sets built from it, the customer groups and the grants of each group.
+final class CustomerAccessCatalog {
+  /// The [permissions], [ruleSets] and [groups], with the [grants] of each
+  /// group by its id.
+  const CustomerAccessCatalog({
+    required this.permissions,
+    required this.ruleSets,
+    required this.groups,
+    required this.grants,
+  });
+
+  /// The permission catalog.
+  final List<CustomerPermissionDefinition> permissions;
+
+  /// Every rule set.
+  final List<CustomerRuleSet> ruleSets;
+
+  /// Every customer group.
+  final List<CustomerGroup> groups;
+
+  /// The grants of each group, by group id.
+  final Map<String, List<CustomerGrant>> grants;
+
+  /// Ids of the rule sets given to the group [groupId].
+  List<String> ruleSetIdsOf(String groupId) => [
+    for (final grant in grants[groupId] ?? const <CustomerGrant>[])
+      ?grant.ruleSetId,
+  ];
+
+  /// Names of the rule sets given to the group [groupId], in the order of
+  /// [ruleSets].
+  List<String> ruleSetNamesOf(String groupId) {
+    final ids = ruleSetIdsOf(groupId);
+    return [
+      for (final ruleSet in ruleSets)
+        if (ids.contains(ruleSet.id)) ruleSet.name,
+    ];
+  }
+
+  /// The catalog keys as choices of a pick dialog.
+  List<PickOption> get permissionOptions => [
+    for (final permission in permissions)
+      (
+        id: permission.key,
+        label: '${permission.key} · ${permission.description}',
+      ),
+  ];
+
+  /// The rule sets as choices of a pick dialog.
+  List<PickOption> get ruleSetOptions => [
+    for (final ruleSet in ruleSets) (id: ruleSet.id, label: ruleSet.name),
+  ];
+}

@@ -338,6 +338,53 @@ void main() {
     });
   });
 
+  group(CustomerAccessScreen, () {
+    testWidgets('shows the catalog and creates a group for every customer', (
+      tester,
+    ) async {
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        CustomerAccessScreen(repository: FakeOrganizationRepository()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('orders:place'), findsOneWidget);
+      expect(find.text('Compradores'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Clientes registrados'), 100);
+      expect(find.text(_es.ruleSetsLine('Compradores')), findsOneWidget);
+
+      await tester.ensureVisible(find.text(_es.customerGroupCreate));
+      await tester.tap(find.text(_es.customerGroupCreate));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('customer-group-name')),
+        'Mayoristas',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(AppButton, _es.customerGroupCreate).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Mayoristas'), 100);
+      expect(find.text('Mayoristas'), findsOneWidget);
+      expect(find.text(_es.customerGroupSaved), findsOneWidget);
+    });
+
+    testWidgets('a reader sees the catalog without actions', (tester) async {
+      await OrganizationTestApp.pumpScreen(
+        tester,
+        CustomerAccessScreen(repository: FakeOrganizationRepository()),
+        session: SessionBuilder().withPermissions([
+          Permission.identityCustomersRead,
+        ]).build(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Compradores'), findsOneWidget);
+      expect(find.text(_es.customerGroupCreate), findsNothing);
+      expect(find.byTooltip(_es.customerRuleSetDelete), findsNothing);
+      await expectAccessible(tester);
+    });
+  });
+
   testWidgets('the manifest routes reach every screen', (tester) async {
     final scope = OrganizationTestApp.newScope();
     addTearDown(scope.dispose);
@@ -347,6 +394,7 @@ void main() {
       OrganizationPaths.access,
       OrganizationPaths.serviceAccounts,
       OrganizationPaths.settings,
+      OrganizationPaths.customerAccess,
     ]) {
       await tester.pumpWidget(
         OrganizationTestApp.routed(scope, location: location),

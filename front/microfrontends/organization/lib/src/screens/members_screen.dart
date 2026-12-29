@@ -69,6 +69,13 @@ class MembersScreen extends StatelessWidget {
                         onPressed: () =>
                             context.go(OrganizationPaths.invitations),
                       ),
+                    if (context.can(OrganizationAccess.customersRead))
+                      AppButton(
+                        label: l10n.customerAccessTitle,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () =>
+                            context.go(OrganizationPaths.customerAccess),
+                      ),
                     if (context.can(OrganizationAccess.serviceAccounts))
                       AppButton(
                         label: l10n.serviceAccountsTitle,

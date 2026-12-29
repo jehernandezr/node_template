@@ -156,5 +156,61 @@
       }
     }
   },
-  "keySecretDone": "Ya la guardé"
+  "keySecretDone": "Ya la guardé",
+  "customerAccessTitle": "Acceso de clientes",
+  "customerPermissionsLabel": "Permisos de clientes",
+  "customerPermissionAdd": "Nuevo permiso",
+  "customerPermissionKeyLabel": "Clave, como orders:place",
+  "customerPermissionDescriptionLabel": "Descripción",
+  "customerPermissionEdit": "Cambiar descripción",
+  "customerPermissionDelete": "Eliminar permiso",
+  "customerPermissionDeleteMessage": "{key} sale del catálogo. Una clave que aún usa un conjunto o una concesión se queda.",
+  "@customerPermissionDeleteMessage": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "customerPermissionSaved": "Permiso guardado",
+  "customerPermissionDeleted": "Permiso eliminado",
+  "customerRuleSetsLabel": "Conjuntos de reglas",
+  "customerRuleSetCreate": "Nuevo conjunto",
+  "customerRuleSetEdit": "Editar conjunto",
+  "customerRuleSetDelete": "Eliminar conjunto",
+  "customerRuleSetDeleteMessage": "Los grupos que tienen {name} pierden sus permisos.",
+  "@customerRuleSetDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerRuleSetSaved": "Conjunto guardado",
+  "customerRuleSetDeleted": "Conjunto eliminado",
+  "customerGroupsLabel": "Grupos de clientes",
+  "customerGroupCreate": "Nuevo grupo de clientes",
+  "customerGroupEveryCustomer": "Todos los clientes",
+  "customerGroupOptionsLabel": "Quién pertenece",
+  "customerGroupRuleSets": "Conjuntos de reglas",
+  "customerGroupDelete": "Eliminar grupo de clientes",
+  "customerGroupDeleteMessage": "Sus clientes pierden lo que {name} les da.",
+  "@customerGroupDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerGroupSaved": "Grupo de clientes guardado",
+  "customerGroupDeleted": "Grupo de clientes eliminado",
+  "ruleSetsLine": "Conjuntos: {names}",
+  "@ruleSetsLine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noRuleSets": "Sin conjuntos"
 }

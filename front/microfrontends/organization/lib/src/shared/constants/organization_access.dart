@@ -43,6 +43,17 @@ abstract final class OrganizationAccess {
     Permission.identityApiKeysManage,
   ]);
 
+  /// Reading the customer permissions, rule sets, groups and grants.
+  static final AccessRule customersRead = AccessRule.permissions([
+    Permission.identityCustomersRead,
+  ]);
+
+  /// Changing the customer permissions, rule sets, groups and grants.
+  static final AccessRule manageCustomerAccess = AccessRule.permissions([
+    Permission.identityCustomersRead,
+    Permission.identityCustomerAccessManage,
+  ]);
+
   /// Changing the organization settings.
   static final AccessRule settings = AccessRule.permissions([
     Permission.identityTenantManage,

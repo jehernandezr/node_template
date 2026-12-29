@@ -11,6 +11,7 @@ import '../data/organization_data.dart';
 import '../data/organization_repository.dart';
 import '../l10n/generated/organization_localizations.dart';
 import 'access_screen.dart';
+import 'customer_access_screen.dart';
 import 'invitations_screen.dart';
 import 'members_screen.dart';
 import 'service_accounts_screen.dart';
@@ -43,6 +44,10 @@ abstract final class OrganizationScreens {
       requestStepUp: scope.services.requestStepUp,
     ),
   );
+
+  /// Route `/organization/customer-access`.
+  static Widget customerAccess(MicrofrontendScope scope) =>
+      _withTexts(CustomerAccessScreen(repository: _repository(scope)));
 
   /// Route `/organization/service-accounts`.
   static Widget serviceAccounts(MicrofrontendScope scope) => _withTexts(

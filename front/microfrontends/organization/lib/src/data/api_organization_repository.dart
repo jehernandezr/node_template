@@ -225,4 +225,116 @@ final class ApiOrganizationRepository implements OrganizationRepository {
 
   @override
   void dispose() {}
+
+  @override
+  Future<List<CustomerPermissionDefinition>> listCustomerPermissions() async =>
+      (await client.send(
+        IdentityRoutes.listCustomerPermissions,
+        const Empty(),
+      )).items;
+
+  @override
+  Future<void> defineCustomerPermission(String key, String description) async {
+    await client.send(
+      IdentityRoutes.defineCustomerPermission,
+      DefineCustomerPermissionRequest(key: key, description: description),
+    );
+  }
+
+  @override
+  Future<void> deleteCustomerPermission(String key) => client.send(
+    IdentityRoutes.deleteCustomerPermission,
+    DeleteCustomerPermissionRequest(key: key),
+  );
+
+  @override
+  Future<List<CustomerRuleSet>> listCustomerRuleSets() async =>
+      (await client.send(
+        IdentityRoutes.listCustomerRuleSets,
+        const Empty(),
+      )).items;
+
+  @override
+  Future<void> createCustomerRuleSet(
+    String name,
+    List<String> permissions,
+  ) async {
+    await client.send(
+      IdentityRoutes.createCustomerRuleSet,
+      CreateCustomerRuleSetRequest(name: name, permissions: permissions),
+    );
+  }
+
+  @override
+  Future<void> updateCustomerRuleSet(
+    String ruleSetId,
+    String name,
+    List<String> permissions,
+  ) async {
+    await client.send(
+      IdentityRoutes.updateCustomerRuleSet,
+      UpdateCustomerRuleSetRequest(
+        ruleSetId: ruleSetId,
+        name: name,
+        permissions: permissions,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteCustomerRuleSet(String ruleSetId) => client.send(
+    IdentityRoutes.deleteCustomerRuleSet,
+    DeleteCustomerRuleSetRequest(ruleSetId: ruleSetId),
+  );
+
+  @override
+  Future<List<CustomerGroup>> listCustomerGroups() async => (await client.send(
+    IdentityRoutes.listCustomerGroups,
+    const Empty(),
+  )).items;
+
+  @override
+  Future<void> createCustomerGroup(
+    String name, {
+    required bool everyCustomer,
+  }) async {
+    await client.send(
+      IdentityRoutes.createCustomerGroup,
+      CreateCustomerGroupRequest(name: name, everyCustomer: everyCustomer),
+    );
+  }
+
+  @override
+  Future<void> deleteCustomerGroup(String groupId) => client.send(
+    IdentityRoutes.deleteCustomerGroup,
+    DeleteCustomerGroupRequest(groupId: groupId),
+  );
+
+  @override
+  Future<List<CustomerGrant>> listGroupGrants(String groupId) async =>
+      (await client.send(
+        IdentityRoutes.listCustomerGrants,
+        ListCustomerGrantsRequest(
+          subject: CustomerGrantSubject.group,
+          subjectId: groupId,
+        ),
+      )).items;
+
+  @override
+  Future<void> grantRuleSet(String groupId, String ruleSetId) async {
+    await client.send(
+      IdentityRoutes.createCustomerGrant,
+      CreateCustomerGrantRequest(
+        subject: CustomerGrantSubject.group,
+        subjectId: groupId,
+        ruleSetId: ruleSetId,
+      ),
+    );
+  }
+
+  @override
+  Future<void> revokeCustomerGrant(String grantId) => client.send(
+    IdentityRoutes.revokeCustomerGrant,
+    RevokeCustomerGrantRequest(grantId: grantId),
+  );
 }

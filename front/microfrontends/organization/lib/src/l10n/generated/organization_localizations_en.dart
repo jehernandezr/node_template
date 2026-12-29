@@ -265,4 +265,96 @@ class OrganizationLocalizationsEn extends OrganizationLocalizations {
 
   @override
   String get keySecretDone => 'I saved it';
+
+  @override
+  String get customerAccessTitle => 'Customer access';
+
+  @override
+  String get customerPermissionsLabel => 'Customer permissions';
+
+  @override
+  String get customerPermissionAdd => 'New permission';
+
+  @override
+  String get customerPermissionKeyLabel => 'Key, such as orders:place';
+
+  @override
+  String get customerPermissionDescriptionLabel => 'Description';
+
+  @override
+  String get customerPermissionEdit => 'Change description';
+
+  @override
+  String get customerPermissionDelete => 'Delete permission';
+
+  @override
+  String customerPermissionDeleteMessage(String key) {
+    return '$key leaves the catalog. A key still in a rule set or a grant stays.';
+  }
+
+  @override
+  String get customerPermissionSaved => 'Permission saved';
+
+  @override
+  String get customerPermissionDeleted => 'Permission deleted';
+
+  @override
+  String get customerRuleSetsLabel => 'Rule sets';
+
+  @override
+  String get customerRuleSetCreate => 'New rule set';
+
+  @override
+  String get customerRuleSetEdit => 'Edit rule set';
+
+  @override
+  String get customerRuleSetDelete => 'Delete rule set';
+
+  @override
+  String customerRuleSetDeleteMessage(String name) {
+    return 'The groups given $name lose its permissions.';
+  }
+
+  @override
+  String get customerRuleSetSaved => 'Rule set saved';
+
+  @override
+  String get customerRuleSetDeleted => 'Rule set deleted';
+
+  @override
+  String get customerGroupsLabel => 'Customer groups';
+
+  @override
+  String get customerGroupCreate => 'New customer group';
+
+  @override
+  String get customerGroupEveryCustomer => 'Every customer';
+
+  @override
+  String get customerGroupOptionsLabel => 'Who belongs';
+
+  @override
+  String get customerGroupRuleSets => 'Rule sets';
+
+  @override
+  String get customerGroupDelete => 'Delete customer group';
+
+  @override
+  String customerGroupDeleteMessage(String name) {
+    return 'Its customers lose what $name gives them.';
+  }
+
+  @override
+  String get customerGroupSaved => 'Customer group saved';
+
+  @override
+  String get customerGroupDeleted => 'Customer group deleted';
+
+  @override
+  String ruleSetsLine(String names) {
+    return 'Rule sets: $names';
+  }
+
+  @override
+  String get noRuleSets => 'No rule sets';
 }

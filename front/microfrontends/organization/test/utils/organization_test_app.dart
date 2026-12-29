@@ -25,6 +25,8 @@ final class OrganizationTestApp {
     Permission.identityInvitationsManage,
     Permission.identityServiceAccountsManage,
     Permission.identityTenantManage,
+    Permission.identityCustomersRead,
+    Permission.identityCustomerAccessManage,
   ]).build();
 
   /// Scope of one identity in demo mode. Each call is a new identity.
