@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/fake_account_repository.dart';
 import 'package:mf_account/src/screens/screens.dart';
@@ -56,6 +57,32 @@ void main() {
     expect(find.text('Nueva passkey 2'), findsOneWidget);
   });
 
+  testWidgets('changing the password asks for both passwords', (tester) async {
+    final es = await loadEs();
+    var stepUps = 0;
+    await tester.pumpWidget(
+      testApp(
+        SecurityScreen(
+          requestStepUp: () async {
+            stepUps++;
+            return true;
+          },
+          repository: FakeAccountRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.passwordChange));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('password-current')), 'old');
+    await tester.enterText(find.byKey(const Key('password-new')), 'new-pass');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text((await loadSharedEs()).actionSave));
+    await tester.pumpAndSettle();
+    expect(stepUps, 1);
+    expect(find.text(es.passwordChanged), findsOneWidget);
+  });
+
   testWidgets('regenerating codes requests MFA and shows the new ones', (
     tester,
   ) async {
@@ -68,6 +95,9 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(es.recoveryRegenerate), 100);
+    await tester.ensureVisible(find.text(es.recoveryRegenerate));
     await tester.pumpAndSettle();
     await tester.tap(find.text(es.recoveryRegenerate));
     await tester.pumpAndSettle();
@@ -130,6 +160,9 @@ void main() {
           clock: clock,
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(es.recoveryRegenerate), 100);
+      await tester.ensureVisible(find.text(es.recoveryRegenerate));
       await tester.pumpAndSettle();
       await tester.tap(find.text(es.recoveryRegenerate));
       await tester.pumpAndSettle();

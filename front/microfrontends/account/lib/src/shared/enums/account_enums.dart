@@ -28,6 +28,18 @@ enum AccountOperation {
   /// Loading the profile.
   loadProfile,
 
+  /// Changing the display name.
+  updateName,
+
+  /// Emailing a code to a new address.
+  requestEmailChange,
+
+  /// Confirming the new address.
+  confirmEmailChange,
+
+  /// Changing the password.
+  changePassword,
+
   /// Listing the sessions.
   listSessions,
 

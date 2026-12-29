@@ -569,6 +569,84 @@ abstract class AccountLocalizations {
   /// In es, this message translates to:
   /// **'Comprobante guardado'**
   String get evidenceStoredLabel;
+
+  /// No description provided for @profileRename.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar nombre'**
+  String get profileRename;
+
+  /// No description provided for @profileNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get profileNameLabel;
+
+  /// No description provided for @profileRenamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre actualizado'**
+  String get profileRenamed;
+
+  /// No description provided for @emailChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar correo'**
+  String get emailChange;
+
+  /// No description provided for @emailNewLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo nuevo'**
+  String get emailNewLabel;
+
+  /// No description provided for @emailCodeMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un código de 6 dígitos a {email}. Escríbelo para confirmar el cambio.'**
+  String emailCodeMessage(String email);
+
+  /// No description provided for @emailChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo actualizado'**
+  String get emailChanged;
+
+  /// No description provided for @passwordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get passwordTitle;
+
+  /// No description provided for @passwordDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Cámbiala si crees que otra persona la conoce.'**
+  String get passwordDescription;
+
+  /// No description provided for @passwordChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get passwordChange;
+
+  /// No description provided for @passwordCurrentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actual'**
+  String get passwordCurrentLabel;
+
+  /// No description provided for @passwordNewLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña nueva'**
+  String get passwordNewLabel;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada'**
+  String get passwordChanged;
 }
 
 class _AccountLocalizationsDelegate

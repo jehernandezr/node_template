@@ -55,6 +55,8 @@ void main() {
     await tester.pumpWidget(testApp(AccountScreens.overview(scope)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text(shared.actionSignOut), 100);
+    await tester.ensureVisible(find.text(shared.actionSignOut));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(shared.actionSignOut));
     await tester.pumpAndSettle();
     expect(signOuts, 1);

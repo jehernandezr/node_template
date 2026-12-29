@@ -15,8 +15,9 @@ import '../shared/types/account_types.dart';
 import '../shared/utils/account_paths.dart';
 import 'security_controller.dart';
 import 'step_up_gate.dart';
+import 'widgets/account_widgets.dart';
 
-/// MFA, passkeys and recovery codes. Every change asks for a recent second
+/// MFA, password, passkeys and recovery codes. Every change asks for a recent second
 /// factor first.
 class SecurityScreen extends StatelessWidget {
   /// Security screen backed by [repository].
@@ -55,6 +56,12 @@ class SecurityScreen extends StatelessWidget {
             children: [
               _MfaCard(mfa: overview.mfa),
               const SizedBox(height: AppSpacing.md),
+              _PasswordCard(
+                onChange: controller.isBusy
+                    ? null
+                    : () => _changePassword(context, controller),
+              ),
+              const SizedBox(height: AppSpacing.md),
               _PasskeysCard(
                 passkeys: overview.passkeys,
                 onAdd: controller.canAddPasskey
@@ -80,6 +87,39 @@ class SecurityScreen extends StatelessWidget {
     if (!context.mounted) return;
     final l10n = AccountLocalizations.of(context);
     showActionResult(context, result, success: l10n.passkeyAdded);
+  }
+
+  Future<void> _changePassword(
+    BuildContext context,
+    SecurityController controller,
+  ) async {
+    final l10n = AccountLocalizations.of(context);
+    final values = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) => FieldsDialog(
+        title: l10n.passwordChange,
+        submitLabel: AppLocalizations.of(dialogContext).actionSave,
+        fields: [
+          DialogField(
+            key: 'password-current',
+            label: l10n.passwordCurrentLabel,
+            obscure: true,
+          ),
+          DialogField(
+            key: 'password-new',
+            label: l10n.passwordNewLabel,
+            obscure: true,
+          ),
+        ],
+      ),
+    );
+    if (values == null || !context.mounted) return;
+    final result = await controller.changePassword(
+      current: values[0],
+      next: values[1],
+    );
+    if (context.mounted) {
+      showActionResult(context, result, success: l10n.passwordChanged);
+    }
   }
 
   /// The codes are shown once, so they open a dialog the user must read.
@@ -121,6 +161,34 @@ class _MfaCard extends StatelessWidget {
                     method == null ? '' : mfaFactorLabel(l10n, method),
                   )
                 : l10n.mfaDisabled,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PasswordCard extends StatelessWidget {
+  const _PasswordCard({required this.onChange});
+
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AccountLocalizations.of(context);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.passwordTitle, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.passwordDescription),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: l10n.passwordChange,
+            variant: AppButtonVariant.secondary,
+            onPressed: onChange,
           ),
         ],
       ),

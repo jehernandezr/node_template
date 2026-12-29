@@ -152,5 +152,23 @@
       "date": {"type": "String"}
     }
   },
-  "evidenceStoredLabel": "Comprobante guardado"
+  "evidenceStoredLabel": "Comprobante guardado",
+  "profileRename": "Cambiar nombre",
+  "profileNameLabel": "Nombre",
+  "profileRenamed": "Nombre actualizado",
+  "emailChange": "Cambiar correo",
+  "emailNewLabel": "Correo nuevo",
+  "emailCodeMessage": "Te enviamos un código de 6 dígitos a {email}. Escríbelo para confirmar el cambio.",
+  "@emailCodeMessage": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "emailChanged": "Correo actualizado",
+  "passwordTitle": "Contraseña",
+  "passwordDescription": "Cámbiala si crees que otra persona la conoce.",
+  "passwordChange": "Cambiar contraseña",
+  "passwordCurrentLabel": "Contraseña actual",
+  "passwordNewLabel": "Contraseña nueva",
+  "passwordChanged": "Contraseña actualizada"
 }

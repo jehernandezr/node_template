@@ -59,7 +59,8 @@ class FakeAccountRepository implements AccountRepository {
   /// Id of the code the demo emails to accept an agreement.
   static const String sampleCodeId = 'code-demo';
 
-  /// The code the demo accepts, as if it had been emailed.
+  /// The code the demo accepts for an agreement or a new email, as if it had
+  /// been emailed.
   static const String sampleCode = '123456';
 
   /// Ids of the sample devices: iPhone and Pixel.
@@ -69,7 +70,8 @@ class FakeAccountRepository implements AccountRepository {
   ];
 
   final DemoBehavior _behavior;
-  final AccountProfile _profile;
+  AccountProfile _profile;
+  String? _requestedEmail;
   final List<SessionSummary> _sessions;
   final List<DeviceSummary> _devices;
   final MfaStatus _mfa;
@@ -92,6 +94,34 @@ class FakeAccountRepository implements AccountRepository {
   @override
   Future<AccountProfile> loadProfile() =>
       _respond(() => _profile, AccountOperation.loadProfile);
+
+  @override
+  Future<void> updateName(String name) => _respond<void>(
+    () => _profile = _profile.copyWith(name: name),
+    AccountOperation.updateName,
+  );
+
+  @override
+  Future<void> requestEmailChange(String email) => _respond<void>(
+    () => _requestedEmail = email,
+    AccountOperation.requestEmailChange,
+  );
+
+  @override
+  Future<void> confirmEmailChange(String code) => _respond<void>(() {
+    final email = _requestedEmail;
+    if (email == null || code != sampleCode) {
+      throw CodeRejectedException(email ?? _profile.email);
+    }
+    _profile = _profile.copyWith(email: email);
+    _requestedEmail = null;
+  }, AccountOperation.confirmEmailChange);
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _respond<void>(() {}, AccountOperation.changePassword);
 
   @override
   Future<List<SessionSummary>> listSessions() =>
@@ -166,7 +196,7 @@ class FakeAccountRepository implements AccountRepository {
         final pending = _pendingOf(agreement.id);
         if (pending.method == AgreementMethod.code &&
             code != (codeId: sampleCodeId, code: sampleCode)) {
-          throw AgreementCodeRejectedException(agreement.id);
+          throw CodeRejectedException(agreement.id);
         }
         _pending.remove(pending);
         _accepted.insert(
