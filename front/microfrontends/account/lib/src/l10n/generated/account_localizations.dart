@@ -647,6 +647,54 @@ abstract class AccountLocalizations {
   /// In es, this message translates to:
   /// **'Contraseña actualizada'**
   String get passwordChanged;
+
+  /// No description provided for @totpEnroll.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar app de autenticación'**
+  String get totpEnroll;
+
+  /// No description provided for @totpSetupMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega esta clave en tu app de autenticación y escribe el código de 6 dígitos que muestra: {secret}'**
+  String totpSetupMessage(String secret);
+
+  /// No description provided for @totpEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'App de autenticación activada'**
+  String get totpEnabled;
+
+  /// No description provided for @totpRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar app de autenticación'**
+  String get totpRemove;
+
+  /// No description provided for @totpRemoveMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus códigos dejarán de servir para entrar.'**
+  String get totpRemoveMessage;
+
+  /// No description provided for @totpRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'App de autenticación quitada'**
+  String get totpRemoved;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer.'**
+  String get accountDeleteMessage;
 }
 
 class _AccountLocalizationsDelegate

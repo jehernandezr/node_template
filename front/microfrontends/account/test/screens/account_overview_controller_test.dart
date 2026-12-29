@@ -79,6 +79,20 @@ void main() {
       expect(controller.profile.valueOrNull?.email, 'ana@nuevo.com');
     });
 
+    test('deleting the account asks for a step-up first', () async {
+      final stepUp = RecordingStepUp();
+      final controller = AccountOverviewController(
+        FakeAccountRepository(),
+        stepUp: testStepUpGate(request: stepUp.call),
+      );
+      addTearDown(controller.dispose);
+
+      final result = await controller.deleteAccount();
+
+      expect(stepUp.calls, 1);
+      expect(result, isA<ActionSucceeded<void>>());
+    });
+
     test('a declined step-up skips the email change', () async {
       final controller = AccountOverviewController(
         FakeAccountRepository(),

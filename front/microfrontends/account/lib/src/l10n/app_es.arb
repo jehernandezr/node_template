@@ -170,5 +170,18 @@
   "passwordChange": "Cambiar contraseña",
   "passwordCurrentLabel": "Contraseña actual",
   "passwordNewLabel": "Contraseña nueva",
-  "passwordChanged": "Contraseña actualizada"
+  "passwordChanged": "Contraseña actualizada",
+  "totpEnroll": "Activar app de autenticación",
+  "totpSetupMessage": "Agrega esta clave en tu app de autenticación y escribe el código de 6 dígitos que muestra: {secret}",
+  "@totpSetupMessage": {
+    "placeholders": {
+      "secret": {"type": "String"}
+    }
+  },
+  "totpEnabled": "App de autenticación activada",
+  "totpRemove": "Quitar app de autenticación",
+  "totpRemoveMessage": "Sus códigos dejarán de servir para entrar.",
+  "totpRemoved": "App de autenticación quitada",
+  "accountDelete": "Eliminar cuenta",
+  "accountDeleteMessage": "Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer."
 }

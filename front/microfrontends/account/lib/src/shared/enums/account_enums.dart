@@ -58,6 +58,18 @@ enum AccountOperation {
   /// Loading the security settings.
   loadSecurity,
 
+  /// Creating the secret of an authenticator app.
+  startTotpEnrollment,
+
+  /// Activating the authenticator app.
+  confirmTotpEnrollment,
+
+  /// Removing the authenticator app.
+  removeTotp,
+
+  /// Starting the deletion of the account.
+  deleteAccount,
+
   /// Adding a passkey.
   addPasskey,
 

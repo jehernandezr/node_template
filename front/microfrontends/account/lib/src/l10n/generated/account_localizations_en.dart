@@ -321,4 +321,31 @@ class AccountLocalizationsEn extends AccountLocalizations {
 
   @override
   String get passwordChanged => 'Password updated';
+
+  @override
+  String get totpEnroll => 'Set up authenticator app';
+
+  @override
+  String totpSetupMessage(String secret) {
+    return 'Add this key to your authenticator app and type the 6-digit code it shows: $secret';
+  }
+
+  @override
+  String get totpEnabled => 'Authenticator app set up';
+
+  @override
+  String get totpRemove => 'Remove authenticator app';
+
+  @override
+  String get totpRemoveMessage => 'Its codes will no longer sign you in.';
+
+  @override
+  String get totpRemoved => 'Authenticator app removed';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteMessage =>
+      'Your account and personal data will be deleted and your sessions closed. This cannot be undone.';
 }

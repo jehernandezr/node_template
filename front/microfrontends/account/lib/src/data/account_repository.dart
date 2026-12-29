@@ -1,4 +1,5 @@
-import 'package:contracts/contracts.dart' show DeviceSummary, SessionSummary;
+import 'package:contracts/contracts.dart'
+    show DeviceSummary, SessionSummary, TotpEnrollment;
 import 'package:shell_core/shell_core.dart';
 
 import '../shared/types/account_types.dart';
@@ -45,6 +46,19 @@ abstract interface class AccountRepository implements ScopedResource {
 
   /// Loads the second factor and passkeys of the user.
   Future<SecurityOverview> loadSecurity();
+
+  /// Creates the secret of an authenticator app, active once confirmed.
+  Future<TotpEnrollment> startTotpEnrollment();
+
+  /// Activates the authenticator app with its first [code] and returns the
+  /// new recovery codes.
+  Future<List<String>> confirmTotpEnrollment(String code);
+
+  /// Removes the authenticator app.
+  Future<void> removeTotp();
+
+  /// Starts the deletion of the account; its sessions end with it.
+  Future<void> deleteAccount();
 
   /// Registers a new passkey.
   Future<void> addPasskey();

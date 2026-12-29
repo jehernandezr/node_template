@@ -111,6 +111,7 @@ Fixes, in that order:
 - Sign-in pages: the shell adds sign-up with the emailed verification code and password reset, linked from the login, over `SignUpFlow` and `PasswordResetFlow` in `auth`. Passkey sign-in waits for WebAuthn; invitations and tenant switching come next.
 - Companies page: a signed-in user lists their companies at `/tenants`, switches the session to another one (`POST /v1/me/tenant-switch`, then the access reloads and the shell goes home) and accepts an invitation by its emailed code; the web and mobile bars link to it in live mode.
 - Account edits: the overview changes the display name (`PATCH /v1/me`) and the email, after a step-up, with the code emailed to the new address; security changes the password after a step-up. One `FieldsDialog` in the account widgets asks for the values of every edit and the agreement code.
+- Authenticator app and deletion: security sets up TOTP (the secret, then its first code, then the recovery codes shown once) and removes it, and the overview starts the account deletion (`POST /v1/me/deletion`) and signs out; all three ask for a step-up. Decided: the secret is shown as text to copy, without a QR code, so the front takes no QR package; every confirmation is the same `FieldsDialog` with no fields.
 
 ## Working agreements
 

@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart' show MfaFactor, TotpEnrollment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_account/src/data/fake_account_repository.dart';
 import 'package:mf_account/src/screens/security_controller.dart';
@@ -80,6 +81,42 @@ void main() {
 
       expect(stepUp.calls, 1);
       expect(result, isA<ActionSucceeded<void>>());
+    });
+
+    test('enrolls and removes the authenticator app', () async {
+      final stepUp = RecordingStepUp();
+      final controller = SecurityController(
+        FakeAccountRepository(mfa: const MfaStatus([MfaFactor.emailOtp])),
+        stepUp: testStepUpGate(request: stepUp.call),
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+      expect(controller.overview.valueOrNull!.mfa.hasTotp, isFalse);
+
+      final started = await controller.startTotp();
+      final wrong = await controller.confirmTotp('000000');
+      final codes = await controller.confirmTotp(
+        FakeAccountRepository.sampleCode,
+      );
+      await pumpEventQueue();
+
+      expect(
+        (started as ActionSucceeded<TotpEnrollment>).value.secret,
+        FakeAccountRepository.sampleTotpSecret,
+      );
+      expect(
+        (wrong as ActionFailed<List<String>>).error,
+        isA<CodeRejectedException>(),
+      );
+      expect((codes as ActionSucceeded<List<String>>).value, hasLength(8));
+      expect(controller.overview.valueOrNull!.mfa.method, MfaFactor.totp);
+
+      final removed = await controller.removeTotp();
+      await pumpEventQueue();
+
+      expect(removed, isA<ActionSucceeded<void>>());
+      expect(stepUp.calls, 2);
+      expect(controller.overview.valueOrNull!.mfa.hasTotp, isFalse);
     });
 
     test('a declined step-up skips adding a passkey', () async {
