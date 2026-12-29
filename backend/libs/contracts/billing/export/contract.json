@@ -46,7 +46,8 @@
       "values": [
         { "name": "Users", "value": "users" },
         { "name": "ApiCalls", "value": "api_calls" },
-        { "name": "StorageGb", "value": "storage_gb" }
+        { "name": "StorageGb", "value": "storage_gb" },
+        { "name": "AiTokens", "value": "ai_tokens" }
       ]
     },
     "UsageAggregationKind": {
@@ -222,13 +223,14 @@
     "UsageAggregation": {
       "users": "max",
       "apiCalls": "sum",
-      "storageGb": "max"
+      "storageGb": "max",
+      "aiTokens": "sum"
     }
   },
   "schemas": {
     "UsageMetric": {
       "type": "string",
-      "enum": ["users", "api_calls", "storage_gb"],
+      "enum": ["users", "api_calls", "storage_gb", "ai_tokens"],
       "description": "Usage metric that has a quota."
     },
     "SubscriptionStatus": {

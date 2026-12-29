@@ -35,4 +35,5 @@ export const UsageAggregation = {
   users: UsageAggregationKind.Max,
   apiCalls: UsageAggregationKind.Sum,
   storageGb: UsageAggregationKind.Max,
+  aiTokens: UsageAggregationKind.Sum,
 } as const;

@@ -127,7 +127,8 @@ enum Currency {
 enum UsageMetric {
   users('users'),
   apiCalls('api_calls'),
-  storageGb('storage_gb');
+  storageGb('storage_gb'),
+  aiTokens('ai_tokens');
 
   const UsageMetric(this.wireCode);
 

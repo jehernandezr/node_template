@@ -43,6 +43,7 @@ export enum UsageMetric {
   Users = 'users',
   ApiCalls = 'api_calls',
   StorageGb = 'storage_gb',
+  AiTokens = 'ai_tokens',
 }
 
 /** How a period's usage is reduced to a figure. */

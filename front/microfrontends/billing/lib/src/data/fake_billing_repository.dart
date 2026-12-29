@@ -52,6 +52,7 @@ base class FakeBillingRepository implements BillingRepository {
         Quota(key: UsageMetric.users, limit: 200),
         Quota(key: UsageMetric.apiCalls, limit: 1000000),
         Quota(key: UsageMetric.storageGb, limit: 500),
+        Quota(key: UsageMetric.aiTokens, limit: 2000000),
       ],
     ),
   ];

@@ -156,6 +156,12 @@ abstract class BillingLocalizations {
   /// **'Almacenamiento (GB)'**
   String get quotaStorageGb;
 
+  /// No description provided for @quotaAiTokens.
+  ///
+  /// In es, this message translates to:
+  /// **'Tokens de IA'**
+  String get quotaAiTokens;
+
   /// No description provided for @noQuotas.
   ///
   /// In es, this message translates to:

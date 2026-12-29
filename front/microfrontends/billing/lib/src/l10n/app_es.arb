@@ -10,6 +10,7 @@
   "quotaUsers": "Usuarios",
   "quotaApiCalls": "Llamadas API",
   "quotaStorageGb": "Almacenamiento (GB)",
+  "quotaAiTokens": "Tokens de IA",
   "noQuotas": "Este plan no tiene cuotas medidas.",
 
   "changePlan": "Cambiar plan",

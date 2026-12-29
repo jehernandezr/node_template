@@ -9,6 +9,7 @@ String quotaLabel(BillingLocalizations l10n, UsageMetric key) => switch (key) {
   UsageMetric.users => l10n.quotaUsers,
   UsageMetric.apiCalls => l10n.quotaApiCalls,
   UsageMetric.storageGb => l10n.quotaStorageGb,
+  UsageMetric.aiTokens => l10n.quotaAiTokens,
 };
 
 /// Formats a period with the localized range text and the dates of [locale],

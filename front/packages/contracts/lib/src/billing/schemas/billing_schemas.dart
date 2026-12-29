@@ -227,6 +227,7 @@ abstract final class QuotaLimitSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value2)) {
         addFieldError(
           errors,
@@ -326,6 +327,7 @@ abstract final class UsageRecordSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value4)) {
         addFieldError(
           errors,
@@ -2129,6 +2131,7 @@ abstract final class QuotaUsageSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value65)) {
         addFieldError(
           errors,
@@ -2689,6 +2692,7 @@ abstract final class UsageInvoiceLineSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value85)) {
         addFieldError(
           errors,
@@ -4215,6 +4219,7 @@ abstract final class CheckQuotaInputSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value129)) {
         addFieldError(
           errors,
@@ -4317,6 +4322,7 @@ abstract final class QuotaCheckSchema {
             'users',
             'api_calls',
             'storage_gb',
+            'ai_tokens',
           }.contains(value131)) {
         addFieldError(
           errors,
