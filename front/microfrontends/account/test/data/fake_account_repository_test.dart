@@ -34,7 +34,7 @@ void main() {
       addTearDown(repository.dispose);
 
       clock.advance(const Duration(days: 1));
-      await repository.addPasskey();
+      await repository.addPasskey('Portátil');
 
       final security = await repository.loadSecurity();
       expect(security.passkeys.last.createdAt, clock.now());

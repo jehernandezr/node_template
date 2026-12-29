@@ -58,7 +58,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final result = await controller.addPasskey();
+      final result = await controller.addPasskey('Portátil');
       await pumpEventQueue();
 
       expect(result, isA<ActionSucceeded<void>>());
@@ -128,7 +128,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final result = await controller.addPasskey();
+      final result = await controller.addPasskey('Portátil');
       await pumpEventQueue();
 
       expect(result, isA<ActionSkipped<void>>());

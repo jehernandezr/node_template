@@ -33,20 +33,23 @@ void main() {
       expect(repository.isDisposed, isTrue);
     });
 
-    test('live mode talks to the API and cannot register a passkey', () {
-      final scope = liveScope(
-        ApiClient(
-          transport: ScriptedTransport(),
-          baseUri: Uri.parse('https://api.example.com'),
-          accessToken: () async => 'token',
-        ),
-      );
-      addTearDown(scope.dispose);
+    test(
+      'live mode talks to the API and registers no passkey without WebAuthn',
+      () {
+        final scope = liveScope(
+          ApiClient(
+            transport: ScriptedTransport(),
+            baseUri: Uri.parse('https://api.example.com'),
+            accessToken: () async => 'token',
+          ),
+        );
+        addTearDown(scope.dispose);
 
-      final repository = scope.repository(AccountData.repository);
+        final repository = scope.repository(AccountData.repository);
 
-      expect(repository, isA<ApiAccountRepository>());
-      expect(repository.canRegisterPasskey, isFalse);
-    });
+        expect(repository, isA<ApiAccountRepository>());
+        expect(repository.canRegisterPasskey, isFalse);
+      },
+    );
   });
 }

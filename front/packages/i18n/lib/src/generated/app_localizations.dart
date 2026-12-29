@@ -129,6 +129,12 @@ abstract class AppLocalizations {
   /// **'Iniciar sesión'**
   String get actionSignIn;
 
+  /// No description provided for @actionSignInWithPasskey.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión con passkey'**
+  String get actionSignInWithPasskey;
+
   /// No description provided for @actionSignOut.
   ///
   /// In es, this message translates to:

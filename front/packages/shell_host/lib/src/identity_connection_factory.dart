@@ -9,6 +9,7 @@ final class IdentityConnectionFactory {
     required this.transport,
     required this.tokenStore,
     this.deviceKeys,
+    this.passkeys,
   });
 
   /// API origin. Empty means demo mode.
@@ -24,6 +25,10 @@ final class IdentityConnectionFactory {
   /// does not register the device.
   final DeviceKeyPort? Function()? deviceKeys;
 
+  /// Called once per connection; null, or a null result, means the platform
+  /// has no passkeys.
+  final PasskeyPort? Function()? passkeys;
+
   /// Null when [baseUrl] is empty.
   IdentityConnection? create() => baseUrl.isEmpty
       ? null
@@ -32,5 +37,6 @@ final class IdentityConnectionFactory {
           baseUri: Uri.parse(baseUrl),
           tokenStore: tokenStore(),
           deviceKeys: deviceKeys?.call(),
+          passkeys: passkeys?.call(),
         );
 }

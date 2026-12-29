@@ -101,6 +101,8 @@
   "mfaDisabled": "Disabled. Turn on two-step verification.",
   "passkeysTitle": "Passkeys",
   "passkeyAdd": "Add passkey",
+  "passkeyNameLabel": "Passkey name",
+  "passkeyAddMessage": "Give it a name you will recognize, such as the device that keeps it. Your browser then asks you to create it.",
   "passkeyAdded": "Passkey added.",
   "passkeysEmpty": "You have no passkeys yet.",
   "recoveryTitle": "Recovery codes",

@@ -287,8 +287,48 @@ void main() {
 
     test('does not register a passkey without WebAuthn', () async {
       expect(repository.canRegisterPasskey, isFalse);
-      await expectLater(repository.addPasskey(), throwsUnsupportedError);
+      await expectLater(
+        repository.addPasskey('Portátil'),
+        throwsUnsupportedError,
+      );
       expect(transport.requests, isEmpty);
+    });
+
+    test('registers the passkey the platform makes from the options', () async {
+      final options = <String>[];
+      final withPasskeys = ApiAccountRepository(
+        client: repository.client,
+        createPasskey: (json) async {
+          options.add(json);
+          return 'eyJpZCI6ImNyZWQtMSJ9';
+        },
+      );
+      transport
+        ..json(201, {
+          'challengeId': _id,
+          'optionsJson': 'eyJjaGFsbGVuZ2UiOiJhYmMifQ',
+        })
+        ..json(201, {
+          'id': _id,
+          'name': 'Portátil',
+          'createdAt': '2026-11-12T10:00:00.000Z',
+          'lastUsedAt': null,
+          'backedUp': false,
+        });
+
+      await withPasskeys.addPasskey('Portátil');
+
+      expect(withPasskeys.canRegisterPasskey, isTrue);
+      expect(options, ['eyJjaGFsbGVuZ2UiOiJhYmMifQ']);
+      expect(transport.requests.map((r) => r.uri.path), [
+        '/v1/me/passkeys/registration-options',
+        '/v1/me/passkeys',
+      ]);
+      expect(jsonDecode(transport.requests.last.body as String), {
+        'challengeId': _id,
+        'credentialJson': 'eyJpZCI6ImNyZWQtMSJ9',
+        'name': 'Portátil',
+      });
     });
   });
 

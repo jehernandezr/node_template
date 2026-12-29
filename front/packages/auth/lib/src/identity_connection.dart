@@ -45,6 +45,7 @@ final class IdentityConnection {
     required Uri baseUri,
     required TokenStore tokenStore,
     DeviceKeyPort? deviceKeys,
+    PasskeyPort? passkeys,
     Map<String, String> defaultHeaders = const {},
   }) {
     late final SessionManager sessionManager;
@@ -76,6 +77,7 @@ final class IdentityConnection {
       ),
       tokenStore: tokenStore,
       deviceKeys: deviceKeys,
+      passkeys: passkeys,
     );
     final backofficeTokens = BackofficeTokens(
       sessionClient: apiClient,
@@ -100,6 +102,7 @@ final class IdentityConnection {
           apiClient.send(IdentityRoutes.getSessionAccess, const Empty()),
       transport: transport,
       deviceSigner: deviceKeys == null ? null : DeviceSigner(deviceKeys),
+      passkeys: passkeys,
     );
   }
 
@@ -113,6 +116,7 @@ final class IdentityConnection {
     this.backofficeApiClient,
     this._transport,
     this.deviceSigner,
+    this.passkeys,
   }) {
     _lastState = sessionManager.state;
     _states = sessionManager.states.listen(_onState);
@@ -136,6 +140,9 @@ final class IdentityConnection {
   /// Signer of the requests this device sends with its key, or null when the
   /// platform has no device key.
   final DeviceSigner? deviceSigner;
+
+  /// The platform's passkey authenticator, or null when it has none.
+  final PasskeyPort? passkeys;
 
   /// API client with the session.
   ///

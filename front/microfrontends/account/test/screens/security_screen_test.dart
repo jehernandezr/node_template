@@ -41,7 +41,7 @@ void main() {
     expect(find.text(es.passkeysEmpty), findsOneWidget);
   });
 
-  testWidgets('adding a passkey requests MFA and shows it in the list', (
+  testWidgets('adding a passkey asks its name, requests MFA and lists it', (
     tester,
   ) async {
     final es = await loadEs();
@@ -56,7 +56,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(es.passkeyAdd));
     await tester.pumpAndSettle();
-    expect(find.text('Nueva passkey 2'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('passkey-name')), 'Portátil');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, es.passkeyAdd).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Portátil'), findsOneWidget);
   });
 
   testWidgets('changing the password asks for both passwords', (tester) async {

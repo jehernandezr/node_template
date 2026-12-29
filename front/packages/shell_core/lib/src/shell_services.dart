@@ -26,6 +26,7 @@ final class ShellServices {
     this.onSignOut,
     this.onStepUp,
     this.onSignDevice,
+    this.onCreatePasskey,
   }) : _api = api {
     if (mode == ShellMode.live && api == null) {
       throw ArgumentError.notNull('api');
@@ -57,6 +58,10 @@ final class ShellServices {
     List<String> bound,
   )?
   onSignDevice;
+
+  /// Callback behind [createPasskey]. Null means the platform has no passkey
+  /// authenticator.
+  final Future<String> Function(String optionsJson)? onCreatePasskey;
 
   /// Client of the API, signed with the session.
   ///
@@ -94,4 +99,16 @@ final class ShellServices {
     String action, [
     List<String> bound = const [],
   ]) => onSignDevice?.call(action, bound) ?? Future.value();
+
+  /// Whether [createPasskey] can make a passkey on this platform.
+  bool get canCreatePasskey => onCreatePasskey != null;
+
+  /// Makes a passkey with the WebAuthn creation options [optionsJson] and
+  /// returns the registration credential as JSON.
+  ///
+  /// Throws [UnsupportedError] when the platform has no passkey
+  /// authenticator, and the authenticator's error when the user cancels.
+  Future<String> createPasskey(String optionsJson) =>
+      onCreatePasskey?.call(optionsJson) ??
+      Future.error(UnsupportedError('This platform has no passkeys'));
 }

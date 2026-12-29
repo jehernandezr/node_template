@@ -6,6 +6,7 @@
   "actionCancel": "Cancelar",
   "actionSave": "Guardar",
   "actionSignIn": "Iniciar sesión",
+  "actionSignInWithPasskey": "Iniciar sesión con passkey",
   "actionSignOut": "Cerrar sesión",
 
   "menuMore": "Más",

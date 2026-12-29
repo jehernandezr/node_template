@@ -27,6 +27,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionSignIn => 'Iniciar sesión';
 
   @override
+  String get actionSignInWithPasskey => 'Iniciar sesión con passkey';
+
+  @override
   String get actionSignOut => 'Cerrar sesión';
 
   @override

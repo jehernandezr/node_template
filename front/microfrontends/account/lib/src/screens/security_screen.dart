@@ -89,9 +89,20 @@ class SecurityScreen extends StatelessWidget {
     BuildContext context,
     SecurityController controller,
   ) async {
-    final result = await controller.addPasskey();
-    if (!context.mounted) return;
     final l10n = AccountLocalizations.of(context);
+    final name = await context.showLocalizedDialog<List<String>>(
+      builder: (dialogContext) => FieldsDialog(
+        title: l10n.passkeyAdd,
+        message: l10n.passkeyAddMessage,
+        submitLabel: l10n.passkeyAdd,
+        fields: [
+          DialogField(key: 'passkey-name', label: l10n.passkeyNameLabel),
+        ],
+      ),
+    );
+    if (name == null || !context.mounted) return;
+    final result = await controller.addPasskey(name.single);
+    if (!context.mounted) return;
     showActionResult(context, result, success: l10n.passkeyAdded);
   }
 

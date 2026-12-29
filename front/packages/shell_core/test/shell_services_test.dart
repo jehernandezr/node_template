@@ -41,5 +41,22 @@ void main() {
 
       expect(() => services.backofficeApi, throwsStateError);
     });
+
+    test('makes passkeys only when the platform has them', () async {
+      final without = ShellServices(
+        session: UserSession.anonymous(),
+        mode: ShellMode.demo,
+      );
+      final with_ = ShellServices(
+        session: UserSession.anonymous(),
+        mode: ShellMode.demo,
+        onCreatePasskey: (options) async => 'credential-of-$options',
+      );
+
+      expect(without.canCreatePasskey, isFalse);
+      await expectLater(without.createPasskey('o'), throwsUnsupportedError);
+      expect(with_.canCreatePasskey, isTrue);
+      expect(await with_.createPasskey('o'), 'credential-of-o');
+    });
   });
 }

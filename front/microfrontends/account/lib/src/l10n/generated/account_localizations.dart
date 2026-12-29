@@ -330,6 +330,18 @@ abstract class AccountLocalizations {
   /// **'Agregar passkey'**
   String get passkeyAdd;
 
+  /// No description provided for @passkeyNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la passkey'**
+  String get passkeyNameLabel;
+
+  /// No description provided for @passkeyAddMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponle un nombre para reconocerla, por ejemplo el dispositivo donde la guardas. Luego tu navegador te pedirá crearla.'**
+  String get passkeyAddMessage;
+
   /// No description provided for @passkeyAdded.
   ///
   /// In es, this message translates to:

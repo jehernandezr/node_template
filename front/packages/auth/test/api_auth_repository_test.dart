@@ -75,6 +75,40 @@ void main() {
     expect(transport.requests, isEmpty);
   });
 
+  test(
+    'a passkey sign-in asks for options and verifies the credential',
+    () async {
+      transport.queue
+        ..add(_json(201, {'challengeId': _challengeId, 'optionsJson': 'e30'}))
+        ..add(
+          _json(200, {
+            'status': 'mfa_required',
+            'mfa': {
+              'mfaToken': 'mfa-1',
+              'methods': ['email_otp'],
+            },
+          }),
+        );
+
+      final options = await repository.passkeySignInOptions();
+      await repository.verifyPasskeySignIn(
+        PasskeySignInVerifyRequest(
+          challengeId: options.challengeId,
+          credentialJson: 'e30',
+        ),
+      );
+
+      expect(transport.requests.map((r) => r.uri.path), [
+        '/v1/auth/passkeys/options',
+        '/v1/auth/passkeys/verify',
+      ]);
+      expect(jsonDecode(transport.requests.last.body!), {
+        'challengeId': _challengeId,
+        'credentialJson': 'e30',
+      });
+    },
+  );
+
   test('requestMfaChallenge posts to the challenges route', () async {
     transport.queue.add(
       _json(201, {

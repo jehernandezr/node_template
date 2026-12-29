@@ -36,10 +36,11 @@ final class SecurityController extends ChangeNotifier {
   /// Loads the security summary.
   Future<void> start() => _loader.load();
 
-  /// Registers a passkey after a step-up and reloads the summary.
-  Future<ActionResult<void>> addPasskey() async {
+  /// Makes and registers a passkey named [name] after a step-up and reloads
+  /// the summary.
+  Future<ActionResult<void>> addPasskey(String name) async {
     if (!await _stepUp.ensure()) return const ActionSkipped();
-    return _reloadAfter(_repository.addPasskey);
+    return _reloadAfter(() => _repository.addPasskey(name));
   }
 
   /// Creates the secret of an authenticator app after a step-up.
