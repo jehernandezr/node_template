@@ -39,6 +39,7 @@ class SessionManager {
     required this._repository,
     required this._tokenStore,
     this._deviceKeys,
+    this._passkeys,
     this._clock = systemClock,
     this.refreshLead = const Duration(minutes: 2),
     this.invalidationCodes = defaultInvalidationCodes,
@@ -47,6 +48,7 @@ class SessionManager {
   final AuthRepository _repository;
   final TokenStore _tokenStore;
   final DeviceKeyPort? _deviceKeys;
+  final PasskeyPort? _passkeys;
   final Clock _clock;
 
   /// Lead time with which the access token is refreshed before
@@ -78,6 +80,9 @@ class SessionManager {
   /// Whether [verifyMfa] can register this device, because there is a
   /// [DeviceKeyPort].
   bool get canRegisterDevice => _deviceKeys != null;
+
+  /// Whether [signInWithPasskey] can run, because there is a [PasskeyPort].
+  bool get canUsePasskeys => _passkeys != null;
 
   /// State changes. Only emits when the state changes.
   Stream<AuthState> get states => _states.stream;
@@ -114,6 +119,30 @@ class SessionManager {
   Future<SignInResponse> signIn(SignInRequest request) async {
     final generation = _generation;
     final response = await _repository.signIn(request);
+    await _adoptResponse(response, generation: generation);
+    return response;
+  }
+
+  /// Signs in with a passkey the user picks: asks identity for the options,
+  /// lets the [PasskeyPort] sign them and stores the session it answers.
+  ///
+  /// Throws [StateError] without a [PasskeyPort], the port's error when the
+  /// user cancels, and [SignedOutException] if there was a [logout] in the
+  /// meantime.
+  Future<SignInResponse> signInWithPasskey() async {
+    final passkeys = _passkeys;
+    if (passkeys == null) {
+      throw StateError('signInWithPasskey requires a PasskeyPort');
+    }
+    final generation = _generation;
+    final options = await _repository.passkeySignInOptions();
+    final credential = await passkeys.get(options.optionsJson);
+    final response = await _repository.verifyPasskeySignIn(
+      PasskeySignInVerifyRequest(
+        challengeId: options.challengeId,
+        credentialJson: credential,
+      ),
+    );
     await _adoptResponse(response, generation: generation);
     return response;
   }

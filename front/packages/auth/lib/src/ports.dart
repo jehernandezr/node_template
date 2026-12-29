@@ -13,6 +13,14 @@ abstract interface class AuthRepository {
   /// `POST /v1/auth/sign-in`.
   Future<SignInResponse> signIn(SignInRequest request);
 
+  /// `POST /v1/auth/passkeys/options`: the options of a passkey sign-in.
+  Future<PasskeyOptions> passkeySignInOptions();
+
+  /// `POST /v1/auth/passkeys/verify`: signs in with a passkey assertion.
+  Future<SignInResponse> verifyPasskeySignIn(
+    PasskeySignInVerifyRequest request,
+  );
+
   /// `POST /v1/auth/mfa/challenges`.
   Future<MfaChallenge> requestMfaChallenge(MfaChallengeRequest request);
 
@@ -101,4 +109,28 @@ abstract interface class DeviceKeyPort {
 
   /// Keeps [deviceId], the id the server gave this device, for later starts.
   Future<void> rememberDeviceId(String deviceId);
+}
+
+/// The platform's WebAuthn authenticator: it makes and uses the passkeys of
+/// the user. Options and credentials travel as identity sends them: the
+/// WebAuthn JSON (`PublicKeyCredentialCreationOptionsJSON`,
+/// `PublicKeyCredentialRequestOptionsJSON` and the credential's `toJSON()`)
+/// encoded in base64url.
+abstract interface class PasskeyPort {
+  /// Makes a passkey with the creation options [optionsJson] and returns
+  /// the registration credential. Throws [PasskeyCancelledException] when
+  /// the user closes the prompt.
+  Future<String> create(String optionsJson);
+
+  /// Signs the challenge of the request options [optionsJson] with a passkey
+  /// the user picks and returns the assertion credential. Throws
+  /// [PasskeyCancelledException] when the user closes the prompt.
+  Future<String> get(String optionsJson);
+}
+
+/// The user closed the passkey prompt, or the authenticator refused: there
+/// is no credential and nothing failed on the server.
+final class PasskeyCancelledException implements Exception {
+  /// The prompt ended without a credential.
+  const PasskeyCancelledException();
 }

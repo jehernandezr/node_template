@@ -101,6 +101,7 @@ final class ShellHost {
         onSignOut: () => host.signOut(),
         onStepUp: () => host.requestStepUp(),
         onSignDevice: connection?.deviceSigner?.sign,
+        onCreatePasskey: connection?.passkeys?.create,
       ),
     );
     final routes = ShellRoutes(

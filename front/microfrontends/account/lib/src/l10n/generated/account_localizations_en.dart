@@ -148,6 +148,13 @@ class AccountLocalizationsEn extends AccountLocalizations {
   String get passkeyAdd => 'Add passkey';
 
   @override
+  String get passkeyNameLabel => 'Passkey name';
+
+  @override
+  String get passkeyAddMessage =>
+      'Give it a name you will recognize, such as the device that keeps it. Your browser then asks you to create it.';
+
+  @override
   String get passkeyAdded => 'Passkey added.';
 
   @override

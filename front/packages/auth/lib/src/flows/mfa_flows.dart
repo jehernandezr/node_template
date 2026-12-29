@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
 import '../identity_connection.dart';
+import '../ports.dart';
 import '../session_manager.dart';
 import 'mfa_methods.dart';
 import 'mfa_state.dart';
@@ -61,6 +62,8 @@ abstract base class MfaFlow extends ChangeNotifier {
     } on ApiErrorException catch (error) {
       final code = error.problem.code;
       _emit(MfaFailed(code, _stepAfterFailure(from, code)));
+    } on PasskeyCancelledException {
+      _emit(from);
     } on ContractViolationException {
       _emit(MfaFailed(PlatformErrorCode.validationInvalidInput.code, from));
     } on Exception {
@@ -127,6 +130,20 @@ final class SignInFlow extends MfaFlow {
           advance(MfaAwaitingMethod(pending));
           return false;
         }
+        await _connection.reloadAccess();
+        return true;
+      }) ??
+      false;
+
+  /// Whether [signInWithPasskey] is offered, because the platform has
+  /// passkeys.
+  bool get canUsePasskeys => _manager.canUsePasskeys;
+
+  /// Signs in with a passkey the user picks. Returns true when the session
+  /// is open; a closed prompt returns false with no error.
+  Future<bool> signInWithPasskey() async =>
+      await _run((_) async {
+        await _manager.signInWithPasskey();
         await _connection.reloadAccess();
         return true;
       }) ??

@@ -173,5 +173,63 @@ void main() {
       expect(find.byKey(codeKey), findsOneWidget);
       await expectAccessible(tester);
     });
+
+    testWidgets('offers a passkey only where the platform has them', (
+      tester,
+    ) async {
+      final harness = FlowHarness();
+      addTearDown(harness.dispose);
+      await tester.pumpWidget(
+        TestApp().wrap(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: SignInForm(
+                connection: harness.connection,
+                onSignedIn: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.actionSignInWithPasskey), findsNothing);
+    });
+
+    testWidgets('signs in with a passkey', (tester) async {
+      final passkeys = FakePasskeyPort();
+      final harness = FlowHarness(passkeys: passkeys);
+      addTearDown(harness.dispose);
+      harness.repo.passkeyResult = SignInResponse(
+        status: SignInStatus.authenticated,
+        tokens: SessionTokens(
+          accessToken: 'a1',
+          accessExpiresAt: FlowHarness.now.add(const Duration(minutes: 15)),
+          sessionToken: 's1',
+        ),
+      );
+      var signedIn = 0;
+      await tester.pumpWidget(
+        TestApp().wrap(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: SignInForm(
+                connection: harness.connection,
+                onSignedIn: () => signedIn++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.actionSignInWithPasskey));
+      await tester.pumpAndSettle();
+
+      expect(signedIn, 1);
+      expect(passkeys.options, hasLength(1));
+      expect(harness.repo.lastPasskeyVerify?.credentialJson, 'Y3JlZGVudGlhbA');
+      await expectAccessible(tester);
+    });
   });
 }

@@ -191,14 +191,10 @@ class FakeAccountRepository implements AccountRepository {
       _respond<void>(() {}, AccountOperation.deleteAccount);
 
   @override
-  Future<void> addPasskey() => _respond<void>(() {
+  Future<void> addPasskey(String name) => _respond<void>(() {
     final next = _passkeys.length + 1;
     _passkeys.add(
-      Passkey(
-        id: 'pk-$next',
-        name: 'Nueva passkey $next',
-        createdAt: _behavior.now(),
-      ),
+      Passkey(id: 'pk-$next', name: name, createdAt: _behavior.now()),
     );
   }, AccountOperation.addPasskey);
 

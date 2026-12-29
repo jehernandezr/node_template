@@ -10,7 +10,8 @@ import 'mfa_method_picker.dart';
 import 'mfa_state_step.dart';
 
 /// Real sign-in against identity. Draws the state of a [SignInFlow]: email
-/// and password, then the method of the second factor, then its code.
+/// and password, or a passkey where the platform has them, then the method
+/// of the second factor, then its code.
 class SignInForm extends StatefulWidget {
   /// Email and password form that signs in through [connection].
   const SignInForm({
@@ -55,6 +56,11 @@ class _SignInFormState extends State<SignInForm> {
       email: _email.text.trim(),
       password: _password.text,
     );
+    if (done && mounted) widget.onSignedIn();
+  }
+
+  Future<void> _signInWithPasskey() async {
+    final done = await _flow.signInWithPasskey();
     if (done && mounted) widget.onSignedIn();
   }
 
@@ -105,6 +111,15 @@ class _SignInFormState extends State<SignInForm> {
                     loading: busy,
                     onPressed: _signIn,
                   ),
+                  if (_flow.canUsePasskeys) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AppButton(
+                      key: const ValueKey('sign-in-passkey'),
+                      label: l10n.actionSignInWithPasskey,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: busy ? null : _signInWithPasskey,
+                    ),
+                  ],
                 ],
               ),
               MfaAwaitingMethod() => MfaMethodPicker(

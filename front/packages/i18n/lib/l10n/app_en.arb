@@ -6,6 +6,7 @@
   "actionCancel": "Cancel",
   "actionSave": "Save",
   "actionSignIn": "Sign in",
+  "actionSignInWithPasskey": "Sign in with a passkey",
   "actionSignOut": "Sign out",
 
   "menuMore": "More",

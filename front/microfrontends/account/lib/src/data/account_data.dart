@@ -11,11 +11,13 @@ import 'fake_account_repository.dart';
 /// talks to the identity API, which only serves what has a contract.
 abstract final class AccountData {
   /// How the account repository is created in each shell mode.
-  static final RepositoryBinding<AccountRepository> repository =
-      RepositoryBinding<AccountRepository>(
-        demo: (services) => FakeAccountRepository(
-          behavior: DemoBehavior(delay: accountDemoDelay),
-        ),
-        live: (services) => ApiAccountRepository(client: services.api),
-      );
+  static final RepositoryBinding<AccountRepository>
+  repository = RepositoryBinding<AccountRepository>(
+    demo: (services) =>
+        FakeAccountRepository(behavior: DemoBehavior(delay: accountDemoDelay)),
+    live: (services) => ApiAccountRepository(
+      client: services.api,
+      createPasskey: services.canCreatePasskey ? services.createPasskey : null,
+    ),
+  );
 }

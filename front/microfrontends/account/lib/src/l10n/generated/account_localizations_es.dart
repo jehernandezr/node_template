@@ -149,6 +149,13 @@ class AccountLocalizationsEs extends AccountLocalizations {
   String get passkeyAdd => 'Agregar passkey';
 
   @override
+  String get passkeyNameLabel => 'Nombre de la passkey';
+
+  @override
+  String get passkeyAddMessage =>
+      'Ponle un nombre para reconocerla, por ejemplo el dispositivo donde la guardas. Luego tu navegador te pedirá crearla.';
+
+  @override
   String get passkeyAdded => 'Passkey agregada.';
 
   @override

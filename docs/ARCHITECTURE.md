@@ -922,7 +922,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
    - If it is their first device: a **6-digit** code to the verified email (5 min).
 3. `POST /v1/auth/mfa/verify { mfaToken, challengeId, code, devicePublicKey }` creates the session and registers the new device, answering the `deviceId` the device signs its approval requests with (`dv1_<user>_<home tenant>_<device>`).
 
-**Passkeys from the first version** (WebAuthn with `@simplewebauthn/server`). They allow passwordless login; a passkey on a registered device satisfies both factors. In the backoffice it is the recommended method. The WebAuthn options and response travel as base64url inside the contract JSON (`optionsJson`, `credentialJson`), and the server validates them with zod before verifying them.
+**Passkeys from the first version** (WebAuthn with `@simplewebauthn/server`). They allow passwordless login; a passkey on a registered device satisfies both factors. In the backoffice it is the recommended method. The WebAuthn options and response travel as base64url inside the contract JSON (`optionsJson`, `credentialJson`), and the server validates them with zod before verifying them. In the front, `PasskeyPort` (`auth`) makes and uses them; the web shell implements it over the browser's WebAuthn, the login offers a passkey sign-in and the account registers one. The mobile shell has none until a native adapter exists.
 
 **Rules.** The code is bound to the `mfaToken` that requested it, is stored as an HMAC and is single use. At most 5 attempts per challenge and 3 challenges every 15 min. With a registered device, email is no longer offered. TOTP and recovery codes remain as backup.
 

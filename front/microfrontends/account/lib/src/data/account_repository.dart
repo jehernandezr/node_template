@@ -7,8 +7,8 @@ import '../shared/types/account_types.dart';
 /// Access to the account data.
 ///
 /// Every operation is served, except [addPasskey] when
-/// [canRegisterPasskey] is false: it needs WebAuthn, and the screen does not
-/// offer it.
+/// [canRegisterPasskey] is false: it needs the platform's WebAuthn, and the
+/// screen does not offer it.
 abstract interface class AccountRepository implements ScopedResource {
   /// Whether [addPasskey] works here.
   bool get canRegisterPasskey;
@@ -60,8 +60,8 @@ abstract interface class AccountRepository implements ScopedResource {
   /// Starts the deletion of the account; its sessions end with it.
   Future<void> deleteAccount();
 
-  /// Registers a new passkey.
-  Future<void> addPasskey();
+  /// Makes a passkey on this device and registers it as [name].
+  Future<void> addPasskey(String name);
 
   /// Generates new recovery codes; the previous ones stop working.
   Future<List<String>> regenerateRecoveryCodes();

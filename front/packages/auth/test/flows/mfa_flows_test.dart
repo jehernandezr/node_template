@@ -184,6 +184,79 @@ void main() {
     });
   });
 
+  group('SignInFlow with passkeys', () {
+    SessionManager withPasskeys(PasskeyPort passkeys) => SessionManager(
+      repository: repo,
+      tokenStore: FakeTokenStore(),
+      passkeys: passkeys,
+      clock: () => t0,
+    );
+
+    IdentityConnection connect(SessionManager manager) {
+      final connected = IdentityConnection.withParts(
+        sessionManager: manager,
+        apiClient: ApiClient(
+          transport: _Unreachable(),
+          baseUri: Uri.parse('https://api.example.com'),
+        ),
+        loadAccess: () async {
+          accessLoads++;
+          return _access();
+        },
+      );
+      addTearDown(connected.dispose);
+      return connected;
+    }
+
+    test('signs in with the credential of the options identity sent', () async {
+      final passkeys = FakePasskeyPort();
+      repo.passkeyResult = SignInResponse(
+        status: SignInStatus.authenticated,
+        tokens: _tokens('a1'),
+      );
+      final flow = SignInFlow(connect(withPasskeys(passkeys)));
+
+      final done = await flow.signInWithPasskey();
+
+      expect(done, isTrue);
+      expect(flow.canUsePasskeys, isTrue);
+      expect(accessLoads, 1);
+      expect(passkeys.options, [
+        (await repo.passkeySignInOptions()).optionsJson,
+      ]);
+      expect(repo.lastPasskeyVerify?.credentialJson, passkeys.credential);
+    });
+
+    test('a closed prompt signs nobody in and shows no error', () async {
+      final flow = SignInFlow(
+        connect(withPasskeys(FakePasskeyPort(cancels: true))),
+      );
+
+      final done = await flow.signInWithPasskey();
+
+      expect(done, isFalse);
+      expect(flow.state.errorCode, isNull);
+      expect(flow.state.isBusy, isFalse);
+      expect(repo.lastPasskeyVerify, isNull);
+    });
+
+    test('a refused assertion shows its identity code', () async {
+      final flow = SignInFlow(connect(withPasskeys(FakePasskeyPort())));
+
+      final done = await flow.signInWithPasskey();
+
+      expect(done, isFalse);
+      expect(
+        flow.state.errorCode,
+        IdentityErrorCode.passkeyVerificationFailed.code,
+      );
+    });
+
+    test('a manager without passkeys offers none', () {
+      expect(SignInFlow(connection).canUsePasskeys, isFalse);
+    });
+  });
+
   group('StepUpFlow', () {
     setUp(() async {
       repo.signInResult = SignInResponse(

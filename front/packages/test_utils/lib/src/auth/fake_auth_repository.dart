@@ -19,6 +19,13 @@ class FakeAuthRepository implements AuthRepository {
   /// If not null, [verifyMfa] throws this error.
   Object? verifyError;
 
+  /// Result of [verifyPasskeySignIn]. If there is none, throws
+  /// `IDENTITY.PASSKEY.VERIFICATION_FAILED`.
+  SignInResponse? passkeyResult;
+
+  /// Last passkey sign-in verification received.
+  PasskeySignInVerifyRequest? lastPasskeyVerify;
+
   /// Tokens that [refresh] returns.
   SessionTokens? refreshResult;
 
@@ -55,6 +62,21 @@ class FakeAuthRepository implements AuthRepository {
     lastSignIn = request;
     return signInResult ??
         (throw apiError(IdentityErrorCode.authInvalidCredentials));
+  }
+
+  @override
+  Future<PasskeyOptions> passkeySignInOptions() async => const PasskeyOptions(
+    challengeId: '0193f1c2-0000-7000-8000-0000000000aa',
+    optionsJson: 'eyJjaGFsbGVuZ2UiOiJjMmxuYmkxcGJnIn0',
+  );
+
+  @override
+  Future<SignInResponse> verifyPasskeySignIn(
+    PasskeySignInVerifyRequest request,
+  ) async {
+    lastPasskeyVerify = request;
+    return passkeyResult ??
+        (throw apiError(IdentityErrorCode.passkeyVerificationFailed));
   }
 
   @override

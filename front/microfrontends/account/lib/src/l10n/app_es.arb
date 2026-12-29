@@ -101,6 +101,8 @@
   "mfaDisabled": "Inactiva. Activa la verificación en dos pasos.",
   "passkeysTitle": "Passkeys",
   "passkeyAdd": "Agregar passkey",
+  "passkeyNameLabel": "Nombre de la passkey",
+  "passkeyAddMessage": "Ponle un nombre para reconocerla, por ejemplo el dispositivo donde la guardas. Luego tu navegador te pedirá crearla.",
   "passkeyAdded": "Passkey agregada.",
   "passkeysEmpty": "Aún no tienes passkeys.",
   "recoveryTitle": "Códigos de recuperación",

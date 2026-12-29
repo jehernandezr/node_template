@@ -48,6 +48,19 @@ final class ApiAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<PasskeyOptions> passkeySignInOptions() =>
+      client.send(IdentityRoutes.passkeySignInOptions, const Empty());
+
+  @override
+  Future<SignInResponse> verifyPasskeySignIn(
+    PasskeySignInVerifyRequest request,
+  ) => client.send(
+    IdentityRoutes.passkeySignInVerify,
+    request,
+    headers: sessionTransport.headers,
+  );
+
+  @override
   Future<MfaChallenge> requestMfaChallenge(MfaChallengeRequest request) =>
       client.send(IdentityRoutes.requestMfaChallenge, request);
 

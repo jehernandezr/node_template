@@ -7,11 +7,14 @@ import 'package:test_utils/test_utils.dart';
 /// script the sign-in and step-up answers the forms need.
 final class FlowHarness {
   /// Harness whose API client answers through [transport]; by default every
-  /// call fails as unavailable.
-  FlowHarness({HttpTransport? transport}) : repo = FakeAuthRepository() {
+  /// call fails as unavailable. [passkeys] is the platform's authenticator,
+  /// none by default.
+  FlowHarness({HttpTransport? transport, PasskeyPort? passkeys})
+    : repo = FakeAuthRepository() {
     final manager = SessionManager(
       repository: repo,
       tokenStore: FakeTokenStore(),
+      passkeys: passkeys,
       clock: () => now,
     );
     connection = IdentityConnection.withParts(

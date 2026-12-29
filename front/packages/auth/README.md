@@ -10,17 +10,20 @@ models of its own. The secure storage and hardware key adapters
 
 ## Public API (`package:auth/auth.dart`)
 
-- **Ports**: `AuthRepository` (`signIn`, `requestMfaChallenge`, `verifyMfa`,
-  `refresh`, `logout`, `startStepUp`, `requestStepUpChallenge`,
-  `verifyStepUp`), `TokenStore` (`CookieTokenStore` on web),
-  `DeviceKeyPort`.
+- **Ports**: `AuthRepository` (`signIn`, `passkeySignInOptions`,
+  `verifyPasskeySignIn`, `requestMfaChallenge`, `verifyMfa`, `refresh`,
+  `logout`, `startStepUp`, `requestStepUpChallenge`, `verifyStepUp`),
+  `TokenStore` (`CookieTokenStore` on web), `DeviceKeyPort` and
+  `PasskeyPort` (`create` and `get` over the base64url WebAuthn JSON of the
+  contract; a closed prompt is `PasskeyCancelledException`).
 - **Real repository**: `ApiAuthRepository` on top of `ApiClient`, which validates each
   request against the contract before calling. Refresh
   (`POST /v1/auth/refresh`) and sign-out (`POST /v1/auth/sign-out`) are
   public and carry the session token in the body; on web the body is empty and the
   httpOnly cookie travels instead. The additional step (`/v1/me/step-up`) goes through a
   `sessionClient` with the access token.
-- **Manager**: `SessionManager` with `restore`, `signIn`, `requestMfaChallenge`,
+- **Manager**: `SessionManager` with `restore`, `signIn`, `signInWithPasskey`
+  (when built with a `PasskeyPort`), `requestMfaChallenge`,
   `verifyMfa`, `startStepUp`, `requestStepUpChallenge`, `verifyStepUp`,
   `accessToken`, `refresh`, `logout`, `handleRejectedToken`, `state` and
   `states` (`AuthState`: `signedOut`, `signedIn`, `refreshing`).
@@ -60,8 +63,8 @@ models of its own. The secure storage and hardware key adapters
 - **Errors**: server errors are `ApiErrorException` with the contract
   code; `SignedOutException` means there is no session or that a logout
   cancelled the operation. A network failure arrives as `TransportException`.
-- **Test doubles**: `FakeAuthRepository`, `FakeTokenStore` and
-  `FakeDeviceKeyPort` live in the `test_utils` package, which is only used in
+- **Test doubles**: `FakeAuthRepository`, `FakeTokenStore`,
+  `FakeDeviceKeyPort` and `FakePasskeyPort` live in the `test_utils` package, which is only used in
   `dev_dependencies`.
 
 ## Usage

@@ -3,6 +3,7 @@ import 'package:auth/auth.dart';
 import 'package:shell_host/shell_host.dart' show IdentityConnectionFactory;
 
 import 'device/platform_device_key.dart';
+import 'device/platform_passkeys.dart';
 
 /// Base URL of the API, from `--dart-define=API_BASE_URL=https://...`.
 ///
@@ -21,4 +22,5 @@ IdentityConnection? webIdentityConnection([String baseUrl = apiBaseUrl]) =>
       transport: () => PackageHttpTransport(withCredentials: true),
       tokenStore: () => const CookieTokenStore(),
       deviceKeys: PlatformDeviceKey.create,
+      passkeys: PlatformPasskeys.create,
     ).create();

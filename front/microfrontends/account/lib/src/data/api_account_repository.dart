@@ -10,18 +10,23 @@ import 'account_repository.dart';
 ///
 /// The account uses the generated [IdentityRoutes] and agreements the
 /// generated [AgreementsRoutes], with [ApiClient], which validates each
-/// request before calling over HTTP. Registering a passkey needs WebAuthn,
-/// which the shell does not offer yet, so [canRegisterPasskey] is false and
-/// [addPasskey] throws [UnsupportedError] instead of answering made-up data.
+/// request before calling over HTTP. A passkey is made by [createPasskey],
+/// the platform's WebAuthn; without it [canRegisterPasskey] is false and
+/// [addPasskey] throws [UnsupportedError].
 class ApiAccountRepository implements AccountRepository {
-  /// Repository over the identity and agreements APIs through [client].
-  ApiAccountRepository({required this.client});
+  /// Repository over the identity and agreements APIs through [client],
+  /// making passkeys with [createPasskey] when the platform has them.
+  ApiAccountRepository({required this.client, this.createPasskey});
 
   /// Client that calls the identity and agreements APIs.
   final ApiClient client;
 
+  /// Makes a passkey from WebAuthn creation options and returns the
+  /// credential as JSON; null when the platform has no passkeys.
+  final Future<String> Function(String optionsJson)? createPasskey;
+
   @override
-  bool get canRegisterPasskey => false;
+  bool get canRegisterPasskey => createPasskey != null;
 
   /// Walks the pages of a listing until they run out or the limit is reached.
   Future<List<T>> _collect<T>(
@@ -154,9 +159,25 @@ class ApiAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> addPasskey() => Future<void>.error(
-    UnsupportedError('passkey registration needs WebAuthn in the shell'),
-  );
+  Future<void> addPasskey(String name) async {
+    final create = createPasskey;
+    if (create == null) {
+      throw UnsupportedError('This platform has no passkeys');
+    }
+    final options = await client.send(
+      IdentityRoutes.passkeyRegistrationOptions,
+      const Empty(),
+    );
+    final credential = await create(options.optionsJson);
+    await client.send(
+      IdentityRoutes.registerPasskey,
+      RegisterPasskeyRequest(
+        challengeId: options.challengeId,
+        credentialJson: credential,
+        name: name,
+      ),
+    );
+  }
 
   @override
   Future<List<String>> regenerateRecoveryCodes() async {
