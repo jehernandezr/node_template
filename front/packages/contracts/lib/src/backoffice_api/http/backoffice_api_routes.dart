@@ -252,6 +252,38 @@ abstract final class BackofficeApiRoutes {
         decodeResponse: TenantMoveTargetList.fromJson,
       );
 
+  /// Revokes every session of a member of a company as compromised.
+  ///
+  /// `POST /v1/companies/{tenantId}/members/{userId}/sessions/revoke`
+  static const revokeMemberSessions =
+      RouteDescriptor<RevokeMemberSessionsRequest, RevokedSessions>(
+        id: 'backoffice-api.company.member.sessions.revoke',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/members/{userId}/sessions/revoke',
+        version: 1,
+        pathParams: <String>['tenantId', 'userId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support'],
+        encodeRequest: RevokeMemberSessionsRequest.encode,
+        validateRequest: RevokeMemberSessionsRequestSchema.validate,
+        validateResponse: RevokedSessionsSchema.validateIncoming,
+        decodeResponse: RevokedSessions.fromJson,
+      );
+
   /// Lists the scheduled jobs of every service with their latest run.
   ///
   /// `GET /v1/jobs`

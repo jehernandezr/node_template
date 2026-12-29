@@ -4,8 +4,11 @@ import {
   IdentityErrorCode,
   ListTenantMoveTargetsRpc,
   ReactivateTenantRpc,
+  RevocationReason,
+  RevokeUserSessionsRpc,
   StartTenantMoveRpc,
   SuspendTenantRpc,
+  type RevokedSessions,
   type TenantMoveLaunch,
   type TenantMoveTargetList,
 } from '@contracts/identity';
@@ -19,17 +22,20 @@ import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
 import { CompanyMoveRefusedError } from '../../../shared/errors/company-move-refused.error.ts';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
+import { MemberNotFoundError } from '../../../shared/errors/member-not-found.error.ts';
 import { SagaNotStoppedError } from '../../../shared/errors/saga-not-stopped.error.ts';
 import {
   CompanyActions,
   type CompanyAction,
+  type MemberAction,
   type MoveAction,
   type SagaAction,
 } from '../ports/company-actions.ts';
 
 /**
  * Changes a company through the internal RPCs of the service that owns each change, sending the operator as actor:
- * its status through identity, whose audit log records who did it, and its stopped sagas through the sagas service.
+ * its status and its members' sessions through identity, whose audit log records who did it, and its stopped sagas
+ * through the sagas service.
  */
 @Injectable()
 export class InternalCompanyActions extends CompanyActions {
@@ -131,7 +137,28 @@ export class InternalCompanyActions extends CompanyActions {
     throw new PeerUnavailableError(ListTenantMoveTargetsRpc.id, outcome.kind);
   }
 
-  private options(action: CompanyAction) {
+  /** {@inheritDoc CompanyActions.revokeSessions} */
+  override async revokeSessions(
+    action: MemberAction,
+  ): Promise<RevokedSessions> {
+    const outcome = await this.client.call(
+      RevokeUserSessionsRpc,
+      { userId: action.userId, reason: RevocationReason.Compromised },
+      this.options(action),
+    );
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return outcome.value;
+    }
+    if (
+      outcome.kind === RpcOutcomeKind.BusinessError &&
+      outcome.code === IdentityErrorCode.UserNotFound
+    ) {
+      throw new MemberNotFoundError(action.userId);
+    }
+    throw new PeerUnavailableError(RevokeUserSessionsRpc.id, outcome.kind);
+  }
+
+  private options(action: Pick<CompanyAction, 'tenantId' | 'operatorId'>) {
     return {
       idempotencyKey: this.ids.next().toString(),
       tenantId: action.tenantId,

@@ -1,5 +1,6 @@
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import type {
+  RevokedSessions,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -24,6 +25,13 @@ export interface SagaAction extends CompanyAction {
 /** The shard group an operator moves a company to, who moves it and why. */
 export interface MoveAction extends CompanyAction {
   readonly targetGroup: string;
+}
+
+/** The member of a company whose sessions an operator revokes, and who revokes them. */
+export interface MemberAction {
+  readonly tenantId: string;
+  readonly userId: string;
+  readonly operatorId: string;
 }
 
 /** Changes a company through the service that owns it, with the operator as actor. */
@@ -73,4 +81,13 @@ export abstract class CompanyActions {
    * @throws PeerUnavailableError if identity does not answer.
    */
   abstract moveTargets(tenantId: string): Promise<TenantMoveTargetList>;
+
+  /**
+   * Revokes every session of the member, in every company, in identity, as compromised.
+   * @param action Company, member and operator.
+   * @returns How many sessions were closed.
+   * @throws MemberNotFoundError if identity does not have the member.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  abstract revokeSessions(action: MemberAction): Promise<RevokedSessions>;
 }

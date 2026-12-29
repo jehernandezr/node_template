@@ -168,6 +168,54 @@ final class ChangeCompanyStatusRequest {
   int get hashCode => contractHash([tenantId, reason]);
 }
 
+/// Member of a company whose sessions the operator revokes everywhere.
+@immutable
+final class RevokeMemberSessionsRequest {
+  const RevokeMemberSessionsRequest({
+    required this.tenantId,
+    required this.userId,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RevokeMemberSessionsRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return RevokeMemberSessionsRequest(
+        tenantId: json['tenantId'] as String,
+        userId: json['userId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid RevokeMemberSessionsRequest: $error',
+        json,
+      );
+    }
+  }
+
+  final String tenantId;
+
+  final String userId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'userId': userId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RevokeMemberSessionsRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RevokeMemberSessionsRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(userId, other.userId);
+
+  @override
+  int get hashCode => contractHash([tenantId, userId]);
+}
+
 /// Stopped saga of a company, what the operator decides for it and why.
 @immutable
 final class InterveneCompanySagaRequest {

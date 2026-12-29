@@ -2,9 +2,13 @@ import {
   IdentityErrorCode,
   ListTenantMoveTargetsRpc,
   ReactivateTenantRpc,
+  RevocationReason,
+  RevokeUserSessionsRpc,
   StartTenantMoveRpc,
   SuspendTenantRpc,
   TenantLifecycle,
+  type RevokedSessions,
+  type RevokeUserSessionsInput,
   type StartTenantMoveInput,
   type SuspendTenantInput,
   type TenantMoveLaunch,
@@ -91,6 +95,7 @@ class FixedMoveTargets extends RpcHandler<typeof ListTenantMoveTargetsRpc> {
 
 const TENANT = testIds.next().toString();
 const OPERATOR = testIds.next().toString();
+const MEMBER = testIds.next().toString();
 
 /** Identity that records what it received and answers with [status]. */
 class RecordingStatusChange extends RpcHandler<typeof SuspendTenantRpc> {
@@ -110,6 +115,28 @@ class RecordingStatusChange extends RpcHandler<typeof SuspendTenantRpc> {
         tenantId: input.tenantId,
         status: this.status,
       }),
+    };
+  }
+}
+
+/** Identity's session revocation: records each request and closes two sessions, or misses the user. */
+class RecordingRevocations extends RpcHandler<typeof RevokeUserSessionsRpc> {
+  readonly received: { input: RevokeUserSessionsInput; actorId?: string }[] =
+    [];
+
+  constructor(private readonly known = true) {
+    super();
+  }
+
+  override async handle(
+    input: RevokeUserSessionsInput,
+    meta: RpcMeta,
+  ): Promise<HandlerResult<RevokedSessions>> {
+    this.received.push({ input, actorId: meta.actorId });
+    return {
+      outcome: this.known
+        ? RpcOutcome.success({ revoked: 2 })
+        : RpcOutcome.businessError(IdentityErrorCode.UserNotFound),
     };
   }
 }
@@ -134,6 +161,7 @@ const setup = () => {
       InterveneSagaRpc,
       StartTenantMoveRpc,
       ListTenantMoveTargetsRpc,
+      RevokeUserSessionsRpc,
     ],
   });
   return { api, actions: new InternalCompanyActions(api.client, ids) };
@@ -164,6 +192,36 @@ describe('InternalCompanyActions', () => {
 
     expect(status.status).toBe('active');
     expect(identity.received[0]?.input.reason).toBe('Unpaid');
+  });
+
+  it('revokes the sessions of a member as compromised, with the operator as actor', async () => {
+    const { api, actions } = setup();
+    const identity = new RecordingRevocations();
+    api.router.register(RevokeUserSessionsRpc, identity);
+    const member = { tenantId: TENANT, userId: MEMBER, operatorId: OPERATOR };
+
+    await expect(actions.revokeSessions(member)).resolves.toEqual({
+      revoked: 2,
+    });
+    expect(identity.received).toEqual([
+      {
+        input: { userId: MEMBER, reason: RevocationReason.Compromised },
+        actorId: OPERATOR,
+      },
+    ]);
+  });
+
+  it('answers not found for a member identity does not have', async () => {
+    const { api, actions } = setup();
+    api.router.register(RevokeUserSessionsRpc, new RecordingRevocations(false));
+
+    await expect(
+      actions.revokeSessions({
+        tenantId: TENANT,
+        userId: MEMBER,
+        operatorId: OPERATOR,
+      }),
+    ).rejects.toMatchObject({ code: 'PLATFORM.RESOURCE.NOT_FOUND' });
   });
 
   it('answers not found for a company identity does not have', async () => {

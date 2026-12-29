@@ -6,6 +6,7 @@ import {
 } from '@contracts/platform';
 import {
   PlatformRole,
+  RevokedSessionsSchema,
   SessionGuardErrors,
   TenantMoveLaunchSchema,
   TenantMoveTargetListSchema,
@@ -22,6 +23,7 @@ import {
   ListCompaniesRequestSchema,
   ListCompanyMoveTargetsRequestSchema,
   MoveCompanyRequestSchema,
+  RevokeMemberSessionsRequestSchema,
 } from '../schemas/company-console.schema.ts';
 
 /**
@@ -119,6 +121,22 @@ export const InterveneCompanySagaRoute = defineRoute({
   access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
   description:
     'Retries, compensates or resolves a stopped saga of a company with a reason.',
+});
+
+/**
+ * `POST /v1/companies/{tenantId}/members/{userId}/sessions/revoke`: closes every session of a member, in every company,
+ * through identity, so every token issued before now stops working; the incident runbook uses it for forged tokens.
+ * Revoking again closes what was opened since.
+ */
+export const RevokeMemberSessionsRoute = defineRoute({
+  id: BackofficeApiRoute.RevokeMemberSessions,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/members/{userId}/sessions/revoke',
+  request: RevokeMemberSessionsRequestSchema,
+  response: RevokedSessionsSchema,
+  errors: [...STATUS_CHANGE_ERRORS],
+  access: Access.authenticated({ platformRoles: STATUS_CHANGE_ROLES }),
+  description: 'Revokes every session of a member of a company as compromised.',
 });
 
 const MOVE_ROLES = [PlatformRole.SuperAdmin];
