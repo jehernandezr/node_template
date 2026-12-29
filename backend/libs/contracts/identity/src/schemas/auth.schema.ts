@@ -90,6 +90,11 @@ export const SignInResponseSchema = z
       .max(IdentityLimits.apiBaseUrlMaxLength)
       .regex(/^https?:\/\//)
       .optional(),
+    deviceId: z
+      .string()
+      .min(1)
+      .max(IdentityLimits.deviceIdMaxLength)
+      .optional(),
   })
   .describe(
     'Result of a sign-in or of an MFA verification.',

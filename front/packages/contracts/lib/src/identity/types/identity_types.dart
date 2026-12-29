@@ -425,6 +425,7 @@ final class SignInResponse {
     this.mfa,
     this.region,
     this.apiBaseUrl,
+    this.deviceId,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -444,6 +445,7 @@ final class SignInResponse {
             : PendingMfa.fromJson(json['mfa'] as Map<String, dynamic>),
         region: json['region'] as String?,
         apiBaseUrl: json['apiBaseUrl'] as String?,
+        deviceId: json['deviceId'] as String?,
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid SignInResponse: $error', json);
@@ -460,6 +462,8 @@ final class SignInResponse {
 
   final String? apiBaseUrl;
 
+  final String? deviceId;
+
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'status': status.wireCode,
@@ -467,6 +471,7 @@ final class SignInResponse {
     if (mfa case final value?) 'mfa': value.toJson(),
     'region': ?region,
     'apiBaseUrl': ?apiBaseUrl,
+    'deviceId': ?deviceId,
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -480,10 +485,12 @@ final class SignInResponse {
           contractEquals(tokens, other.tokens) &&
           contractEquals(mfa, other.mfa) &&
           contractEquals(region, other.region) &&
-          contractEquals(apiBaseUrl, other.apiBaseUrl);
+          contractEquals(apiBaseUrl, other.apiBaseUrl) &&
+          contractEquals(deviceId, other.deviceId);
 
   @override
-  int get hashCode => contractHash([status, tokens, mfa, region, apiBaseUrl]);
+  int get hashCode =>
+      contractHash([status, tokens, mfa, region, apiBaseUrl, deviceId]);
 }
 
 /// Request for an MFA challenge.

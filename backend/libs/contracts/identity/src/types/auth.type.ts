@@ -45,6 +45,8 @@ export interface SignInResponse {
   region?: string;
   /** Base URL of that region's API. Present with `authenticated`. */
   apiBaseUrl?: string;
+  /** Id the device signs its requests with. Present when the response registered the device key. */
+  deviceId?: string;
 }
 
 /** Request for an MFA challenge with one of the offered methods. */

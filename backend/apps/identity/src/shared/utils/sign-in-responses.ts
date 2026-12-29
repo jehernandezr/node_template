@@ -18,11 +18,13 @@ export class SignInResponses {
    * Builds the response of a sign-in that opened a session.
    * @param session Opened session with its tokens.
    * @param location Region of the user.
+   * @param deviceId Id a just registered device signs its requests with.
    * @returns The response.
    */
   static authenticated(
     session: OpenedSession,
     location: RegionLocation,
+    deviceId?: string,
   ): SignInResponse {
     return {
       status: SignInStatus.Authenticated,
@@ -32,6 +34,7 @@ export class SignInResponses {
         sessionToken: session.sessionToken,
       },
       ...location,
+      ...(deviceId === undefined ? {} : { deviceId }),
     };
   }
 
