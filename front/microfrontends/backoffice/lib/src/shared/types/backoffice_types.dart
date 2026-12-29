@@ -201,11 +201,11 @@ class DeadLetterMessage {
   /// Id of the message.
   final String id;
 
-  /// Type of the message.
-  final String type;
+  /// Type of the message, or null when it carries none.
+  final String? type;
 
-  /// First error it failed with.
-  final String firstError;
+  /// First error it failed with, or null when none was recorded.
+  final String? firstError;
 
   /// How many times it was received.
   final int receiveCount;

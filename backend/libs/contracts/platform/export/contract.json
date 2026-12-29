@@ -724,6 +724,115 @@
       "additionalProperties": false,
       "description": "The unfinished sagas of a tenant in one service, newest first."
     },
+    "DeadLetterQueueSummary": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Logical name of a dead-letter queue."
+        },
+        "messages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["queue", "messages"],
+      "additionalProperties": false,
+      "description": "A dead-letter queue and its approximate message count."
+    },
+    "DeadLetterQueueList": {
+      "type": "object",
+      "properties": {
+        "queues": {
+          "type": "array",
+          "items": { "$ref": "#/schemas/DeadLetterQueueSummary" }
+        }
+      },
+      "required": ["queues"],
+      "additionalProperties": false,
+      "description": "The dead-letter queues of the region."
+    },
+    "DeadLetteredMessage": {
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "error": {
+          "anyOf": [{ "type": "string", "maxLength": 1000 }, { "type": "null" }]
+        },
+        "errorCode": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "receiveCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sentAt": { "$ref": "#/schemas/Timestamp" }
+      },
+      "required": [
+        "messageId",
+        "type",
+        "error",
+        "errorCode",
+        "receiveCount",
+        "sentAt"
+      ],
+      "additionalProperties": false,
+      "description": "A message held in a dead-letter queue, with the error it landed with."
+    },
+    "DeadLetteredMessages": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Logical name of a dead-letter queue."
+        },
+        "messages": {
+          "maxItems": 10,
+          "type": "array",
+          "items": { "$ref": "#/schemas/DeadLetteredMessage" }
+        }
+      },
+      "required": ["queue", "messages"],
+      "additionalProperties": false,
+      "description": "The first messages held in a dead-letter queue."
+    },
+    "DeadLetterRedrive": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Logical name of a dead-letter queue."
+        },
+        "moved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["queue", "moved"],
+      "additionalProperties": false,
+      "description": "How many messages a redrive moved back to their source queue."
+    },
     "ScheduledJobRun": {
       "type": "object",
       "properties": {

@@ -64,7 +64,7 @@ void main() {
       final controller = DlqController(fake);
       addTearDown(controller.dispose);
 
-      expect(await controller.redrive(), isA<ActionSkipped<int>>());
+      expect(await controller.redrive('motivo'), isA<ActionSkipped<int>>());
     });
 
     test('redrive moves the messages and reloads both lists', () async {
@@ -72,7 +72,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final result = await controller.redrive();
+      final result = await controller.redrive('motivo');
 
       expect(
         result,
@@ -91,7 +91,7 @@ void main() {
       await controller.start();
       final before = gated.started.length;
 
-      await controller.redrive();
+      await controller.redrive('motivo');
 
       expect(
         gated.started.sublist(before),
@@ -112,7 +112,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final result = await controller.redrive();
+      final result = await controller.redrive('motivo');
 
       expect(result, isA<ActionFailed<int>>());
       expect(_messageCount(controller), 3);
@@ -124,11 +124,11 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
 
-      final first = controller.redrive();
+      final first = controller.redrive('motivo');
       await pumpEventQueue();
 
       expect(controller.isBusy, isTrue);
-      expect(await controller.redrive(), isA<ActionSkipped<int>>());
+      expect(await controller.redrive('motivo'), isA<ActionSkipped<int>>());
 
       gate.complete();
       expect(await first, isA<ActionSucceeded<int>>());

@@ -46,4 +46,7 @@ export enum BackofficeApiRoute {
   ReconcileBillingPayments = 'backoffice-api.reconciliation.billing-payments',
   ListRegionSagas = 'backoffice-api.saga.list',
   GetRegionSaga = 'backoffice-api.saga.get',
+  ListDeadLetterQueues = 'backoffice-api.dead-letter.list',
+  ListDeadLetteredMessages = 'backoffice-api.dead-letter.messages.list',
+  RedriveDeadLetterQueue = 'backoffice-api.dead-letter.redrive',
 }

@@ -47,6 +47,11 @@ import {
   GetRegionSagaRoute,
   ListRegionSagasRoute,
 } from './http/sagas.routes.ts';
+import {
+  ListDeadLetteredMessagesRoute,
+  ListDeadLetterQueuesRoute,
+  RedriveDeadLetterQueueRoute,
+} from './http/dead-letters.routes.ts';
 import * as schemas from './schemas/index.ts';
 
 /** The tenant move RPCs of backoffice-api, with their exact type to register and call them. */
@@ -108,6 +113,8 @@ export const backofficeApiContract = defineServiceContract({
       schemas.AssignReconciliationExceptionRequestSchema,
     ResolveReconciliationExceptionRequest:
       schemas.ResolveReconciliationExceptionRequestSchema,
+    DeadLetterQueueRequest: schemas.DeadLetterQueueRequestSchema,
+    RedriveDeadLetterQueueRequest: schemas.RedriveDeadLetterQueueRequestSchema,
   },
   routes: {
     listCompanies: ListCompaniesRoute,
@@ -134,6 +141,9 @@ export const backofficeApiContract = defineServiceContract({
     reconcileBillingPayments: ReconcileBillingPaymentsRoute,
     listRegionSagas: ListRegionSagasRoute,
     getRegionSaga: GetRegionSagaRoute,
+    listDeadLetterQueues: ListDeadLetterQueuesRoute,
+    listDeadLetteredMessages: ListDeadLetteredMessagesRoute,
+    redriveDeadLetterQueue: RedriveDeadLetterQueueRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

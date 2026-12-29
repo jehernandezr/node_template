@@ -819,4 +819,96 @@ abstract final class BackofficeApiRoutes {
     validateResponse: SagaDetailSchema.validateIncoming,
     decodeResponse: SagaDetail.fromJson,
   );
+
+  /// Lists the dead-letter queues with their message counts.
+  ///
+  /// `GET /v1/dead-letter-queues`
+  static const listDeadLetterQueues =
+      RouteDescriptor<Empty, DeadLetterQueueList>(
+        id: 'backoffice-api.dead-letter.list',
+        method: HttpMethod.get,
+        path: '/v1/dead-letter-queues',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support', 'read_only'],
+        encodeRequest: Empty.encode,
+        validateRequest: EmptySchema.validate,
+        validateResponse: DeadLetterQueueListSchema.validateIncoming,
+        decodeResponse: DeadLetterQueueList.fromJson,
+      );
+
+  /// Reads the first messages held in a dead-letter queue.
+  ///
+  /// `GET /v1/dead-letter-queues/{queue}/messages`
+  static const listDeadLetteredMessages =
+      RouteDescriptor<DeadLetterQueueRequest, DeadLetteredMessages>(
+        id: 'backoffice-api.dead-letter.messages.list',
+        method: HttpMethod.get,
+        path: '/v1/dead-letter-queues/{queue}/messages',
+        version: 1,
+        pathParams: <String>['queue'],
+        requestLocation: RequestLocation.query,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support', 'read_only'],
+        encodeRequest: DeadLetterQueueRequest.encode,
+        validateRequest: DeadLetterQueueRequestSchema.validate,
+        validateResponse: DeadLetteredMessagesSchema.validateIncoming,
+        decodeResponse: DeadLetteredMessages.fromJson,
+      );
+
+  /// Moves the messages of a dead-letter queue back to its source.
+  ///
+  /// `POST /v1/dead-letter-queues/{queue}/redrive`
+  static const redriveDeadLetterQueue =
+      RouteDescriptor<RedriveDeadLetterQueueRequest, DeadLetterRedrive>(
+        id: 'backoffice-api.dead-letter.redrive',
+        method: HttpMethod.post,
+        path: '/v1/dead-letter-queues/{queue}/redrive',
+        version: 1,
+        pathParams: <String>['queue'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'support'],
+        encodeRequest: RedriveDeadLetterQueueRequest.encode,
+        validateRequest: RedriveDeadLetterQueueRequestSchema.validate,
+        validateResponse: DeadLetterRedriveSchema.validateIncoming,
+        decodeResponse: DeadLetterRedrive.fromJson,
+      );
 }

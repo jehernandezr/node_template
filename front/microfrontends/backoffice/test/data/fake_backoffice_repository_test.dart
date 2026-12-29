@@ -29,7 +29,7 @@ void main() {
 
       expect(await repo.overview(), isA<BackofficeOverview>());
       await expectLater(
-        repo.redrive('notifications-tasks-events'),
+        repo.redrive('notifications-tasks-events', reason: 'motivo'),
         throwsA(isA<FakeFailure>()),
       );
     });
@@ -139,7 +139,7 @@ void main() {
 
     test('an unknown queue is reported as not found on redrive', () async {
       await expectLater(
-        repo.redrive('no-existe'),
+        repo.redrive('no-existe', reason: 'motivo'),
         throwsA(
           isA<ApiErrorException>().having(
             (e) => e.problem.code,

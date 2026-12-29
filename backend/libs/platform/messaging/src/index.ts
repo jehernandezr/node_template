@@ -2,6 +2,8 @@ export * from './bus/message-bus.ts';
 export * from './bus/outbound-message.ts';
 export * from './bus/outbox-message-bus.ts';
 export * from './contracts/message-contract.ts';
+export * from './dead-letters/dead-letter-queues.ts';
+export * from './dead-letters/in-memory-dead-letter-queues.ts';
 export * from './dispatch/claim-guard.ts';
 export * from './dispatch/claim-outcome.ts';
 export * from './dispatch/delivery-context.ts';

@@ -14,6 +14,7 @@ final _pattern0 = RegExp('^[A-Za-z0-9_-]+\$');
 final _pattern1 = RegExp(
   '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\$',
 );
+final _pattern2 = RegExp('^[a-z0-9-]+\$');
 
 /// Validator for [ListCompaniesRequest] generated from the contract JSON Schema.
 ///
@@ -3715,4 +3716,222 @@ extension ResolveReconciliationExceptionRequestValidation
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() =>
       ResolveReconciliationExceptionRequestSchema.validate(toJson());
+}
+
+/// Validator for [DeadLetterQueueRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class DeadLetterQueueRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('queue')) {
+      final value103 = json['queue'];
+      if (value103 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'queue'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value103.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value103.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        if (!_pattern2.hasMatch(value103)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'queue'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'queue'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [DeadLetterQueueRequest] against its contract.
+extension DeadLetterQueueRequestValidation on DeadLetterQueueRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      DeadLetterQueueRequestSchema.validate(toJson());
+}
+
+/// Validator for [RedriveDeadLetterQueueRequest] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RedriveDeadLetterQueueRequestSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('queue')) {
+      final value104 = json['queue'];
+      if (value104 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'queue'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value104.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value104.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+        if (!_pattern2.hasMatch(value104)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'queue'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'queue'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('reason')) {
+      final value105 = json['reason'];
+      if (value105 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'reason'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value105.isEmpty) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooShort.code,
+          );
+        }
+        if (value105.length > 200) {
+          addFieldError(
+            errors,
+            joinPath(path, 'reason'),
+            PlatformErrorCode.validationTooLong.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'reason'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'queue', 'reason'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [RedriveDeadLetterQueueRequest] against its contract.
+extension RedriveDeadLetterQueueRequestValidation
+    on RedriveDeadLetterQueueRequest {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      RedriveDeadLetterQueueRequestSchema.validate(toJson());
 }

@@ -8,6 +8,9 @@ export enum AwsOperation {
   DeleteMessageBatch = 'sqs:DeleteMessageBatch',
   ChangeMessageVisibility = 'sqs:ChangeMessageVisibility',
   ChangeMessageVisibilityBatch = 'sqs:ChangeMessageVisibilityBatch',
+  ListQueues = 'sqs:ListQueues',
+  GetQueueAttributes = 'sqs:GetQueueAttributes',
+  StartMessageMoveTask = 'sqs:StartMessageMoveTask',
   SendEmail = 'ses:SendEmail',
   PublishSms = 'sns:Publish:sms',
 }
