@@ -4,6 +4,7 @@ import {
   PlatformRole,
   TenantLifecycle,
   TokenAudience,
+  type RevokedSessions,
   type TenantMoveLaunch,
   type TenantMoveTargetList,
 } from '@contracts/identity';
@@ -17,6 +18,7 @@ import { ListCompaniesUseCase } from '../../application/list-companies.use-case.
 import {
   CompanyActions,
   type CompanyAction,
+  type MemberAction,
   type MoveAction,
   type SagaAction,
 } from '../../ports/company-actions.ts';
@@ -35,7 +37,7 @@ const TENANT = ids.next().toString();
 
 /** Records each action and answers the status it leads to. */
 class RecordingCompanyActions extends CompanyActions {
-  readonly actions: [string, CompanyAction][] = [];
+  readonly actions: [string, CompanyAction | MemberAction][] = [];
 
   override async suspend(action: CompanyAction): Promise<CompanyStatus> {
     this.actions.push(['suspend', action]);
@@ -61,6 +63,13 @@ class RecordingCompanyActions extends CompanyActions {
 
   override async moveTargets(): Promise<TenantMoveTargetList> {
     return { targets: [{ group: 'sa-group-1', region: 'sa-east-1' }] };
+  }
+
+  override async revokeSessions(
+    action: MemberAction,
+  ): Promise<RevokedSessions> {
+    this.actions.push(['revokeSessions', action]);
+    return { revoked: 1 };
   }
 }
 
@@ -245,6 +254,31 @@ describe('CompaniesController', () => {
       [
         'reactivate',
         { tenantId: TENANT, operatorId: support.userId, reason: 'Paid' },
+      ],
+    ]);
+  });
+
+  it('revokes the sessions of a member with the operator of the token', async () => {
+    const actions = new RecordingCompanyActions();
+    const panels = new FixedCompanyPanels();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(actions),
+    );
+    const support = operator([PlatformRole.Support]);
+    const userId = ids.next().toString();
+
+    const result = await controller.revokeMemberSessions(
+      { tenantId: TENANT, userId },
+      support,
+    );
+
+    expect(result).toEqual({ revoked: 1 });
+    expect(actions.actions).toEqual([
+      [
+        'revokeSessions',
+        { tenantId: TENANT, userId, operatorId: support.userId },
       ],
     ]);
   });

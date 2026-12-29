@@ -21,6 +21,7 @@ import { BackofficeApiLimits } from '../constants/backoffice-api.constants.ts';
 import type {
   CompanyBilling,
   ChangeCompanyStatusRequest,
+  RevokeMemberSessionsRequest,
   InterveneCompanySagaRequest,
   CompanyConsole,
   CompanyPage,
@@ -64,6 +65,12 @@ export const ChangeCompanyStatusRequestSchema = z
   .describe(
     'Company whose status the operator changes and why.',
   ) satisfies z.ZodType<ChangeCompanyStatusRequest>;
+
+export const RevokeMemberSessionsRequestSchema = z
+  .strictObject({ tenantId: IdSchema, userId: IdSchema })
+  .describe(
+    'Member of a company whose sessions the operator revokes everywhere.',
+  ) satisfies z.ZodType<RevokeMemberSessionsRequest>;
 
 export const InterveneCompanySagaRequestSchema = z
   .strictObject({

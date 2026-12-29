@@ -29,6 +29,7 @@ export enum BackofficeApiRoute {
   InterveneCompanySaga = 'backoffice-api.company.saga.intervene',
   MoveCompany = 'backoffice-api.company.move',
   ListCompanyMoveTargets = 'backoffice-api.company.move-targets.list',
+  RevokeMemberSessions = 'backoffice-api.company.member.sessions.revoke',
   ListScheduledJobs = 'backoffice-api.job.list',
   ListScheduledJobRuns = 'backoffice-api.job.runs.list',
   RunScheduledJob = 'backoffice-api.job.run',

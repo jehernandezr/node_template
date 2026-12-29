@@ -6,6 +6,8 @@ import {
   type ListCompanyMoveTargetsRequest,
   type MoveCompanyRequest,
   ReactivateCompanyRoute,
+  RevokeMemberSessionsRoute,
+  type RevokeMemberSessionsRequest,
   SuspendCompanyRoute,
   type ChangeCompanyStatusRequest,
   type InterveneCompanySagaRequest,
@@ -17,6 +19,7 @@ import {
   type ListCompaniesRequest,
 } from '@contracts/backoffice-api';
 import type {
+  RevokedSessions,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -152,6 +155,24 @@ export class CompaniesController {
     return this.console.execute({
       tenantId: input.tenantId,
       platformRoles: operator.platformRoles,
+    });
+  }
+
+  /**
+   * Revokes every session of a member of a company on behalf of the operator.
+   * @param input Company and member.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns How many sessions were closed.
+   */
+  @Endpoint(RevokeMemberSessionsRoute)
+  revokeMemberSessions(
+    @Input() input: RevokeMemberSessionsRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<RevokedSessions> {
+    return this.status.revokeSessions({
+      tenantId: input.tenantId,
+      userId: input.userId,
+      operatorId: ActingUser.of(actor).userId,
     });
   }
 }

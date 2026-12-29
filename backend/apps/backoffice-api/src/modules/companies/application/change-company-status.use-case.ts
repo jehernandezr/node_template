@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import type {
+  RevokedSessions,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -8,12 +9,14 @@ import type { SagaInterventionResult } from '@contracts/sagas';
 import {
   CompanyActions,
   type CompanyAction,
+  type MemberAction,
   type MoveAction,
   type SagaAction,
 } from '../ports/company-actions.ts';
 
 /**
- * Suspends, reactivates or moves a company, or acts on one of its stopped sagas, on behalf of an operator with a reason.
+ * Suspends, reactivates or moves a company, acts on one of its stopped sagas or revokes the sessions of a member, on
+ * behalf of an operator.
  */
 @Injectable()
 export class ChangeCompanyStatusUseCase {
@@ -73,5 +76,16 @@ export class ChangeCompanyStatusUseCase {
    */
   moveTargets(tenantId: string): Promise<TenantMoveTargetList> {
     return this.actions.moveTargets(tenantId);
+  }
+
+  /**
+   * Revokes every session of a member as compromised, so the tokens issued before now stop working.
+   * @param action Company, member and operator.
+   * @returns How many sessions were closed.
+   * @throws MemberNotFoundError if identity does not have the member.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  revokeSessions(action: MemberAction): Promise<RevokedSessions> {
+    return this.actions.revokeSessions(action);
   }
 }

@@ -81,6 +81,10 @@
           "name": "ListCompanyMoveTargets",
           "value": "backoffice-api.company.move-targets.list"
         },
+        {
+          "name": "RevokeMemberSessions",
+          "value": "backoffice-api.company.member.sessions.revoke"
+        },
         { "name": "ListScheduledJobs", "value": "backoffice-api.job.list" },
         {
           "name": "ListScheduledJobRuns",
@@ -165,6 +169,18 @@
       "required": ["tenantId", "reason"],
       "additionalProperties": false,
       "description": "Company whose status the operator changes and why."
+    },
+    "RevokeMemberSessionsRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["tenantId", "userId"],
+      "additionalProperties": false,
+      "description": "Member of a company whose sessions the operator revokes everywhere."
     },
     "InterveneCompanySagaRequest": {
       "type": "object",
@@ -752,6 +768,37 @@
       ],
       "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
       "description": "Lists the shard groups a company can move to."
+    },
+    {
+      "name": "revokeMemberSessions",
+      "id": "backoffice-api.company.member.sessions.revoke",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/members/{userId}/sessions/revoke",
+      "version": 1,
+      "pathParams": ["tenantId", "userId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/RevokeMemberSessionsRequest" },
+      "response": {
+        "$ref": "../../identity/export/contract.json#/schemas/RevokedSessions"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support"]
+      },
+      "description": "Revokes every session of a member of a company as compromised."
     },
     {
       "name": "listScheduledJobs",

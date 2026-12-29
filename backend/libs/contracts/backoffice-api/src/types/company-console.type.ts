@@ -32,6 +32,12 @@ export interface ChangeCompanyStatusRequest {
   reason: string;
 }
 
+/** Member of a company whose sessions the operator revokes everywhere. */
+export interface RevokeMemberSessionsRequest {
+  tenantId: string;
+  userId: string;
+}
+
 /** What an operator decides for a stopped saga of a company, and why. */
 export interface InterveneCompanySagaRequest {
   tenantId: string;
