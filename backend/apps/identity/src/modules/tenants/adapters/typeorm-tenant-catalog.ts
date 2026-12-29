@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   CustomerGuestMode,
   CustomerSignUpMode,
+  TenantCount,
   TenantKind,
   TenantLifecycle,
   TenantListItem,
@@ -53,6 +54,21 @@ export class TypeOrmTenantCatalog extends TenantCatalog {
       .slice(0, filter.limit)
       .map((row) => TypeOrmTenantCatalog.toItem(row));
     return { tenants, partial: outcome.partial };
+  }
+
+  /** {@inheritDoc TenantCatalog.count} */
+  override async count(): Promise<TenantCount> {
+    const outcome = await this.maintenance.everyShardBesideMoves(
+      (manager) =>
+        manager.count(TenantEntity, {
+          where: { tenantId: TenantWriteFence.unfencedTenant() },
+        }),
+      { shardTimeoutMs: TypeOrmTenantCatalog.SHARD_TIMEOUT_MS },
+    );
+    return {
+      tenants: outcome.results.reduce((sum, result) => sum + result.value, 0),
+      partial: outcome.partial,
+    };
   }
 
   override async guestRetentions(): Promise<readonly GuestRetention[]> {

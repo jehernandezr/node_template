@@ -1,4 +1,4 @@
-import { Compensation, defineRpc } from '@contracts/platform';
+import { Compensation, defineRpc, EmptySchema } from '@contracts/platform';
 import { IdentityErrorCode, IdentityRpc } from '../enums/identifiers.enum.ts';
 import {
   CreateTenantInputSchema,
@@ -7,6 +7,7 @@ import {
   SuspendTenantInputSchema,
   TenantRpcResultSchema,
   TenantListPageSchema,
+  TenantCountSchema,
   TenantRefInputSchema,
   TenantSummarySchema,
 } from '../schemas/tenant.schema.ts';
@@ -79,6 +80,17 @@ export const ListTenantsRpc = defineRpc({
   mutating: false,
   timeoutMs: 6000,
   description: 'Pages the tenants of the region ordered by slug.',
+});
+
+/** Counts the tenants of the region for the backoffice overview, walking every shard like `ListTenantsRpc`. */
+export const CountTenantsRpc = defineRpc({
+  id: IdentityRpc.CountTenants,
+  input: EmptySchema,
+  output: TenantCountSchema,
+  idempotent: true,
+  mutating: false,
+  timeoutMs: 6000,
+  description: 'Counts the tenants of the region.',
 });
 
 /** Reads one tenant of the region for the backoffice: its slug, name, region, kind and lifecycle. */

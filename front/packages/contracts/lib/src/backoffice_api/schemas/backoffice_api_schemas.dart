@@ -3811,6 +3811,180 @@ extension DeadLetterQueueRequestValidation on DeadLetterQueueRequest {
       DeadLetterQueueRequestSchema.validate(toJson());
 }
 
+/// Validator for [BackofficeOverview] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class BackofficeOverviewSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenants')) {
+      final value104 = json['tenants'];
+      if (value104 is! num ||
+          !value104.isFinite ||
+          value104 != value104.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenants'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value104 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenants'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value104 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenants'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenants'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('tenantsPartial')) {
+      final value105 = json['tenantsPartial'];
+      if (value105 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantsPartial'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantsPartial'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('sagasNeedingIntervention')) {
+      final value106 = json['sagasNeedingIntervention'];
+      if (value106 is! num ||
+          !value106.isFinite ||
+          value106 != value106.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'sagasNeedingIntervention'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value106 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagasNeedingIntervention'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value106 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'sagasNeedingIntervention'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'sagasNeedingIntervention'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('deadLetterMessages')) {
+      final value107 = json['deadLetterMessages'];
+      if (value107 is! num ||
+          !value107.isFinite ||
+          value107 != value107.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'deadLetterMessages'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value107 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deadLetterMessages'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value107 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'deadLetterMessages'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'deadLetterMessages'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{
+        'tenants',
+        'tenantsPartial',
+        'sagasNeedingIntervention',
+        'deadLetterMessages',
+      }.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [BackofficeOverview] against its contract.
+extension BackofficeOverviewValidation on BackofficeOverview {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => BackofficeOverviewSchema.validate(toJson());
+}
+
 /// Validator for [RedriveDeadLetterQueueRequest] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -3848,29 +4022,29 @@ abstract final class RedriveDeadLetterQueueRequestSchema {
       return;
     }
     if (json.containsKey('queue')) {
-      final value104 = json['queue'];
-      if (value104 is! String) {
+      final value108 = json['queue'];
+      if (value108 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'queue'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value104.isEmpty) {
+        if (value108.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'queue'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value104.length > 200) {
+        if (value108.length > 200) {
           addFieldError(
             errors,
             joinPath(path, 'queue'),
             PlatformErrorCode.validationTooLong.code,
           );
         }
-        if (!_pattern2.hasMatch(value104)) {
+        if (!_pattern2.hasMatch(value108)) {
           addFieldError(
             errors,
             joinPath(path, 'queue'),
@@ -3886,22 +4060,22 @@ abstract final class RedriveDeadLetterQueueRequestSchema {
       );
     }
     if (json.containsKey('reason')) {
-      final value105 = json['reason'];
-      if (value105 is! String) {
+      final value109 = json['reason'];
+      if (value109 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'reason'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value105.isEmpty) {
+        if (value109.isEmpty) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),
             PlatformErrorCode.validationTooShort.code,
           );
         }
-        if (value105.length > 200) {
+        if (value109.length > 200) {
           addFieldError(
             errors,
             joinPath(path, 'reason'),

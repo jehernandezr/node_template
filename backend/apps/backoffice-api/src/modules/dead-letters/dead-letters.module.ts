@@ -19,5 +19,6 @@ import { DeadLettersController } from './handlers/dead-letters.controller.ts';
       inject: [{ token: SqsDeadLetterQueues, optional: true }],
     },
   ],
+  exports: [DeadLetterQueues],
 })
 export class DeadLettersModule {}

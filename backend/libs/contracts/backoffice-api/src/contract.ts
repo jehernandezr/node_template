@@ -20,6 +20,7 @@ import {
   ListCompaniesRoute,
   ReactivateCompanyRoute,
   SuspendCompanyRoute,
+  GetOverviewRoute,
 } from './http/company.routes.ts';
 import {
   ListScheduledJobRunsRoute,
@@ -114,6 +115,7 @@ export const backofficeApiContract = defineServiceContract({
     ResolveReconciliationExceptionRequest:
       schemas.ResolveReconciliationExceptionRequestSchema,
     DeadLetterQueueRequest: schemas.DeadLetterQueueRequestSchema,
+    BackofficeOverview: schemas.BackofficeOverviewSchema,
     RedriveDeadLetterQueueRequest: schemas.RedriveDeadLetterQueueRequestSchema,
   },
   routes: {
@@ -141,6 +143,7 @@ export const backofficeApiContract = defineServiceContract({
     reconcileBillingPayments: ReconcileBillingPaymentsRoute,
     listRegionSagas: ListRegionSagasRoute,
     getRegionSaga: GetRegionSagaRoute,
+    getOverview: GetOverviewRoute,
     listDeadLetterQueues: ListDeadLetterQueuesRoute,
     listDeadLetteredMessages: ListDeadLetteredMessagesRoute,
     redriveDeadLetterQueue: RedriveDeadLetterQueueRoute,

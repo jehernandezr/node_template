@@ -762,6 +762,7 @@
           "value": "identity.tenants.deactivate.v1"
         },
         { "name": "ListTenants", "value": "identity.tenants.list.v1" },
+        { "name": "CountTenants", "value": "identity.tenants.count.v1" },
         { "name": "GetTenant", "value": "identity.tenants.get.v1" },
         { "name": "EraseUser", "value": "identity.users.erase.v1" },
         { "name": "RestoreUser", "value": "identity.users.restore.v1" },
@@ -2315,6 +2316,20 @@
       },
       "required": ["items", "nextCursor", "partial"],
       "description": "Page of the tenants of the region; partial when a shard did not answer."
+    },
+    "TenantCount": {
+      "type": "object",
+      "properties": {
+        "tenants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "partial": { "type": "boolean" }
+      },
+      "required": ["tenants", "partial"],
+      "additionalProperties": false,
+      "description": "How many tenants the region has; partial when a shard did not answer."
     },
     "ListTenantsInput": {
       "type": "object",
@@ -7664,6 +7679,18 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Pages the tenants of the region ordered by slug."
+    },
+    {
+      "name": "countTenants",
+      "id": "identity.tenants.count.v1",
+      "version": 1,
+      "input": { "$ref": "../../platform/export/contract.json#/schemas/Empty" },
+      "output": { "$ref": "#/schemas/TenantCount" },
+      "idempotent": true,
+      "mutating": false,
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Counts the tenants of the region."
     },
     {
       "name": "getTenant",

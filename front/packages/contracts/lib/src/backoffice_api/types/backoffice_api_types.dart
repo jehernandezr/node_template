@@ -1502,6 +1502,72 @@ final class DeadLetterQueueRequest {
   int get hashCode => contractHash([queue]);
 }
 
+/// Counts of the region: tenants, sagas that need a person and dead-lettered messages.
+@immutable
+final class BackofficeOverview {
+  const BackofficeOverview({
+    required this.tenants,
+    required this.tenantsPartial,
+    required this.sagasNeedingIntervention,
+    required this.deadLetterMessages,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory BackofficeOverview.fromJson(Map<String, dynamic> json) {
+    try {
+      return BackofficeOverview(
+        tenants: (json['tenants'] as num).toInt(),
+        tenantsPartial: json['tenantsPartial'] as bool,
+        sagasNeedingIntervention: (json['sagasNeedingIntervention'] as num)
+            .toInt(),
+        deadLetterMessages: (json['deadLetterMessages'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid BackofficeOverview: $error', json);
+    }
+  }
+
+  final int tenants;
+
+  final bool tenantsPartial;
+
+  final int sagasNeedingIntervention;
+
+  final int deadLetterMessages;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenants': tenants,
+    'tenantsPartial': tenantsPartial,
+    'sagasNeedingIntervention': sagasNeedingIntervention,
+    'deadLetterMessages': deadLetterMessages,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(BackofficeOverview value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackofficeOverview &&
+          contractEquals(tenants, other.tenants) &&
+          contractEquals(tenantsPartial, other.tenantsPartial) &&
+          contractEquals(
+            sagasNeedingIntervention,
+            other.sagasNeedingIntervention,
+          ) &&
+          contractEquals(deadLetterMessages, other.deadLetterMessages);
+
+  @override
+  int get hashCode => contractHash([
+    tenants,
+    tenantsPartial,
+    sagasNeedingIntervention,
+    deadLetterMessages,
+  ]);
+}
+
 /// A redrive of a dead-letter queue and why the operator asks for it.
 @immutable
 final class RedriveDeadLetterQueueRequest {
