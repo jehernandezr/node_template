@@ -50,6 +50,8 @@ import {
   GetUsageRoute,
   ListInvoicesRoute,
   ListPlansRoute,
+  RecordPaymentFailedRoute,
+  RecordPaymentPaidRoute,
 } from './http/billing.routes.ts';
 import {
   CheckQuotaRpc,
@@ -57,8 +59,6 @@ import {
   CloseAccountRpc,
   GetEntitlementsRpc,
   ListInvoiceChangesRpc,
-  MarkInvoiceFailedRpc,
-  MarkInvoicePaidRpc,
   OpenAccountRpc,
   ReconcilePaymentsRpc,
 } from './internal/billing.rpcs.ts';
@@ -165,6 +165,8 @@ export const billingContract = defineServiceContract({
     changePlan: ChangePlanRoute,
     listInvoices: ListInvoicesRoute,
     getInvoice: GetInvoiceRoute,
+    recordPaymentPaid: RecordPaymentPaidRoute,
+    recordPaymentFailed: RecordPaymentFailedRoute,
   },
   rpcs: {
     openAccount: OpenAccountRpc,
@@ -172,8 +174,6 @@ export const billingContract = defineServiceContract({
     getEntitlements: GetEntitlementsRpc,
     checkQuota: CheckQuotaRpc,
     summarizeUsage: SummarizeUsageRpc,
-    markInvoicePaid: MarkInvoicePaidRpc,
-    markInvoiceFailed: MarkInvoiceFailedRpc,
     listInvoiceChanges: ListInvoiceChangesRpc,
     tenantMoveSync: BillingTenantMoveRpcs.tenantMoveSync,
     tenantMoveFinalize: BillingTenantMoveRpcs.tenantMoveFinalize,

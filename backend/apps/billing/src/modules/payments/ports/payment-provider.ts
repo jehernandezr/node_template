@@ -29,7 +29,7 @@ export interface PaymentResult {
 /**
  * Charge provider. The template ships a configurable fake one; a real adapter passes `attemptId` as the provider's
  * idempotency key, so repeating the request with the same key does not charge twice, and returns that id in its
- * webhook so that `mark-paid` and `mark-failed` apply it to the right attempt.
+ * signed payment notice so that billing applies it to the right attempt.
  */
 export abstract class PaymentProvider {
   /**

@@ -8,10 +8,7 @@ import {
   EntitlementsSchema,
   GetEntitlementsInputSchema,
   InvoiceChangePageSchema,
-  InvoiceStateResultSchema,
   ListInvoiceChangesInputSchema,
-  MarkInvoiceFailedInputSchema,
-  MarkInvoicePaidInputSchema,
   OpenBillingAccountInputSchema,
   QuotaCheckSchema,
   ReconcilePaymentsInputSchema,
@@ -86,48 +83,6 @@ export const SummarizeUsageRpc = defineRpc({
   timeoutMs: 5000,
   description:
     'Gets the subscription, the usage of the current period against each quota and the open invoices of a tenant.',
-});
-
-/**
- * Marks an invoice as paid. The payment happened outside billing; a mistake is
- * corrected with a note, not with a reversal.
- */
-export const MarkInvoicePaidRpc = defineRpc({
-  id: BillingRpc.MarkInvoicePaid,
-  input: MarkInvoicePaidInputSchema,
-  output: InvoiceStateResultSchema,
-  idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'The payment happened outside billing; a mistake is fixed with a note, not with a reversal.',
-  errors: [
-    BillingErrorCode.InvoiceNotFound,
-    BillingErrorCode.InvoiceInvalidState,
-    BillingErrorCode.InvoiceAmountMismatch,
-  ],
-  timeoutMs: 5000,
-  description:
-    'Marks an invoice as paid with the provider reference and the amount charged, which must be its total.',
-});
-
-/**
- * Marks an invoice as failed. The charge failed outside billing; a mistake is
- * corrected with a note, not with a reversal.
- */
-export const MarkInvoiceFailedRpc = defineRpc({
-  id: BillingRpc.MarkInvoiceFailed,
-  input: MarkInvoiceFailedInputSchema,
-  output: InvoiceStateResultSchema,
-  idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'The charge failed outside billing; a mistake is fixed with a note, not with a reversal.',
-  errors: [
-    BillingErrorCode.InvoiceNotFound,
-    BillingErrorCode.InvoiceInvalidState,
-  ],
-  timeoutMs: 5000,
-  description: 'Marks an invoice as failed after a declined charge.',
 });
 
 /** Pages a tenant's invoices, from newest to oldest, so another service can backfill its copy. */

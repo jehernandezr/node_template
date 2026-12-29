@@ -1010,7 +1010,10 @@ void _checkKeys(String where, Json json, Set<String> known) {
 
 (_Imports, String) _routes(ContractModel model, String service) {
   final imports = _Imports();
-  final routes = model.routesOf(service);
+  final routes = [
+    for (final route in model.routesOf(service))
+      if ((route['access'] as Json)['kind'] != 'signed') route,
+  ];
   if (routes.isEmpty) return (imports, '');
   imports
     ..core()

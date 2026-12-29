@@ -89,7 +89,12 @@
         { "name": "ListPlans", "value": "billing.plan.list" },
         { "name": "ChangePlan", "value": "billing.subscription.change-plan" },
         { "name": "ListInvoices", "value": "billing.invoice.list" },
-        { "name": "GetInvoice", "value": "billing.invoice.get" }
+        { "name": "GetInvoice", "value": "billing.invoice.get" },
+        { "name": "RecordPaymentPaid", "value": "billing.payment-notice.paid" },
+        {
+          "name": "RecordPaymentFailed",
+          "value": "billing.payment-notice.failed"
+        }
       ]
     },
     "BillingRpc": {
@@ -99,11 +104,6 @@
         { "name": "GetEntitlements", "value": "billing.entitlements.get.v1" },
         { "name": "CheckQuota", "value": "billing.quotas.check.v1" },
         { "name": "SummarizeUsage", "value": "billing.usage.summary.v1" },
-        { "name": "MarkInvoicePaid", "value": "billing.invoices.mark-paid.v1" },
-        {
-          "name": "MarkInvoiceFailed",
-          "value": "billing.invoices.mark-failed.v1"
-        },
         {
           "name": "ListInvoiceChanges",
           "value": "billing.invoices.list-changes.v1"
@@ -969,7 +969,7 @@
         "status": { "$ref": "#/schemas/InvoiceStatus" }
       },
       "required": ["invoiceId", "status"],
-      "description": "Invoice status after the RPC."
+      "description": "Invoice status after the payment notice."
     },
     "InvoiceChange": {
       "type": "object",
@@ -1199,6 +1199,47 @@
       ],
       "access": { "kind": "authenticated", "permissions": ["billing:read"] },
       "description": "Gets an invoice with its lines."
+    },
+    {
+      "name": "recordPaymentPaid",
+      "id": "billing.payment-notice.paid",
+      "method": "POST",
+      "path": "/v1/billing/payment-notices/paid",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/MarkInvoicePaidInput" },
+      "response": { "$ref": "#/schemas/InvoiceStateResult" },
+      "successStatus": 200,
+      "errors": [
+        "PLATFORM.VALIDATION.INVALID_INPUT",
+        "BILLING.INVOICE.NOT_FOUND",
+        "BILLING.INVOICE.INVALID_STATE",
+        "BILLING.INVOICE.AMOUNT_MISMATCH"
+      ],
+      "access": { "kind": "signed", "source": "payment-provider" },
+      "description": "Marks an invoice as paid with the provider reference and the amount charged, which must be its total."
+    },
+    {
+      "name": "recordPaymentFailed",
+      "id": "billing.payment-notice.failed",
+      "method": "POST",
+      "path": "/v1/billing/payment-notices/failed",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/MarkInvoiceFailedInput" },
+      "response": { "$ref": "#/schemas/InvoiceStateResult" },
+      "successStatus": 200,
+      "errors": [
+        "PLATFORM.VALIDATION.INVALID_INPUT",
+        "BILLING.INVOICE.NOT_FOUND",
+        "BILLING.INVOICE.INVALID_STATE"
+      ],
+      "access": { "kind": "signed", "source": "payment-provider" },
+      "description": "Marks an invoice as failed after a declined charge."
     }
   ],
   "calls": [
@@ -1264,38 +1305,6 @@
       "errors": ["BILLING.SUBSCRIPTION.NOT_FOUND"],
       "timeoutMs": 5000,
       "description": "Gets the subscription, the usage of the current period against each quota and the open invoices of a tenant."
-    },
-    {
-      "name": "markInvoicePaid",
-      "id": "billing.invoices.mark-paid.v1",
-      "version": 1,
-      "input": { "$ref": "#/schemas/MarkInvoicePaidInput" },
-      "output": { "$ref": "#/schemas/InvoiceStateResult" },
-      "idempotent": true,
-      "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "The payment happened outside billing; a mistake is fixed with a note, not with a reversal.",
-      "errors": [
-        "BILLING.INVOICE.NOT_FOUND",
-        "BILLING.INVOICE.INVALID_STATE",
-        "BILLING.INVOICE.AMOUNT_MISMATCH"
-      ],
-      "timeoutMs": 5000,
-      "description": "Marks an invoice as paid with the provider reference and the amount charged, which must be its total."
-    },
-    {
-      "name": "markInvoiceFailed",
-      "id": "billing.invoices.mark-failed.v1",
-      "version": 1,
-      "input": { "$ref": "#/schemas/MarkInvoiceFailedInput" },
-      "output": { "$ref": "#/schemas/InvoiceStateResult" },
-      "idempotent": true,
-      "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "The charge failed outside billing; a mistake is fixed with a note, not with a reversal.",
-      "errors": ["BILLING.INVOICE.NOT_FOUND", "BILLING.INVOICE.INVALID_STATE"],
-      "timeoutMs": 5000,
-      "description": "Marks an invoice as failed after a declined charge."
     },
     {
       "name": "listInvoiceChanges",

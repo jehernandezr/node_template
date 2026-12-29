@@ -1,6 +1,13 @@
+import type { InjectionToken } from '@nestjs/common';
 import type { ErrorCatalogEntry, ServiceContract } from '@contracts/platform';
 import type { StaffTokenAudience } from '@platform/auth';
-import type { WebhookSource } from '@platform/webhooks';
+import type { ReplayGuard, WebhookSource } from '@platform/webhooks';
+
+/** Webhook senders built from injected providers, such as the service configuration that holds their secrets. */
+export interface WebhookSourcesFactory {
+  readonly inject: readonly InjectionToken[];
+  readonly useFactory: (...dependencies: never[]) => readonly WebhookSource[];
+}
 
 /** Options of `HttpModule.forRoot`. */
 export interface HttpModuleOptions {
@@ -27,8 +34,10 @@ export interface HttpModuleOptions {
    */
   readonly rawBodyPaths?: readonly string[];
   /**
-   * Senders of the incoming webhooks this service accepts, one for each `Access.signed(source)` of its contract. With
-   * any sender, the service provides a `ReplayGuard`.
+   * Senders of the incoming webhooks this service accepts, one for each `Access.signed(source)` of its contract, or a
+   * factory that builds them from injected providers. With any sender, the service provides a `ReplayGuard`.
    */
-  readonly webhookSources?: readonly WebhookSource[];
+  readonly webhookSources?: readonly WebhookSource[] | WebhookSourcesFactory;
+  /** Token of the `ReplayGuard` the senders use, such as `ValkeyReplayGuard`. Defaults to the `ReplayGuard` port. */
+  readonly replayGuard?: InjectionToken<ReplayGuard>;
 }

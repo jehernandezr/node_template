@@ -1,4 +1,10 @@
+import {
+  RecordPaymentFailedRoute,
+  RecordPaymentPaidRoute,
+} from '@contracts/billing';
+import { Clock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { StandardWebhooksScheme } from '@platform/webhooks';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
@@ -18,7 +24,7 @@ import { FilesStub } from './files-stub.ts';
 
 /**
  * Full billing on real PostgreSQL and Valkey, with the demo plan catalog seeded and tenants placed on both shards. The fake
- * charge provider leaves charges pending: the tests resolve them with `mark-paid` and `mark-failed`, as the provider
+ * charge provider leaves charges pending: the tests resolve them with signed payment notices, as the provider
  * webhook would. A stub stands in for files, which keeps the archives. No job runs on a timer: the tests run each job when the rows it reads are arranged.
  */
 export class BillingTestApp {
@@ -35,6 +41,8 @@ export class BillingTestApp {
   static readonly TENANT_J = BillingTestApp.ids.next().toString();
   static readonly TRIAL_DAYS = 14;
   static readonly GRACE_DAYS = 7;
+  static readonly PAYMENT_WEBHOOK_SECRET = `whsec_${Buffer.from('billing test payment provider').toString('base64')}`;
+  private readonly noticeIds = new SequentialIdGenerator();
 
   readonly servers = new ServiceTestServers('billing');
   readonly identity = new IdentityStub();
@@ -63,6 +71,7 @@ export class BillingTestApp {
       BILLING_TRIAL_DAYS: String(BillingTestApp.TRIAL_DAYS),
       BILLING_GRACE_DAYS: String(BillingTestApp.GRACE_DAYS),
       BILLING_FAKE_PAYMENT_OUTCOME: FakePaymentOutcome.Pending,
+      BILLING_PAYMENT_WEBHOOK_SECRET: BillingTestApp.PAYMENT_WEBHOOK_SECRET,
       ...DemoPlanCatalog.environment(),
     }),
   });
@@ -98,6 +107,36 @@ export class BillingTestApp {
   /** A client without credentials. */
   anonymous(): HttpTestClient {
     return this.app.client();
+  }
+
+  /**
+   * Posts a payment notice signed as the provider signs it.
+   * @param route The paid or failed notice route.
+   * @param notice Body of the notice.
+   * @returns The response body: the invoice state, or the problem.
+   */
+  async notify(
+    route: typeof RecordPaymentPaidRoute | typeof RecordPaymentFailedRoute,
+    notice: object,
+  ): Promise<unknown> {
+    const body = JSON.stringify(notice);
+    const id = this.noticeIds.next().toString();
+    const at = this.get(Clock).now();
+    const response = await this.anonymous().post(route.path, {
+      rawBody: body,
+      headers: {
+        'content-type': 'application/json',
+        'webhook-id': id,
+        'webhook-timestamp': String(Math.floor(at.getTime() / 1000)),
+        'webhook-signature': new StandardWebhooksScheme().sign(
+          BillingTestApp.PAYMENT_WEBHOOK_SECRET,
+          id,
+          at,
+          new TextEncoder().encode(body),
+        ),
+      },
+    });
+    return response.body;
   }
 
   /** A client of the billing internal API. */

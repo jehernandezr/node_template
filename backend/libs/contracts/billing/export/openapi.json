@@ -271,6 +271,91 @@
         "security": [{ "bearerAuth": [] }],
         "x-permissions": ["billing:read"]
       }
+    },
+    "/v1/billing/payment-notices/paid": {
+      "post": {
+        "callId": "billing.payment-notice.paid",
+        "description": "Marks an invoice as paid with the provider reference and the amount charged, which must be its total.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceStateResult" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: PLATFORM.VALIDATION.INVALID_INPUT, BILLING.INVOICE.NOT_FOUND, BILLING.INVOICE.INVALID_STATE, BILLING.INVOICE.AMOUNT_MISMATCH.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "PLATFORM.VALIDATION.INVALID_INPUT",
+          "BILLING.INVOICE.NOT_FOUND",
+          "BILLING.INVOICE.INVALID_STATE",
+          "BILLING.INVOICE.AMOUNT_MISMATCH"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MarkInvoicePaidInput" }
+            }
+          }
+        },
+        "x-webhook-source": "payment-provider"
+      }
+    },
+    "/v1/billing/payment-notices/failed": {
+      "post": {
+        "callId": "billing.payment-notice.failed",
+        "description": "Marks an invoice as failed after a declined charge.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceStateResult" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: PLATFORM.VALIDATION.INVALID_INPUT, BILLING.INVOICE.NOT_FOUND, BILLING.INVOICE.INVALID_STATE.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "PLATFORM.VALIDATION.INVALID_INPUT",
+          "BILLING.INVOICE.NOT_FOUND",
+          "BILLING.INVOICE.INVALID_STATE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkInvoiceFailedInput"
+              }
+            }
+          }
+        },
+        "x-webhook-source": "payment-provider"
+      }
     }
   },
   "components": {
@@ -1053,7 +1138,7 @@
           "status": { "$ref": "#/components/schemas/InvoiceStatus" }
         },
         "required": ["invoiceId", "status"],
-        "description": "Invoice status after the RPC."
+        "description": "Invoice status after the payment notice."
       },
       "InvoiceChange": {
         "type": "object",

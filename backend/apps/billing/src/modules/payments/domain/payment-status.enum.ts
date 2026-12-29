@@ -7,6 +7,6 @@ export enum PaymentStatus {
   Requested = 'requested',
   Approved = 'approved',
   Declined = 'declined',
-  /** The provider responds later; the result arrives through `mark-paid` or `mark-failed`. */
+  /** The provider responds later; the result arrives through a signed payment notice. */
   Pending = 'pending',
 }

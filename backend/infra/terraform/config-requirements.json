@@ -136,6 +136,7 @@
       "BILLING_GRACE_DAYS": "required",
       "BILLING_INVOICE_SERIES": "optional",
       "BILLING_PAYMENT_PROVIDER": "optional",
+      "BILLING_PAYMENT_WEBHOOK_SECRET": "optional",
       "BILLING_PLAN_CATALOG": "optional",
       "BILLING_TRIAL_DAYS": "required",
       "BILLING_TRIAL_PLAN": "required",

@@ -37,16 +37,14 @@ describe('billing internal RPCs', () => {
     );
   });
 
-  it.each([
-    ['closeAccount'],
-    ['markInvoicePaid'],
-    ['markInvoiceFailed'],
-    ['reconcilePayments'],
-  ] as const)('leaves %s without compensation and with a reason', (name) => {
-    const op = billingContract.rpcs[name];
-    expect(op.compensatedBy).toBe(Compensation.None);
-    expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
-  });
+  it.each([['closeAccount'], ['reconcilePayments']] as const)(
+    'leaves %s without compensation and with a reason',
+    (name) => {
+      const op = billingContract.rpcs[name];
+      expect(op.compensatedBy).toBe(Compensation.None);
+      expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
+    },
+  );
 
   it('compensates the sync and the finalize of a move with the abort', () => {
     expect(billingContract.rpcs.tenantMoveSync.compensatedBy).toBe(
@@ -73,39 +71,6 @@ describe('billing internal RPCs', () => {
         requested: 3,
       }).ok,
     ).toBe(true);
-  });
-
-  it('validates the input of the invoice payment', () => {
-    const { input } = billingContract.rpcs.markInvoicePaid;
-    const valid = {
-      tenantId: Ids.tenant,
-      invoiceId: Ids.item,
-      paidAt: Now,
-      reference: 'payment-2026-11-13',
-      amount: { amountMinor: 189_000, currency: 'COP' },
-    };
-    expect(validateContract(input, valid).ok).toBe(true);
-    expect(validateContract(input, { ...valid, reference: '' }).ok).toBe(false);
-    expect(validateContract(input, { ...valid, paidAt: 'yesterday' }).ok).toBe(
-      false,
-    );
-    expect(validateContract(input, { ...valid, tenantId: UuidV4 }).ok).toBe(
-      false,
-    );
-  });
-
-  it('validates the input of the invoice failure with an optional reason', () => {
-    const { input } = billingContract.rpcs.markInvoiceFailed;
-    const valid = {
-      tenantId: Ids.tenant,
-      invoiceId: Ids.item,
-      failedAt: Now,
-    };
-    expect(validateContract(input, valid).ok).toBe(true);
-    expect(
-      validateContract(input, { ...valid, reason: 'Tarjeta rechazada' }).ok,
-    ).toBe(true);
-    expect(validateContract(input, { ...valid, reason: '' }).ok).toBe(false);
   });
 
   it('pages the invoices of a tenant with their issue and payment dates', () => {

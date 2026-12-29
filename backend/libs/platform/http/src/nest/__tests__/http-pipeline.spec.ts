@@ -322,6 +322,21 @@ describe('HTTP pipeline', () => {
       );
     });
 
+    it('runs the handler in the tenant the signed body names', async () => {
+      const tenantId = ids.next().toString();
+
+      const response = await app.client.post(
+        '/v1/webhooks/gateway',
+        signed(
+          ids.next().toString(),
+          JSON.stringify({ event: 'payment.tenant', tenantId }),
+        ),
+      );
+
+      expect(response.status).toBe(204);
+      expect(app.app.get(GatewayEventsController).tenants).toContain(tenantId);
+    });
+
     it('answers 401 to a replayed, tampered, stale or unsigned request', async () => {
       const id = ids.next().toString();
       const request = signed(id, '{"event":"payment.approved"}');

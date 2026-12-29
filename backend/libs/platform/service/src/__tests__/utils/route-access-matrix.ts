@@ -1,4 +1,8 @@
-import { PlatformErrorCode, type RouteDefinition } from '@contracts/platform';
+import {
+  AccessKind,
+  PlatformErrorCode,
+  type RouteDefinition,
+} from '@contracts/platform';
 import type {
   HttpTestClient,
   HttpTestResponse,
@@ -32,7 +36,8 @@ export interface RouteAccessSubject {
 
 /**
  * The access matrix every service runs on its public routes: 401 without a token, 403 to a member without the route's
- * permissions, and a success for a member with exactly them. Each route gets its own member, because a service caches
+ * permissions, and a success for a member with exactly them. A signed webhook route only gets the 401: a token never
+ * opens it. Each route gets its own member, because a service caches
  * access by permission version and does not request it again; the member without permissions ends in `ff`, past any
  * route index.
  */
@@ -44,11 +49,14 @@ export class RouteAccessMatrix {
   /** Declares the `access matrix` tests in the current suite. */
   describe(): void {
     const { subject } = this;
-    const routes = subject.routes.map(
+    const all = subject.routes.map(
       (route, index) => [route.id, route, index] as const,
     );
+    const routes = all.filter(
+      ([, route]) => route.access.kind !== AccessKind.Signed,
+    );
     describe('access matrix', () => {
-      it.each(routes)('%s answers 401 without a token', async (_id, route) => {
+      it.each(all)('%s answers 401 without a token', async (_id, route) => {
         const response = await subject.call(subject.anonymous(), route);
 
         expect(response.status).toBe(401);

@@ -7,9 +7,13 @@ import {
 } from '@contracts/platform';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
 import { billingContract } from '../contract.ts';
-import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.ts';
+import {
+  BillingErrorCode,
+  BillingRoute,
+  BillingWebhookSource,
+} from '../enums/identifiers.enum.ts';
 import { InvoiceStatus, UsageMetric } from '../enums/billing.enum.ts';
-import { Ids, Invoice, Subscription, UuidV4 } from './utils/fixtures.ts';
+import { Ids, Invoice, Now, Subscription, UuidV4 } from './utils/fixtures.ts';
 
 const cases = [
   {
@@ -85,6 +89,60 @@ describe('billing routes', () => {
       }
     },
   );
+
+  it.each([
+    [
+      billingContract.routes.recordPaymentPaid,
+      '/v1/billing/payment-notices/paid',
+    ],
+    [
+      billingContract.routes.recordPaymentFailed,
+      '/v1/billing/payment-notices/failed',
+    ],
+  ] as const)(
+    'takes %#: a notice signed by the payment provider',
+    (route, path) => {
+      expect(route.method).toBe(HttpMethod.Post);
+      expect(route.path).toBe(path);
+      expect(route.access).toEqual({
+        kind: AccessKind.Signed,
+        source: BillingWebhookSource.PaymentProvider,
+      });
+    },
+  );
+
+  it('validates the payment notice', () => {
+    const { request: input } = billingContract.routes.recordPaymentPaid;
+    const valid = {
+      tenantId: Ids.tenant,
+      invoiceId: Ids.item,
+      paidAt: Now,
+      reference: 'payment-2026-11-13',
+      amount: { amountMinor: 189_000, currency: 'COP' },
+    };
+    expect(validateContract(input, valid).ok).toBe(true);
+    expect(validateContract(input, { ...valid, reference: '' }).ok).toBe(false);
+    expect(validateContract(input, { ...valid, paidAt: 'yesterday' }).ok).toBe(
+      false,
+    );
+    expect(validateContract(input, { ...valid, tenantId: UuidV4 }).ok).toBe(
+      false,
+    );
+  });
+
+  it('validates the failure notice with an optional reason', () => {
+    const { request: input } = billingContract.routes.recordPaymentFailed;
+    const valid = {
+      tenantId: Ids.tenant,
+      invoiceId: Ids.item,
+      failedAt: Now,
+    };
+    expect(validateContract(input, valid).ok).toBe(true);
+    expect(
+      validateContract(input, { ...valid, reason: 'Tarjeta rechazada' }).ok,
+    ).toBe(true);
+    expect(validateContract(input, { ...valid, reason: '' }).ok).toBe(false);
+  });
 
   it('uses every BillingRoute value exactly once', () => {
     const used = Object.values(billingContract.routes).map((r) => r.id);

@@ -60,7 +60,10 @@ export const ReceiveGatewayEventRoute = defineRoute({
   id: 'demo.gateway-events.receive',
   method: HttpMethod.Post,
   path: '/v1/webhooks/gateway',
-  request: z.strictObject({ event: z.string() }),
+  request: z.strictObject({
+    event: z.string(),
+    tenantId: z.string().optional(),
+  }),
   successStatus: 204,
   access: Access.signed('gateway'),
   description:

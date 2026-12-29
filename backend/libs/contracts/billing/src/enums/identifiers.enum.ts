@@ -18,6 +18,13 @@ export enum BillingRoute {
   ChangePlan = 'billing.subscription.change-plan',
   ListInvoices = 'billing.invoice.list',
   GetInvoice = 'billing.invoice.get',
+  RecordPaymentPaid = 'billing.payment-notice.paid',
+  RecordPaymentFailed = 'billing.payment-notice.failed',
+}
+
+/** Senders of the signed webhooks billing accepts. */
+export enum BillingWebhookSource {
+  PaymentProvider = 'payment-provider',
 }
 
 /** Identifiers of the billing internal RPCs. */
@@ -27,8 +34,6 @@ export enum BillingRpc {
   GetEntitlements = 'billing.entitlements.get.v1',
   CheckQuota = 'billing.quotas.check.v1',
   SummarizeUsage = 'billing.usage.summary.v1',
-  MarkInvoicePaid = 'billing.invoices.mark-paid.v1',
-  MarkInvoiceFailed = 'billing.invoices.mark-failed.v1',
   ListInvoiceChanges = 'billing.invoices.list-changes.v1',
   TenantMoveSync = 'billing.tenant-move.sync.v1',
   TenantMoveFinalize = 'billing.tenant-move.finalize.v1',
