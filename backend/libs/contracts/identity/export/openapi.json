@@ -5523,7 +5523,8 @@
             "minLength": 1,
             "maxLength": 2048,
             "pattern": "^https?:\\/\\/"
-          }
+          },
+          "deviceId": { "type": "string", "minLength": 1, "maxLength": 512 }
         },
         "required": ["status"],
         "description": "Result of a sign-in or of an MFA verification."

@@ -113,6 +113,12 @@ export class VerifyMfaUseCase {
       mfaVerifiedAt: now,
       client: pending.client,
     });
-    return SignInResponses.authenticated(session, this.deployment.location());
+    return SignInResponses.authenticated(
+      session,
+      this.deployment.location(),
+      devicePublicKey === undefined || deviceId === undefined
+        ? undefined
+        : await this.devices.issueDeviceId(pending.user, deviceId),
+    );
   }
 }

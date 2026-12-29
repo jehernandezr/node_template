@@ -16,4 +16,10 @@ final class DemoDeviceKey implements DeviceKeyPort {
   Future<List<int>> sign(List<int> data) async => [
     for (final byte in data) byte ^ 0xFF,
   ];
+
+  @override
+  Future<String?> deviceId() async => 'demo-device';
+
+  @override
+  Future<void> rememberDeviceId(String deviceId) async {}
 }

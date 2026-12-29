@@ -1,4 +1,5 @@
 import 'package:api/api.dart';
+import 'package:contracts/contracts.dart' show DeviceSignatureFields;
 
 import 'enums.dart';
 import 'user_session.dart';
@@ -24,6 +25,7 @@ final class ShellServices {
     this._backofficeApi,
     this.onSignOut,
     this.onStepUp,
+    this.onSignDevice,
   }) : _api = api {
     if (mode == ShellMode.live && api == null) {
       throw ArgumentError.notNull('api');
@@ -47,6 +49,14 @@ final class ShellServices {
   /// Callback behind [requestStepUp]. Null means there is no step-up flow and
   /// [requestStepUp] returns false.
   final Future<bool> Function()? onStepUp;
+
+  /// Callback behind [signDeviceRequest]. Null means the platform has no
+  /// device key.
+  final Future<DeviceSignatureFields?> Function(
+    String action,
+    List<String> bound,
+  )?
+  onSignDevice;
 
   /// Client of the API, signed with the session.
   ///
@@ -76,4 +86,12 @@ final class ShellServices {
   /// (and, with a real session, the tokens), so `AccessRule.mfa` rules pass.
   /// Returns false when the user cancels or the shell has no step-up flow.
   Future<bool> requestStepUp() => onStepUp?.call() ?? Future<bool>.value(false);
+
+  /// Signs the request [action] of this device, covering the [bound] values,
+  /// with its key. Null when the platform has no device key or the device
+  /// was never registered.
+  Future<DeviceSignatureFields?> signDeviceRequest(
+    String action, [
+    List<String> bound = const [],
+  ]) => onSignDevice?.call(action, bound) ?? Future.value();
 }

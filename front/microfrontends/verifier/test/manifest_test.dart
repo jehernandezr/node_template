@@ -35,8 +35,8 @@ Set<String> _eagerFiles(String entry) {
 void main() {
   test('manifest id, platform and menu', () {
     expect(verifierManifest.id, const MicrofrontendId('verifier'));
-    expect(verifierManifest.modes, {ShellMode.demo});
-    expect(verifierManifest.platforms, {AppPlatform.mobile});
+    expect(verifierManifest.modes, {ShellMode.demo, ShellMode.live});
+    expect(verifierManifest.platforms, {AppPlatform.mobile, AppPlatform.web});
     expect(verifierManifest.menu.single.path, '/verifier');
   });
 

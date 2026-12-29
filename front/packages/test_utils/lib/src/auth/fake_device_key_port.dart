@@ -10,6 +10,16 @@ class FakeDeviceKeyPort implements DeviceKeyPort {
   /// How many signatures were requested.
   int signCount = 0;
 
+  /// Id the server gave the device, or null before its registration.
+  String? rememberedId;
+
+  @override
+  Future<String?> deviceId() async => rememberedId;
+
+  @override
+  Future<void> rememberDeviceId(String deviceId) async =>
+      rememberedId = deviceId;
+
   @override
   Future<List<int>> publicKey() async => _publicKey;
 

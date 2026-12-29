@@ -9,6 +9,8 @@ environment:
 dependencies:
   auth:
     path: ../../packages/auth
+  api:
+    path: ../../packages/api
   contracts:
     path: ../../packages/contracts
   flutter:

@@ -116,9 +116,14 @@ describe('VerifyMfa', () => {
     await expect(
       harness.verifyMfa.execute({ mfaToken, challengeId, code: '000000x' }),
     ).rejects.toMatchObject({ code: IdentityErrorCode.MfaCodeInvalid });
-    await expect(
-      harness.verifyMfa.execute({ mfaToken, challengeId, code }),
-    ).resolves.toMatchObject({ status: SignInStatus.Authenticated });
+    const response = await harness.verifyMfa.execute({
+      mfaToken,
+      challengeId,
+      code,
+    });
+
+    expect(response).toMatchObject({ status: SignInStatus.Authenticated });
+    expect(response).not.toHaveProperty('deviceId');
   });
 
   it('registers the new device and binds the session to it', async () => {
@@ -131,7 +136,7 @@ describe('VerifyMfa', () => {
       PendingPurpose.SignIn,
     );
 
-    await harness.verifyMfa.execute({
+    const response = await harness.verifyMfa.execute({
       mfaToken,
       challengeId,
       code,
@@ -141,6 +146,9 @@ describe('VerifyMfa', () => {
     const [device] = await harness.devices.verifiers(USER);
     expect(device).toBeDefined();
     expect(harness.sessions.created[0]?.deviceId).toBe(device?.id);
+    expect(response.deviceId).toBe(
+      await harness.devices.issueDeviceId(USER, device?.id ?? ''),
+    );
   });
 
   it('cancels a pending recovery without a device once the user proves a second factor', async () => {

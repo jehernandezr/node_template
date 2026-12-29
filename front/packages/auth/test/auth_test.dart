@@ -118,8 +118,13 @@ void main() {
     expect(repo.lastChallengeRequest?.method, MfaFactor.deviceOtp);
     expect(manager.state, AuthState.signedOut);
 
-    repo.verifyResult = authenticated(
+    final opened = authenticated(
       tokens('access-2', t0.add(const Duration(minutes: 15))),
+    );
+    repo.verifyResult = SignInResponse(
+      status: opened.status,
+      tokens: opened.tokens,
+      deviceId: 'dv1_device',
     );
     final second = await manager.verifyMfa(
       mfaToken: 'mfa-1',
@@ -138,6 +143,7 @@ void main() {
     expect(MfaVerifyRequestSchema.validate(repo.lastVerify!.toJson()), isEmpty);
     expect(store.sessionToken, 'session-access-2');
     expect(manager.state, AuthState.signedIn);
+    expect(await keys.deviceId(), 'dv1_device');
   });
 
   test('concurrent refresh calls share one request', () async {

@@ -15,12 +15,11 @@ import 'src/shared/constants/verifier_constants.dart';
 /// It is not public: the verifier approves login attempts of the signed-in
 /// user, so it needs a session. The repository is created by the deferred
 /// screen from the identity's scope, so each user and tenant has its own.
-/// Demo only: login challenges have no contract yet.
+/// In live mode it pulls the approvals of this device, signed with its key.
 final MicrofrontendManifest verifierManifest = MicrofrontendManifest(
   id: verifierId,
-  platforms: {AppPlatform.mobile},
+  platforms: {AppPlatform.mobile, AppPlatform.web},
   access: AccessRule.authenticated(),
-  modes: const {ShellMode.demo},
   menu: const [
     MenuEntry(
       label: verifierMenuLabel,
