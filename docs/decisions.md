@@ -107,6 +107,7 @@ Second pass, the same day, contrasting each finding against the code again:
 Fixes, in that order:
 
 - Stale docs and configuration: the ARCHITECTURE sentences, the tasks, billing, notifications and verifier READMEs and code docs are current; the rule table gives `claude.code.15`, `claude.git.4` and `claude.git.5` their checks (ceiling 489); `backend/.env.example` names every configuration variable and `env-example.spec.ts` keeps it so, and `tracked-files.spec.mjs` fails on a tracked `.env` file. The `signing-keys` one-off task stays out of the configuration coverage: it reads two variables, and `service-base.tftest.hcl` already asserts its exact environment.
+- Sign-in pages: the shell adds sign-up with the emailed verification code and password reset, linked from the login, over `SignUpFlow` and `PasswordResetFlow` in `auth`. Passkey sign-in waits for WebAuthn; invitations and tenant switching come next.
 
 ## Working agreements
 

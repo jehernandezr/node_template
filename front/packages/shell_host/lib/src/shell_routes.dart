@@ -7,9 +7,12 @@ import 'package:utils/utils.dart';
 import 'demo_profiles.dart';
 import 'pages/forbidden_page.dart';
 import 'pages/login_page.dart';
+import 'pages/password_reset_page.dart';
+import 'pages/sign_up_page.dart';
 import 'pages/step_up_page.dart';
 
-/// The shell's own routes: root, login, forbidden and step-up.
+/// The shell's own routes: root, login, forbidden, step-up, sign-up and
+/// password reset.
 final class ShellRoutes {
   /// Routes of the shell over its manifests and session.
   ShellRoutes({
@@ -32,13 +35,15 @@ final class ShellRoutes {
   final Clock _clock;
   final IdentityConnection? _connection;
 
-  /// The four routes, in this order: root, login, forbidden, step-up. Throws
-  /// [StateError] when the paths have no step-up page.
+  /// The routes, in this order: root, login, forbidden, step-up, sign-up and
+  /// password reset. The last two exist only with the identity connection. Throws [StateError] when the paths have no
+  /// step-up page.
   List<RouteBase> build() {
     final stepUpPath = _paths.stepUp;
     if (stepUpPath == null) {
       throw StateError('ShellRoutes needs a step-up path');
     }
+    final connection = _connection;
     return <RouteBase>[
       GoRoute(path: '/', redirect: (context, state) => _navigator.landing()),
       GoRoute(
@@ -46,6 +51,7 @@ final class ShellRoutes {
         builder: (context, state) => LoginPage(
           session: _session,
           demoProfiles: _demoProfiles,
+          paths: _paths,
           from: state.uri.queryParameters['from'],
           connection: _connection,
         ),
@@ -66,6 +72,20 @@ final class ShellRoutes {
           connection: _connection,
         ),
       ),
+      if (connection != null) ...[
+        GoRoute(
+          path: _paths.signUp,
+          builder: (context, state) =>
+              SignUpPage(connection: connection, loginPath: _paths.login),
+        ),
+        GoRoute(
+          path: _paths.passwordReset,
+          builder: (context, state) => PasswordResetPage(
+            connection: connection,
+            loginPath: _paths.login,
+          ),
+        ),
+      ],
     ];
   }
 }

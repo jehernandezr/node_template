@@ -261,6 +261,102 @@ abstract class AppLocalizations {
   /// **'Verificar'**
   String get mfaVerify;
 
+  /// No description provided for @signInDisplayName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get signInDisplayName;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get signUpAction;
+
+  /// No description provided for @signUpLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta? Crea una'**
+  String get signUpLink;
+
+  /// No description provided for @signUpCodeMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un código a {email}. Escríbelo para confirmar tu correo.'**
+  String signUpCodeMessage(String email);
+
+  /// No description provided for @signUpResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar otro código'**
+  String get signUpResend;
+
+  /// No description provided for @signUpResent.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un código nuevo.'**
+  String get signUpResent;
+
+  /// No description provided for @signUpDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo está confirmado. Ya puedes entrar.'**
+  String get signUpDone;
+
+  /// No description provided for @passwordResetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer contraseña'**
+  String get passwordResetTitle;
+
+  /// No description provided for @passwordResetLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get passwordResetLink;
+
+  /// No description provided for @passwordResetAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get passwordResetAction;
+
+  /// No description provided for @passwordResetCodeMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo tiene una cuenta, te enviamos un código. Escríbelo con tu nueva contraseña.'**
+  String get passwordResetCodeMessage;
+
+  /// No description provided for @passwordResetNewPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get passwordResetNewPassword;
+
+  /// No description provided for @passwordResetConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get passwordResetConfirm;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña cambió. Entra con la nueva.'**
+  String get passwordResetDone;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a entrar'**
+  String get backToSignIn;
+
   /// No description provided for @goHome.
   ///
   /// In es, this message translates to:

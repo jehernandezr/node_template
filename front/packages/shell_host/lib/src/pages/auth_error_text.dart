@@ -2,11 +2,12 @@ import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-/// Message of the last error of a flow, or nothing. Announced as it appears,
+/// Message of the last error of a sign-in, step-up or account flow, or
+/// nothing. Announced as it appears,
 /// so a failed code is heard without moving focus.
-class MfaErrorText extends StatelessWidget {
+class AuthErrorText extends StatelessWidget {
   /// Shows the message of the error [code], if any.
-  const MfaErrorText({super.key, required this.textKey, required this.code});
+  const AuthErrorText({super.key, required this.textKey, required this.code});
 
   /// Key of the text, for tests.
   final Key textKey;

@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../demo_profiles.dart';
 import '../return_location.dart';
+import 'auth_page_frame.dart';
 import 'sign_in_form.dart';
 
 /// Sign-in page. Signing in opens the session and returns to [from].
@@ -19,6 +20,7 @@ class LoginPage extends StatelessWidget {
     super.key,
     required this.session,
     required this.demoProfiles,
+    required this.paths,
     this.from,
     this.connection,
   });
@@ -28,6 +30,9 @@ class LoginPage extends StatelessWidget {
 
   /// Profiles offered in demo mode, in order.
   final List<DemoProfile> demoProfiles;
+
+  /// Shell pages, for the sign-up and password reset links.
+  final ShellPaths paths;
 
   /// Location the user was heading to, from the `from` query parameter.
   final String? from;
@@ -43,65 +48,58 @@ class LoginPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final connection = this.connection;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.actionSignIn,
-                    style: theme.textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  if (connection != null) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    SignInForm(
-                      connection: connection,
-                      onSignedIn: () => _returnToDestination(context),
-                    ),
-                  ] else ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l10n.demoModeTitle,
-                      style: theme.textTheme.titleMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.demoModeHint,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    for (final (index, profile) in demoProfiles.indexed) ...[
-                      if (index > 0) const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        key: ValueKey('demo-sign-in-${profile.name}'),
-                        label: profile.label(l10n),
-                        variant: index == 0
-                            ? AppButtonVariant.primary
-                            : AppButtonVariant.secondary,
-                        onPressed: () {
-                          session.value = profile.session();
-                          _returnToDestination(context);
-                        },
-                      ),
-                    ],
-                  ],
-                ],
-              ),
-            ),
+    return AuthPageFrame(
+      title: l10n.actionSignIn,
+      children: [
+        if (connection != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          SignInForm(
+            connection: connection,
+            onSignedIn: () => _returnToDestination(context),
           ),
-        ),
-      ),
+          const SizedBox(height: AppSpacing.md),
+          TextButton(
+            key: const ValueKey('sign-in-password-reset'),
+            onPressed: () => GoRouter.of(context).go(paths.passwordReset),
+            child: Text(l10n.passwordResetLink),
+          ),
+          TextButton(
+            key: const ValueKey('sign-in-sign-up'),
+            onPressed: () => GoRouter.of(context).go(paths.signUp),
+            child: Text(l10n.signUpLink),
+          ),
+        ] else ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.demoModeTitle,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.demoModeHint,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (final (index, profile) in demoProfiles.indexed) ...[
+            if (index > 0) const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              key: ValueKey('demo-sign-in-${profile.name}'),
+              label: profile.label(l10n),
+              variant: index == 0
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.secondary,
+              onPressed: () {
+                session.value = profile.session();
+                _returnToDestination(context);
+              },
+            ),
+          ],
+        ],
+      ],
     );
   }
 }
