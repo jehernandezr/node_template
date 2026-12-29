@@ -278,9 +278,6 @@ class AccountLocalizationsEs extends AccountLocalizations {
   }
 
   @override
-  String get evidenceStoredLabel => 'Comprobante guardado';
-
-  @override
   String get profileRename => 'Cambiar nombre';
 
   @override
@@ -348,4 +345,13 @@ class AccountLocalizationsEs extends AccountLocalizations {
   @override
   String get accountDeleteMessage =>
       'Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer.';
+
+  @override
+  String get readDocument => 'Leer documento';
+
+  @override
+  String get downloadEvidence => 'Descargar comprobante';
+
+  @override
+  String get linkCopied => 'Enlace copiado al portapapeles';
 }

@@ -1,4 +1,4 @@
-import '../enums/reports_enums.dart';
+import 'package:ui/ui.dart' show SaveOutcome;
 
 /// A report file the user can now take: its name and where it went.
 final class SavedReport {
@@ -9,5 +9,5 @@ final class SavedReport {
   final String fileName;
 
   /// How it was saved.
-  final ReportSaveOutcome outcome;
+  final SaveOutcome outcome;
 }

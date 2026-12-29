@@ -1,11 +1,12 @@
 {
   "@@locale": "es",
-
   "overviewTitle": "Mi cuenta",
   "organizationLine": "Organización: {tenantName}",
   "@organizationLine": {
     "placeholders": {
-      "tenantName": {"type": "String"}
+      "tenantName": {
+        "type": "String"
+      }
     }
   },
   "manageSection": "Administrar",
@@ -16,47 +17,56 @@
   "securityLinkMessage": "Verificación en dos pasos, passkeys y códigos de recuperación.",
   "agreementsLinkTitle": "Acuerdos",
   "agreementsLinkMessage": "Términos, consentimientos y documentos firmados.",
-
-
   "loadError": "No pudimos cargar esta información.",
   "versionLabel": "Versión {version}",
   "@versionLabel": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "createdOnLabel": "Creada el {date}",
   "@createdOnLabel": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "acceptedOnLabel": "Aceptado el {date}",
   "@acceptedOnLabel": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "deadlineLabel": "Plazo hasta {date}",
   "@deadlineLabel": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "trustedUntilLabel": "Confiable hasta {date}",
   "@trustedUntilLabel": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "noTrustDate": "Sin fecha de confianza",
   "lastSeenLabel": "Última actividad: {dateTime}",
   "@lastSeenLabel": {
     "placeholders": {
-      "dateTime": {"type": "String"}
+      "dateTime": {
+        "type": "String"
+      }
     }
   },
-
   "sessionsTitle": "Sesiones activas",
   "sessionCurrent": "Actual",
   "sessionClose": "Cerrar sesión",
@@ -65,25 +75,27 @@
   "othersClosed": "Sesiones cerradas: {count}.",
   "@othersClosed": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sessionsEmptyTitle": "No hay sesiones activas",
   "sessionsEmptyMessage": "Cuando inicies sesión en un dispositivo aparecerá aquí.",
-
   "devicesTitle": "Dispositivos",
   "verifierBadge": "Verificador",
   "deviceRemove": "Quitar",
   "deviceRemoved": "Confianza del dispositivo retirada.",
   "devicesEmptyTitle": "No hay dispositivos de confianza",
   "devicesEmptyMessage": "Los dispositivos en los que confías para verificar tu identidad aparecerán aquí.",
-
   "securityTitle": "Seguridad",
   "mfaTitle": "Verificación en dos pasos",
   "mfaEnabled": "Activa. Método: {method}",
   "@mfaEnabled": {
     "placeholders": {
-      "method": {"type": "String"}
+      "method": {
+        "type": "String"
+      }
     }
   },
   "mfaDisabled": "Inactiva. Activa la verificación en dos pasos.",
@@ -97,7 +109,6 @@
   "recoveryRegenerated": "Códigos de recuperación regenerados.",
   "recoveryCodesTitle": "Nuevos códigos de recuperación",
   "recoveryCodesNotice": "Guárdalos en un lugar seguro. Los códigos anteriores ya no funcionan.",
-
   "agreementsTitle": "Acuerdos",
   "pendingSection": "Pendientes",
   "acceptedSection": "Aceptados",
@@ -109,30 +120,31 @@
   "reviewDialogMessage": "Versión {version}. Al aceptar confirmas que revisaste este documento.",
   "@reviewDialogMessage": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "agreementAccepted": "Acuerdo aceptado.",
   "pendingEmptyTitle": "No tienes acuerdos pendientes",
   "acceptedEmptyMessage": "Todavía no has aceptado acuerdos.",
-
   "platformIos": "iOS",
   "platformAndroid": "Android",
   "platformWeb": "Web",
   "platformMacos": "macOS",
   "platformWindows": "Windows",
   "platformLinux": "Linux",
-
   "factorDeviceOtp": "Dispositivo verificador",
   "factorEmailOtp": "Código por correo",
   "factorTotp": "App de autenticación",
   "factorRecoveryCode": "Código de recuperación",
   "factorPasskey": "Passkey",
-
   "codeDialogMessage": "Te enviamos un código de 6 dígitos por correo. Escríbelo para aceptar la versión {version}.",
   "@codeDialogMessage": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "codeLabel": "Código",
@@ -142,17 +154,20 @@
   "withdrawDialogMessage": "Dejarás de dar tu consentimiento a «{title}» desde ahora.",
   "@withdrawDialogMessage": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "agreementWithdrawn": "Consentimiento retirado.",
   "withdrawnOnLabel": "Retirado el {date}",
   "@withdrawnOnLabel": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-  "evidenceStoredLabel": "Comprobante guardado",
   "profileRename": "Cambiar nombre",
   "profileNameLabel": "Nombre",
   "profileRenamed": "Nombre actualizado",
@@ -161,7 +176,9 @@
   "emailCodeMessage": "Te enviamos un código de 6 dígitos a {email}. Escríbelo para confirmar el cambio.",
   "@emailCodeMessage": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "emailChanged": "Correo actualizado",
@@ -175,7 +192,9 @@
   "totpSetupMessage": "Agrega esta clave en tu app de autenticación y escribe el código de 6 dígitos que muestra: {secret}",
   "@totpSetupMessage": {
     "placeholders": {
-      "secret": {"type": "String"}
+      "secret": {
+        "type": "String"
+      }
     }
   },
   "totpEnabled": "App de autenticación activada",
@@ -183,5 +202,8 @@
   "totpRemoveMessage": "Sus códigos dejarán de servir para entrar.",
   "totpRemoved": "App de autenticación quitada",
   "accountDelete": "Eliminar cuenta",
-  "accountDeleteMessage": "Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer."
+  "accountDeleteMessage": "Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer.",
+  "readDocument": "Leer documento",
+  "downloadEvidence": "Descargar comprobante",
+  "linkCopied": "Enlace copiado al portapapeles"
 }

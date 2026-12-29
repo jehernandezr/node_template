@@ -85,6 +85,9 @@ enum AccountOperation {
   /// Accepting an agreement.
   acceptAgreement,
 
+  /// Getting the download link of a stored file.
+  fileLink,
+
   /// Emailing a code to accept an agreement.
   sendAgreementCode,
 

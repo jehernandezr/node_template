@@ -6,12 +6,11 @@ import 'package:mf_reports/src/data/fake_reports_repository.dart';
 import 'package:mf_reports/src/data/reports_repository.dart';
 import 'package:mf_reports/src/screens/screens.dart';
 import 'package:mf_reports/src/shared/constants/reports_paths.dart';
-import 'package:mf_reports/src/shared/enums/reports_enums.dart';
 import 'package:mf_reports/src/shared/enums/reports_operation.dart';
 import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
+import 'package:ui/ui.dart' show SaveOutcome;
 
-import '../utils/recording_file_saver.dart';
 import '../utils/reports_test_app.dart';
 import '../utils/run_fixtures.dart';
 import '../utils/scripted_reports_repository.dart';
@@ -67,7 +66,7 @@ void main() {
       await tester.tap(find.byTooltip(_es.download));
       await tester.pumpAndSettle();
 
-      expect(saver.saved.single.fileName, 'tasks_by_status.csv');
+      expect(saver.savedFiles.single, 'tasks_by_status.csv');
       expect(find.text(_es.downloaded('tasks_by_status.csv')), findsOneWidget);
     });
 
@@ -78,7 +77,7 @@ void main() {
           tester,
           FakeReportsRepository(),
           runId: _ready.id,
-          saver: RecordingFileSaver(outcome: ReportSaveOutcome.copied),
+          saver: RecordingFileSaver(outcome: SaveOutcome.copied),
         );
         await tester.pumpAndSettle();
 

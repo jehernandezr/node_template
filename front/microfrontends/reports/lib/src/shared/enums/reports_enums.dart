@@ -26,13 +26,3 @@ enum RunProgress {
   /// Failed or expired: there is nothing to download.
   ended,
 }
-
-/// Where a download ended up.
-enum ReportSaveOutcome {
-  /// The browser saved the file.
-  downloaded,
-
-  /// The platform has no files to save into: the content went to the
-  /// clipboard.
-  copied,
-}

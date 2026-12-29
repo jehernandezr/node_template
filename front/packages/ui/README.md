@@ -49,6 +49,10 @@ The app must provide `AppLocalizations` from `i18n`.
 - `context.localeTag`: the BCP 47 tag of the locale in use.
 - `context.statusColors`: the `StatusColors` of the current theme.
 
+## Files
+
+- `FileSaver`: puts a text file (`saveText`) or the download link of a stored file (`openLink`) where the user can take it, and answers a `SaveOutcome`. `PlatformFileSaver` downloads the file or opens the link in a new tab in the browser, and copies the content or the link to the clipboard elsewhere, since the app has no folder of its own.
+
 ## State
 
 - `AsyncValue`: loading, data or error. `guard` runs a load and `when` folds it.
