@@ -15,7 +15,9 @@ Own texts live in `lib/src/l10n/` (`app_es.arb` template and `app_en.arb`) and a
 
 `AssistantRepository` (`lib/src/data/`) defines `ask` as `Stream<AssistantChunk>`: text in chunks, an optional `ToolConfirmationRequest` that pauses the stream until the user confirms or rejects, and an `AssistantFinalChunk` with citations and token usage. Errors arrive as `ApiErrorException` (`contracts` package) with the API's `ProblemDetails`: code and traceId.
 
-`AssistantData.repository` is a `RepositoryBinding.demoOnly` that provides a `FakeAssistantRepository` with a `DemoBehavior` of 300 ms latency. The fake simulates SSE and its `DemoBehavior` allows programming latency and failures per `AssistantOperation` (list, create, load history and ask). `chunkDelay` only sets the pace of the fragments of an answer.
+`AssistantData.repository` provides `ApiAssistantRepository` in live mode and a `FakeAssistantRepository` with a `DemoBehavior` of 300 ms latency in demo mode.
+
+`ApiAssistantRepository` calls `POST /v1/assistant/answers` (tasks). The server keeps no conversations, so the repository keeps them in memory for the identity's scope: a conversation is untitled until its first question, each question carries the newest earlier exchanges (`TasksLimits.historyMax`) and only an answer that arrives joins them. The API answers in one response, so `ask` emits the text as one chunk and a final chunk with the cited tasks and no token usage. The fake simulates SSE and its `DemoBehavior` allows programming latency and failures per `AssistantOperation` (list, create, load history and ask). `chunkDelay` only sets the pace of the fragments of an answer.
 
 Depending on the word in the message, the fake answers like this:
 

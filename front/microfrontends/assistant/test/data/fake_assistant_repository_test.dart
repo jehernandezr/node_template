@@ -44,8 +44,8 @@ void main() {
       await tester.pump();
 
       expect(finalChunk!.citations, hasLength(2));
-      expect(finalChunk!.usage.input, 412);
-      expect(finalChunk!.usage.output, 48);
+      expect(finalChunk!.usage!.input, 412);
+      expect(finalChunk!.usage!.output, 48);
       expect(done, isTrue);
     });
 

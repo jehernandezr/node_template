@@ -5,9 +5,9 @@ import '../shared/types/assistant_types.dart';
 
 /// Access to conversations and to the streamed answers of the assistant.
 ///
-/// The production implementation will call the API (SSE for [ask]); the
-/// backend has no assistant contract yet, so only the fake exists. The UI only
-/// depends on this interface.
+/// `ApiAssistantRepository` calls the tasks assistant API and
+/// `FakeAssistantRepository` scripts the demo. The UI only depends on this
+/// interface.
 ///
 /// The scope disposes the repository when the identity changes. [dispose]
 /// must cancel every answer in progress, so nothing of one user reaches the
