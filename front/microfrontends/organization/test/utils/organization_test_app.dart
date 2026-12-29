@@ -23,6 +23,7 @@ final class OrganizationTestApp {
     Permission.identityMembersRead,
     Permission.identityMembersManage,
     Permission.identityInvitationsManage,
+    Permission.identityServiceAccountsManage,
     Permission.identityTenantManage,
   ]).build();
 

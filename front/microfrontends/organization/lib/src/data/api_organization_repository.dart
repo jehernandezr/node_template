@@ -115,6 +115,82 @@ final class ApiOrganizationRepository implements OrganizationRepository {
       client.send(IdentityRoutes.deleteRole, DeleteRoleRequest(roleId: roleId));
 
   @override
+  Future<List<ServiceAccountSummary>> listServiceAccounts() => _collect((
+    query,
+  ) async {
+    final page = await client.send(IdentityRoutes.listServiceAccounts, query);
+    return (items: page.items, next: page.nextCursor);
+  });
+
+  @override
+  Future<void> createServiceAccount(
+    String name,
+    List<Permission> permissions,
+  ) async {
+    await client.send(
+      IdentityRoutes.createServiceAccount,
+      CreateServiceAccountRequest(name: name, permissions: permissions),
+    );
+  }
+
+  @override
+  Future<void> updateServiceAccount(
+    String accountId,
+    String name,
+    List<Permission> permissions,
+  ) async {
+    await client.send(
+      IdentityRoutes.updateServiceAccount,
+      UpdateServiceAccountRequest(
+        serviceAccountId: accountId,
+        name: name,
+        permissions: permissions,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteServiceAccount(String accountId) => client.send(
+    IdentityRoutes.deleteServiceAccount,
+    DeleteServiceAccountRequest(serviceAccountId: accountId),
+  );
+
+  @override
+  Future<List<ApiKeySummary>> listApiKeys(String accountId) =>
+      _collect((query) async {
+        final page = await client.send(
+          IdentityRoutes.listApiKeys,
+          ListApiKeysRequest(
+            serviceAccountId: accountId,
+            limit: query.limit,
+            after: query.after,
+          ),
+        );
+        return (items: page.items, next: page.nextCursor);
+      });
+
+  @override
+  Future<CreatedApiKey> createApiKey(
+    String accountId,
+    ApiKeyEnvironment environment,
+  ) => client.send(
+    IdentityRoutes.createApiKey,
+    CreateApiKeyRequest(serviceAccountId: accountId, environment: environment),
+  );
+
+  @override
+  Future<CreatedApiKey> rotateApiKey(String apiKeyId) => client.send(
+    IdentityRoutes.rotateApiKey,
+    RotateApiKeyRequest(apiKeyId: apiKeyId),
+  );
+
+  @override
+  Future<void> revokeApiKey(String apiKeyId) => client.send(
+    IdentityRoutes.revokeApiKey,
+    RevokeApiKeyRequest(apiKeyId: apiKeyId),
+  );
+
+  @override
   Future<void> setMemberGroups(String userId, List<String> groupIds) =>
       client.send(
         IdentityRoutes.setMemberGroups,

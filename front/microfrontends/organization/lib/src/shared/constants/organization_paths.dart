@@ -31,6 +31,9 @@ abstract final class OrganizationPaths {
   /// Segment of the groups and roles, child of [members].
   static const String accessSegment = 'access';
 
+  /// Segment of the service accounts and their keys, child of [members].
+  static const String serviceAccountsSegment = 'service-accounts';
+
   /// Segment of the settings, child of [members].
   static const String settingsSegment = 'settings';
 
@@ -39,6 +42,9 @@ abstract final class OrganizationPaths {
 
   /// The groups and roles.
   static const String access = '$members/$accessSegment';
+
+  /// The service accounts and their API keys.
+  static const String serviceAccounts = '$members/$serviceAccountsSegment';
 
   /// The organization settings.
   static const String settings = '$members/$settingsSegment';

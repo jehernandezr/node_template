@@ -135,6 +135,72 @@ void main() {
       ]);
     });
 
+    test('changes service accounts and API keys on their routes', () async {
+      Map<String, Object?> account() => {
+        'id': _id,
+        'name': 'ERP',
+        'permissions': ['tasks:read'],
+        'status': 'active',
+        'pinnedApiVersion': null,
+        'createdAt': '2026-11-12T10:00:00.000Z',
+      };
+      Map<String, Object?> key() => {
+        'id': _id,
+        'serviceAccountId': _id,
+        'prefix': 'DEMOLIVEAAAA',
+        'environment': 'live',
+        'status': 'active',
+        'expiresAt': null,
+        'validUntil': null,
+        'allowedCidrs': <String>[],
+        'lastUsedAt': null,
+        'createdAt': '2026-11-12T10:00:00.000Z',
+      };
+      transport
+        ..json(200, {
+          'items': [account()],
+          'nextCursor': null,
+        })
+        ..json(200, {
+          'items': [key()],
+          'nextCursor': null,
+        })
+        ..json(201, account())
+        ..json(200, account())
+        ..json(201, {'apiKey': key(), 'secret': 'demo-value'})
+        ..json(201, {'apiKey': key(), 'secret': 'demo-value'})
+        ..empty(204)
+        ..empty(204);
+
+      final [listed] = await repository.listServiceAccounts();
+      final [listedKey] = await repository.listApiKeys(_id);
+      await repository.createServiceAccount('ERP', [Permission.tasksRead]);
+      await repository.updateServiceAccount(_id, 'ERP', [Permission.tasksRead]);
+      final created = await repository.createApiKey(
+        _id,
+        ApiKeyEnvironment.live,
+      );
+      await repository.rotateApiKey(_id);
+      await repository.revokeApiKey(_id);
+      await repository.deleteServiceAccount(_id);
+
+      expect(listed.permissions, [Permission.tasksRead]);
+      expect(listedKey.environment, ApiKeyEnvironment.live);
+      expect(created.secret, 'demo-value');
+      expect(transport.requests.map((r) => '${r.method} ${r.uri.path}'), [
+        'GET /v1/tenant/service-accounts',
+        'GET /v1/tenant/service-accounts/$_id/api-keys',
+        'POST /v1/tenant/service-accounts',
+        'PATCH /v1/tenant/service-accounts/$_id',
+        'POST /v1/tenant/service-accounts/$_id/api-keys',
+        'POST /v1/tenant/api-keys/$_id/rotate',
+        'DELETE /v1/tenant/api-keys/$_id',
+        'DELETE /v1/tenant/service-accounts/$_id',
+      ]);
+      expect(transport.requests[1].uri.queryParameters['limit'], '100');
+      expect(jsonDecode(transport.requests[4].body!), {'environment': 'live'});
+    });
+
     test('a malformed email never reaches the transport', () async {
       await expectLater(
         repository.invite('not-an-email', const []),
@@ -164,6 +230,27 @@ void main() {
       expect(members[1].groupIds, isEmpty);
       expect(invitations.first.email, 'nueva@ejemplo.com');
       expect(invitations.last.status, InvitationStatus.revoked);
+    });
+
+    test('rotating keeps the old key until revoked and deleting drops the '
+        'keys', () async {
+      final repository = FakeOrganizationRepository();
+      const account = FakeOrganizationRepository.sampleServiceAccountId;
+
+      final rotated = await repository.rotateApiKey(
+        FakeOrganizationRepository.sampleApiKeyId,
+      );
+      await repository.revokeApiKey(FakeOrganizationRepository.sampleApiKeyId);
+      final keys = await repository.listApiKeys(account);
+      await repository.deleteServiceAccount(account);
+
+      expect(rotated.secret, endsWith(FakeOrganizationRepository.sampleSecret));
+      expect(keys.map((key) => key.status), [
+        ApiKeyStatus.revoked,
+        ApiKeyStatus.active,
+      ]);
+      expect(await repository.listServiceAccounts(), isEmpty);
+      expect(await repository.listApiKeys(account), isEmpty);
     });
   });
 }

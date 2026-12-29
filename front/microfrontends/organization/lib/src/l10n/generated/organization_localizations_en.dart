@@ -191,4 +191,78 @@ class OrganizationLocalizationsEn extends OrganizationLocalizations {
 
   @override
   String get systemLabel => 'System';
+
+  @override
+  String get serviceAccountsTitle => 'Service accounts';
+
+  @override
+  String get accountsEmpty => 'There are no service accounts yet.';
+
+  @override
+  String get accountCreate => 'New account';
+
+  @override
+  String get accountEdit => 'Edit account';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String accountDeleteMessage(String name) {
+    return 'The keys of $name will be revoked.';
+  }
+
+  @override
+  String get accountSaved => 'Account saved';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountDisabled => 'Disabled';
+
+  @override
+  String get keyCreateLive => 'New live key';
+
+  @override
+  String get keyCreateTest => 'New test key';
+
+  @override
+  String get keyRotate => 'Rotate key';
+
+  @override
+  String get keyRevoke => 'Revoke key';
+
+  @override
+  String get keyRevoked => 'Key revoked';
+
+  @override
+  String keyLine(String environment, String status) {
+    String _temp0 = intl.Intl.selectLogic(environment, {
+      'live': 'Live',
+      'other': 'Test',
+    });
+    String _temp1 = intl.Intl.selectLogic(status, {
+      'active': 'Active',
+      'rotated': 'Rotated',
+      'other': 'Revoked',
+    });
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String keyLastUsed(String date) {
+    return 'Last used: $date';
+  }
+
+  @override
+  String get keySecretTitle => 'Save the key';
+
+  @override
+  String keySecretMessage(String secret) {
+    return 'Copy it now: it will not be shown again.\n\n$secret';
+  }
+
+  @override
+  String get keySecretDone => 'I saved it';
 }

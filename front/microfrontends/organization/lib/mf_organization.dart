@@ -49,6 +49,13 @@ final MicrofrontendManifest organizationManifest = MicrofrontendManifest(
           build: (scope, params) => screens.OrganizationScreens.access(scope),
         ),
         ScreenRoute.deferred(
+          OrganizationPaths.serviceAccountsSegment,
+          access: OrganizationAccess.serviceAccounts,
+          library: screens.loadLibrary,
+          build: (scope, params) =>
+              screens.OrganizationScreens.serviceAccounts(scope),
+        ),
+        ScreenRoute.deferred(
           OrganizationPaths.settingsSegment,
           access: OrganizationAccess.settings,
           library: screens.loadLibrary,

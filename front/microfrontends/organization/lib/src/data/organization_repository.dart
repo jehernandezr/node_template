@@ -1,14 +1,19 @@
 import 'package:contracts/contracts.dart'
     show
+        ApiKeyEnvironment,
+        ApiKeySummary,
+        CreatedApiKey,
         GroupSummary,
         InvitationSummary,
         MemberSummary,
+        Permission,
         RoleSummary,
+        ServiceAccountSummary,
         TenantSummary;
 import 'package:shell_core/shell_core.dart';
 
-/// Access to the organization of the session: its settings, members, groups
-/// and invitations. Screens depend only on this interface.
+/// Access to the organization of the session: its settings, members, groups,
+/// roles, invitations, service accounts and API keys. Screens depend only on this interface.
 ///
 /// The scope of the identity disposes it (see `ScopedResource`).
 abstract interface class OrganizationRepository implements ScopedResource {
@@ -47,6 +52,39 @@ abstract interface class OrganizationRepository implements ScopedResource {
 
   /// Deletes the role [roleId].
   Future<void> deleteRole(String roleId);
+
+  /// Every service account of the organization.
+  Future<List<ServiceAccountSummary>> listServiceAccounts();
+
+  /// Creates a service account named [name] with [permissions].
+  Future<void> createServiceAccount(String name, List<Permission> permissions);
+
+  /// Replaces the name and permissions of the service account [accountId].
+  Future<void> updateServiceAccount(
+    String accountId,
+    String name,
+    List<Permission> permissions,
+  );
+
+  /// Deletes the service account [accountId] and revokes its keys.
+  Future<void> deleteServiceAccount(String accountId);
+
+  /// Every API key of the service account [accountId].
+  Future<List<ApiKeySummary>> listApiKeys(String accountId);
+
+  /// Creates an API key for [accountId] in [environment]; the secret comes
+  /// only in this answer.
+  Future<CreatedApiKey> createApiKey(
+    String accountId,
+    ApiKeyEnvironment environment,
+  );
+
+  /// Rotates the key [apiKeyId]; the old one stays valid for the grace
+  /// period and the new secret comes only in this answer.
+  Future<CreatedApiKey> rotateApiKey(String apiKeyId);
+
+  /// Revokes the key [apiKeyId] at once.
+  Future<void> revokeApiKey(String apiKeyId);
 
   /// Replaces the groups of the member [userId] with [groupIds].
   Future<void> setMemberGroups(String userId, List<String> groupIds);

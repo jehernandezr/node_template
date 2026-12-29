@@ -37,6 +37,30 @@ enum OrganizationOperation {
   /// Deleting a role.
   deleteRole,
 
+  /// Listing the service accounts.
+  listServiceAccounts,
+
+  /// Creating a service account.
+  createServiceAccount,
+
+  /// Changing a service account.
+  updateServiceAccount,
+
+  /// Deleting a service account.
+  deleteServiceAccount,
+
+  /// Listing the API keys of a service account.
+  listApiKeys,
+
+  /// Creating an API key.
+  createApiKey,
+
+  /// Rotating an API key.
+  rotateApiKey,
+
+  /// Revoking an API key.
+  revokeApiKey,
+
   /// Replacing the groups of a member.
   setMemberGroups,
 

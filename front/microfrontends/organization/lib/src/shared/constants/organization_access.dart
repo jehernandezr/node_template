@@ -32,13 +32,25 @@ abstract final class OrganizationAccess {
     Permission.identityInvitationsManage,
   ]);
 
+  /// Listing, creating, changing and deleting service accounts.
+  static final AccessRule serviceAccounts = AccessRule.permissions([
+    Permission.identityServiceAccountsManage,
+  ]);
+
+  /// Listing, creating, rotating and revoking API keys.
+  static final AccessRule apiKeys = AccessRule.permissions([
+    Permission.identityServiceAccountsManage,
+    Permission.identityApiKeysManage,
+  ]);
+
   /// Changing the organization settings.
   static final AccessRule settings = AccessRule.permissions([
     Permission.identityTenantManage,
   ]);
 
   /// A recent second factor, which the API asks for before every change to
-  /// the members, an invitation, the roles of a group and a role change.
+  /// the members, an invitation, the roles of a group, a role, a service
+  /// account and an API key.
   static final AccessRule stepUp = AccessRule.mfa(
     const Duration(minutes: MfaRules.stepUpMaxAgeMinutes),
   );
