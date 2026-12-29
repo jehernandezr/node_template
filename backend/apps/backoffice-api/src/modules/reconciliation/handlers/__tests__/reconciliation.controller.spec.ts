@@ -4,6 +4,10 @@ import {
   TokenAudience,
 } from '@contracts/identity';
 import type { ServiceReconciliationExceptions } from '@contracts/backoffice-api';
+import type {
+  ReconcilePaymentsInput,
+  ReconcilePaymentsResult,
+} from '@contracts/billing';
 import type { ReconciliationExceptionChange } from '@contracts/platform';
 import type { UserActor } from '@platform/auth';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -60,6 +64,18 @@ class RecordingReconciliation extends ServiceReconciliation {
     this.resolved.push([service, exceptionId, resolvedBy, resolution]);
     return { exceptionId, changed: true };
   }
+
+  override async reconcilePayments(
+    report: ReconcilePaymentsInput,
+  ): Promise<ReconcilePaymentsResult> {
+    return {
+      matched: report.lines.length,
+      unmatchedInvoices: 0,
+      unmatchedLines: 0,
+      opened: 0,
+      closed: 0,
+    };
+  }
 }
 
 describe('ReconciliationController', () => {
@@ -111,5 +127,26 @@ describe('ReconciliationController', () => {
     expect(services.resolved).toEqual([
       ['billing', 'exc-1', OPERATOR, 'Bank fee booked by hand.'],
     ]);
+  });
+
+  it('runs the payment reconciliation and logs the operator who sent the report', async () => {
+    const { logger, controller } = setup();
+
+    const result = await controller.reconcileBillingPayments(
+      {
+        tenantId: ids.next().toString(),
+        run: 'settlement-2026-12-28',
+        from: '2026-12-28T00:00:00.000Z',
+        to: '2026-12-29T00:00:00.000Z',
+        lines: [],
+      },
+      FINANCE,
+    );
+
+    expect(result).toMatchObject({ matched: 0, opened: 0 });
+    expect(logger.entries.at(-1)?.fields).toMatchObject({
+      run: 'settlement-2026-12-28',
+      operatorId: OPERATOR,
+    });
   });
 });

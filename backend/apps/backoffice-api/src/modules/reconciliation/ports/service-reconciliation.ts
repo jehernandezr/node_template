@@ -1,7 +1,11 @@
 import type { ServiceReconciliationExceptions } from '@contracts/backoffice-api';
+import type {
+  ReconcilePaymentsInput,
+  ReconcilePaymentsResult,
+} from '@contracts/billing';
 import type { ReconciliationExceptionChange } from '@contracts/platform';
 
-/** Reads, assigns and resolves the reconciliation exceptions of the services that reconcile, through their internal API. */
+/** Runs billing's payment reconciliation and reads, assigns and resolves the reconciliation exceptions of the services that reconcile, through their internal API. */
 export abstract class ServiceReconciliation {
   /**
    * The open exceptions of every service that reconciles.
@@ -40,4 +44,14 @@ export abstract class ServiceReconciliation {
     resolvedBy: string,
     resolution: string,
   ): Promise<ReconciliationExceptionChange>;
+
+  /**
+   * Reconciles billing's settlement report of a window.
+   * @param report Tenant, run name, window and settlement lines.
+   * @returns What matched and the exceptions the run opened and closed.
+   * @throws PeerUnavailableError if billing does not answer.
+   */
+  abstract reconcilePayments(
+    report: ReconcilePaymentsInput,
+  ): Promise<ReconcilePaymentsResult>;
 }

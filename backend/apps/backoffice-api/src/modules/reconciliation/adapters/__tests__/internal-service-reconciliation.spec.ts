@@ -1,4 +1,9 @@
-import { BillingReconciliationRpcs } from '@contracts/billing';
+import {
+  BillingReconciliationRpcs,
+  ReconcilePaymentsRpc,
+  type ReconcilePaymentsInput,
+  type ReconcilePaymentsResult,
+} from '@contracts/billing';
 import {
   PlatformErrorCode,
   type ReconciliationExceptionAssignment,
@@ -59,12 +64,32 @@ class AlreadyResolved extends RpcHandler<
   }
 }
 
+/** Billing matching every settlement line it receives. */
+class MatchesEveryLine extends RpcHandler<typeof ReconcilePaymentsRpc> {
+  readonly asked: ReconcilePaymentsInput[] = [];
+
+  override async handle(
+    input: ReconcilePaymentsInput,
+  ): Promise<HandlerResult<ReconcilePaymentsResult>> {
+    this.asked.push(input);
+    return {
+      outcome: RpcOutcome.success({
+        matched: input.lines.length,
+        unmatchedInvoices: 0,
+        unmatchedLines: 0,
+        opened: 0,
+        closed: 0,
+      }),
+    };
+  }
+}
+
 const setup = () => {
   const ids = new SequentialIdGenerator();
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    calls: Object.values(BillingReconciliationRpcs),
+    calls: [...Object.values(BillingReconciliationRpcs), ReconcilePaymentsRpc],
   });
   return {
     api,
@@ -115,6 +140,30 @@ describe('InternalServiceReconciliation', () => {
         resolution: 'Bank fee.',
       },
     ]);
+  });
+
+  it('sends the settlement report to billing and fails when billing does not answer', async () => {
+    const { api, reconciliation } = setup();
+    const report = {
+      tenantId: new SequentialIdGenerator().next().toString(),
+      run: 'settlement-2026-12-28',
+      from: '2026-12-28T00:00:00.000Z',
+      to: '2026-12-29T00:00:00.000Z',
+      lines: [],
+    };
+
+    await expect(reconciliation.reconcilePayments(report)).rejects.toThrow();
+    const billing = new MatchesEveryLine();
+    api.router.register(ReconcilePaymentsRpc, billing);
+
+    await expect(reconciliation.reconcilePayments(report)).resolves.toEqual({
+      matched: 0,
+      unmatchedInvoices: 0,
+      unmatchedLines: 0,
+      opened: 0,
+      closed: 0,
+    });
+    expect(billing.asked).toEqual([report]);
   });
 
   it('rejects a service that does not reconcile', async () => {

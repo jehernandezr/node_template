@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { ServiceReconciliationExceptions } from '@contracts/backoffice-api';
-import { billingContract, BillingReconciliationRpcs } from '@contracts/billing';
+import {
+  billingContract,
+  BillingReconciliationRpcs,
+  ReconcilePaymentsRpc,
+  type ReconcilePaymentsInput,
+  type ReconcilePaymentsResult,
+} from '@contracts/billing';
 import type {
   ReconciliationExceptionChange,
   ReconciliationRpcs,
@@ -82,6 +88,21 @@ export class InternalServiceReconciliation extends ServiceReconciliation {
     );
     if (outcome.kind !== RpcOutcomeKind.Success) {
       throw new PeerUnavailableError(rpc.id, outcome.kind);
+    }
+    return outcome.value;
+  }
+
+  /** {@inheritDoc ServiceReconciliation.reconcilePayments} */
+  override async reconcilePayments(
+    report: ReconcilePaymentsInput,
+  ): Promise<ReconcilePaymentsResult> {
+    const outcome = await this.client.call(
+      ReconcilePaymentsRpc,
+      report,
+      this.options(),
+    );
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      throw new PeerUnavailableError(ReconcilePaymentsRpc.id, outcome.kind);
     }
     return outcome.value;
   }

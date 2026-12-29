@@ -112,6 +112,10 @@
         {
           "name": "ResolveReconciliationException",
           "value": "backoffice-api.reconciliation.resolve"
+        },
+        {
+          "name": "ReconcileBillingPayments",
+          "value": "backoffice-api.reconciliation.billing-payments"
         }
       ]
     }
@@ -1184,6 +1188,39 @@
         "platformRoles": ["super_admin", "finance"]
       },
       "description": "Closes an open reconciliation exception of a service with what explains it."
+    },
+    {
+      "name": "reconcileBillingPayments",
+      "id": "backoffice-api.reconciliation.billing-payments",
+      "method": "POST",
+      "path": "/v1/reconciliation/billing/payments",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../billing/export/contract.json#/schemas/ReconcilePaymentsInput"
+      },
+      "response": {
+        "$ref": "../../billing/export/contract.json#/schemas/ReconcilePaymentsResult"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.VALIDATION.INVALID_INPUT",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "finance"]
+      },
+      "description": "Reconciles the settlement report of a window against the invoices the tenant paid in it."
     }
   ],
   "calls": [

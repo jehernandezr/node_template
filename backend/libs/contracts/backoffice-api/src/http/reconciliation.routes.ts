@@ -6,6 +6,10 @@ import {
   PlatformErrorCode,
   ReconciliationExceptionChangeSchema,
 } from '@contracts/platform';
+import {
+  ReconcilePaymentsInputSchema,
+  ReconcilePaymentsResultSchema,
+} from '@contracts/billing';
 import { PlatformRole, SessionGuardErrors } from '@contracts/identity';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
@@ -69,4 +73,26 @@ export const ResolveReconciliationExceptionRoute = defineRoute({
   access: Access.authenticated({ platformRoles: WorkingRoles }),
   description:
     'Closes an open reconciliation exception of a service with what explains it.',
+});
+
+/**
+ * `POST /v1/reconciliation/billing/payments`: reconciles the payment provider's settlement report of a window against
+ * the invoices the tenant paid in it. What stays unmatched opens an exception; sending the same report again changes
+ * nothing.
+ */
+export const ReconcileBillingPaymentsRoute = defineRoute({
+  id: BackofficeApiRoute.ReconcileBillingPayments,
+  method: HttpMethod.Post,
+  path: '/v1/reconciliation/billing/payments',
+  request: ReconcilePaymentsInputSchema,
+  response: ReconcilePaymentsResultSchema,
+  errors: [
+    ...SessionGuardErrors,
+    PlatformErrorCode.AuthForbidden,
+    PlatformErrorCode.ValidationInvalidInput,
+    PlatformErrorCode.DependencyUnavailable,
+  ],
+  access: Access.authenticated({ platformRoles: WorkingRoles }),
+  description:
+    'Reconciles the settlement report of a window against the invoices the tenant paid in it.',
 });

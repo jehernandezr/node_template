@@ -7,6 +7,8 @@ import '../../agreements/schemas/agreements_schemas.dart';
 import '../../agreements/types/agreements_types.dart';
 import '../../backoffice_api/schemas/backoffice_api_schemas.dart';
 import '../../backoffice_api/types/backoffice_api_types.dart';
+import '../../billing/schemas/billing_schemas.dart';
+import '../../billing/types/billing_types.dart';
 import '../../core/core.dart';
 import '../../identity/schemas/identity_schemas.dart';
 import '../../identity/types/identity_types.dart';
@@ -723,5 +725,37 @@ abstract final class BackofficeApiRoutes {
         validateRequest: ResolveReconciliationExceptionRequestSchema.validate,
         validateResponse: ReconciliationExceptionChangeSchema.validateIncoming,
         decodeResponse: ReconciliationExceptionChange.fromJson,
+      );
+
+  /// Reconciles the settlement report of a window against the invoices the tenant paid in it.
+  ///
+  /// `POST /v1/reconciliation/billing/payments`
+  static const reconcileBillingPayments =
+      RouteDescriptor<ReconcilePaymentsInput, ReconcilePaymentsResult>(
+        id: 'backoffice-api.reconciliation.billing-payments',
+        method: HttpMethod.post,
+        path: '/v1/reconciliation/billing/payments',
+        version: 1,
+        pathParams: <String>[],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.VALIDATION.INVALID_INPUT',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin', 'finance'],
+        encodeRequest: ReconcilePaymentsInput.encode,
+        validateRequest: ReconcilePaymentsInputSchema.validate,
+        validateResponse: ReconcilePaymentsResultSchema.validateIncoming,
+        decodeResponse: ReconcilePaymentsResult.fromJson,
       );
 }

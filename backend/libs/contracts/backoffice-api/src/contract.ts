@@ -40,6 +40,7 @@ import {
 import {
   AssignReconciliationExceptionRoute,
   ListReconciliationExceptionsRoute,
+  ReconcileBillingPaymentsRoute,
   ResolveReconciliationExceptionRoute,
 } from './http/reconciliation.routes.ts';
 import * as schemas from './schemas/index.ts';
@@ -126,6 +127,7 @@ export const backofficeApiContract = defineServiceContract({
     listReconciliationExceptions: ListReconciliationExceptionsRoute,
     assignReconciliationException: AssignReconciliationExceptionRoute,
     resolveReconciliationException: ResolveReconciliationExceptionRoute,
+    reconcileBillingPayments: ReconcileBillingPaymentsRoute,
   },
   rpcs: {
     ...BackofficeApiTenantMoveRpcs,

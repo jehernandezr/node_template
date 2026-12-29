@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { ReconciliationOverview } from '@contracts/backoffice-api';
+import type {
+  ReconcilePaymentsInput,
+  ReconcilePaymentsResult,
+} from '@contracts/billing';
 import type { ReconciliationExceptionChange } from '@contracts/platform';
 import { LoggerPort } from '@platform/observability';
 import { ServiceReconciliation } from '../ports/service-reconciliation.ts';
@@ -20,7 +24,10 @@ export interface ExceptionResolution {
   readonly resolution: string;
 }
 
-/** Lists the open reconciliation exceptions of every service and assigns and resolves them on behalf of an operator. */
+/**
+ * Lists the open reconciliation exceptions of every service, assigns and resolves them on behalf of an operator, and runs
+ * billing's payment reconciliation with the settlement report an operator sends.
+ */
 @Injectable()
 export class ReconciliationUseCase {
   constructor(
@@ -82,6 +89,27 @@ export class ReconciliationUseCase {
       exceptionId: request.exceptionId,
       operatorId: request.operatorId,
       changed: result.changed,
+    });
+    return result;
+  }
+
+  /**
+   * Reconciles billing's settlement report of a window and logs the operator who sent it.
+   * @param report Tenant, run name, window and settlement lines.
+   * @param operatorId Operator who sent the report.
+   * @returns What matched and the exceptions the run opened and closed.
+   * @throws PeerUnavailableError if billing does not answer.
+   */
+  async reconcilePayments(
+    report: ReconcilePaymentsInput,
+    operatorId: string,
+  ): Promise<ReconcilePaymentsResult> {
+    const result = await this.services.reconcilePayments(report);
+    this.logger.info('An operator ran the payment reconciliation', {
+      tenantId: report.tenantId,
+      run: report.run,
+      operatorId,
+      ...result,
     });
     return result;
   }
