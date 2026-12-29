@@ -8,8 +8,9 @@ import '../shared/types/account_types.dart';
 
 /// State and actions of the agreements screen.
 final class AgreementsController extends ChangeNotifier {
-  /// Controller over [repository]; call `start` once.
-  AgreementsController(AccountRepository repository)
+  /// Controller over [repository] that hands stored files to [saver]; call
+  /// `start` once.
+  AgreementsController(AccountRepository repository, {required this._saver})
     : _repository = repository,
       _loader = AsyncLoader(() => _fetch(repository)),
       _runner = ActionRunner() {
@@ -18,6 +19,7 @@ final class AgreementsController extends ChangeNotifier {
   }
 
   final AccountRepository _repository;
+  final FileSaver _saver;
   final AsyncLoader<AgreementsOverview> _loader;
   final ActionRunner _runner;
 
@@ -44,6 +46,12 @@ final class AgreementsController extends ChangeNotifier {
   /// Withdraws the consent of [acceptance] and reloads both lists.
   Future<ActionResult<void>> withdraw(AgreementAcceptance acceptance) =>
       _changed(() => _repository.withdrawAgreement(acceptance));
+
+  /// Hands the download link of the stored file [fileId], an agreement
+  /// document or an evidence PDF, to the saver.
+  Future<ActionResult<SaveOutcome>> openFile(String fileId) => _runner.run(
+    () async => _saver.openLink(await _repository.fileLink(fileId)),
+  );
 
   Future<ActionResult<void>> _changed(Future<void> Function() action) async {
     final result = await _runner.run(action);

@@ -278,9 +278,6 @@ class AccountLocalizationsEn extends AccountLocalizations {
   }
 
   @override
-  String get evidenceStoredLabel => 'Proof stored';
-
-  @override
   String get profileRename => 'Change name';
 
   @override
@@ -348,4 +345,13 @@ class AccountLocalizationsEn extends AccountLocalizations {
   @override
   String get accountDeleteMessage =>
       'Your account and personal data will be deleted and your sessions closed. This cannot be undone.';
+
+  @override
+  String get readDocument => 'Read document';
+
+  @override
+  String get downloadEvidence => 'Download proof';
+
+  @override
+  String get linkCopied => 'Link copied to the clipboard';
 }

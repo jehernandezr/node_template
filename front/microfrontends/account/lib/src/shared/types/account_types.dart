@@ -98,6 +98,7 @@ final class Agreement {
     this.method = AgreementMethod.click,
     this.revocable = false,
     this.forTenant = false,
+    this.fileId,
   });
 
   /// Id of the agreement.
@@ -130,6 +131,9 @@ final class Agreement {
   /// Whether the user accepts it for the active tenant instead of for
   /// themselves.
   final bool forTenant;
+
+  /// Id of the stored document of the version, to read before accepting.
+  final String? fileId;
 }
 
 /// An acceptance the user or the active tenant gave, in force or withdrawn.
@@ -143,7 +147,7 @@ final class AgreementAcceptance {
     this.revocable = false,
     this.forTenant = false,
     this.revokedAt,
-    this.evidenceStored = false,
+    this.evidenceFileId,
   });
 
   /// Id of the agreement.
@@ -167,8 +171,9 @@ final class AgreementAcceptance {
   /// When it was withdrawn, or null while in force.
   final DateTime? revokedAt;
 
-  /// Whether the evidence PDF of the acceptance is already stored.
-  final bool evidenceStored;
+  /// Id of the stored evidence PDF of the acceptance, or null until it is
+  /// stored.
+  final String? evidenceFileId;
 
   /// Whether it is in force and can be withdrawn now.
   bool get withdrawable => revocable && revokedAt == null;
@@ -182,7 +187,7 @@ final class AgreementAcceptance {
     revocable: revocable,
     forTenant: forTenant,
     revokedAt: at,
-    evidenceStored: evidenceStored,
+    evidenceFileId: evidenceFileId,
   );
 }
 

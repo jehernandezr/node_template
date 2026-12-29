@@ -2,7 +2,6 @@ import 'package:contracts/contracts.dart' show ReportRunStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_reports/src/data/fake_reports_repository.dart';
 import 'package:mf_reports/src/screens/report_run_controller.dart';
-import 'package:mf_reports/src/shared/enums/reports_enums.dart';
 import 'package:mf_reports/src/shared/enums/reports_operation.dart';
 import 'package:mf_reports/src/shared/types/report_run_not_found_exception.dart';
 import 'package:mf_reports/src/shared/types/saved_report.dart';
@@ -10,7 +9,6 @@ import 'package:shell_core/shell_core.dart';
 import 'package:test_utils/test_utils.dart';
 import 'package:ui/ui.dart';
 
-import '../utils/recording_file_saver.dart';
 import '../utils/report_requests.dart';
 import '../utils/run_fixtures.dart';
 import '../utils/scripted_reports_repository.dart';
@@ -94,8 +92,8 @@ void main() {
 
     final saved = (result as ActionSucceeded<SavedReport>).value;
     expect(saved.fileName, 'tasks_by_status.csv');
-    expect(saved.outcome, ReportSaveOutcome.downloaded);
-    expect(saver.saved.single.fileName, 'tasks_by_status.csv');
+    expect(saved.outcome, SaveOutcome.downloaded);
+    expect(saver.savedFiles.single, 'tasks_by_status.csv');
   });
 
   test(
@@ -115,7 +113,7 @@ void main() {
       await controller.start();
 
       expect(await controller.download(), isA<ActionFailed<SavedReport>>());
-      expect(saver.saved, isEmpty);
+      expect(saver.savedFiles, isEmpty);
     },
   );
 

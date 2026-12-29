@@ -16,15 +16,24 @@ import 'widgets/account_widgets.dart';
 /// agreement emails a code first and asks for it; one signed with a device
 /// only says so; a revocable consent in force can be withdrawn.
 class AgreementsScreen extends StatelessWidget {
-  /// Agreements screen backed by [repository].
-  const AgreementsScreen({super.key, required this.repository});
+  /// Agreements screen backed by [repository], handing documents to
+  /// [saver].
+  const AgreementsScreen({
+    super.key,
+    required this.repository,
+    this.saver = const PlatformFileSaver(),
+  });
 
   /// Source of the agreements.
   final AccountRepository repository;
 
+  /// Where an agreement document or evidence goes.
+  final FileSaver saver;
+
   @override
   Widget build(BuildContext context) => ControllerBuilder<AgreementsController>(
-    create: (context) => AgreementsController(repository)..start(),
+    create: (context) =>
+        AgreementsController(repository, saver: saver)..start(),
     builder: (context, controller) => AppPage(
       title: AccountLocalizations.of(context).agreementsTitle,
       onBack: () => context.go(accountPath(AccountSection.overview)),
@@ -38,10 +47,28 @@ class AgreementsScreen extends StatelessWidget {
           onReview: (agreement) => _review(context, controller, agreement),
           onWithdraw: (acceptance) =>
               _withdraw(context, controller, acceptance),
+          onOpenFile: (fileId) => _openFile(context, controller, fileId),
         ),
       ),
     ),
   );
+
+  Future<void> _openFile(
+    BuildContext context,
+    AgreementsController controller,
+    String fileId,
+  ) async {
+    final result = await controller.openFile(fileId);
+    if (!context.mounted) return;
+    final copied =
+        result is ActionSucceeded<SaveOutcome> &&
+        result.value == SaveOutcome.copied;
+    _report(
+      context,
+      result,
+      copied ? AccountLocalizations.of(context).linkCopied : null,
+    );
+  }
 
   Future<void> _review(
     BuildContext context,
@@ -141,12 +168,14 @@ class _AgreementsList extends StatelessWidget {
     required this.busy,
     required this.onReview,
     required this.onWithdraw,
+    required this.onOpenFile,
   });
 
   final AgreementsOverview overview;
   final bool busy;
   final ValueChanged<Agreement> onReview;
   final ValueChanged<AgreementAcceptance> onWithdraw;
+  final ValueChanged<String> onOpenFile;
 
   @override
   Widget build(BuildContext context) {
@@ -180,12 +209,23 @@ class _AgreementsList extends StatelessWidget {
                   if (agreement.method == AgreementMethod.deviceSignature)
                     l10n.deviceSignatureNotice,
                 ],
-                trailing: agreement.method == AgreementMethod.deviceSignature
-                    ? null
-                    : AppButton(
+                trailing: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    if (agreement.fileId case final fileId?)
+                      TextButton(
+                        onPressed: busy ? null : () => onOpenFile(fileId),
+                        child: Text(l10n.readDocument),
+                      ),
+                    if (agreement.method != AgreementMethod.deviceSignature)
+                      AppButton(
                         label: l10n.reviewAndAccept,
                         onPressed: busy ? null : () => onReview(agreement),
                       ),
+                  ],
+                ),
               ),
             ),
           const SizedBox(height: AppSpacing.md),
@@ -206,14 +246,24 @@ class _AgreementsList extends StatelessWidget {
                   if (acceptance.forTenant) l10n.forTenantLabel,
                   if (acceptance.revokedAt case final at?)
                     l10n.withdrawnOnLabel(date(at)),
-                  if (acceptance.evidenceStored) l10n.evidenceStoredLabel,
                 ],
-                trailing: acceptance.withdrawable
-                    ? TextButton(
+                trailing: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    if (acceptance.evidenceFileId case final fileId?)
+                      TextButton(
+                        onPressed: busy ? null : () => onOpenFile(fileId),
+                        child: Text(l10n.downloadEvidence),
+                      ),
+                    if (acceptance.withdrawable)
+                      TextButton(
                         onPressed: busy ? null : () => onWithdraw(acceptance),
                         child: Text(l10n.withdraw),
-                      )
-                    : null,
+                      ),
+                  ],
+                ),
               ),
             ),
         ],

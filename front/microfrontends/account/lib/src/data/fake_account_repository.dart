@@ -261,6 +261,12 @@ class FakeAccountRepository implements AccountRepository {
         _accepted[index] = _accepted[index].withdrawnAt(_behavior.now());
       }, AccountOperation.withdrawAgreement);
 
+  @override
+  Future<Uri> fileLink(String fileId) => _respond(
+    () => Uri.parse('https://files.example.com/demo/$fileId'),
+    AccountOperation.fileLink,
+  );
+
   Agreement _pendingOf(String agreementId) => _pending.firstWhere(
     (agreement) => agreement.id == agreementId,
     orElse: () => throw AgreementNotPendingException(agreementId),
@@ -332,6 +338,7 @@ class FakeAccountRepository implements AccountRepository {
       sha256: 'demo-privacy',
       required: true,
       graceUntil: now.add(const Duration(days: 14)),
+      fileId: 'file-privacy-2',
     ),
     const Agreement(
       id: 'ag-marketing',
@@ -342,6 +349,7 @@ class FakeAccountRepository implements AccountRepository {
       required: false,
       method: AgreementMethod.code,
       revocable: true,
+      fileId: 'file-marketing-1',
     ),
   ];
 
@@ -351,7 +359,7 @@ class FakeAccountRepository implements AccountRepository {
       title: 'Términos de servicio',
       version: '3',
       acceptedAt: now.subtract(const Duration(days: 120)),
-      evidenceStored: true,
+      evidenceFileId: 'file-terms-evidence',
     ),
     AgreementAcceptance(
       agreementId: 'ag-analytics',
@@ -359,7 +367,7 @@ class FakeAccountRepository implements AccountRepository {
       version: '1',
       acceptedAt: now.subtract(const Duration(days: 30)),
       revocable: true,
-      evidenceStored: true,
+      evidenceFileId: 'file-analytics-evidence',
     ),
   ];
 }

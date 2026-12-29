@@ -12,7 +12,7 @@ Viewing the catalog and the runs requires `reports:read`; the generate button re
 
 ## Download
 
-`ReportFileSaver` puts the file where the user picks it up: in the browser it downloads it with its name, and outside the browser it copies it to the clipboard, because the app has no folder of its own to save it in.
+`PlatformFileSaver` from `ui` puts the file where the user picks it up: in the browser it downloads it with its name, and outside the browser it copies it to the clipboard, because the app has no folder of its own to save it in.
 
 ## Tests
 

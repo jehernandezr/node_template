@@ -3,12 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../data/report_file_saver.dart';
 import '../data/reports_repository.dart';
 import '../l10n/generated/reports_localizations.dart';
 import '../l10n/report_labels.dart';
 import '../shared/constants/reports_paths.dart';
-import '../shared/enums/reports_enums.dart';
 import '../shared/types/report_run_not_found_exception.dart';
 import '../shared/types/saved_report.dart';
 import 'report_run_controller.dart';
@@ -30,7 +28,7 @@ class ReportRunScreen extends StatelessWidget {
   final ReportsRepository repository;
 
   /// Saves the downloaded file.
-  final ReportFileSaver saver;
+  final FileSaver saver;
 
   /// Id of the run shown.
   final String runId;
@@ -83,8 +81,8 @@ class ReportRunScreen extends StatelessWidget {
       result,
       success: switch (result) {
         ActionSucceeded<SavedReport>(:final value) => switch (value.outcome) {
-          ReportSaveOutcome.downloaded => l10n.downloaded(value.fileName),
-          ReportSaveOutcome.copied => l10n.copied(value.fileName),
+          SaveOutcome.downloaded => l10n.downloaded(value.fileName),
+          SaveOutcome.copied => l10n.copied(value.fileName),
         },
         _ => null,
       },

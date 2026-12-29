@@ -564,12 +564,6 @@ abstract class AccountLocalizations {
   /// **'Retirado el {date}'**
   String withdrawnOnLabel(String date);
 
-  /// No description provided for @evidenceStoredLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Comprobante guardado'**
-  String get evidenceStoredLabel;
-
   /// No description provided for @profileRename.
   ///
   /// In es, this message translates to:
@@ -695,6 +689,24 @@ abstract class AccountLocalizations {
   /// In es, this message translates to:
   /// **'Se eliminarán tu cuenta y tus datos personales, y se cerrarán tus sesiones. No se puede deshacer.'**
   String get accountDeleteMessage;
+
+  /// No description provided for @readDocument.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer documento'**
+  String get readDocument;
+
+  /// No description provided for @downloadEvidence.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar comprobante'**
+  String get downloadEvidence;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado al portapapeles'**
+  String get linkCopied;
 }
 
 class _AccountLocalizationsDelegate

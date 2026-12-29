@@ -15,6 +15,9 @@ export 'src/components/loading_view.dart';
 export 'src/components/meta_line.dart';
 export 'src/components/show_action_result.dart';
 export 'src/context/locale_tag.dart';
+export 'src/files/clipboard_file_saver.dart'
+    if (dart.library.js_interop) 'src/files/browser_file_saver.dart';
+export 'src/files/file_saver.dart';
 export 'src/layout/adaptive_scaffold.dart';
 export 'src/layout/app_page.dart';
 export 'src/layout/breakpoint.dart';

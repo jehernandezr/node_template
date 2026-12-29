@@ -82,4 +82,8 @@ abstract interface class AccountRepository implements ScopedResource {
 
   /// Withdraws the consent of [acceptance] with immediate effect.
   Future<void> withdrawAgreement(AgreementAcceptance acceptance);
+
+  /// A short-lived download link to the stored file [fileId], such as an
+  /// agreement document or its evidence.
+  Future<Uri> fileLink(String fileId);
 }

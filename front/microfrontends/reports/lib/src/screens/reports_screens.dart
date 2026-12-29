@@ -6,8 +6,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shell_core/shell_core.dart';
+import 'package:ui/ui.dart' show PlatformFileSaver;
 
-import '../data/platform_report_file_saver.dart';
 import '../data/reports_data.dart';
 import '../data/reports_repository.dart';
 import '../l10n/generated/reports_localizations.dart';
@@ -31,7 +31,7 @@ abstract final class ReportsScreens {
       _withTexts(
         ReportRunScreen(
           repository: _repository(scope),
-          saver: const PlatformReportFileSaver(),
+          saver: const PlatformFileSaver(),
           runId: runId,
         ),
       );

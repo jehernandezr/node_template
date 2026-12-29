@@ -186,6 +186,7 @@ class ApiAccountRepository implements AccountRepository {
           method: _method(item.method),
           revocable: item.revocable,
           forTenant: item.subject == AgreementSubject.tenant,
+          fileId: item.fileId,
         ),
     ];
   }
@@ -206,7 +207,7 @@ class ApiAccountRepository implements AccountRepository {
           revocable: item.revocable,
           forTenant: item.subject == AgreementSubject.tenant,
           revokedAt: item.revokedAt,
-          evidenceStored: item.evidenceFileId != null,
+          evidenceFileId: item.evidenceFileId,
         ),
     ];
   }
@@ -255,6 +256,15 @@ class ApiAccountRepository implements AccountRepository {
     AcceptanceMethod.code => AgreementMethod.code,
     AcceptanceMethod.deviceSignature => AgreementMethod.deviceSignature,
   };
+
+  @override
+  Future<Uri> fileLink(String fileId) async {
+    final link = await client.send(
+      FilesRoutes.getDownloadLink,
+      FileRequest(fileId: fileId),
+    );
+    return Uri.parse(link.url);
+  }
 
   @override
   void dispose() {}

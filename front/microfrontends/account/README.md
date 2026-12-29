@@ -6,7 +6,7 @@ Microfrontend for the user's account, for web and mobile. All routes live under 
 - `/account/sessions`: active sessions, remote sign-out and sign-out of the others.
 - `/account/devices`: trusted devices, with the verifier marked.
 - `/account/security`: MFA with the authenticator app (TOTP) set up or removed, password change, passkeys and recovery codes. The app's secret is shown as text to copy; there is no QR code. Sensitive actions ask for a recent second factor with the shell's step-up (`ShellServices.requestStepUp`); the account does not verify codes on its own.
-- `/account/agreements`: agreements pending acceptance and history.
+- `/account/agreements`: agreements pending acceptance and history. A pending agreement opens its document and an acceptance downloads its evidence PDF, both through `GET /v1/files/{fileId}/download-link` and `PlatformFileSaver`.
 
 ## Structure
 

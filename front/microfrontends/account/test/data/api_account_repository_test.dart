@@ -268,6 +268,23 @@ void main() {
       expect(transport.requests.single.uri.path, '/v1/me/deletion');
     });
 
+    test('asks the files API for a download link', () async {
+      transport.json(200, {
+        'url': 'https://files.example.com/doc.pdf',
+        'method': 'GET',
+        'headers': <Object>[],
+        'expiresAt': '2026-11-12T10:05:00.000Z',
+      });
+
+      final link = await repository.fileLink(_id);
+
+      expect(link, Uri.parse('https://files.example.com/doc.pdf'));
+      expect(
+        transport.requests.single.uri.path,
+        '/v1/files/$_id/download-link',
+      );
+    });
+
     test('does not register a passkey without WebAuthn', () async {
       expect(repository.canRegisterPasskey, isFalse);
       await expectLater(repository.addPasskey(), throwsUnsupportedError);
@@ -338,6 +355,7 @@ void main() {
         expect(msa.forTenant, isTrue);
         expect(msa.method, AgreementMethod.deviceSignature);
         expect(msa.graceUntil, DateTime.utc(2026, 12));
+        expect(msa.fileId, '0193f1c2-0000-7000-8000-0000000000a4');
       },
     );
 
@@ -350,7 +368,7 @@ void main() {
 
       expect(marketing.title, 'Marketing');
       expect(marketing.withdrawable, isTrue);
-      expect(marketing.evidenceStored, isTrue);
+      expect(marketing.evidenceFileId, '0193f1c2-0000-7000-8000-0000000000a4');
     });
 
     test('accepts with the emailed code', () async {

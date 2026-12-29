@@ -32,7 +32,10 @@ final class _GatedAgreementsRepository extends FakeAccountRepository {
 void main() {
   group(AgreementsController, () {
     test('loads the pending and the accepted agreements', () async {
-      final controller = AgreementsController(FakeAccountRepository());
+      final controller = AgreementsController(
+        FakeAccountRepository(),
+        saver: RecordingFileSaver(),
+      );
       addTearDown(controller.dispose);
 
       await controller.start();
@@ -50,6 +53,7 @@ void main() {
         );
       final controller = AgreementsController(
         FakeAccountRepository(behavior: behavior),
+        saver: RecordingFileSaver(),
       );
       addTearDown(controller.dispose);
 
@@ -66,6 +70,7 @@ void main() {
         );
       final controller = AgreementsController(
         FakeAccountRepository(behavior: behavior),
+        saver: RecordingFileSaver(),
       );
       addTearDown(controller.dispose);
 
@@ -76,7 +81,10 @@ void main() {
 
     test('both lists are requested before either one answers', () async {
       final repository = _GatedAgreementsRepository();
-      final controller = AgreementsController(repository);
+      final controller = AgreementsController(
+        repository,
+        saver: RecordingFileSaver(),
+      );
       addTearDown(controller.dispose);
 
       final loading = controller.start();
@@ -94,7 +102,10 @@ void main() {
     });
 
     test('accepting moves the agreement to the history', () async {
-      final controller = AgreementsController(FakeAccountRepository());
+      final controller = AgreementsController(
+        FakeAccountRepository(),
+        saver: RecordingFileSaver(),
+      );
       addTearDown(controller.dispose);
       await controller.start();
       final privacy = controller.agreements.valueOrNull!.pending.first;
@@ -109,7 +120,10 @@ void main() {
     });
 
     test('a code agreement needs the emailed code', () async {
-      final controller = AgreementsController(FakeAccountRepository());
+      final controller = AgreementsController(
+        FakeAccountRepository(),
+        saver: RecordingFileSaver(),
+      );
       addTearDown(controller.dispose);
       await controller.start();
       final marketing = controller.agreements.valueOrNull!.pending.last;
@@ -132,7 +146,10 @@ void main() {
     });
 
     test('accepting an agreement that is not pending fails', () async {
-      final controller = AgreementsController(FakeAccountRepository());
+      final controller = AgreementsController(
+        FakeAccountRepository(),
+        saver: RecordingFileSaver(),
+      );
       addTearDown(controller.dispose);
       await controller.start();
 
@@ -160,6 +177,7 @@ void main() {
         final clock = FakeClock(DateTime.utc(2030, 5, 1));
         final controller = AgreementsController(
           FakeAccountRepository(behavior: DemoBehavior(clock: clock.now)),
+          saver: RecordingFileSaver(),
         );
         addTearDown(controller.dispose);
         await controller.start();
@@ -174,5 +192,24 @@ void main() {
         expect(withdrawn.withdrawable, isFalse);
       },
     );
+
+    test('hands the link of a document to the saver', () async {
+      final saver = RecordingFileSaver(outcome: SaveOutcome.copied);
+      final controller = AgreementsController(
+        FakeAccountRepository(),
+        saver: saver,
+      );
+      addTearDown(controller.dispose);
+      await controller.start();
+      final privacy = controller.agreements.valueOrNull!.pending.first;
+
+      final result = await controller.openFile(privacy.fileId!);
+
+      expect(
+        (result as ActionSucceeded<SaveOutcome>).value,
+        SaveOutcome.copied,
+      );
+      expect(saver.openedLinks.single.path, '/demo/file-privacy-2');
+    });
   });
 }

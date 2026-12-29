@@ -2,7 +2,6 @@ import 'package:contracts/contracts.dart' show ReportRunDetail;
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
-import '../data/report_file_saver.dart';
 import '../data/reports_repository.dart';
 import '../shared/constants/reports_demo.dart';
 import '../shared/enums/reports_enums.dart';
@@ -29,7 +28,7 @@ final class ReportRunController extends ChangeNotifier {
   final String runId;
 
   final ReportsRepository _repository;
-  final ReportFileSaver _saver;
+  final FileSaver _saver;
   final AsyncLoader<ReportRunDetail> _loader;
   final ActionRunner _downloads = ActionRunner();
   late final RunPolling _polling;
@@ -62,7 +61,11 @@ final class ReportRunController extends ChangeNotifier {
       final file = await _repository.download(runId);
       return SavedReport(
         fileName: file.fileName,
-        outcome: await _saver.save(file),
+        outcome: await _saver.saveText(
+          fileName: file.fileName,
+          contentType: file.contentType,
+          content: file.content,
+        ),
       );
     });
   }

@@ -56,13 +56,30 @@ void main() {
     expect(find.text(es.reviewAndAccept), findsOneWidget);
   });
 
+  testWidgets('a document link goes to the saver', (tester) async {
+    final es = await loadEs();
+    final saver = RecordingFileSaver(outcome: SaveOutcome.copied);
+    await tester.pumpWidget(
+      testApp(
+        AgreementsScreen(repository: FakeAccountRepository(), saver: saver),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(es.readDocument).first);
+    await tester.pumpAndSettle();
+    expect(saver.openedLinks, hasLength(1));
+    expect(find.text(es.linkCopied), findsOneWidget);
+  });
+
   testWidgets('a consent in force can be withdrawn', (tester) async {
     final es = await loadEs();
     await tester.pumpWidget(
       testApp(AgreementsScreen(repository: FakeAccountRepository())),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining(es.evidenceStoredLabel), findsWidgets);
+    expect(find.text(es.downloadEvidence), findsWidgets);
+    await tester.ensureVisible(find.text(es.withdraw));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(es.withdraw));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AppButton, es.withdraw).last);
