@@ -92,6 +92,14 @@ enum TasksErrorCode {
     httpStatus: 422,
     retryable: false,
     messageKey: 'error_tasks_assistant_declined',
+  ),
+
+  /// The user spent their daily assistant tokens; `retryAfterSeconds` says when a question fits again.
+  assistantUserLimitReached(
+    'TASKS.ASSISTANT.USER_LIMIT_REACHED',
+    httpStatus: 429,
+    retryable: false,
+    messageKey: 'error_tasks_assistant_user_limit_reached',
   );
 
   const TasksErrorCode(

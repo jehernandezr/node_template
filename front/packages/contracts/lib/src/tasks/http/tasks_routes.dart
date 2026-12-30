@@ -185,6 +185,7 @@ abstract final class TasksRoutes {
           'PLATFORM.VALIDATION.INVALID_INPUT',
           'TASKS.ASSISTANT.UNAVAILABLE',
           'TASKS.ASSISTANT.DECLINED',
+          'TASKS.ASSISTANT.USER_LIMIT_REACHED',
         ],
         requiresAuth: true,
         permissions: <String>['tasks:read'],

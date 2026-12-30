@@ -34,7 +34,11 @@
           "name": "AssistantUnavailable",
           "value": "TASKS.ASSISTANT.UNAVAILABLE"
         },
-        { "name": "AssistantDeclined", "value": "TASKS.ASSISTANT.DECLINED" }
+        { "name": "AssistantDeclined", "value": "TASKS.ASSISTANT.DECLINED" },
+        {
+          "name": "AssistantUserLimitReached",
+          "value": "TASKS.ASSISTANT.USER_LIMIT_REACHED"
+        }
       ]
     },
     "TasksRoute": {
@@ -660,7 +664,8 @@
         "PLATFORM.ACCESS.FEATURE_NOT_INCLUDED",
         "PLATFORM.VALIDATION.INVALID_INPUT",
         "TASKS.ASSISTANT.UNAVAILABLE",
-        "TASKS.ASSISTANT.DECLINED"
+        "TASKS.ASSISTANT.DECLINED",
+        "TASKS.ASSISTANT.USER_LIMIT_REACHED"
       ],
       "access": {
         "kind": "authenticated",
@@ -1088,6 +1093,15 @@
         "audience": "public",
         "messageKey": "error_tasks_assistant_declined",
         "description": "The assistant declined the question or could not finish its answer."
+      },
+      {
+        "name": "AssistantUserLimitReached",
+        "code": "TASKS.ASSISTANT.USER_LIMIT_REACHED",
+        "httpStatus": 429,
+        "retryable": false,
+        "audience": "public",
+        "messageKey": "error_tasks_assistant_user_limit_reached",
+        "description": "The user spent their daily assistant tokens; `retryAfterSeconds` says when a question fits again."
       }
     ]
   }

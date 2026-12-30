@@ -39,6 +39,7 @@ export * from './tools/ai-tool.ts';
 export * from './tools/ai-tool-loop.ts';
 export * from './usage/ai-usage-entry.ts';
 export * from './usage/ai-usage-recorder.ts';
+export * from './usage/ai-user-budget.ts';
 export * from './usage/in-memory-ai-usage.ts';
 export * from './ai.config.ts';
 export * from './ai-provider-kind.enum.ts';

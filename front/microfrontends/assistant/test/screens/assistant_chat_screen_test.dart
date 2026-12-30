@@ -259,6 +259,30 @@ void main() {
       );
     });
 
+    testWidgets('a spent daily allowance shows its catalog message', (
+      tester,
+    ) async {
+      final repo = await _mountWithHistory(tester);
+      await _send(tester, 'Hola');
+
+      repo.answers[0].addError(
+        ApiErrorException(
+          ProblemFixtures.withCode(
+            TasksErrorCode.assistantUserLimitReached.code,
+            status: TasksErrorCode.assistantUserLimitReached.httpStatus,
+          ),
+        ),
+      );
+      await tester.runAsync(pumpEventQueue);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.textContaining('Usaste los tokens del asistente de hoy.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a generic error shows the generic message', (tester) async {
       final repo = await _mountWithHistory(tester);
       await _send(tester, 'Hola');

@@ -5,11 +5,13 @@ import type { AiCallContext } from '../prompts/ai-call-context.ts';
 import { PiiRedactor } from '../redaction/pii-redactor.ts';
 import { RedactionSession } from '../redaction/redaction-session.ts';
 import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import type { AiUserBudget } from '../usage/ai-user-budget.ts';
 import type { AiInteractionLog } from './ai-interaction-log.ts';
 
 /**
- * What `AiPrompts` and `AiToolLoop` do after each model call: send the tokens to the usage recorder and, when the
- * service keeps a log, the call with the personal data of its texts replaced by placeholders.
+ * What `AiPrompts` and `AiToolLoop` do around each model call: check the user's daily allowance before it, and after
+ * it charge the allowance, send the tokens to the usage recorder and, when the service keeps a log, the call with the
+ * personal data of its texts replaced by placeholders.
  */
 export class AiCallRecorder {
   private readonly redactor = new PiiRedactor();
@@ -17,7 +19,17 @@ export class AiCallRecorder {
   constructor(
     private readonly usage: AiUsageRecorder,
     private readonly interactions: AiInteractionLog | null,
+    private readonly budget: AiUserBudget | null,
   ) {}
+
+  /**
+   * Refuses a call when its user spent their daily allowance; without one, every call goes through.
+   * @param context Tenant and user it runs for.
+   * @throws AiError `USER_LIMIT_REACHED`.
+   */
+  async ensureAllowed(context: AiCallContext): Promise<void> {
+    await this.budget?.ensureAvailable(context);
+  }
 
   /**
    * Records one call.
@@ -32,6 +44,7 @@ export class AiCallRecorder {
     request: LlmRequest,
     reply: LlmReply,
   ): Promise<void> {
+    await this.budget?.charge(context, reply.usage);
     await this.usage.record({
       tenantId: context.tenantId,
       userId: context.userId,

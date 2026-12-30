@@ -3,6 +3,7 @@ import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { IdGenerator } from '@platform/kernel';
 import { Tracing } from '@platform/observability';
+import { RateLimiter } from '@platform/rate-limit';
 import { EmbeddingProvider } from '@platform/search';
 import { AnthropicLlmBatches } from '../anthropic/anthropic-llm-batches.ts';
 import { AnthropicLlmProvider } from '../anthropic/anthropic-llm-provider.ts';
@@ -19,13 +20,15 @@ import { AiPrompts } from '../prompts/ai-prompts.ts';
 import { RedactingLlmProvider } from '../redaction/redacting-llm-provider.ts';
 import { AiToolLoop } from '../tools/ai-tool-loop.ts';
 import { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import { AiUserBudget } from '../usage/ai-user-budget.ts';
 import type { AiModuleOptions } from './ai-module-options.ts';
 
 /**
  * AI for a service: `AiPrompts` and `AiToolLoop` over the configured `LlmProvider` and `LlmBatches` for work nobody
  * waits for. The provider keeps personal data away from the model unless the service turns that off and traces each
  * call when observability is on. Every call's tokens go to the service's `AiUsageRecorder` and, when it has one, the
- * redacted call to its `AiInteractionLog`. Optionally, Voyage AI is the global `EmbeddingProvider`.
+ * redacted call to its `AiInteractionLog`. With `AI_USER_TOKENS_PER_DAY`, each user's tokens are limited over the
+ * service's `RateLimiter`. Optionally, Voyage AI is the global `EmbeddingProvider`.
  */
 @Module({})
 export class AiModule {
@@ -85,16 +88,26 @@ export class AiModule {
         },
         ...interactions,
         {
+          provide: AiUserBudget,
+          useFactory: (
+            settings: AiSettings,
+            limiter: RateLimiter | undefined,
+          ) => AiModule.budgetOf(settings, limiter),
+          inject: [AiConfig.token, { token: RateLimiter, optional: true }],
+        },
+        {
           provide: AiPrompts,
           useFactory: (
             provider: LlmProvider,
             usage: AiUsageRecorder,
             log: AiInteractionLog | undefined,
-          ) => new AiPrompts(provider, usage, AiModule.logOf(log)),
+            budget: AiUserBudget | null,
+          ) => new AiPrompts(provider, usage, AiModule.logOf(log), budget),
           inject: [
             LlmProvider,
             AiUsageRecorder,
             { token: AiInteractionLog, optional: true },
+            AiUserBudget,
           ],
         },
         {
@@ -103,11 +116,13 @@ export class AiModule {
             provider: LlmProvider,
             usage: AiUsageRecorder,
             log: AiInteractionLog | undefined,
-          ) => new AiToolLoop(provider, usage, AiModule.logOf(log)),
+            budget: AiUserBudget | null,
+          ) => new AiToolLoop(provider, usage, AiModule.logOf(log), budget),
           inject: [
             LlmProvider,
             AiUsageRecorder,
             { token: AiInteractionLog, optional: true },
+            AiUserBudget,
           ],
         },
         ...embeddings,
@@ -127,6 +142,19 @@ export class AiModule {
     log: AiInteractionLog | undefined,
   ): AiInteractionLog | null {
     return log ?? null;
+  }
+
+  private static budgetOf(
+    settings: AiSettings,
+    limiter: RateLimiter | undefined,
+  ): AiUserBudget | null {
+    if (settings.AI_USER_TOKENS_PER_DAY === 0) {
+      return null;
+    }
+    if (limiter === undefined) {
+      throw new Error('AI_USER_TOKENS_PER_DAY needs a RateLimiter');
+    }
+    return new AiUserBudget(limiter, settings.AI_USER_TOKENS_PER_DAY);
   }
 
   private static providerOf(settings: AiSettings): LlmProvider {

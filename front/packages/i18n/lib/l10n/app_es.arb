@@ -188,6 +188,7 @@
   "error_tasks_search_query_too_short": "Escribe al menos dos caracteres para buscar.",
   "error_tasks_assistant_unavailable": "El asistente no está disponible en este momento. Inténtalo de nuevo en un momento.",
   "error_tasks_assistant_declined": "El asistente no pudo responder esa pregunta.",
+  "error_tasks_assistant_user_limit_reached": "Usaste los tokens del asistente de hoy. Vuelve a preguntar más tarde.",
   "error_files_file_not_found": "No encontramos ese archivo.",
   "error_files_file_not_ready": "El archivo todavía se está subiendo. Espera un momento.",
   "error_files_upload_missing": "El archivo no terminó de subirse. Súbelo de nuevo.",

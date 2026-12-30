@@ -676,6 +676,7 @@
       "AI_MAX_RETRIES": "optional",
       "AI_PROVIDER": "optional",
       "AI_TIMEOUT": "optional",
+      "AI_USER_TOKENS_PER_DAY": "optional",
       "ALARM_METRICS_ENABLED": "optional",
       "ANTHROPIC_API_KEY": "optional",
       "AUTH_ISSUER": "required",

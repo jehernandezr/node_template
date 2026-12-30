@@ -31,4 +31,9 @@ export const aiErrorCatalog = defineErrorCatalog(AiErrorCode, {
     false,
     'A tool loop reached its turn limit before the model finished.',
   ),
+  [AiErrorCode.UserLimitReached]: ErrorSpecs.internal(
+    429,
+    false,
+    'The user spent their daily tokens; a call fits again once older ones leave the 24-hour window.',
+  ),
 });

@@ -9,6 +9,7 @@ export class AiError extends PlatformError {
     code: AiErrorCode,
     message: string,
     failureKind: FailureKind = FailureKind.Permanent,
+    readonly retryAfterMs: number | null = null,
   ) {
     super(message, {
       failureKind,
@@ -76,6 +77,20 @@ export class AiError extends PlatformError {
     return new AiError(
       AiErrorCode.TurnLimit,
       `tool loop stopped after ${turns} turns without a final answer`,
+    );
+  }
+
+  /**
+   * The user has no tokens left in their daily allowance.
+   * @param retryAfterMs Wait until a call fits again.
+   * @returns A permanent error that carries the wait.
+   */
+  static userLimitReached(retryAfterMs: number): AiError {
+    return new AiError(
+      AiErrorCode.UserLimitReached,
+      `user token allowance spent; retry in ${retryAfterMs} ms`,
+      FailureKind.Permanent,
+      retryAfterMs,
     );
   }
 }

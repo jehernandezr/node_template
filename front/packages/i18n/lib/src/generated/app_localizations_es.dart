@@ -634,6 +634,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El asistente no pudo responder esa pregunta.';
 
   @override
+  String get error_tasks_assistant_user_limit_reached =>
+      'Usaste los tokens del asistente de hoy. Vuelve a preguntar más tarde.';
+
+  @override
   String get error_files_file_not_found => 'No encontramos ese archivo.';
 
   @override
