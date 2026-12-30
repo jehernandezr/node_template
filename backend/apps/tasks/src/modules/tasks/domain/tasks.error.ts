@@ -61,4 +61,15 @@ export class TasksError extends DomainError {
       cause,
     });
   }
+
+  /**
+   * The user spent their daily assistant tokens.
+   * @param retryAfterMs Wait until a question fits again.
+   * @returns The `TASKS.ASSISTANT.USER_LIMIT_REACHED` error with the wait in seconds.
+   */
+  static assistantUserLimitReached(retryAfterMs: number): TasksError {
+    return new TasksError(TasksErrorCode.AssistantUserLimitReached, undefined, {
+      retryAfterSeconds: Math.ceil(retryAfterMs / 1000),
+    });
+  }
 }

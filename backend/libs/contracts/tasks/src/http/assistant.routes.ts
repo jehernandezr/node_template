@@ -30,6 +30,7 @@ export const AskAssistantRoute = defineRoute({
     PlatformErrorCode.ValidationInvalidInput,
     TasksErrorCode.AssistantUnavailable,
     TasksErrorCode.AssistantDeclined,
+    TasksErrorCode.AssistantUserLimitReached,
   ],
   access: Access.authenticated({
     permissions: [Permission.TasksRead],

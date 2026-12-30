@@ -30,4 +30,9 @@ export const tasksErrorCatalog = defineErrorCatalog(C, {
     false,
     'The assistant declined the question or could not finish its answer.',
   ),
+  [C.AssistantUserLimitReached]: pub(
+    429,
+    false,
+    'The user spent their daily assistant tokens; `retryAfterSeconds` says when a question fits again.',
+  ),
 });

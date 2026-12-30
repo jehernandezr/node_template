@@ -1119,6 +1119,12 @@ abstract class AppLocalizations {
   /// **'El asistente no pudo responder esa pregunta.'**
   String get error_tasks_assistant_declined;
 
+  /// No description provided for @error_tasks_assistant_user_limit_reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste los tokens del asistente de hoy. Vuelve a preguntar más tarde.'**
+  String get error_tasks_assistant_user_limit_reached;
+
   /// No description provided for @error_files_file_not_found.
   ///
   /// In es, this message translates to:

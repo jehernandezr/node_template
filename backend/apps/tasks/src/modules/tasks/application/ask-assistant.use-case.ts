@@ -79,6 +79,9 @@ export class AskAssistantUseCase {
     ) {
       return TasksError.assistantDeclined(error.code);
     }
+    if (error.code === AiErrorCode.UserLimitReached) {
+      return TasksError.assistantUserLimitReached(error.retryAfterMs ?? 0);
+    }
     return error;
   }
 }

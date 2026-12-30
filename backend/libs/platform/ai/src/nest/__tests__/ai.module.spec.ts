@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
 import { Clock } from '@platform/kernel';
+import { InMemoryRateLimiter, RateLimiter } from '@platform/rate-limit';
 import { KernelModule } from '@platform/kernel/nest';
 import {
   EmbeddingProvider,
@@ -20,6 +21,7 @@ import { InMemoryAiInteractionLog } from '../../interactions/in-memory-ai-intera
 import { LlmProvider } from '../../llm/llm-provider.ts';
 import { AiPrompts } from '../../prompts/ai-prompts.ts';
 import { RedactingLlmProvider } from '../../redaction/redacting-llm-provider.ts';
+import { AiUserBudget } from '../../usage/ai-user-budget.ts';
 import { InMemoryAiUsage } from '../../usage/in-memory-ai-usage.ts';
 import { TicketSummaryPrompt } from '../../__tests__/utils/index.ts';
 import { AiModule } from '../ai.module.ts';
@@ -119,5 +121,41 @@ describe('AiModule', () => {
         ],
       }).compile(),
     ).rejects.toThrow(/ANTHROPIC_API_KEY/);
+  });
+
+  it('limits each user over the service limiter when AI_USER_TOKENS_PER_DAY is set', async () => {
+    const env = { AI_USER_TOKENS_PER_DAY: '1000' };
+    await expect(
+      Test.createTestingModule({
+        imports: [
+          KernelModule,
+          ConfigModule.forRoot({ env }),
+          AiModule.forRoot({ usage: InMemoryAiUsage }),
+        ],
+      }).compile(),
+    ).rejects.toThrow(/needs a RateLimiter/);
+
+    class LimiterModule {}
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        KernelModule,
+        ConfigModule.forRoot({ env }),
+        {
+          module: LimiterModule,
+          global: true,
+          providers: [
+            {
+              provide: RateLimiter,
+              useFactory: (clock: Clock) => new InMemoryRateLimiter({ clock }),
+              inject: [Clock],
+            },
+          ],
+          exports: [RateLimiter],
+        },
+        AiModule.forRoot({ usage: InMemoryAiUsage }),
+      ],
+    }).compile();
+    expect(moduleRef.get(AiUserBudget)).toBeInstanceOf(AiUserBudget);
+    await moduleRef.close();
   });
 });

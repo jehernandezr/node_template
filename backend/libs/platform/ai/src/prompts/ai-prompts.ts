@@ -8,6 +8,7 @@ import { AiCallRecorder } from '../interactions/ai-call-recorder.ts';
 import type { AiInteractionLog } from '../interactions/ai-interaction-log.ts';
 import type { LlmRequest } from '../llm/llm-types.ts';
 import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import type { AiUserBudget } from '../usage/ai-user-budget.ts';
 import type { AiCallContext } from './ai-call-context.ts';
 import type { PromptDefinition } from './prompt-definition.ts';
 
@@ -22,13 +23,15 @@ export class AiPrompts {
    * @param provider The model.
    * @param usage Where the tokens of each call go.
    * @param interactions Where each call is kept, redacted; `null` keeps none.
+   * @param budget Daily token allowance of each user; `null` limits nobody.
    */
   constructor(
     private readonly provider: LlmProvider,
     usage: AiUsageRecorder,
     interactions: AiInteractionLog | null = null,
+    budget: AiUserBudget | null = null,
   ) {
-    this.recorder = new AiCallRecorder(usage, interactions);
+    this.recorder = new AiCallRecorder(usage, interactions, budget);
   }
 
   /**
@@ -38,7 +41,7 @@ export class AiPrompts {
    * @param input Its input.
    * @returns The validated output.
    * @throws AiError `REFUSED` when the model declines, `INVALID_OUTPUT` when the answer is cut short or breaks the
-   *   schema, and what the provider throws.
+   *   schema, `USER_LIMIT_REACHED` when the user spent their daily tokens, and what the provider throws.
    */
   async run<Input, Output>(
     context: AiCallContext,
@@ -53,6 +56,7 @@ export class AiPrompts {
       outputSchema: z.toJSONSchema(prompt.output),
       ...(prompt.effort === null ? {} : { effort: prompt.effort }),
     };
+    await this.recorder.ensureAllowed(context);
     const reply = await this.provider.complete(request);
     await this.recorder.record(
       context,

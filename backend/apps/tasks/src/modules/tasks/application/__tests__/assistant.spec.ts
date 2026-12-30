@@ -4,7 +4,9 @@ import {
   LlmMessages,
   LlmRole,
   ScriptedLlmProvider,
+  AiUserBudget,
 } from '@platform/ai';
+import { InMemoryRateLimiter } from '@platform/rate-limit';
 import {
   TasksHarness,
   UnavailableLlmProvider,
@@ -101,5 +103,25 @@ describe('AskAssistantUseCase', () => {
         )
         .execute(TasksHarness.TENANT, { question: 'What are my tasks?' }),
     ).rejects.toMatchObject({ code: TasksErrorCode.AssistantDeclined });
+  });
+
+  it('says the user spent their daily tokens, and when a question fits again', async () => {
+    const harness = new TasksHarness();
+    const budget = new AiUserBudget(
+      new InMemoryRateLimiter({ clock: harness.clock }),
+      1,
+    );
+    const assistant = harness.assistant(
+      new ScriptedLlmProvider([ScriptedLlmProvider.text('None.')]),
+      budget,
+    );
+    await assistant.execute(TasksHarness.TENANT, { question: 'Any tasks?' });
+
+    await expect(
+      assistant.execute(TasksHarness.TENANT, { question: 'Any tasks?' }),
+    ).rejects.toMatchObject({
+      code: TasksErrorCode.AssistantUserLimitReached,
+      details: { retryAfterSeconds: expect.any(Number) },
+    });
   });
 });

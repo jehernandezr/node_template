@@ -5,6 +5,7 @@ export enum TasksErrorCode {
   SearchQueryTooShort = 'TASKS.SEARCH.QUERY_TOO_SHORT',
   AssistantUnavailable = 'TASKS.ASSISTANT.UNAVAILABLE',
   AssistantDeclined = 'TASKS.ASSISTANT.DECLINED',
+  AssistantUserLimitReached = 'TASKS.ASSISTANT.USER_LIMIT_REACHED',
 }
 
 /** Identifiers of the public routes of tasks. */

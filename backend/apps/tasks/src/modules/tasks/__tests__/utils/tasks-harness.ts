@@ -1,4 +1,9 @@
-import { AiToolLoop, InMemoryAiUsage, type LlmProvider } from '@platform/ai';
+import {
+  AiToolLoop,
+  InMemoryAiUsage,
+  type AiUserBudget,
+  type LlmProvider,
+} from '@platform/ai';
 import { CursorCodec, IdCursor } from '@platform/criteria';
 import type { UserRef } from '@contracts/platform';
 import type {
@@ -134,11 +139,12 @@ export class TasksHarness {
   /**
    * The assistant over a model, asking as Ana in the given tenant as the HTTP entry opens it.
    * @param provider The model.
+   * @param budget Daily token allowance of each user; `null` limits nobody.
    * @returns The use case, bound to the tenant at each call.
    */
-  assistant(provider: LlmProvider) {
+  assistant(provider: LlmProvider, budget: AiUserBudget | null = null) {
     const useCase = new AskAssistantUseCase(
-      new AiToolLoop(provider, new InMemoryAiUsage()),
+      new AiToolLoop(provider, new InMemoryAiUsage(), null, budget),
       this.listTasks,
     );
     return {

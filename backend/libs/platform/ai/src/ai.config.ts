@@ -21,6 +21,8 @@ export const aiConfigSchema = z
     AI_TIMEOUT: envDuration().default(10 * DurationMs.Minute),
     /** Retries of the SDK on 408, 409, 429 and 5xx before `PROVIDER_UNAVAILABLE`. */
     AI_MAX_RETRIES: envNumber({ min: 0 }).default(2),
+    /** Input and output tokens one user may spend in 24 hours, across the service's instances; `0` turns it off. */
+    AI_USER_TOKENS_PER_DAY: envNumber({ min: 0, max: 1_000_000 }).default(0),
     VOYAGE_API_KEY: secret({ minLength: 1 }).optional(),
     VOYAGE_BASE_URL: z.url().default('https://api.voyageai.com'),
     VOYAGE_MODEL: z.string().trim().min(1).default('voyage-4'),

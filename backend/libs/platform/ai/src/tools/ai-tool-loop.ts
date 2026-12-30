@@ -13,6 +13,7 @@ import type {
 } from '../llm/llm-types.ts';
 import type { AiCallContext } from '../prompts/ai-call-context.ts';
 import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
+import type { AiUserBudget } from '../usage/ai-user-budget.ts';
 import type { AiConversation } from './ai-conversation.ts';
 import type { AiLoopOutcome } from './ai-loop-outcome.ts';
 import type { AiTool } from './ai-tool.ts';
@@ -33,13 +34,15 @@ export class AiToolLoop {
    * @param provider The model.
    * @param usage Where the tokens of each call go.
    * @param interactions Where each call is kept, redacted; `null` keeps none.
+   * @param budget Daily token allowance of each user; `null` limits nobody.
    */
   constructor(
     private readonly provider: LlmProvider,
     usage: AiUsageRecorder,
     interactions: AiInteractionLog | null = null,
+    budget: AiUserBudget | null = null,
   ) {
-    this.recorder = new AiCallRecorder(usage, interactions);
+    this.recorder = new AiCallRecorder(usage, interactions, budget);
   }
 
   /**
@@ -48,7 +51,8 @@ export class AiToolLoop {
    * @param conversation Model, instructions, tools and messages.
    * @param onText When set, receives the model's text as it is written, for a client that shows it live.
    * @returns The answer, or the call that waits for confirmation.
-   * @throws AiError `REFUSED` when the model declines, `TURN_LIMIT` when it keeps calling tools past `maxTurns`.
+   * @throws AiError `REFUSED` when the model declines, `TURN_LIMIT` when it keeps calling tools past `maxTurns` and
+   *   `USER_LIMIT_REACHED` when the user spent their daily tokens.
    */
   async run(
     context: AiCallContext,
@@ -72,6 +76,7 @@ export class AiToolLoop {
           ? {}
           : { effort: conversation.effort }),
       };
+      await this.recorder.ensureAllowed(context);
       const reply =
         onText === null
           ? await this.provider.complete(request)

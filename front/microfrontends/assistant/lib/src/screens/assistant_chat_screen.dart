@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:contracts/contracts.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -100,7 +101,11 @@ class AssistantChatScreen extends StatelessWidget {
           true,
         _ => false,
       };
-      final text = isQuota ? l10n.quotaExceeded : l10n.genericError;
+      final text = isQuota
+          ? l10n.quotaExceeded
+          : error is ApiErrorException
+          ? null
+          : l10n.genericError;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) showActionError(context, error, message: text);
       });

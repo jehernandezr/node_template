@@ -5,4 +5,5 @@ export enum AiErrorCode {
   Refused = 'PLATFORM.AI.REFUSED',
   InvalidOutput = 'PLATFORM.AI.INVALID_OUTPUT',
   TurnLimit = 'PLATFORM.AI.TURN_LIMIT',
+  UserLimitReached = 'PLATFORM.AI.USER_LIMIT_REACHED',
 }
