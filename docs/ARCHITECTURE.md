@@ -74,7 +74,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files`, `agreements`, `webhooks` and `backoffice-api`. Planned, not built: `assistant`. The identity design is in `docs/design/f4-identity.md`.
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing`, `sagas`, `files`, `agreements`, `webhooks` and `backoffice-api`. The assistant is not a service of its own: `tasks` serves it as the sample of the AI module. The identity design is in `docs/design/f4-identity.md`.
 
 **Structure of each library**
 
