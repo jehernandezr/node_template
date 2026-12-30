@@ -7,6 +7,7 @@ export enum WebhooksRpc {
   TenantMoveUnpoint = 'webhooks.tenant-move.unpoint.v1',
   TenantMoveReopen = 'webhooks.tenant-move.reopen.v1',
   TenantMoveCleanup = 'webhooks.tenant-move.cleanup.v1',
+  TenantMoveErase = 'webhooks.tenant-move.erase.v1',
   TenantDirectoryPlace = 'webhooks.tenant-directory.place.v1',
   TenantDirectoryRemove = 'webhooks.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'webhooks.tenant-directory.describe.v1',

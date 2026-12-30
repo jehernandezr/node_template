@@ -127,6 +127,7 @@ export const reportsContract = defineServiceContract({
     tenantMoveUnpoint: ReportsTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: ReportsTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: ReportsTenantMoveRpcs.tenantMoveCleanup,
+    tenantMoveErase: ReportsTenantMoveRpcs.tenantMoveErase,
     ...ReportsScheduledJobRpcs,
     ...ReportsFeatureFlagRpcs,
     tenantDirectoryDescribe: ReportsTenantDirectoryDescribeRpc,

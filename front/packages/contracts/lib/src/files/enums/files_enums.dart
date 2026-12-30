@@ -197,6 +197,7 @@ enum FilesRpc {
   tenantMoveUnpoint('files.tenant-move.unpoint.v1'),
   tenantMoveReopen('files.tenant-move.reopen.v1'),
   tenantMoveCleanup('files.tenant-move.cleanup.v1'),
+  tenantMoveErase('files.tenant-move.erase.v1'),
   tenantDirectoryPlace('files.tenant-directory.place.v1'),
   tenantDirectoryRemove('files.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('files.tenant-directory.describe.v1'),

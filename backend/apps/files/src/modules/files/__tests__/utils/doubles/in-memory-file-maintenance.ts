@@ -1,5 +1,6 @@
 import type { UserRef } from '@contracts/platform';
 import type { AbandonedUpload } from '../../../domain/abandoned-upload.ts';
+import type { FileRecord } from '../../../domain/file-record.ts';
 import { FileMaintenance } from '../../../ports/file-maintenance.ts';
 import type { InMemoryFileRecordRepository } from './in-memory-file-record.repository.ts';
 
@@ -37,5 +38,12 @@ export class InMemoryFileMaintenance extends FileMaintenance {
     replacement: UserRef,
   ): Promise<number> {
     return this.records.replaceUploader(userId, replacement);
+  }
+
+  override async lockedOf(
+    tenantId: string,
+    at: Date,
+  ): Promise<readonly FileRecord[]> {
+    return this.records.lockedOf(tenantId, at);
   }
 }

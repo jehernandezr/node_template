@@ -49,6 +49,7 @@ import {
   ProblemDetailsSchema,
 } from './schemas/problem-details.schema.ts';
 import {
+  TenantErasureSchema,
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
   TenantMoveRefSchema,
@@ -166,6 +167,7 @@ export const platformContract = defineServiceContract({
     TenantMoveTableCheck: TenantMoveTableCheckSchema,
     TenantMoveVerification: TenantMoveVerificationSchema,
     TenantMoveAck: TenantMoveAckSchema,
+    TenantErasure: TenantErasureSchema,
     TenantDirectoryEntry: TenantDirectoryEntrySchema,
     TenantDirectoryRef: TenantDirectoryRefSchema,
     TenantDirectoryAck: TenantDirectoryAckSchema,

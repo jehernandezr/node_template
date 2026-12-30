@@ -136,4 +136,22 @@ describe('PlacementTransition', () => {
       details: { result: DirectoryWriteResult.ShardTaken },
     });
   });
+
+  it('removes a placement and does nothing when it is already gone', async () => {
+    const directory = new InMemoryDirectoryStore();
+    directory.setPlacement(PlacementBuilder.aPlacement().build());
+    const transition = new PlacementTransition(
+      directory,
+      new ShardRouter({
+        strategy: new ConsistentHashStrategy(),
+        clock: new FixedClock(),
+        directory,
+      }),
+    );
+
+    await transition.remove(TestTenants.One);
+    await transition.remove(TestTenants.One);
+
+    await expect(directory.readPlacement(TestTenants.One)).resolves.toBeNull();
+  });
 });

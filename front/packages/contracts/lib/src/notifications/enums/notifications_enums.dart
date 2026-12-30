@@ -281,6 +281,7 @@ enum NotificationsRpc {
   tenantMoveUnpoint('notifications.tenant-move.unpoint.v1'),
   tenantMoveReopen('notifications.tenant-move.reopen.v1'),
   tenantMoveCleanup('notifications.tenant-move.cleanup.v1'),
+  tenantMoveErase('notifications.tenant-move.erase.v1'),
   tenantDirectoryDescribe('notifications.tenant-directory.describe.v1'),
   scheduledJobsList('notifications.jobs.list.v1'),
   scheduledJobRuns('notifications.jobs.runs.v1'),

@@ -17,13 +17,18 @@ export abstract class RegionFileCopier {
   abstract copy(prefix: string, targetRegion: string): Promise<number>;
 
   /**
-   * Deletes every object under a prefix in a region's storage, this region's or another's.
+   * Deletes every object under a prefix in a region's storage, this region's or another's, except the kept keys.
    * @param prefix Key prefix, ending in `/`.
-   * @param region Region code of the storage.
+   * @param region Region code of the storage, or `null` for this region's.
+   * @param keep Keys left in place, such as objects under a compliance lock.
    * @returns How many objects were deleted.
    * @throws InvalidFileRequestError when the prefix does not end in `/` or no storage is known for the region.
    */
-  abstract remove(prefix: string, region: string): Promise<number>;
+  abstract remove(
+    prefix: string,
+    region: string | null,
+    keep?: ReadonlySet<string>,
+  ): Promise<number>;
 
   /**
    * Checks a prefix before it reaches a storage.

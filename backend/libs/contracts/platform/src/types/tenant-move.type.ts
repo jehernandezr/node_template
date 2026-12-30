@@ -48,3 +48,9 @@ export interface TenantMoveVerification {
 export interface TenantMoveAck {
   moveId: string;
 }
+
+/** Erasure of a tenant in a service when its company closes for good. */
+export interface TenantErasure {
+  erasureId: string;
+  tenantId: string;
+}

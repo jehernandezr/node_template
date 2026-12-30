@@ -7,6 +7,7 @@ export enum BackofficeApiRpc {
   TenantMoveUnpoint = 'backoffice-api.tenant-move.unpoint.v1',
   TenantMoveReopen = 'backoffice-api.tenant-move.reopen.v1',
   TenantMoveCleanup = 'backoffice-api.tenant-move.cleanup.v1',
+  TenantMoveErase = 'backoffice-api.tenant-move.erase.v1',
   TenantDirectoryPlace = 'backoffice-api.tenant-directory.place.v1',
   TenantDirectoryRemove = 'backoffice-api.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'backoffice-api.tenant-directory.describe.v1',

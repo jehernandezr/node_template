@@ -1309,6 +1309,7 @@ enum IdentityRpc {
   tenantMoveUnpoint('identity.tenant-move.unpoint.v1'),
   tenantMoveReopen('identity.tenant-move.reopen.v1'),
   tenantMoveCleanup('identity.tenant-move.cleanup.v1'),
+  tenantMoveErase('identity.tenant-move.erase.v1'),
   tenantDirectoryDescribe('identity.tenant-directory.describe.v1'),
   scheduledJobsList('identity.jobs.list.v1'),
   scheduledJobRuns('identity.jobs.runs.v1'),

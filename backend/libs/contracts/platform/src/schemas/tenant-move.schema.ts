@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TenantMoveLimits } from '../constants/tenant-move.constants.ts';
 import type {
+  TenantErasure,
   TenantMoveAck,
   TenantMoveProgress,
   TenantMoveRef,
@@ -86,3 +87,9 @@ export const TenantMoveAckSchema = z
   .describe(
     'Acknowledgement of a move cancellation or cleanup.',
   ) satisfies z.ZodType<TenantMoveAck>;
+
+export const TenantErasureSchema = z
+  .strictObject({ erasureId: IdSchema, tenantId: IdSchema })
+  .describe(
+    'Erasure of a tenant in a service when its company closes for good.',
+  ) satisfies z.ZodType<TenantErasure>;

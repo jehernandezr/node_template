@@ -76,6 +76,23 @@ export class InMemoryFileRecordRepository extends FileRecordRepository {
   }
 
   /**
+   * Files of one tenant still locked at a moment, as the maintenance pass lists them.
+   * @param tenantId Tenant.
+   * @param at Moment the lock must outlast.
+   * @returns The locked records.
+   */
+  lockedOf(tenantId: string, at: Date): FileRecord[] {
+    return [...this.rows.values()]
+      .filter(
+        (row) =>
+          row.tenantId === tenantId &&
+          row.lockedUntil !== undefined &&
+          row.lockedUntil.getTime() > at.getTime(),
+      )
+      .map((row) => FileRecord.rehydrate(row));
+  }
+
+  /**
    * The scanning files of every tenant, oldest first, as the maintenance pass lists them.
    * @param limit Most files listed.
    * @returns The tenant and id of each file.

@@ -1,5 +1,6 @@
 import type { UserRef } from '@contracts/platform';
 import type { AbandonedUpload } from '../domain/abandoned-upload.ts';
+import type { FileRecord } from '../domain/file-record.ts';
 
 /** Maintenance of the file records across every tenant of the service. */
 export abstract class FileMaintenance {
@@ -46,4 +47,13 @@ export abstract class FileMaintenance {
     userId: string,
     replacement: UserRef,
   ): Promise<number>;
+
+  /**
+   * Files of one tenant still under a compliance lock at a moment, on every shard, even while a move or an erasure
+   * fences the tenant.
+   * @param tenantId Tenant.
+   * @param at Moment the lock must outlast.
+   * @returns Each locked file once.
+   */
+  abstract lockedOf(tenantId: string, at: Date): Promise<readonly FileRecord[]>;
 }

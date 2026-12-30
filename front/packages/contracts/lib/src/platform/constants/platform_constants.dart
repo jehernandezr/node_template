@@ -47,6 +47,7 @@ abstract final class TenantMoveLimits {
   static const int pointTimeoutMs = 6000;
   static const int reopenTimeoutMs = 6000;
   static const int cleanupTimeoutMs = 6000;
+  static const int eraseTimeoutMs = 6000;
 }
 
 /// `TenantDirectoryLimits` constants of the `platform` contract.

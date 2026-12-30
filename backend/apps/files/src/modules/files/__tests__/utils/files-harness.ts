@@ -2,6 +2,7 @@ import type { FileLink } from '@contracts/files';
 import type { UserRef } from '@contracts/platform';
 import {
   InMemoryFileStorage,
+  InMemoryRegionFileCopier,
   MalwareVerdict,
   ServedLinks,
   type SignedUrl,
@@ -35,6 +36,7 @@ import { ExpireAbandonedUploadsUseCase } from '../../application/expire-abandone
 import { InMemoryFileMaintenance } from './doubles/in-memory-file-maintenance.ts';
 import { StoreDocumentUseCase } from '../../application/store-document.use-case.ts';
 import { ReportStorageUsageUseCase } from '../../application/report-storage-usage.use-case.ts';
+import { EraseTenantFilesUseCase } from '../../application/erase-tenant-files.use-case.ts';
 import { RecordingUsageRecorder } from './doubles/recording-usage-recorder.ts';
 import { DeleteRetainedFilesUseCase } from '../../application/delete-retained-files.use-case.ts';
 import { ResolveMalwareScansUseCase } from '../../application/resolve-malware-scans.use-case.ts';
@@ -123,6 +125,12 @@ export class FilesHarness {
     this.maintenance,
     this.remove,
     new TenantFanOut(this.tenants, new RecordingLogger()),
+    this.clock,
+  );
+  readonly eraseTenant = new EraseTenantFilesUseCase(
+    this.maintenance,
+    this.storage,
+    new InMemoryRegionFileCopier('local', new Map([['local', this.storage]])),
     this.clock,
   );
   readonly storeDocument = new StoreDocumentUseCase(

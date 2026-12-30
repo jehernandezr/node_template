@@ -315,7 +315,8 @@
       "abortTimeoutMs": 6000,
       "pointTimeoutMs": 6000,
       "reopenTimeoutMs": 6000,
-      "cleanupTimeoutMs": 6000
+      "cleanupTimeoutMs": 6000,
+      "eraseTimeoutMs": 6000
     },
     "TenantDirectoryLimits": {
       "fieldMaxLength": 64,
@@ -575,6 +576,16 @@
       "properties": { "moveId": { "$ref": "#/schemas/Id" } },
       "required": ["moveId"],
       "description": "Acknowledgement of a move cancellation or cleanup."
+    },
+    "TenantErasure": {
+      "type": "object",
+      "properties": {
+        "erasureId": { "$ref": "#/schemas/Id" },
+        "tenantId": { "$ref": "#/schemas/Id" }
+      },
+      "required": ["erasureId", "tenantId"],
+      "additionalProperties": false,
+      "description": "Erasure of a tenant in a service when its company closes for good."
     },
     "TenantDirectoryEntry": {
       "type": "object",

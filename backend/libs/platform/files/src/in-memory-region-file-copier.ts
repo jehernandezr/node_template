@@ -38,9 +38,15 @@ export class InMemoryRegionFileCopier extends RegionFileCopier {
     return copied;
   }
 
-  override async remove(prefix: string, region: string): Promise<number> {
-    const storage = this.storageOf(region);
-    const keys = storage.keys(RegionFileCopier.prefix(prefix));
+  override async remove(
+    prefix: string,
+    region: string | null,
+    keep: ReadonlySet<string> = new Set(),
+  ): Promise<number> {
+    const storage = this.storageOf(region ?? this.region);
+    const keys = storage
+      .keys(RegionFileCopier.prefix(prefix))
+      .filter((key) => !keep.has(key));
     for (const key of keys) {
       await storage.delete(key);
     }

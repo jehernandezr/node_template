@@ -30,6 +30,7 @@ export enum TasksRpc {
   TenantMoveUnpoint = 'tasks.tenant-move.unpoint.v1',
   TenantMoveReopen = 'tasks.tenant-move.reopen.v1',
   TenantMoveCleanup = 'tasks.tenant-move.cleanup.v1',
+  TenantMoveErase = 'tasks.tenant-move.erase.v1',
   TenantDirectoryDescribe = 'tasks.tenant-directory.describe.v1',
   ScheduledJobsList = 'tasks.jobs.list.v1',
   ScheduledJobRuns = 'tasks.jobs.runs.v1',

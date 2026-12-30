@@ -185,6 +185,7 @@ export const billingContract = defineServiceContract({
     tenantMoveUnpoint: BillingTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: BillingTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: BillingTenantMoveRpcs.tenantMoveCleanup,
+    tenantMoveErase: BillingTenantMoveRpcs.tenantMoveErase,
     ...BillingScheduledJobRpcs,
     ...BillingFeatureFlagRpcs,
     reconcilePayments: ReconcilePaymentsRpc,

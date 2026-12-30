@@ -20,4 +20,6 @@ export const TenantMoveLimits = {
   reopenTimeoutMs: 6_000,
   /** Timeout of a source cleanup call, in batches. */
   cleanupTimeoutMs: 6_000,
+  /** Timeout of a tenant erasure call, in batches. */
+  eraseTimeoutMs: 6_000,
 } as const;

@@ -7,6 +7,7 @@ export enum __Name__Rpc {
   TenantMoveUnpoint = '__name__.tenant-move.unpoint.v1',
   TenantMoveReopen = '__name__.tenant-move.reopen.v1',
   TenantMoveCleanup = '__name__.tenant-move.cleanup.v1',
+  TenantMoveErase = '__name__.tenant-move.erase.v1',
   TenantDirectoryPlace = '__name__.tenant-directory.place.v1',
   TenantDirectoryRemove = '__name__.tenant-directory.remove.v1',
   TenantDirectoryDescribe = '__name__.tenant-directory.describe.v1',

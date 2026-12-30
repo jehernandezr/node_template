@@ -15,6 +15,7 @@ enum BackofficeApiRpc {
   tenantMoveUnpoint('backoffice-api.tenant-move.unpoint.v1'),
   tenantMoveReopen('backoffice-api.tenant-move.reopen.v1'),
   tenantMoveCleanup('backoffice-api.tenant-move.cleanup.v1'),
+  tenantMoveErase('backoffice-api.tenant-move.erase.v1'),
   tenantDirectoryPlace('backoffice-api.tenant-directory.place.v1'),
   tenantDirectoryRemove('backoffice-api.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('backoffice-api.tenant-directory.describe.v1'),

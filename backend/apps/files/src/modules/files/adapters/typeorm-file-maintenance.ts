@@ -7,11 +7,12 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { LessThan } from 'typeorm';
+import { LessThan, MoreThan } from 'typeorm';
 import type { AbandonedUpload } from '../domain/abandoned-upload.ts';
 import { FileRecord } from '../domain/file-record.ts';
 import { FileMaintenance } from '../ports/file-maintenance.ts';
 import { FileRecordEntity } from './entities/file-record.entity.ts';
+import { FileRecordMapper } from './file-record.mapper.ts';
 
 /**
  * Walks the shards in maintenance transactions. The pending records are deleted in one statement that returns what it
@@ -142,5 +143,22 @@ export class TypeOrmFileMaintenance extends FileMaintenance {
       return created.affected ?? 0;
     });
     return AcrossShards.total(outcome);
+  }
+
+  override async lockedOf(
+    tenantId: string,
+    at: Date,
+  ): Promise<readonly FileRecord[]> {
+    const outcome = await this.maintenance.everyShard((manager) =>
+      manager.find(FileRecordEntity, {
+        where: { tenantId, lockedUntil: MoreThan(at) },
+      }),
+    );
+    const rows = new Map(
+      outcome.results
+        .flatMap((shard) => shard.value)
+        .map((row) => [row.id, row] as const),
+    );
+    return [...rows.values()].map((row) => FileRecordMapper.toDomain(row));
   }
 }

@@ -76,6 +76,18 @@ export function runRegionFileCopierContract(
       await expect(subject.home.head('t2/c.png')).resolves.not.toBeNull();
     });
 
+    it('leaves the kept keys under the prefix in place', async () => {
+      const removed = await subject.copier.remove(
+        't1/',
+        'home',
+        new Set(['t1/a.pdf']),
+      );
+
+      expect(removed).toBe(1);
+      await expect(subject.home.head('t1/a.pdf')).resolves.not.toBeNull();
+      await expect(subject.home.head('t1/b.png')).resolves.toBeNull();
+    });
+
     it('refuses a prefix that does not end in / and a region it does not know', async () => {
       await expect(
         subject.copier.copy('t1', subject.awayRegion),

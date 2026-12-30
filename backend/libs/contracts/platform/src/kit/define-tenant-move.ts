@@ -1,6 +1,8 @@
 import { Compensation } from '../enums/compensation.enum.ts';
 import { TenantMoveLimits } from '../constants/tenant-move.constants.ts';
+import { TenantDirectoryAckSchema } from '../schemas/tenant-directory.schema.ts';
 import {
+  TenantErasureSchema,
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
   TenantMoveRefSchema,
@@ -39,10 +41,14 @@ export interface TenantMoveRpcs {
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
+  readonly tenantMoveErase: RpcDefinition<
+    typeof TenantErasureSchema,
+    typeof TenantDirectoryAckSchema
+  >;
 }
 
 /**
- * Declares the `<service>.tenant-move.{sync,finalize,abort,point,unpoint,reopen,cleanup}.v1` calls
+ * Declares the `<service>.tenant-move.{sync,finalize,abort,point,unpoint,reopen,cleanup,erase}.v1` calls
  * that `@platform/tenant-move` registers in each service. The ids are built from the
  * service name and the `<S>Call` enum of each contract must repeat them.
  */
@@ -120,6 +126,17 @@ export function defineTenantMoveRpcs(service: string): TenantMoveRpcs {
         'Deletes from the source the data already moved once the grace period expires: it is not restored.',
       timeoutMs: TenantMoveLimits.cleanupTimeoutMs,
       description: `Deletes from ${service} the data of the moved tenant when the grace period ends.`,
+    }),
+    tenantMoveErase: defineRpc({
+      id: id('erase'),
+      input: TenantErasureSchema,
+      output: TenantDirectoryAckSchema,
+      idempotent: true,
+      compensatedBy: Compensation.None,
+      compensationReason:
+        'Closing a company for good is forward-only: the saga repeats it until every service erased the tenant, and erased data is not restored.',
+      timeoutMs: TenantMoveLimits.eraseTimeoutMs,
+      description: `Deletes from ${service} every row and the directory entry of a tenant whose company closes for good; the saga repeats it until it completes.`,
     }),
   };
 }

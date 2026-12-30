@@ -246,6 +246,7 @@ enum ReportsRpc {
   tenantMoveUnpoint('reports.tenant-move.unpoint.v1'),
   tenantMoveReopen('reports.tenant-move.reopen.v1'),
   tenantMoveCleanup('reports.tenant-move.cleanup.v1'),
+  tenantMoveErase('reports.tenant-move.erase.v1'),
   tenantDirectoryDescribe('reports.tenant-directory.describe.v1'),
   scheduledJobsList('reports.jobs.list.v1'),
   scheduledJobRuns('reports.jobs.runs.v1'),

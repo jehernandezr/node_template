@@ -348,6 +348,7 @@ enum AgreementsRpc {
   tenantMoveUnpoint('agreements.tenant-move.unpoint.v1'),
   tenantMoveReopen('agreements.tenant-move.reopen.v1'),
   tenantMoveCleanup('agreements.tenant-move.cleanup.v1'),
+  tenantMoveErase('agreements.tenant-move.erase.v1'),
   tenantDirectoryPlace('agreements.tenant-directory.place.v1'),
   tenantDirectoryRemove('agreements.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('agreements.tenant-directory.describe.v1'),

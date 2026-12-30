@@ -1,5 +1,6 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type {
+  TenantErasure,
   TenantMoveProgress,
   TenantMoveRef,
   TenantMoveVerification,
@@ -9,7 +10,8 @@ import {
   TenantStatus,
   TenantWriteGate,
   type DirectoryStore,
-  type PlacementTransition,
+  type DirectoryWriter,
+  PlacementTransition,
   type ShardRouter,
   type TenantPlacement,
 } from '@platform/sharding';
@@ -176,8 +178,25 @@ class MoveSteps {
       this.steps.seen.push(`cleaned up ${move.targetRegion}`);
     }
 
+    override async erasing(erasure: TenantErasure): Promise<void> {
+      this.steps.seen.push(`erasing ${erasure.tenantId}`);
+    }
+
     override async switched(): Promise<void> {}
     override async aborted(): Promise<void> {}
+  })(this);
+
+  readonly transition = new (class extends PlacementTransition {
+    constructor(private readonly steps: MoveSteps) {
+      super(
+        Unreachable.of<DirectoryWriter>('writer'),
+        Unreachable.of<ShardRouter>('router'),
+      );
+    }
+
+    override async remove(): Promise<void> {
+      this.steps.seen.push('remove');
+    }
   })(this);
 
   /**
@@ -190,7 +209,7 @@ class MoveSteps {
       this.transfer,
       this.gate,
       this.fence,
-      Unreachable.of<PlacementTransition>('transition'),
+      this.transition,
       this.lister,
       this.listener,
     );
@@ -263,6 +282,23 @@ describe('TenantMoves', () => {
       await steps.moves().cleanup(MOVE);
 
       expect(steps.seen).toEqual(['cleanup', 'cleaned up us', 'lower']);
+    });
+
+    it('erases the data outside the shards before the rows of every shard, and the directory entry after them', async () => {
+      const steps = new MoveSteps();
+
+      await steps
+        .moves()
+        .erase({ erasureId: MOVE.moveId, tenantId: MOVE.tenantId });
+
+      expect(steps.seen).toEqual([
+        `erasing ${MOVE.tenantId}`,
+        'cleanup',
+        'cleanup',
+        'remove',
+        'lower',
+        'lower',
+      ]);
     });
   });
 });

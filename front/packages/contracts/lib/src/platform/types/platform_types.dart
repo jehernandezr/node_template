@@ -524,6 +524,47 @@ final class TenantMoveAck {
   int get hashCode => contractHash([moveId]);
 }
 
+/// Erasure of a tenant in a service when its company closes for good.
+@immutable
+final class TenantErasure {
+  const TenantErasure({required this.erasureId, required this.tenantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantErasure.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantErasure(
+        erasureId: json['erasureId'] as String,
+        tenantId: json['tenantId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantErasure: $error', json);
+    }
+  }
+
+  final String erasureId;
+
+  final String tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'erasureId': erasureId,
+    'tenantId': tenantId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantErasure value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantErasure &&
+          contractEquals(erasureId, other.erasureId) &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([erasureId, tenantId]);
+}
+
 /// Location of a tenant that each service records in its shard directory.
 @immutable
 final class TenantDirectoryEntry {
