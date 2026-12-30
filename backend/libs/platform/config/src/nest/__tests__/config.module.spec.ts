@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { z } from 'zod';
 import { AppConfig } from '../../app-config.ts';
@@ -130,5 +130,33 @@ describe('ConfigModule', () => {
       'orders',
     );
     await moduleRef.close();
+  });
+
+  describe('sectionsMountedBy', () => {
+    it('lists the sections a module tree validates, once each, through dynamic and forward imports', () => {
+      @Module({ imports: [ConfigModule.forFeature(BILLING)] })
+      class Inner {}
+      @Module({
+        imports: [
+          AModule,
+          BModule,
+          { module: Inner, imports: [forwardRef(() => Inner)] },
+          Promise.resolve({ module: Inner }),
+        ],
+      })
+      class Root {}
+
+      expect(ConfigModule.sectionsMountedBy(Root)).toEqual([
+        ServiceConfig,
+        BILLING,
+      ]);
+    });
+
+    it('lists nothing for a module that validates no section', () => {
+      @Module({ imports: [ConfigModule.forRoot()] })
+      class Plain {}
+
+      expect(ConfigModule.sectionsMountedBy(Plain)).toEqual([]);
+    });
   });
 });

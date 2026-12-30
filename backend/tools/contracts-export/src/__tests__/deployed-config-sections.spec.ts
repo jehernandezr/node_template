@@ -37,7 +37,9 @@ describe('DEPLOYED_CONFIG_SECTIONS', () => {
         Object.values(
           (
             builder.build(
-              new Map<string, z.ZodType>([[section.name, section.schema]]),
+              new Map<string, readonly z.ZodType[]>([
+                [section.name, [section.schema]],
+              ]),
             )['services'] as Record<string, Record<string, string>>
           )[section.name] ?? {},
         ).includes(ConfigRequirement.Required),

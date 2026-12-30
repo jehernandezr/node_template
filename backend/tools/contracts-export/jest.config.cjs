@@ -13,6 +13,8 @@ module.exports = {
   transform: {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
+  /** NestJS 12 is published only as ESM; Jest runs on CommonJS, so it is transpiled. */
+  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/)?@nestjs[+/])'],
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: 'test-output/jest/coverage',
   /** main.ts only composes, and the module loader and prettier use dynamic import(), which jest does not run without --experimental-vm-modules. contracts-export:check covers them. */

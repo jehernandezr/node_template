@@ -11,12 +11,12 @@ export class StaticConfigSource extends ServiceConfigSource {
 
   override load(
     services: readonly string[],
-  ): Promise<ReadonlyMap<string, z.ZodType>> {
+  ): Promise<ReadonlyMap<string, readonly z.ZodType[]>> {
     return Promise.resolve(
       new Map(
-        Object.entries(this.schemas).filter(([service]) =>
-          services.includes(service),
-        ),
+        Object.entries(this.schemas)
+          .filter(([service]) => services.includes(service))
+          .map(([service, schema]) => [service, [schema]]),
       ),
     );
   }

@@ -21,16 +21,18 @@ describe('ConfigRequirementsExportBuilder', () => {
       const builder = new ConfigRequirementsExportBuilder([section]);
 
       const built = builder.build(
-        new Map<string, z.ZodType>([
+        new Map<string, readonly z.ZodType[]>([
           [
             'billing',
-            z
-              .object({
-                BILLING_GRACE_DAYS: z.string(),
-                BILLING_SERIES: z.string().default('FAC'),
-                SHARED_DEFAULT: z.string().optional(),
-              })
-              .superRefine(() => undefined),
+            [
+              z
+                .object({
+                  BILLING_GRACE_DAYS: z.string(),
+                  BILLING_SERIES: z.string().default('FAC'),
+                  SHARED_DEFAULT: z.string().optional(),
+                })
+                .superRefine(() => undefined),
+            ],
           ],
         ]),
       );
@@ -64,17 +66,29 @@ describe('ConfigRequirementsExportBuilder', () => {
       const builder = new ConfigRequirementsExportBuilder([]);
 
       const built = builder.build(
-        new Map<string, z.ZodType>([
-          ['tasks', z.object({ TASKS_LIMIT: z.string() }).transform((v) => v)],
-          ['reports', z.object({ REPORTS_TTL: z.string().optional() })],
+        new Map<string, readonly z.ZodType[]>([
+          [
+            'tasks',
+            [z.object({ TASKS_LIMIT: z.string() }).transform((v) => v)],
+          ],
+          ['reports', [z.object({ REPORTS_TTL: z.string().optional() })]],
+          [
+            'files',
+            [
+              z.object({ FILES_KIND: z.string().optional() }),
+              z.object({ FILES_KIND: z.string() }),
+            ],
+          ],
         ]),
       );
 
       expect(Object.keys(built['services'] as object)).toEqual([
+        'files',
         'reports',
         'tasks',
       ]);
       expect(built['services']).toEqual({
+        files: { FILES_KIND: ConfigRequirement.Required },
         reports: { REPORTS_TTL: ConfigRequirement.Optional },
         tasks: { TASKS_LIMIT: ConfigRequirement.Required },
       });
@@ -84,7 +98,9 @@ describe('ConfigRequirementsExportBuilder', () => {
       const builder = new ConfigRequirementsExportBuilder([]);
 
       expect(() =>
-        builder.build(new Map<string, z.ZodType>([['tasks', z.string()]])),
+        builder.build(
+          new Map<string, readonly z.ZodType[]>([['tasks', [z.string()]]]),
+        ),
       ).toThrow(/tasks.*must be an object of environment variables/);
     });
   });

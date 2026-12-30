@@ -1,4 +1,10 @@
-import { Module, type DynamicModule } from '@nestjs/common';
+import {
+  Module,
+  type DynamicModule,
+  type ForwardReference,
+  type Type,
+} from '@nestjs/common';
+import { MODULE_METADATA } from '@nestjs/common/constants';
 import { AppConfig } from '../app-config.ts';
 import { ConfigLoader } from '../config-loader.ts';
 import type { ConfigEnv } from '../config-env.ts';
@@ -16,6 +22,10 @@ import { CONFIG_ENV } from './config.tokens.ts';
 @Module({})
 export class ConfigModule {
   private static readonly EXPORTS = [AppConfig, ConfigLoader, ConfigRegistry];
+  private static readonly SECTIONS = new WeakMap<
+    DynamicModule,
+    ConfigSection<unknown>
+  >();
 
   /**
    * Loads and validates the configuration of the service.
@@ -55,7 +65,7 @@ export class ConfigModule {
    * @returns The module.
    */
   static forFeature<T>(section: ConfigSection<T>): DynamicModule {
-    return {
+    const feature: DynamicModule = {
       module: ConfigModule,
       providers: [
         {
@@ -66,5 +76,62 @@ export class ConfigModule {
       ],
       exports: [section.token],
     };
+    ConfigModule.SECTIONS.set(feature, section as ConfigSection<unknown>);
+    return feature;
+  }
+
+  /**
+   * The sections that `forFeature` validates anywhere in the imports of [root], read from the module metadata
+   * without starting the application, so a tool can list the variables a service reads. Imports given as a promise
+   * are not followed.
+   * @param root Root module of a service, or any module.
+   * @returns Each section once, in the order they are first imported.
+   */
+  static sectionsMountedBy(
+    root: Type | DynamicModule,
+  ): ConfigSection<unknown>[] {
+    const sections = new Set<ConfigSection<unknown>>();
+    const seen = new Set<unknown>();
+    const visit = (entry: unknown): void => {
+      const node = ConfigModule.resolved(entry);
+      if (node === null || seen.has(node)) {
+        return;
+      }
+      seen.add(node);
+      const dynamic = typeof node === 'function' ? null : node;
+      const section =
+        dynamic === null ? undefined : ConfigModule.SECTIONS.get(dynamic);
+      if (section !== undefined) {
+        sections.add(section);
+      }
+      const moduleClass = dynamic === null ? (node as Type) : dynamic.module;
+      const declared = (Reflect.getMetadata(
+        MODULE_METADATA.IMPORTS,
+        moduleClass,
+      ) ?? []) as unknown[];
+      for (const child of [...declared, ...(dynamic?.imports ?? [])]) {
+        visit(child);
+      }
+    };
+    visit(root);
+    return [...sections];
+  }
+
+  private static resolved(entry: unknown): Type | DynamicModule | null {
+    if (typeof entry === 'function') {
+      return entry as Type;
+    }
+    if (
+      typeof entry !== 'object' ||
+      entry === null ||
+      entry instanceof Promise
+    ) {
+      return null;
+    }
+    const reference = entry as Partial<ForwardReference>;
+    if (typeof reference.forwardRef === 'function') {
+      return ConfigModule.resolved(reference.forwardRef());
+    }
+    return 'module' in entry ? (entry as DynamicModule) : null;
   }
 }
