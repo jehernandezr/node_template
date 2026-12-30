@@ -4,11 +4,7 @@ import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { ReportsServiceModule } from './reports-service.module.ts';
 import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.ts';
 import { reportsConfigSchema, type ReportsConfig } from './reports.config.ts';
@@ -42,7 +38,6 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(REPORTS_CALLEES).settings(config, context),
   },

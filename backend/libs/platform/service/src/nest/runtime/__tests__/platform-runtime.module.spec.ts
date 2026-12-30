@@ -34,7 +34,6 @@ import { SchedulingModule } from '@platform/scheduling/nest';
 import { MessagingModule } from '@platform/messaging/nest';
 import { InternalApiModule } from '@platform/internal-api/nest';
 import { RecordingEnvelopePublisher } from '@platform/messaging/test-utils';
-import { ServiceInternalTransport } from '../../../service-internal-api.ts';
 import { UseCaseRunner } from '../../../use-case-runner.ts';
 import {
   regionsConfigSchema,
@@ -292,7 +291,6 @@ describe('PlatformRuntimeModule', () => {
         const definition = ServiceDefinitionBuilder.aDefinition()
           .with({
             internalApi: {
-              transport: ServiceInternalTransport.Http,
               http: () => ({ baseUrls: {}, secret: 'test-secret' }),
             },
           })

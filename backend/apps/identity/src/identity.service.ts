@@ -7,11 +7,7 @@ import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { IdentityServiceModule } from './identity-service.module.ts';
 import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.ts';
 import {
@@ -82,7 +78,6 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(IDENTITY_CALLEES).settings(config, context),
   },

@@ -7,11 +7,7 @@ import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { SagaDirectoryEntity } from './modules/sagas/adapters/entities/saga-directory.entity.ts';
 import { SagaInstanceEntity } from './modules/sagas/adapters/entities/saga-instance.entity.ts';
 import { SagaStepLogEntity } from './modules/sagas/adapters/entities/saga-step-log.entity.ts';
@@ -56,7 +52,6 @@ export const sagasService: ServiceDefinition<SagasConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(SAGAS_CALLEES).settings(config, context),
   },

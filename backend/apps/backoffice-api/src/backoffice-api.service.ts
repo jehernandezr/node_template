@@ -7,11 +7,7 @@ import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { backofficeApiContract } from '@contracts/backoffice-api';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { BackofficeApiServiceModule } from './backoffice-api-service.module.ts';
 import { BACKOFFICE_API_CALLEES } from './shared/constants/backoffice-api-callees.constants.ts';
 import {
@@ -47,7 +43,6 @@ export const backofficeApiService: ServiceDefinition<BackofficeApiConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(BACKOFFICE_API_CALLEES).settings(config, context),
   },

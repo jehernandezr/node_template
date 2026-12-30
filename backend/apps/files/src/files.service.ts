@@ -2,11 +2,7 @@ import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { sagasContract } from '@contracts/sagas';
 import { filesContract } from '@contracts/files';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { FilesServiceModule } from './files-service.module.ts';
 import { FILES_CALLEES } from './shared/constants/files-callees.constants.ts';
 import { filesConfigSchema, type FilesConfig } from './files.config.ts';
@@ -32,7 +28,6 @@ export const filesService: ServiceDefinition<FilesConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(FILES_CALLEES).settings(config, context),
   },

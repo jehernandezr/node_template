@@ -4,11 +4,7 @@ import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { sagasContract } from '@contracts/sagas';
 import { agreementsContract } from '@contracts/agreements';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { AgreementsServiceModule } from './agreements-service.module.ts';
 import { AGREEMENTS_CALLEES } from './shared/constants/agreements-callees.constants.ts';
 import {
@@ -46,7 +42,6 @@ export const agreementsService: ServiceDefinition<AgreementsConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(AGREEMENTS_CALLEES).settings(config, context),
   },

@@ -4,7 +4,6 @@ import { InvalidServiceDefinitionError } from '../errors/invalid-service-definit
 import { ServiceErrorCode } from '../errors/service-error-code.enum.ts';
 import type { ServiceDefinition } from '../service-definition.ts';
 import { ServiceDefinitionValidator } from '../service-definition-validator.ts';
-import { ServiceInternalTransport } from '../service-internal-api.ts';
 import { ServiceDefinitionBuilder } from './utils/service-definition.builder.ts';
 
 describe('ServiceDefinitionValidator', () => {
@@ -40,7 +39,6 @@ describe('ServiceDefinitionValidator', () => {
     const definition: ServiceDefinition = {
       ...base,
       internalApi: {
-        transport: ServiceInternalTransport.Http,
         http: () => ({ baseUrls: {}, secret: 'test-secret' }),
       },
     };
@@ -62,13 +60,6 @@ describe('ServiceDefinitionValidator', () => {
     [
       'a command sent to a queue no contract or peer declares',
       sendsToUndeclaredQueue,
-    ],
-    [
-      'an HTTP internal API without settings',
-      {
-        ...base,
-        internalApi: { transport: ServiceInternalTransport.Http },
-      },
     ],
   ])(
     'rejects %s with the invalid definition code',
