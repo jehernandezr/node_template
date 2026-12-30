@@ -1,9 +1,3 @@
 # Accepted advisories with their reason. Each one expires: after the date, OSV-Scanner fails
 # again and we check whether a compatible fixed version exists.
 
-# glob 7.2.3: GHSA-c6wh-w8c3-cv3g. Only test-exclude 6 (Jest coverage) brings it in, with
-# patterns from the repository; the fix is a later major that test-exclude 6 does not declare.
-[[IgnoredVulns]]
-id = "GHSA-c6wh-w8c3-cv3g"
-ignoreUntil = 2027-02-15
-reason = "Development dependency of Jest's test-exclude; the patterns come from the repository."

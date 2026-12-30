@@ -18,3 +18,12 @@
 0a4dc6e7960076c8e7e86d80d44ecd2d093adec7:backend/e2e/deploy-smoke/src/__tests__/smoke-settings.spec.ts:generic-api-key:7
 be21b248bcfdc6178c2cab8fa26203f14350baf2:backend/apps/identity/src/smoke-account/__tests__/seed-smoke-account.spec.ts:generic-api-key:34
 be21b248bcfdc6178c2cab8fa26203f14350baf2:backend/apps/identity/src/smoke-account/__tests__/smoke-account.spec.ts:generic-api-key:7
+
+# Base64url fixtures of the WebAuthn JSON (`{"id":"cred-1"}` and `credential`) in the passkey tests, in the main
+# commit of #292 and in the commit of the feat/web-passkeys branch, still on origin.
+21dd0a3ba42395d580693a0dc484bd3660c7bab6:front/microfrontends/account/test/data/api_account_repository_test.dart:generic-api-key:329
+21dd0a3ba42395d580693a0dc484bd3660c7bab6:front/packages/shell_host/test/pages/sign_in_form_test.dart:generic-api-key:231
+21dd0a3ba42395d580693a0dc484bd3660c7bab6:front/packages/test_utils/lib/src/auth/fake_passkey_port.dart:generic-api-key:8
+79fdfda89cc22a1fae5f5420ac3952be412bf7e2:front/microfrontends/account/test/data/api_account_repository_test.dart:generic-api-key:329
+79fdfda89cc22a1fae5f5420ac3952be412bf7e2:front/packages/shell_host/test/pages/sign_in_form_test.dart:generic-api-key:231
+79fdfda89cc22a1fae5f5420ac3952be412bf7e2:front/packages/test_utils/lib/src/auth/fake_passkey_port.dart:generic-api-key:8
