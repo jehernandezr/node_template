@@ -6,6 +6,7 @@ import type {
   AssistantAnswer,
   AssistantExchange,
   AssistantTaskRef,
+  AssistantTextDelta,
 } from '../types/assistant.type.ts';
 
 export const AssistantExchangeSchema = z
@@ -46,3 +47,9 @@ export const AssistantAnswerSchema = z
   .describe(
     'The answer of the assistant and the tasks it looked at.',
   ) satisfies z.ZodType<AssistantAnswer>;
+
+export const AssistantTextDeltaSchema = z
+  .object({ text: z.string().min(1) })
+  .describe(
+    "A piece of the answer's text, streamed as the model writes it.",
+  ) satisfies z.ZodType<AssistantTextDelta>;

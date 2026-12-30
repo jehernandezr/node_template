@@ -161,7 +161,7 @@ abstract final class TasksRoutes {
     validateRequest: DeleteTaskRequestSchema.validate,
   );
 
-  /// Answers a question about the tasks of the active tenant, searching them with the permissions of the user.
+  /// Answers a question about the tasks of the active tenant, searching them with the permissions of the user; with `Accept: text/event-stream` it streams the text as the model writes it.
   ///
   /// `POST /v1/assistant/answers`
   static const askAssistant =
@@ -195,5 +195,7 @@ abstract final class TasksRoutes {
         validateRequest: AskAssistantRequestSchema.validate,
         validateResponse: AssistantAnswerSchema.validateIncoming,
         decodeResponse: AssistantAnswer.fromJson,
+        validateEvent: AssistantTextDeltaSchema.validateIncoming,
+        decodeEvent: AssistantTextDelta.fromJson,
       );
 }

@@ -16,6 +16,11 @@ export interface AssistantTaskRef {
   title: string;
 }
 
+/** A piece of the answer's text, as the model writes it. */
+export interface AssistantTextDelta {
+  text: string;
+}
+
 /** The assistant's answer and the tasks it looked at to give it. */
 export interface AssistantAnswer {
   answer: string;

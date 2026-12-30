@@ -148,11 +148,16 @@ export class TasksHarness {
       this.listTasks,
     );
     return {
-      execute: (tenantId: string, request: AskAssistantRequest) =>
+      execute: (
+        tenantId: string,
+        request: AskAssistantRequest,
+        onText: ((text: string) => void) | null = null,
+      ) =>
         this.inTenant(tenantId, () =>
           useCase.execute(
             { tenantId, userId: TasksHarness.ANA.userId },
             request,
+            onText,
           ),
         ),
     };

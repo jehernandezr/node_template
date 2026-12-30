@@ -82,6 +82,7 @@ export const tasksContract = defineServiceContract({
     AskAssistantRequest: schemas.AskAssistantRequestSchema,
     AssistantTaskRef: schemas.AssistantTaskRefSchema,
     AssistantAnswer: schemas.AssistantAnswerSchema,
+    AssistantTextDelta: schemas.AssistantTextDeltaSchema,
   },
   routes: {
     listTasks: http.ListTasksRoute,

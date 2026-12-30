@@ -12,8 +12,9 @@ import 'assistant_repository.dart';
 /// The server keeps no conversations: they live in this repository, so they
 /// last as long as the identity's scope. Each question carries the newest
 /// earlier exchanges of its conversation as history, and only a finished
-/// answer joins that history. The API answers in one response, so [ask]
-/// emits the whole text as one chunk and then the tasks it cites.
+/// answer joins that history. [ask] streams the text as the model writes
+/// it, every turn of it, and then the tasks the answer cites; an API that
+/// cannot stream, such as one on Lambda, gives the whole answer as one chunk.
 final class ApiAssistantRepository implements AssistantRepository {
   /// Repository over the assistant API through [_client].
   ApiAssistantRepository({required this._client});
@@ -70,22 +71,32 @@ final class ApiAssistantRepository implements AssistantRepository {
     StreamController<AssistantChunk> out,
   ) async {
     try {
-      final answer = await _client.send(
+      var streamed = false;
+      final events = _client.stream(
         api.TasksRoutes.askAssistant,
         api.AskAssistantRequest(
           question: question,
           history: conversation?.history(api.TasksLimits.historyMax),
         ),
       );
-      if (!_active.contains(out)) return;
-      final citations = [
-        for (final task in answer.tasks)
-          Citation(title: task.title, sourceId: task.id),
-      ];
-      conversation?.record(question, answer.answer, citations);
-      out
-        ..add(AssistantTextChunk(answer.answer))
-        ..add(AssistantFinalChunk(citations: citations));
+      await for (final event in events) {
+        if (!_active.contains(out)) return;
+        switch (event) {
+          case RouteProgress(:final api.AssistantTextDelta event):
+            streamed = true;
+            out.add(AssistantTextChunk(event.text));
+          case RouteProgress():
+            break;
+          case RouteResult(:final response):
+            final citations = [
+              for (final task in response.tasks)
+                Citation(title: task.title, sourceId: task.id),
+            ];
+            conversation?.record(question, response.answer, citations);
+            if (!streamed) out.add(AssistantTextChunk(response.answer));
+            out.add(AssistantFinalChunk(citations: citations));
+        }
+      }
     } on Object catch (error, stack) {
       if (_active.contains(out)) out.addError(error, stack);
     } finally {
