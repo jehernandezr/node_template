@@ -257,7 +257,7 @@
     "/v1/assistant/answers": {
       "post": {
         "callId": "tasks.assistant.ask",
-        "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user.",
+        "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user; with `Accept: text/event-stream` it streams the text as the model writes it.",
         "parameters": [],
         "responses": {
           "200": {
@@ -265,6 +265,15 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AssistantAnswer" }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events: each `message` event carries one `x-event-schema` value, then a `result` event carries the response or a `problem` event the Problem Details."
+                },
+                "x-event-schema": {
+                  "$ref": "#/components/schemas/AssistantTextDelta"
+                }
               }
             }
           },
@@ -723,6 +732,12 @@
         },
         "required": ["answer", "tasks"],
         "description": "The answer of the assistant and the tasks it looked at."
+      },
+      "AssistantTextDelta": {
+        "type": "object",
+        "properties": { "text": { "type": "string", "minLength": 1 } },
+        "required": ["text"],
+        "description": "A piece of the answer's text, streamed as the model writes it."
       }
     },
     "securitySchemes": {

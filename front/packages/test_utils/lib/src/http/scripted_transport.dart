@@ -12,8 +12,8 @@ import '../session/session_builder.dart';
 /// Each request takes the next scripted answer in order; a request without
 /// one fails the test with a [StateError].
 final class ScriptedTransport implements HttpTransport {
-  /// A transport with no answers yet: script them with [json], [empty],
-  /// [problem] or [unreachable].
+  /// A transport with no answers yet: script them with [json], [events],
+  /// [empty], [problem] or [unreachable].
   ScriptedTransport() : _otherwise = null;
 
   /// A transport that answers 503 to every request not scripted.
@@ -40,6 +40,20 @@ final class ScriptedTransport implements HttpTransport {
       body: jsonEncode(body),
     ),
     path,
+  );
+
+  /// Answers the next request with 200 and the server-sent [events], each a
+  /// name (`message`, `result` or `problem`) and the value of its data, as a
+  /// streaming route writes them.
+  void events(List<(String, Object?)> events) => _answers.add(
+    () async => TransportResponse(
+      statusCode: 200,
+      headers: const {'content-type': 'text/event-stream'},
+      body: [
+        for (final (name, data) in events)
+          'event: $name\ndata: ${jsonEncode(data)}\n\n',
+      ].join(),
+    ),
   );
 
   /// Answers the next request with [status] and no body.

@@ -55,6 +55,34 @@ void main() {
       },
     );
 
+    test(
+      'streams the text as it arrives and records the final answer',
+      () async {
+        transport.events([
+          ('message', {'text': 'Preparar '}),
+          ('message', {'text': 'la reunión.'}),
+          ('result', answer('Preparar la reunión.')),
+        ]);
+        final conversation = await repository.createConversation();
+
+        final chunks = await repository
+            .ask(conversation.id, 'Qué tengo?')
+            .toList();
+
+        expect(
+          transport.requests.single.headers['accept'],
+          startsWith('text/event-stream'),
+        );
+        expect(
+          [for (final c in chunks.whereType<AssistantTextChunk>()) c.text],
+          ['Preparar ', 'la reunión.'],
+        );
+        expect(chunks.last, isA<AssistantFinalChunk>());
+        final messages = await repository.loadMessages(conversation.id);
+        expect(messages.last.text, 'Preparar la reunión.');
+      },
+    );
+
     test('keeps the conversations and their messages in memory', () async {
       transport.json(200, answer('Preparar la reunión.'));
       final conversation = await repository.createConversation();

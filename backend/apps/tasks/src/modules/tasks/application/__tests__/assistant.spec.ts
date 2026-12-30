@@ -45,6 +45,22 @@ describe('AskAssistantUseCase', () => {
     ]);
   });
 
+  it('passes the text on as the model writes it, when asked', async () => {
+    const harness = new TasksHarness();
+    const texts: string[] = [];
+
+    const answer = await harness
+      .assistant(
+        new ScriptedLlmProvider([ScriptedLlmProvider.text('No tasks yet.')]),
+      )
+      .execute(TasksHarness.TENANT, { question: 'Any tasks?' }, (text) =>
+        texts.push(text),
+      );
+
+    expect(texts).toEqual(['No tasks yet.']);
+    expect(answer.answer).toBe('No tasks yet.');
+  });
+
   it('sends the earlier exchanges before the question, oldest first', async () => {
     const harness = new TasksHarness();
     const model = new ScriptedLlmProvider([

@@ -1140,3 +1140,35 @@ final class AssistantAnswer {
   @override
   int get hashCode => contractHash([answer, tasks]);
 }
+
+/// A piece of the answer's text, streamed as the model writes it.
+@immutable
+final class AssistantTextDelta {
+  const AssistantTextDelta({required this.text});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory AssistantTextDelta.fromJson(Map<String, dynamic> json) {
+    try {
+      return AssistantTextDelta(text: json['text'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid AssistantTextDelta: $error', json);
+    }
+  }
+
+  final String text;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'text': text};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(AssistantTextDelta value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantTextDelta && contractEquals(text, other.text);
+
+  @override
+  int get hashCode => contractHash([text]);
+}

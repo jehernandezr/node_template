@@ -14,6 +14,7 @@ import { TasksErrorCode, TasksRoute } from '../enums/identifiers.enum.ts';
 import {
   AskAssistantRequestSchema,
   AssistantAnswerSchema,
+  AssistantTextDeltaSchema,
 } from '../schemas/assistant.schema.ts';
 
 /** `POST /v1/assistant/answers`: answers a question about the tenant's tasks with the tools of the assistant. */
@@ -23,6 +24,7 @@ export const AskAssistantRoute = defineRoute({
   path: '/v1/assistant/answers',
   request: AskAssistantRequestSchema,
   response: AssistantAnswerSchema,
+  events: AssistantTextDeltaSchema,
   errors: [
     ...SessionGuardErrors,
     BillingErrorCode.QuotaExceeded,
@@ -37,5 +39,5 @@ export const AskAssistantRoute = defineRoute({
     features: [PlanFeature.AiAssistant],
   }),
   description:
-    'Answers a question about the tasks of the active tenant, searching them with the permissions of the user.',
+    'Answers a question about the tasks of the active tenant, searching them with the permissions of the user; with `Accept: text/event-stream` it streams the text as the model writes it.',
 });

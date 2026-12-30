@@ -505,6 +505,12 @@
       },
       "required": ["answer", "tasks"],
       "description": "The answer of the assistant and the tasks it looked at."
+    },
+    "AssistantTextDelta": {
+      "type": "object",
+      "properties": { "text": { "type": "string", "minLength": 1 } },
+      "required": ["text"],
+      "description": "A piece of the answer's text, streamed as the model writes it."
     }
   },
   "routes": [
@@ -652,6 +658,7 @@
       "queryParams": [],
       "request": { "$ref": "#/schemas/AskAssistantRequest" },
       "response": { "$ref": "#/schemas/AssistantAnswer" },
+      "events": { "$ref": "#/schemas/AssistantTextDelta" },
       "successStatus": 200,
       "errors": [
         "IDENTITY.SESSION.REVOKED",
@@ -672,7 +679,7 @@
         "permissions": ["tasks:read"],
         "features": ["ai_assistant"]
       },
-      "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user."
+      "description": "Answers a question about the tasks of the active tenant, searching them with the permissions of the user; with `Accept: text/event-stream` it streams the text as the model writes it."
     }
   ],
   "calls": [
