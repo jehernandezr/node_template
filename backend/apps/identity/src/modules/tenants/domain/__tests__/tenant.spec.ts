@@ -28,6 +28,35 @@ describe('Tenant', () => {
     expect(tenant.canBeDiscarded()).toBe(false);
   });
 
+  it('closes only a suspended organization, and returns it to suspended when the deletion is undone', () => {
+    const tenant = aTenant();
+    tenant.activate();
+    const platform = Tenant.provision({
+      id: 't-2',
+      slug: 'platform',
+      name: 'Platform',
+      region: 'eu',
+      kind: TenantKind.Platform,
+    });
+    platform.activate();
+    platform.suspend();
+
+    expect(tenant.isClosable()).toBe(false);
+    expect(tenant.beginDeletion('Closed')).toBe(false);
+    tenant.suspend();
+    expect(tenant.isClosable()).toBe(true);
+    expect(tenant.beginDeletion('Closed')).toBe(true);
+    expect(tenant.beginDeletion('Closed')).toBe(false);
+    expect(tenant.snapshot()).toMatchObject({
+      status: TenantLifecycle.Deleting,
+      statusReason: 'Closed',
+    });
+    expect(tenant.isClosable()).toBe(true);
+    expect(tenant.cancelDeletion()).toBe(true);
+    expect(tenant.snapshot().status).toBe(TenantLifecycle.Suspended);
+    expect(platform.isClosable()).toBe(false);
+  });
+
   it('keeps the reason of the last suspension or reactivation', () => {
     const tenant = aTenant();
     tenant.activate();

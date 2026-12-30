@@ -1,9 +1,9 @@
 import {
   CustomerGuestMode,
   CustomerSignUpMode,
+  TenantKind,
   TenantLifecycle,
   type PlanFeature,
-  type TenantKind,
 } from '@contracts/identity';
 
 /** Full state of a tenant, as it is stored. */
@@ -146,6 +146,41 @@ export class Tenant {
    */
   reactivate(reason: string | null = null): boolean {
     return this.move(TenantLifecycle.Suspended, TenantLifecycle.Active, reason);
+  }
+
+  /**
+   * Whether the tenant can close for good: an organization that is suspended or already being deleted.
+   * @returns `true` when it can close.
+   */
+  isClosable(): boolean {
+    return (
+      this.state.kind === TenantKind.Organization &&
+      (this.state.status === TenantLifecycle.Suspended ||
+        this.state.status === TenantLifecycle.Deleting)
+    );
+  }
+
+  /**
+   * Marks a suspended tenant as being deleted and keeps why.
+   * Returns `false` if it was not suspended: the operation is idempotent.
+   * @param reason Why it closes, or `null`.
+   * @returns Whether it changed.
+   */
+  beginDeletion(reason: string | null = null): boolean {
+    return this.move(
+      TenantLifecycle.Suspended,
+      TenantLifecycle.Deleting,
+      reason,
+    );
+  }
+
+  /**
+   * Returns a tenant being deleted to suspended, the reversal of `beginDeletion`.
+   * Returns `false` if it was not being deleted.
+   * @returns Whether it changed.
+   */
+  cancelDeletion(): boolean {
+    return this.move(TenantLifecycle.Deleting, TenantLifecycle.Suspended);
   }
 
   /**

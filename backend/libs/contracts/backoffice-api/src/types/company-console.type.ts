@@ -46,6 +46,13 @@ export interface InterveneCompanySagaRequest {
   reason: string;
 }
 
+/** A suspended company an operator closes for good, and why. */
+export interface DeleteCompanyRequest {
+  tenantId: string;
+  /** Kept on the company and in the saga with the operator. */
+  reason: string;
+}
+
 /** Shard group an operator moves a company to, and why. */
 export interface MoveCompanyRequest {
   tenantId: string;

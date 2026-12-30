@@ -2,6 +2,8 @@ import {
   GetCompanyConsoleRoute,
   InterveneCompanySagaRoute,
   ListCompanyMoveTargetsRoute,
+  DeleteCompanyRoute,
+  type DeleteCompanyRequest,
   MoveCompanyRoute,
   type ListCompanyMoveTargetsRequest,
   type MoveCompanyRequest,
@@ -20,6 +22,7 @@ import {
 } from '@contracts/backoffice-api';
 import type {
   RevokedSessions,
+  TenantDeletionLaunch,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -32,7 +35,7 @@ import { GetCompanyConsoleUseCase } from '../application/get-company-console.use
 import { ListCompaniesUseCase } from '../application/list-companies.use-case.ts';
 
 /**
- * HTTP routes of the company list, the company console, the status changes and moves of a company and its stopped
+ * HTTP routes of the company list, the company console, the status changes, moves and closing of a company and its stopped
  * sagas.
  */
 @Resource(BackofficeApiResource.Companies)
@@ -113,6 +116,24 @@ export class CompaniesController {
     return this.status.move({
       tenantId: input.tenantId,
       targetGroup: input.targetGroup,
+      operatorId: ActingUser.of(actor).userId,
+      reason: input.reason,
+    });
+  }
+
+  /**
+   * Closes a suspended company for good on behalf of a super admin.
+   * @param input Company and reason.
+   * @param actor Operator, authenticated with a backoffice token.
+   * @returns The erasure and the saga that runs it.
+   */
+  @Endpoint(DeleteCompanyRoute)
+  deleteCompany(
+    @Input() input: DeleteCompanyRequest,
+    @CurrentActor() actor: Actor | null,
+  ): Promise<TenantDeletionLaunch> {
+    return this.status.delete({
+      tenantId: input.tenantId,
       operatorId: ActingUser.of(actor).userId,
       reason: input.reason,
     });

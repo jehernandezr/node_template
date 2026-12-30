@@ -6776,6 +6776,34 @@
         "additionalProperties": false,
         "description": "Suspends a tenant and revokes its tokens."
       },
+      "DeleteTenantInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "requestedBy": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId", "requestedBy", "reason"],
+        "additionalProperties": false,
+        "description": "Closes a company for good, which an operator asks for."
+      },
+      "TenantDeletionLaunch": {
+        "type": "object",
+        "properties": {
+          "erasureId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "sagaId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["erasureId", "sagaId"],
+        "description": "A started tenant deletion: the erasure every service runs and the saga that drives it."
+      },
       "MemberSummary": {
         "type": "object",
         "properties": {

@@ -24,11 +24,23 @@ export class InMemoryAccessFacade extends AccessFacade {
   private readonly accesses = new Map<string, UserAccess>();
   private readonly memberships = new Set<string>();
   private readonly defaults = new Map<string, string>();
+  private readonly shared = new Map<string, number>();
   private readonly mfaEveryLogin = new Set<string>();
   private readonly groupPermissions = new Map<string, readonly Permission[]>();
 
   setAccess(userId: string, tenantId: string, access: UserAccess): this {
     this.accesses.set(keyOf(userId, tenantId), access);
+    return this;
+  }
+
+  /**
+   * Sets how many members homed in a tenant also belong to another one.
+   * @param tenantId Tenant.
+   * @param count Shared members.
+   * @returns The same facade.
+   */
+  setSharedMembers(tenantId: string, count: number): this {
+    this.shared.set(tenantId, count);
     return this;
   }
 
@@ -194,6 +206,10 @@ export class InMemoryAccessFacade extends AccessFacade {
         this.memberships.delete(key);
       }
     }
+  }
+
+  override async sharedMembers(tenantId: string): Promise<number> {
+    return this.shared.get(tenantId) ?? 0;
   }
 
   override async memberPermissions(

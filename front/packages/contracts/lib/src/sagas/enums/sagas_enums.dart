@@ -10,7 +10,8 @@
 enum SagaType {
   tenantOnboarding('identity.tenant-onboarding'),
   deleteAccount('identity.delete-account'),
-  moveTenant('identity.move-tenant');
+  moveTenant('identity.move-tenant'),
+  deleteTenant('identity.delete-tenant');
 
   const SagaType(this.wireCode);
 

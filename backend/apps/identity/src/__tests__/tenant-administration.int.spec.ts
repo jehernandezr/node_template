@@ -14,6 +14,10 @@ import {
   ReactivateUserRpc,
   RevokeUserSessionsRpc,
   SuspendTenantRpc,
+  DeleteTenantRpc,
+  BeginTenantDeletionRpc,
+  CancelTenantDeletionRpc,
+  DetachTenantRpc,
   SuspendUserRpc,
   TenantKind,
   TenantLifecycle,
@@ -685,5 +689,60 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     expect(back).toMatchObject({ value: { status: 'active' } });
     expect(revoked).toMatchObject({ kind: RpcOutcomeKind.Success });
     expect(discarded).toMatchObject({ value: { tenantId: spare } });
+  });
+
+  it('walks a suspended organization through the start of its deletion and frees its slug', async () => {
+    const closing = app.ids.next().toString();
+    await app.internal().invoke(CreateTenantRpc, {
+      tenantId: closing,
+      slug: 'closing',
+      name: 'Closing',
+      region: 'eu',
+      kind: TenantKind.Organization,
+      ownerUserId: ownerId,
+    });
+    await app.internal().invoke(ActivateTenantRpc, { tenantId: closing });
+    const active = await app.internal().invoke(DeleteTenantRpc, {
+      tenantId: closing,
+      requestedBy: ownerId,
+      reason: 'Closed',
+    });
+    await app
+      .internal()
+      .invoke(SuspendTenantRpc, { tenantId: closing, reason: 'Closing' });
+    const begun = await app
+      .internal()
+      .invoke(BeginTenantDeletionRpc, { tenantId: closing, reason: 'Closed' });
+    const cancelled = await app
+      .internal()
+      .invoke(CancelTenantDeletionRpc, { tenantId: closing });
+    await app
+      .internal()
+      .invoke(BeginTenantDeletionRpc, { tenantId: closing, reason: 'Closed' });
+    const detached = await app
+      .internal()
+      .invoke(DetachTenantRpc, { tenantId: closing });
+    const again = await app
+      .internal()
+      .invoke(DetachTenantRpc, { tenantId: closing });
+    const reused = await app.internal().invoke(CreateTenantRpc, {
+      tenantId: app.ids.next().toString(),
+      slug: 'closing',
+      name: 'Closing again',
+      region: 'eu',
+      kind: TenantKind.Organization,
+      ownerUserId: ownerId,
+    });
+    const access = await app
+      .internal()
+      .invoke(GetUserAccessRpc, { userId: ownerId, tenantId: closing });
+
+    expect(active).toMatchObject({ code: IdentityErrorCode.TenantNotClosable });
+    expect(begun).toMatchObject({ value: { status: 'deleting' } });
+    expect(cancelled).toMatchObject({ value: { status: 'suspended' } });
+    expect(detached).toMatchObject({ value: { status: 'deleting' } });
+    expect(again).toMatchObject({ value: { status: 'deleting' } });
+    expect(reused).toMatchObject({ kind: RpcOutcomeKind.Success });
+    expect(access).not.toMatchObject({ kind: RpcOutcomeKind.Success });
   });
 });

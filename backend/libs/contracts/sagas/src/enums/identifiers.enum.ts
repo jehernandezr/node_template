@@ -52,6 +52,7 @@ export enum SagaType {
   TenantOnboarding = 'identity.tenant-onboarding',
   DeleteAccount = 'identity.delete-account',
   MoveTenant = 'identity.move-tenant',
+  DeleteTenant = 'identity.delete-tenant',
 }
 
 /** Outcome of one attempt at a saga step. */

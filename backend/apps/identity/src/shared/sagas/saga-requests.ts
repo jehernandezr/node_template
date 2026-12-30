@@ -1,5 +1,6 @@
 import type { SagaType } from '@contracts/sagas';
 import type { DeleteAccountState } from './delete-account/delete-account.saga.ts';
+import type { DeleteTenantState } from './delete-tenant/delete-tenant.saga.ts';
 import type { MoveTenantState } from './move-tenant/move-tenant.saga.ts';
 import type { TenantOnboardingState } from './tenant-onboarding/tenant-onboarding.saga.ts';
 
@@ -7,7 +8,8 @@ import type { TenantOnboardingState } from './tenant-onboarding/tenant-onboardin
 export type IdentitySagaStart =
   | { type: SagaType.TenantOnboarding; state: TenantOnboardingState }
   | { type: SagaType.DeleteAccount; state: DeleteAccountState }
-  | { type: SagaType.MoveTenant; state: MoveTenantState };
+  | { type: SagaType.MoveTenant; state: MoveTenantState }
+  | { type: SagaType.DeleteTenant; state: DeleteTenantState };
 
 /** A saga to start: its id, tenant, requester, deadline, type and initial state. */
 export interface SagaStartRequest {

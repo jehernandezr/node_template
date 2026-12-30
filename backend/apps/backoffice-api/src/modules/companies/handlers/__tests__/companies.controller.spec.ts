@@ -5,6 +5,7 @@ import {
   TenantLifecycle,
   TokenAudience,
   type RevokedSessions,
+  type TenantDeletionLaunch,
   type TenantMoveLaunch,
   type TenantMoveTargetList,
 } from '@contracts/identity';
@@ -59,6 +60,11 @@ class RecordingCompanyActions extends CompanyActions {
   override async move(action: MoveAction): Promise<TenantMoveLaunch> {
     this.actions.push(['move', action]);
     return { moveId: MOVE, sagaId: MOVE_SAGA };
+  }
+
+  override async delete(action: CompanyAction): Promise<TenantDeletionLaunch> {
+    this.actions.push(['delete', action]);
+    return { erasureId: MOVE, sagaId: MOVE_SAGA };
   }
 
   override async moveTargets(): Promise<TenantMoveTargetList> {
@@ -161,6 +167,34 @@ describe('CompaniesController', () => {
           targetGroup: 'sa-group-1',
           operatorId: admin.userId,
           reason: 'Residency',
+        },
+      ],
+    ]);
+  });
+
+  it('closes a company with the operator and the reason', async () => {
+    const actions = new RecordingCompanyActions();
+    const panels = new FixedCompanyPanels();
+    const controller = new CompaniesController(
+      new GetCompanyConsoleUseCase(panels),
+      new ListCompaniesUseCase(panels),
+      new ChangeCompanyStatusUseCase(actions),
+    );
+    const admin = operator([PlatformRole.SuperAdmin]);
+
+    const launch = await controller.deleteCompany(
+      { tenantId: TENANT, reason: 'Contract ended' },
+      admin,
+    );
+
+    expect(launch).toEqual({ erasureId: MOVE, sagaId: MOVE_SAGA });
+    expect(actions.actions).toEqual([
+      [
+        'delete',
+        {
+          tenantId: TENANT,
+          operatorId: admin.userId,
+          reason: 'Contract ended',
         },
       ],
     ]);

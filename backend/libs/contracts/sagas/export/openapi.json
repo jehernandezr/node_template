@@ -60,7 +60,8 @@
         "enum": [
           "identity.tenant-onboarding",
           "identity.delete-account",
-          "identity.move-tenant"
+          "identity.move-tenant",
+          "identity.delete-tenant"
         ],
         "description": "Saga the platform runs."
       },

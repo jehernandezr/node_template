@@ -4,6 +4,7 @@ import { SagaManager, type SagaClass } from '@apps/sagas/engine';
 import { TransactionManager } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import { DeleteAccountSaga } from './delete-account/delete-account.saga.ts';
+import { DeleteTenantSaga } from './delete-tenant/delete-tenant.saga.ts';
 import { MoveTenantSaga } from './move-tenant/move-tenant.saga.ts';
 import { SagaRequests, type SagaStartRequest } from './saga-requests.ts';
 import { TenantOnboardingSaga } from './tenant-onboarding/tenant-onboarding.saga.ts';
@@ -21,6 +22,7 @@ export class EngineSagaRequests extends SagaRequests {
     [SagaType.TenantOnboarding]: TenantOnboardingSaga,
     [SagaType.DeleteAccount]: DeleteAccountSaga,
     [SagaType.MoveTenant]: MoveTenantSaga,
+    [SagaType.DeleteTenant]: DeleteTenantSaga,
   };
 
   constructor(

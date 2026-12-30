@@ -1,6 +1,7 @@
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import type {
   RevokedSessions,
+  TenantDeletionLaunch,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -69,10 +70,20 @@ export abstract class CompanyActions {
    * @param action Company, target group, operator and reason.
    * @returns The move and the saga that runs it.
    * @throws CompanyNotFoundError if the company does not exist.
-   * @throws CompanyMoveRefusedError if the company cannot move, is already moving or the group is not a target.
+   * @throws CompanyActionRefusedError if the company cannot move, is already moving or the group is not a target.
    * @throws PeerUnavailableError if identity does not answer.
    */
   abstract move(action: MoveAction): Promise<TenantMoveLaunch>;
+
+  /**
+   * Starts closing the suspended company for good in identity, which keeps the operator and the reason in the saga.
+   * @param action Company, operator and reason.
+   * @returns The erasure and the saga that runs it.
+   * @throws CompanyNotFoundError if the company does not exist.
+   * @throws CompanyActionRefusedError if the company is not a suspended organization or shares members.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  abstract delete(action: CompanyAction): Promise<TenantDeletionLaunch>;
 
   /**
    * The shard groups the company can move to, from identity.

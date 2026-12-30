@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import {
+  DeleteTenantRpc,
   IdentityErrorCode,
   ListTenantMoveTargetsRpc,
   ReactivateTenantRpc,
@@ -9,6 +10,7 @@ import {
   StartTenantMoveRpc,
   SuspendTenantRpc,
   type RevokedSessions,
+  type TenantDeletionLaunch,
   type TenantMoveLaunch,
   type TenantMoveTargetList,
 } from '@contracts/identity';
@@ -20,7 +22,7 @@ import {
 import { InternalClient, PeerUnavailableError } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { RpcOutcomeKind, type RpcOutcome } from '@platform/primitives';
-import { CompanyMoveRefusedError } from '../../../shared/errors/company-move-refused.error.ts';
+import { CompanyActionRefusedError } from '../../../shared/errors/company-action-refused.error.ts';
 import { CompanyNotFoundError } from '../../../shared/errors/company-not-found.error.ts';
 import { MemberNotFoundError } from '../../../shared/errors/member-not-found.error.ts';
 import { SagaNotStoppedError } from '../../../shared/errors/saga-not-stopped.error.ts';
@@ -102,26 +104,37 @@ export class InternalCompanyActions extends CompanyActions {
 
   /** {@inheritDoc CompanyActions.move} */
   override async move(action: MoveAction): Promise<TenantMoveLaunch> {
-    const outcome = await this.client.call(
-      StartTenantMoveRpc,
-      {
-        tenantId: action.tenantId,
-        targetGroup: action.targetGroup,
-        requestedBy: action.operatorId,
-        reason: action.reason,
-      },
-      this.options(action),
+    return InternalCompanyActions.launched(
+      StartTenantMoveRpc.id,
+      action.tenantId,
+      await this.client.call(
+        StartTenantMoveRpc,
+        {
+          tenantId: action.tenantId,
+          targetGroup: action.targetGroup,
+          requestedBy: action.operatorId,
+          reason: action.reason,
+        },
+        this.options(action),
+      ),
     );
-    if (outcome.kind === RpcOutcomeKind.Success) {
-      return outcome.value;
-    }
-    if (outcome.kind === RpcOutcomeKind.BusinessError) {
-      if (outcome.code === IdentityErrorCode.TenantNotFound) {
-        throw new CompanyNotFoundError(action.tenantId);
-      }
-      throw new CompanyMoveRefusedError(action.tenantId, outcome.code);
-    }
-    throw new PeerUnavailableError(StartTenantMoveRpc.id, outcome.kind);
+  }
+
+  /** {@inheritDoc CompanyActions.delete} */
+  override async delete(action: CompanyAction): Promise<TenantDeletionLaunch> {
+    return InternalCompanyActions.launched(
+      DeleteTenantRpc.id,
+      action.tenantId,
+      await this.client.call(
+        DeleteTenantRpc,
+        {
+          tenantId: action.tenantId,
+          requestedBy: action.operatorId,
+          reason: action.reason,
+        },
+        this.options(action),
+      ),
+    );
   }
 
   /** {@inheritDoc CompanyActions.moveTargets} */
@@ -179,6 +192,23 @@ export class InternalCompanyActions extends CompanyActions {
       outcome.code === IdentityErrorCode.TenantNotFound
     ) {
       throw new CompanyNotFoundError(tenantId);
+    }
+    throw new PeerUnavailableError(callId, outcome.kind);
+  }
+
+  private static launched<T>(
+    callId: string,
+    tenantId: string,
+    outcome: RpcOutcome<T>,
+  ): T {
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return outcome.value;
+    }
+    if (outcome.kind === RpcOutcomeKind.BusinessError) {
+      if (outcome.code === IdentityErrorCode.TenantNotFound) {
+        throw new CompanyNotFoundError(tenantId);
+      }
+      throw new CompanyActionRefusedError(tenantId, outcome.code);
     }
     throw new PeerUnavailableError(callId, outcome.kind);
   }

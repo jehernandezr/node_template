@@ -471,6 +471,7 @@ abstract final class SagaSummarySchema {
             'identity.tenant-onboarding',
             'identity.delete-account',
             'identity.move-tenant',
+            'identity.delete-tenant',
           }.contains(value10)) {
         addFieldError(
           errors,
