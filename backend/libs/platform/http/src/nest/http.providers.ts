@@ -31,6 +31,7 @@ import { RequestAuthenticator } from '../request-authenticator.ts';
 import { ContractOutputInterceptor } from './contract-output.interceptor.ts';
 import { EndpointContextInterceptor } from './endpoint-context.interceptor.ts';
 import { IdempotencyInterceptor } from './idempotency.interceptor.ts';
+import { EventStreamInterceptor } from './event-stream.interceptor.ts';
 import { HttpIdempotencyGate } from '../idempotency/http-idempotency-gate.ts';
 import type { StoredHttpResponse } from '../idempotency/stored-http-response.ts';
 import { EndpointGuard } from './endpoint.guard.ts';
@@ -139,6 +140,7 @@ export class HttpProviders {
       { provide: APP_GUARD, useClass: EndpointGuard },
       { provide: APP_INTERCEPTOR, useClass: EndpointContextInterceptor },
       { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+      { provide: APP_INTERCEPTOR, useClass: EventStreamInterceptor },
       { provide: APP_INTERCEPTOR, useClass: ContractOutputInterceptor },
       { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     ];

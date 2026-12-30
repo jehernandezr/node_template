@@ -4,6 +4,8 @@ import 'dart:developer' as developer;
 import 'package:contracts/contracts.dart';
 
 import 'http_transport.dart';
+import 'route_stream_event.dart';
+import 'server_sent_event_reader.dart';
 
 /// Returns the current access token, or null when there is no session.
 typedef AccessTokenProvider = Future<String?> Function();
@@ -88,82 +90,197 @@ class ApiClient {
     Req request, {
     Map<String, String> headers = const {},
   }) async {
+    final json = _validated(route, request);
+    final response = await _withRetries(
+      route,
+      json,
+      (uri, body) async => transport.send(
+        await _requestOf(route, uri, body, headers, accept: _jsonAccept),
+      ),
+      (response) async => _isSuccess(response) ? null : response,
+    );
+    _checkStatus(route, response.statusCode);
+    return _decodeResponse(route, response.body);
+  }
+
+  /// Sends [request] through [route], a route that streams its progress, and
+  /// yields each [RouteProgress] as it arrives and then the [RouteResult].
+  ///
+  /// It asks for `text/event-stream`; a server that answers JSON, or a
+  /// transport that is not a [StreamingTransport], gives the result alone.
+  /// Validation, the region retry and the session refresh are those of
+  /// [send]. A `problem` event throws [ApiErrorException], and a stream that
+  /// ends without its result, or an event that breaks the contract, throws
+  /// [ContractViolationException].
+  Stream<RouteStreamEvent<Res>> stream<Req, Res>(
+    RouteDescriptor<Req, Res> route,
+    Req request, {
+    Map<String, String> headers = const {},
+  }) async* {
+    final json = _validated(route, request);
+    final response = await _withRetries(
+      route,
+      json,
+      (uri, body) async => _open(
+        await _requestOf(route, uri, body, headers, accept: _eventsAccept),
+      ),
+      (response) async => response.isSuccess ? null : response.buffered(),
+    );
+    _checkStatus(route, response.statusCode);
+    final type = response.headers['content-type'] ?? '';
+    if (!type.startsWith(_eventStreamType)) {
+      final whole = await response.buffered();
+      yield RouteResult(_decodeResponse(route, whole.body));
+      return;
+    }
+    final reader = ServerSentEventReader();
+    final lines = response.body
+        .transform(utf8.decoder)
+        .transform(const LineSplitter());
+    await for (final line in lines) {
+      final event = reader.read(line);
+      switch (event?.type) {
+        case 'message':
+          yield RouteProgress(_decodeEvent(route, event!.data));
+        case 'result':
+          yield RouteResult(_decodeResponse(route, event!.data));
+          return;
+        case 'problem':
+          throw ApiErrorException(
+            _problemOf(TransportResponse(statusCode: 500, body: event!.data)),
+          );
+      }
+    }
+    throw _violation(route, PlatformErrorCode.validationInvalidInput);
+  }
+
+  static const _jsonAccept = 'application/json, application/problem+json';
+  static const _eventStreamType = 'text/event-stream';
+  static const _eventsAccept = '$_eventStreamType, $_jsonAccept';
+
+  /// The JSON of [request], checked against the contract of [route].
+  Map<String, dynamic> _validated<Req, Res>(
+    RouteDescriptor<Req, Res> route,
+    Req request,
+  ) {
     final json = route.encodeRequest(request);
     final errors = route.validateRequest(json);
     if (errors.isNotEmpty) {
       throw ContractViolationException(routeId: route.id, errors: errors);
     }
-
     _reportDeprecation(route);
+    return json;
+  }
 
+  /// Sends [attempt] once, again against the tenant's region after a
+  /// wrong-region answer, and again after a session refresh that
+  /// [sessionRefresh] asks for. [failure] gives the error answer of an
+  /// attempt, or null when it succeeded; a final failure throws
+  /// [ApiErrorException].
+  Future<R> _withRetries<Req, Res, R>(
+    RouteDescriptor<Req, Res> route,
+    Map<String, dynamic> json,
+    Future<R> Function(Uri uri, String? body) attempt,
+    Future<TransportResponse?> Function(R response) failure,
+  ) async {
     var (uri, body) = _encode(route, json);
-    var response = await _dispatch(route, uri, body, headers);
-    final region = _regionBaseOf(response);
+    var response = await attempt(uri, body);
+    var failed = await failure(response);
+    final region = failed == null ? null : _regionBaseOf(failed);
     if (region != null) {
       _baseUri = region;
       (uri, body) = _encode(route, json);
-      response = await _dispatch(route, uri, body, headers);
+      response = await attempt(uri, body);
+      failed = await failure(response);
     }
     final policy = sessionRefresh;
-    if (policy != null && route.requiresAuth && !_isSuccess(response)) {
-      if (policy.appliesTo(_problemOf(response))) {
-        await policy.refresh();
-        response = await _dispatch(route, uri, body, headers);
-      }
+    if (failed != null &&
+        policy != null &&
+        route.requiresAuth &&
+        policy.appliesTo(_problemOf(failed))) {
+      await policy.refresh();
+      response = await attempt(uri, body);
+      failed = await failure(response);
     }
+    if (failed != null) throw ApiErrorException(_problemOf(failed));
+    return response;
+  }
 
-    if (!_isSuccess(response)) {
-      throw ApiErrorException(_problemOf(response));
+  Future<StreamedTransportResponse> _open(TransportRequest request) async {
+    final transport = this.transport;
+    return transport is StreamingTransport
+        ? transport.open(request)
+        : StreamedTransportResponse.of(await transport.send(request));
+  }
+
+  void _checkStatus<Req, Res>(RouteDescriptor<Req, Res> route, int status) {
+    if (status != route.successStatus) {
+      throw _violation(route, PlatformErrorCode.validationInvalidInput);
     }
-    if (response.statusCode != route.successStatus) {
-      throw ContractViolationException(
-        routeId: route.id,
-        errors: [
-          FieldError(code: PlatformErrorCode.validationInvalidInput.code),
-        ],
-        inResponse: true,
-      );
-    }
+  }
+
+  static ContractViolationException _violation<Req, Res>(
+    RouteDescriptor<Req, Res> route,
+    PlatformErrorCode code, [
+    List<FieldError>? errors,
+  ]) => ContractViolationException(
+    routeId: route.id,
+    errors: errors ?? [FieldError(code: code.code)],
+    inResponse: true,
+  );
+
+  /// Decodes the response [body] of [route]; null for a route without one.
+  Res _decodeResponse<Req, Res>(RouteDescriptor<Req, Res> route, String body) {
     final decode = route.decodeResponse;
     if (decode == null) return null as Res;
-
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(response.body);
-    } on FormatException {
-      throw ContractViolationException(
-        routeId: route.id,
-        errors: [
-          FieldError(code: PlatformErrorCode.validationInvalidType.code),
-        ],
-        inResponse: true,
-      );
-    }
-    final responseErrors =
+    final decoded = _jsonOf(route, body);
+    final errors =
         route.validateResponse?.call(decoded) ??
         [
           if (decoded is! Map<String, dynamic>)
             FieldError(code: PlatformErrorCode.validationInvalidType.code),
         ];
-    if (responseErrors.isNotEmpty || decoded is! Map<String, dynamic>) {
-      throw ContractViolationException(
-        routeId: route.id,
-        errors: responseErrors,
-        inResponse: true,
-      );
+    if (errors.isNotEmpty || decoded is! Map<String, dynamic>) {
+      throw _violation(route, PlatformErrorCode.validationInvalidType, errors);
     }
     return decode(decoded);
   }
 
-  /// Sends one attempt of [route], adding the token when the route needs it.
-  Future<TransportResponse> _dispatch<Req, Res>(
+  /// Decodes the [data] of one progress event of [route].
+  Object _decodeEvent<Req, Res>(RouteDescriptor<Req, Res> route, String data) {
+    final decode = route.decodeEvent;
+    final decoded = _jsonOf(route, data);
+    final errors = route.validateEvent?.call(decoded) ?? const [];
+    if (decode == null ||
+        errors.isNotEmpty ||
+        decoded is! Map<String, dynamic>) {
+      throw _violation(route, PlatformErrorCode.validationInvalidType, errors);
+    }
+    return decode(decoded);
+  }
+
+  static Object? _jsonOf<Req, Res>(
+    RouteDescriptor<Req, Res> route,
+    String text,
+  ) {
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      throw _violation(route, PlatformErrorCode.validationInvalidType);
+    }
+  }
+
+  /// One attempt of [route] accepting [accept], with the token when the
+  /// route needs it.
+  Future<TransportRequest> _requestOf<Req, Res>(
     RouteDescriptor<Req, Res> route,
     Uri uri,
     String? body,
-    Map<String, String> extraHeaders,
-  ) async {
+    Map<String, String> extraHeaders, {
+    required String accept,
+  }) async {
     final headers = <String, String>{
-      'accept': 'application/json, application/problem+json',
+      'accept': accept,
       ...defaultHeaders,
       ...extraHeaders,
     };
@@ -182,13 +299,11 @@ class ApiClient {
       headers['authorization'] = 'Bearer $token';
     }
     if (body != null) headers['content-type'] = 'application/json';
-    return transport.send(
-      TransportRequest(
-        method: route.method.wireCode,
-        uri: uri,
-        headers: headers,
-        body: body,
-      ),
+    return TransportRequest(
+      method: route.method.wireCode,
+      uri: uri,
+      headers: headers,
+      body: body,
     );
   }
 

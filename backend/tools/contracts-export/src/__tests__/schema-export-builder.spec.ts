@@ -234,11 +234,22 @@ describe('SchemaExportBuilder', () => {
       },
       description: 'x',
     });
+    const Delta = z.object({ text: z.string() });
+    const draft = defineRoute({
+      id: 'sample.items.draft',
+      method: HttpMethod.Post,
+      path: '/v1/drafts',
+      request: Payload,
+      response: Payload,
+      events: Delta,
+      access: Access.public(),
+      description: 'x',
+    });
     const sample = defineServiceContract({
       service: 'sample',
       description: 'x',
-      schemas: { SamplePayload: Payload },
-      routes: { legacy },
+      schemas: { SamplePayload: Payload, SampleDelta: Delta },
+      routes: { legacy, draft },
       commands: { generate },
       queues: {
         commands: defineQueue({
@@ -269,6 +280,17 @@ describe('SchemaExportBuilder', () => {
         sunset: '2027-05-01',
         replacement: 'sample.items.legacy',
       });
+    });
+
+    it('exports the progress events of a route that streams them, and nothing for one that does not', () => {
+      const routes = (
+        builder.build([platformContract, sample]).get('sample') as Obj
+      )['routes'] as Obj[];
+
+      expect(routes[1]?.['events']).toEqual({
+        $ref: '#/schemas/SampleDelta',
+      });
+      expect(routes[0]).not.toHaveProperty('events');
     });
 
     it('fails when two services declare the same id', () => {

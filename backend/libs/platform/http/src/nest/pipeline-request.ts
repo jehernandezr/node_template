@@ -1,6 +1,7 @@
 import type { ClientInfo } from '../client-info.ts';
 import type { EndpointCall } from '../endpoint-call.ts';
 import type { HttpRequestView } from '../http-request-view.ts';
+import type { RouteEventStream } from '../route-event-stream.ts';
 import { HttpRequestKey } from './http-metadata-key.enum.ts';
 
 /**
@@ -15,4 +16,6 @@ export interface PipelineRequest extends HttpRequestView {
   [HttpRequestKey.Call]?: EndpointCall;
   /** Written by `JsonBodyPolicyMiddleware` when the request has a body. */
   [HttpRequestKey.RawBody]?: Uint8Array;
+  /** Written by `EventStreamInterceptor` when the route streams and the client asked for it. */
+  [HttpRequestKey.Events]?: RouteEventStream;
 }

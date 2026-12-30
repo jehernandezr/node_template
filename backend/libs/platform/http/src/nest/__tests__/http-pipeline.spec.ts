@@ -77,6 +77,65 @@ describe('HTTP pipeline', () => {
     });
   });
 
+  describe('event streams', () => {
+    const streamed = { accept: 'text/event-stream' };
+
+    it('streams each progress event and ends with the response', async () => {
+      const response = await app.client.post('/v1/drafts', {
+        body: { text: 'one two' },
+        headers: streamed,
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toContain(
+        'text/event-stream',
+      );
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(response.text).toBe(
+        [
+          'event: message\ndata: {"word":"one"}\n\n',
+          'event: message\ndata: {"word":"two"}\n\n',
+          'event: result\ndata: {"words":2}\n\n',
+        ].join(''),
+      );
+    });
+
+    it('ends with the Problem Details of a failure after the progress so far', async () => {
+      const response = await app.client.post('/v1/drafts', {
+        body: { text: 'one conflict' },
+        headers: streamed,
+      });
+
+      const [first, last] = response.text.split('\n\n');
+      expect(first).toBe('event: message\ndata: {"word":"one"}');
+      expect(last).toMatch(/^event: problem\ndata: /);
+      expect(JSON.parse(last?.split('data: ')[1] ?? '')).toMatchObject({
+        status: 409,
+        code: DemoErrorCode.ItemConflict,
+      });
+    });
+
+    it('ends with an unexpected problem when a progress event breaks its schema', async () => {
+      const response = await app.client.post('/v1/drafts', {
+        body: { text: '42' },
+        headers: streamed,
+      });
+
+      expect(response.text).toMatch(
+        /^event: problem\ndata: .*"code":"PLATFORM.INTERNAL.UNEXPECTED"/,
+      );
+    });
+
+    it('answers JSON to a client that does not ask for the stream', async () => {
+      const response = await app.client.post('/v1/drafts', {
+        body: { text: 'one two three' },
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ words: 3 });
+    });
+  });
+
   describe('authentication', () => {
     it('rejects a request without credentials', async () => {
       const response = await app.client.get('/v1/me');

@@ -15,6 +15,7 @@ interface ExportedRoute {
   }[];
   readonly request: Json;
   readonly response: Json;
+  readonly events?: Json;
   readonly successStatus: number;
   readonly errors: readonly string[];
   readonly access: {
@@ -29,6 +30,7 @@ interface ExportedRoute {
 enum MediaType {
   Json = 'application/json',
   Problem = 'application/problem+json',
+  EventStream = 'text/event-stream',
 }
 
 /**
@@ -129,10 +131,20 @@ export class OpenApiBuilder {
     if (route.response === null) {
       return { description: 'No content.' };
     }
-    return {
-      description: 'Successful response.',
-      content: { [MediaType.Json]: { schema: this.rewrite(route.response) } },
+    const content: JsonObject = {
+      [MediaType.Json]: { schema: this.rewrite(route.response) },
     };
+    if (route.events !== undefined) {
+      content[MediaType.EventStream] = {
+        schema: {
+          type: 'string',
+          description:
+            'Server-sent events: each `message` event carries one `x-event-schema` value, then a `result` event carries the response or a `problem` event the Problem Details.',
+        },
+        'x-event-schema': this.rewrite(route.events),
+      };
+    }
+    return { description: 'Successful response.', content };
   }
 
   /** Replaces the `contract.json` `$ref` entries with OpenAPI component ones, here and in the other contracts. */

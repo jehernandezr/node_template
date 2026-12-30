@@ -12,4 +12,6 @@ export enum HttpRequestKey {
   Call = 'platformHttpCall',
   /** The raw bytes of the JSON body, written by `JsonBodyPolicyMiddleware` for the signature of a webhook. */
   RawBody = 'platformHttpRawBody',
+  /** `RouteEventStream`, written by `EventStreamInterceptor` when the client asked for the stream. */
+  Events = 'platformHttpEvents',
 }

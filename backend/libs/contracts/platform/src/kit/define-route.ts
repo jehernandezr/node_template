@@ -49,6 +49,11 @@ export interface RouteDefinition<
   readonly request: Req;
   /** Response, or null when the route responds without a body. */
   readonly response: Res;
+  /**
+   * Progress the route streams as server-sent events before its response, to a client that accepts
+   * `text/event-stream`; null when it only answers JSON.
+   */
+  readonly events: z.ZodType | null;
   readonly successStatus: number;
   /** Error codes the route can respond with, in addition to the validation ones. */
   readonly errors: readonly string[];
@@ -67,6 +72,7 @@ export interface RouteSpec<
   readonly path: string;
   readonly request?: Req;
   readonly response?: Res;
+  readonly events?: z.ZodType;
   readonly successStatus?: number;
   readonly errors?: readonly string[];
   readonly access: AccessRequirement;
@@ -157,6 +163,10 @@ export function defineRoute<
   }
   if (new Set(errors).size !== errors.length) fail('duplicate codes');
 
+  const events = spec.events ?? null;
+  if (events !== null && response === null) {
+    fail('events need a response: the stream ends with it');
+  }
   const successStatus = spec.successStatus ?? (response ? 200 : 204);
   if (successStatus < 200 || successStatus > 299) {
     fail(`invalid success status ${successStatus}`);
@@ -176,6 +186,7 @@ export function defineRoute<
     queryParams: Object.freeze(queryParams),
     request,
     response,
+    events,
     successStatus,
     errors: Object.freeze(errors),
     access: spec.access,
@@ -189,6 +200,10 @@ export function defineRoute<
 
 /** Request type of a route. */
 export type RouteRequest<R extends RouteDefinition> = z.input<R['request']>;
+
+/** Type of each progress event a route streams (`never` if it streams none). */
+export type RouteEvent<R extends RouteDefinition> =
+  R['events'] extends z.ZodType ? z.output<R['events']> : never;
 
 /** Response type of a route (`void` if it has no body). */
 export type RouteResponse<R extends RouteDefinition> =

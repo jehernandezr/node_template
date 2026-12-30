@@ -30,6 +30,21 @@ describe('Endpoint and idempotencyKey', () => {
     ).toThrow(/signed access cannot declare idempotencyKey/);
   });
 
+  it('refuses it on a route that streams events', () => {
+    const streaming = defineRoute({
+      id: 'demo.check.stream',
+      method: HttpMethod.Post,
+      path: '/v1/check',
+      response: z.strictObject({ ok: z.boolean() }),
+      events: z.strictObject({ step: z.number() }),
+      access: Access.authenticated(),
+      description: 'Route that streams.',
+    });
+    expect(() => Endpoint(streaming, idempotent)).toThrow(
+      /cannot replay its event stream/,
+    );
+  });
+
   it('refuses it on a GET route', () => {
     expect(() => Endpoint(route(HttpMethod.Get), idempotent)).toThrow(
       /GET route/,

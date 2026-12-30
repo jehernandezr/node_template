@@ -73,6 +73,30 @@ describe('OpenApiBuilder', () => {
     components: { schemas: Record<string, unknown> };
   };
 
+  it('offers the server-sent events of a route that streams them next to its JSON', () => {
+    const streamed = new OpenApiBuilder().build({
+      ...contract,
+      routes: [
+        {
+          ...(contract['routes'] as JsonObject[])[0],
+          method: 'POST',
+          events: { $ref: '#/schemas/TaskStatus' },
+        },
+      ],
+    }) as typeof document;
+
+    expect(streamed.paths['/v1/tasks']?.['post']?.['responses']).toMatchObject({
+      '200': {
+        content: {
+          'application/json': { schema: { $ref: '#/components/schemas/Task' } },
+          'text/event-stream': {
+            'x-event-schema': { $ref: '#/components/schemas/TaskStatus' },
+          },
+        },
+      },
+    });
+  });
+
   it('describes the service as an OpenAPI 3.1 document', () => {
     expect(document.openapi).toBe('3.1.0');
     expect(document.info.title).toBe('tasks');

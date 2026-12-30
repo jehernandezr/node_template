@@ -4,4 +4,5 @@ export enum DemoResource {
   Me = 'me',
   Auth = 'auth',
   Errors = 'errors',
+  Drafts = 'drafts',
 }

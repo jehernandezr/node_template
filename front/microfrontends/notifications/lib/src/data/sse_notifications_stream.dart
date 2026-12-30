@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import '../shared/constants/notifications_api.dart';
 import 'notifications_mapper.dart';
 import 'notifications_stream.dart';
-import 'server_sent_event_reader.dart';
 
 /// [NotificationsStream] over the server-sent events of
 /// [NotificationsApi.streamPath], signed with the token of [ApiClient] and

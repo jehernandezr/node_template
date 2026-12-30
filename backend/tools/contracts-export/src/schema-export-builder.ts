@@ -137,6 +137,9 @@ export class SchemaExportBuilder {
         response: route.response
           ? this.refOf(context, route.response, where)
           : null,
+        ...(route.events === null
+          ? {}
+          : { events: this.refOf(context, route.events, where) }),
         successStatus: route.successStatus,
         errors: [...route.errors],
         access: this.accessOf(route),

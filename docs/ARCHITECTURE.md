@@ -1110,6 +1110,7 @@ Contracts exist for `platform`, `identity`, `tasks`, `notifications`, `reports`,
 **`@contracts/platform` kit**
 
 - `defineRoute`: method, path, request and response schema, error codes and access requirement (`Access.public()` or `Access.authenticated(...)`).
+- Streaming routes: a route with `events` (it needs a `response`) also answers `Accept: text/event-stream` as server-sent events. Each `message` event carries one value of the `events` schema, and the stream ends with one `result` event holding the response or one `problem` event holding the Problem Details. In Nest, `EventStreamInterceptor` opens the stream, the handler sends progress through `@Events()` (null when the client asked for JSON) and returns its response as usual, and a client that goes away stops the handler. A route with `idempotencyKey` cannot stream. In Dart, `ApiClient.stream` yields `RouteProgress` and then `RouteResult` over a `StreamingTransport` (`PackageHttpTransport` and the session transport of `auth`); any other transport, a JSON answer or an API on Lambda, whose response API Gateway buffers, gives the result alone. `ServerSentEventReader` in `api` reads the events, and the notifications stream reuses it.
 - `defineRpc`: internal RPC with `id`, `input`, `output`, `idempotent`, `mutating`, `compensatedBy` (or `Compensation.None` with `compensationReason`), `errors`, `timeoutMs`, `retry` and `description`.
 - `defineEvent`: CloudEvents type with the version at the end and the payload schema.
 - `defineErrorCatalog`: error catalog (see [Errors](#errors)).
