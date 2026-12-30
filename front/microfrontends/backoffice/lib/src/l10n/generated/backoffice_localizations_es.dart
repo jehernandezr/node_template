@@ -429,6 +429,17 @@ class BackofficeLocalizationsEs extends BackofficeLocalizations {
       'Traslado iniciado. Síguelo en las sagas de la empresa.';
 
   @override
+  String get companyClose => 'Cerrar definitivamente';
+
+  @override
+  String get companyCloseHelp =>
+      'Cada servicio borra la empresa y el acceso de sus miembros. Las facturas quedan archivadas y los registros legales, bloqueados. No se puede deshacer.';
+
+  @override
+  String get companyCloseStarted =>
+      'Cierre iniciado. Síguelo en las sagas de la empresa.';
+
+  @override
   String consoleCompanyLine(String slug, String region) {
     return '$slug · $region';
   }

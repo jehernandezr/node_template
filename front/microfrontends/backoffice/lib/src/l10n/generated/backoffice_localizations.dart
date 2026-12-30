@@ -767,6 +767,24 @@ abstract class BackofficeLocalizations {
   /// **'Traslado iniciado. Síguelo en las sagas de la empresa.'**
   String get companyMoveStarted;
 
+  /// No description provided for @companyClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar definitivamente'**
+  String get companyClose;
+
+  /// No description provided for @companyCloseHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada servicio borra la empresa y el acceso de sus miembros. Las facturas quedan archivadas y los registros legales, bloqueados. No se puede deshacer.'**
+  String get companyCloseHelp;
+
+  /// No description provided for @companyCloseStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre iniciado. Síguelo en las sagas de la empresa.'**
+  String get companyCloseStarted;
+
   /// No description provided for @consoleCompanyLine.
   ///
   /// In es, this message translates to:

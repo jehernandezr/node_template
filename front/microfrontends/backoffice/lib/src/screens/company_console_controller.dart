@@ -6,7 +6,8 @@ import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
 
 /// State of the company console of one tenant and the changes an operator
-/// applies to the company: its status, its shard group and its stopped sagas.
+/// applies to the company: its status, its shard group, its closing and its
+/// stopped sagas.
 final class CompanyConsoleController extends ChangeNotifier {
   /// Controller of the console of [tenantId] over [repository].
   CompanyConsoleController(
@@ -78,6 +79,19 @@ final class CompanyConsoleController extends ChangeNotifier {
   Future<ActionResult<String>> move(String targetGroup, String reason) async {
     final result = await _runner.run(
       () => _repository.move(_tenantId, targetGroup, reason: reason),
+    );
+    if (result is ActionSucceeded<String>) {
+      await _loader.load();
+    }
+    return result;
+  }
+
+  /// Starts closing the suspended company for good with the operator's
+  /// [reason] and, when it starts, reloads the console so the company shows
+  /// as deleting. Returns the id of the saga that closes it, or the failure.
+  Future<ActionResult<String>> close(String reason) async {
+    final result = await _runner.run(
+      () => _repository.close(_tenantId, reason: reason),
     );
     if (result is ActionSucceeded<String>) {
       await _loader.load();

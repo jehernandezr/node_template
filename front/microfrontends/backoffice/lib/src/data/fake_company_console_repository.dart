@@ -19,7 +19,7 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
 
   final Map<String, TenantStatus> _changedStatus = {};
   final Map<String, SagaStatus> _intervened = {};
-  final Map<String, CompanySaga> _moves = {};
+  final Map<String, CompanySaga> _started = {};
   int _moveCount = 0;
 
   static const List<CompanyMoveTarget> _targets = [
@@ -297,12 +297,39 @@ final class FakeCompanyConsoleRepository implements CompanyConsoleRepository {
       attempts: 1,
       updatedAt: _behavior.now().toUtc(),
     );
-    _moves[tenantId] = saga;
+    _started[tenantId] = saga;
     return saga.id;
   }, operation: BackofficeOperation.moveCompany);
 
+  @override
+  Future<String> close(String tenantId, {required String reason}) =>
+      _behavior.respond(() {
+        if (_current(_company(tenantId)).status != TenantStatus.suspended) {
+          throw ApiErrorException(
+            ProblemDetails(
+              type: 'about:blank',
+              title: 'Only a suspended company closes',
+              status: PlatformErrorCode.conflictVersionMismatch.httpStatus,
+              code: PlatformErrorCode.conflictVersionMismatch.code,
+            ),
+          );
+        }
+        _changedStatus[tenantId] = TenantStatus.deleting;
+        final saga = CompanySaga(
+          id: 'demo-delete-$tenantId',
+          type: 'delete-tenant',
+          status: SagaStatus.running,
+          direction: SagaDirection.forward,
+          currentStep: 0,
+          attempts: 1,
+          updatedAt: _behavior.now().toUtc(),
+        );
+        _started[tenantId] = saga;
+        return saga.id;
+      }, operation: BackofficeOperation.closeCompany);
+
   CompanySaga? _unsettledSaga(String tenantId) {
-    final moving = _moves[tenantId];
+    final moving = _started[tenantId];
     if (moving != null) return moving;
     final saga = _sagas[tenantId];
     if (saga == null) return null;

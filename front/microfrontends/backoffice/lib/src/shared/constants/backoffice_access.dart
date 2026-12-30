@@ -74,8 +74,9 @@ abstract final class BackofficeAccess {
     PlatformRole.finance,
   ]);
 
-  /// Moving a company to another shard group: only a super admin.
-  static final AccessRule companyMove = AccessRule.platformRoles(const [
+  /// Moving a company to another shard group or closing it for good: only a
+  /// super admin.
+  static final AccessRule companyLifecycle = AccessRule.platformRoles(const [
     PlatformRole.superAdmin,
   ]);
 }

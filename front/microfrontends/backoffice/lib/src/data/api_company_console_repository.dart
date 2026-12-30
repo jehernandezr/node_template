@@ -112,5 +112,14 @@ final class ApiCompanyConsoleRepository implements CompanyConsoleRepository {
   }
 
   @override
+  Future<String> close(String tenantId, {required String reason}) async {
+    final result = await _client.send(
+      api.BackofficeApiRoutes.deleteCompany,
+      api.DeleteCompanyRequest(tenantId: tenantId, reason: reason),
+    );
+    return result.sagaId;
+  }
+
+  @override
   void dispose() {}
 }

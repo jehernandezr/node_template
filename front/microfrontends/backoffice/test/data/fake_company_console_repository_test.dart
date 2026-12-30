@@ -198,6 +198,25 @@ void main() {
     );
   });
 
+  test('only a suspended company closes, and then it is deleting', () async {
+    await expectLater(
+      repository.close('t-001', reason: 'Active'),
+      throwsA(
+        isA<ApiErrorException>().having(
+          (e) => e.platformCode,
+          'platformCode',
+          PlatformErrorCode.conflictVersionMismatch,
+        ),
+      ),
+    );
+
+    final sagaId = await repository.close('t-003', reason: 'Contract ended');
+
+    final after = await repository.console('t-003');
+    expect(after.company?.status, TenantStatus.deleting);
+    expect(after.sagas!.expand((s) => s.sagas).single.id, sagaId);
+  });
+
   test('a group of the region the company lives in is not a target', () async {
     await expectLater(
       repository.move('t-001', 'eu-group-1', reason: 'Nowhere'),

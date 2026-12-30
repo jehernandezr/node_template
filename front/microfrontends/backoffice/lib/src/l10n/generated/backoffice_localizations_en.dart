@@ -428,6 +428,17 @@ class BackofficeLocalizationsEn extends BackofficeLocalizations {
       'Move started. Follow it in the company\'s sagas.';
 
   @override
+  String get companyClose => 'Close for good';
+
+  @override
+  String get companyCloseHelp =>
+      'Every service erases the company and its members\' access. Invoices stay archived and legal records stay locked. This cannot be undone.';
+
+  @override
+  String get companyCloseStarted =>
+      'Closing started. Follow it in the company\'s sagas.';
+
+  @override
   String consoleCompanyLine(String slug, String region) {
     return '$slug · $region';
   }
