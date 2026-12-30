@@ -8,10 +8,19 @@ import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { PasswordsFacade } from '../../passwords/index.ts';
 import { EmailFingerprinter } from '../ports/email-fingerprinter.ts';
 import { LookupStatus } from '../domain/lookup-status.enum.ts';
-import type { RegisterUserInput } from '../domain/register-user-input.ts';
 import { UserDirectory } from '../ports/user-directory.ts';
 import { UserRepository } from '../ports/user.repository.ts';
 import { User } from '../domain/user.ts';
+
+/** Data with which `UserRegistrar.register` creates a user and their initial credential. */
+export interface RegisterUserInput {
+  readonly email: string;
+  readonly password: string;
+  readonly displayName: string;
+  readonly locale: string;
+  /** Home tenant: the region's shared tenant or the inviting one. */
+  readonly homeTenantId: string;
+}
 
 /**
  * Creates a user across the catalog and their shard, which do not share a transaction: reserves the email in the

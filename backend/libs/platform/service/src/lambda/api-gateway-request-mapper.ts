@@ -1,8 +1,13 @@
 import { InternalHeader } from '@platform/internal-api';
 import { ApiGatewayHeader } from './api-gateway-header.enum.ts';
 import type { ApiGatewayHttpEvent } from './api-gateway-http-event.ts';
-import { ApiGatewayMethod } from './api-gateway-method.enum.ts';
 import { LatticeIdentityForwarding } from './lattice-identity-forwarding.enum.ts';
+
+/** Methods without a body: an event with a body for them is not forwarded with a body. */
+export enum ApiGatewayMethod {
+  Get = 'GET',
+  Head = 'HEAD',
+}
 
 /**
  * Translates an API Gateway event into a `fetch` request. The

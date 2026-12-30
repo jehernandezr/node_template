@@ -1,9 +1,20 @@
 import type { UserRef } from '@contracts/platform';
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import type { UserErasureReceipt } from './user-erasure-receipt.ts';
 import type { UserErasures } from './user-erasures.ts';
-import type { UserRestoreReceipt } from './user-restore-receipt.ts';
+
+/** What a restore returns to the caller: whether the user was still hidden. */
+export interface UserRestoreReceipt {
+  readonly userId: string;
+  readonly restored: boolean;
+}
+
+/** What an erase returns to the caller: since when the user is hidden. */
+export interface UserErasureReceipt {
+  readonly userId: string;
+  /** ISO instant of the first erase; repeating it keeps this one. */
+  readonly erasedAt: string;
+}
 
 /**
  * The soft erase every service that keeps a user's data runs over `UserErasures`: the erase RPC marks the user, its

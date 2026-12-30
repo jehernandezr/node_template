@@ -1,8 +1,17 @@
 import { z } from 'zod';
 import type { InboundEmail } from './inbound-email.ts';
 import { MimePlainText } from './mime-plain-text.ts';
-import { SesContentEncoding } from './ses-content-encoding.enum.ts';
-import { SesNotificationType } from './ses-notification-type.enum.ts';
+
+/** The `notificationType` of an SES notification. */
+export enum SesNotificationType {
+  Received = 'Received',
+}
+
+/** How the SNS action of an SES receipt rule encodes the raw message in the notification's `content`. */
+export enum SesContentEncoding {
+  Utf8 = 'UTF8',
+  Base64 = 'BASE64',
+}
 
 /**
  * Reads the SES notification of a received email from an SQS message body: the SNS envelope when the

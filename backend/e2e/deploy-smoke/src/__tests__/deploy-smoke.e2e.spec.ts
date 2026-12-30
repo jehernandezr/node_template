@@ -22,7 +22,7 @@ import { CreateTaskRoute, GetTaskRoute, TaskStatus } from '@contracts/tasks';
 import { ContractClient } from '../contract-client.ts';
 import { MailboxFactory } from '../mailbox-factory.ts';
 import { MailedCode } from '../mailed-code.ts';
-import { MailedCodeKind } from '../mailed-code-kind.enum.ts';
+import { MailedCodeKind } from '../mailed-code.ts';
 import { NewDevice } from '../new-device.ts';
 import { PollingWait } from '../polling-wait.ts';
 import { SmokeSettings } from '../smoke-settings.ts';

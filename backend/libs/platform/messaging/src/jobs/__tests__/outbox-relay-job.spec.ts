@@ -24,7 +24,7 @@ import {
   InMemoryMetrics,
   RecordingLogger,
 } from '@platform/observability/test-utils';
-import { OutboxMetric } from '../../outbox/outbox-metric.enum.ts';
+import { OutboxMetric } from '../outbox-relay-job.ts';
 import { OutboxRelayJob } from '../outbox-relay-job.ts';
 import { TwiceRelayScopes } from './utils/twice-relay-scopes.ts';
 

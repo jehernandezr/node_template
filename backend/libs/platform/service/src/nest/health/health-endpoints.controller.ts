@@ -1,7 +1,13 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { HealthState, type HealthReport } from '@platform/kernel';
 import { HealthRegistry, type HealthSummary } from '@platform/observability';
-import { HealthRoute } from './health-route.enum.ts';
+
+/** Paths of the health endpoints, without the service prefix. */
+export enum HealthRoute {
+  Base = 'health',
+  Live = 'live',
+  Ready = 'ready',
+}
 
 /**
  * Health endpoints on top of `HealthRegistry`. They stay out of the service HTTP contract: they are

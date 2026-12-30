@@ -1,7 +1,13 @@
 import { PassThrough } from 'node:stream';
 import { validateContract, type ProblemDetails } from '@contracts/platform';
 import type { z } from 'zod';
-import { RouteEventName } from './route-event-name.enum.ts';
+
+/** Names of the server-sent events of a route that streams its progress. */
+export enum RouteEventName {
+  Message = 'message',
+  Result = 'result',
+  Problem = 'problem',
+}
 
 /** What a handler sends while its route streams: one progress event at a time. */
 export interface RouteEvents<Event> {

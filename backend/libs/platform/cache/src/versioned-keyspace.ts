@@ -4,7 +4,16 @@ import type { CachePort } from './cache-port.ts';
 import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.ts';
 import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.ts';
 import { CacheGuard } from './errors/cache-guard.ts';
-import type { VersionedKeyspaceOptions } from './versioned-keyspace-options.ts';
+
+/** Options of `VersionedKeyspace`. */
+export interface VersionedKeyspaceOptions {
+  /** First segment of each key. Defaults to `cache`. Cannot contain ':'. */
+  readonly prefix?: string;
+  /** Maximum length of an accepted key. Defaults to `VersionedKeyspace.DEFAULT_MAX_KEY_LENGTH`. */
+  readonly maxKeyLength?: number;
+  /** Generates the version tokens. */
+  readonly ids: IdGenerator;
+}
 
 /**
  * Builds cache keys that carry a version token per namespace.

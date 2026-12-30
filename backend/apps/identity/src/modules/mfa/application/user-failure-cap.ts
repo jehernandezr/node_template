@@ -4,7 +4,11 @@ import { LoggerPort } from '@platform/observability';
 import { RateLimitRule, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
-import { MfaAttemptRule } from '../domain/mfa-attempt-rule.enum.ts';
+
+/** Limiter rules with which second-factor failures are counted. */
+export enum MfaAttemptRule {
+  User = 'identity.mfa.user',
+}
 
 /**
  * Per-user cap on wrong secrets typed by a signed-in or half signed-in user: second-factor codes across every

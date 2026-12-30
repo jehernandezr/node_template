@@ -50,7 +50,17 @@ import { CreateSmokeOrdersMigration } from './orders/create-smoke-orders.migrati
 import { SmokeService } from './smoke-service.enum.ts';
 import { SmokeFailuresModule } from './smoke-failures.module.ts';
 import { SmokeTenancyModule } from './smoke-tenancy.module.ts';
-import type { SmokeEnvironment } from './smoke-environment.ts';
+import type { ConfigEnv } from '@platform/config';
+import type { TelemetryHandle } from '@platform/observability';
+
+/**
+ * Bootstrap input: the environment that validates the configuration and, if present, the telemetry that
+ * `instrumentation.ts` already started. Without telemetry, `ObservabilityModule` starts its own.
+ */
+export interface SmokeEnvironment {
+  readonly env: ConfigEnv;
+  readonly telemetry?: TelemetryHandle;
+}
 
 /**
  * Reference composition of a service: the `AppModule` from the wiring guide with all the library

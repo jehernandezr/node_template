@@ -21,7 +21,6 @@ import { ShardBinding } from '../database/shard-binding.ts';
 import { DirectoryShardLister } from '../directory/directory-shard-lister.ts';
 import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.ts';
 import { ProcessedMessageEntity } from '../entities/processed-message.entity.ts';
-import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.ts';
 import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
 import { TypeOrmJobRunLog } from '../stores/typeorm-job-run-log.ts';
@@ -38,10 +37,29 @@ import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
 import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.ts';
 import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
 import {
-  POSTGRES_PLATFORM_OPTIONS,
-  PostgresPlatformModuleClass,
-  type PostgresPlatformModuleAsyncOptions,
-} from './postgres-platform.module-definition.ts';
+  ConfigurableModuleBuilder,
+  type ConfigurableModuleAsyncOptions,
+} from '@nestjs/common';
+import type { ShardedRelayScopesOptions } from '../model/sharded-relay-scopes-options.ts';
+
+/** Options of `PostgresPlatformModule.forRoot`. */
+export interface PostgresPlatformModuleOptions {
+  /** Reads the directory from the catalog primary. See `TypeOrmDirectoryStoreOptions`. */
+  readonly directoryReadPrimary?: boolean;
+  /** Settings of `ShardedRelayScopes`. */
+  readonly relay?: ShardedRelayScopesOptions;
+}
+
+/** Options of `PostgresPlatformModule.forRootAsync`. */
+export type PostgresPlatformModuleAsyncOptions =
+  ConfigurableModuleAsyncOptions<PostgresPlatformModuleOptions>;
+
+export const {
+  ConfigurableModuleClass: PostgresPlatformModuleClass,
+  MODULE_OPTIONS_TOKEN: POSTGRES_PLATFORM_OPTIONS,
+} = new ConfigurableModuleBuilder<PostgresPlatformModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,

@@ -3,7 +3,12 @@ import { LuaScript } from './lua-script.ts';
 import { ValkeyCommand } from './valkey-command.enum.ts';
 import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
 import type { ValkeyKeyspace } from './valkey-keyspace.ts';
-import { ValkeyRoutingField } from './valkey-routing-field.enum.ts';
+
+/** Fields of the hash of a routing entry. */
+export enum ValkeyRoutingField {
+  Value = 'val',
+  Version = 'ver',
+}
 
 /**
  * `RoutingCache` of `ShardRouter` on Valkey. Each entry is a hash with the

@@ -8,7 +8,7 @@ import {
   ScriptedLlmProvider,
   type ScriptedTurn,
 } from '../llm/scripted-llm-provider.ts';
-import type { AiConversation } from '../tools/ai-conversation.ts';
+import type { AiConversation } from '../tools/ai-tool-loop.ts';
 import { AiToolLoop } from '../tools/ai-tool-loop.ts';
 import { InMemoryAiUsage } from '../usage/in-memory-ai-usage.ts';
 import { CancelOrderTool, OrderLookupTool } from './utils/index.ts';

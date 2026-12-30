@@ -1,7 +1,7 @@
 import { createSecretKey, generateKeyPairSync } from 'node:crypto';
 import { IntegrationErrorCode } from '../errors/integration-error-code.enum.ts';
-import { JwsAlgorithm } from '../signing/jws-algorithm.enum.ts';
-import type { JwsKey } from '../signing/jws-key.ts';
+import { JwsAlgorithm } from '../signing/jws.ts';
+import type { JwsKey } from '../signing/jws.ts';
 import { Jws } from '../signing/jws.ts';
 
 const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });

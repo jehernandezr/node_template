@@ -1,7 +1,15 @@
 import { SendEmailCommand, type SESv2Client } from '@aws-sdk/client-sesv2';
 import { AwsErrorTranslator } from '../aws-error-translator.ts';
 import { AwsOperation } from '../aws-operation.enum.ts';
-import type { OutboundEmail } from './outbound-email.ts';
+
+/** An email ready to send: sender, one recipient and the body in HTML and in text. */
+export interface OutboundEmail {
+  readonly from: string;
+  readonly to: string;
+  readonly subject: string;
+  readonly html: string;
+  readonly text: string;
+}
 
 /**
  * Sends emails with the SES v2 API. An SDK error comes out as `PLATFORM.MESSAGING.TRANSPORT_FAILED`,

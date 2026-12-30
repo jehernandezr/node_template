@@ -3,7 +3,7 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import { PaymentGatewayErrorCode } from '../errors/payment-gateway-error-code.enum.ts';
 import { IntentStatus } from '../intents/intent-status.enum.ts';
 import { PaymentMethodType } from '../intents/payment-method-type.enum.ts';
-import type { WompiConfig } from '../wompi/wompi-config.ts';
+import type { WompiConfig } from '../wompi/wompi-payment-gateway.ts';
 import { WompiPaymentGateway } from '../wompi/wompi-payment-gateway.ts';
 import { PaymentRequestSamples, WompiStub } from './utils/index.ts';
 

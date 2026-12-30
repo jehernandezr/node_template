@@ -5,8 +5,8 @@ import {
 import { FixedClock } from '@platform/kernel/test-utils';
 import { ResilienceEventKind } from '../resilience-event-kind.enum.ts';
 import type { ResilienceEvent } from '../resilience-event.ts';
-import { ResilienceMetricAttribute } from '../resilience-metric-attribute.enum.ts';
-import { ResilienceMetricName } from '../resilience-metric-name.enum.ts';
+import { ResilienceMetricAttribute } from '../resilience-metrics-listener.ts';
+import { ResilienceMetricName } from '../resilience-metrics-listener.ts';
 import { ResilienceMetricsListener } from '../resilience-metrics-listener.ts';
 import { ResilienceEventBus } from '../resilience-event-bus.ts';
 import { TestPolicies } from '../../__tests__/utils/index.ts';

@@ -5,7 +5,11 @@ import {
   type IntervalJobSchedule,
   type PurgeableStore,
 } from '@platform/kernel';
-import { PostgresPlatformJob } from './postgres-platform-job.enum.ts';
+
+/** Names of the `@platform/adapters-postgres` jobs. */
+export enum PostgresPlatformJob {
+  IdempotencyKeyRetention = 'postgres.idempotency-key-retention',
+}
 
 /**
  * Deletes from the shards' `idempotency_keys` the results finished more than `retentionMs` ago. The HTTP

@@ -1,6 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardRegistrationOutcome } from '@platform/sharding';
-import { MigrationTarget } from '../../../migration-target.enum.ts';
+import { MigrationTarget } from '../service-migrator.ts';
 import {
   ServiceDefinitionBuilder,
   ServicePostgresServer,

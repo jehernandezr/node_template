@@ -1,6 +1,16 @@
 import type { Clock, IdGenerator } from '@platform/kernel';
-import type { CreateEnvelopeInput } from './create-envelope-input.ts';
 import type { MessageEnvelope } from './message-envelope.ts';
+
+/** Data `EnvelopeFactory` builds an envelope from. */
+export interface CreateEnvelopeInput<T> {
+  readonly type: string;
+  readonly source: string;
+  readonly data: T;
+  readonly subject?: string;
+  readonly traceparent?: string | null;
+  readonly tenantId?: string;
+  readonly actorId?: string;
+}
 
 /** Builds CloudEvents 1.0 envelopes with the injected clock and id generator. */
 export class EnvelopeFactory {

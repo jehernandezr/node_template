@@ -1,12 +1,12 @@
 import { AsyncBloomFilter } from '../../async-bloom-filter.ts';
 import { BloomMath } from '../../bloom-math.ts';
 import { BloomFilter } from '../../bloom-filter.ts';
-import { BloomHashScheme } from '../../bloom-hash-scheme.enum.ts';
+import { BloomHashScheme } from '../../bloom-filter.ts';
 import { InMemoryAsyncBloomFilter } from '../../in-memory-async-bloom-filter.ts';
 import {
   BLOOM_FORMAT_VERSION,
   type SerializedBloomFilter,
-} from '../../serialized-bloom-filter.ts';
+} from '../../bloom-filter.ts';
 
 /** Bloom test data: filled filters, item lists and serialized forms. */
 export class BloomFixtures {

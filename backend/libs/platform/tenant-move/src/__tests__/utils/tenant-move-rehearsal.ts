@@ -25,7 +25,7 @@ import { PlatformTenantMoveManifest } from '../../manifest/platform-tenant-move-
 import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
 import { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
 import { BatchTenantDataTransfer } from '../../transfer/batch/batch-tenant-data-transfer.ts';
-import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-options.ts';
+import type { BatchTransferOptions } from '../../transfer/batch/batch-tenant-data-transfer.ts';
 import type { TableChecksum } from '../../transfer/batch/table-checksum.ts';
 import { TableCopier } from '../../transfer/batch/table-copier.ts';
 import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';

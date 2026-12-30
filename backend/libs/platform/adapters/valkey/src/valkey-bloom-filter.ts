@@ -8,7 +8,26 @@ import { BloomKeys } from './bloom-keys.ts';
 import type { ValkeyArgument } from './valkey-argument.ts';
 import { ValkeyCommand } from './valkey-command.enum.ts';
 import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
-import type { ValkeyBloomFilterOptions } from './valkey-bloom-filter-options.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
+
+/** Options of `ValkeyBloomFilter`. */
+export interface ValkeyBloomFilterOptions {
+  /** Filter name, usually a value of the caller's filter enum. */
+  readonly name: string;
+  readonly expectedItems: number;
+  /** Defaults to `BloomSizing.DEFAULT_FALSE_POSITIVE_RATE` (1 %). */
+  readonly falsePositiveRate?: number;
+  /**
+   * With `false` (the default) the module adds subfilters when the filter
+   * grows beyond `expectedItems` and keeps the rate. With `true` the filter
+   * refuses to grow beyond its capacity.
+   */
+  readonly nonScaling?: boolean;
+  /** The filter lives at `<prefix>:bloom:{name}`, inside the ACL of the service user. */
+  readonly keyspace: ValkeyKeyspace;
+  /** Names the temporary keys of a rebuild. */
+  readonly ids: IdGenerator;
+}
 
 /**
  * Bloom filter stored by the Valkey bloom module (`valkey-bloom`,

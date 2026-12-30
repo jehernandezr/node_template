@@ -4,8 +4,23 @@ import type { Clock } from '@platform/kernel';
 import { DataSource, type QueryRunner } from 'typeorm';
 import { PersistenceError } from './errors/persistence-error.ts';
 import type { MigrationStatement } from './model/migration-statement.ts';
-import type { MigrationGenerateRequest } from './model/migration-generate-request.ts';
 import type { MigrationSourceRenderer } from './migration-source-renderer.ts';
+import type { DatabaseSetDefinition } from './model/database-set-definition.ts';
+import type { DatabaseEndpoint } from './model/database-endpoint.ts';
+
+/** Data to generate a migration by comparing the entities with a temporary database. */
+export interface MigrationGenerateRequest {
+  /** Name in PascalCase, without the timestamp. */
+  readonly name: string;
+  /** Folder where the file is written (the service's `migrations/shard` or `migrations/catalog`). */
+  readonly outputDir: string;
+  /** Current entities and the existing migrations, to bring the temporary database to the previous state. */
+  readonly definition: DatabaseSetDefinition;
+  /** PostgreSQL server where the temporary database is created and dropped. */
+  readonly server: DatabaseEndpoint;
+  readonly user: string;
+  readonly password: string;
+}
 
 /**
  * Generates a TypeORM migration: creates a temporary database, applies the existing migrations to it,

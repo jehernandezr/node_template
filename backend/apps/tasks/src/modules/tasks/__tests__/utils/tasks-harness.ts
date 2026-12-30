@@ -31,9 +31,9 @@ import { ListTaskChangesUseCase } from '../../application/list-task-changes.use-
 import { ListTasksUseCase } from '../../application/list-tasks.use-case.ts';
 import { UpdateTaskUseCase } from '../../application/update-task.use-case.ts';
 import { TaskCursors } from '../../application/task-cursors.ts';
-import type { CreateTaskInput } from '../../application/create-task.input.ts';
-import type { DeleteTaskInput } from '../../application/delete-task.input.ts';
-import type { UpdateTaskInput } from '../../application/update-task.input.ts';
+import type { CreateTaskInput } from '../../application/create-task.use-case.ts';
+import type { DeleteTaskInput } from '../../application/delete-task.use-case.ts';
+import type { UpdateTaskInput } from '../../application/update-task.use-case.ts';
 import { InMemoryTaskRepository } from './in-memory-task.repository.ts';
 import { InMemoryTaskSearch } from './in-memory-task-search.ts';
 

@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { InternalApiError } from '../../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import { ContractRegistry } from '../contract-registry.ts';
-import { RegistryIssueCode } from '../registry-issue-code.enum.ts';
+import { RegistryIssueCode } from '../contract-registry.ts';
 
 const REGISTRY_COLLABORATORS = {
   resolver: new RpcResolver(),

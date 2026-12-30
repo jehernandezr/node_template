@@ -1,5 +1,5 @@
-import { SesContentEncoding } from '../../../ses/ses-content-encoding.enum.ts';
-import { SesNotificationType } from '../../../ses/ses-notification-type.enum.ts';
+import { SesContentEncoding } from '../../../ses/ses-received-notification.ts';
+import { SesNotificationType } from '../../../ses/ses-received-notification.ts';
 
 /** An email to put in a test SES notification. */
 export interface TestEmail {

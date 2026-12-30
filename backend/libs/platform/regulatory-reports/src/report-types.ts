@@ -1,5 +1,10 @@
 import type { ReportFieldKind } from './report-field-kind.enum.ts';
-import type { SubmissionConcept } from './submission-concept.enum.ts';
+
+/** Whether a DIAN submission adds information or replaces an earlier submission. */
+export enum SubmissionConcept {
+  Insert = 1,
+  Replace = 2,
+}
 
 /**
  * One field of a report row. A code is digits, kept with its leading zeros (DANE codes); an amount is a whole number of

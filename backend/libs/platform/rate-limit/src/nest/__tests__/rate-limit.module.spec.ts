@@ -3,7 +3,7 @@ import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { RateLimitMetricName } from '../../rate-limit-metric-name.enum.ts';
+import { RateLimitMetricName } from '../../observability-rate-limit-degradation-reporter.ts';
 import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.ts';
 import { RateLimiter } from '../../rate-limiter.ts';
 import { StrictRateLimiter } from '../../strict-rate-limiter.ts';

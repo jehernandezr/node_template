@@ -5,7 +5,7 @@ export * from './auth/stream-authenticator.ts';
 export * from './auth/stream-credentials.ts';
 export * from './auth/stream-principal.ts';
 export * from './auth/stream-rejection.ts';
-export * from './auth/stream-rejection-status.enum.ts';
+export { StreamRejectionStatus } from './auth/stream-rejection.ts';
 export * from './auth/stream-revocations.ts';
 export * from './auth/tenant-topic-authorizer.ts';
 export * from './auth/topic-authorizer.ts';

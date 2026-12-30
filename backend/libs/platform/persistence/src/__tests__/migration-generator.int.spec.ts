@@ -8,7 +8,7 @@ import {
   type SharedPostgres,
 } from '@platform/kernel/test-utils';
 import { MigrationGenerator } from '../migration-generator.ts';
-import type { MigrationGenerateRequest } from '../model/migration-generate-request.ts';
+import type { MigrationGenerateRequest } from '../migration-generator.ts';
 import type { DatabaseSetDefinition } from '../model/database-set-definition.ts';
 import { MigrationSourceRenderer } from '../migration-source-renderer.ts';
 import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';

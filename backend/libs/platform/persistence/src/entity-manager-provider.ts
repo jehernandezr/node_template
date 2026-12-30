@@ -1,10 +1,16 @@
 import type { EntityManager } from 'typeorm';
 import { ShardAccess } from '@platform/sharding';
-import type { ManagerRequest } from './model/manager-request.ts';
 import { ManagerIntent } from './model/manager-intent.enum.ts';
 import type { ReplicaRunners } from './replica-runners.ts';
 import type { ShardResolver } from './shard-resolver.ts';
 import type { TypeOrmTransactionManager } from './typeorm-transaction-manager.ts';
+import type { ShardTarget } from './model/shard-target.ts';
+
+/** What a repository requests from `EntityManagerProvider.run`: the target and the intent. */
+export interface ManagerRequest {
+  readonly target: ShardTarget;
+  readonly intent: ManagerIntent;
+}
 
 /**
  * Provides the correct `EntityManager`: the one of the current transaction or, outside of one, the one of the shard

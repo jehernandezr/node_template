@@ -1,13 +1,13 @@
 import { Decimal, DurationMs, Money } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import type { Bundle } from '../bundle.ts';
-import { DiscountKind } from '../discount-kind.enum.ts';
+import type { Bundle } from '../price-calculator.ts';
+import { DiscountKind } from '../price-calculator.ts';
 import { PricingErrorCode } from '../errors/pricing-error-code.enum.ts';
 import { PriceCalculator } from '../price-calculator.ts';
-import type { PriceEntry } from '../price-entry.ts';
+import type { PriceEntry } from '../price-list.ts';
 import { PriceList } from '../price-list.ts';
-import type { Promotion } from '../promotion.ts';
-import type { QuoteRequest } from '../quote-request.ts';
+import type { Promotion } from '../price-calculator.ts';
+import type { QuoteRequest } from '../price-calculator.ts';
 import { TaxEffect } from '../tax-effect.enum.ts';
 import type { TaxRule } from '../tax-rule.ts';
 import { TaxRuleBook } from '../tax-rule-book.ts';

@@ -11,10 +11,16 @@ import { SessionSetting } from './enums.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { ManagerIntent } from './model/manager-intent.enum.ts';
-import type { KeysetPage } from './model/keyset-page.ts';
 import type { ShardTarget } from './model/shard-target.ts';
 import type { RepositoryKit } from './repository-kit.ts';
 import { ShardTargets } from './shard-targets.ts';
+
+/** A page of rows from newest to oldest by their UUIDv7 id: the rows before `afterId`, at most `limit`. */
+export interface KeysetPage {
+  /** Id of the last row of the previous page; `null` for the first page. */
+  readonly afterId: string | null;
+  readonly limit: number;
+}
 
 /** The tenant a tenant repository works on and the target its queries route by. */
 interface TenantRouting {

@@ -1,7 +1,15 @@
 import { PlatformError, FailureKind } from '@platform/kernel';
 import { PersistenceErrorCode } from './persistence-error-code.enum.ts';
-import type { PersistenceErrorOptions } from './persistence-error-options.ts';
 import { PostgresFailureClassifier } from './postgres-failure-classifier.ts';
+
+/** Options of a {@link PersistenceError}. */
+export interface PersistenceErrorOptions {
+  /** Diagnostic data. Never row values or statement parameters. */
+  readonly details?: Readonly<Record<string, unknown>>;
+  readonly cause?: unknown;
+  /** Failure class. Only `QueryFailed` takes it from here; the rest set it by code. */
+  readonly failureKind?: FailureKind;
+}
 
 /**
  * Persistence layer error. `failureKind` and `retryable` come from the code,

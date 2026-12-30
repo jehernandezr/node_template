@@ -11,8 +11,27 @@ import type {
 } from '../intents/payment-intent.ts';
 import type { PaymentMethod } from '../intents/payment-method.ts';
 import { PaymentMethodType } from '../intents/payment-method-type.enum.ts';
-import type { WompiConfig } from './wompi-config.ts';
-import type { WompiTerms } from './wompi-terms.ts';
+
+/** The terms and the personal data policy a customer must accept before paying, with the tokens that prove it. */
+export interface WompiTerms {
+  readonly termsToken: string;
+  readonly termsUrl: string;
+  readonly personalDataToken: string;
+  readonly personalDataUrl: string;
+}
+
+/**
+ * Keys of a Wompi merchant and where its API is: `https://sandbox.wompi.co/v1` with `*_test_*` keys or
+ * `https://production.wompi.co/v1` with `*_prod_*` ones. Every key but the public one is a secret.
+ */
+export interface WompiConfig {
+  readonly baseUrl: string;
+  readonly publicKey: string;
+  readonly privateKey: string;
+  readonly integritySecret: string;
+  readonly eventsSecret: string;
+  readonly timeoutMs: number;
+}
 
 const GATEWAY = 'Wompi';
 const CHECKSUM_HEADER = 'x-event-checksum';

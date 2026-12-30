@@ -1,4 +1,4 @@
-import { InternalApiSignerKind } from '../internal-api-signer-kind.enum.ts';
+import { InternalApiSignerKind } from '../internal-api-signer.config.ts';
 import { internalApiSignerConfigSchema } from '../internal-api-signer.config.ts';
 
 describe('internalApiSignerConfigSchema', () => {

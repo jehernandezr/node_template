@@ -1,9 +1,15 @@
 import type { Clock } from '@platform/kernel';
-import type { Region } from '../model/region.ts';
 import type { ShardingStrategy } from '../sharding-strategy.ts';
 import type { DirectoryStore } from '../ports/directory-store.ts';
 import type { RoutingCache } from '../ports/routing-cache.ts';
 import type { ShardDirectoryChangePublisher } from '../ports/shard-directory-change-publisher.ts';
+
+/** A deployment region: its code, its API URL and its token issuer. */
+export interface Region {
+  readonly code: string;
+  readonly apiBaseUrl: string;
+  readonly issuer: string;
+}
 
 /** Options of `ShardRouter`. */
 export interface ShardRouterOptions {

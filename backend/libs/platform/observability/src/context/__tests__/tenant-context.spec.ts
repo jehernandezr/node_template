@@ -1,7 +1,7 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Redactor } from '../../redaction/redactor.ts';
 import { Tracing } from '../../tracing/tracing.ts';
-import { ActorType } from '../actor-type.enum.ts';
+import { ActorType } from '../request-context-store.ts';
 import { RequestContextStore } from '../request-context-store.ts';
 import { TenantContext } from '../tenant-context.ts';
 

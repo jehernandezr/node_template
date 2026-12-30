@@ -17,13 +17,26 @@ import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalApiError } from '../errors/internal-api-error.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type { RpcMeta } from '../transport/rpc-meta.ts';
-import {
-  InternalApiRpcSystem,
-  InternalApiSpanAttribute,
-} from './internal-api-span-attribute.enum.ts';
 import type { RpcDispatcher } from './rpc-dispatcher.ts';
 import type { RpcHandler } from './rpc-handler.ts';
 import { RpcRoute } from './rpc-route.ts';
+
+/** Attributes of the server span of each RPC. */
+export enum InternalApiSpanAttribute {
+  /** RPC system (OpenTelemetry semantic conventions). */
+  RpcSystem = 'rpc.system',
+  /** RPC id. */
+  RpcMethod = 'rpc.method',
+  /** Service that made the RPC, when its identity was authenticated. */
+  CallerService = 'platform.call.caller',
+  /** `RpcOutcomeKind` of the RPC. */
+  Outcome = 'platform.call.outcome',
+}
+
+/** Value of `rpc.system` for internal API calls. */
+export enum InternalApiRpcSystem {
+  Value = 'platform.internal-api',
+}
 
 /**
  * Server side of the internal API: table of calls with their handler.

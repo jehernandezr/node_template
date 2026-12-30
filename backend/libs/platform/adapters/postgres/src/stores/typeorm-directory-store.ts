@@ -16,9 +16,17 @@ import type { CatalogEntityManagers } from '../database/catalog-entity-managers.
 import { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
 import { ShardInstanceEntity } from '../entities/shard-instance.entity.ts';
 import { ShardLockEntity } from '../entities/shard-lock.entity.ts';
-import type { TypeOrmDirectoryStoreOptions } from '../model/typeorm-directory-store-options.ts';
 import { PlacementMapper } from './placement.mapper.ts';
 import { PlacementValidator } from './placement.validator.ts';
+
+/** Options of `TypeOrmDirectoryStore`. */
+export interface TypeOrmDirectoryStoreOptions {
+  /**
+   * Whether to read from the catalog primary instead of the replica. Useful in the main region and in the move sagas,
+   * which do not tolerate replica lag. Defaults to `false`.
+   */
+  readonly readPrimary?: boolean;
+}
 
 /**
  * TypeORM adapter of the `DirectoryStore` and `DirectoryWriter` of `@platform/sharding`, on the catalog tables

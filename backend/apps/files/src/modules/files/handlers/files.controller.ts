@@ -13,13 +13,17 @@ import {
   type StoredFileView,
   type UploadIntent,
 } from '@contracts/files';
-import { FilesResource } from '../../../shared/enums/files-resource.enum.ts';
 import { CompleteUploadUseCase } from '../application/complete-upload.use-case.ts';
 import { CreateUploadIntentUseCase } from '../application/create-upload-intent.use-case.ts';
 import { DeleteFileUseCase } from '../application/delete-file.use-case.ts';
 import type { FileCommandInput } from '../application/file-command.input.ts';
 import { GetDownloadLinkUseCase } from '../application/get-download-link.use-case.ts';
 import { GetFileUseCase } from '../application/get-file.use-case.ts';
+
+/** files HTTP resources, for the route tag. */
+export enum FilesResource {
+  Files = 'files',
+}
 
 /** The files routes of the contract. */
 @Resource(FilesResource.Files)

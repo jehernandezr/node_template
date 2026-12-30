@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { ApiKeyEnvironment } from './api-key-environment.enum.ts';
-import type { ParsedApiKey } from './parsed-api-key.ts';
+
+/** An API key split into its parts. */
+export interface ParsedApiKey {
+  readonly environment: ApiKeyEnvironment;
+  /** Identifies the key without revealing it; it is the key of the `auth:apikey:{prefix}` cache. */
+  readonly prefix: string;
+  readonly secret: string;
+}
 
 /**
  * Format `sk_<live|test>_<prefix>_<secret>`: the prefix is 8 to 16

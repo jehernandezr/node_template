@@ -9,7 +9,17 @@ import type { OutboxStore } from '../outbox/outbox-store.ts';
 import type { OutboxWriter } from '../outbox/outbox-writer.ts';
 import type { RelayScopes } from '../relay/relay-scopes.ts';
 import type { Topology } from '../topology/topology.ts';
-import type { MessagingRetention } from './messaging-retention.ts';
+
+/** How long finished items are kept before the retention jobs delete them. */
+export interface MessagingRetention {
+  /** Published outbox records. Defaults to 7 days. */
+  readonly outboxMs?: number;
+  /**
+   * Processed messages. Must exceed the maximum queue retention (14 days in
+   * SQS) so a late duplicate is not processed again. Defaults to 30 days.
+   */
+  readonly processedMs?: number;
+}
 
 /** Outbox relay settings. */
 export interface MessagingRelayTuning {

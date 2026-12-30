@@ -14,8 +14,23 @@ import { EmailSuppressionEntity } from './adapters/entities/email-suppression.en
 import { TypeOrmEmailLedger } from './adapters/typeorm-email-ledger.ts';
 import { EmailInternalHandler } from './handlers/email.internal.ts';
 import { EmailSenderLifecycle } from './adapters/email-sender.lifecycle.ts';
-import { EmailSenderProviders } from './adapters/email-sender.provider.ts';
 import { NotificationsSettings } from '../../notifications.settings.ts';
+import type { Provider } from '@nestjs/common';
+import { SesEmailClient } from '@platform/adapters-aws';
+import { EmailSender } from './ports/email-sender.ts';
+import { EmailSenderSelector } from './adapters/email-sender-selector.ts';
+
+/** The `EmailSender` that `EmailSenderSelector` picks from `NOTIFICATIONS_EMAIL_SENDER`. */
+export const EmailSenderProviders: Provider[] = [
+  {
+    provide: EmailSender,
+    useFactory: (
+      settings: NotificationsSettings,
+      ses: SesEmailClient | undefined,
+    ): EmailSender => new EmailSenderSelector(ses).select(settings.values),
+    inject: [NotificationsSettings, { token: SesEmailClient, optional: true }],
+  },
+];
 
 /** Transactional and notification email through the provider of `NOTIFICATIONS_EMAIL_SENDER`. */
 @Module({

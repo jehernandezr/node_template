@@ -5,9 +5,30 @@ import {
   type ResilienceModuleExtras,
   type ResilienceModuleOptions,
 } from './resilience-module-options.ts';
-import { ResilienceConfigurableModule } from './resilience.module-definition.ts';
 import { ResilienceFeatureModule } from './resilience-feature.module.ts';
 import { policyRegistrationToken } from './resilience-tokens.ts';
+import { ConfigurableModuleBuilder } from '@nestjs/common';
+import { ResilienceProviders } from './resilience.providers.ts';
+import { RESILIENCE_OPTIONS } from './resilience-tokens.ts';
+
+export const { ConfigurableModuleClass: ResilienceConfigurableModule } =
+  new ConfigurableModuleBuilder<ResilienceModuleOptions>({
+    optionsInjectionToken: RESILIENCE_OPTIONS,
+  })
+    .setClassMethodName('forRoot')
+    .setExtras<ResilienceModuleExtras>(
+      { isGlobal: true },
+      (definition, extras) => ({
+        ...definition,
+        global: extras.isGlobal,
+        providers: [
+          ...(definition.providers ?? []),
+          ...ResilienceProviders.build(extras),
+        ],
+        exports: [ResilienceRegistry],
+      }),
+    )
+    .build();
 
 /** NestJS resilience module: provides one `ResilienceRegistry` per application. */
 @Module({})

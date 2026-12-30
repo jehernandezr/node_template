@@ -5,9 +5,17 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../ports/task.repository.ts';
 import { TaskSearch } from '../ports/task-search.ts';
 import { Task } from '../domain/task.ts';
-import type { CreateTaskInput } from './create-task.input.ts';
 import { TaskEvents } from './task-events.ts';
 import { TaskViews } from './task-views.ts';
+import type { UserRef } from '@contracts/platform';
+
+/** Creation of a task in a tenant by a user. */
+export interface CreateTaskInput {
+  readonly tenantId: string;
+  readonly actor: UserRef;
+  readonly title: string;
+  readonly description?: string;
+}
 
 /** Creates an open task, indexes it and publishes `tasks.task.created.v1`, all in one transaction. */
 @Injectable()

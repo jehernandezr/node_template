@@ -11,10 +11,15 @@ import {
 } from '@platform/kernel';
 import type { MessageBus } from '@platform/messaging';
 import type { LoggerPort, RequestContextStore } from '@platform/observability';
-import { MeteringJob } from './metering-job.enum.ts';
 import type { UsageCount, UsageWindow } from './usage-count.ts';
 import type { UsageCounterStore } from './usage-counter-store.ts';
 import { UsageWindowClock } from './usage-window-clock.ts';
+
+/** Jobs of `@platform/metering`. */
+export enum MeteringJob {
+  /** Sends the closed usage windows to billing. */
+  FlushUsage = 'metering.flush-usage',
+}
 
 /** What `UsageFlushJob` is built with. */
 export interface UsageFlushJobCollaborators {

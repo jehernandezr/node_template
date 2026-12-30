@@ -16,8 +16,19 @@ import { TenantDataPresence } from '../directory/tenant-data-presence.ts';
 import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.ts';
 import { TenantShardGroups } from '../directory/tenant-shard-groups.ts';
 import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
-import type { TenantDirectoryFeatureOptions } from './tenant-directory-feature-options.ts';
 import { TenantDirectoryRpcsFactory } from './tenant-directory-rpcs.factory.ts';
+import type { TenantDirectoryRpcs } from '@contracts/platform';
+import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
+
+/** What each service that follows the identity placement passes to `TenantDirectoryModule.forFeature`. */
+export interface TenantDirectoryFeatureOptions {
+  /** Service name: the prefix of its logical shards when a group is not declared. */
+  readonly service: string;
+  /** The RPCs of its contract, those from `defineTenantDirectoryRpcs`. */
+  readonly rpcs: TenantDirectoryRpcs;
+  /** The manifest of each module of the service: their tables tell whether a tenant already has data before removing it. */
+  readonly manifests: readonly TenantMoveManifest[];
+}
 
 /**
  * Registers the RPCs identity uses to place a tenant in a service's shard directory. Requires

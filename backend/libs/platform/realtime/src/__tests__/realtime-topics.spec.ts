@@ -9,7 +9,7 @@ import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
 import type { StreamPrincipal } from '../auth/stream-principal.ts';
 import { StreamRejection } from '../auth/stream-rejection.ts';
-import { StreamRejectionStatus } from '../auth/stream-rejection-status.enum.ts';
+import { StreamRejectionStatus } from '../auth/stream-rejection.ts';
 import { TopicAuthorizer } from '../auth/topic-authorizer.ts';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
 import { RealtimePublisher } from '../realtime-publisher.ts';

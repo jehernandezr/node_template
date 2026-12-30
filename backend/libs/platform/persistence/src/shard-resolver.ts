@@ -3,10 +3,23 @@ import {
   type ShardRouter,
   type TenantWriteWaiter,
 } from '@platform/sharding';
-import type { ShardHandle } from './model/shard-handle.ts';
-import type { ShardRequest } from './model/shard-request.ts';
 import type { ShardDataSources } from './shard-data-sources.ts';
 import { ShardTargets } from './shard-targets.ts';
+import type { ResolvedShard } from '@platform/sharding';
+import type { DataSource } from 'typeorm';
+import type { ShardTarget } from './model/shard-target.ts';
+
+/** What is to be resolved: the target and the access intent. */
+export interface ShardRequest {
+  readonly target: ShardTarget;
+  readonly access: ShardAccess;
+}
+
+/** An already resolved shard and its initialized `DataSource`. */
+export interface ShardHandle {
+  readonly resolved: ResolvedShard;
+  readonly dataSource: DataSource;
+}
 
 /**
  * Turns a `ShardTarget` into the `DataSource` of its shard through `ShardRouter`. It reads no context: the caller

@@ -1,14 +1,45 @@
 import { type Clock, DurationMs } from '@platform/kernel';
 import { HoldsError } from './errors/holds-error.ts';
-import type {
-  Hold,
-  HoldConfirmation,
-  HoldRequest,
-  UnitAvailability,
-} from './holds-types.ts';
 import { UnitClaims } from './unit-claims.ts';
 import { UnitLocks } from './unit-locks.ts';
-import { UnitState } from './unit-state.enum.ts';
+
+/** Where a unit stands: free to hold, held by a buyer for a while, or taken for good. */
+export enum UnitState {
+  Free = 'free',
+  Held = 'held',
+  Taken = 'taken',
+}
+
+/** A buyer asks to hold some units of a resource, such as seats of a showtime, for a while. */
+export interface HoldRequest {
+  readonly resource: string;
+  readonly units: readonly string[];
+  readonly holderId: string;
+  readonly ttlMs: number;
+}
+
+/** Units held by a buyer until `expiresAt`. */
+export interface Hold {
+  readonly resource: string;
+  readonly units: readonly string[];
+  readonly holderId: string;
+  readonly expiresAt: Date;
+}
+
+/** A buyer confirms its hold for an owner record, such as the booking that paid for the seats. */
+export interface HoldConfirmation {
+  readonly resource: string;
+  readonly units: readonly string[];
+  readonly holderId: string;
+  readonly ownerRef: string;
+}
+
+/** The state of one unit, with who holds or owns it. */
+export interface UnitAvailability {
+  readonly unit: string;
+  readonly state: UnitState;
+  readonly by: string | null;
+}
 
 /**
  * Holds scarce units, such as seats, stock or funds, for a while and then takes them for good. A hold is a lock that

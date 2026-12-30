@@ -1,4 +1,4 @@
-import { SesContentEncoding } from '../ses-content-encoding.enum.ts';
+import { SesContentEncoding } from '../ses-received-notification.ts';
 import { SesReceivedNotification } from '../ses-received-notification.ts';
 import { SesInboxMessages } from '../../__tests__/utils/index.ts';
 

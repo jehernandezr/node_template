@@ -1,6 +1,6 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SmokeService } from '../../smoke-service.enum.ts';
-import type { SmokeEnvironment } from '../../smoke-environment.ts';
+import type { SmokeEnvironment } from '../../smoke-app.module.ts';
 import { ValkeyTestServer } from '@platform/adapters-valkey/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';

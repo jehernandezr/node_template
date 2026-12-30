@@ -11,8 +11,15 @@ import type { ConfigEnv } from '../config-env.ts';
 import { ConfigRegistry } from '../config-registry.ts';
 import type { ConfigSection } from '../config-section.ts';
 import { RegistryAppConfig } from '../registry-app-config.ts';
-import type { ConfigModuleOptions } from './config-module-options.ts';
 import { CONFIG_ENV } from './config.tokens.ts';
+import type { z } from 'zod';
+
+export interface ConfigModuleOptions {
+  /** The service's own schema. Validated at startup and read with `AppConfig.root()`. */
+  readonly schema?: z.ZodType;
+  /** Environment to validate. Defaults to `process.env`. */
+  readonly env?: ConfigEnv;
+}
 
 /**
  * Configuration. `forRoot` is global and provides `AppConfig`, `ConfigLoader` and

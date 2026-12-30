@@ -1,8 +1,8 @@
 import { Decimal, DurationMs } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { ReconciliationErrorCode } from '../errors/reconciliation-error-code.enum.ts';
-import { MatchKind } from '../match-kind.enum.ts';
-import type { MatchRule } from '../match-rule.ts';
+import { MatchKind } from '../reconciler.ts';
+import type { MatchRule } from '../reconciler.ts';
 import { MovementSide } from '../movement-side.enum.ts';
 import type { Movement } from '../movement.ts';
 import { Reconciler } from '../reconciler.ts';

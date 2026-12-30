@@ -21,6 +21,6 @@ export * from './secret.ts';
 export * from './ports/secret-initializer.ts';
 export * from './ports/secret-source.ts';
 export * from './secrets/environment-secret-resolver.ts';
-export * from './secrets/secret-initialization.enum.ts';
+export { SecretInitialization } from './ports/secret-initializer.ts';
 export * from './secrets/secret-reference.ts';
 export * from './secrets/secrets-map.ts';

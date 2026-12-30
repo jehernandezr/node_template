@@ -4,7 +4,7 @@ import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
 import { normalizeEmail } from '../../../../shared/utils/email-normalization.ts';
 import { UsersFacade } from '../../application/users.facade.ts';
-import type { RegisterUserInput } from '../../domain/register-user-input.ts';
+import type { RegisterUserInput } from '../../application/user-registrar.ts';
 import type { UserSnapshot } from '../../domain/user-snapshot.ts';
 
 /** In-memory users. Stores normalized emails, like the real adapter. */

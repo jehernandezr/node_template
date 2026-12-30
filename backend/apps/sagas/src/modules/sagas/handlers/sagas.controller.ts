@@ -5,9 +5,13 @@ import {
   type GetSagaRequest,
   type SagaSummary,
 } from '@contracts/sagas';
-import { SagasResource } from '../../../shared/enums/sagas-resource.enum.ts';
 import { SagaNotFoundError } from '../../../shared/errors/saga-not-found.error.ts';
 import { ReadSagaUseCase } from '../application/read-saga.use-case.ts';
+
+/** Resource of each sagas controller, the name `@Resource` receives. */
+export enum SagasResource {
+  Sagas = 'sagas',
+}
 
 /** HTTP route of the status of a saga the user requested. */
 @Resource(SagasResource.Sagas)

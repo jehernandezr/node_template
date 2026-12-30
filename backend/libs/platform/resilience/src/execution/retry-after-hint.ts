@@ -1,6 +1,10 @@
 import type { Clock } from '@platform/kernel';
 import { FailureClassifier, RetryAfterParser } from '@platform/primitives';
-import { RetryAfterHeader } from './retry-after-header.enum.ts';
+
+/** HTTP headers that the wait hint reads. */
+export enum RetryAfterHeader {
+  RetryAfter = 'retry-after',
+}
 
 /**
  * Reads the wait that the server suggests in an error: a numeric `retryAfterMs`

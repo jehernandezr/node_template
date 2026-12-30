@@ -1,5 +1,5 @@
 export * from './tenant-directory-describe.module.ts';
-export * from './tenant-directory-feature-options.ts';
+export { type TenantDirectoryFeatureOptions } from './tenant-directory.module.ts';
 export * from './tenant-directory.module.ts';
-export * from './tenant-move-feature-options.ts';
+export { type TenantMoveFeatureOptions } from './tenant-move.module.ts';
 export * from './tenant-move.module.ts';

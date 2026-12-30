@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { RateLimitRule, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
-import { AttemptCounterRule } from '../domain/attempt-counter-rule.enum.ts';
 import {
   AttemptCounters,
   type AttemptCounts,
 } from '../ports/attempt-counters.ts';
+
+/** Rules of the limiter used to count sign-in failures. */
+export enum AttemptCounterRule {
+  Origin = 'identity.sign-in.origin',
+  Account = 'identity.sign-in.account',
+  Ip = 'identity.sign-in.ip',
+}
 
 /**
  * `AttemptCounters` over the platform `StrictRateLimiter`: one rule per dimension with its window. The

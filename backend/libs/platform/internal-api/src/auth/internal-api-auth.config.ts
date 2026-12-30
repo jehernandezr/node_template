@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { InternalApiAuthKind } from './internal-api-auth-kind.enum.ts';
+
+/** Values of `INTERNAL_API_AUTH`: how a service authenticates the internal RPCs it receives. */
+export enum InternalApiAuthKind {
+  /** HMAC-SHA256 with the secret shared between services, outside AWS. */
+  Hmac = 'hmac',
+  /** The caller role VPC Lattice verified with IAM and passed in `x-amzn-lattice-identity`. */
+  Iam = 'iam',
+}
 
 const CallersSchema = z.string().transform((raw) =>
   raw

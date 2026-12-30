@@ -1,4 +1,10 @@
-import type { SecretInitialization } from '../secrets/secret-initialization.enum.ts';
+/** What `SecretInitializer.initialize` did with a secret. */
+export enum SecretInitialization {
+  /** The secret had no value and now holds the one given. */
+  Written = 'written',
+  /** The secret already had a value, which stays as it was. */
+  AlreadySet = 'already-set',
+}
 
 /** Writes the first value of a secret that was created empty, and never replaces a value it already has. */
 export abstract class SecretInitializer {

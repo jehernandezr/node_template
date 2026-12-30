@@ -2,7 +2,12 @@ import { CallerWait } from './caller-wait.ts';
 import type { CallerWaitOptions } from './caller-wait-options.ts';
 import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.ts';
 import { CacheGuard } from './errors/cache-guard.ts';
-import type { SingleFlightOptions } from './single-flight-options.ts';
+
+/** Options of `SingleFlight`. */
+export interface SingleFlightOptions {
+  /** Maximum length of a key, in characters. Defaults to `SingleFlight.DEFAULT_MAX_KEY_LENGTH`. */
+  readonly maxKeyLength?: number;
+}
 
 /**
  * Joins concurrent executions that share a key: while one is in

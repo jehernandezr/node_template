@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { FixedClock } from '@platform/kernel/test-utils';
-import type { MigrationGenerateRequest } from '../../model/migration-generate-request.ts';
+import type { MigrationGenerateRequest } from '../../migration-generator.ts';
 import { MigrationGenerator } from '../../migration-generator.ts';
 import { MigrationSourceRenderer } from '../../migration-source-renderer.ts';
 import { MigrationGenerateCommand } from '../migration-generate-command.ts';

@@ -2,8 +2,15 @@ import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
 import type { ClaimedRpc } from './claimed-rpc.ts';
-import type { ClaimKeeperOptions } from './claim-keeper-options.ts';
 import type { ProcessedRpcStore } from './processed-rpc-store.ts';
+
+/** Settings for the lease renewal while a handler runs. */
+export interface ClaimKeeperOptions {
+  /** How often the lease is renewed. Defaults to 2 s. */
+  readonly renewEveryMs?: number;
+  /** How long the lease lasts from each renewal. Defaults to 10 s: several missed renewals before it expires. */
+  readonly renewedLeaseMs?: number;
+}
 
 /**
  * Keeps the idempotency key alive while its handler runs: renews the lease every `renewEveryMs`. This way another

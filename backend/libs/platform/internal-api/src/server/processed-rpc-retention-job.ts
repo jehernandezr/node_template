@@ -5,7 +5,11 @@ import {
   type IntervalJobSchedule,
   type PurgeableStore,
 } from '@platform/kernel';
-import { InternalApiJob } from './internal-api-job.enum.ts';
+
+/** Names of the `@platform/internal-api` jobs. */
+export enum InternalApiJob {
+  ProcessedRpcRetention = 'internal-api.processed-call-retention',
+}
 
 /** Deletes from the idempotency store the results finished more than `retentionMs` ago. */
 export class ProcessedRpcRetentionJob extends ScheduledJob {

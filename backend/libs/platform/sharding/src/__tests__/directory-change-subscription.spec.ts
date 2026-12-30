@@ -2,7 +2,7 @@ import { ConsistentHashStrategy } from '../sharding-strategy.ts';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { DirectoryChangeSubscription } from '../directory-change-subscription.ts';
 import { InProcessDirectoryChannel } from '../in-process-directory-channel.ts';
-import { ShardAccess } from '../model/shard-access.enum.ts';
+import { ShardAccess } from '../shard-router.ts';
 import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
 import { ShardKey } from '../model/shard-key.enum.ts';
 import { ShardingEvent } from '../model/sharding-event.enum.ts';

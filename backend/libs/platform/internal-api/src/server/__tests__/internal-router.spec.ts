@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.ts';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
-import { InternalApiSpanAttribute } from '../internal-api-span-attribute.enum.ts';
+import { InternalApiSpanAttribute } from '../internal-router.ts';
 import { TraceCapturingHandler } from './utils/trace-capturing-handler.ts';
 import { ScriptedHandler } from './utils/scripted-handler.ts';
 import { ServerHarness } from './utils/server-harness.ts';

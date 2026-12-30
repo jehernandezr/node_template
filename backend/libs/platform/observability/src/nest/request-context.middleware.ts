@@ -2,10 +2,16 @@ import { Injectable, type NestMiddleware } from '@nestjs/common';
 import { RequestContextStore } from '../context/request-context-store.ts';
 import { DebugSampler } from '../logging/debug-sampler.ts';
 import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
-import type {
-  RequestContextHttpRequest,
-  RequestContextHttpResponse,
-} from './request-context.http.ts';
+
+/** The minimum the middleware reads from an HTTP request, without depending on Express or Fastify. */
+export interface RequestContextHttpRequest {
+  readonly headers: Readonly<NodeJS.Dict<string | string[]>>;
+}
+
+/** The minimum the middleware writes to the response. */
+export interface RequestContextHttpResponse {
+  setHeader(name: string, value: string): unknown;
+}
 
 /**
  * Opens the `RequestContext` of each HTTP request: its own UUIDv7 `traceId` (or the

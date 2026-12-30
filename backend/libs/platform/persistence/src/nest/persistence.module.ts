@@ -22,8 +22,6 @@ import { ReplicaRunners } from '../replica-runners.ts';
 import { EntityRegistry } from '../entity-registry.ts';
 import { DatabaseAuth } from '../model/database-auth.enum.ts';
 import { DatabaseKind } from '../model/database-kind.enum.ts';
-import type { PersistenceFeatureOptions } from '../model/persistence-feature-options.ts';
-import type { PersistenceModuleOptions } from '../model/persistence-module-options.ts';
 import { OptimisticWriter } from '../optimistic-writer.ts';
 import { PersistenceError } from '../errors/persistence-error.ts';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
@@ -42,14 +40,74 @@ import { TenantFanOut } from '../tenant-fan-out.ts';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 import { TenantWriteFence } from '../tenant-write-fence.ts';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.ts';
-import type { PersistenceModuleExtras } from './persistence-module-extras.ts';
-import {
-  PERSISTENCE_OPTIONS,
-  PersistenceModuleClass,
-  type PersistenceModuleAsyncOptions,
-} from './persistence.module-definition.ts';
 import { PersistenceShutdownHook } from './persistence-shutdown.hook.ts';
 import { PERSISTENCE_CATALOG_FEATURE } from './persistence.tokens.ts';
+import {
+  ConfigurableModuleBuilder,
+  type ConfigurableModuleAsyncOptions,
+} from '@nestjs/common';
+import type { EntityClass } from '../metadata/entity-metadata.ts';
+import type { DatabaseSetDefinition } from '../model/database-set-definition.ts';
+import type { Abstract, Type } from '@nestjs/common';
+
+/**
+ * Adapters of `PersistenceModule`. They are passed as a type, not as an instance, and are fixed when composing the
+ * module: they are the same in `forRoot` and in `forRootAsync`.
+ */
+export interface PersistenceModuleExtras {
+  /** Required: lists the service shards, for example the directory from `@platform/adapters-postgres`. */
+  readonly shardLister?: Type<ShardLister> | Abstract<ShardLister>;
+  /** `ConfigInstanceEndpointResolver` by default, which reads `DB_INSTANCES`. */
+  readonly endpoints?:
+    Type<InstanceEndpointResolver> | Abstract<InstanceEndpointResolver>;
+  /**
+   * Signs the password of each connection; required with `DB_AUTH=iam`, for example the RDS signer of
+   * `@platform/adapters-aws`. Without it, every connection presents `DB_PASSWORD`.
+   */
+  readonly tokens?:
+    Type<DatabaseTokenProvider> | Abstract<DatabaseTokenProvider>;
+}
+
+/** Options of `PersistenceModule.forRoot` that can come from the configuration. */
+export interface PersistenceModuleOptions {
+  /** Entities and migrations of the shard databases (the service's plus `platformShardEntities` and `platformShardMigrations`). */
+  readonly shard: DatabaseSetDefinition;
+  /** Entities and migrations of the catalog. */
+  readonly catalog: DatabaseSetDefinition;
+  /**
+   * With `true` each write waits for its tenant's relocation gate to open and goes through the
+   * `tenant_write_fences` barrier, which the shard must have migrated. `false` by default.
+   */
+  readonly tenantMoves?: boolean;
+  /** Idle milliseconds after which `ShardDataSources` closes a `DataSource`. 300 000 by default. */
+  readonly idleTtlMs?: number;
+}
+
+/** Module with per-shard data; its repository bases decide the key. */
+export interface ShardedFeatureOptions {
+  readonly entities: readonly EntityClass[];
+}
+
+/** Module with global catalog data. */
+export interface CatalogFeatureOptions {
+  readonly entities: readonly EntityClass[];
+  readonly catalog: true;
+}
+
+/** Options of `PersistenceModule.forFeature`. */
+export type PersistenceFeatureOptions =
+  ShardedFeatureOptions | CatalogFeatureOptions;
+
+/** Options of `PersistenceModule.forRootAsync`, without the adapters. */
+export type PersistenceModuleAsyncOptions =
+  ConfigurableModuleAsyncOptions<PersistenceModuleOptions>;
+
+export const {
+  ConfigurableModuleClass: PersistenceModuleClass,
+  MODULE_OPTIONS_TOKEN: PERSISTENCE_OPTIONS,
+} = new ConfigurableModuleBuilder<PersistenceModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 const DEFAULT_IDLE_TTL_MS = 300_000;
 

@@ -6,8 +6,28 @@ import {
   verify,
 } from 'node:crypto';
 import { IntegrationError } from '../errors/integration-error.ts';
-import { JwsAlgorithm } from './jws-algorithm.enum.ts';
-import type { JwsKey } from './jws-key.ts';
+import type { KeyObject } from 'node:crypto';
+
+/** Signature algorithms of partner messages (RFC 7518). */
+export enum JwsAlgorithm {
+  /** RSASSA-PKCS1-v1_5 with SHA-256. */
+  Rs256 = 'RS256',
+  /** RSASSA-PSS with SHA-256, the one open banking profiles ask for. */
+  Ps256 = 'PS256',
+  /** ECDSA on P-256 with SHA-256. */
+  Es256 = 'ES256',
+  /** HMAC with SHA-256 over a secret shared with the partner. */
+  Hs256 = 'HS256',
+}
+
+/** A key of a partner exchange: its id, the only algorithm it is used with and the key itself. */
+export interface JwsKey {
+  /** `kid` the messages it signs carry. */
+  readonly keyId: string;
+  readonly algorithm: JwsAlgorithm;
+  /** Private key or HMAC secret to sign; public key or the same secret to verify. */
+  readonly key: KeyObject;
+}
 
 /** What `Jws.verify` returns: the payload and the key that signed it. */
 export interface VerifiedMessage {

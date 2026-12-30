@@ -6,8 +6,26 @@ import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
 import { PersistenceError } from './errors/persistence-error.ts';
 import type { AcrossShardsOptions } from './model/across-shards-options.ts';
 import type { AcrossShardsResult } from './model/across-shards-result.ts';
-import type { KeyedDatabaseSetDeps } from './model/keyed-database-set-deps.ts';
 import type { ShardLocation } from './model/shard-location.ts';
+import type { Clock } from '@platform/kernel';
+import type { LoggerPort } from '@platform/observability';
+import type { KeyRouteStore } from './ports/key-route-store.ts';
+import type { ShardLister } from './ports/shard-lister.ts';
+import type { ShardDataSources } from './shard-data-sources.ts';
+
+/** Collaborators of `KeyedDatabaseSet`. */
+export interface KeyedDatabaseSetDeps {
+  /** Connections to the shards of the set. */
+  readonly shards: ShardDataSources;
+  /** Connection to the catalog of the set. */
+  readonly catalog: CatalogDataSource;
+  /** Lists the shards of the set with their instance. */
+  readonly lister: ShardLister;
+  /** The shard of each key, in the catalog of the set. */
+  readonly routes: KeyRouteStore;
+  readonly clock: Clock;
+  readonly logger: LoggerPort;
+}
 
 /**
  * A database set whose records are routed by a key that is not a tenant, such as the saga log by saga id. The caller

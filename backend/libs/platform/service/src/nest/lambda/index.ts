@@ -1,2 +1,2 @@
 export * from './lambda-bootstrap.ts';
-export * from './lambda-bootstrap-options.ts';
+export { type LambdaBootstrapOptions } from './lambda-bootstrap.ts';

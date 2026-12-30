@@ -5,9 +5,19 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../ports/task.repository.ts';
 import { TaskSearch } from '../ports/task-search.ts';
 import { TasksError } from '../domain/tasks.error.ts';
-import type { UpdateTaskInput } from './update-task.input.ts';
 import { TaskEvents } from './task-events.ts';
 import { TaskViews } from './task-views.ts';
+import type { UserRef } from '@contracts/platform';
+import type { TaskChanges } from '../domain/task-changes.ts';
+
+/** Change to a task, with the version the client read if it wants to avoid overwriting another change. */
+export interface UpdateTaskInput {
+  readonly tenantId: string;
+  readonly actor: UserRef;
+  readonly taskId: string;
+  readonly changes: TaskChanges;
+  readonly expectedVersion?: number;
+}
 
 /**
  * Changes a task. A request that changes no value returns the task as is, with no new version or

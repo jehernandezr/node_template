@@ -1,4 +1,4 @@
-import type { RequestContextHttpResponse } from '../../request-context.http.ts';
+import type { RequestContextHttpResponse } from '../../request-context.middleware.ts';
 
 /** HTTP response that stores the written headers, for tests. */
 export class RecordingResponse implements RequestContextHttpResponse {

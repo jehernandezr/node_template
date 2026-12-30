@@ -3,7 +3,12 @@ import { ConfigModule } from '@platform/config/nest';
 import { EmbeddingProvider } from '../embedding-provider.ts';
 import { SearchIndexFactory } from '../search-index-factory.ts';
 import { SearchConfig, type SearchSettings } from '../search.config.ts';
-import type { SearchModuleOptions } from './search-module-options.ts';
+import type { Type } from '@nestjs/common';
+
+export interface SearchModuleOptions {
+  /** Required with `SEARCH_MODE=hybrid`; text mode does not use it. */
+  readonly embeddings?: Type<EmbeddingProvider>;
+}
 
 /**
  * Global search configuration and `SearchIndexFactory`. Each business module provides the `SearchIndex` with

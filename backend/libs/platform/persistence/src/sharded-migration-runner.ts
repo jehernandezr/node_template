@@ -1,10 +1,17 @@
 import { AdvisoryLock, EntityQueries } from './entity-queries.ts';
 import type { DataSource } from 'typeorm';
 import type { CatalogDataSource } from './catalog-data-source.ts';
-import type { MigrationReport } from './model/migration-report.ts';
 import type { ShardLocation } from './model/shard-location.ts';
 import type { ShardLister } from './ports/shard-lister.ts';
 import type { ShardDataSources } from './shard-data-sources.ts';
+
+/** What `ShardedMigrationRunner` did on a database. */
+export interface MigrationReport {
+  /** Name of the database: the shard id or the catalog name. */
+  readonly database: string;
+  /** Names of the migrations applied in this run (empty if it was already up to date). */
+  readonly applied: readonly string[];
+}
 
 /**
  * Runs the pending migrations of the catalog and of each logical shard, each database under

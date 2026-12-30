@@ -10,7 +10,18 @@ import { UsageFlushJob } from '../usage-flush.job.ts';
 import { UsageRecorder } from '../usage-recorder.ts';
 import { UsageWindowClock } from '../usage-window-clock.ts';
 import { ApiCallMeteringInterceptor } from './api-call-metering.interceptor.ts';
-import type { MeteringModuleOptions } from './metering-module-options.ts';
+import type { Type } from '@nestjs/common';
+
+/** Options of `MeteringModule.forRoot`. */
+export interface MeteringModuleOptions {
+  /** Name of the metering service; it prefixes the idempotency keys of what it sends. */
+  readonly service: string;
+  /**
+   * Counters shared by the instances, for example `ValkeyUsageCounterStore`. Without a value, in-process
+   * counters.
+   */
+  readonly counters?: Type<UsageCounterStore>;
+}
 
 /**
  * Usage metering toward billing: counts the API calls of service accounts, offers `UsageRecorder`

@@ -7,8 +7,15 @@ import {
 import { PlatformError } from '@platform/kernel';
 import { HttpProblemError } from './http-problem.error.ts';
 import { HttpHeader } from './http-header.enum.ts';
-import type { ProblemResponse } from './problem-response.ts';
 import type { ErrorCatalogRegistry } from './error-catalog-registry.ts';
+import type { ProblemDetails } from '@contracts/platform';
+
+/** Error response ready to be written: status, Problem Details body and headers. */
+export interface ProblemResponse {
+  readonly status: number;
+  readonly body: ProblemDetails;
+  readonly headers: Record<string, string>;
+}
 
 /**
  * Converts any request error into Problem Details. Only the catalog title comes out: never

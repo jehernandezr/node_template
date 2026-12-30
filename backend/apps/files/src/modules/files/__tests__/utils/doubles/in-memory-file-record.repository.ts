@@ -4,7 +4,7 @@ import type { UserRef } from '@contracts/platform';
 import { OptimisticLockError } from '@platform/persistence';
 import type { AbandonedUpload } from '../../../domain/abandoned-upload.ts';
 import { FileRecord } from '../../../domain/file-record.ts';
-import type { FileRecordState } from '../../../domain/file-record-state.ts';
+import type { FileRecordState } from '../../../domain/file-record.ts';
 import { FileRecordRepository } from '../../../ports/file-record.repository.ts';
 
 /** File records in memory, separated by the request context tenant and versioned like the database. */

@@ -1,6 +1,6 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { EnvelopeFactory } from '../envelope-factory.ts';
-import type { CreateEnvelopeInput } from '../create-envelope-input.ts';
+import type { CreateEnvelopeInput } from '../envelope-factory.ts';
 
 const NOW = new FixedClock().now();
 const traceparent = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01';

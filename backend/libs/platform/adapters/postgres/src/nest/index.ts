@@ -1,2 +1,2 @@
-export type { PostgresPlatformModuleAsyncOptions } from './postgres-platform.module-definition.ts';
+export type { PostgresPlatformModuleAsyncOptions } from './postgres-platform.module.ts';
 export * from './postgres-platform.module.ts';

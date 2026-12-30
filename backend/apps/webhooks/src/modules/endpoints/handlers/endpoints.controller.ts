@@ -17,8 +17,12 @@ import {
 } from '@contracts/webhooks';
 import { ActingMember, type Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
-import { WebhooksResource } from '../../../shared/enums/webhooks-resource.enum.ts';
 import { ManageEndpointsUseCase } from '../application/manage-endpoints.use-case.ts';
+
+/** webhooks HTTP resources, for the route tag. */
+export enum WebhooksResource {
+  Endpoints = 'endpoints',
+}
 
 /** The endpoint routes of the contract, on the endpoints of the actor's tenant. */
 @Resource(WebhooksResource.Endpoints)

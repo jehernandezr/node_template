@@ -6,7 +6,7 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import type { RequestContextData } from '../../context/request-context-data.ts';
+import type { RequestContextData } from '../../context/request-context-store.ts';
 import { RequestContextStore } from '../../context/request-context-store.ts';
 import { DebugSampler } from '../../logging/debug-sampler.ts';
 import { Redactor } from '../../redaction/redactor.ts';

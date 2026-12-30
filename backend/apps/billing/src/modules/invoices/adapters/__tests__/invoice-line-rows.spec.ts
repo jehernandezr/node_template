@@ -2,7 +2,7 @@ import { InvoiceLineKind, UsageMetric } from '@contracts/billing';
 import type { InvoiceLineState } from '../../domain/invoice.ts';
 import { InvoiceLineEntity } from '../entities/invoice-line.entity.ts';
 import { InvoiceLineRows } from '../invoice-line-rows.ts';
-import { LegacyInvoiceLineKind } from '../legacy-invoice-line-kind.enum.ts';
+import { LegacyInvoiceLineKind } from '../invoice-line-rows.ts';
 
 const rowOf = (columns: Partial<InvoiceLineEntity>): InvoiceLineEntity =>
   Object.assign(new InvoiceLineEntity(), {

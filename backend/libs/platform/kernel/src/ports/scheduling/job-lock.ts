@@ -1,4 +1,9 @@
-import type { JobLease } from './job-lease.ts';
+/** Current ownership of a `JobLock`. */
+export interface JobLease {
+  readonly name: string;
+  /** Fencing token: only its holder can release. */
+  readonly token: string;
+}
 
 /** Mutual exclusion between processes for `exclusive` jobs. */
 export abstract class JobLock {

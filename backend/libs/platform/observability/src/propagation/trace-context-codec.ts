@@ -1,6 +1,11 @@
 import type { IdGenerator, RandomSource } from '@platform/kernel';
 import { InvalidTraceContextError } from '../errors/invalid-trace-context.error.ts';
-import type { TraceparentFields } from './traceparent-fields.ts';
+
+export interface TraceparentFields {
+  readonly traceId: string;
+  readonly spanId: string;
+  readonly sampled: boolean;
+}
 
 /**
  * Relation between the platform `traceId` (UUIDv7) and the

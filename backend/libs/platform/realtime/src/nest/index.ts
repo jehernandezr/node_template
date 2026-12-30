@@ -1,2 +1,2 @@
 export * from './realtime.module.ts';
-export * from './realtime-module-options.ts';
+export { type RealtimeModuleOptions } from './realtime.module.ts';

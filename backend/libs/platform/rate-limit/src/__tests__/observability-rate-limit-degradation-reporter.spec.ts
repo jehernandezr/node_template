@@ -1,6 +1,6 @@
 import { ObservabilityRateLimitDegradationReporter } from '../observability-rate-limit-degradation-reporter.ts';
-import { RateLimitMetricAttribute } from '../rate-limit-metric-attribute.enum.ts';
-import { RateLimitMetricName } from '../rate-limit-metric-name.enum.ts';
+import { RateLimitMetricAttribute } from '../observability-rate-limit-degradation-reporter.ts';
+import { RateLimitMetricName } from '../observability-rate-limit-degradation-reporter.ts';
 import { RateLimitOperation } from '../rate-limit-operation.enum.ts';
 import type { RateLimitRule } from '../rate-limit-rule.ts';
 import {

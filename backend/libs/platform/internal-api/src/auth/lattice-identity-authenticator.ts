@@ -3,8 +3,15 @@ import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts'
 import { InternalHeader } from '../transport/internal-header.enum.ts';
 import type { InternalCaller } from './internal-caller.ts';
 import { InternalRpcAuthenticator } from './internal-rpc-authenticator.ts';
-import type { LatticeIdentitySettings } from './lattice-identity-settings.ts';
 import type { SignableRequest } from './signable-request.ts';
+
+/** What `LatticeIdentityAuthenticator` needs to map a caller role to a service. */
+export interface LatticeIdentitySettings {
+  /** Name prefix of the environment's roles: a caller role is named `<rolePrefix>-<service>-*`. */
+  readonly rolePrefix: string;
+  /** Services allowed to call this one, by the name their contract declares. */
+  readonly callers: readonly string[];
+}
 
 /**
  * Authenticates incoming calls by the caller role that VPC Lattice verified with SigV4 and IAM and passed in

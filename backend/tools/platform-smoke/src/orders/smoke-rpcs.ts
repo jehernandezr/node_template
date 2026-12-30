@@ -1,7 +1,13 @@
 import { Compensation, defineRpc } from '@contracts/platform';
 import { z } from 'zod';
 import { SmokeErrorCode } from './smoke-error-code.enum.ts';
-import { SmokeRpcId } from './smoke-rpc-id.enum.ts';
+
+/** Ids of the smoke internal RPCs. */
+export enum SmokeRpcId {
+  ReserveStock = 'smoke.stock.reserve.v1',
+  ReleaseStock = 'smoke.stock.release.v1',
+  VerifyPayment = 'smoke.payment.verify.v1',
+}
 
 /** Internal RPCs the smoke app serves in process. Each one has its handler in `SmokeStockHandlers`. */
 export class SmokeRpcs {

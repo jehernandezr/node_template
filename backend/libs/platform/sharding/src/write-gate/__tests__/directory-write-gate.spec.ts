@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
 import { InProcessDirectoryChannel } from '../../in-process-directory-channel.ts';
-import { ShardAccess } from '../../model/shard-access.enum.ts';
+import { ShardAccess } from '../../shard-router.ts';
 import { ShardKey } from '../../model/shard-key.enum.ts';
 import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
 import { TenantStatus } from '../../model/tenant-status.enum.ts';

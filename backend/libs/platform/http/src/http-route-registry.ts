@@ -1,5 +1,18 @@
 import { AccessKind, type ServiceContract } from '@contracts/platform';
-import type { RegisteredEndpoint } from './registered-endpoint.ts';
+import type { RouteDefinition } from '@contracts/platform';
+import type { EndpointOptions, ResourceOptions } from './endpoint-options.ts';
+
+/** A contract route served by a controller handler. */
+export interface RegisteredEndpoint {
+  readonly route: RouteDefinition;
+  readonly options: EndpointOptions;
+  readonly resource: {
+    readonly name: string;
+    readonly options: ResourceOptions;
+  };
+  readonly controller: string;
+  readonly handler: string;
+}
 
 /** Routes served by a handler, indexed by method and path and by contract id. */
 export class HttpRouteRegistry {

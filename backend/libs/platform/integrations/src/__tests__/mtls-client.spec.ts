@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { IntegrationErrorCode } from '../errors/integration-error-code.enum.ts';
 import { MtlsClient } from '../mtls/mtls-client.ts';
-import type { MtlsIdentity } from '../mtls/mtls-identity.ts';
+import type { MtlsIdentity } from '../mtls/mtls-client.ts';
 
 /** A throwaway certificate authority with a server and a client certificate, made with the `openssl` binary. */
 class TestPki {

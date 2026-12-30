@@ -9,8 +9,16 @@ import { MessageBus } from '@platform/messaging';
 import { AgreementsError } from '../domain/agreements.error.ts';
 import { AgreementCatalog } from '../ports/agreement-catalog.ts';
 import { AgreementViews } from './agreement-views.ts';
-import type { RevokeAgreementInput } from './revoke-agreement.input.ts';
 import { SubjectAcceptances } from './subject-acceptances.ts';
+import type { AgreementSubject } from '@contracts/agreements';
+import type { AgreementSubjectContext } from '../domain/agreement-subject-context.ts';
+
+/** A person withdraws a consent of their own or of their active tenant. */
+export interface RevokeAgreementInput {
+  readonly subject: AgreementSubject;
+  readonly context: AgreementSubjectContext;
+  readonly agreementId: string;
+}
 
 /**
  * Withdraws a revocable consent with immediate effect: every acceptance in force of the agreement is marked withdrawn

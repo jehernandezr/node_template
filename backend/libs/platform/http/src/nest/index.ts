@@ -19,7 +19,7 @@ export * from './endpoint-context.interceptor.ts';
 export * from './contract-output.interceptor.ts';
 export * from './event-stream.interceptor.ts';
 export * from './events.decorator.ts';
-export * from './contract-output-mode.enum.ts';
+export { ContractOutputMode } from './contract-output.interceptor.ts';
 export * from './problem-details.filter.ts';
 export * from './security-headers.middleware.ts';
 export * from './origin-policy.middleware.ts';

@@ -1,4 +1,4 @@
-import type { DatabaseTokenRequest } from '../../../model/database-token-request.ts';
+import type { DatabaseTokenRequest } from '../../../ports/database-token-provider.ts';
 import { DatabaseTokenProvider } from '../../../ports/database-token-provider.ts';
 
 /**

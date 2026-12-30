@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { SearchIndex, type SearchHit } from '@platform/search';
-import { TasksSearchCollection } from '../../../shared/enums/tasks-search-collection.enum.ts';
 import { TaskRepository } from '../ports/task.repository.ts';
 import {
   TaskSearch,
@@ -8,6 +7,11 @@ import {
   type TaskSearchResult,
 } from '../ports/task-search.ts';
 import type { Task } from '../domain/task.ts';
+
+/** Tasks collections in `search_documents`. */
+export enum TasksSearchCollection {
+  Tasks = 'tasks',
+}
 
 /**
  * `TaskSearch` over `@platform/search`: indexes title and description, and builds the page with the current
