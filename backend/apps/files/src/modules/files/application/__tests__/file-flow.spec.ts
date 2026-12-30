@@ -449,6 +449,46 @@ describe('file flow', () => {
       });
     });
 
+    it('stays with an index of the locked files when the tenant is erased, and the rest of its bytes go', async () => {
+      const harness = new FilesHarness();
+      const stored = await store(harness);
+      const tenant = FilesHarness.TENANT;
+      await harness.storage.put(`${tenant}/draft`, bytes, 'application/pdf');
+      await harness.storage.put(
+        `${FilesHarness.OTHER_TENANT}/draft`,
+        bytes,
+        'application/pdf',
+      );
+
+      const deleted = await harness.eraseTenant.execute(tenant);
+      const again = await harness.eraseTenant.execute(tenant);
+      const index = await harness.storage.get(
+        `${tenant}/retained-records.json`,
+      );
+      const listed = JSON.parse(
+        Buffer.concat((await index?.body.toArray()) ?? []).toString('utf8'),
+      ) as { files: { key: string; lockedUntil: string }[] };
+
+      expect([deleted, again]).toEqual([1, 0]);
+      expect(harness.storage.keys(`${tenant}/`).sort()).toEqual(
+        [`${tenant}/${stored.id}`, `${tenant}/retained-records.json`].sort(),
+      );
+      expect(
+        harness.storage.keys(`${FilesHarness.OTHER_TENANT}/`),
+      ).toHaveLength(1);
+      expect(listed.files).toEqual([
+        expect.objectContaining({
+          key: `${tenant}/${stored.id}`,
+          lockedUntil: stored.lockedUntil,
+        }),
+      ]);
+      expect(
+        harness.storage
+          .lockedUntil(`${tenant}/retained-records.json`)
+          ?.toISOString(),
+      ).toBe(stored.lockedUntil);
+    });
+
     it('cannot be deleted until its lock ends, when its retention deletes it', async () => {
       const harness = new FilesHarness();
       const stored = await store(harness);

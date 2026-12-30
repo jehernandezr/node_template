@@ -178,8 +178,8 @@ class MoveSteps {
       this.steps.seen.push(`cleaned up ${move.targetRegion}`);
     }
 
-    override async erased(erasure: TenantErasure): Promise<void> {
-      this.steps.seen.push(`erased ${erasure.tenantId}`);
+    override async erasing(erasure: TenantErasure): Promise<void> {
+      this.steps.seen.push(`erasing ${erasure.tenantId}`);
     }
 
     override async switched(): Promise<void> {}
@@ -284,7 +284,7 @@ describe('TenantMoves', () => {
       expect(steps.seen).toEqual(['cleanup', 'cleaned up us', 'lower']);
     });
 
-    it('erases the data outside the shards after the rows of every shard and before the directory entry', async () => {
+    it('erases the data outside the shards before the rows of every shard, and the directory entry after them', async () => {
       const steps = new MoveSteps();
 
       await steps
@@ -292,9 +292,9 @@ describe('TenantMoves', () => {
         .erase({ erasureId: MOVE.moveId, tenantId: MOVE.tenantId });
 
       expect(steps.seen).toEqual([
+        `erasing ${MOVE.tenantId}`,
         'cleanup',
         'cleanup',
-        `erased ${MOVE.tenantId}`,
         'remove',
         'lower',
         'lower',

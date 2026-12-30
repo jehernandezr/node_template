@@ -34,9 +34,10 @@ export abstract class TenantMoveListener {
   abstract aborted(move: TenantMoveRef): Promise<void>;
 
   /**
-   * In `erase`, after the tenant's rows are deleted from every shard and before its directory entry is removed.
+   * In `erase`, with the tenant's writes fenced and before its rows are deleted, so the service can still read them.
+   * Repeated when the erasure is, also after some rows are already gone.
    * @param erasure Erased tenant.
-   * @returns Once the data outside the shards is deleted too.
+   * @returns Once the data outside the shards is deleted.
    */
-  abstract erased(erasure: TenantErasure): Promise<void>;
+  abstract erasing(erasure: TenantErasure): Promise<void>;
 }

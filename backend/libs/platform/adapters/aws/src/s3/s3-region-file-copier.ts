@@ -62,11 +62,15 @@ export class S3RegionFileCopier extends RegionFileCopier {
     return copied;
   }
 
-  override async remove(prefix: string, region: string): Promise<number> {
-    const bucket = this.bucketOf(region);
+  override async remove(
+    prefix: string,
+    region: string | null,
+    keep: ReadonlySet<string> = new Set(),
+  ): Promise<number> {
+    const bucket = this.bucketOf(region ?? this.region);
     const keys = (await this.list(bucket, RegionFileCopier.prefix(prefix)))
       .map((object) => object.Key)
-      .filter((key): key is string => key !== undefined);
+      .filter((key): key is string => key !== undefined && !keep.has(key));
     for (
       let start = 0;
       start < keys.length;

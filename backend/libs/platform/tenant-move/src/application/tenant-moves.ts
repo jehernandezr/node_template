@@ -220,8 +220,8 @@ export class TenantMoves {
 
   /**
    * Deletes every row of the tenant in this service and then its directory entry. It closes the gate and raises its
-   * fence on every shard, so no write gets in, deletes the tenant there, including what a finished move left behind,
-   * lets the listener delete what lives outside the shards, opens the gate and deletes the placement; the fences go last. When the placement is already gone only the fences
+   * fence on every shard, so no write gets in, lets the listener delete what lives outside the shards, deletes the
+   * tenant on every shard, including what a finished move left behind, opens the gate and deletes the placement; the fences go last. When the placement is already gone only the fences
    * are lowered, so the saga can repeat it after a failure at any point.
    * @param erasure Tenant and erasure.
    * @returns The acknowledgment.
@@ -242,9 +242,11 @@ export class TenantMoves {
       await this.assertNoMoveInFlight({ tenantId, moveId: erasureId });
       for (const shard of shards) {
         await this.fence.raise(shard, tenantId, erasureId);
+      }
+      await this.listener?.erasing(erasure);
+      for (const shard of shards) {
         await this.transfer.cleanup(tenantId, shard);
       }
-      await this.listener?.erased(erasure);
       await this.gate.open(tenantId, erasureId);
       await this.transition.remove(tenantId);
     }

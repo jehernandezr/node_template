@@ -25,6 +25,7 @@ import { PurgeErasedUploadersUseCase } from './application/purge-erased-uploader
 import { ReportStorageUsageUseCase } from './application/report-storage-usage.use-case.ts';
 import { DeleteRetainedFilesUseCase } from './application/delete-retained-files.use-case.ts';
 import { DeleteFileUseCase } from './application/delete-file.use-case.ts';
+import { EraseTenantFilesUseCase } from './application/erase-tenant-files.use-case.ts';
 import { RelocateTenantFilesUseCase } from './application/relocate-tenant-files.use-case.ts';
 import { ResolveMalwareScansUseCase } from './application/resolve-malware-scans.use-case.ts';
 import { GetDownloadLinkUseCase } from './application/get-download-link.use-case.ts';
@@ -85,6 +86,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
       inject: [FileStorageSelector, FilesSettings, ServiceRegions, FileStorage],
     },
     RelocateTenantFilesUseCase,
+    EraseTenantFilesUseCase,
     {
       provide: MalwareScanner,
       useFactory: (selector: FileStorageSelector, settings: FilesSettings) =>
@@ -111,7 +113,7 @@ import { FileRecordRepository } from './ports/file-record.repository.ts';
     DeleteRetainedFilesUseCase,
     DeleteRetainedFilesJob,
   ],
-  exports: [RelocateTenantFilesUseCase],
+  exports: [RelocateTenantFilesUseCase, EraseTenantFilesUseCase],
 })
 export class FilesModule {
   /** Shard migrations of the module, in timestamp order. */
