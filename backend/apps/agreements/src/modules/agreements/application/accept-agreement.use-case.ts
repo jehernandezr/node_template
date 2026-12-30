@@ -15,10 +15,25 @@ import { AgreementsError } from '../domain/agreements.error.ts';
 import { AudienceRule } from '../domain/audience-rule.ts';
 import { AgreementCatalog } from '../ports/agreement-catalog.ts';
 import { DeviceSignatures } from '../ports/device-signatures.ts';
-import type { AcceptAgreementInput } from './accept-agreement.input.ts';
 import { AgreementViews } from './agreement-views.ts';
 import { AcceptanceCodes } from './acceptance-codes.ts';
 import { SubjectAcceptances } from './subject-acceptances.ts';
+import type { DeviceSignatureFields } from '@contracts/identity';
+import type { AcceptanceCodeProof } from '@contracts/agreements';
+import type { AgreementSubjectContext } from '../domain/agreement-subject-context.ts';
+
+/** A person accepts a version for themselves or for their active tenant. */
+export interface AcceptAgreementInput {
+  readonly subject: AgreementSubject;
+  readonly context: AgreementSubjectContext;
+  readonly versionId: string;
+  readonly sha256: string;
+  readonly evidence: AcceptanceEvidence;
+  /** The emailed code, for an agreement accepted with a code. */
+  readonly code: AcceptanceCodeProof | null;
+  /** The device's signature, for an agreement signed with a device. */
+  readonly device: DeviceSignatureFields | null;
+}
 
 /**
  * Records that a person accepted the version in force of an agreement, for themselves or for their tenant, with the

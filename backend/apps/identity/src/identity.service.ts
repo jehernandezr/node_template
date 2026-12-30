@@ -9,7 +9,6 @@ import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
 import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { IdentityServiceModule } from './identity-service.module.ts';
-import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.ts';
 import {
   identityConfigSchema,
   type IdentityConfig,
@@ -28,6 +27,22 @@ import { TenantsModule } from './modules/tenants/tenants.module.ts';
 import { UsersModule } from './modules/users/users.module.ts';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.ts';
 import { CustomersModule } from './modules/customers/customers.module.ts';
+
+/**
+ * Services identity calls over the internal API: `SignedInternalHttp` requires the URL of each in
+ * `INTERNAL_API_BASE_URLS`, and the contract export writes them as the `callees` of identity in `topology.json`.
+ */
+export const IDENTITY_CALLEES: readonly string[] = [
+  billingContract.service,
+  notificationsContract.service,
+  tasksContract.service,
+  reportsContract.service,
+  sagasContract.service,
+  filesContract.service,
+  agreementsContract.service,
+  webhooksContract.service,
+];
+
 // generated:modules:imports
 
 /** Identity definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

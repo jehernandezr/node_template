@@ -11,11 +11,19 @@ import {
   EmailProofPurpose,
   EmailProofStore,
 } from '../ports/email-proof-store.ts';
-import type { RegisterUserInput } from './register-user.input.ts';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import type { InvitationPreview } from '../../invitations/index.ts';
 import { UserReader } from './user-reader.ts';
 import { UserRegistrar } from './user-registrar.ts';
+
+/** Registration from the public route, with the client that requests it. */
+export interface RegisterUserInput {
+  readonly email: string;
+  readonly password: string;
+  readonly displayName: string;
+  readonly locale: string;
+  readonly invitationToken?: string;
+}
 
 /**
  * Registration from the public route. Responds the same whether or not the email exists: if it already has an account, the

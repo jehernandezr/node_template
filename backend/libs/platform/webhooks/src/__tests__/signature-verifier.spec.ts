@@ -1,10 +1,10 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryReplayGuard } from '../in-memory-replay-guard.ts';
-import { SignatureVerdict } from '../signature-verdict.enum.ts';
+import { SignatureVerdict } from '../signature-verifier.ts';
 import { SignatureVerifier } from '../signature-verifier.ts';
 import { StandardWebhooksScheme } from '../standard-webhooks-scheme.ts';
 import type { SignedRequest } from '../signed-request.ts';
-import type { WebhookSource } from '../webhook-source.ts';
+import type { WebhookSource } from '../signature-verifier.ts';
 
 const SECRET = 'whsec_' + Buffer.from('gateway secret').toString('base64');
 const scheme = new StandardWebhooksScheme();

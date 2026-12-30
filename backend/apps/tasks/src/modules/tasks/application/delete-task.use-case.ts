@@ -5,8 +5,15 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../ports/task.repository.ts';
 import { TaskSearch } from '../ports/task-search.ts';
 import { TasksError } from '../domain/tasks.error.ts';
-import type { DeleteTaskInput } from './delete-task.input.ts';
 import { TaskEvents } from './task-events.ts';
+import type { UserRef } from '@contracts/platform';
+
+/** Soft delete of a task. */
+export interface DeleteTaskInput {
+  readonly tenantId: string;
+  readonly actor: UserRef;
+  readonly taskId: string;
+}
 
 /** Soft delete: the task leaves the list and the search, and the job removes it later. */
 @Injectable()

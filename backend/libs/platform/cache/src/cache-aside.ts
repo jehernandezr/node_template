@@ -1,7 +1,6 @@
 import { PolicyName } from '@platform/resilience';
 import type { CachePort } from './cache-port.ts';
 import { CallerWait } from './caller-wait.ts';
-import { FlightOutcomeKind } from './flight-outcome-kind.enum.ts';
 import type { CallerWaitOptions } from './caller-wait-options.ts';
 import type { CacheErrorReporter } from './cache-error-reporter.ts';
 import { CacheCorruptEntryError } from './errors/cache-corrupt-entry.error.ts';
@@ -17,6 +16,14 @@ import type {
   GetOrLoadOptions,
 } from './cache-aside-options.ts';
 import type { VersionedKeyspace } from './versioned-keyspace.ts';
+
+/** What the leader of a shared `CacheAside` load delivers. */
+export enum FlightOutcomeKind {
+  /** The serialized text, read from the cache or just loaded. */
+  Raw = 'raw',
+  /** The loaded value, when it could not be serialized. */
+  Value = 'value',
+}
 
 /** What the leader of a shared flight delivers: the raw text or the already loaded value. */
 type FlightOutcome<T> =

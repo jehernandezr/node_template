@@ -1,6 +1,6 @@
-import { DestructiveQueryRunnerMethod } from '../destructive-query-runner-method.enum.ts';
+import { DestructiveQueryRunnerMethod } from '../destructive-sql-detector.ts';
 import { DestructiveSqlDetector } from '../destructive-sql-detector.ts';
-import { DestructiveStatement } from '../destructive-statement.enum.ts';
+import { DestructiveStatement } from '../destructive-sql-detector.ts';
 
 describe('DestructiveSqlDetector', () => {
   const detector = new DestructiveSqlDetector();

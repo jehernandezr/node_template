@@ -1,5 +1,53 @@
-import { DestructiveQueryRunnerMethod } from './destructive-query-runner-method.enum.ts';
-import { DestructiveStatement } from './destructive-statement.enum.ts';
+/**
+ * SQL statements that break the code still running during a deploy, so only a contraction may run them: drops,
+ * renames, type changes, `SET NOT NULL`, and the tightenings of a table that already exists (a unique index, a unique,
+ * check, exclusion, foreign or primary key, a `NOT NULL` column without a default, or a dropped default) that reject rows the
+ * previous release still writes.
+ */
+export enum DestructiveStatement {
+  DropTable = 'DROP TABLE',
+  DropColumn = 'DROP COLUMN',
+  DropSchema = 'DROP SCHEMA',
+  DropType = 'DROP TYPE',
+  DropView = 'DROP VIEW',
+  DropFunction = 'DROP FUNCTION',
+  DropSequence = 'DROP SEQUENCE',
+  Truncate = 'TRUNCATE',
+  Rename = 'RENAME',
+  ChangeColumnType = 'ALTER COLUMN TYPE',
+  SetNotNull = 'SET NOT NULL',
+  AddUniqueIndex = 'CREATE UNIQUE INDEX',
+  AddUniqueConstraint = 'ADD UNIQUE',
+  AddCheckConstraint = 'ADD CHECK',
+  AddForeignKey = 'ADD FOREIGN KEY',
+  AddPrimaryKey = 'ADD PRIMARY KEY',
+  AddExclusionConstraint = 'ADD EXCLUDE',
+  AddNotNullColumn = 'ADD COLUMN NOT NULL',
+  DropDefault = 'DROP DEFAULT',
+}
+
+/** TypeORM `QueryRunner` methods that run a destructive or tightening statement without SQL text in the migration. */
+export enum DestructiveQueryRunnerMethod {
+  DropTable = 'dropTable',
+  DropColumn = 'dropColumn',
+  DropColumns = 'dropColumns',
+  DropSchema = 'dropSchema',
+  DropView = 'dropView',
+  ClearTable = 'clearTable',
+  RenameTable = 'renameTable',
+  RenameColumn = 'renameColumn',
+  ChangeColumn = 'changeColumn',
+  ChangeColumns = 'changeColumns',
+  CreateUniqueConstraint = 'createUniqueConstraint',
+  CreateUniqueConstraints = 'createUniqueConstraints',
+  CreateCheckConstraint = 'createCheckConstraint',
+  CreateCheckConstraints = 'createCheckConstraints',
+  CreateForeignKey = 'createForeignKey',
+  CreateForeignKeys = 'createForeignKeys',
+  CreatePrimaryKey = 'createPrimaryKey',
+  CreateExclusionConstraint = 'createExclusionConstraint',
+  CreateExclusionConstraints = 'createExclusionConstraints',
+}
 
 /**
  * Finds the destructive statements in an SQL text (drops of tables, columns, schemas, types, views, functions,

@@ -2,8 +2,15 @@ import type { Decimal } from '@platform/kernel';
 import { ConditionMatch } from './condition-match.ts';
 import type { Conditions } from './conditions.ts';
 import { PricingError } from './errors/pricing-error.ts';
-import type { PriceEntry } from './price-entry.ts';
 import { ValidityWindow } from './validity-window.ts';
+import type { Validity } from './validity.ts';
+
+/** Unit price of an item for the lines that meet its conditions, during a validity window. */
+export interface PriceEntry extends Validity {
+  readonly item: string;
+  readonly conditions: Conditions;
+  readonly amount: Decimal;
+}
 
 /**
  * Prices of a seller in one currency. Among the entries of an item valid on the date whose conditions the line meets,

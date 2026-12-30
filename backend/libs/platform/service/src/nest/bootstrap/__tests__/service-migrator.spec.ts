@@ -6,7 +6,7 @@ import {
   InMemoryShardRegistry,
   ServiceDefinitionBuilder,
 } from '../../../__tests__/utils/index.ts';
-import { ShardMoveCommand } from '../../../shards/move/shard-move-command.enum.ts';
+import { ShardMoveCommand } from '../service-migrator.ts';
 import { ShardRegistrar } from '../../../shards/shard-registrar.ts';
 import { ServiceMigrator } from '../service-migrator.ts';
 import { FixedContextFactory } from './utils/fixed-context-factory.ts';

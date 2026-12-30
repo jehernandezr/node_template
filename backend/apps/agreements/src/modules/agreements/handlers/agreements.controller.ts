@@ -25,13 +25,17 @@ import {
   Resource,
 } from '@platform/http/nest';
 import { RequestContextStore } from '@platform/observability';
-import { AgreementsResource } from '../../../shared/enums/agreements-resource.enum.ts';
 import { AcceptAgreementUseCase } from '../application/accept-agreement.use-case.ts';
 import { IssueAcceptanceCodeUseCase } from '../application/issue-acceptance-code.use-case.ts';
 import { ListAcceptancesUseCase } from '../application/list-acceptances.use-case.ts';
 import { PendingAgreementsUseCase } from '../application/pending-agreements.use-case.ts';
 import { RevokeAgreementUseCase } from '../application/revoke-agreement.use-case.ts';
 import type { AgreementSubjectContext } from '../domain/agreement-subject-context.ts';
+
+/** agreements HTTP resources, for the route tag. */
+export enum AgreementsResource {
+  Agreements = 'agreements',
+}
 
 /** The agreements routes of the contract: what a person still has to accept, acceptances and withdrawals. */
 @Resource(AgreementsResource.Agreements)

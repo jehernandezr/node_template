@@ -2,7 +2,12 @@ import { Money } from '@platform/kernel';
 import { InvoiceLineKind, UsageMetric } from '@contracts/billing';
 import type { InvoiceLineState } from '../domain/invoice.ts';
 import { InvoiceLineEntity } from './entities/invoice-line.entity.ts';
-import { LegacyInvoiceLineKind } from './legacy-invoice-line-kind.enum.ts';
+
+/** Line kinds the release before the line parameters writes. */
+export enum LegacyInvoiceLineKind {
+  /** A plan charge or a plan change adjustment, told apart by its text. */
+  FixedFee = 'fixed_fee',
+}
 
 /** Columns of an `invoice_lines` row that hold the line itself. */
 export type InvoiceLineColumns = Pick<

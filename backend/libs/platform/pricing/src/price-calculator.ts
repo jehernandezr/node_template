@@ -1,16 +1,70 @@
 import { Decimal, Money, RoundingMode } from '@platform/kernel';
-import type { Bundle } from './bundle.ts';
 import { ConditionMatch } from './condition-match.ts';
-import { DiscountKind } from './discount-kind.enum.ts';
 import { PricingError } from './errors/pricing-error.ts';
 import type { PriceList } from './price-list.ts';
-import type { Promotion } from './promotion.ts';
 import type { LineTax, Quote, QuoteLine, TaxTotal } from './quote.ts';
-import type { QuoteLineRequest, QuoteRequest } from './quote-request.ts';
 import { TaxEffect } from './tax-effect.enum.ts';
 import type { TaxRule } from './tax-rule.ts';
 import type { TaxRuleBook } from './tax-rule-book.ts';
 import { ValidityWindow } from './validity-window.ts';
+import type { Validity } from './validity.ts';
+import type { Conditions } from './conditions.ts';
+
+/** One line to price: an item of a tax category, a quantity and the attributes its prices and promotions read. */
+export interface QuoteLineRequest {
+  readonly item: string;
+  readonly category: string;
+  readonly quantity: number;
+  readonly attributes: Conditions;
+}
+
+/** What `PriceCalculator.quote` prices. */
+export interface QuoteRequest {
+  readonly lines: readonly QuoteLineRequest[];
+  /** Jurisdiction of the sale, such as the municipality of the venue; null applies only nationwide rules. */
+  readonly jurisdiction: string | null;
+  readonly at: Date;
+  /** Coupon codes the buyer entered. */
+  readonly codes: readonly string[];
+}
+
+/** How a promotion lowers the price of a line. */
+export enum DiscountKind {
+  /** A fraction of the line: `0.2` takes 20 % off. */
+  Percent = 'percent',
+  /** A fixed amount off each unit, never below zero. */
+  Amount = 'amount',
+}
+
+/** A discount on the lines that meet its conditions during its validity window; a promotion with a code is a coupon. */
+export interface Promotion extends Validity {
+  readonly promotionId: string;
+  readonly kind: DiscountKind;
+  /** Fraction for `Percent`, amount per unit in the price list currency for `Amount`. */
+  readonly value: Decimal;
+  /** Items it covers; null covers every item. */
+  readonly items: readonly string[] | null;
+  readonly conditions: Conditions;
+  /** Code the buyer must enter; null applies without one. */
+  readonly code: string | null;
+  /** Units of the item the line needs, such as 2 for a two-ticket promotion. */
+  readonly minimumQuantity: number;
+}
+
+/** One item of a bundle and how many units of it the bundle takes. */
+export interface BundleComponent {
+  readonly item: string;
+  readonly quantity: number;
+}
+
+/** Items sold together at one price, such as a combo of popcorn and a soda; with a code only that code unlocks it. */
+export interface Bundle extends Validity {
+  readonly bundleId: string;
+  readonly components: readonly BundleComponent[];
+  /** Price of one bundle, in the price list currency and on the same tax footing as the list. */
+  readonly price: Decimal;
+  readonly code: string | null;
+}
 
 /** A promotion with the discount it gives a line. */
 interface Offer {

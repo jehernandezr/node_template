@@ -3,7 +3,14 @@ import { CacheAside } from '@platform/cache';
 import { cacheAsideToken } from '@platform/cache/nest';
 import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.ts';
 import { SmokeOrderRepository } from './smoke-order.repository.ts';
-import type { SmokeOrderView } from './smoke-order-view.ts';
+import type { SmokeOrderStatus } from './smoke-order-status.enum.ts';
+
+/** Shape in which the cache stores an order: plain data, without classes, so it survives JSON. */
+export interface SmokeOrderView {
+  readonly id: string;
+  readonly customer: string;
+  readonly status: SmokeOrderStatus;
+}
 
 /** Cached order reads: keys go under the tenant, so invalidating one does not touch another. */
 @Injectable()

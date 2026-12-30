@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
 import { AttemptCounters } from '../ports/attempt-counters.ts';
-import type { FailureOutcome } from '../domain/failure-outcome.ts';
 import { LockoutPolicy } from '../domain/lockout-policy.ts';
 import { LockoutStore } from '../ports/lockout-store.ts';
 import { LockoutKeys } from './lockout-keys.ts';
+
+/** What a sign-in failure left in the counters. */
+export interface FailureOutcome {
+  /** Milliseconds of origin lockout, if this failure activated it. */
+  readonly lockedForMs?: number;
+  readonly protectedModeEnabled: boolean;
+}
 
 /**
  * Lockout for failed attempts of an account (or of an API key, which counts as one) from an IP: counts

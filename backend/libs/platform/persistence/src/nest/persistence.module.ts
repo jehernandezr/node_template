@@ -43,13 +43,23 @@ import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 import { TenantWriteFence } from '../tenant-write-fence.ts';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.ts';
 import type { PersistenceModuleExtras } from './persistence-module-extras.ts';
-import {
-  PERSISTENCE_OPTIONS,
-  PersistenceModuleClass,
-  type PersistenceModuleAsyncOptions,
-} from './persistence.module-definition.ts';
 import { PersistenceShutdownHook } from './persistence-shutdown.hook.ts';
 import { PERSISTENCE_CATALOG_FEATURE } from './persistence.tokens.ts';
+import {
+  ConfigurableModuleBuilder,
+  type ConfigurableModuleAsyncOptions,
+} from '@nestjs/common';
+
+/** Options of `PersistenceModule.forRootAsync`, without the adapters. */
+export type PersistenceModuleAsyncOptions =
+  ConfigurableModuleAsyncOptions<PersistenceModuleOptions>;
+
+export const {
+  ConfigurableModuleClass: PersistenceModuleClass,
+  MODULE_OPTIONS_TOKEN: PERSISTENCE_OPTIONS,
+} = new ConfigurableModuleBuilder<PersistenceModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 const DEFAULT_IDLE_TTL_MS = 300_000;
 

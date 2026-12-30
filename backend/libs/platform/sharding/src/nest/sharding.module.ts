@@ -17,15 +17,25 @@ import { RoutingCache } from '../ports/routing-cache.ts';
 import { ShardDirectoryChannel } from '../ports/shard-directory-channel.ts';
 import { ShardRouter } from '../shard-router.ts';
 import { ConsistentHashStrategy } from '../sharding-strategy.ts';
-import {
-  SHARDING_OPTIONS,
-  ShardingModuleClass,
-  type ShardingModuleAsyncOptions,
-} from './sharding.module-definition.ts';
 import type {
   ShardingModuleExtras,
   ShardingModuleOptions,
 } from './sharding-module-options.ts';
+import {
+  ConfigurableModuleBuilder,
+  type ConfigurableModuleAsyncOptions,
+} from '@nestjs/common';
+
+/** Options of `ShardingModule.forRootAsync`, without the adapters. */
+export type ShardingModuleAsyncOptions =
+  ConfigurableModuleAsyncOptions<ShardingModuleOptions>;
+
+export const {
+  ConfigurableModuleClass: ShardingModuleClass,
+  MODULE_OPTIONS_TOKEN: SHARDING_OPTIONS,
+} = new ConfigurableModuleBuilder<ShardingModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 /**
  * Connects the change channel, the router and the directory. Provides `ShardRouter` and

@@ -2,7 +2,7 @@ import { DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { WaitingRoomErrorCode } from '../errors/waiting-room-error-code.enum.ts';
 import { InMemoryQueueLine } from '../in-memory-queue-line.ts';
-import type { WaitingRoomSpec } from '../waiting-room-types.ts';
+import type { WaitingRoomSpec } from '../waiting-room.ts';
 import { WaitingRoom } from '../waiting-room.ts';
 
 describe('WaitingRoom', () => {

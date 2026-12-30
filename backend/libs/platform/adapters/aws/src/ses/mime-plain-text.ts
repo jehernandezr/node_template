@@ -1,4 +1,9 @@
-import { MimeTransferEncoding } from './mime-transfer-encoding.enum.ts';
+/** The `Content-Transfer-Encoding` values of a MIME entity, in lowercase. */
+export enum MimeTransferEncoding {
+  SevenBit = '7bit',
+  Base64 = 'base64',
+  QuotedPrintable = 'quoted-printable',
+}
 
 /** One MIME entity: its headers by lowercase name and its undecoded body. */
 interface MimeEntity {

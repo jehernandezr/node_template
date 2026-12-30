@@ -1,14 +1,41 @@
 import type { QueryRunner } from 'typeorm';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import { TenantMoveError } from '../../errors/tenant-move.error.ts';
-import { KeyComparison } from './key-comparison.enum.ts';
-import type { KeyRange } from './key-range.ts';
 import type { RowPage } from './row-page.ts';
-import { SortDirection } from './sort-direction.enum.ts';
 import { SqlIdentifier } from './sql-identifier.ts';
 import type { TableChecksum } from './table-checksum.ts';
-import type { TableShape } from './table-shape.ts';
 import type { TenantRowFilter } from './tenant-row-filter.ts';
+
+/** What the copy needs to know about a table, read from the PostgreSQL catalog. */
+export interface TableShape {
+  readonly table: string;
+  /** Columns that are written; generated ones are not. */
+  readonly columns: readonly string[];
+  /** Columns of the primary key, in order. */
+  readonly keyColumns: readonly string[];
+  /** SQL type of each key column, to compare the cursor. */
+  readonly keyTypes: readonly string[];
+  /** Whether it has `updated_at`, the marker for delta rounds. */
+  readonly hasUpdatedAt: boolean;
+}
+
+/** Order of rows by key in the copy reads. */
+export enum SortDirection {
+  Ascending = 'ASC',
+  Descending = 'DESC',
+}
+
+/** A key range of a table: after `after` and up to `upTo`, inclusive. Without an end, it is unbounded. */
+export interface KeyRange {
+  readonly after?: readonly string[] | null;
+  readonly upTo?: readonly string[] | null;
+}
+
+/** How a row key is compared with a cursor. */
+export enum KeyComparison {
+  After = '>',
+  UpTo = '<=',
+}
 
 interface PageRow {
   readonly row: string;

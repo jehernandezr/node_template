@@ -4,7 +4,7 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import { EmailTemplates } from '../templates/email-templates.ts';
-import { NotificationEmailKey } from '../templates/notification-email-key.enum.ts';
+import { NotificationEmailKey } from '../templates/notification.template.ts';
 
 const templates = new EmailTemplates();
 

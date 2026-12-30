@@ -7,5 +7,5 @@ export type {
   QueueStatus,
   QueueTicket,
   WaitingRoomSpec,
-} from './waiting-room-types.ts';
+} from './waiting-room.ts';
 export { WaitingRoom } from './waiting-room.ts';

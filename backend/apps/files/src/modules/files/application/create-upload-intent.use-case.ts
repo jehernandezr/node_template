@@ -13,8 +13,21 @@ import { FilesDefaults } from '../../../shared/constants/files-defaults.constant
 import { UploadParts } from '../../../shared/utils/upload-parts.ts';
 import { FileRecord } from '../domain/file-record.ts';
 import { FileRecordRepository } from '../ports/file-record.repository.ts';
-import type { CreateUploadIntentInput } from './create-upload-intent.input.ts';
 import { FileViews } from './file-views.ts';
+import type { UserRef } from '@contracts/platform';
+
+/** An upload the client declares before sending the bytes. */
+export interface CreateUploadIntentInput {
+  readonly tenantId: string;
+  readonly actor: UserRef;
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly size: number;
+  /** Base64 SHA-256 the upload must match. */
+  readonly sha256?: string;
+  /** Days to keep the file before its retention deletes it. */
+  readonly retentionDays?: number;
+}
 
 /**
  * Registers a file pending its upload and signs the link the client uploads the bytes to. A file above

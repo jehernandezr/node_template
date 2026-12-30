@@ -38,10 +38,20 @@ import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
 import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.ts';
 import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
 import {
-  POSTGRES_PLATFORM_OPTIONS,
-  PostgresPlatformModuleClass,
-  type PostgresPlatformModuleAsyncOptions,
-} from './postgres-platform.module-definition.ts';
+  ConfigurableModuleBuilder,
+  type ConfigurableModuleAsyncOptions,
+} from '@nestjs/common';
+
+/** Options of `PostgresPlatformModule.forRootAsync`. */
+export type PostgresPlatformModuleAsyncOptions =
+  ConfigurableModuleAsyncOptions<PostgresPlatformModuleOptions>;
+
+export const {
+  ConfigurableModuleClass: PostgresPlatformModuleClass,
+  MODULE_OPTIONS_TOKEN: POSTGRES_PLATFORM_OPTIONS,
+} = new ConfigurableModuleBuilder<PostgresPlatformModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,

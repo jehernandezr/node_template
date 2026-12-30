@@ -1,13 +1,33 @@
 import { Decimal, DurationMs } from '@platform/kernel';
 import { ReconciliationError } from './errors/reconciliation-error.ts';
-import { MatchKind } from './match-kind.enum.ts';
-import type { MatchRule } from './match-rule.ts';
 import { MovementSide } from './movement-side.enum.ts';
 import type { Movement } from './movement.ts';
 import type {
   MovementMatch,
   ReconciliationResult,
 } from './reconciliation-result.ts';
+
+/** How many movements of each side one match joins. */
+export enum MatchKind {
+  /** One internal movement with one external movement. */
+  OneToOne = 'one-to-one',
+  /** Several movements of the `many` side, grouped by reference or counterparty, with one of the other side. */
+  ManyToOne = 'many-to-one',
+}
+
+/** One way to pair movements. Rules run in order, so the strict ones go first and claim their movements. */
+export interface MatchRule {
+  readonly ruleId: string;
+  readonly kind: MatchKind;
+  /** Side that brings several movements in a `ManyToOne` rule; ignored by `OneToOne`. */
+  readonly many: MovementSide;
+  /** Largest absolute difference of amounts the rule accepts; zero for an exact amount. */
+  readonly amountTolerance: Decimal;
+  /** Whole days the dates may differ; zero for the same day. */
+  readonly dateWindowDays: number;
+  readonly sameReference: boolean;
+  readonly sameCounterparty: boolean;
+}
 
 /** A movement with the side it came from. */
 interface Sided {

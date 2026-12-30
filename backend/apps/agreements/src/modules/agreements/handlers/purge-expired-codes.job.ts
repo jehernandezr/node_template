@@ -5,8 +5,13 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { AgreementsJob } from '../../../shared/enums/agreements-job.enum.ts';
 import { PurgeExpiredCodesUseCase } from '../application/purge-expired-codes.use-case.ts';
+
+/** Agreements' periodic jobs. */
+export enum AgreementsJob {
+  /** Deletes the acceptance codes that expired more than a day ago, used or not. */
+  PurgeExpiredCodes = 'agreements.purge-expired-codes',
+}
 
 /** Deletes the expired acceptance codes once an hour, on one replica at a time. */
 @Injectable()

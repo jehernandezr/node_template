@@ -5,8 +5,13 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { WebhooksJob } from '../../../shared/enums/webhooks-job.enum.ts';
 import { SendDueDeliveriesUseCase } from '../application/send-due-deliveries.use-case.ts';
+
+/** webhooks periodic jobs. */
+export enum WebhooksJob {
+  /** Sends the deliveries whose attempt is due, on every shard. */
+  SendDeliveries = 'webhooks.send-deliveries',
+}
 
 /** Sends the due deliveries every few seconds, on one replica at a time, so no delivery goes out twice at once. */
 @Injectable()

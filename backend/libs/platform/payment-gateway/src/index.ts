@@ -26,6 +26,6 @@ export {
   SandboxPaymentGateway,
   type SandboxOutcome,
 } from './sandbox/sandbox-payment-gateway.ts';
-export type { WompiConfig } from './wompi/wompi-config.ts';
+export type { WompiConfig } from './wompi/wompi-payment-gateway.ts';
 export { WompiPaymentGateway } from './wompi/wompi-payment-gateway.ts';
-export type { WompiTerms } from './wompi/wompi-terms.ts';
+export type { WompiTerms } from './wompi/wompi-payment-gateway.ts';

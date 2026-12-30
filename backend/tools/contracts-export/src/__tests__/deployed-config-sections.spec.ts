@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import type { z } from 'zod';
 import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.ts';
-import { DEPLOYED_CONFIG_SECTIONS } from '../deployed-config-sections.ts';
+import { DEPLOYED_CONFIG_SECTIONS } from '../main.ts';
 import { ConfigRequirement } from '../export-constants.ts';
 import { PlatformConfigSections } from './utils/platform-config-sections.ts';
 

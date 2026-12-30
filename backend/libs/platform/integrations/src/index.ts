@@ -17,9 +17,9 @@ export {
   type PartnerRequest,
   type PartnerResponse,
 } from './mtls/mtls-client.ts';
-export type { MtlsIdentity } from './mtls/mtls-identity.ts';
-export { JwsAlgorithm } from './signing/jws-algorithm.enum.ts';
-export type { JwsKey } from './signing/jws-key.ts';
+export type { MtlsIdentity } from './mtls/mtls-client.ts';
+export { JwsAlgorithm } from './signing/jws.ts';
+export type { JwsKey } from './signing/jws.ts';
 export { Jws, type VerifiedMessage } from './signing/jws.ts';
 export { PgpCodec } from './signing/pgp-codec.ts';
 export { SandboxPgpCodec } from './signing/sandbox-pgp-codec.ts';

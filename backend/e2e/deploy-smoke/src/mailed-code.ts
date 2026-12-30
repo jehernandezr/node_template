@@ -1,5 +1,10 @@
 import type { MailMatcher, MailMessage } from './mailbox.ts';
-import { MailedCodeKind } from './mailed-code-kind.enum.ts';
+
+/** The identity emails that carry a one-time code. */
+export enum MailedCodeKind {
+  EmailVerification = 'email_verification',
+  MfaCode = 'mfa_code',
+}
 
 /**
  * Reads the one-time code of an identity email in English, as the notifications templates render it: the email

@@ -11,7 +11,6 @@ import type { ServiceDefinition } from '../../service-definition.ts';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
 import type { ServiceMigrationReport } from '../../service-migration-report.ts';
 import { PooledShardMoveSides } from '../../shards/move/pooled-shard-move-sides.ts';
-import { ShardMoveCommand } from '../../shards/move/shard-move-command.enum.ts';
 import type { ShardMoveReport } from '../../shards/move/shard-move-report.ts';
 import type { ShardMoveRequest } from '../../shards/move/shard-move-request.ts';
 import { ShardMover } from '../../shards/move/shard-mover.ts';
@@ -21,6 +20,14 @@ import { MigrationHostModule } from './migration-host.module.ts';
 import { MigrateExitCode } from './migrate-exit-code.enum.ts';
 import { NestApplicationContextFactory } from './nest-application-context-factory.ts';
 import type { ServiceMigratorOptions } from './service-migrator-options.ts';
+
+/** The `migrate` subcommands that move a logical shard to another instance. */
+export enum ShardMoveCommand {
+  /** Copies the shard, freezes the source and switches the directory. */
+  Move = 'move-shard',
+  /** Stops a move that did not switch and opens the source again. */
+  Abort = 'abort-shard-move',
+}
 
 /**
  * Migrates the databases of a service with `ShardedMigrationRunner`. The service's `migrate` binary

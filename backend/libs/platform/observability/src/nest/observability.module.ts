@@ -25,14 +25,18 @@ import { TelemetryBootstrap } from '../telemetry/telemetry-bootstrap.ts';
 import type { TelemetryHandle } from '../telemetry/telemetry-handle.ts';
 import { Tracing } from '../tracing/tracing.ts';
 import type { ObservabilityModuleOptions } from './observability-module-options.ts';
-import {
-  ObservabilityModuleClass,
-  OBSERVABILITY_OPTIONS,
-} from './observability.module-definition.ts';
 import { TELEMETRY } from './observability.tokens.ts';
 import { RequestContextInterceptor } from './request-context.interceptor.ts';
 import { RequestContextMiddleware } from './request-context.middleware.ts';
 import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
+import { ConfigurableModuleBuilder } from '@nestjs/common';
+
+export const {
+  ConfigurableModuleClass: ObservabilityModuleClass,
+  MODULE_OPTIONS_TOKEN: OBSERVABILITY_OPTIONS,
+} = new ConfigurableModuleBuilder<ObservabilityModuleOptions>()
+  .setClassMethodName('forRoot')
+  .build();
 
 /**
  * Observability wiring. Provides `LoggerPort`, `LogLevelOverride`, `MetricsPort`, `AlarmMetricsPort`, `ErrorMetrics`,
