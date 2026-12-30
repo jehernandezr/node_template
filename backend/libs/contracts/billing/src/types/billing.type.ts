@@ -112,6 +112,16 @@ export interface ListInvoiceChangesInput {
   after?: string;
 }
 
+/** Input to archive every invoice of a tenant before its company closes. */
+export interface ArchiveTenantInvoicesInput {
+  tenantId: string;
+}
+
+/** How many invoices the archive of a closing tenant stored. */
+export interface ArchiveTenantInvoicesResult {
+  archived: number;
+}
+
 /** Plan change of the tenant's subscription. */
 export interface ChangePlanRequest {
   planId: string;

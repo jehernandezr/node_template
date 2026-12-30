@@ -152,17 +152,20 @@ export class InvoicesHarness {
     );
   }
 
+  /** The use case that archives the invoices of closed months, or every invoice of a closing tenant. */
+  archiving(): ArchiveInvoiceMonthsUseCase {
+    return new ArchiveInvoiceMonthsUseCase(
+      new TenantInvoiceMaintenance(InvoicesHarness.TENANT, this.invoices),
+      this.invoices,
+      this.archive,
+      new TenantTestContext(this.logger).fanOut,
+      this.clock,
+    );
+  }
+
   /** The daily job that archives the invoices of closed months. */
   archivingJob(): ArchiveInvoiceMonthsJob {
-    return new ArchiveInvoiceMonthsJob(
-      new ArchiveInvoiceMonthsUseCase(
-        new TenantInvoiceMaintenance(InvoicesHarness.TENANT, this.invoices),
-        this.invoices,
-        this.archive,
-        new TenantTestContext(this.logger).fanOut,
-        this.clock,
-      ),
-    );
+    return new ArchiveInvoiceMonthsJob(this.archiving());
   }
 
   /** The use case that applies the provider's webhook, over the real payments module and its attempts. */

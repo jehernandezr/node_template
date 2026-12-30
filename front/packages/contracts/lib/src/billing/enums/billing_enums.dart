@@ -327,6 +327,7 @@ enum BillingRpc {
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1'),
   reconcilePayments('billing.payments.reconcile.v1'),
+  archiveTenantInvoices('billing.invoices.archive-tenant.v1'),
   reconciliationExceptionsList('billing.reconciliation.exceptions-list.v1'),
   reconciliationExceptionAssign('billing.reconciliation.exceptions-assign.v1'),
   reconciliationExceptionResolve(

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { BillingErrorCode } from '@contracts/billing';
 import { Clock, type JobContext } from '@platform/kernel';
 import { TenantFanOut } from '@platform/persistence';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
 import { ArchiveMonth } from '../domain/archive-month.ts';
 import { InvoiceArchive } from '../ports/invoice-archive.ts';
 import { InvoiceMaintenance } from '../ports/invoice-maintenance.ts';
@@ -20,6 +22,9 @@ export class ArchiveInvoiceMonthsUseCase {
 
   /** Most documents one month of a tenant gets in a run; the next run goes on with the rest. */
   static readonly MAX_BATCHES = 20;
+
+  /** Most months one archive of a closing tenant goes through; the saga repeats it for the rest. */
+  static readonly MAX_TENANT_MONTHS = 3;
 
   /** Most invoices a run looks at per shard to find the months to archive. */
   static readonly MAX_SCANNED = 1000;
@@ -54,6 +59,38 @@ export class ArchiveInvoiceMonthsUseCase {
         detailsOf: (entry) => ({ month: entry.month.label }),
       },
     );
+  }
+
+  /**
+   * Archives every invoice of the tenant in scope that has no archive yet, the open months included, oldest month first,
+   * before its company closes.
+   * @param tenantId Tenant in scope.
+   * @returns How many invoices were archived.
+   * @throws BillingError `BILLING.INVOICE.ARCHIVE_PENDING` while invoices remain after `MAX_TENANT_MONTHS` months.
+   */
+  async archiveTenant(tenantId: string): Promise<{ archived: number }> {
+    let archived = 0;
+    for (
+      let round = 0;
+      round < ArchiveInvoiceMonthsUseCase.MAX_TENANT_MONTHS;
+      round += 1
+    ) {
+      const [oldest] = await this.invoices.unarchived(
+        new Date(0),
+        new Date(this.clock.now().getTime() + 1),
+        1,
+      );
+      if (oldest === undefined) {
+        return { archived };
+      }
+      archived += await this.archiveMonth(
+        tenantId,
+        ArchiveMonth.of(oldest.snapshot().issuedAt),
+      );
+    }
+    throw new BillingError(BillingErrorCode.InvoiceArchivePending, {
+      archived,
+    });
   }
 
   /**

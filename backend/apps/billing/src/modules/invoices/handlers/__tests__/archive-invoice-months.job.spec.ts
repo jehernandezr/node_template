@@ -101,4 +101,26 @@ describe('ArchiveInvoiceMonthsJob', () => {
       }),
     ]);
   });
+
+  it('archives every invoice of a closing tenant at once, the open month included, and then nothing', async () => {
+    const harness = new InvoicesHarness();
+    const [older] = await issueAt(harness, 1);
+    harness.clock.set(NEXT_MONTH);
+    const current = await harness.issue(ids.next().toString());
+
+    const first = await harness
+      .archiving()
+      .archiveTenant(InvoicesHarness.TENANT);
+    const again = await harness
+      .archiving()
+      .archiveTenant(InvoicesHarness.TENANT);
+
+    expect([first, again]).toEqual([{ archived: 2 }, { archived: 0 }]);
+    expect(harness.archive.stored().map((document) => document.month)).toEqual([
+      MONTH.label,
+      ArchiveMonth.of(NEXT_MONTH).label,
+    ]);
+    expect(harness.invoices.archiveOf(older ?? '')).not.toBeNull();
+    expect(harness.invoices.archiveOf(current)).not.toBeNull();
+  });
 });

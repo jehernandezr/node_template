@@ -5953,3 +5953,170 @@ extension ListInvoiceChangesInputValidation on ListInvoiceChangesInput {
   List<FieldError> validate() =>
       ListInvoiceChangesInputSchema.validate(toJson());
 }
+
+/// Validator for [ArchiveTenantInvoicesInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ArchiveTenantInvoicesInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('tenantId')) {
+      final value179 = json['tenantId'];
+      if (value179 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'tenantId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern2.hasMatch(value179)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'tenantId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'tenantId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'tenantId'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ArchiveTenantInvoicesInput] against its contract.
+extension ArchiveTenantInvoicesInputValidation on ArchiveTenantInvoicesInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      ArchiveTenantInvoicesInputSchema.validate(toJson());
+}
+
+/// Validator for [ArchiveTenantInvoicesResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class ArchiveTenantInvoicesResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('archived')) {
+      final value180 = json['archived'];
+      if (value180 is! num ||
+          !value180.isFinite ||
+          value180 != value180.roundToDouble()) {
+        addFieldError(
+          errors,
+          joinPath(path, 'archived'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (value180 < 0) {
+          addFieldError(
+            errors,
+            joinPath(path, 'archived'),
+            PlatformErrorCode.validationTooSmall.code,
+          );
+        }
+        if (value180 > 9007199254740991) {
+          addFieldError(
+            errors,
+            joinPath(path, 'archived'),
+            PlatformErrorCode.validationTooLarge.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'archived'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'archived'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [ArchiveTenantInvoicesResult] against its contract.
+extension ArchiveTenantInvoicesResultValidation on ArchiveTenantInvoicesResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      ArchiveTenantInvoicesResultSchema.validate(toJson());
+}

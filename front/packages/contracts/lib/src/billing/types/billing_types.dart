@@ -2372,3 +2372,74 @@ final class ListInvoiceChangesInput {
   @override
   int get hashCode => contractHash([tenantId, limit, after]);
 }
+
+/// Input to archive every invoice of a tenant before its company closes.
+@immutable
+final class ArchiveTenantInvoicesInput {
+  const ArchiveTenantInvoicesInput({required this.tenantId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ArchiveTenantInvoicesInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return ArchiveTenantInvoicesInput(tenantId: json['tenantId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid ArchiveTenantInvoicesInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'tenantId': tenantId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ArchiveTenantInvoicesInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ArchiveTenantInvoicesInput &&
+          contractEquals(tenantId, other.tenantId);
+
+  @override
+  int get hashCode => contractHash([tenantId]);
+}
+
+/// How many invoices the archive of a closing tenant stored.
+@immutable
+final class ArchiveTenantInvoicesResult {
+  const ArchiveTenantInvoicesResult({required this.archived});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory ArchiveTenantInvoicesResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return ArchiveTenantInvoicesResult(
+        archived: (json['archived'] as num).toInt(),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid ArchiveTenantInvoicesResult: $error',
+        json,
+      );
+    }
+  }
+
+  final int archived;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'archived': archived};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(ArchiveTenantInvoicesResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ArchiveTenantInvoicesResult &&
+          contractEquals(archived, other.archived);
+
+  @override
+  int get hashCode => contractHash([archived]);
+}

@@ -59,6 +59,7 @@ import {
   CloseAccountRpc,
   GetEntitlementsRpc,
   ListInvoiceChangesRpc,
+  ArchiveTenantInvoicesRpc,
   OpenAccountRpc,
   ReconcilePaymentsRpc,
 } from './internal/billing.rpcs.ts';
@@ -157,6 +158,8 @@ export const billingContract = defineServiceContract({
     InvoiceChange: schemas.InvoiceChangeSchema,
     InvoiceChangePage: schemas.InvoiceChangePageSchema,
     ListInvoiceChangesInput: schemas.ListInvoiceChangesInputSchema,
+    ArchiveTenantInvoicesInput: schemas.ArchiveTenantInvoicesInputSchema,
+    ArchiveTenantInvoicesResult: schemas.ArchiveTenantInvoicesResultSchema,
   },
   routes: {
     getSubscription: GetSubscriptionRoute,
@@ -185,6 +188,7 @@ export const billingContract = defineServiceContract({
     ...BillingScheduledJobRpcs,
     ...BillingFeatureFlagRpcs,
     reconcilePayments: ReconcilePaymentsRpc,
+    archiveTenantInvoices: ArchiveTenantInvoicesRpc,
     ...BillingReconciliationRpcs,
     tenantDirectoryDescribe: BillingTenantDirectoryDescribeRpc,
     tenantDirectoryPlace: BillingTenantDirectoryRpcs.tenantDirectoryPlace,

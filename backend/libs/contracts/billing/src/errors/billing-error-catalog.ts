@@ -36,6 +36,11 @@ export const billingErrorCatalog = defineErrorCatalog(C, {
     false,
     'The amount paid does not match the invoice total in its currency. The details carry expected and received.',
   ),
+  [C.InvoiceArchivePending]: ErrorSpecs.internal(
+    503,
+    true,
+    'Invoices of the tenant are still waiting for their archive; the saga repeats the RPC.',
+  ),
   [C.QuotaExceeded]: pub(
     403,
     false,

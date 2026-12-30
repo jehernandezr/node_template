@@ -1213,6 +1213,30 @@
         "required": ["tenantId"],
         "additionalProperties": false,
         "description": "Input to page the invoices of a tenant."
+      },
+      "ArchiveTenantInvoicesInput": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["tenantId"],
+        "additionalProperties": false,
+        "description": "Input to archive every invoice of a tenant before its company closes."
+      },
+      "ArchiveTenantInvoicesResult": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["archived"],
+        "additionalProperties": false,
+        "description": "How many invoices the archive of a closing tenant stored."
       }
     },
     "securitySchemes": {
