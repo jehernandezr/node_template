@@ -1,4 +1,6 @@
 import type {
+  TenantDirectoryAck,
+  TenantErasure,
   TenantMoveAck,
   TenantMoveRpcs,
   TenantMoveProgress,
@@ -22,6 +24,7 @@ export interface TenantMoveInternalHandler {
   unpoint(input: TenantMoveReturn): Promise<HandlerResult<TenantMoveAck>>;
   reopen(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
   cleanup(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
+  erase(input: TenantErasure): Promise<HandlerResult<TenantDirectoryAck>>;
 }
 
 /**
@@ -73,6 +76,10 @@ export class TenantMoveRpcsFactory {
           outcome: RpcOutcome.success(await this.moves.cleanup(input)),
         };
       }
+
+      async erase(input: TenantErasure) {
+        return { outcome: RpcOutcome.success(await this.moves.erase(input)) };
+      }
     }
     const handlers: readonly (readonly [
       keyof TenantMoveInternalHandler,
@@ -85,6 +92,7 @@ export class TenantMoveRpcsFactory {
       ['unpoint', rpcs.tenantMoveUnpoint],
       ['reopen', rpcs.tenantMoveReopen],
       ['cleanup', rpcs.tenantMoveCleanup],
+      ['erase', rpcs.tenantMoveErase],
     ];
     const prototype = ServiceTenantMoveRpcs.prototype;
     for (const [method, call] of handlers) {

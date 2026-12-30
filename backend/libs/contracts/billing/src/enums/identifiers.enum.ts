@@ -43,6 +43,7 @@ export enum BillingRpc {
   TenantMoveUnpoint = 'billing.tenant-move.unpoint.v1',
   TenantMoveReopen = 'billing.tenant-move.reopen.v1',
   TenantMoveCleanup = 'billing.tenant-move.cleanup.v1',
+  TenantMoveErase = 'billing.tenant-move.erase.v1',
   TenantDirectoryDescribe = 'billing.tenant-directory.describe.v1',
   ScheduledJobsList = 'billing.jobs.list.v1',
   ScheduledJobRuns = 'billing.jobs.runs.v1',

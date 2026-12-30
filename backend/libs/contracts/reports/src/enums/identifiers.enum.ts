@@ -30,6 +30,7 @@ export enum ReportsRpc {
   TenantMoveUnpoint = 'reports.tenant-move.unpoint.v1',
   TenantMoveReopen = 'reports.tenant-move.reopen.v1',
   TenantMoveCleanup = 'reports.tenant-move.cleanup.v1',
+  TenantMoveErase = 'reports.tenant-move.erase.v1',
   TenantDirectoryDescribe = 'reports.tenant-directory.describe.v1',
   ScheduledJobsList = 'reports.jobs.list.v1',
   ScheduledJobRuns = 'reports.jobs.runs.v1',

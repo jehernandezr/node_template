@@ -81,6 +81,7 @@
           "name": "TenantMoveCleanup",
           "value": "webhooks.tenant-move.cleanup.v1"
         },
+        { "name": "TenantMoveErase", "value": "webhooks.tenant-move.erase.v1" },
         {
           "name": "TenantDirectoryPlace",
           "value": "webhooks.tenant-directory.place.v1"
@@ -663,6 +664,24 @@
       "errors": [],
       "timeoutMs": 6000,
       "description": "Deletes from webhooks the data of the moved tenant when the grace period ends."
+    },
+    {
+      "name": "tenantMoveErase",
+      "id": "webhooks.tenant-move.erase.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantErasure"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantDirectoryAck"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Closing a company for good is forward-only: the saga repeats it until every service erased the tenant, and erased data is not restored.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Deletes from webhooks every row and the directory entry of a tenant whose company closes for good; the saga repeats it until it completes."
     },
     {
       "name": "tenantDirectoryPlace",

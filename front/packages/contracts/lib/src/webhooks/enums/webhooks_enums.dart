@@ -220,6 +220,7 @@ enum WebhooksRpc {
   tenantMoveUnpoint('webhooks.tenant-move.unpoint.v1'),
   tenantMoveReopen('webhooks.tenant-move.reopen.v1'),
   tenantMoveCleanup('webhooks.tenant-move.cleanup.v1'),
+  tenantMoveErase('webhooks.tenant-move.erase.v1'),
   tenantDirectoryPlace('webhooks.tenant-directory.place.v1'),
   tenantDirectoryRemove('webhooks.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('webhooks.tenant-directory.describe.v1'),

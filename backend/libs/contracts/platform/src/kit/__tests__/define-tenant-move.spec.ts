@@ -5,7 +5,7 @@ import { defineServiceContract } from '../define-service-contract.ts';
 describe('defineTenantMoveRpcs', () => {
   const moves = defineTenantMoveRpcs('sample');
 
-  it('names the seven calls after the service', () => {
+  it('names the eight calls after the service', () => {
     expect(moves.tenantMoveSync.id).toBe('sample.tenant-move.sync.v1');
     expect(moves.tenantMoveFinalize.id).toBe('sample.tenant-move.finalize.v1');
     expect(moves.tenantMoveAbort.id).toBe('sample.tenant-move.abort.v1');
@@ -13,6 +13,7 @@ describe('defineTenantMoveRpcs', () => {
     expect(moves.tenantMoveUnpoint.id).toBe('sample.tenant-move.unpoint.v1');
     expect(moves.tenantMoveReopen.id).toBe('sample.tenant-move.reopen.v1');
     expect(moves.tenantMoveCleanup.id).toBe('sample.tenant-move.cleanup.v1');
+    expect(moves.tenantMoveErase.id).toBe('sample.tenant-move.erase.v1');
   });
 
   it('reverts the copy with the abort and the pointing with the unpoint, and leaves the rest without reverse', () => {
@@ -28,6 +29,7 @@ describe('defineTenantMoveRpcs', () => {
       moves.tenantMoveUnpoint,
       moves.tenantMoveReopen,
       moves.tenantMoveCleanup,
+      moves.tenantMoveErase,
     ]) {
       expect(op.compensatedBy).toBe(Compensation.None);
       expect(op.compensationReason?.length).toBeGreaterThan(0);
@@ -55,6 +57,7 @@ describe('defineTenantMoveRpcs', () => {
       'tenantMoveUnpoint',
       'tenantMoveReopen',
       'tenantMoveCleanup',
+      'tenantMoveErase',
     ]);
   });
 });

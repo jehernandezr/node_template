@@ -8,6 +8,7 @@ export enum SagasRpc {
   TenantMoveUnpoint = 'sagas.tenant-move.unpoint.v1',
   TenantMoveReopen = 'sagas.tenant-move.reopen.v1',
   TenantMoveCleanup = 'sagas.tenant-move.cleanup.v1',
+  TenantMoveErase = 'sagas.tenant-move.erase.v1',
   TenantDirectoryPlace = 'sagas.tenant-directory.place.v1',
   TenantDirectoryRemove = 'sagas.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'sagas.tenant-directory.describe.v1',

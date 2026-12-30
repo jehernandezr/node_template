@@ -1,6 +1,6 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { TenantStatus } from '@platform/sharding';
+import { ShardingErrorCode, TenantStatus } from '@platform/sharding';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
   ForeignKeyRaceTransfer,
@@ -101,6 +101,27 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
       region: TenantMoveRehearsal.REGIONS[RehearsalShard.A],
       shardGroup: [RehearsalShard.A],
       status: TenantStatus.Active,
+    });
+  });
+
+  it('erases a tenant from every shard, including the source a move left behind, and repeats as a no-op', async () => {
+    const tenant = newId();
+    await rehearsal.seed(tenant, RehearsalShard.A);
+    await rehearsal.move(tenant, RehearsalShard.B);
+    const erasure = { erasureId: newId(), tenantId: tenant };
+
+    await untilDone(() => rehearsal.steps().erase(erasure));
+    await rehearsal.steps().erase(erasure);
+
+    await expect(ledgerIds(RehearsalShard.A, tenant)).resolves.toEqual([]);
+    await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
+    for (const shard of [RehearsalShard.A, RehearsalShard.B]) {
+      await expect(
+        rehearsal.fence.raisedBy(await rehearsal.shard(shard), tenant),
+      ).resolves.toBeNull();
+    }
+    await expect(rehearsal.placement(tenant)).rejects.toMatchObject({
+      code: ShardingErrorCode.UnknownTenant,
     });
   });
 

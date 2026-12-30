@@ -39,6 +39,7 @@ enum SagasRpc {
   tenantMoveUnpoint('sagas.tenant-move.unpoint.v1'),
   tenantMoveReopen('sagas.tenant-move.reopen.v1'),
   tenantMoveCleanup('sagas.tenant-move.cleanup.v1'),
+  tenantMoveErase('sagas.tenant-move.erase.v1'),
   tenantDirectoryPlace('sagas.tenant-directory.place.v1'),
   tenantDirectoryRemove('sagas.tenant-directory.remove.v1'),
   tenantDirectoryDescribe('sagas.tenant-directory.describe.v1'),

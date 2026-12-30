@@ -670,6 +670,7 @@ export const identityContract = defineServiceContract({
     tenantMoveUnpoint: IdentityTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: IdentityTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: IdentityTenantMoveRpcs.tenantMoveCleanup,
+    tenantMoveErase: IdentityTenantMoveRpcs.tenantMoveErase,
     ...IdentityScheduledJobRpcs,
     ...IdentityFeatureFlagRpcs,
     tenantDirectoryDescribe: IdentityTenantDirectoryDescribeRpc,

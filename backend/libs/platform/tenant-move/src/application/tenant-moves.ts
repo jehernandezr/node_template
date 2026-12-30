@@ -1,4 +1,6 @@
 import type {
+  TenantDirectoryAck,
+  TenantErasure,
   TenantMoveAck,
   TenantMoveProgress,
   TenantMoveRef,
@@ -28,7 +30,8 @@ import type { TenantMoveShards } from './tenant-move-shards.ts';
  *   `unpoint`, its compensation, points the directory back to the source, which is safe because nothing was written to
  *   the target;
  * - `reopen`, forward-only, opens the gate on the target;
- * - `abort` discards the copy and opens the gate, and `cleanup`, after the grace period, deletes the source and lowers its fence.
+ * - `abort` discards the copy and opens the gate, and `cleanup`, after the grace period, deletes the source and lowers its fence;
+ * - `erase`, outside any move, deletes the tenant from the service when its company closes for good.
  *
  * The source fence stays raised until `cleanup`: a process with the old placement cached cannot write
  * there in the meantime. A tenant with half-finished sagas on the source is not frozen: `sync` waits for them to finish and, if one
@@ -215,8 +218,45 @@ export class TenantMoves {
     return { moveId: move.moveId };
   }
 
+  /**
+   * Deletes every row of the tenant in this service and then its directory entry. It closes the gate and raises its
+   * fence on every shard, so no write gets in, deletes the tenant there, including what a finished move left behind,
+   * opens the gate and deletes the placement; the fences go last. When the placement is already gone only the fences
+   * are lowered, so the saga can repeat it after a failure at any point.
+   * @param erasure Tenant and erasure.
+   * @returns The acknowledgment.
+   * @throws TenantMoveError `MoveInProgress` if a move of the tenant holds its gate or has not switched yet.
+   * @throws TenantMoveError `RoundPending` if a shard did not finish within the budget; the next call continues.
+   */
+  async erase(erasure: TenantErasure): Promise<TenantDirectoryAck> {
+    const { tenantId, erasureId } = erasure;
+    const shards = await this.lister.list();
+    if ((await this.shards.placementOf(tenantId)) !== null) {
+      if (!(await this.gate.close(tenantId, erasureId))) {
+        throw new TenantMoveError(
+          TenantMoveErrorCode.MoveInProgress,
+          'A move of the tenant holds its write gate',
+          { tenantId },
+        );
+      }
+      await this.assertNoMoveInFlight({ tenantId, moveId: erasureId });
+      for (const shard of shards) {
+        await this.fence.raise(shard, tenantId, erasureId);
+        await this.transfer.cleanup(tenantId, shard);
+      }
+      await this.gate.open(tenantId, erasureId);
+      await this.transition.remove(tenantId);
+    }
+    for (const shard of shards) {
+      await this.fence.lower(shard, tenantId, erasureId);
+    }
+    return { tenantId };
+  }
+
   /** @throws TenantMoveError `MoveInProgress` if on any shard another move of the tenant has its fence unpivoted. */
-  private async assertNoMoveInFlight(move: TenantMoveRef): Promise<void> {
+  private async assertNoMoveInFlight(
+    move: Pick<TenantMoveRef, 'tenantId' | 'moveId'>,
+  ): Promise<void> {
     for (const location of await this.lister.list()) {
       const inFlight = await this.fence.unswitchedBy(location, move.tenantId);
       if (inFlight !== null && inFlight !== move.moveId) {

@@ -72,6 +72,36 @@ export class PlacementTransition {
     );
   }
 
+  /**
+   * Deletes a tenant placement with the same conditional write; nothing changes when it is already gone.
+   * @param tenantId Tenant to delete.
+   * @throws ShardingError `InvalidConfiguration` if other writes win every attempt.
+   */
+  async remove(tenantId: string): Promise<void> {
+    for (
+      let attempt = 1;
+      attempt <= PlacementTransition.MAX_ATTEMPTS;
+      attempt++
+    ) {
+      const current = await this.writer.readPlacement(tenantId);
+      if (current === null) {
+        return;
+      }
+      const result = await this.writer.deletePlacement(
+        tenantId,
+        current.version,
+      );
+      if (result === DirectoryWriteResult.Written) {
+        await this.router.invalidate(tenantId);
+        return;
+      }
+    }
+    throw PlacementTransition.rejected(
+      tenantId,
+      DirectoryWriteResult.VersionConflict,
+    );
+  }
+
   private static rejected(
     tenantId: string,
     result: DirectoryWriteResult,

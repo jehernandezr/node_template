@@ -315,6 +315,7 @@ enum BillingRpc {
   tenantMoveUnpoint('billing.tenant-move.unpoint.v1'),
   tenantMoveReopen('billing.tenant-move.reopen.v1'),
   tenantMoveCleanup('billing.tenant-move.cleanup.v1'),
+  tenantMoveErase('billing.tenant-move.erase.v1'),
   tenantDirectoryDescribe('billing.tenant-directory.describe.v1'),
   scheduledJobsList('billing.jobs.list.v1'),
   scheduledJobRuns('billing.jobs.runs.v1'),

@@ -234,6 +234,16 @@
         "required": ["moveId"],
         "description": "Acknowledgement of a move cancellation or cleanup."
       },
+      "TenantErasure": {
+        "type": "object",
+        "properties": {
+          "erasureId": { "$ref": "#/components/schemas/Id" },
+          "tenantId": { "$ref": "#/components/schemas/Id" }
+        },
+        "required": ["erasureId", "tenantId"],
+        "additionalProperties": false,
+        "description": "Erasure of a tenant in a service when its company closes for good."
+      },
       "TenantDirectoryEntry": {
         "type": "object",
         "properties": {

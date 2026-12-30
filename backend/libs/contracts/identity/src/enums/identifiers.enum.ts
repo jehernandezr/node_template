@@ -216,6 +216,7 @@ export enum IdentityRpc {
   TenantMoveUnpoint = 'identity.tenant-move.unpoint.v1',
   TenantMoveReopen = 'identity.tenant-move.reopen.v1',
   TenantMoveCleanup = 'identity.tenant-move.cleanup.v1',
+  TenantMoveErase = 'identity.tenant-move.erase.v1',
   TenantDirectoryDescribe = 'identity.tenant-directory.describe.v1',
   ScheduledJobsList = 'identity.jobs.list.v1',
   ScheduledJobRuns = 'identity.jobs.runs.v1',

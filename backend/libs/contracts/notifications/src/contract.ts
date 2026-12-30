@@ -138,6 +138,7 @@ export const notificationsContract = defineServiceContract({
     tenantMoveUnpoint: NotificationsTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: NotificationsTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: NotificationsTenantMoveRpcs.tenantMoveCleanup,
+    tenantMoveErase: NotificationsTenantMoveRpcs.tenantMoveErase,
     ...NotificationsScheduledJobRpcs,
     ...NotificationsFeatureFlagRpcs,
     tenantDirectoryDescribe: NotificationsTenantDirectoryDescribeRpc,

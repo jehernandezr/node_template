@@ -177,6 +177,7 @@ enum TasksRpc {
   tenantMoveUnpoint('tasks.tenant-move.unpoint.v1'),
   tenantMoveReopen('tasks.tenant-move.reopen.v1'),
   tenantMoveCleanup('tasks.tenant-move.cleanup.v1'),
+  tenantMoveErase('tasks.tenant-move.erase.v1'),
   tenantDirectoryDescribe('tasks.tenant-directory.describe.v1'),
   scheduledJobsList('tasks.jobs.list.v1'),
   scheduledJobRuns('tasks.jobs.runs.v1'),

@@ -26,6 +26,7 @@ export enum FilesRpc {
   TenantMoveUnpoint = 'files.tenant-move.unpoint.v1',
   TenantMoveReopen = 'files.tenant-move.reopen.v1',
   TenantMoveCleanup = 'files.tenant-move.cleanup.v1',
+  TenantMoveErase = 'files.tenant-move.erase.v1',
   TenantDirectoryPlace = 'files.tenant-directory.place.v1',
   TenantDirectoryRemove = 'files.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'files.tenant-directory.describe.v1',

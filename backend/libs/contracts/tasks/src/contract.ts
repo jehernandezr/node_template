@@ -102,6 +102,7 @@ export const tasksContract = defineServiceContract({
     tenantMoveUnpoint: TasksTenantMoveRpcs.tenantMoveUnpoint,
     tenantMoveReopen: TasksTenantMoveRpcs.tenantMoveReopen,
     tenantMoveCleanup: TasksTenantMoveRpcs.tenantMoveCleanup,
+    tenantMoveErase: TasksTenantMoveRpcs.tenantMoveErase,
     ...TasksScheduledJobRpcs,
     ...TasksFeatureFlagRpcs,
     tenantDirectoryDescribe: TasksTenantDirectoryDescribeRpc,

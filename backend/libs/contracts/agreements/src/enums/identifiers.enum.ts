@@ -38,6 +38,7 @@ export enum AgreementsRpc {
   TenantMoveUnpoint = 'agreements.tenant-move.unpoint.v1',
   TenantMoveReopen = 'agreements.tenant-move.reopen.v1',
   TenantMoveCleanup = 'agreements.tenant-move.cleanup.v1',
+  TenantMoveErase = 'agreements.tenant-move.erase.v1',
   TenantDirectoryPlace = 'agreements.tenant-directory.place.v1',
   TenantDirectoryRemove = 'agreements.tenant-directory.remove.v1',
   TenantDirectoryDescribe = 'agreements.tenant-directory.describe.v1',
