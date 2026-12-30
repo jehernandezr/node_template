@@ -6,6 +6,7 @@ import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
 import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { NotificationsServiceModule } from './notifications-service.module.ts';
+import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.ts';
 import {
   notificationsConfigSchema,
   type NotificationsConfig,
@@ -15,15 +16,6 @@ import { EmailModule } from './modules/email/email.module.ts';
 import { InboxModule } from './modules/inbox/inbox.module.ts';
 import { PreferencesModule } from './modules/preferences/preferences.module.ts';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.ts';
-
-/**
- * Services notifications calls over the internal API: `SignedInternalHttp` requires the URL of each in
- * `INTERNAL_API_BASE_URLS`, and the contract export writes them as the `callees` of notifications in `topology.json`.
- */
-export const NOTIFICATIONS_CALLEES: readonly string[] = [
-  identityContract.service,
-];
-
 // generated:modules:imports
 
 /** notifications definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

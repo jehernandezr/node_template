@@ -14,24 +14,9 @@ import { SagaStepLogEntity } from './modules/sagas/adapters/entities/saga-step-l
 import { CreateSagaSchema1795000000001 } from './modules/sagas/adapters/migrations/1795000000001-create-saga-schema.migration.ts';
 import { CreateSagaDirectory1795000000101 } from './modules/sagas/adapters/migrations/catalog/1795000000101-create-saga-directory.migration.ts';
 import { SagasServiceModule } from './sagas-service.module.ts';
+import { SAGAS_CALLEES } from './shared/constants/sagas-callees.constants.ts';
 import { sagasConfigSchema, type SagasConfig } from './sagas.config.ts';
 import { SAGAS_ERROR_CATALOGS } from './shared/constants/sagas-error-catalogs.constants.ts';
-
-/**
- * Services sagas calls over the internal API, every one a saga step reaches: `SignedInternalHttp` requires the URL of
- * each in `INTERNAL_API_BASE_URLS`, and the contract export writes them as the `callees` of sagas in `topology.json`.
- */
-export const SAGAS_CALLEES: readonly string[] = [
-  identityContract.service,
-  tasksContract.service,
-  notificationsContract.service,
-  reportsContract.service,
-  billingContract.service,
-  filesContract.service,
-  agreementsContract.service,
-  webhooksContract.service,
-];
-
 // generated:modules:imports
 
 /**
