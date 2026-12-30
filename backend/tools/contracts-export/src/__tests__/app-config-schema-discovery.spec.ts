@@ -1,3 +1,6 @@
+import { Module } from '@nestjs/common';
+import { ConfigSection } from '@platform/config';
+import { ConfigModule } from '@platform/config/nest';
 import { z } from 'zod';
 import { AppConfigSchemaDiscovery } from '../app-config-schema-discovery.ts';
 import { ExportPaths } from '../export-paths.ts';
@@ -7,6 +10,10 @@ import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 const paths = new ExportPaths('/backend');
 const billingDefinition = paths.serviceDefinitionOf('billing');
 const billingSchema = z.object({ BILLING_TRIAL_DAYS: z.string() });
+const TRIAL = new ConfigSection(
+  'trial',
+  z.object({ TRIAL_LENGTH: z.string().optional() }),
+);
 
 describe('AppConfigSchemaDiscovery', () => {
   describe('load', () => {
@@ -25,7 +32,29 @@ describe('AppConfigSchemaDiscovery', () => {
 
       const schemas = await discovery.load(['billing', 'platform']);
 
-      expect([...schemas.entries()]).toEqual([['billing', billingSchema]]);
+      expect([...schemas.entries()]).toEqual([['billing', [billingSchema]]]);
+    });
+
+    it('adds the sections the root module of the definition validates', async () => {
+      class BillingRoot {}
+      Module({ imports: [ConfigModule.forFeature(TRIAL)] })(BillingRoot);
+      const discovery = new AppConfigSchemaDiscovery(
+        paths,
+        new InMemoryFileSystem({ [billingDefinition]: '' }),
+        new FakeModuleLoader({
+          [billingDefinition]: {
+            billingService: {
+              name: 'billing',
+              configSchema: billingSchema,
+              rootModule: BillingRoot,
+            },
+          },
+        }),
+      );
+
+      const schemas = await discovery.load(['billing']);
+
+      expect(schemas.get('billing')).toEqual([billingSchema, TRIAL.schema]);
     });
 
     it('fails for an application without its definition file', async () => {

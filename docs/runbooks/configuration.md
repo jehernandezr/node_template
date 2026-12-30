@@ -64,8 +64,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -137,8 +150,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -219,8 +245,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -300,8 +339,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -396,8 +448,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_ABSOLUTE_TTL` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -481,15 +546,32 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-realtime-control, worker-triggers | dev, staging, prod |
-| `REALTIME_AUTH` | - | service-base | all | dev, staging, prod |
-| `REALTIME_TRANSPORTS` | - | service-base | all | dev, staging, prod |
+| `REALTIME_AUTH` | optional | service-base | all | dev, staging, prod |
+| `REALTIME_HEARTBEAT` | optional | schema default | - | - |
+| `REALTIME_MAX_CONNECTIONS` | optional | schema default | - | - |
+| `REALTIME_STREAM_RETAINED` | optional | schema default | - | - |
+| `REALTIME_STREAM_TTL` | optional | schema default | - | - |
+| `REALTIME_TRANSPORTS` | optional | service-base | all | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -566,8 +648,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -639,8 +734,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -657,7 +765,11 @@ Sources: `service-base` is the shared environment of the service or the environm
 
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
+| `AI_MAX_RETRIES` | optional | schema default | - | - |
+| `AI_PROVIDER` | optional | schema default | - | - |
+| `AI_TIMEOUT` | optional | schema default | - | - |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
+| `ANTHROPIC_API_KEY` | optional | schema default | - | - |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
@@ -709,8 +821,8 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
-| `SEARCH_LANGUAGE` | - | service-base | all | dev, staging, prod |
-| `SEARCH_MODE` | - | service-base | all | dev, staging, prod |
+| `SEARCH_LANGUAGE` | optional | service-base | all | dev, staging, prod |
+| `SEARCH_MODE` | optional | service-base | all | dev, staging, prod |
 | `SECRETS_MAP` | - | service-base | api | dev |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
@@ -718,8 +830,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
 | `TASKS_DELETED_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
 | `TASKS_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
@@ -730,6 +855,11 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_URL` | optional | schema default | - | - |
 | `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `VOYAGE_API_KEY` | optional | schema default | - | - |
+| `VOYAGE_BASE_URL` | optional | schema default | - | - |
+| `VOYAGE_DIMENSIONS` | optional | schema default | - | - |
+| `VOYAGE_MODEL` | optional | schema default | - | - |
+| `VOYAGE_TIMEOUT` | optional | schema default | - | - |
 | `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
 
 ## webhooks
@@ -794,8 +924,21 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_BATCH_SIZE` | optional | schema default | - | - |
+| `TENANT_MOVE_CALL_BUDGET_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_BYTES` | optional | schema default | - | - |
+| `TENANT_MOVE_CAUGHT_UP_ROWS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_MAX_ATTEMPTS` | optional | schema default | - | - |
+| `TENANT_MOVE_CLEANUP_PAUSE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DEADLINE_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_DELTA_MARGIN_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_GRACE_DAYS` | optional | schema default | - | - |
+| `TENANT_MOVE_LOCK_TIMEOUT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
-| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_REPLICATION_HOST` | optional | schema default | - | - |
+| `TENANT_MOVE_REPLICATION_PORT` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_TARGETS` | optional | schema default | - | - |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |

@@ -17,10 +17,10 @@ export class ConfigRequirementsExportBuilder {
 
   /**
    * The variables of each service, sorted by service and by name.
-   * @param schemas Configuration schema of each service with an application.
+   * @param schemas Configuration schemas of each service with an application.
    * @returns The JSON value of the artifact.
    */
-  build(schemas: ReadonlyMap<string, z.ZodType>): JsonObject {
+  build(schemas: ReadonlyMap<string, readonly z.ZodType[]>): JsonObject {
     const services = [...schemas.keys()].sort();
     return {
       formatVersion: CONFIG_REQUIREMENTS_FORMAT_VERSION,
@@ -28,7 +28,7 @@ export class ConfigRequirementsExportBuilder {
         services.map((service) => [
           service,
           this.variablesOf(service, [
-            schemas.get(service) as z.ZodType,
+            ...(schemas.get(service) ?? []),
             ...this.sections.map((section) => section.schema),
           ]),
         ]),
