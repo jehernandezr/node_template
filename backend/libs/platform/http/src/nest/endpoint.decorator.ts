@@ -73,6 +73,11 @@ export class EndpointDecorator {
     if (options.idempotencyKey === undefined) {
       return;
     }
+    if (route.events !== null) {
+      throw new Error(
+        `Route ${route.id} cannot declare idempotencyKey: a stored response cannot replay its event stream`,
+      );
+    }
     if (
       route.access.kind === AccessKind.Public ||
       route.access.kind === AccessKind.Signed

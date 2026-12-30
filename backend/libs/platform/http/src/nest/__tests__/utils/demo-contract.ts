@@ -216,6 +216,18 @@ export const ApiKeyItemsRoute = defineRoute({
   description: 'Lists items with a JWT or an API key.',
 });
 
+export const DraftRoute = defineRoute({
+  id: 'demo.drafts.create',
+  method: HttpMethod.Post,
+  path: '/v1/drafts',
+  request: z.strictObject({ text: z.string() }),
+  response: z.strictObject({ words: z.number() }),
+  events: z.strictObject({ word: z.string() }),
+  errors: [DemoErrorCode.ItemConflict],
+  access: Access.public(),
+  description: 'Streams each word of a text, then counts them.',
+});
+
 export const demoContract = defineServiceContract({
   service: 'demo',
   description: 'Test contract for the HTTP entry point.',
@@ -241,5 +253,6 @@ export const demoContract = defineServiceContract({
     slow: SlowRoute,
     limited: LimitedRoute,
     apiKeyItems: ApiKeyItemsRoute,
+    draft: DraftRoute,
   },
 });

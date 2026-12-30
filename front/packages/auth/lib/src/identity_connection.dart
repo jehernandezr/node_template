@@ -278,7 +278,7 @@ typedef RejectedTokenHandler = Future<bool> Function(
 /// authenticated route answers with an invalidation code, even if a
 /// microfrontend makes the call. The response passes unchanged to
 /// `ApiClient`, which turns it into an `ApiErrorException`.
-final class SessionInvalidationTransport implements HttpTransport {
+final class SessionInvalidationTransport implements StreamingTransport {
   /// Wraps [inner] and calls [onRejected] when the server rejects the session.
   SessionInvalidationTransport(this.inner, {required this.onRejected});
 
@@ -296,17 +296,39 @@ final class SessionInvalidationTransport implements HttpTransport {
   @override
   Future<TransportResponse> send(TransportRequest request) async {
     final response = await inner.send(request);
+    await _inspect(request, response);
+    return response;
+  }
+
+  /// Streams through [inner] when it can; an error answer is read whole and
+  /// inspected as [send] does.
+  @override
+  Future<StreamedTransportResponse> open(TransportRequest request) async {
+    final inner = this.inner;
+    if (inner is! StreamingTransport) {
+      return StreamedTransportResponse.of(await send(request));
+    }
+    final response = await inner.open(request);
+    if (response.isSuccess) return response;
+    final buffered = await response.buffered();
+    await _inspect(request, buffered);
+    return StreamedTransportResponse.of(buffered);
+  }
+
+  Future<void> _inspect(
+    TransportRequest request,
+    TransportResponse response,
+  ) async {
     final authorization = request.headers['authorization'];
     if (authorization == null ||
         !authorization.startsWith(_bearer) ||
         (response.statusCode >= 200 && response.statusCode <= 299)) {
-      return response;
+      return;
     }
     final code = _problemCode(response.body);
     if (code != null) {
       await onRejected(authorization.substring(_bearer.length), code);
     }
-    return response;
   }
 
   /// Not a problem document: there is no code to inspect.

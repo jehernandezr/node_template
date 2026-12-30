@@ -65,6 +65,8 @@ final class RouteDescriptor<Req, Res> {
     this.deprecated,
     this.validateResponse,
     this.decodeResponse,
+    this.validateEvent,
+    this.decodeEvent,
   });
 
   /// Stable id, for example `identity.auth.sign-in`.
@@ -131,6 +133,14 @@ final class RouteDescriptor<Req, Res> {
 
   /// Decodes the response JSON. Null when the route has no body.
   final Res Function(Map<String, dynamic> json)? decodeResponse;
+
+  /// Validates the JSON of one progress event. Null when the route streams
+  /// none.
+  final List<FieldError> Function(Object? json, {String path})? validateEvent;
+
+  /// Decodes one progress event the route streams as server-sent events
+  /// before its response. Null when the route streams none.
+  final Object Function(Map<String, dynamic> json)? decodeEvent;
 }
 
 /// Encodes the JSON of the query fields as query parameters, with the text

@@ -17,6 +17,8 @@ export * from './http-problem.error.ts';
 export * from './error-catalog-registry.ts';
 export * from './problem-response.ts';
 export * from './problem-details-mapper.ts';
+export * from './route-event-name.enum.ts';
+export * from './route-event-stream.ts';
 export * from './api-version.policy.ts';
 export * from './rate-limit-tier-rules.ts';
 export * from './registered-endpoint.ts';

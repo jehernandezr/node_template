@@ -96,6 +96,7 @@ describe('defineRoute', () => {
     expect(route.queryParams).toEqual([]);
     expect(route.successStatus).toBe(200);
     expect(route.errors).toEqual([]);
+    expect(route.events).toBeNull();
 
     const empty = defineRoute({
       id: 'sample.items.purge',
@@ -120,6 +121,7 @@ describe('defineRoute', () => {
     [{ errors: ['A.B.C', 'A.B.C'] }, /duplicate codes/],
     [{ successStatus: 400 }, /success status/],
     [{ description: ' ' }, /description/],
+    [{ events: z.string() }, /events need a response/],
   ])('rejects %j', (override, message) => {
     expect(() =>
       defineRoute({
@@ -180,6 +182,21 @@ describe('defineRoute', () => {
         description: 'Lists.',
       }),
     ).toThrow(message);
+  });
+
+  it('keeps the progress events a route streams before its response', () => {
+    const delta = z.strictObject({ text: z.string() });
+    const route = defineRoute({
+      id: 'sample.items.draft',
+      method: HttpMethod.Post,
+      path: '/v1/items/drafts',
+      request: ItemRequest,
+      response: ItemRequest,
+      events: delta,
+      access: Access.authenticated(),
+      description: 'Drafts an item, streaming its text.',
+    });
+    expect(route.events).toBe(delta);
   });
 
   it('accepts any body in POST routes', () => {

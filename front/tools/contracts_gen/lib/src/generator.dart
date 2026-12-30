@@ -1033,6 +1033,9 @@ void _checkKeys(String where, Json json, Set<String> known) {
     final response = route['response'] == null
         ? null
         : classOf(route['response'], name);
+    final events = route['events'] == null
+        ? null
+        : classOf(route['events'], name);
     final access = route['access'] as Json;
     _checkKeys('$service.$name.access', access, _accessKeys);
     if (!const {
@@ -1122,6 +1125,11 @@ void _checkKeys(String where, Json json, Set<String> known) {
           '    validateResponse: ${response.name}Schema.validateIncoming,',
         )
         ..writeln('    decodeResponse: ${response.name}.fromJson,');
+    }
+    if (events != null) {
+      out
+        ..writeln('    validateEvent: ${events.name}Schema.validateIncoming,')
+        ..writeln('    decodeEvent: ${events.name}.fromJson,');
     }
     out
       ..writeln('  );')

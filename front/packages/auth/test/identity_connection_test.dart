@@ -32,7 +32,7 @@ SignInResponse _authenticated(String access, {DateTime? expiresAt}) =>
       ),
     );
 
-class _Transport implements HttpTransport {
+class _Transport implements StreamingTransport {
   final List<TransportRequest> requests = [];
   TransportResponse Function(TransportRequest request)? answer;
 
@@ -41,6 +41,10 @@ class _Transport implements HttpTransport {
     requests.add(request);
     return answer!(request);
   }
+
+  @override
+  Future<StreamedTransportResponse> open(TransportRequest request) async =>
+      StreamedTransportResponse.of(await send(request));
 
   @override
   void close() => closed = true;
@@ -304,6 +308,29 @@ void main() {
         },
       );
     }
+
+    test(
+      'an invalidation code on a streamed route closes the session too',
+      () async {
+        transport.answer = base;
+        await signIn();
+        transport.answer = (request) => request.uri.path == '/v1/me/sessions'
+            ? TransportResponse(
+                statusCode: IdentityErrorCode.sessionRevoked.httpStatus,
+                body: problem(IdentityErrorCode.sessionRevoked),
+              )
+            : base(request);
+
+        await expectLater(
+          real.apiClient
+              .stream(IdentityRoutes.listSessions, const PageQuery())
+              .toList(),
+          throwsA(isA<ApiErrorException>()),
+        );
+
+        expect(real.sessionManager.state, AuthState.signedOut);
+      },
+    );
 
     test('a forbidden answer keeps the session', () async {
       transport.answer = base;

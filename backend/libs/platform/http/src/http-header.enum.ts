@@ -1,6 +1,8 @@
 /** HTTP headers the library reads or writes. Lowercase, as Node delivers them. */
 export enum HttpHeader {
   Authorization = 'authorization',
+  Accept = 'accept',
+  AccelBuffering = 'x-accel-buffering',
   ApiVersion = 'api-version',
   Cookie = 'cookie',
   SetCookie = 'set-cookie',

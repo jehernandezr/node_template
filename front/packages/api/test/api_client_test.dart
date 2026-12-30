@@ -25,6 +25,51 @@ class FakeTransport implements HttpTransport {
   void close() {}
 }
 
+/// [FakeTransport] that hands each answer's body over in [chunks].
+class StreamingFakeTransport extends FakeTransport
+    implements StreamingTransport {
+  /// Chunks of the next streamed body.
+  List<String> chunks = [];
+
+  /// Content type of the next streamed answer.
+  String type = 'text/event-stream';
+
+  @override
+  Future<StreamedTransportResponse> open(TransportRequest request) async {
+    requests.add(request);
+    if (queue.isNotEmpty) {
+      return StreamedTransportResponse.of(queue.removeAt(0));
+    }
+    return StreamedTransportResponse(
+      statusCode: 200,
+      headers: {'content-type': type},
+      body: Stream.fromIterable([for (final c in chunks) utf8.encode(c)]),
+    );
+  }
+}
+
+/// A route that streams its progress, built over the assistant types.
+const _streamed = RouteDescriptor<AskAssistantRequest, AssistantAnswer>(
+  id: 'tasks.assistant.ask',
+  method: HttpMethod.post,
+  path: '/v1/assistant/answers',
+  pathParams: <String>[],
+  requestLocation: RequestLocation.body,
+  successStatus: 200,
+  errors: <String>[],
+  requiresAuth: true,
+  permissions: <String>[],
+  encodeRequest: AskAssistantRequest.encode,
+  validateRequest: AskAssistantRequestSchema.validate,
+  validateResponse: AssistantAnswerSchema.validateIncoming,
+  decodeResponse: AssistantAnswer.fromJson,
+  validateEvent: AssistantExchangeSchema.validateIncoming,
+  decodeEvent: AssistantExchange.fromJson,
+);
+
+String _frame(String name, Object data) =>
+    'event: $name\ndata: ${jsonEncode(data)}\n\n';
+
 const _sessionId = '0193f1c2-0000-7000-8000-000000000000';
 
 TransportResponse _json(int status, Object body) =>
@@ -327,6 +372,121 @@ void main() {
         expect(client.baseUri, Uri.parse('https://api.example.com/'));
       });
     }
+  });
+
+  group('event streams', () {
+    late StreamingFakeTransport streaming;
+    const question = AskAssistantRequest(question: 'Due today?');
+    const answer = {'answer': 'None.', 'tasks': <Object>[]};
+
+    setUp(() {
+      streaming = StreamingFakeTransport();
+      client = ApiClient(
+        transport: streaming,
+        baseUri: Uri.parse('https://api.example.com/'),
+        accessToken: () async => 'token-1',
+      );
+    });
+
+    test(
+      'yields each progress event, split across chunks, then the result',
+      () async {
+        final events = _frame('message', {'question': 'q', 'answer': 'a'});
+        streaming.chunks = [
+          events.substring(0, 10),
+          events.substring(10),
+          _frame('result', answer),
+        ];
+
+        final yielded = await client.stream(_streamed, question).toList();
+
+        expect(
+          streaming.requests.single.headers['accept'],
+          startsWith('text/event-stream'),
+        );
+        expect(yielded, [
+          isA<RouteProgress<AssistantAnswer>>().having(
+            (e) => (e.event as AssistantExchange).answer,
+            'answer',
+            'a',
+          ),
+          isA<RouteResult<AssistantAnswer>>().having(
+            (e) => e.response.answer,
+            'answer',
+            'None.',
+          ),
+        ]);
+      },
+    );
+
+    test('a problem event throws ApiErrorException', () async {
+      streaming.chunks = [
+        _frame('problem', {
+          'type': 'about:blank',
+          'title': 'Declined',
+          'status': 422,
+          'code': 'TASKS.ASSISTANT.DECLINED',
+        }),
+      ];
+
+      await expectLater(
+        client.stream(_streamed, question).toList(),
+        throwsA(
+          isA<ApiErrorException>().having(
+            (e) => e.problem.code,
+            'code',
+            'TASKS.ASSISTANT.DECLINED',
+          ),
+        ),
+      );
+    });
+
+    test('a stream that ends without its result breaks the contract', () async {
+      streaming.chunks = [
+        _frame('message', {'question': 'q', 'answer': 'a'}),
+      ];
+
+      await expectLater(
+        client.stream(_streamed, question).toList(),
+        throwsA(isA<ContractViolationException>()),
+      );
+    });
+
+    test(
+      'a JSON answer or a transport that cannot stream gives the result',
+      () async {
+        streaming
+          ..type = 'application/json'
+          ..chunks = [jsonEncode(answer)];
+        final fromJson = await client.stream(_streamed, question).toList();
+        transport.next = _json(200, answer);
+        final plain = ApiClient(
+          transport: transport,
+          baseUri: Uri.parse('https://api.example.com/'),
+          accessToken: () async => 'token-1',
+        );
+        final buffered = await plain.stream(_streamed, question).toList();
+
+        expect(fromJson.single, isA<RouteResult<AssistantAnswer>>());
+        expect(buffered.single, isA<RouteResult<AssistantAnswer>>());
+      },
+    );
+
+    test('an error answer throws before any event', () async {
+      streaming.queue.add(
+        _json(422, {
+          'type': 'about:blank',
+          'title': 'Declined',
+          'status': 422,
+          'code': 'TASKS.ASSISTANT.DECLINED',
+        }),
+      );
+
+      await expectLater(
+        client.stream(_streamed, question).toList(),
+        throwsA(isA<ApiErrorException>()),
+      );
+    });
   });
 
   group('session', () {

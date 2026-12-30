@@ -17,6 +17,8 @@ export * from './pipeline-request.ts';
 export * from './endpoint.guard.ts';
 export * from './endpoint-context.interceptor.ts';
 export * from './contract-output.interceptor.ts';
+export * from './event-stream.interceptor.ts';
+export * from './events.decorator.ts';
 export * from './contract-output-mode.enum.ts';
 export * from './problem-details.filter.ts';
 export * from './security-headers.middleware.ts';

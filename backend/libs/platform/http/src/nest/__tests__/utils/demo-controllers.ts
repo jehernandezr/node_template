@@ -1,4 +1,5 @@
 import { ClientAddressController } from './client-address.controller.ts';
+import { DraftsController } from './drafts.controller.ts';
 import { ErrorsController } from './errors.controller.ts';
 import { GatewayEventsController } from './gateway-events.controller.ts';
 import { HealthLikeController } from './health-like.controller.ts';
@@ -21,4 +22,5 @@ export const DEMO_CONTROLLERS = [
   PaymentsController,
   RawEchoController,
   GatewayEventsController,
+  DraftsController,
 ];

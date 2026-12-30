@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:mf_notifications/src/data/server_sent_event_reader.dart';
+import 'package:api/api.dart';
+import 'package:test/test.dart';
 
 List<ServerSentEvent> _readAll(ServerSentEventReader reader, String text) => [
   for (final line in text.split('\n')) ?reader.read(line),

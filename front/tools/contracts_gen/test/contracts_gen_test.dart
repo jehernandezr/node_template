@@ -451,6 +451,26 @@ void main() {
       expect(routes, contains('validateRequest: ItemSchema.validate,'));
     });
 
+    test('emit the event decoder of a route that streams its progress', () {
+      final sample = routed();
+      final route = (sample['routes'] as List).single as Json;
+      final streamed = gen({
+        ...sample,
+        'routes': [
+          {
+            ...route,
+            'response': {r'$ref': '#/schemas/Item'},
+            'successStatus': 200,
+            'events': {r'$ref': '#/schemas/Item'},
+          },
+        ],
+      })['sample/http/sample_routes.dart']!;
+      final plain = gen(sample)['sample/http/sample_routes.dart']!;
+      expect(streamed, contains('validateEvent: ItemSchema.validateIncoming,'));
+      expect(streamed, contains('decodeEvent: Item.fromJson,'));
+      expect(plain, isNot(contains('decodeEvent')));
+    });
+
     test('emit allowsGuests only for a customer route that takes guests', () {
       final guests = gen(
         routed(access: const {'kind': 'customer', 'guests': true}),
