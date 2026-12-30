@@ -102,4 +102,13 @@ describe('RelocateTenantFilesUseCase', () => {
     expect(done.us.keys('')).toEqual([`${neighbour}/c`]);
     expect(done.co.keys('')).toHaveLength(2);
   });
+
+  it('deletes the bytes of an erased tenant in this region, and only its own', async () => {
+    const regions = await new TwoRegions().withFiles();
+
+    const deleted = await regions.relocation.discardTenant(tenant);
+
+    expect(deleted).toBe(2);
+    expect(regions.us.keys('')).toEqual([`${neighbour}/c`]);
+  });
 });

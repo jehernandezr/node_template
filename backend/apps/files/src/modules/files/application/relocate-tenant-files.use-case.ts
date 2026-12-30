@@ -7,7 +7,8 @@ import { ServiceRegions } from '@platform/service';
  * Takes a tenant's bytes along when a move changes its region; a move between shards of one region leaves them where
  * they are, since every shard of a region shares its bucket. The tenant's objects live under `<tenantId>/`. The source
  * region's service runs every step: it copies while the rows sync and once more after they are frozen, drops the copy
- * when the move aborts, and drops its own bytes when the move cleans up the source after the grace period.
+ * when the move aborts, and drops its own bytes when the move cleans up the source after the grace period or the tenant
+ * is erased.
  */
 @Injectable()
 export class RelocateTenantFilesUseCase {
@@ -24,7 +25,7 @@ export class RelocateTenantFilesUseCase {
   async copy(move: TenantMoveRef): Promise<number> {
     return this.crossesRegions(move)
       ? this.copier.copy(
-          RelocateTenantFilesUseCase.prefix(move),
+          RelocateTenantFilesUseCase.prefix(move.tenantId),
           move.targetRegion,
         )
       : 0;
@@ -38,7 +39,7 @@ export class RelocateTenantFilesUseCase {
   async discardCopy(move: TenantMoveRef): Promise<number> {
     return this.crossesRegions(move)
       ? this.copier.remove(
-          RelocateTenantFilesUseCase.prefix(move),
+          RelocateTenantFilesUseCase.prefix(move.tenantId),
           move.targetRegion,
         )
       : 0;
@@ -52,7 +53,22 @@ export class RelocateTenantFilesUseCase {
   async discardSource(move: TenantMoveRef): Promise<number> {
     const region = this.regions.current();
     return region !== null && this.crossesRegions(move)
-      ? this.copier.remove(RelocateTenantFilesUseCase.prefix(move), region)
+      ? this.copier.remove(
+          RelocateTenantFilesUseCase.prefix(move.tenantId),
+          region,
+        )
+      : 0;
+  }
+
+  /**
+   * Deletes the tenant's bytes in this region when the tenant is erased.
+   * @param tenantId The erased tenant.
+   * @returns How many objects were deleted.
+   */
+  async discardTenant(tenantId: string): Promise<number> {
+    const region = this.regions.current();
+    return region !== null
+      ? this.copier.remove(RelocateTenantFilesUseCase.prefix(tenantId), region)
       : 0;
   }
 
@@ -61,7 +77,7 @@ export class RelocateTenantFilesUseCase {
     return region !== null && region !== move.targetRegion;
   }
 
-  private static prefix(move: TenantMoveRef): string {
-    return `${move.tenantId}/`;
+  private static prefix(tenantId: string): string {
+    return `${tenantId}/`;
   }
 }

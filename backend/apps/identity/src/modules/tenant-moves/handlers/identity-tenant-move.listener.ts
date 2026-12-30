@@ -30,6 +30,8 @@ export class IdentityTenantMoveListener extends TenantMoveListener {
 
   override async cleanedUp(): Promise<void> {}
 
+  override async erased(): Promise<void> {}
+
   override async switched(move: TenantMoveRef): Promise<void> {
     await this.tenants.relocate(move.tenantId, move.targetRegion);
     await this.users.relocateHomeTenant(move.tenantId, move.targetRegion);

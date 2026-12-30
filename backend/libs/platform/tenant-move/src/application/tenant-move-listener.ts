@@ -1,8 +1,8 @@
-import type { TenantMoveRef } from '@contracts/platform';
+import type { TenantErasure, TenantMoveRef } from '@contracts/platform';
 
 /**
  * What a service does besides moving its shard rows: data that lives outside the shards (the bytes of files in the
- * region's bucket), the directory change and the cancellation. Every method is retried with its step, so each one is
+ * region's bucket), the directory change, the cancellation and the erasure. Every method is retried with its step, so each one is
  * idempotent.
  */
 export abstract class TenantMoveListener {
@@ -32,4 +32,11 @@ export abstract class TenantMoveListener {
    * @param move Aborted move.
    */
   abstract aborted(move: TenantMoveRef): Promise<void>;
+
+  /**
+   * In `erase`, after the tenant's rows are deleted from every shard and before its directory entry is removed.
+   * @param erasure Erased tenant.
+   * @returns Once the data outside the shards is deleted too.
+   */
+  abstract erased(erasure: TenantErasure): Promise<void>;
 }
