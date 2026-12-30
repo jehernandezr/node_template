@@ -3520,6 +3520,47 @@ final class TenantListPage {
   int get hashCode => contractHash([items, nextCursor, partial]);
 }
 
+/// How many tenants the region has; partial when a shard did not answer.
+@immutable
+final class TenantCount {
+  const TenantCount({required this.tenants, required this.partial});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantCount.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantCount(
+        tenants: (json['tenants'] as num).toInt(),
+        partial: json['partial'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantCount: $error', json);
+    }
+  }
+
+  final int tenants;
+
+  final bool partial;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenants': tenants,
+    'partial': partial,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantCount value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantCount &&
+          contractEquals(tenants, other.tenants) &&
+          contractEquals(partial, other.partial);
+
+  @override
+  int get hashCode => contractHash([tenants, partial]);
+}
+
 /// Filters and cursor of the list of tenants of the region.
 @immutable
 final class ListTenantsInput {

@@ -1321,6 +1321,44 @@
         "x-permissions": []
       }
     },
+    "/v1/overview": {
+      "get": {
+        "callId": "backoffice-api.overview.get",
+        "description": "Counts the tenants, the sagas that need a person and the dead-lettered messages of the region.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegionOverview" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN"
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/dead-letter-queues": {
       "get": {
         "callId": "backoffice-api.dead-letter.list",
@@ -1936,6 +1974,35 @@
         "required": ["queue"],
         "additionalProperties": false,
         "description": "A dead-letter queue."
+      },
+      "RegionOverview": {
+        "type": "object",
+        "properties": {
+          "tenants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tenantsPartial": { "type": "boolean" },
+          "sagasNeedingIntervention": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deadLetterMessages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "tenants",
+          "tenantsPartial",
+          "sagasNeedingIntervention",
+          "deadLetterMessages"
+        ],
+        "additionalProperties": false,
+        "description": "Counts of the region: tenants, sagas that need a person and dead-lettered messages."
       },
       "RedriveDeadLetterQueueRequest": {
         "type": "object",

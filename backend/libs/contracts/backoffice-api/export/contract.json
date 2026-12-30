@@ -67,6 +67,7 @@
       "values": [
         { "name": "GetCompanyConsole", "value": "backoffice-api.company.get" },
         { "name": "ListCompanies", "value": "backoffice-api.company.list" },
+        { "name": "GetOverview", "value": "backoffice-api.overview.get" },
         { "name": "SuspendCompany", "value": "backoffice-api.company.suspend" },
         {
           "name": "ReactivateCompany",
@@ -591,6 +592,35 @@
       "required": ["queue"],
       "additionalProperties": false,
       "description": "A dead-letter queue."
+    },
+    "RegionOverview": {
+      "type": "object",
+      "properties": {
+        "tenants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tenantsPartial": { "type": "boolean" },
+        "sagasNeedingIntervention": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deadLetterMessages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "tenants",
+        "tenantsPartial",
+        "sagasNeedingIntervention",
+        "deadLetterMessages"
+      ],
+      "additionalProperties": false,
+      "description": "Counts of the region: tenants, sagas that need a person and dead-lettered messages."
     },
     "RedriveDeadLetterQueueRequest": {
       "type": "object",
@@ -1331,6 +1361,35 @@
         "platformRoles": ["super_admin", "support", "finance", "read_only"]
       },
       "description": "Reads a saga with its trace and its steps."
+    },
+    {
+      "name": "getOverview",
+      "id": "backoffice-api.overview.get",
+      "method": "GET",
+      "path": "/v1/overview",
+      "version": 1,
+      "pathParams": [],
+      "requestLocation": "query",
+      "queryParams": [],
+      "request": {
+        "$ref": "../../platform/export/contract.json#/schemas/Empty"
+      },
+      "response": { "$ref": "#/schemas/RegionOverview" },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin", "support", "finance", "read_only"]
+      },
+      "description": "Counts the tenants, the sagas that need a person and the dead-lettered messages of the region."
     },
     {
       "name": "listDeadLetterQueues",

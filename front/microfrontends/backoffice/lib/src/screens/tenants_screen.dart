@@ -1,13 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shell_core/shell_core.dart';
 import 'package:ui/ui.dart';
 import 'package:utils/utils.dart' show formatDate;
 
 import '../data/company_console_repository.dart';
 import '../l10n/backoffice_labels.dart';
 import '../l10n/generated/backoffice_localizations.dart';
-import '../shared/constants/backoffice_access.dart';
 import '../shared/constants/backoffice_paths.dart';
 import '../shared/enums/backoffice_enums.dart';
 import '../shared/types/backoffice_types.dart';
@@ -21,17 +19,10 @@ import 'tenants_controller.dart';
 /// filter and one more page at a time.
 class TenantsScreen extends StatelessWidget {
   /// Tenants screen backed by [repository].
-  const TenantsScreen({
-    super.key,
-    required this.repository,
-    this.showSections = true,
-  });
+  const TenantsScreen({super.key, required this.repository});
 
   /// Data source of the screen.
   final CompanyConsoleRepository repository;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<TenantsController>(
@@ -40,45 +31,7 @@ class TenantsScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.tenantsTitle,
-        showSections: showSections,
         slivers: [
-          if (!showSections) ...[
-            SliverToBoxAdapter(
-              child: AccessGate(
-                rule: BackofficeAccess.operationsRead,
-                child: Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    TextButton.icon(
-                      key: const Key('tenants-open-sagas'),
-                      onPressed: () => context.go(BackofficePaths.sagas),
-                      icon: const Icon(Icons.account_tree_outlined),
-                      label: Text(l10n.navSagas),
-                    ),
-                    TextButton.icon(
-                      key: const Key('tenants-open-dlq'),
-                      onPressed: () => context.go(BackofficePaths.dlq),
-                      icon: const Icon(Icons.inbox_outlined),
-                      label: Text(l10n.navDlq),
-                    ),
-                    TextButton.icon(
-                      key: const Key('tenants-open-jobs'),
-                      onPressed: () => context.go(BackofficePaths.jobs),
-                      icon: const Icon(Icons.schedule_outlined),
-                      label: Text(l10n.navJobs),
-                    ),
-                    TextButton.icon(
-                      key: const Key('tenants-open-flags'),
-                      onPressed: () => context.go(BackofficePaths.flags),
-                      icon: const Icon(Icons.flag_outlined),
-                      label: Text(l10n.navFlags),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SliverGap(AppSpacing.sm),
-          ],
           SliverToBoxAdapter(
             child: TextField(
               key: const Key('tenant-search'),

@@ -10,6 +10,8 @@ import {
   ActivateTenantRpc,
   DeactivateTenantRpc,
   ListTenantsRpc,
+  CountTenantsRpc,
+  type TenantCount,
   GetTenantRpc,
   type CreateTenantInput,
   type ListTenantsInput,
@@ -138,6 +140,15 @@ export class TenantsInternalHandler {
     input: ListTenantsInput,
   ): Promise<HandlerResult<TenantListPage>> {
     return { outcome: RpcOutcome.success(await this.listing.execute(input)) };
+  }
+
+  /**
+   * Internal RPC that counts the tenants of the region for the backoffice overview.
+   * @returns The count, partial when a shard did not answer.
+   */
+  @InternalHandler(CountTenantsRpc)
+  async countTenants(): Promise<HandlerResult<TenantCount>> {
+    return { outcome: RpcOutcome.success(await this.listing.count()) };
   }
 
   /**

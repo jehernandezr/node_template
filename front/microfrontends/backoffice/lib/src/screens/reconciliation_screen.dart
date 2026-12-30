@@ -19,17 +19,10 @@ import 'reconciliation_controller.dart';
 /// note.
 class ReconciliationScreen extends StatelessWidget {
   /// Reconciliation screen backed by [repository].
-  const ReconciliationScreen({
-    super.key,
-    required this.repository,
-    this.showSections = true,
-  });
+  const ReconciliationScreen({super.key, required this.repository});
 
   /// Data source of the screen.
   final ReconciliationRepository repository;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) =>
@@ -40,7 +33,6 @@ class ReconciliationScreen extends StatelessWidget {
           return BackofficePage(
             title: l10n.reconciliationTitle,
             subtitle: l10n.reconciliationSubtitle,
-            showSections: showSections,
             slivers: [
               AsyncSliver<List<ServiceReconciliationSummary>>(
                 value: controller.services,

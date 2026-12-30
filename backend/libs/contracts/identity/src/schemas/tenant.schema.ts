@@ -29,6 +29,7 @@ import type {
   TenantRpcResult,
   TenantListItem,
   TenantListPage,
+  TenantCount,
   TenantRefInput,
   TenantSummary,
   UpdateTenantRequest,
@@ -117,6 +118,15 @@ export const TenantListPageSchema = pageOf(TenantListItemSchema)
   .describe(
     'Page of the tenants of the region; partial when a shard did not answer.',
   ) satisfies z.ZodType<TenantListPage>;
+
+export const TenantCountSchema = z
+  .strictObject({
+    tenants: z.number().int().nonnegative(),
+    partial: z.boolean(),
+  })
+  .describe(
+    'How many tenants the region has; partial when a shard did not answer.',
+  ) satisfies z.ZodType<TenantCount>;
 
 export const ListTenantsInputSchema = z
   .strictObject({

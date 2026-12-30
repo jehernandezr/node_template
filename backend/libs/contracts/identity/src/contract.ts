@@ -227,6 +227,7 @@ import {
   RevokeUserSessionsRpc,
   SuspendTenantRpc,
   ListTenantsRpc,
+  CountTenantsRpc,
   GetTenantRpc,
   SuspendUserRpc,
 } from './internal/index.ts';
@@ -378,6 +379,7 @@ export const identityContract = defineServiceContract({
     TenantSummary: schemas.TenantSummarySchema,
     TenantListItem: schemas.TenantListItemSchema,
     TenantListPage: schemas.TenantListPageSchema,
+    TenantCount: schemas.TenantCountSchema,
     ListTenantsInput: schemas.ListTenantsInputSchema,
     CreateTenantRequest: schemas.CreateTenantRequestSchema,
     UpdateTenantRequest: schemas.UpdateTenantRequestSchema,
@@ -649,6 +651,7 @@ export const identityContract = defineServiceContract({
     discardTenant: DiscardTenantRpc,
     suspendTenant: SuspendTenantRpc,
     listTenants: ListTenantsRpc,
+    countTenants: CountTenantsRpc,
     getTenant: GetTenantRpc,
     reactivateTenant: ReactivateTenantRpc,
     authenticateApiKey: AuthenticateApiKeyRpc,

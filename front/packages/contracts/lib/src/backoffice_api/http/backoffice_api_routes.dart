@@ -820,6 +820,35 @@ abstract final class BackofficeApiRoutes {
     decodeResponse: SagaDetail.fromJson,
   );
 
+  /// Counts the tenants, the sagas that need a person and the dead-lettered messages of the region.
+  ///
+  /// `GET /v1/overview`
+  static const getOverview = RouteDescriptor<Empty, RegionOverview>(
+    id: 'backoffice-api.overview.get',
+    method: HttpMethod.get,
+    path: '/v1/overview',
+    version: 1,
+    pathParams: <String>[],
+    requestLocation: RequestLocation.query,
+    successStatus: 200,
+    errors: <String>[
+      'IDENTITY.SESSION.REVOKED',
+      'IDENTITY.SESSION.EXPIRED',
+      'IDENTITY.TOKEN.REVOKED',
+      'IDENTITY.USER.SUSPENDED',
+      'IDENTITY.TENANT.SUSPENDED',
+      'IDENTITY.TOKEN.STALE_PERMISSIONS',
+      'PLATFORM.AUTH.FORBIDDEN',
+    ],
+    requiresAuth: true,
+    permissions: <String>[],
+    platformRoles: <String>['super_admin', 'support', 'finance', 'read_only'],
+    encodeRequest: Empty.encode,
+    validateRequest: EmptySchema.validate,
+    validateResponse: RegionOverviewSchema.validateIncoming,
+    decodeResponse: RegionOverview.fromJson,
+  );
+
   /// Lists the dead-letter queues with their message counts.
   ///
   /// `GET /v1/dead-letter-queues`

@@ -2,7 +2,6 @@ import 'package:contracts/contracts.dart' hide SagaStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/dlq_screen.dart';
@@ -38,21 +37,6 @@ void main() {
   });
 
   group(DlqScreen, () {
-    testWidgets('the live company list links to the queues', (tester) async {
-      final mounted = await harness.pump(
-        tester,
-        location: '/backoffice',
-        manifest: backofficeLiveManifest,
-        repository: repo,
-      );
-
-      await tester.tap(find.byKey(const Key('tenants-open-dlq')));
-      await tester.pumpAndSettle();
-
-      expect(mounted.location.path, '/backoffice/dlq');
-      expect(find.text('billing-events'), findsOneWidget);
-    });
-
     testWidgets('lists the queues and asks for a selection', (tester) async {
       await harness.pump(tester, location: '/backoffice/dlq', repository: repo);
 

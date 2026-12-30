@@ -1,6 +1,7 @@
 import {
   Access,
   defineRoute,
+  EmptySchema,
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
@@ -14,6 +15,7 @@ import {
 import { SagaInterventionResultSchema } from '@contracts/sagas';
 import { BackofficeApiRoute } from '../enums/identifiers.enum.ts';
 import {
+  RegionOverviewSchema,
   ChangeCompanyStatusRequestSchema,
   CompanyConsoleSchema,
   CompanyPageSchema,
@@ -179,4 +181,20 @@ export const ListCompanyMoveTargetsRoute = defineRoute({
   ],
   access: Access.authenticated({ platformRoles: MOVE_ROLES }),
   description: 'Lists the shard groups a company can move to.',
+});
+
+/**
+ * `GET /v1/overview`: the counts of the region for the backoffice home. Every platform role reads it; the
+ * microfrontend shows each one only the counts of its screens.
+ */
+export const GetOverviewRoute = defineRoute({
+  id: BackofficeApiRoute.GetOverview,
+  method: HttpMethod.Get,
+  path: '/v1/overview',
+  request: EmptySchema,
+  response: RegionOverviewSchema,
+  errors: [...SessionGuardErrors, PlatformErrorCode.AuthForbidden],
+  access: Access.authenticated({ platformRoles: Object.values(PlatformRole) }),
+  description:
+    'Counts the tenants, the sagas that need a person and the dead-lettered messages of the region.',
 });

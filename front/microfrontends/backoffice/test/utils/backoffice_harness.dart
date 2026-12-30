@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
 import 'package:mf_backoffice/src/data/dead_letters_repository.dart';
+import 'package:mf_backoffice/src/data/overview_repository.dart';
 import 'package:mf_backoffice/src/data/sagas_repository.dart';
 import 'package:mf_backoffice/src/data/company_console_repository.dart';
 import 'package:mf_backoffice/src/data/agreements_repository.dart';
@@ -101,6 +102,11 @@ final class BackofficeHarness {
       identity.get<BackofficeRepository>((_) => repository);
       if (repository is SagasRepository) {
         identity.get<SagasRepository>((_) => repository as SagasRepository);
+      }
+      if (repository is OverviewRepository) {
+        identity.get<OverviewRepository>(
+          (_) => repository as OverviewRepository,
+        );
       }
       if (repository is DeadLettersRepository) {
         identity.get<DeadLettersRepository>(

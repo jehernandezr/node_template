@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart' hide SagaStatus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18n/i18n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mf_backoffice/mf_backoffice.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
 import 'package:mf_backoffice/src/l10n/generated/backoffice_localizations.dart';
 import 'package:mf_backoffice/src/screens/overview_screen.dart';
@@ -48,6 +49,18 @@ void main() {
       gate.complete();
       await tester.pumpAndSettle();
       expect(find.byType(LoadingView), findsNothing);
+    });
+
+    testWidgets('the live root shows the overview', (tester) async {
+      await harness.pump(
+        tester,
+        manifest: backofficeLiveManifest,
+        location: '/backoffice',
+        repository: fake,
+      );
+
+      expect(find.byType(OverviewScreen), findsOneWidget);
+      expect(_countOf('overview-dlq', '15'), findsOneWidget);
     });
 
     testWidgets('shows the three counts in their cards', (tester) async {

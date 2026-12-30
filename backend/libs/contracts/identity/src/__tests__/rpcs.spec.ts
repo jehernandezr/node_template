@@ -75,6 +75,7 @@ describe('identity internal RPCs', () => {
         IdentityRpc.ListMembersByPermission,
         IdentityRpc.TenantDirectoryDescribe,
         IdentityRpc.ListTenants,
+        IdentityRpc.CountTenants,
         IdentityRpc.ListTenantMoveTargets,
         IdentityRpc.GetTenant,
         IdentityRpc.ScheduledJobsList,

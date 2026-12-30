@@ -26,14 +26,10 @@ class SagaDetailScreen extends StatelessWidget {
     super.key,
     required this.repository,
     required this.sagaId,
-    this.showSections = true,
   });
 
   /// Data source of the screen.
   final SagasRepository repository;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   /// Id of the saga shown.
   final String sagaId;
@@ -46,7 +42,6 @@ class SagaDetailScreen extends StatelessWidget {
       final l10n = BackofficeLocalizations.of(context);
       return BackofficePage(
         title: l10n.sagaDetailTitle,
-        showSections: showSections,
         slivers: [
           AsyncSliver<Saga?>(
             value: controller.detail,

@@ -3,6 +3,7 @@ import {
   CustomerSignUpMode,
   TenantKind,
   TenantLifecycle,
+  type TenantCount,
   type TenantListItem,
 } from '@contracts/identity';
 import { Pagination } from '@contracts/platform';
@@ -25,6 +26,13 @@ class FixedTenantCatalog extends TenantCatalog {
     private readonly partial = false,
   ) {
     super();
+  }
+
+  override count(): Promise<TenantCount> {
+    return Promise.resolve({
+      tenants: this.tenants.length,
+      partial: this.partial,
+    });
   }
 
   override list(filter: TenantListingFilter): Promise<TenantListing> {
@@ -95,6 +103,18 @@ describe('ListTenantsUseCase', () => {
     expect(page).toEqual({
       items: [tenant('acme')],
       nextCursor: null,
+      partial: true,
+    });
+  });
+
+  it('counts the tenants and passes on that a shard was missing', async () => {
+    const catalog = new FixedTenantCatalog(
+      [tenant('acme'), tenant('beta')],
+      true,
+    );
+
+    await expect(new ListTenantsUseCase(catalog).count()).resolves.toEqual({
+      tenants: 2,
       partial: true,
     });
   });

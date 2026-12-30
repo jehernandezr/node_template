@@ -7,4 +7,5 @@ export enum BackofficeApiResource {
   Reconciliation = 'reconciliation',
   Sagas = 'sagas',
   DeadLetters = 'dead-letters',
+  Overview = 'overview',
 }

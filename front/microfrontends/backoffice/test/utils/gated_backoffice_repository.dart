@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:mf_backoffice/src/data/backoffice_repository.dart';
 import 'package:mf_backoffice/src/data/dead_letters_repository.dart';
 import 'package:mf_backoffice/src/data/fake_backoffice_repository.dart';
+import 'package:mf_backoffice/src/data/overview_repository.dart';
 import 'package:mf_backoffice/src/data/sagas_repository.dart';
 import 'package:mf_backoffice/src/shared/enums/backoffice_enums.dart';
 import 'package:mf_backoffice/src/shared/types/backoffice_types.dart';
@@ -12,7 +13,11 @@ import 'package:mf_backoffice/src/shared/types/backoffice_types.dart';
 /// and can hold the answer of a call until the test releases it. It controls
 /// the order of responses and proves that two loads run in parallel.
 final class GatedBackofficeRepository
-    implements BackofficeRepository, SagasRepository, DeadLettersRepository {
+    implements
+        BackofficeRepository,
+        OverviewRepository,
+        SagasRepository,
+        DeadLettersRepository {
   GatedBackofficeRepository(this._inner);
 
   final FakeBackofficeRepository _inner;

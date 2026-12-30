@@ -27,7 +27,6 @@ class JobsScreen extends StatelessWidget {
     required this.repository,
     this.service,
     this.job,
-    this.showSections = true,
   });
 
   /// Data source of the screen.
@@ -39,9 +38,6 @@ class JobsScreen extends StatelessWidget {
   /// Job whose runs are listed, or null to show only the jobs.
   final String? job;
 
-  /// Whether the section navigation shows.
-  final bool showSections;
-
   @override
   Widget build(BuildContext context) => ControllerBuilder<JobsController>(
     create: (_) =>
@@ -51,7 +47,6 @@ class JobsScreen extends StatelessWidget {
       return BackofficePage(
         title: l10n.jobsTitle,
         subtitle: l10n.jobsSubtitle,
-        showSections: showSections,
         slivers: [
           AsyncSliver<List<ServiceJobs>>(
             value: controller.services,

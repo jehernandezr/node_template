@@ -114,3 +114,14 @@ export interface CompanyConsole {
   sagas: CompanyServiceSagas[] | null;
   billing: CompanyBilling | null;
 }
+
+/**
+ * Counts of the region for the backoffice overview. `tenantsPartial` is `true` when a shard did not answer;
+ * `sagasNeedingIntervention` counts among the unfinished sagas the sagas service lists.
+ */
+export interface RegionOverview {
+  tenants: number;
+  tenantsPartial: boolean;
+  sagasNeedingIntervention: number;
+  deadLetterMessages: number;
+}

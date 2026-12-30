@@ -19,6 +19,7 @@ import {
 import { SagaInterventionSchema } from '@contracts/sagas';
 import { BackofficeApiLimits } from '../constants/backoffice-api.constants.ts';
 import type {
+  RegionOverview,
   CompanyBilling,
   ChangeCompanyStatusRequest,
   RevokeMemberSessionsRequest,
@@ -160,3 +161,14 @@ export const CompanyConsoleSchema = z
   .describe(
     'The company console; a panel is null when the platform roles of the operator do not see it.',
   ) satisfies z.ZodType<CompanyConsole>;
+
+export const RegionOverviewSchema = z
+  .strictObject({
+    tenants: z.number().int().nonnegative(),
+    tenantsPartial: z.boolean(),
+    sagasNeedingIntervention: z.number().int().nonnegative(),
+    deadLetterMessages: z.number().int().nonnegative(),
+  })
+  .describe(
+    'Counts of the region: tenants, sagas that need a person and dead-lettered messages.',
+  ) satisfies z.ZodType<RegionOverview>;

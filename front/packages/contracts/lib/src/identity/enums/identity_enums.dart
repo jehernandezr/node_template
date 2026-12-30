@@ -1294,6 +1294,7 @@ enum IdentityRpc {
   activateTenant('identity.tenants.activate.v1'),
   deactivateTenant('identity.tenants.deactivate.v1'),
   listTenants('identity.tenants.list.v1'),
+  countTenants('identity.tenants.count.v1'),
   getTenant('identity.tenants.get.v1'),
   eraseUser('identity.users.erase.v1'),
   restoreUser('identity.users.restore.v1'),

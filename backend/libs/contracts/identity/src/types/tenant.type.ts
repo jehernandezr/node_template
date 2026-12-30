@@ -100,6 +100,12 @@ export interface TenantListPage extends Page<TenantListItem> {
   partial: boolean;
 }
 
+/** How many tenants the region has. `partial` is `true` when a shard did not answer and its tenants are missing. */
+export interface TenantCount {
+  tenants: number;
+  partial: boolean;
+}
+
 /** Input of the internal RPC that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;

@@ -21,21 +21,13 @@ import 'sliver_gap.dart';
 /// `superAdmin` cancels a queued or running job, with a reason.
 class LongJobsScreen extends StatelessWidget {
   /// Long jobs screen backed by [repository], showing [service] when given.
-  const LongJobsScreen({
-    super.key,
-    required this.repository,
-    this.service,
-    this.showSections = true,
-  });
+  const LongJobsScreen({super.key, required this.repository, this.service});
 
   /// Data source of the screen.
   final ScheduledJobsRepository repository;
 
   /// Service whose long jobs are listed, or null to only choose one.
   final String? service;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<LongJobsController>(
@@ -46,7 +38,6 @@ class LongJobsScreen extends StatelessWidget {
       return BackofficePage(
         title: l10n.longJobsTitle,
         subtitle: l10n.longJobsSubtitle,
-        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(child: _ServicePicker(selected: service)),
           const SliverGap(AppSpacing.md),

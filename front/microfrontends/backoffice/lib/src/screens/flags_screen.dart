@@ -22,21 +22,13 @@ import 'sliver_gap.dart';
 /// rules in the database.
 class FlagsScreen extends StatelessWidget {
   /// Flags screen backed by [repository], showing [service] when given.
-  const FlagsScreen({
-    super.key,
-    required this.repository,
-    this.service,
-    this.showSections = true,
-  });
+  const FlagsScreen({super.key, required this.repository, this.service});
 
   /// Data source of the screen.
   final FeatureFlagsRepository repository;
 
   /// Service whose rules are listed, or null to only choose one.
   final String? service;
-
-  /// Whether the section navigation shows.
-  final bool showSections;
 
   @override
   Widget build(BuildContext context) => ControllerBuilder<FlagsController>(
@@ -47,7 +39,6 @@ class FlagsScreen extends StatelessWidget {
       return BackofficePage(
         title: l10n.flagsTitle,
         subtitle: l10n.flagsSubtitle,
-        showSections: showSections,
         slivers: [
           SliverToBoxAdapter(child: _ServicePicker(selected: service)),
           const SliverGap(AppSpacing.md),

@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import type { ListTenantsInput, TenantListPage } from '@contracts/identity';
+import type {
+  ListTenantsInput,
+  TenantCount,
+  TenantListPage,
+} from '@contracts/identity';
 import { Pagination } from '@contracts/platform';
 import type { UseCase } from '@platform/kernel';
 import { TenantCatalog } from '../ports/tenant-catalog.ts';
 
 /**
- * Pages the tenants of the region ordered by slug, for the backoffice. The cursor is the slug of the last tenant
+ * Pages and counts the tenants of the region, ordered by slug, for the backoffice. The cursor is the slug of the last tenant
  * of the page: slugs are unique across the platform and fit in the cursor alphabet, so they need no encoding.
  */
 @Injectable()
@@ -36,5 +40,13 @@ export class ListTenantsUseCase implements UseCase<
         listing.tenants.length > limit && last !== undefined ? last.slug : null,
       partial: listing.partial,
     };
+  }
+
+  /**
+   * Counts the tenants of the region.
+   * @returns How many there are, partial when a shard did not answer.
+   */
+  count(): Promise<TenantCount> {
+    return this.catalog.count();
   }
 }

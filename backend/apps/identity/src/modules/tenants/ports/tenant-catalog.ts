@@ -1,4 +1,8 @@
-import type { TenantLifecycle, TenantListItem } from '@contracts/identity';
+import type {
+  TenantCount,
+  TenantLifecycle,
+  TenantListItem,
+} from '@contracts/identity';
 
 /** Filters of a pass over the tenants of every shard. */
 export interface TenantListingFilter {
@@ -34,4 +38,10 @@ export abstract class TenantCatalog {
    * @returns Up to `limit` tenants ordered by slug, partial when a shard did not answer.
    */
   abstract list(filter: TenantListingFilter): Promise<TenantListing>;
+
+  /**
+   * Counts the tenants of every shard.
+   * @returns How many there are, partial when a shard did not answer.
+   */
+  abstract count(): Promise<TenantCount>;
 }

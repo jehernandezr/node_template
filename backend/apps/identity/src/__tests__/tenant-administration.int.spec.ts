@@ -8,6 +8,7 @@ import {
   GetUserAccessRpc,
   ListMembersByPermissionRpc,
   ListTenantsRpc,
+  CountTenantsRpc,
   Permission,
   ReactivateTenantRpc,
   ReactivateUserRpc,
@@ -127,6 +128,8 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const literal = await app
       .internal()
       .invoke(ListTenantsRpc, { search: 'ac%' });
+    const all = await app.internal().invoke(ListTenantsRpc, {});
+    const count = await app.internal().invoke(CountTenantsRpc, {});
 
     expect(first).toMatchObject({
       kind: RpcOutcomeKind.Success,
@@ -141,6 +144,13 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     expect(active).toMatchObject({ value: { items: [{ slug: 'acme' }] } });
     expect(literal).toMatchObject({ value: { items: [] } });
+    expect(count).toMatchObject({
+      kind: RpcOutcomeKind.Success,
+      value: {
+        tenants: (all as { value: { items: unknown[] } }).value.items.length,
+        partial: false,
+      },
+    });
   });
 
   it('switches the session to the new tenant and manages it', async () => {

@@ -21,6 +21,7 @@ import { AgreementsModule } from './modules/agreements/agreements.module.ts';
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module.ts';
 import { SagasModule } from './modules/sagas/sagas.module.ts';
 import { DeadLettersModule } from './modules/dead-letters/dead-letters.module.ts';
+import { OverviewModule } from './modules/overview/overview.module.ts';
 // generated:modules:imports
 
 /**
@@ -58,6 +59,7 @@ import { DeadLettersModule } from './modules/dead-letters/dead-letters.module.ts
     ReconciliationModule,
     SagasModule,
     DeadLettersModule,
+    OverviewModule,
     // generated:modules
   ],
 })

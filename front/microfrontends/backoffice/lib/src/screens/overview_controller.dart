@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
-import '../data/backoffice_repository.dart';
+import '../data/overview_repository.dart';
 import '../shared/types/backoffice_types.dart';
 
 /// State of the overview: the counts of the platform.
 final class OverviewController extends ChangeNotifier {
   /// Creates the controller over [repository]. Nothing loads until [start].
-  OverviewController(BackofficeRepository repository)
+  OverviewController(OverviewRepository repository)
     : _loader = AsyncLoader<BackofficeOverview>(repository.overview) {
     _loader.addListener(notifyListeners);
   }
