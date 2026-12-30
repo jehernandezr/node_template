@@ -106,6 +106,21 @@ export interface TenantCount {
   partial: boolean;
 }
 
+/** Closing a company for good, which an operator asks for. */
+export interface DeleteTenantInput {
+  tenantId: string;
+  /** Operator who closes it, kept in the saga state. */
+  requestedBy: string;
+  /** Why it closes, kept on the tenant and in its audit log. */
+  reason: string;
+}
+
+/** A started tenant deletion: the erasure every service runs and the saga that drives it. */
+export interface TenantDeletionLaunch {
+  erasureId: string;
+  sagaId: string;
+}
+
 /** Input of the internal RPC that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;

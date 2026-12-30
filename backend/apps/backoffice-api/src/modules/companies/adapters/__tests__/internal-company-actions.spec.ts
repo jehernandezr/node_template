@@ -5,11 +5,14 @@ import {
   RevocationReason,
   RevokeUserSessionsRpc,
   StartTenantMoveRpc,
+  DeleteTenantRpc,
   SuspendTenantRpc,
   TenantLifecycle,
   type RevokedSessions,
   type RevokeUserSessionsInput,
   type StartTenantMoveInput,
+  type DeleteTenantInput,
+  type TenantDeletionLaunch,
   type SuspendTenantInput,
   type TenantMoveLaunch,
   type TenantMoveTargetList,
@@ -77,6 +80,28 @@ class RecordingMoves extends RpcHandler<typeof StartTenantMoveRpc> {
       outcome:
         this.code === null
           ? RpcOutcome.success({ moveId: MOVE, sagaId: SAGA })
+          : RpcOutcome.businessError(this.code),
+    };
+  }
+}
+
+/** Identity's tenant deletion: records each request and answers [code] as a business error, or the started saga. */
+class RecordingDeletions extends RpcHandler<typeof DeleteTenantRpc> {
+  readonly received: { input: DeleteTenantInput; actorId?: string }[] = [];
+
+  constructor(private readonly code: IdentityErrorCode | null = null) {
+    super();
+  }
+
+  override async handle(
+    input: DeleteTenantInput,
+    meta: RpcMeta,
+  ): Promise<HandlerResult<TenantDeletionLaunch>> {
+    this.received.push({ input, actorId: meta.actorId });
+    return {
+      outcome:
+        this.code === null
+          ? RpcOutcome.success({ erasureId: MOVE, sagaId: SAGA })
           : RpcOutcome.businessError(this.code),
     };
   }
@@ -160,6 +185,7 @@ const setup = () => {
       ReactivateTenantRpc,
       InterveneSagaRpc,
       StartTenantMoveRpc,
+      DeleteTenantRpc,
       ListTenantMoveTargetsRpc,
       RevokeUserSessionsRpc,
     ],
@@ -316,6 +342,39 @@ describe('InternalCompanyActions', () => {
     await expect(
       actions.move({ ...ACTION, targetGroup: 'sa-group-1' }),
     ).rejects.toMatchObject({ code: expected });
+  });
+
+  it('closes a company through identity with the operator as who asked and as actor', async () => {
+    const { api, actions } = setup();
+    const identity = new RecordingDeletions();
+    api.router.register(DeleteTenantRpc, identity);
+
+    await expect(actions.delete(ACTION)).resolves.toEqual({
+      erasureId: MOVE,
+      sagaId: SAGA,
+    });
+    expect(identity.received).toEqual([
+      {
+        input: { tenantId: TENANT, requestedBy: OPERATOR, reason: 'Unpaid' },
+        actorId: OPERATOR,
+      },
+    ]);
+  });
+
+  it.each([
+    [IdentityErrorCode.TenantNotFound, 'PLATFORM.RESOURCE.NOT_FOUND'],
+    [IdentityErrorCode.TenantNotClosable, 'PLATFORM.CONFLICT.VERSION_MISMATCH'],
+    [
+      IdentityErrorCode.TenantMembersShared,
+      'PLATFORM.CONFLICT.VERSION_MISMATCH',
+    ],
+  ])('answers a closing refused with %s as %s', async (code, expected) => {
+    const { api, actions } = setup();
+    api.router.register(DeleteTenantRpc, new RecordingDeletions(code));
+
+    await expect(actions.delete(ACTION)).rejects.toMatchObject({
+      code: expected,
+    });
   });
 
   it('lists the move targets of a company from identity', async () => {

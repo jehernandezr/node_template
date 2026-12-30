@@ -20,12 +20,14 @@ import {
 import type {
   CreateTenantInput,
   CreateTenantRequest,
+  DeleteTenantInput,
   ListTenantsInput,
   MyTenantPage,
   MyTenantSummary,
   ReactivateTenantInput,
   SuspendTenantInput,
   SwitchTenantRequest,
+  TenantDeletionLaunch,
   TenantRpcResult,
   TenantListItem,
   TenantListPage,
@@ -210,6 +212,22 @@ export const CreateTenantInputSchema = z
 export const TenantRefInputSchema = z
   .strictObject({ tenantId: IdSchema })
   .describe('Tenant to query or change.') satisfies z.ZodType<TenantRefInput>;
+
+export const DeleteTenantInputSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    requestedBy: IdSchema,
+    reason: ReasonFieldSchema,
+  })
+  .describe(
+    'Closes a company for good, which an operator asks for.',
+  ) satisfies z.ZodType<DeleteTenantInput>;
+
+export const TenantDeletionLaunchSchema = z
+  .object({ erasureId: IdSchema, sagaId: IdSchema })
+  .describe(
+    'A started tenant deletion: the erasure every service runs and the saga that drives it.',
+  ) satisfies z.ZodType<TenantDeletionLaunch>;
 
 export const SuspendTenantInputSchema = z
   .strictObject({

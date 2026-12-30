@@ -4125,6 +4125,98 @@ final class SuspendTenantInput {
   int get hashCode => contractHash([tenantId, reason]);
 }
 
+/// Closes a company for good, which an operator asks for.
+@immutable
+final class DeleteTenantInput {
+  const DeleteTenantInput({
+    required this.tenantId,
+    required this.requestedBy,
+    required this.reason,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeleteTenantInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeleteTenantInput(
+        tenantId: json['tenantId'] as String,
+        requestedBy: json['requestedBy'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeleteTenantInput: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String requestedBy;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'requestedBy': requestedBy,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeleteTenantInput value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteTenantInput &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(requestedBy, other.requestedBy) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, requestedBy, reason]);
+}
+
+/// A started tenant deletion: the erasure every service runs and the saga that drives it.
+@immutable
+final class TenantDeletionLaunch {
+  const TenantDeletionLaunch({required this.erasureId, required this.sagaId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantDeletionLaunch.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantDeletionLaunch(
+        erasureId: json['erasureId'] as String,
+        sagaId: json['sagaId'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantDeletionLaunch: $error', json);
+    }
+  }
+
+  final String erasureId;
+
+  final String sagaId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'erasureId': erasureId,
+    'sagaId': sagaId,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantDeletionLaunch value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantDeletionLaunch &&
+          contractEquals(erasureId, other.erasureId) &&
+          contractEquals(sagaId, other.sagaId);
+
+  @override
+  int get hashCode => contractHash([erasureId, sagaId]);
+}
+
 /// Tenant member with their groups.
 @immutable
 final class MemberSummary {

@@ -216,6 +216,19 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     description:
       'The move target is not a configured shard group or is already the tenant location.',
   },
+  [C.TenantNotClosable]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Internal,
+    description: 'Only a suspended organization tenant can be closed for good.',
+  },
+  [C.TenantMembersShared]: {
+    httpStatus: 409,
+    retryable: false,
+    audience: ErrorAudience.Internal,
+    description:
+      'Users whose home is the tenant belong to other tenants too; they must leave them before it closes. The details carry how many.',
+  },
   [C.TenantMoveInProgress]: {
     httpStatus: 409,
     retryable: false,

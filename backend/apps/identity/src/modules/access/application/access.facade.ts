@@ -162,6 +162,13 @@ export abstract class AccessFacade {
   abstract discardTenant(tenantId: string): Promise<void>;
 
   /**
+   * How many members whose home is the tenant also belong to another tenant.
+   * @param tenantId Closing tenant.
+   * @returns How many members are shared.
+   */
+  abstract sharedMembers(tenantId: string): Promise<number>;
+
+  /**
    * Copies again into the shared auth state the version a published permission change carries.
    * @param event Published permission change.
    */

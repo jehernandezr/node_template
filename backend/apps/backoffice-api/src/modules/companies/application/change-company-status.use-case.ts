@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { CompanyStatus } from '@contracts/backoffice-api';
 import type {
   RevokedSessions,
+  TenantDeletionLaunch,
   TenantMoveLaunch,
   TenantMoveTargetList,
 } from '@contracts/identity';
@@ -15,7 +16,7 @@ import {
 } from '../ports/company-actions.ts';
 
 /**
- * Suspends, reactivates or moves a company, acts on one of its stopped sagas or revokes the sessions of a member, on
+ * Suspends, reactivates, moves or closes a company, acts on one of its stopped sagas or revokes the sessions of a member, on
  * behalf of an operator.
  */
 @Injectable()
@@ -61,11 +62,23 @@ export class ChangeCompanyStatusUseCase {
    * @param action Company, target group, operator and reason.
    * @returns The move and the saga that runs it.
    * @throws CompanyNotFoundError if the company does not exist.
-   * @throws CompanyMoveRefusedError if the company cannot move, is already moving or the group is not a target.
+   * @throws CompanyActionRefusedError if the company cannot move, is already moving or the group is not a target.
    * @throws PeerUnavailableError if identity does not answer.
    */
   move(action: MoveAction): Promise<TenantMoveLaunch> {
     return this.actions.move(action);
+  }
+
+  /**
+   * Closes a suspended company for good: billing archives its invoices and every service erases it.
+   * @param action Company, operator and reason.
+   * @returns The erasure and the saga that runs it.
+   * @throws CompanyNotFoundError if the company does not exist.
+   * @throws CompanyActionRefusedError if the company is not a suspended organization or shares members.
+   * @throws PeerUnavailableError if identity does not answer.
+   */
+  delete(action: CompanyAction): Promise<TenantDeletionLaunch> {
+    return this.actions.delete(action);
   }
 
   /**

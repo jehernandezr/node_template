@@ -331,6 +331,48 @@ final class MoveCompanyRequest {
   int get hashCode => contractHash([tenantId, targetGroup, reason]);
 }
 
+/// Suspended company the operator closes for good, and why.
+@immutable
+final class DeleteCompanyRequest {
+  const DeleteCompanyRequest({required this.tenantId, required this.reason});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory DeleteCompanyRequest.fromJson(Map<String, dynamic> json) {
+    try {
+      return DeleteCompanyRequest(
+        tenantId: json['tenantId'] as String,
+        reason: json['reason'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid DeleteCompanyRequest: $error', json);
+    }
+  }
+
+  final String tenantId;
+
+  final String reason;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'tenantId': tenantId,
+    'reason': reason,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(DeleteCompanyRequest value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteCompanyRequest &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(reason, other.reason);
+
+  @override
+  int get hashCode => contractHash([tenantId, reason]);
+}
+
 /// Company whose move targets are listed.
 @immutable
 final class ListCompanyMoveTargetsRequest {

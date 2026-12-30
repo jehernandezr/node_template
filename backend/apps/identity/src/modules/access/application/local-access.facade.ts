@@ -151,6 +151,11 @@ export class LocalAccessFacade extends AccessFacade {
     return this.setup.discard(tenantId);
   }
 
+  /** {@inheritDoc AccessFacade.sharedMembers} */
+  override sharedMembers(tenantId: string): Promise<number> {
+    return this.setup.sharedMembers(tenantId);
+  }
+
   /** {@inheritDoc AccessFacade.replayPermissionVersion} */
   override replayPermissionVersion(
     event: PermissionsChangedPayload,

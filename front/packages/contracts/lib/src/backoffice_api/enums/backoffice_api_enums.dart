@@ -54,6 +54,7 @@ enum BackofficeApiRoute {
   reactivateCompany('backoffice-api.company.reactivate'),
   interveneCompanySaga('backoffice-api.company.saga.intervene'),
   moveCompany('backoffice-api.company.move'),
+  deleteCompany('backoffice-api.company.delete'),
   listCompanyMoveTargets('backoffice-api.company.move-targets.list'),
   revokeMemberSessions('backoffice-api.company.member.sessions.revoke'),
   listScheduledJobs('backoffice-api.job.list'),

@@ -33,6 +33,7 @@ import type {
   GetCompanyConsoleRequest,
   ListCompaniesRequest,
   ListCompanyMoveTargetsRequest,
+  DeleteCompanyRequest,
   MoveCompanyRequest,
 } from '../types/company-console.type.ts';
 
@@ -83,6 +84,15 @@ export const InterveneCompanySagaRequestSchema = z
   .describe(
     'Stopped saga of a company, what the operator decides for it and why.',
   ) satisfies z.ZodType<InterveneCompanySagaRequest>;
+
+export const DeleteCompanyRequestSchema = z
+  .strictObject({
+    tenantId: IdSchema,
+    reason: z.string().trim().min(1).max(IdentityLimits.reasonMaxLength),
+  })
+  .describe(
+    'Suspended company the operator closes for good, and why.',
+  ) satisfies z.ZodType<DeleteCompanyRequest>;
 
 export const MoveCompanyRequestSchema = z
   .strictObject({

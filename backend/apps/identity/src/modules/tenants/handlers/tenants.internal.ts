@@ -6,6 +6,12 @@ import {
   CreateTenantRpc,
   DiscardTenantRpc,
   SuspendTenantRpc,
+  DeleteTenantRpc,
+  BeginTenantDeletionRpc,
+  CancelTenantDeletionRpc,
+  DetachTenantRpc,
+  type DeleteTenantInput,
+  type TenantDeletionLaunch,
   ReactivateTenantRpc,
   ActivateTenantRpc,
   DeactivateTenantRpc,
@@ -27,10 +33,11 @@ import { TenantReader } from '../application/tenant-reader.ts';
 import { TenantSummaryView } from '../application/tenant-summary-view.ts';
 import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.ts';
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
+import { StartTenantDeletionUseCase } from '../application/start-tenant-deletion.use-case.ts';
 
 /**
- * Internal RPCs the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants, and
- * the one the backoffice calls to page the tenants of the region.
+ * Internal RPCs the tenant sagas call to create, discard, suspend, reactivate, activate, deactivate and delete tenants,
+ * and the ones the backoffice calls to page the tenants of the region and to close one for good.
  */
 @Injectable()
 export class TenantsInternalHandler {
@@ -39,6 +46,7 @@ export class TenantsInternalHandler {
     private readonly status: ChangeTenantStatusUseCase,
     private readonly listing: ListTenantsUseCase,
     private readonly reader: TenantReader,
+    private readonly deletion: StartTenantDeletionUseCase,
   ) {}
 
   /**
@@ -163,6 +171,66 @@ export class TenantsInternalHandler {
     const tenant = await this.reader.get(input.tenantId);
     return {
       outcome: RpcOutcome.success(TenantSummaryView.summary(tenant)),
+    };
+  }
+
+  /**
+   * Internal RPC that starts closing a suspended company for good.
+   * @param input Tenant and why it closes.
+   * @returns The erasure and its saga.
+   */
+  @InternalHandler(DeleteTenantRpc)
+  async deleteTenant(
+    input: DeleteTenantInput,
+  ): Promise<HandlerResult<TenantDeletionLaunch>> {
+    return {
+      outcome: RpcOutcome.success(await this.deletion.execute(input)),
+    };
+  }
+
+  /**
+   * Internal RPC that marks a suspended company as being deleted, the first step of `DeleteTenant`.
+   * @param input Tenant and why it closes.
+   * @returns Its resulting status.
+   */
+  @InternalHandler(BeginTenantDeletionRpc)
+  async beginTenantDeletion(
+    input: SuspendTenantInput,
+  ): Promise<HandlerResult<TenantRpcResult>> {
+    return {
+      outcome: RpcOutcome.success(
+        await this.status.beginDeletion(input.tenantId, input.reason ?? null),
+      ),
+    };
+  }
+
+  /**
+   * Internal RPC that suspends a company being deleted again, the compensation of beginning its deletion.
+   * @param input Tenant.
+   * @returns Its resulting status.
+   */
+  @InternalHandler(CancelTenantDeletionRpc)
+  async cancelTenantDeletion(
+    input: TenantRefInput,
+  ): Promise<HandlerResult<TenantRpcResult>> {
+    return {
+      outcome: RpcOutcome.success(
+        await this.status.cancelDeletion(input.tenantId),
+      ),
+    };
+  }
+
+  /**
+   * Internal RPC that removes a company being deleted from its members and frees its slug.
+   * @param input Tenant.
+   * @returns Its status.
+   */
+  @InternalHandler(DetachTenantRpc)
+  async detachTenant(
+    input: TenantRefInput,
+  ): Promise<HandlerResult<TenantRpcResult>> {
+    return {
+      outcome: RpcOutcome.success(await this.status.detach(input.tenantId)),
     };
   }
 }

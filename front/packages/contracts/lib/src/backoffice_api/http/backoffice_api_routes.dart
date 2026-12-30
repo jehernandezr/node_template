@@ -223,6 +223,41 @@ abstract final class BackofficeApiRoutes {
         decodeResponse: TenantMoveLaunch.fromJson,
       );
 
+  /// Closes a suspended company for good with a reason.
+  ///
+  /// `POST /v1/companies/{tenantId}/delete`
+  static const deleteCompany =
+      RouteDescriptor<DeleteCompanyRequest, TenantDeletionLaunch>(
+        id: 'backoffice-api.company.delete',
+        method: HttpMethod.post,
+        path: '/v1/companies/{tenantId}/delete',
+        version: 1,
+        pathParams: <String>['tenantId'],
+        requestLocation: RequestLocation.body,
+        successStatus: 200,
+        errors: <String>[
+          'IDENTITY.SESSION.REVOKED',
+          'IDENTITY.SESSION.EXPIRED',
+          'IDENTITY.TOKEN.REVOKED',
+          'IDENTITY.USER.SUSPENDED',
+          'IDENTITY.TENANT.SUSPENDED',
+          'IDENTITY.TOKEN.STALE_PERMISSIONS',
+          'PLATFORM.AUTH.FORBIDDEN',
+          'PLATFORM.RESOURCE.NOT_FOUND',
+          'PLATFORM.DEPENDENCY.UNAVAILABLE',
+          'IDENTITY.MFA.STEP_UP_REQUIRED',
+          'PLATFORM.CONFLICT.VERSION_MISMATCH',
+        ],
+        requiresAuth: true,
+        permissions: <String>[],
+        platformRoles: <String>['super_admin'],
+        mfaMaxAgeMinutes: 10,
+        encodeRequest: DeleteCompanyRequest.encode,
+        validateRequest: DeleteCompanyRequestSchema.validate,
+        validateResponse: TenantDeletionLaunchSchema.validateIncoming,
+        decodeResponse: TenantDeletionLaunch.fromJson,
+      );
+
   /// Lists the shard groups a company can move to.
   ///
   /// `GET /v1/companies/{tenantId}/move-targets`

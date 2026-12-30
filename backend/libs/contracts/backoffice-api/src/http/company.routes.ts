@@ -6,9 +6,12 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import {
+  IdentityErrorCode,
+  MfaRules,
   PlatformRole,
   RevokedSessionsSchema,
   SessionGuardErrors,
+  TenantDeletionLaunchSchema,
   TenantMoveLaunchSchema,
   TenantMoveTargetListSchema,
 } from '@contracts/identity';
@@ -24,6 +27,7 @@ import {
   InterveneCompanySagaRequestSchema,
   ListCompaniesRequestSchema,
   ListCompanyMoveTargetsRequestSchema,
+  DeleteCompanyRequestSchema,
   MoveCompanyRequestSchema,
   RevokeMemberSessionsRequestSchema,
 } from '../schemas/company-console.schema.ts';
@@ -141,7 +145,7 @@ export const RevokeMemberSessionsRoute = defineRoute({
   description: 'Revokes every session of a member of a company as compromised.',
 });
 
-const MOVE_ROLES = [PlatformRole.SuperAdmin];
+const SUPER_ADMIN_ROLES = [PlatformRole.SuperAdmin];
 
 /**
  * `POST /v1/companies/{tenantId}/move`: moves a company to another shard group through identity, which records the
@@ -159,9 +163,33 @@ export const MoveCompanyRoute = defineRoute({
     PlatformErrorCode.ConflictVersionMismatch,
     PlatformErrorCode.ValidationInvalidInput,
   ],
-  access: Access.authenticated({ platformRoles: MOVE_ROLES }),
+  access: Access.authenticated({ platformRoles: SUPER_ADMIN_ROLES }),
   description:
     'Moves a company to another shard group with a reason for the move log.',
+});
+
+/**
+ * `POST /v1/companies/{tenantId}/delete`: closes a suspended company for good through identity, which starts the
+ * `DeleteTenant` saga with the operator and the reason: billing archives its invoices, and every service erases it,
+ * keeping the files under a legal lock. A company that is not a suspended organization, or whose members belong to
+ * other companies, answers a conflict. Only a super admin with a recent MFA closes one.
+ */
+export const DeleteCompanyRoute = defineRoute({
+  id: BackofficeApiRoute.DeleteCompany,
+  method: HttpMethod.Post,
+  path: '/v1/companies/{tenantId}/delete',
+  request: DeleteCompanyRequestSchema,
+  response: TenantDeletionLaunchSchema,
+  errors: [
+    ...STATUS_CHANGE_ERRORS,
+    IdentityErrorCode.MfaStepUpRequired,
+    PlatformErrorCode.ConflictVersionMismatch,
+  ],
+  access: Access.authenticated({
+    platformRoles: SUPER_ADMIN_ROLES,
+    mfaMaxAgeMinutes: MfaRules.stepUpMaxAgeMinutes,
+  }),
+  description: 'Closes a suspended company for good with a reason.',
 });
 
 /**
@@ -179,7 +207,7 @@ export const ListCompanyMoveTargetsRoute = defineRoute({
     PlatformErrorCode.AuthForbidden,
     PlatformErrorCode.DependencyUnavailable,
   ],
-  access: Access.authenticated({ platformRoles: MOVE_ROLES }),
+  access: Access.authenticated({ platformRoles: SUPER_ADMIN_ROLES }),
   description: 'Lists the shard groups a company can move to.',
 });
 

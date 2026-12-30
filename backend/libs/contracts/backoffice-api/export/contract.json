@@ -82,6 +82,7 @@
           "value": "backoffice-api.company.saga.intervene"
         },
         { "name": "MoveCompany", "value": "backoffice-api.company.move" },
+        { "name": "DeleteCompany", "value": "backoffice-api.company.delete" },
         {
           "name": "ListCompanyMoveTargets",
           "value": "backoffice-api.company.move-targets.list"
@@ -233,6 +234,18 @@
       "required": ["tenantId", "targetGroup", "reason"],
       "additionalProperties": false,
       "description": "Company the operator moves, the shard group it moves to and why."
+    },
+    "DeleteCompanyRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "reason"],
+      "additionalProperties": false,
+      "description": "Suspended company the operator closes for good, and why."
     },
     "ListCompanyMoveTargetsRequest": {
       "type": "object",
@@ -824,6 +837,40 @@
       ],
       "access": { "kind": "authenticated", "platformRoles": ["super_admin"] },
       "description": "Moves a company to another shard group with a reason for the move log."
+    },
+    {
+      "name": "deleteCompany",
+      "id": "backoffice-api.company.delete",
+      "method": "POST",
+      "path": "/v1/companies/{tenantId}/delete",
+      "version": 1,
+      "pathParams": ["tenantId"],
+      "requestLocation": "body",
+      "queryParams": [],
+      "request": { "$ref": "#/schemas/DeleteCompanyRequest" },
+      "response": {
+        "$ref": "../../identity/export/contract.json#/schemas/TenantDeletionLaunch"
+      },
+      "successStatus": 200,
+      "errors": [
+        "IDENTITY.SESSION.REVOKED",
+        "IDENTITY.SESSION.EXPIRED",
+        "IDENTITY.TOKEN.REVOKED",
+        "IDENTITY.USER.SUSPENDED",
+        "IDENTITY.TENANT.SUSPENDED",
+        "IDENTITY.TOKEN.STALE_PERMISSIONS",
+        "PLATFORM.AUTH.FORBIDDEN",
+        "PLATFORM.RESOURCE.NOT_FOUND",
+        "PLATFORM.DEPENDENCY.UNAVAILABLE",
+        "IDENTITY.MFA.STEP_UP_REQUIRED",
+        "PLATFORM.CONFLICT.VERSION_MISMATCH"
+      ],
+      "access": {
+        "kind": "authenticated",
+        "platformRoles": ["super_admin"],
+        "mfaMaxAgeMinutes": 10
+      },
+      "description": "Closes a suspended company for good with a reason."
     },
     {
       "name": "listCompanyMoveTargets",

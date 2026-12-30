@@ -16,8 +16,9 @@ import { TenantRepository } from '../ports/tenant.repository.ts';
 import type { Tenant } from '../domain/tenant.ts';
 
 /**
- * Activates, deactivates, suspends, reactivates and discards tenants. Suspending writes `auth:epoch:tenant:{id}` with
- * `suspended`, so every service rejects the tokens of the tenant without asking identity.
+ * Activates, deactivates, suspends, reactivates and discards tenants, and walks a suspended one through its deletion.
+ * Suspending writes `auth:epoch:tenant:{id}` with `suspended`, so every service rejects the tokens of the tenant without
+ * asking identity; a tenant being deleted keeps that epoch.
  */
 @Injectable()
 export class ChangeTenantStatusUseCase {
@@ -115,6 +116,87 @@ export class ChangeTenantStatusUseCase {
       suspended: false,
     });
     return result;
+  }
+
+  /**
+   * Checks that a tenant can close for good: a suspended organization whose members homed in it belong to no other
+   * tenant, since identity erases them with it.
+   * @param tenantId Tenant.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_CLOSABLE` if it is not a suspended organization.
+   * @throws IdentityError `IDENTITY.TENANT.MEMBERS_SHARED` if some of its members belong to other tenants too.
+   */
+  async assertClosable(tenantId: string): Promise<void> {
+    const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
+    if (tenant === null) {
+      throw new IdentityError(IdentityErrorCode.TenantNotFound);
+    }
+    if (!tenant.isClosable()) {
+      throw new IdentityError(IdentityErrorCode.TenantNotClosable);
+    }
+    const shared = await this.access.sharedMembers(tenantId);
+    if (shared > 0) {
+      throw new IdentityError(
+        IdentityErrorCode.TenantMembersShared,
+        'Members of the tenant belong to other tenants',
+        { shared },
+      );
+    }
+  }
+
+  /**
+   * Marks a suspended tenant as being deleted, after checking it can close.
+   * @param tenantId Tenant.
+   * @param reason Why it closes, kept on the tenant and in its audit log, or `null`.
+   * @returns Its resulting status.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND`, `IDENTITY.TENANT.NOT_CLOSABLE` or
+   *   `IDENTITY.TENANT.MEMBERS_SHARED`, as `assertClosable`.
+   */
+  async beginDeletion(
+    tenantId: string,
+    reason: string | null = null,
+  ): Promise<TenantRpcResult> {
+    await this.assertClosable(tenantId);
+    return this.change(tenantId, async (tenant) => {
+      if (tenant.beginDeletion(reason)) {
+        await this.tenants.forTenant(tenantId).update(tenant);
+      }
+    });
+  }
+
+  /**
+   * Returns a tenant being deleted to suspended, the reversal of `beginDeletion`.
+   * @param tenantId Tenant.
+   * @returns Its resulting status.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
+   */
+  cancelDeletion(tenantId: string): Promise<TenantRpcResult> {
+    return this.change(tenantId, async (tenant) => {
+      if (tenant.cancelDeletion()) {
+        await this.tenants.forTenant(tenantId).update(tenant);
+      }
+    });
+  }
+
+  /**
+   * Removes a tenant being deleted from the tenant lists of its members and frees its slug, right before every service
+   * erases it. Repeating it changes nothing; once the tenant is gone it answers `Deleting`.
+   * @param tenantId Tenant being deleted.
+   * @returns Its status.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_CLOSABLE` if it is not being deleted.
+   */
+  async detach(tenantId: string): Promise<TenantRpcResult> {
+    const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
+    if (tenant === null) {
+      return { tenantId, status: TenantLifecycle.Deleting };
+    }
+    const state = tenant.snapshot();
+    if (state.status !== TenantLifecycle.Deleting) {
+      throw new IdentityError(IdentityErrorCode.TenantNotClosable);
+    }
+    await this.access.discardTenant(tenantId);
+    await this.directory.release(state.slug, tenantId);
+    return { tenantId, status: state.status };
   }
 
   /**

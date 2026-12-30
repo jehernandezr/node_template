@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { SagaLogConnection } from '@apps/sagas/engine';
 import { SagaEngineModule } from '@apps/sagas/engine/nest';
 import { DeleteAccountSaga } from './delete-account/delete-account.saga.ts';
+import { DeleteTenantSaga } from './delete-tenant/delete-tenant.saga.ts';
 import { EngineSagaRequests } from './engine-saga-requests.ts';
 import { MoveTenantSaga } from './move-tenant/move-tenant.saga.ts';
 import { SagaRequests } from './saga-requests.ts';
@@ -14,7 +15,12 @@ import { TenantOnboardingSaga } from './tenant-onboarding/tenant-onboarding.saga
 @Module({
   imports: [
     SagaEngineModule.forRoot({
-      sagas: [TenantOnboardingSaga, DeleteAccountSaga, MoveTenantSaga],
+      sagas: [
+        TenantOnboardingSaga,
+        DeleteAccountSaga,
+        MoveTenantSaga,
+        DeleteTenantSaga,
+      ],
       log: SagaLogConnection.Configured,
     }),
   ],

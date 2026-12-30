@@ -9,7 +9,8 @@
       "values": [
         { "name": "TenantOnboarding", "value": "identity.tenant-onboarding" },
         { "name": "DeleteAccount", "value": "identity.delete-account" },
-        { "name": "MoveTenant", "value": "identity.move-tenant" }
+        { "name": "MoveTenant", "value": "identity.move-tenant" },
+        { "name": "DeleteTenant", "value": "identity.delete-tenant" }
       ]
     },
     "SagasRpc": {
@@ -90,7 +91,8 @@
       "enum": [
         "identity.tenant-onboarding",
         "identity.delete-account",
-        "identity.move-tenant"
+        "identity.move-tenant",
+        "identity.delete-tenant"
       ],
       "description": "Saga the platform runs."
     },

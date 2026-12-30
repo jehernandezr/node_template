@@ -317,6 +317,14 @@
         { "name": "TenantSlugTaken", "value": "IDENTITY.TENANT.SLUG_TAKEN" },
         { "name": "TenantNotMember", "value": "IDENTITY.TENANT.NOT_MEMBER" },
         {
+          "name": "TenantNotClosable",
+          "value": "IDENTITY.TENANT.NOT_CLOSABLE"
+        },
+        {
+          "name": "TenantMembersShared",
+          "value": "IDENTITY.TENANT.MEMBERS_SHARED"
+        },
+        {
           "name": "TenantMoveNotMovable",
           "value": "IDENTITY.TENANT_MOVE.NOT_MOVABLE"
         },
@@ -752,6 +760,16 @@
           "name": "ReactivateTenant",
           "value": "identity.tenants.reactivate.v1"
         },
+        { "name": "DeleteTenant", "value": "identity.tenants.delete.v1" },
+        {
+          "name": "BeginTenantDeletion",
+          "value": "identity.tenants.begin-deletion.v1"
+        },
+        {
+          "name": "CancelTenantDeletion",
+          "value": "identity.tenants.cancel-deletion.v1"
+        },
+        { "name": "DetachTenant", "value": "identity.tenants.detach.v1" },
         {
           "name": "AuthenticateApiKey",
           "value": "identity.api-keys.authenticate.v1"
@@ -2481,6 +2499,32 @@
       "required": ["tenantId"],
       "additionalProperties": false,
       "description": "Suspends a tenant and revokes its tokens."
+    },
+    "DeleteTenantInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "requestedBy": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["tenantId", "requestedBy", "reason"],
+      "additionalProperties": false,
+      "description": "Closes a company for good, which an operator asks for."
+    },
+    "TenantDeletionLaunch": {
+      "type": "object",
+      "properties": {
+        "erasureId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "sagaId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["erasureId", "sagaId"],
+      "description": "A started tenant deletion: the erasure every service runs and the saga that drives it."
     },
     "MemberSummary": {
       "type": "object",
@@ -7670,6 +7714,69 @@
       "description": "Suspends a tenant and revokes its tokens."
     },
     {
+      "name": "deleteTenant",
+      "id": "identity.tenants.delete.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/DeleteTenantInput" },
+      "output": { "$ref": "#/schemas/TenantDeletionLaunch" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "It starts the DeleteTenant saga, which undoes its own steps until the erasure begins and is forward-only after.",
+      "errors": [
+        "IDENTITY.TENANT.NOT_FOUND",
+        "IDENTITY.TENANT.NOT_CLOSABLE",
+        "IDENTITY.TENANT.MEMBERS_SHARED"
+      ],
+      "timeoutMs": 5000,
+      "description": "Starts closing a suspended company for good."
+    },
+    {
+      "name": "beginTenantDeletion",
+      "id": "identity.tenants.begin-deletion.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/SuspendTenantInput" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "identity.tenants.cancel-deletion.v1",
+      "errors": [
+        "IDENTITY.TENANT.NOT_FOUND",
+        "IDENTITY.TENANT.NOT_CLOSABLE",
+        "IDENTITY.TENANT.MEMBERS_SHARED"
+      ],
+      "timeoutMs": 5000,
+      "description": "Marks a suspended company as being deleted."
+    },
+    {
+      "name": "cancelTenantDeletion",
+      "id": "identity.tenants.cancel-deletion.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as compensation of the start of a deletion, before any data is erased: the tenant is suspended again.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Returns a company being deleted to suspended."
+    },
+    {
+      "name": "detachTenant",
+      "id": "identity.tenants.detach.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "output": { "$ref": "#/schemas/TenantRpcResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "A forward-only step of the deletion saga, right before the erasure: it is retried until completed.",
+      "errors": [],
+      "timeoutMs": 5000,
+      "description": "Removes a closing company from its members and frees its slug."
+    },
+    {
       "name": "listTenants",
       "id": "identity.tenants.list.v1",
       "version": 1,
@@ -8615,6 +8722,24 @@
         "audience": "public",
         "messageKey": "error_identity_tenant_not_member",
         "description": "You are not a member of that tenant."
+      },
+      {
+        "name": "TenantNotClosable",
+        "code": "IDENTITY.TENANT.NOT_CLOSABLE",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_identity_tenant_not_closable",
+        "description": "Only a suspended organization tenant can be closed for good."
+      },
+      {
+        "name": "TenantMembersShared",
+        "code": "IDENTITY.TENANT.MEMBERS_SHARED",
+        "httpStatus": 409,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_identity_tenant_members_shared",
+        "description": "Users whose home is the tenant belong to other tenants too; they must leave them before it closes. The details carry how many."
       },
       {
         "name": "TenantMoveNotMovable",

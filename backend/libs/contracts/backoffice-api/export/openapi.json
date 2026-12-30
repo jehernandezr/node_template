@@ -356,6 +356,65 @@
         "x-permissions": []
       }
     },
+    "/v1/companies/{tenantId}/delete": {
+      "post": {
+        "callId": "backoffice-api.company.delete",
+        "description": "Closes a suspended company for good with a reason.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../identity/export/openapi.json#/components/schemas/TenantDeletionLaunch"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem Details with one of these codes: IDENTITY.SESSION.REVOKED, IDENTITY.SESSION.EXPIRED, IDENTITY.TOKEN.REVOKED, IDENTITY.USER.SUSPENDED, IDENTITY.TENANT.SUSPENDED, IDENTITY.TOKEN.STALE_PERMISSIONS, PLATFORM.AUTH.FORBIDDEN, PLATFORM.RESOURCE.NOT_FOUND, PLATFORM.DEPENDENCY.UNAVAILABLE, IDENTITY.MFA.STEP_UP_REQUIRED, PLATFORM.CONFLICT.VERSION_MISMATCH.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../platform/export/openapi.json#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-error-codes": [
+          "IDENTITY.SESSION.REVOKED",
+          "IDENTITY.SESSION.EXPIRED",
+          "IDENTITY.TOKEN.REVOKED",
+          "IDENTITY.USER.SUSPENDED",
+          "IDENTITY.TENANT.SUSPENDED",
+          "IDENTITY.TOKEN.STALE_PERMISSIONS",
+          "PLATFORM.AUTH.FORBIDDEN",
+          "PLATFORM.RESOURCE.NOT_FOUND",
+          "PLATFORM.DEPENDENCY.UNAVAILABLE",
+          "IDENTITY.MFA.STEP_UP_REQUIRED",
+          "PLATFORM.CONFLICT.VERSION_MISMATCH"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DeleteCompanyRequest" }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "x-permissions": []
+      }
+    },
     "/v1/companies/{tenantId}/move-targets": {
       "get": {
         "callId": "backoffice-api.company.move-targets.list",
@@ -1604,6 +1663,18 @@
         "required": ["tenantId", "targetGroup", "reason"],
         "additionalProperties": false,
         "description": "Company the operator moves, the shard group it moves to and why."
+      },
+      "DeleteCompanyRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "required": ["tenantId", "reason"],
+        "additionalProperties": false,
+        "description": "Suspended company the operator closes for good, and why."
       },
       "ListCompanyMoveTargetsRequest": {
         "type": "object",

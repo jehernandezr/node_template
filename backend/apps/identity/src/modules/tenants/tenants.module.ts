@@ -11,6 +11,7 @@ import {
 } from '@platform/tenant-move';
 import { ApplyBillingStandingUseCase } from './application/apply-billing-standing.use-case.ts';
 import { ChangeTenantStatusUseCase } from './application/change-tenant-status.use-case.ts';
+import { StartTenantDeletionUseCase } from './application/start-tenant-deletion.use-case.ts';
 import { ListTenantsUseCase } from './application/list-tenants.use-case.ts';
 import { ListMyTenantsUseCase } from './application/list-my-tenants.use-case.ts';
 import { ProvisionTenantUseCase } from './application/provision-tenant.use-case.ts';
@@ -70,6 +71,7 @@ import { SagaRequestsModule } from '../../shared/sagas/saga-requests.module.ts';
     TenantDirectoryEntryFactory,
     ProvisionTenantUseCase,
     ChangeTenantStatusUseCase,
+    StartTenantDeletionUseCase,
     ApplyBillingStandingUseCase,
     UpdateTenantUseCase,
     ListMyTenantsUseCase,

@@ -153,6 +153,31 @@ export class TenantAccessSetup {
   }
 
   /**
+   * How many members whose home is the tenant also belong to another tenant: their account outlives the tenant, so it
+   * cannot close while they do.
+   * @param tenantId Closing tenant.
+   * @returns How many members are shared.
+   */
+  async sharedMembers(tenantId: string): Promise<number> {
+    const memberships = await this.tenantAccess
+      .forTenant(tenantId)
+      .listMemberships();
+    let shared = 0;
+    for (const membership of memberships) {
+      if (membership.homeTenantId !== tenantId) {
+        continue;
+      }
+      const tenants = await this.userAccess
+        .forUser({ userId: membership.userId, homeTenantId: tenantId })
+        .listTenants(membership.userId);
+      if (tenants.some((tenant) => tenant.tenantId !== tenantId)) {
+        shared += 1;
+      }
+    }
+    return shared;
+  }
+
+  /**
    * Deletes the whole access of a tenant that is being discarded: first the projections of its members,
    * then its memberships, groups, roles and versions. Repeating it after a partial run finishes the job.
    * @param tenantId Discarded tenant.
