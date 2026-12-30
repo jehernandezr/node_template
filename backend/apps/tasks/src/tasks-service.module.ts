@@ -19,7 +19,7 @@ import {
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
 import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.ts';
-import { LoggedAiUsage } from './modules/tasks/adapters/logged-ai-usage.ts';
+import { MeteredAiUsage } from './modules/tasks/adapters/metered-ai-usage.ts';
 import { TasksModule } from './modules/tasks/tasks.module.ts';
 // generated:modules:imports
 
@@ -41,7 +41,7 @@ import { TasksModule } from './modules/tasks/tasks.module.ts';
       counters: ValkeyUsageCounterStore,
     }),
     QuotasModule,
-    AiModule.forRoot({ usage: LoggedAiUsage }),
+    AiModule.forRoot({ usage: MeteredAiUsage }),
     TasksModule,
     TenantMoveModule.forFeature({
       rpcs: TasksTenantMoveRpcs,

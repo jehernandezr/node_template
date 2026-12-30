@@ -39,6 +39,9 @@ class BillingLocalizationsEs extends BillingLocalizations {
   String get quotaStorageGb => 'Almacenamiento (GB)';
 
   @override
+  String get quotaAiTokens => 'Tokens de IA';
+
+  @override
   String get noQuotas => 'Este plan no tiene cuotas medidas.';
 
   @override

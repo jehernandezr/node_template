@@ -12,6 +12,7 @@ export class UsageAggregations {
     [UsageMetric.Users]: UsageAggregation.users,
     [UsageMetric.ApiCalls]: UsageAggregation.apiCalls,
     [UsageMetric.StorageGb]: UsageAggregation.storageGb,
+    [UsageMetric.AiTokens]: UsageAggregation.aiTokens,
   };
 
   /**

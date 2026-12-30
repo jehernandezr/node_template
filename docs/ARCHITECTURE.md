@@ -771,8 +771,8 @@ export class CreateTaskTool extends AiTool<CreateTaskInput> {
 
 **Costs and limits**
 
-- Each call hands its input, output and cache tokens to the service's `AiUsageRecorder`, by tenant, user, model and purpose (the prompt id and version); the service's adapter publishes them as `BillingEvent.UsageRecorded`.
-- Quotas per plan with entitlements (`Feature.AiAssistant`, `Quota.AiTokensMonthly`) and per-user limits.
+- Each call hands its input, output and cache tokens to the service's `AiUsageRecorder`, by tenant, user, model and purpose (the prompt id and version). The sample assistant's `MeteredAiUsage` counts the input and output tokens as the `ai_tokens` metric through `UsageRecorder`, so they reach billing with the next usage flush; cache tokens are left out, since the provider bills them at a fraction of an input token.
+- Quotas per plan with entitlements: `ai_tokens` adds up over the period, so a plan limits it like `api_calls` or prices it per unit. Per-user limits are not built.
 - Provider prompt caching: stable tools and system prompt go first.
 - Bulk work goes through the `LlmBatches` port: `AnthropicLlmBatches` sends the requests to the Message Batches API, which answers within a day at half the price (without the server fallback, which a batch does not take), and `ScriptedLlmBatches` answers at once for local runs. A long job submits, keeps the batch id in its checkpoint and reads the results when the batch ended.
 

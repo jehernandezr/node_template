@@ -33,6 +33,7 @@ describe('billing enums and aggregation', () => {
       'users',
       'api_calls',
       'storage_gb',
+      'ai_tokens',
     ]);
     expect(Object.values(SubscriptionStatus)).toEqual([
       'trialing',
@@ -49,11 +50,12 @@ describe('billing enums and aggregation', () => {
     expect(Object.values(PlanPeriodicity)).toEqual(['monthly', 'annual']);
   });
 
-  it('aggregates users and storage by maximum and api calls by sum', () => {
+  it('aggregates users and storage by maximum and api calls and AI tokens by sum', () => {
     expect(UsageAggregation).toEqual({
       users: UsageAggregationKind.Max,
       apiCalls: UsageAggregationKind.Sum,
       storageGb: UsageAggregationKind.Max,
+      aiTokens: UsageAggregationKind.Sum,
     });
   });
 });

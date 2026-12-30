@@ -27,4 +27,5 @@ abstract final class UsageAggregation {
   static const String users = 'max';
   static const String apiCalls = 'sum';
   static const String storageGb = 'max';
+  static const String aiTokens = 'sum';
 }

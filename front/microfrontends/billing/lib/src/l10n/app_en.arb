@@ -10,6 +10,7 @@
   "quotaUsers": "Users",
   "quotaApiCalls": "API calls",
   "quotaStorageGb": "Storage (GB)",
+  "quotaAiTokens": "AI tokens",
   "noQuotas": "This plan has no metered quotas.",
 
   "changePlan": "Change plan",
