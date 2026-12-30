@@ -2,11 +2,7 @@ import { billingContract } from '@contracts/billing';
 import { identityContract } from '@contracts/identity';
 import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { TasksServiceModule } from './tasks-service.module.ts';
 import { TASKS_CALLEES } from './shared/constants/tasks-callees.constants.ts';
 import { tasksConfigSchema, type TasksConfig } from './tasks.config.ts';
@@ -32,7 +28,6 @@ export const tasksService: ServiceDefinition<TasksConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(TASKS_CALLEES).settings(config, context),
   },

@@ -16,8 +16,6 @@ export enum IdentityCacheKey {
   LockoutIp = 'lockout-ip',
   LockoutEpoch = 'lockout-epoch',
   ApiKeyUsage = 'api-key-usage',
-  MfaRecovery = 'mfa-recovery',
-  TotpEnrollment = 'totp-enrollment',
   CustomerPhoneCode = 'customer-phone-code',
   CustomerPhoneCodeRate = 'customer-phone-code-rate',
   SocialNonce = 'social-nonce',

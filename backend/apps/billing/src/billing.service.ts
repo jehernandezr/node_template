@@ -2,11 +2,7 @@ import { billingContract } from '@contracts/billing';
 import { filesContract } from '@contracts/files';
 import { identityContract } from '@contracts/identity';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { BillingServiceModule } from './billing-service.module.ts';
 import { BILLING_CALLEES } from './shared/constants/billing-callees.constants.ts';
 import { billingConfigSchema, type BillingConfig } from './billing.config.ts';
@@ -39,7 +35,6 @@ export const billingService: ServiceDefinition<BillingConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(BILLING_CALLEES).settings(config, context),
   },

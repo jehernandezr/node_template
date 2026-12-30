@@ -3,7 +3,6 @@ import { identityContract } from '@contracts/identity';
 import { sagasContract } from '@contracts/sagas';
 import { __nameCamel__Contract } from '@contracts/__name__';
 import {
-  ServiceInternalTransport,
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
@@ -33,7 +32,6 @@ export const __nameCamel__Service: ServiceDefinition<__Name__Config> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(__NAME___CALLEES).settings(config, context),
   },

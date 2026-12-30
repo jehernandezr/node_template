@@ -4,11 +4,7 @@ import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
 import { sagasContract } from '@contracts/sagas';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { NotificationsServiceModule } from './notifications-service.module.ts';
 import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.ts';
 import {
@@ -48,7 +44,6 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(NOTIFICATIONS_CALLEES).settings(config, context),
   },

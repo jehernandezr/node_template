@@ -4,11 +4,7 @@ import { identityContract } from '@contracts/identity';
 import { sagasContract } from '@contracts/sagas';
 import { tasksContract } from '@contracts/tasks';
 import { webhooksContract } from '@contracts/webhooks';
-import {
-  ServiceInternalTransport,
-  SignedInternalHttp,
-  type ServiceDefinition,
-} from '@platform/service';
+import { SignedInternalHttp, type ServiceDefinition } from '@platform/service';
 import { WebhooksServiceModule } from './webhooks-service.module.ts';
 import { WEBHOOKS_CALLEES } from './shared/constants/webhooks-callees.constants.ts';
 import {
@@ -43,7 +39,6 @@ export const webhooksService: ServiceDefinition<WebhooksConfig> = {
     },
   },
   internalApi: {
-    transport: ServiceInternalTransport.Http,
     http: (config, context) =>
       new SignedInternalHttp(WEBHOOKS_CALLEES).settings(config, context),
   },

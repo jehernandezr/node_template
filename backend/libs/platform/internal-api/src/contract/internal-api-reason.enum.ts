@@ -1,6 +1,5 @@
 /** Reasons the internal API puts in results that are not a success. */
 export enum InternalApiReason {
-  InvalidInput = 'invalid-input',
   InvalidOutput = 'invalid-output',
   UnknownCall = 'unknown-call',
   UndeclaredError = 'undeclared-error',

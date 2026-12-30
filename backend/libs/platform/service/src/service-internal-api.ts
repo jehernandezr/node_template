@@ -7,14 +7,6 @@ import type {
   InternalRequestSigner,
 } from '@platform/internal-api';
 
-/** How an internal RPC reaches the owner of the call. */
-export enum ServiceInternalTransport {
-  /** Straight to the router of the same process: local mode and test mode. */
-  InProcess = 'in-process',
-  /** Over signed HTTP to another process. */
-  Http = 'http',
-}
-
 /** Data of the internal API HTTP transport; it comes from the validated configuration. */
 export interface ServiceInternalHttpSettings {
   /** Base URL per service name. */
@@ -56,12 +48,11 @@ export interface ServiceInternalHttpContext {
 
 /** How the service declares its internal API. */
 export interface ServiceInternalApi {
-  readonly transport: ServiceInternalTransport;
   /**
-   * Required with `ServiceInternalTransport.Http`; it also authenticates incoming calls. The service
-   * chooses its signer here according to `INTERNAL_API_SIGNER`.
+   * The signed HTTP transport, which also authenticates incoming calls. The service chooses its signer here
+   * according to `INTERNAL_API_SIGNER`. A service without `internalApi` calls the router of its own process.
    */
-  readonly http?: (
+  readonly http: (
     config: AppConfig,
     context: ServiceInternalHttpContext,
   ) => ServiceInternalHttpSettings;

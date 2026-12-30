@@ -15,7 +15,6 @@ import {
 } from '@platform/internal-api/nest';
 import { Clock } from '@platform/kernel';
 import type { ServiceDefinition } from '../../service-definition.ts';
-import { ServiceInternalTransport } from '../../service-internal-api.ts';
 import type { RuntimeAdapters } from './platform-runtime-options.ts';
 
 /**
@@ -46,9 +45,9 @@ export class InternalApiCapability {
     const resolveHttp = this.definition.internalApi?.http;
     const extras = {
       transport:
-        this.definition.internalApi?.transport === ServiceInternalTransport.Http
-          ? InternalTransportKind.Http
-          : InternalTransportKind.InProcess,
+        resolveHttp === undefined
+          ? InternalTransportKind.InProcess
+          : InternalTransportKind.Http,
       ...this.idempotency(),
     };
     if (resolveHttp === undefined) {
