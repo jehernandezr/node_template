@@ -13,6 +13,7 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
   final List<(String, CompanyStatusChange, String)> statusChanges = [];
   final List<(String, String, SagaManualAction, String)> interventions = [];
   final List<(String, String, String)> moves = [];
+  final List<(String, String)> closes = [];
   List<CompanyMoveTarget> targets = const [
     CompanyMoveTarget(group: 'sa-group-1', region: 'sa-east-1'),
   ];
@@ -81,6 +82,14 @@ final class FixedCompanyConsoleRepository implements CompanyConsoleRepository {
     final failure = error;
     if (failure != null) throw failure;
     return 'move-saga';
+  }
+
+  @override
+  Future<String> close(String tenantId, {required String reason}) async {
+    closes.add((tenantId, reason));
+    final failure = error;
+    if (failure != null) throw failure;
+    return 'delete-saga';
   }
 
   @override

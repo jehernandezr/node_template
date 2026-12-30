@@ -16,7 +16,8 @@ import 'reason_dialog.dart';
 /// service, unsettled sagas and billing. A panel the operator's role cannot see
 /// is not shown. An operator who may act suspends or reactivates the company
 /// and retries, compensates or resolves a saga that waits for a person; a
-/// super admin also moves it to another shard group.
+/// super admin also moves it to another shard group and closes a suspended
+/// one for good.
 class CompanyConsoleSection extends StatelessWidget {
   /// Console of [tenantId] read from [repository].
   const CompanyConsoleSection({
@@ -176,9 +177,14 @@ class _CompanyPanel extends StatelessWidget {
               child: _StatusAction(status: status, controller: controller),
             ),
             AccessGate(
-              rule: BackofficeAccess.companyMove,
+              rule: BackofficeAccess.companyLifecycle,
               child: _MoveAction(controller: controller),
             ),
+            if (status == TenantStatus.suspended)
+              AccessGate(
+                rule: BackofficeAccess.companyLifecycle,
+                child: _CloseAction(controller: controller),
+              ),
           ],
         ),
       ],
@@ -270,6 +276,38 @@ class _MoveAction extends StatelessWidget {
       context,
       result,
       success: BackofficeLocalizations.of(context).companyMoveStarted,
+    );
+  }
+}
+
+class _CloseAction extends StatelessWidget {
+  const _CloseAction({required this.controller});
+
+  final CompanyConsoleController controller;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: OutlinedButton(
+      key: const Key('company-close'),
+      onPressed: controller.isBusy ? null : () => _run(context),
+      child: Text(BackofficeLocalizations.of(context).companyClose),
+    ),
+  );
+
+  Future<void> _run(BuildContext context) async {
+    final l10n = BackofficeLocalizations.of(context);
+    final reason = await context.showLocalizedDialog<String>(
+      builder: (_) =>
+          ReasonDialog(title: l10n.companyClose, help: l10n.companyCloseHelp),
+    );
+    if (reason == null || !context.mounted) return;
+    final result = await controller.close(reason);
+    if (!context.mounted) return;
+    showActionResult(
+      context,
+      result,
+      success: BackofficeLocalizations.of(context).companyCloseStarted,
     );
   }
 }

@@ -128,6 +128,27 @@ void main() {
       expect(repository.requested, ['t-001', 't-001']);
     });
 
+    test(
+      'closes the company with the reason and reloads the console',
+      () async {
+        final repository = FixedCompanyConsoleRepository(
+          const CompanyConsole(tenantId: 't-003'),
+        );
+        final controller = CompanyConsoleController(
+          repository,
+          tenantId: 't-003',
+        );
+        addTearDown(controller.dispose);
+        await controller.start();
+
+        final started = await controller.close('Contract ended');
+
+        expect((started as ActionSucceeded<String>).value, 'delete-saga');
+        expect(repository.closes, [('t-003', 'Contract ended')]);
+        expect(repository.requested, ['t-003', 't-003']);
+      },
+    );
+
     test('a refused move keeps the console as it was', () async {
       final repository = FixedCompanyConsoleRepository(
         const CompanyConsole(tenantId: 't-001'),

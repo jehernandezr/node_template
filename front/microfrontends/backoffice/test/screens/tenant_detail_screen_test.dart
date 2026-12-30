@@ -124,6 +124,48 @@ void main() {
       expect(after.sagas!.expand((s) => s.sagas).single.type, 'tenant-move');
     });
 
+    testWidgets('a super admin closes a suspended company for good', (
+      tester,
+    ) async {
+      final console = FakeCompanyConsoleRepository(behavior: behavior);
+      await harness.pump(
+        tester,
+        location: '/backoffice/tenants/t-003',
+        repository: repo,
+        consoleRepository: console,
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('company-close')));
+      await tester.tap(find.byKey(const Key('company-close')));
+      await tester.pumpAndSettle();
+      expect(find.text(_es.companyCloseHelp), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('reason-field')),
+        'Contract ended',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('reason-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_es.companyCloseStarted), findsOneWidget);
+      expect(find.byKey(const Key('company-close')), findsNothing);
+      final after = await console.console('t-003');
+      expect(after.company?.status, TenantStatus.deleting);
+      expect(after.sagas!.expand((s) => s.sagas).single.type, 'delete-tenant');
+    });
+
+    testWidgets('an active company offers no closing', (tester) async {
+      await harness.pump(
+        tester,
+        location: '/backoffice/tenants/t-001',
+        repository: repo,
+        consoleRepository: FakeCompanyConsoleRepository(behavior: behavior),
+      );
+
+      expect(find.byKey(const Key('company-move')), findsOneWidget);
+      expect(find.byKey(const Key('company-close')), findsNothing);
+    });
+
     testWidgets('support sees the status change and not the move', (
       tester,
     ) async {

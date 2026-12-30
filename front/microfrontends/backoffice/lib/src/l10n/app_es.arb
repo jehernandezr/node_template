@@ -346,6 +346,9 @@
   },
   "companyMoveNoTargets": "No hay otro grupo de shards al que mover esta empresa.",
   "companyMoveStarted": "Traslado iniciado. Síguelo en las sagas de la empresa.",
+  "companyClose": "Cerrar definitivamente",
+  "companyCloseHelp": "Cada servicio borra la empresa y el acceso de sus miembros. Las facturas quedan archivadas y los registros legales, bloqueados. No se puede deshacer.",
+  "companyCloseStarted": "Cierre iniciado. Síguelo en las sagas de la empresa.",
   "consoleCompanyLine": "{slug} · {region}",
   "@consoleCompanyLine": {
     "placeholders": {

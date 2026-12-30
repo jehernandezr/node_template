@@ -150,6 +150,25 @@ void main() {
     });
   });
 
+  test('closes the company with the reason', () async {
+    const erasureId = '0193f1c2-0000-7000-8000-0000000000d1';
+    const sagaId = '0193f1c2-0000-7000-8000-0000000000d2';
+    transport.json(200, {'erasureId': erasureId, 'sagaId': sagaId});
+
+    final started = await repository.close(
+      consoleTenantId,
+      reason: 'Contract ended',
+    );
+
+    expect(started, sagaId);
+    expect(transport.requests.single.method, 'POST');
+    expect(
+      transport.requests.single.uri.path,
+      '/v1/companies/$consoleTenantId/delete',
+    );
+    expect(transport.bodyOf(0), {'reason': 'Contract ended'});
+  });
+
   test('a refused request reaches the caller as an API error', () async {
     transport.problem(ProblemFixtures.withCode('IDENTITY.AUTH.FORBIDDEN'));
 

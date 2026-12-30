@@ -152,6 +152,9 @@ enum BackofficeOperation {
   /// Moving a company to another shard group.
   moveCompany,
 
+  /// Closing a suspended company for good.
+  closeCompany,
+
   /// Listing the scheduled jobs of every service.
   listScheduledJobs,
 

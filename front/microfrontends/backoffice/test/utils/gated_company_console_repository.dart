@@ -61,5 +61,9 @@ final class GatedCompanyConsoleRepository implements CompanyConsoleRepository {
   }) => _inner.move(tenantId, targetGroup, reason: reason);
 
   @override
+  Future<String> close(String tenantId, {required String reason}) =>
+      _inner.close(tenantId, reason: reason);
+
+  @override
   void dispose() => _inner.dispose();
 }

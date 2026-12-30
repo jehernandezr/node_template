@@ -60,4 +60,13 @@ abstract interface class CompanyConsoleRepository implements ScopedResource {
     String targetGroup, {
     required String reason,
   });
+
+  /// Starts closing the suspended company [tenantId] for good with the
+  /// operator's [reason]: every service erases it and billing keeps its
+  /// invoices archived. Returns the id of the saga that closes it.
+  ///
+  /// Throws an `ApiErrorException` with `PLATFORM.CONFLICT.VERSION_MISMATCH`
+  /// when the company is not suspended or its members belong to other
+  /// companies.
+  Future<String> close(String tenantId, {required String reason});
 }
