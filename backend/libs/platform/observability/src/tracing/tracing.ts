@@ -8,10 +8,22 @@ import {
   type Tracer,
 } from '@opentelemetry/api';
 import { ErrorDescriptor } from '@platform/kernel';
-import type { ActiveSpanIds } from '../context/active-span-ids.ts';
 import type { Redactor } from '../redaction/redactor.ts';
 import { SpanAttribute } from './span-attribute.enum.ts';
-import type { WithSpanOptions } from './with-span-options.ts';
+import type { Attributes } from '@opentelemetry/api';
+
+export interface WithSpanOptions {
+  readonly kind?: SpanKind;
+  /** Initial attributes. No secrets or personal data. */
+  readonly attributes?: Attributes;
+}
+
+/** Ids of the active OpenTelemetry span. */
+export interface ActiveSpanIds {
+  readonly traceId: string;
+  readonly spanId: string;
+  readonly sampled: boolean;
+}
 
 /** Platform's own spans over an injectable `Tracer`. A no-op without a registered SDK. */
 export class Tracing {

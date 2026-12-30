@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { TransactionHook } from '../../../ports/transaction/transaction-hook.ts';
+import type { TransactionHook } from '../../../ports/transaction/transaction-manager.ts';
 import { TransactionManager } from '../../../ports/transaction/transaction-manager.ts';
-import type { UnitOfWork } from '../../../ports/transaction/unit-of-work.ts';
+import type { UnitOfWork } from '../../../ports/transaction/transaction-manager.ts';
 
 /** In-memory unit of work: holds the effects until commit or rollback. */
 class InMemoryUnitOfWork implements UnitOfWork {

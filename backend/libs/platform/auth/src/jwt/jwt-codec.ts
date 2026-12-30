@@ -1,8 +1,15 @@
 import { sign, verify } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { AuthenticationError } from '../errors/authentication.error.ts';
-import type { AccessTokenHeader } from './access-token-header.ts';
 import type { ParsedJwt } from './parsed-jwt.ts';
+import type { JwtAlgorithm } from './jwt-algorithm.enum.ts';
+
+/** Access token header: `{ alg: 'ES256', typ: 'at+jwt', kid }`. */
+export interface AccessTokenHeader {
+  readonly alg: JwtAlgorithm;
+  readonly typ: string;
+  readonly kid: string;
+}
 
 /** Encodes, splits and signs compact JWTs with ES256 on `node:crypto`. Pure stateless utility. */
 export class JwtCodec {

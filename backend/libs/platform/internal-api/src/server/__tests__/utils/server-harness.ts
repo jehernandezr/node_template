@@ -1,6 +1,6 @@
 import { ClaimKeeper } from '../../claim-keeper.ts';
 import { CompensationTombstones } from '../../compensation-tombstones.ts';
-import type { ClaimKeeperOptions } from '../../claim-keeper-options.ts';
+import type { ClaimKeeperOptions } from '../../claim-keeper.ts';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,

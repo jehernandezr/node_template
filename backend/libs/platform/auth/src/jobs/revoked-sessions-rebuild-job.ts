@@ -6,7 +6,11 @@ import {
 } from '@platform/kernel';
 import type { AuthStateReader } from '../state/auth-state-reader.ts';
 import type { RevokedSessionRegistry } from '../state/revoked-session-registry.ts';
-import { AuthJob } from './auth-job.enum.ts';
+
+/** Names of the scheduled auth jobs. */
+export enum AuthJob {
+  RevokedSessionsRebuild = 'auth.revoked-sessions-rebuild',
+}
 
 /**
  * Rebuilds the revoked sessions Bloom filter from `auth:revoked-index`. It is not

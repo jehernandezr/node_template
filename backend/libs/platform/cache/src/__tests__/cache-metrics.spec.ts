@@ -3,7 +3,7 @@ import {
   MeasurementType,
 } from '@platform/observability/test-utils';
 import { CacheInvalidArgumentError } from '../errors/cache-invalid-argument.error.ts';
-import { CacheLookupResult } from '../cache-lookup-result.enum.ts';
+import { CacheLookupResult } from '../cache-metrics.ts';
 import { CacheMetrics } from '../cache-metrics.ts';
 
 describe('CacheMetrics', () => {

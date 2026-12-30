@@ -1,5 +1,5 @@
-import { JobScheduleKind } from '../job-schedule.ts';
-import type { JobSchedule } from '../job-schedule.ts';
+import { JobScheduleKind } from '../scheduled-job.ts';
+import type { JobSchedule } from '../scheduled-job.ts';
 import { ScheduledJob } from '../scheduled-job.ts';
 
 class SampleJob extends ScheduledJob {

@@ -1,8 +1,25 @@
 import { ErrorDescriptor } from '@platform/kernel';
 import type { MetricsPort } from '@platform/observability';
-import type { CacheLookupResult } from './cache-lookup-result.enum.ts';
-import { CacheMetricAttribute } from './cache-metric-attribute.enum.ts';
-import { CacheMetricName } from './cache-metric-name.enum.ts';
+
+/** Names of the `@platform/cache` metrics. */
+export enum CacheMetricName {
+  Errors = 'platform.cache.errors',
+  Lookups = 'platform.cache.lookups',
+}
+
+/** Attributes of the `@platform/cache` metrics. Their cardinality is low. */
+export enum CacheMetricAttribute {
+  Cache = 'cache',
+  Result = 'result',
+  ErrorCode = 'error.code',
+  ErrorName = 'error.name',
+}
+
+/** Result of a cache read. */
+export enum CacheLookupResult {
+  Hit = 'hit',
+  Miss = 'miss',
+}
 
 /** Publishes the `@platform/cache` metrics through the metrics port. */
 export class CacheMetrics {

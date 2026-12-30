@@ -6,7 +6,14 @@ import {
   type HealthReport,
 } from '@platform/kernel';
 import { DuplicateHealthCheckError } from '../errors/duplicate-health-check.error.ts';
-import type { HealthSummary } from './health-summary.ts';
+
+/** Result of checking all registered dependencies. */
+export interface HealthSummary {
+  /** The worst status of the dependencies: `Down` if any is down, `Degraded` if any is degraded, `Up` if there are none or all respond. */
+  readonly state: HealthState;
+  /** Report of each dependency by its `name`. */
+  readonly checks: Readonly<Record<string, HealthReport>>;
+}
 
 /**
  * Collects the dependencies that report their health. Each network adapter registers itself in its

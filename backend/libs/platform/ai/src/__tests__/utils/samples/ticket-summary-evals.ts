@@ -1,4 +1,4 @@
-import type { PromptEvalCase } from '../../../evals/prompt-eval-case.ts';
+import type { PromptEvalCase } from '../../../evals/prompt-eval-suite.ts';
 import { PromptEvalSuite } from '../../../evals/prompt-eval-suite.ts';
 import { TicketSummaryPrompt } from './ticket-summary-prompt.ts';
 

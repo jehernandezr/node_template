@@ -1,7 +1,7 @@
 export * from './enums.ts';
 export * from './errors/optimistic-lock.error.ts';
 export * from './errors/persistence-error.ts';
-export * from './errors/persistence-error-options.ts';
+export { type PersistenceErrorOptions } from './errors/persistence-error.ts';
 export * from './errors/persistence-error-translator.ts';
 export * from './errors/postgres-failure-classifier.ts';
 export * from './errors/postgres-failure-rule.ts';
@@ -14,7 +14,10 @@ export * from './catalog-data-source.ts';
 export * from './entity-queries.ts';
 export * from './config-instance-endpoint-resolver.ts';
 export * from './entity-manager-provider.ts';
-export * from './persistence-metric.enum.ts';
+export {
+  PersistenceMetric,
+  PersistenceMetricAttribute,
+} from './replica-runners.ts';
 export * from './replica-runners.ts';
 export * from './entity-registry.ts';
 export * from './migration-generator.ts';
@@ -37,8 +40,8 @@ export * from './user-shard-repository.ts';
 export * from './tenant-maintenance-session.ts';
 export * from './user-erasures.ts';
 export * from './user-erasure-cycle.ts';
-export * from './user-erasure-receipt.ts';
-export * from './user-restore-receipt.ts';
+export { type UserErasureReceipt } from './user-erasure-cycle.ts';
+export { type UserRestoreReceipt } from './user-erasure-cycle.ts';
 export * from './migrations/tenant-isolation-sql.ts';
 export * from './config/database.config.ts';
 export * from './config/database-config-keys.ts';
@@ -61,28 +64,32 @@ export * from './model/across-shards-result.ts';
 export * from './model/database-auth.enum.ts';
 export * from './model/database-endpoint.ts';
 export * from './model/database-kind.enum.ts';
-export * from './model/keyset-page.ts';
+export { type KeysetPage } from './tenant-isolated-repository.ts';
 export * from './model/database-set-definition.ts';
 export * from './model/database-target.ts';
-export * from './model/database-token-request.ts';
+export { type DatabaseTokenRequest } from './ports/database-token-provider.ts';
 export * from './model/entity-mapper.ts';
 export * from './model/instance-endpoints.ts';
-export * from './model/keyed-database-set-deps.ts';
+export { type KeyedDatabaseSetDeps } from './keyed-database-set.ts';
 export * from './model/manager-intent.enum.ts';
-export * from './model/manager-request.ts';
-export * from './model/migration-generate-request.ts';
-export * from './model/migration-report.ts';
+export { type ManagerRequest } from './entity-manager-provider.ts';
+export { type MigrationGenerateRequest } from './migration-generator.ts';
+export { type MigrationReport } from './sharded-migration-runner.ts';
 export * from './model/migration-statement.ts';
-export * from './model/persistence-feature-options.ts';
-export * from './model/persistence-module-options.ts';
-export * from './model/shard-connection.ts';
-export * from './model/shard-data-sources-options.ts';
+export {
+  type ShardedFeatureOptions,
+  type CatalogFeatureOptions,
+  type PersistenceFeatureOptions,
+} from './nest/persistence.module.ts';
+export { type PersistenceModuleOptions } from './nest/persistence.module.ts';
+export { type ShardConnection } from './across-shards.ts';
+export { type ShardDataSourcesOptions } from './shard-data-sources.ts';
 export * from './model/shard-failure.ts';
-export * from './model/shard-handle.ts';
+export { type ShardHandle } from './shard-resolver.ts';
 export * from './model/shard-location.ts';
-export * from './model/shard-request.ts';
+export { type ShardRequest } from './shard-resolver.ts';
 export * from './model/shard-target.ts';
-export * from './model/tenant-parent.ts';
+export { type TenantParent } from './tenant-write-fence.ts';
 export * from './model/shard-target-kind.enum.ts';
 export * from './model/transaction-session.ts';
 export * from './ports/data-source-factory.ts';

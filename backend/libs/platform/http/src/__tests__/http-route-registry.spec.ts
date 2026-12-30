@@ -7,7 +7,7 @@ import {
 } from '@contracts/platform';
 import { AuthMethod } from '../auth-method.enum.ts';
 import { HttpRouteRegistry } from '../http-route-registry.ts';
-import type { RegisteredEndpoint } from '../registered-endpoint.ts';
+import type { RegisteredEndpoint } from '../http-route-registry.ts';
 
 const listRoute = defineRoute({
   id: 'demo.items.list',

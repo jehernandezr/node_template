@@ -1,7 +1,7 @@
 import { StaticShardLister } from '@platform/persistence/test-utils';
 import { ShardRegistrationOutcome } from '@platform/sharding';
 import { ServiceErrorCode } from '../../../errors/service-error-code.enum.ts';
-import { MigrationTarget } from '../../../migration-target.enum.ts';
+import { MigrationTarget } from '../service-migrator.ts';
 import {
   InMemoryShardRegistry,
   ServiceDefinitionBuilder,
@@ -14,7 +14,7 @@ import { RecordingMigrationContext } from './utils/recording-migration-context.t
 import { FakeMigrationRunner } from './utils/fake-migration-runner.ts';
 import { MigrationRunnerCall } from './utils/migration-runner-call.enum.ts';
 import { RecordingConsole } from './utils/recording-console.ts';
-import { MigrateExitCode } from '../migrate-exit-code.enum.ts';
+import { MigrateExitCode } from '../service-migrator.ts';
 import { RecordingLogger } from '@platform/observability/test-utils';
 
 const CATALOG_REPORT = { database: 'catalog', applied: ['CatalogProbe'] };

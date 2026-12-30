@@ -5,8 +5,15 @@ import {
   type RpcOutcomeFactory,
 } from '@platform/primitives';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
-import type { RpcErrorContext } from './rpc-error-context.ts';
 import { RetryableOutcomeError } from './retryable-outcome.error.ts';
+
+/** What the error translator needs to know about the RPC that failed. */
+export interface RpcErrorContext {
+  /** Whether any attempt was sent. */
+  readonly started: boolean;
+  /** Caller's cancellation signal. */
+  readonly signal?: AbortSignal;
+}
 
 /** Converts what `ResilienceRegistry.execute` throws into the `RpcOutcome` of the RPC. */
 export class RpcErrorTranslator {

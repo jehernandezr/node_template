@@ -6,9 +6,16 @@ import {
   CircuitState,
   ConsecutiveCircuitBreaker,
 } from '@platform/resilience';
-import type { ValkeyCircuitListener } from './valkey-circuit-listener.ts';
 import type { ValkeyCircuitOptions } from './valkey-circuit-options.ts';
 import { ValkeyUnavailableError } from './valkey-unavailable.error.ts';
+
+/** Hears when Valkey stops and starts answering, as the circuit of every command sees it. */
+export interface ValkeyCircuitListener {
+  /** The circuit opened: commands fail at once until a trial succeeds. */
+  opened(): void;
+  /** A trial command succeeded after an outage and the circuit closed. */
+  closed(): void;
+}
 
 /**
  * Bounds every Valkey command with a deadline and a circuit breaker shared by all the adapters of a client, so an

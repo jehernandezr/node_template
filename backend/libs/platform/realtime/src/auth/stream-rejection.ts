@@ -1,6 +1,13 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { AuthenticationError } from '@platform/auth';
-import { StreamRejectionStatus } from './stream-rejection-status.enum.ts';
+
+/** HTTP status a refused stream answers with. */
+export enum StreamRejectionStatus {
+  Invalid = 400,
+  Unauthenticated = 401,
+  Forbidden = 403,
+  Unavailable = 503,
+}
 
 /**
  * Why a stream was refused, as the transports report it. A credential that is not valid answers 401, so the client

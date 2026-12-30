@@ -14,9 +14,42 @@ import type {
 import type { AiCallContext } from '../prompts/ai-call-context.ts';
 import type { AiUsageRecorder } from '../usage/ai-usage-recorder.ts';
 import type { AiUserBudget } from '../usage/ai-user-budget.ts';
-import type { AiConversation } from './ai-conversation.ts';
-import type { AiLoopOutcome } from './ai-loop-outcome.ts';
 import type { AiTool } from './ai-tool.ts';
+import type { AiEffort } from '../llm/ai-effort.enum.ts';
+import type { AiModel } from '../llm/ai-model.enum.ts';
+import type { LlmMessage } from '../llm/llm-types.ts';
+
+/** The model answered: its text and the whole conversation, to continue it later. */
+export interface AiLoopAnswer {
+  readonly answer: string;
+  readonly pending: null;
+  readonly messages: readonly LlmMessage[];
+}
+
+/**
+ * The model called a tool that needs the user's confirmation. The caller asks the user and passes the decision to
+ * `AiToolLoop.confirm` with these messages.
+ */
+export interface AiLoopPending {
+  readonly answer: null;
+  readonly pending: LlmToolCallBlock;
+  readonly messages: readonly LlmMessage[];
+}
+
+/** How a run of the tool loop ended. */
+export type AiLoopOutcome = AiLoopAnswer | AiLoopPending;
+
+/** What a tool loop runs: the model, its instructions, the tools it may call and the conversation so far. */
+export interface AiConversation {
+  readonly purpose: string;
+  readonly model: AiModel;
+  readonly system: string;
+  readonly tools: readonly AiTool[];
+  readonly messages: readonly LlmMessage[];
+  readonly effort?: AiEffort;
+  readonly maxTokens?: number;
+  readonly maxTurns?: number;
+}
 
 /**
  * Runs a conversation with tools: it calls the model, runs the tools it asks for and sends every result back in one

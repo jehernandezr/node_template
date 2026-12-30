@@ -1,4 +1,4 @@
-import type { ValkeyCircuitListener } from '../../../valkey-circuit-listener.ts';
+import type { ValkeyCircuitListener } from '../../../valkey-circuit.ts';
 
 /** Circuit listener that fails every time it is told something. */
 export class ThrowingCircuitListener implements ValkeyCircuitListener {

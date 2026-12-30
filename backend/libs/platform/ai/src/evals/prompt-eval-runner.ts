@@ -1,10 +1,22 @@
 import type { AiPrompts } from '../prompts/ai-prompts.ts';
 import type { AiCallContext } from '../prompts/ai-call-context.ts';
-import type {
-  PromptEvalFailure,
-  PromptEvalReport,
-} from './prompt-eval-report.ts';
 import type { PromptEvalSuite } from './prompt-eval-suite.ts';
+
+/** A case that did not pass: its name and why, from its check or from the call. */
+export interface PromptEvalFailure {
+  readonly caseName: string;
+  readonly reason: string;
+}
+
+/** The result of running a suite: the prompt version, how many cases passed and whether that reaches the minimum. */
+export interface PromptEvalReport {
+  readonly prompt: string;
+  readonly total: number;
+  readonly passed: number;
+  readonly passRate: number;
+  readonly ok: boolean;
+  readonly failures: readonly PromptEvalFailure[];
+}
 
 /**
  * Runs the cases of a `PromptEvalSuite` one after another through `AiPrompts`, so each output is validated by the

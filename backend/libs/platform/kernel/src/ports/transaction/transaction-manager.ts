@@ -1,6 +1,38 @@
-import type { TransactionHook } from './transaction-hook.ts';
-import type { TransactionOptions } from './transaction-options.ts';
-import type { UnitOfWork } from './unit-of-work.ts';
+/** Effect that runs after the commit (or the rollback). */
+export type TransactionHook = () => Promise<void> | void;
+
+/**
+ * Unit of work: an open transaction on a logical database. It does not expose
+ * the database session; the adapter that needs it (a repository, the
+ * outbox) takes it from its own `TransactionManager`.
+ */
+export interface UnitOfWork {
+  /** Name of the logical database (the shard) where the transaction lives. */
+  readonly database: string;
+  /**
+   * Registers an effect for after the commit: publishing events, invalidating
+   * cache, notifying another process. It runs outside the transaction, in
+   * registration order. If it fails, it is reported and does not undo the commit.
+   */
+  afterCommit(hook: TransactionHook): void;
+  /** Registers an effect that runs only if the transaction is rolled back. */
+  afterRollback(hook: TransactionHook): void;
+}
+
+/** Isolation level of a transaction. */
+export enum IsolationLevel {
+  ReadCommitted = 'READ COMMITTED',
+  RepeatableRead = 'REPEATABLE READ',
+  Serializable = 'SERIALIZABLE',
+}
+
+/** Options of `TransactionManager.runInTransaction`. */
+export interface TransactionOptions {
+  readonly isolation?: IsolationLevel;
+  readonly readOnly?: boolean;
+  /** Maximum duration of each statement in the transaction. Without a value, the database default is used. */
+  readonly statementTimeoutMs?: number;
+}
 
 /**
  * Transaction port (Unit of Work). Used by the use cases, the internal

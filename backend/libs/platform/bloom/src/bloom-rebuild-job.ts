@@ -7,10 +7,14 @@ import {
 import type { AsyncBloomFilter } from './async-bloom-filter.ts';
 import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.ts';
 import type { BloomRebuildSourceProvider } from './bloom-rebuild-source-provider.ts';
-import { BloomJob } from './bloom-job.enum.ts';
 import { InvalidParametersError } from './errors/invalid-parameters.error.ts';
 import { PartitionedBloomFilter } from './partitioned-bloom-filter.ts';
 import { RebuildableBloomFilter } from './rebuildable-bloom-filter.ts';
+
+/** Names of the `@platform/bloom` jobs. */
+export enum BloomJob {
+  Rebuild = 'bloom.rebuild',
+}
 
 /**
  * Job that rebuilds a filter from its source of truth. It is exclusive: only one process in the cluster

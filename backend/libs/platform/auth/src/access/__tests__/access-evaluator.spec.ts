@@ -19,7 +19,7 @@ import type {
 } from '../../actor/actor.ts';
 import type { AccessGrant } from '../access-grant.ts';
 import { AccessEvaluator } from '../access-evaluator.ts';
-import { AccessOutcome } from '../access-outcome.enum.ts';
+import { AccessOutcome } from '../access-evaluator.ts';
 import type { AccessRequirement } from '@contracts/platform';
 
 const ids = new SequentialIdGenerator();

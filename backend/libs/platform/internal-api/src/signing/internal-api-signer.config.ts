@@ -1,6 +1,13 @@
 import { ConfigSection } from '@platform/config';
 import { z } from 'zod';
-import { InternalApiSignerKind } from './internal-api-signer-kind.enum.ts';
+
+/** Values of `INTERNAL_API_SIGNER`: how a service signs its internal RPCs. */
+export enum InternalApiSignerKind {
+  /** HMAC-SHA256 with a secret shared between services. */
+  Hmac = 'hmac',
+  /** AWS Signature V4 with the service role; the target verifies it with IAM. */
+  SigV4 = 'sigv4',
+}
 
 /** Variable that chooses the signer of a service's internal RPCs. */
 export const internalApiSignerConfigSchema = z.object({

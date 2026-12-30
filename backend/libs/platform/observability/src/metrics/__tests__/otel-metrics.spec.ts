@@ -1,7 +1,7 @@
 import { MeterProvider, type MetricData } from '@opentelemetry/sdk-metrics';
 import { TestMetricReader } from '../../__tests__/utils/test-metric-reader.ts';
 import { OtelMetrics } from '../otel-metrics.ts';
-import { PlatformMetric } from '../platform-metric.enum.ts';
+import { PlatformMetric } from '../error-metrics.ts';
 
 const LATENCY = 'platform.test.latency';
 

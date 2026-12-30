@@ -1,4 +1,4 @@
-import type { ValkeyCircuitListener } from '../../../valkey-circuit-listener.ts';
+import type { ValkeyCircuitListener } from '../../../valkey-circuit.ts';
 
 /** Records each time the circuit opens and closes, in order. */
 export class RecordingCircuitListener implements ValkeyCircuitListener {

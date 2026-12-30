@@ -1,6 +1,11 @@
 import { ErrorDescriptor } from '@platform/kernel';
-import { MetricAttribute } from './metric-attribute.enum.ts';
 import type { MetricAttributes } from './metric-attributes.ts';
+
+/** Attributes of the error metrics. */
+export enum MetricAttribute {
+  ErrorCode = 'error.code',
+  ErrorName = 'error.name',
+}
 
 /** Low-cardinality attributes for an error. Never uses the message, which may carry data. */
 export class ErrorMetricAttributes {

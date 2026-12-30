@@ -10,8 +10,18 @@ import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type { ClaimedRpc } from './claimed-rpc.ts';
 import { GateDecisionKind, type GateDecision } from './gate-decision.ts';
-import type { IdempotencyGateOptions } from './idempotency-gate-options.ts';
 import type { ProcessedRpcStore } from './processed-rpc-store.ts';
+
+/** Settings of the idempotency lease. */
+export interface IdempotencyGateOptions {
+  /**
+   * Extra time the claim outlives the request deadline, so a
+   * slow handler keeps the key until it finishes. By default, the store's (5 s).
+   */
+  readonly leaseMarginMs?: number;
+  /** Shortest lease, counted from the claim. None by default. */
+  readonly minLeaseMs?: number;
+}
 
 /** Claim, complete and release of the idempotency key of an RPC on top of the `ProcessedRpcStore`. */
 export class IdempotencyGate {

@@ -1,10 +1,36 @@
 import { ErrorDescriptor } from '@platform/kernel';
 import type { Clock, TransactionManager, UseCase } from '@platform/kernel';
 import type { MetricsPort, Tracing } from '@platform/observability';
-import { ServiceMetric } from './service-metric.enum.ts';
-import { ServiceMetricAttribute } from './service-metric-attribute.enum.ts';
-import type { UseCaseRunOptions } from './use-case-run-options.ts';
-import { UseCaseOutcome } from './use-case-outcome.enum.ts';
+
+/** Options of `UseCaseRunner.run`. */
+export interface UseCaseRunOptions {
+  /** With `true`, the use case runs inside `TransactionManager.runInTransaction`. `false` by default. */
+  readonly transaction?: boolean;
+}
+
+/** How the execution of a use case ended. */
+export enum UseCaseOutcome {
+  Success = 'success',
+  Error = 'error',
+}
+
+/** Metrics that `UseCaseRunner` publishes. */
+export enum ServiceMetric {
+  /** Histogram of the duration of a use case, in milliseconds. */
+  UseCaseDuration = 'service.use_case.duration',
+  /** Counter of use cases that ended with an error. */
+  UseCaseErrors = 'service.use_case.errors',
+}
+
+/** Attributes of the `UseCaseRunner` metrics; all of low cardinality. */
+export enum ServiceMetricAttribute {
+  /** Class name of the use case. */
+  UseCase = 'use_case',
+  /** A value of `UseCaseOutcome`. */
+  Outcome = 'outcome',
+  /** Error code, or its name if it has no code. */
+  ErrorType = 'error_type',
+}
 
 /**
  * Runs use cases with a span, latency and error metrics and, if requested, inside

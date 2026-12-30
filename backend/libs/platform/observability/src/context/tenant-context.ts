@@ -1,5 +1,10 @@
 import type { RequestContextStore } from './request-context-store.ts';
-import type { TenantContextInit } from './tenant-context-init.ts';
+
+/** The tenant an entry opens, and the actor that acts on it when the entry knows one. */
+export interface TenantContextInit {
+  readonly tenantId: string;
+  readonly actorId?: string;
+}
 
 /**
  * Opens the tenant of a message, an internal RPC, a saga or a job item as the ambient tenant of the request context,

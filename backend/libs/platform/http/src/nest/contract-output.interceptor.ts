@@ -10,11 +10,20 @@ import { AppConfig, DeployEnvironment, ServiceConfig } from '@platform/config';
 import { LoggerPort, MetricsPort } from '@platform/observability';
 import { map, type Observable } from 'rxjs';
 import { HttpMetric } from '../http-metric.enum.ts';
-import { ContractOutputMode } from './contract-output-mode.enum.ts';
 import type { HttpModuleOptions } from './http-module-options.ts';
 import { HttpRequestKey } from './http-metadata-key.enum.ts';
 import type { PipelineRequest } from './pipeline-request.ts';
 import { HTTP_OPTIONS } from './http.tokens.ts';
+
+/** What `ContractOutputInterceptor` does with a response that breaks the schema of its route. */
+export enum ContractOutputMode {
+  /** The response becomes a server error, `PLATFORM.INTERNAL.UNEXPECTED`. */
+  Enforce = 'enforce',
+  /** The response goes out as it is; the violation is logged and counted. */
+  Report = 'report',
+  /** Responses are not checked. */
+  Off = 'off',
+}
 
 /**
  * Validates the response against the route's schema. The deployed environment (`DEPLOY_ENVIRONMENT`) decides what a

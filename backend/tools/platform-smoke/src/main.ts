@@ -1,8 +1,7 @@
+import './instrumentation.ts';
 import { NestFactory } from '@nestjs/core';
+import { telemetry } from './instrumentation.ts';
 import { SmokeAppModule } from './smoke-app.module.ts';
-import { TelemetryBootstrap } from '@platform/observability/setup';
-
-export const telemetry = TelemetryBootstrap.start(process.env);
 
 const app = await NestFactory.create(
   SmokeAppModule.register({ env: process.env, telemetry }),

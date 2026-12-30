@@ -1,6 +1,17 @@
 import { EmbeddingProvider } from '@platform/search';
 import { AiError } from '../errors/ai-error.ts';
-import type { VoyageConfig } from './voyage-config.ts';
+
+/**
+ * Where the Voyage AI embeddings API is and how to call it. `apiKey` is a secret; `dimensions` must match the vector
+ * column of the search table (256, 512, 1024 or 2048 on the `voyage-4` and `voyage-3.5` families).
+ */
+export interface VoyageConfig {
+  readonly baseUrl: string;
+  readonly apiKey: string;
+  readonly model: string;
+  readonly dimensions: number;
+  readonly timeoutMs: number;
+}
 
 const TRANSIENT_STATUSES = new Set([408, 429]);
 

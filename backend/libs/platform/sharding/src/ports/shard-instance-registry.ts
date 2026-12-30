@@ -1,4 +1,22 @@
-import type { ShardRegistration } from '../model/shard-registration.ts';
+/** What registering a logical shard on its declared instance found in the directory. */
+export enum ShardRegistrationOutcome {
+  /** The shard had no row: it was inserted with the declared instance. */
+  Registered = 'registered',
+  /** The shard already named the declared instance: nothing changed. */
+  Present = 'present',
+  /** The shard already named another instance: the row was kept, since moving a shard belongs to a shard move. */
+  Conflict = 'conflict',
+}
+
+/** Result of registering one logical shard on the instance its deployment declares. */
+export interface ShardRegistration {
+  readonly logicalShard: string;
+  /** Instance the deployment declares for the shard. */
+  readonly declared: string;
+  /** Instance the directory holds after the registration. */
+  readonly stored: string;
+  readonly outcome: ShardRegistrationOutcome;
+}
 
 /**
  * Registers the logical shards of a service in its directory (`shard_instances`). `register` only inserts: a stored

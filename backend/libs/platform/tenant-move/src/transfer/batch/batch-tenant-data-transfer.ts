@@ -13,7 +13,6 @@ import type { ConnectedTransfer } from '../typeorm/connected-transfer.ts';
 import type { ShardConnections } from '../typeorm/shard-connections.ts';
 import type { TenantTransfer } from '../tenant-transfer.ts';
 import { TransferBudget } from '../transfer-budget.ts';
-import type { BatchTransferOptions } from './batch-transfer-options.ts';
 import type { RowPage } from './row-page.ts';
 import { ForeignKeyRound } from './foreign-key-round.ts';
 import { TableCopier } from './table-copier.ts';
@@ -21,6 +20,14 @@ import type { TableChecksum } from './table-checksum.ts';
 import { TenantRowFilter } from './tenant-row-filter.ts';
 import { TenantSession } from './tenant-session.ts';
 import { TransferCheckpoints } from './transfer-checkpoints.ts';
+
+/** `BatchTenantDataTransfer` settings, from the `TENANT_MOVE_*` configuration. */
+export interface BatchTransferOptions {
+  readonly batchSize: number;
+  readonly callBudgetMs: number;
+  readonly deltaMarginMs: number;
+  readonly caughtUpRows: number;
+}
 
 /**
  * Batch copy. It keeps no state between calls: the initial copy continues from the highest key the

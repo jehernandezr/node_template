@@ -1,5 +1,31 @@
-import { CircuitState } from './circuit-state.enum.ts';
-import type { CircuitBreakerOptions } from './circuit-breaker-options.ts';
+import type { Clock } from '@platform/kernel';
+
+/** State of a {@link ConsecutiveCircuitBreaker}. */
+export enum CircuitState {
+  /** Calls run; counted failures accumulate. */
+  Closed = 'closed',
+  /** Calls are rejected without running until `halfOpenAfterMs` elapses. */
+  Open = 'open',
+  /** Runs a trial call; the others are rejected until it finishes. */
+  HalfOpen = 'half-open',
+}
+
+/** Settings and hooks of a {@link ConsecutiveCircuitBreaker}. */
+export interface CircuitBreakerOptions {
+  /** Consecutive counted failures that open the circuit. */
+  readonly consecutiveFailures: number;
+  /** Time the circuit stays open before allowing a trial call. */
+  readonly halfOpenAfterMs: number;
+  /** Time source, so the tests decide when it goes half-open. */
+  readonly clock: Clock;
+  /** Which errors count as a failure. The others pass without opening the circuit. */
+  readonly counts: (error: unknown) => boolean;
+  /** Error thrown for a call rejected with the circuit open. */
+  readonly rejectWith: () => Error;
+  readonly onBreak?: (error: unknown) => void;
+  readonly onHalfOpen?: () => void;
+  readonly onReset?: () => void;
+}
 
 /**
  * Circuit breaker that opens after N consecutive counted failures. A success

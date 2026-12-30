@@ -7,7 +7,7 @@ import {
   ServiceTestApp,
   ServiceTestServers,
 } from '../../../__tests__/utils/index.ts';
-import { HealthRoute } from '../../health/health-route.enum.ts';
+import { HealthRoute } from '../../health/health-endpoints.controller.ts';
 import {
   RuntimeProbeRootModule,
   runtimeProbeContract,

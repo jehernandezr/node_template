@@ -10,8 +10,17 @@ import {
   type LogLevelOverride,
 } from '@platform/observability';
 import type { FlagStore } from './flag-store.ts';
-import { FlagsJob } from './flags-job.enum.ts';
-import { PlatformFlag } from './platform-flag.enum.ts';
+
+/** Flags the platform itself reads, beside the `FeatureFlag` enum of the contracts. */
+export enum PlatformFlag {
+  /** Its `variant` is the log level of the service, or of the tenants it names. */
+  LogLevel = 'log-level',
+}
+
+/** Scheduled jobs of `@platform/flags`. */
+export enum FlagsJob {
+  ApplyLogLevel = 'flags.apply-log-level',
+}
 
 /**
  * Applies the `log-level` flag to the logger of the process every 30 seconds, in every instance. When the rule is on,

@@ -1,5 +1,5 @@
 import { SecretInitializer } from '../../ports/secret-initializer.ts';
-import { SecretInitialization } from '../../secrets/secret-initialization.enum.ts';
+import { SecretInitialization } from '../../ports/secret-initializer.ts';
 
 /** Secrets in memory by ARN: an absent ARN is an empty secret, which the first `initialize` fills. */
 export class InMemorySecretInitializer extends SecretInitializer {

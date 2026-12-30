@@ -1,5 +1,37 @@
-import type { JobContext } from './job-context.ts';
-import type { JobSchedule } from './job-schedule.ts';
+export enum JobScheduleKind {
+  Interval = 'interval',
+  Cron = 'cron',
+}
+
+export interface IntervalJobSchedule {
+  readonly kind: JobScheduleKind.Interval;
+  readonly everyMs: number;
+  /** Fraction of `everyMs` randomly added or subtracted between runs. Defaults to 0. */
+  readonly jitterRatio?: number;
+}
+
+export interface CronJobSchedule {
+  /** UTC expression with 5 or 6 fields. */
+  readonly kind: JobScheduleKind.Cron;
+  readonly expression: string;
+}
+
+/** When a job runs: at a fixed interval or according to a cron expression. */
+export type JobSchedule = IntervalJobSchedule | CronJobSchedule;
+
+/** What the scheduler hands to each run of a job. */
+export interface JobContext {
+  /** Aborts when `timeoutMs` runs out or the application shuts down. */
+  readonly signal: AbortSignal;
+  readonly startedAt: Date;
+  /** Identifier of this run, to correlate logs and metrics. */
+  readonly runId: string;
+  /**
+   * Reports one item the run could not handle and went past, so a job that isolates its items still raises the
+   * failure alarm. Absent when nothing collects the reports.
+   */
+  readonly itemFailed?: () => void;
+}
 
 /**
  * Periodic work of a library or a service. It is run by the

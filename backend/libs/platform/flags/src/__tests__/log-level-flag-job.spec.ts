@@ -3,7 +3,7 @@ import { RecordingLogger } from '@platform/observability/test-utils';
 import type { FlagRule } from '../flag-rule.ts';
 import { InMemoryFlagStore } from '../in-memory-flag-store.ts';
 import { LogLevelFlagJob } from '../log-level-flag-job.ts';
-import { PlatformFlag } from '../platform-flag.enum.ts';
+import { PlatformFlag } from '../log-level-flag-job.ts';
 
 const DEBUG_RULE: FlagRule = {
   flag: PlatformFlag.LogLevel,

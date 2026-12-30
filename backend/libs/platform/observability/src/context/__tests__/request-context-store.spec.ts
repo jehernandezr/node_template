@@ -1,7 +1,7 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { context, trace, TraceFlags } from '@opentelemetry/api';
 import { StackContextManager } from '@opentelemetry/sdk-trace';
-import { ActorType } from '../actor-type.enum.ts';
+import { ActorType } from '../request-context-store.ts';
 import { Redactor } from '../../redaction/redactor.ts';
 import { Tracing } from '../../tracing/tracing.ts';
 import { RequestContextStore } from '../request-context-store.ts';

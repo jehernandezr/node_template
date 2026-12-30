@@ -29,8 +29,24 @@ import { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
 import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
 import { TenantDataTransfer } from '../transfer/tenant-data-transfer.ts';
 import { TenantDataTransferSelector } from '../transfer/tenant-data-transfer-selector.ts';
-import type { TenantMoveFeatureOptions } from './tenant-move-feature-options.ts';
 import { TenantMoveRpcsFactory } from './tenant-move-rpcs.factory.ts';
+import type { ModuleMetadata, Type } from '@nestjs/common';
+import type { TenantMoveRpcs } from '@contracts/platform';
+
+/** What each service passes to `TenantMoveModule.forFeature`. */
+export interface TenantMoveFeatureOptions {
+  /** The move RPCs of its contract, those from `defineTenantMoveRpcs`. */
+  readonly rpcs: TenantMoveRpcs;
+  /** The manifest of each module of the service, in copy order: a module's parents come before its children. */
+  readonly manifests: readonly TenantMoveManifest[];
+  /**
+   * What the service also does when switching directory or canceling. Instantiated in the module with what
+   * `imports` and the global modules export.
+   */
+  readonly listener?: Type<TenantMoveListener>;
+  /** The service modules whose exports the listener injects. */
+  readonly imports?: ModuleMetadata['imports'];
+}
 
 /**
  * Registers the move RPCs of a service over its manifest. Requires the platform persistence and

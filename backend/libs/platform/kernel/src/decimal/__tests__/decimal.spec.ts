@@ -1,7 +1,7 @@
 import { Money } from '../../money/money.ts';
 import { Decimal } from '../decimal.ts';
 import { InvalidDecimalError } from '../invalid-decimal.error.ts';
-import { RoundingMode } from '../rounding-mode.enum.ts';
+import { RoundingMode } from '../decimal.ts';
 
 describe('Decimal', () => {
   it('parses text and prints it back with its scale', () => {

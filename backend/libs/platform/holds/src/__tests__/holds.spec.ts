@@ -4,7 +4,7 @@ import { HoldsErrorCode } from '../errors/holds-error-code.enum.ts';
 import { Holds } from '../holds.ts';
 import { InMemoryUnitClaims } from '../in-memory-unit-claims.ts';
 import { InMemoryUnitLocks } from '../in-memory-unit-locks.ts';
-import { UnitState } from '../unit-state.enum.ts';
+import { UnitState } from '../holds.ts';
 
 const TENANT = 'tenant-a';
 const TTL = 10 * DurationMs.Minute;

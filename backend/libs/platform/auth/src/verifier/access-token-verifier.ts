@@ -18,7 +18,15 @@ import type { AuthStateReader } from '../state/auth-state-reader.ts';
 import type { Epoch } from '../state/epoch.ts';
 import type { PermissionVersion } from '../state/permission-version.ts';
 import { PermissionVersionCodec } from '../state/permission-version-codec.ts';
-import type { VerifyOptions } from './verify-options.ts';
+
+/** Audience of a staff access token: every audience except the customers of a business. */
+export type StaffTokenAudience = Exclude<TokenAudience, TokenAudience.Customer>;
+
+/** Options of `AccessTokenVerifier.verify`. */
+export interface VerifyOptions {
+  /** Staff audience that the `aud` claim must name; customer tokens go through `verifyCustomer`. */
+  readonly audience: StaffTokenAudience;
+}
 
 /**
  * Verifies an access token and builds the `UserActor`, without calling identity. Checks

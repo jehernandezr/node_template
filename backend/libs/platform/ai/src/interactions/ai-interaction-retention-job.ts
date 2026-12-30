@@ -6,7 +6,11 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import type { AiInteractionLog } from './ai-interaction-log.ts';
-import { AiJob } from './ai-job.enum.ts';
+
+/** Names of the `@platform/ai` scheduled jobs. */
+export enum AiJob {
+  InteractionRetention = 'ai.interaction-retention',
+}
 
 /**
  * Deletes the model calls kept longer than `retentionMs` ago, so the log only holds what audit and support need. Runs

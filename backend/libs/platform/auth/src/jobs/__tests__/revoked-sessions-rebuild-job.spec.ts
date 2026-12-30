@@ -4,7 +4,7 @@ import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts';
 import { RevokedSessionRegistry } from '../../state/revoked-session-registry.ts';
-import { AuthJob } from '../auth-job.enum.ts';
+import { AuthJob } from '../revoked-sessions-rebuild-job.ts';
 import { RevokedSessionsRebuildJob } from '../revoked-sessions-rebuild-job.ts';
 
 const START = new FixedClock().now();

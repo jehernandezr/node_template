@@ -1,8 +1,20 @@
 import type { MetricsPort } from '@platform/observability';
 import type { ResilienceRegistry } from '../resilience-registry.ts';
 import type { ResilienceEvent } from './resilience-event.ts';
-import { ResilienceMetricAttribute } from './resilience-metric-attribute.enum.ts';
-import { ResilienceMetricName } from './resilience-metric-name.enum.ts';
+
+/** Names of the resilience metrics. */
+export enum ResilienceMetricName {
+  Events = 'platform.resilience.events',
+  RetryDelay = 'platform.resilience.retry.delay',
+}
+
+/** Attributes of the resilience metrics. They have low cardinality. */
+export enum ResilienceMetricAttribute {
+  Policy = 'policy',
+  Dependency = 'dependency',
+  Kind = 'kind',
+  ErrorCode = 'error.code',
+}
 
 /** Translates the resilience events into metrics of the platform port. */
 export class ResilienceMetricsListener {

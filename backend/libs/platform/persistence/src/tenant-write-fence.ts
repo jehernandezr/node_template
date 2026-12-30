@@ -11,7 +11,16 @@ import {
 } from 'typeorm';
 import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.ts';
 import { AdvisoryLock, EntityQueries } from './entity-queries.ts';
-import type { TenantParent } from './model/tenant-parent.ts';
+
+/** The parent row a child row takes its tenant from, as a tenant-move manifest's `ViaParent` selector names it. */
+export interface TenantParent {
+  /** Parent table, for example `users`. */
+  readonly table: string;
+  /** Parent column the child column points at, for example `id`. */
+  readonly key: string;
+  /** Parent column with the tenant, for example `home_tenant_id`. */
+  readonly tenant: string;
+}
 
 /**
  * Write barrier of a tenant inside its shard, which guarantees that no write reaches the source

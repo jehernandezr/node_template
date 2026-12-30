@@ -4,7 +4,7 @@ import {
   InMemoryMetrics,
   RecordingLogger,
 } from '@platform/observability/test-utils';
-import { PersistenceMetric } from '../persistence-metric.enum.ts';
+import { PersistenceMetric } from '../replica-runners.ts';
 import { ReplicaRunners } from '../replica-runners.ts';
 import { ConnectedPgClient } from './utils/servers/connected-pg-client.ts';
 import { StubDataSource } from './utils/doubles/stub-data-source.ts';

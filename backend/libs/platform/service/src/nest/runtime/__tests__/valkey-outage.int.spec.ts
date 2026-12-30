@@ -22,7 +22,7 @@ import {
   ServiceTestServers,
 } from '../../../__tests__/utils/index.ts';
 import { HttpApplicationConfigurer } from '../../bootstrap/http-application-configurer.ts';
-import { HealthRoute } from '../../health/health-route.enum.ts';
+import { HealthRoute } from '../../health/health-endpoints.controller.ts';
 import {
   OutageProbeCache,
   OutageProbeJob,

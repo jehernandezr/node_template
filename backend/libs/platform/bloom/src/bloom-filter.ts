@@ -1,17 +1,37 @@
 import { BloomMath } from './bloom-math.ts';
-import { BloomHashScheme } from './bloom-hash-scheme.enum.ts';
 import { BloomSizing } from './bloom-sizing.ts';
-import type {
-  BloomFilterOptions,
-  CreateBloomFilterOptions,
-} from './bloom-filter-options.ts';
-import {
-  BLOOM_FORMAT_VERSION,
-  type SerializedBloomFilter,
-} from './serialized-bloom-filter.ts';
 import { BloomGuard } from './errors/bloom-guard.ts';
 import { CorruptedDataError } from './errors/corrupted-data.error.ts';
 import { IncompatibleFiltersError } from './errors/incompatible-filters.error.ts';
+import type { BloomParameters } from './bloom-parameters.ts';
+
+/** Identifies how items map to bit positions. Part of the serialized format. */
+export enum BloomHashScheme {
+  EnhancedDoubleHashing = 'fnv1a32+murmur3_32/edh',
+}
+
+/** Version of the serialized format this library understands. */
+export const BLOOM_FORMAT_VERSION = 1 as const;
+
+/** Plain-typed representation of a filter. `data` is the bit array in canonical base64. */
+export interface SerializedBloomFilter extends BloomParameters {
+  readonly version: typeof BLOOM_FORMAT_VERSION;
+  readonly scheme: BloomHashScheme;
+  readonly data: string;
+}
+
+/** `BloomFilter` constructor options. */
+export interface BloomFilterOptions extends BloomParameters {
+  /** Raw bit array. Must be exactly `ceil(bits / 8)` bytes long with the leftover bits at zero. Copied on construction. */
+  readonly data?: Uint8Array;
+}
+
+/** Options of `BloomFilter.create`. */
+export interface CreateBloomFilterOptions {
+  readonly expectedItems: number;
+  /** Defaults to `BloomSizing.DEFAULT_FALSE_POSITIVE_RATE` (1 %). */
+  readonly falsePositiveRate?: number;
+}
 
 /**
  * Space-efficient probabilistic set. `mightContain` answers "definitely not"

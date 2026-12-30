@@ -10,7 +10,7 @@ import {
 import { z } from 'zod';
 import { PermanentMessageError } from '../../errors/permanent-message.error.ts';
 import { DeliveryClassifier } from '../delivery-classifier.ts';
-import { ErrorDisposition } from '../error-disposition.enum.ts';
+import { ErrorDisposition } from '../delivery-classifier.ts';
 import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
 
 /** Test rule that classifies any error with the given class. */

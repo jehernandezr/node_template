@@ -20,8 +20,19 @@ import {
 import type { ShardConnections } from '../typeorm/shard-connections.ts';
 import type { TenantTransfer } from '../tenant-transfer.ts';
 import { TransferBudget } from '../transfer-budget.ts';
-import type { LogicalReplicationOptions } from './logical-replication-options.ts';
 import { ReplicationNames } from './replication-names.ts';
+
+/** Settings of `LogicalReplicationTransfer`, from the `TENANT_MOVE_*` configuration. */
+export interface LogicalReplicationOptions {
+  readonly callBudgetMs: number;
+  /** Pending WAL, in bytes, below which the subscription is considered caught up. */
+  readonly caughtUpBytes: number;
+  /** Maximum wait for the `ALTER TABLE ... REPLICA IDENTITY` lock. */
+  readonly lockTimeoutMs: number;
+  /** How the target server reaches the source; by default, the address the service uses. */
+  readonly sourceHost?: string;
+  readonly sourcePort?: number;
+}
 
 /** The connection data of a Postgres `DataSource`, with or without replicas. */
 interface ConnectionFields {

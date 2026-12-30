@@ -6,9 +6,9 @@ import {
 } from '@platform/observability/test-utils';
 import { InvalidServiceDefinitionError } from '../errors/invalid-service-definition.error.ts';
 import { ServiceErrorCode } from '../errors/service-error-code.enum.ts';
-import { ServiceMetric } from '../service-metric.enum.ts';
-import { ServiceMetricAttribute } from '../service-metric-attribute.enum.ts';
-import { UseCaseOutcome } from '../use-case-outcome.enum.ts';
+import { ServiceMetric } from '../use-case-runner.ts';
+import { ServiceMetricAttribute } from '../use-case-runner.ts';
+import { UseCaseOutcome } from '../use-case-runner.ts';
 import { UseCaseRunner } from '../use-case-runner.ts';
 import { AdvancingUseCase } from './utils/samples/advancing-use-case.ts';
 import { CountingTransactionManager } from './utils/doubles/counting-transaction-manager.ts';

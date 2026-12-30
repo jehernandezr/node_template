@@ -6,10 +6,8 @@ import {
   type MigrationReport,
   type ShardLister,
 } from '@platform/persistence';
-import { MigrationTarget } from '../../migration-target.enum.ts';
 import type { ServiceDefinition } from '../../service-definition.ts';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
-import type { ServiceMigrationReport } from '../../service-migration-report.ts';
 import { PooledShardMoveSides } from '../../shards/move/pooled-shard-move-sides.ts';
 import type { ShardMoveReport } from '../../shards/move/shard-move-report.ts';
 import type { ShardMoveRequest } from '../../shards/move/shard-move-request.ts';
@@ -17,9 +15,43 @@ import { ShardMover } from '../../shards/move/shard-mover.ts';
 import { ShardRegistrar } from '../../shards/shard-registrar.ts';
 import { ApplicationContextFactory } from './application-context-factory.ts';
 import { MigrationHostModule } from './migration-host.module.ts';
-import { MigrateExitCode } from './migrate-exit-code.enum.ts';
 import { NestApplicationContextFactory } from './nest-application-context-factory.ts';
-import type { ServiceMigratorOptions } from './service-migrator-options.ts';
+import type { ConfigEnv } from '@platform/config';
+import type { ShardRegistration } from '@platform/sharding';
+
+/** Which databases `ServiceMigrator` migrates. */
+export enum MigrationTarget {
+  /** Only the catalog. */
+  Catalog = 'catalog',
+  /** Only the shards listed in the catalog directory. */
+  Shards = 'shards',
+  /** The catalog first and then the shards. */
+  All = 'all',
+}
+
+/**
+ * Result of `ServiceMigrator.run`: one entry per migrated database, in the order they were migrated, and the shards
+ * registered in the catalog directory after the catalog migration.
+ */
+export interface ServiceMigrationReport {
+  readonly target: MigrationTarget;
+  readonly databases: readonly MigrationReport[];
+  /** One entry per declared shard when the catalog was migrated; empty for the shards target. */
+  readonly registrations: readonly ShardRegistration[];
+}
+
+/** Options of `ServiceMigrator.run`. */
+export interface ServiceMigratorOptions {
+  /** `process.env` by default. */
+  readonly env?: ConfigEnv;
+}
+
+/** Exit code of a service's `migrate` binary. */
+export enum MigrateExitCode {
+  Success = 0,
+  Failed = 1,
+  Usage = 2,
+}
 
 /** The `migrate` subcommands that move a logical shard to another instance. */
 export enum ShardMoveCommand {

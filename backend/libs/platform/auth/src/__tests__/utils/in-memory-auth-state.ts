@@ -6,7 +6,7 @@ import { AuthStateReader } from '../../state/auth-state-reader.ts';
 import { AuthStateWriter } from '../../state/auth-state-writer.ts';
 import type { Epoch } from '../../state/epoch.ts';
 import type { PermissionVersion } from '../../state/permission-version.ts';
-import type { RevocationHandler } from '../../state/revocation-handler.ts';
+import type { RevocationHandler } from '../../state/auth-revocation-feed.ts';
 
 /**
  * Authentication state in memory: reader, writer and revocation feed in a

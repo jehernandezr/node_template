@@ -1,5 +1,16 @@
 import type { PromptDefinition } from '../prompts/prompt-definition.ts';
-import type { PromptEvalCase } from './prompt-eval-case.ts';
+
+/** One evaluation case of a prompt: an input and the check its output must pass. */
+export interface PromptEvalCase<Input, Output> {
+  readonly name: string;
+  readonly input: Input;
+  /**
+   * Checks an output of the prompt.
+   * @param output The validated output.
+   * @returns Why it fails, or `null` when it passes.
+   */
+  readonly check: (output: Output) => string | null;
+}
 
 /**
  * The evaluation cases of one prompt, kept next to it: CI runs them against the real model when the prompt changes, so

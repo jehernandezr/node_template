@@ -6,7 +6,7 @@ import { TestKeyPair } from '../../../__tests__/utils/test-key-pair.ts';
 import type { CustomerActor, UserActor } from '../../../actor/actor.ts';
 import type { JwksKeySource } from '../../../jwks/jwks-key-source.ts';
 import { AccessTokenVerifier } from '../../access-token-verifier.ts';
-import type { StaffTokenAudience } from '../../verify-options.ts';
+import type { StaffTokenAudience } from '../../access-token-verifier.ts';
 import { FailingAuthStateReader } from './failing-auth-state-reader.ts';
 import { StubAccessResolver } from './stub-access-resolver.ts';
 

@@ -2,10 +2,18 @@ import { ConfigValidationError, type ConfigIssue } from '@platform/config';
 import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.ts';
 import { ValkeyAuthMode } from './valkey-auth-mode.enum.ts';
 import type { ValkeyConnectionOptions } from './valkey-connection-options.ts';
-import type { ValkeyConnectionSettings } from './valkey-connection-settings.ts';
 import type { ValkeyRuntimeOptions } from './valkey-runtime-options.ts';
 import type { ValkeyTokenAuth } from './valkey-token-auth.ts';
 import type { ValkeySettings } from './valkey.config.ts';
+
+/** Connection data resolved from the configuration. */
+export interface ValkeyConnectionSettings {
+  readonly connection: ValkeyConnectionOptions;
+  /** Present with an IAM mode: each connection authenticates with a new token. */
+  readonly auth?: ValkeyTokenAuth;
+  /** Whether to open a cluster client, seeded with the host of `connection`. */
+  readonly cluster: boolean;
+}
 
 /** Converts the configuration into connection data and checks what a flat schema cannot. */
 export class ValkeyConnectionResolver {

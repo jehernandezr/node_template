@@ -2,10 +2,49 @@ import { AccessKind, type AccessRequirement } from '@contracts/platform';
 import { AuthMethodReference } from '@contracts/identity';
 import type { Actor } from '../actor/actor.ts';
 import { ActorGuards } from '../actor/actor-guards.ts';
-import type { AccessDecision } from './access-decision.ts';
-import type { AccessEvaluation } from './access-evaluation.ts';
 import type { AccessGrant } from './access-grant.ts';
-import { AccessOutcome } from './access-outcome.enum.ts';
+import type { CustomerGrant } from './customer-grant.ts';
+
+/** Result of evaluating the `AccessRequirement` of a route. */
+export enum AccessOutcome {
+  Allowed = 'allowed',
+  /** A permission or a role is missing: `PLATFORM.AUTH.FORBIDDEN`. */
+  Forbidden = 'forbidden',
+  /** The tenant plan does not include a feature: `PLATFORM.ACCESS.FEATURE_NOT_INCLUDED`. */
+  FeatureNotIncluded = 'feature_not_included',
+  /** A route flag is disabled for the user: `PLATFORM.ACCESS.FLAG_DISABLED`. */
+  FlagDisabled = 'flag_disabled',
+  /** A recent second factor is missing: `IDENTITY.MFA.STEP_UP_REQUIRED`. */
+  StepUpRequired = 'step_up_required',
+}
+
+/** Input of `AccessEvaluator.evaluate`. */
+export interface AccessEvaluation {
+  readonly requirement: AccessRequirement;
+  readonly actor: Actor;
+  /** For a `ServiceAccountActor` it is the grant the caller builds with the permissions of its API key. */
+  readonly grant: AccessGrant;
+  /** Permissions of a customer actor, resolved only when the customer route requires some. */
+  readonly customerGrant?: CustomerGrant;
+  /** Instant of the evaluation, from `Clock`. */
+  readonly now: Date;
+}
+
+/** Decision of the access evaluator. `Forbidden`, `FeatureNotIncluded` and `StepUpRequired` state what was missing, without user data. */
+export type AccessDecision =
+  | { readonly outcome: AccessOutcome.Allowed }
+  | {
+      readonly outcome: AccessOutcome.Forbidden;
+      /** Permissions or platform roles the actor does not have. */
+      readonly missing: readonly string[];
+    }
+  | {
+      readonly outcome: AccessOutcome.FeatureNotIncluded;
+      /** Plan features the tenant does not have. */
+      readonly missing: readonly string[];
+    }
+  | { readonly outcome: AccessOutcome.FlagDisabled }
+  | { readonly outcome: AccessOutcome.StepUpRequired };
 
 /**
  * Applies the `AccessRequirement` of a route to an actor, without state and without I/O.

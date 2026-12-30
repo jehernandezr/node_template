@@ -5,7 +5,7 @@ import { ShardingErrorCode } from '@platform/sharding';
 import { DataSourceFactory } from '../ports/data-source-factory.ts';
 import type { DatabaseTarget } from '../model/database-target.ts';
 import { ManagerIntent } from '../model/manager-intent.enum.ts';
-import { PersistenceMetric } from '../persistence-metric.enum.ts';
+import { PersistenceMetric } from '../replica-runners.ts';
 import { ReplicaRunners } from '../replica-runners.ts';
 import { EntityManagerProvider } from '../entity-manager-provider.ts';
 import { ShardDataSources } from '../shard-data-sources.ts';

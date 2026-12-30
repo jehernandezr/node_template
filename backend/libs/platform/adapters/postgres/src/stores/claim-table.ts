@@ -24,7 +24,16 @@ import type {
 } from 'typeorm';
 import type { ClaimRecordEntity } from '../entities/claim-record.entity.ts';
 import type { ClaimRecordManagers } from '../model/claim-record-managers.ts';
-import type { ClaimTableOptions } from '../model/claim-table-options.ts';
+
+/** Options of `ClaimTable`. */
+export interface ClaimTableOptions<R> {
+  /** Converts the result to JSON. By default it stores it as is in `jsonb`. */
+  readonly serialize?: (result: R) => unknown;
+  /** Rebuilds the result from the stored `jsonb`. */
+  readonly deserialize?: (stored: unknown) => R;
+  /** Whether the table has `tenant_id` and stores the claim's `tenantId` there. */
+  readonly tenantColumn?: boolean;
+}
 
 /**
  * Logic of a three-phase claim table with the same fencing as `InMemoryIdempotencyStore`. It is parameterized

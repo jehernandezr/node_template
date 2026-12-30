@@ -3,11 +3,18 @@ import type { AccessGrant } from '../access/access-grant.ts';
 import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.ts';
 import { AuthenticationError } from '../errors/authentication.error.ts';
 import { AuthStateReader } from './auth-state-reader.ts';
-import type { CachedAuthStateOptions } from './cached-auth-state-options.ts';
 import type { Epoch } from './epoch.ts';
 import type { PermissionVersion } from './permission-version.ts';
 import type { RevokedSessionRegistry } from './revoked-session-registry.ts';
 import { TtlLruCache } from './ttl-lru-cache.ts';
+
+/** Options of `CachedAuthStateReader`. */
+export interface CachedAuthStateOptions {
+  /** How long an epoch or a permission version lives in memory. */
+  readonly ttlMs: number;
+  /** Maximum entries per data type; when exceeded, the least used is evicted. */
+  readonly maxEntries: number;
+}
 
 /**
  * `AuthStateReader` used by the verifiers. Wraps the Valkey reader

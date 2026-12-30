@@ -7,7 +7,12 @@ import { Backoff, type FailureClassifier } from '@platform/primitives';
 import type { DispatchOptions } from './dispatch-options.ts';
 import type { DispatchResult } from './dispatch-result.ts';
 import { DispatchOutcome } from './dispatch-outcome.enum.ts';
-import { ErrorDisposition } from './error-disposition.enum.ts';
+
+/** What to do with a failed delivery. */
+export enum ErrorDisposition {
+  Retry = 'retry',
+  DeadLetter = 'dead-letter',
+}
 
 /** Decides whether an error is permanent. */
 export type PermanenceCheck = (error: unknown) => boolean;

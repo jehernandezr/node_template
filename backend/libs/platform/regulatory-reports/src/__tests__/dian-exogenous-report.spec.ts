@@ -4,7 +4,7 @@ import { DianExogenousReport } from '../dian-exogenous-report.ts';
 import { DianFormats } from '../dian-formats.ts';
 import { RegulatoryReportsErrorCode } from '../errors/regulatory-reports-error-code.enum.ts';
 import type { ReportRow } from '../report-types.ts';
-import { SubmissionConcept } from '../submission-concept.enum.ts';
+import { SubmissionConcept } from '../report-types.ts';
 
 const clock = new FixedClock();
 clock.advance(60 * DurationMs.Day + 15 * DurationMs.Hour);

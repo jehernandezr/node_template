@@ -6,11 +6,17 @@ import { PersistenceError } from './errors/persistence-error.ts';
 import { PersistenceErrorTranslator } from './errors/persistence-error-translator.ts';
 import type { AcrossShardsOptions } from './model/across-shards-options.ts';
 import type { AcrossShardsResult } from './model/across-shards-result.ts';
-import type { ShardConnection } from './model/shard-connection.ts';
 import type { ShardFailure } from './model/shard-failure.ts';
 import type { ShardLocation } from './model/shard-location.ts';
 import type { ShardLister } from './ports/shard-lister.ts';
 import type { ShardDataSources } from './shard-data-sources.ts';
+import type { DataSource } from 'typeorm';
+
+/** A shard and its initialized `DataSource`, without a tenant: what each `AcrossShards` step receives. */
+export interface ShardConnection {
+  readonly location: ShardLocation;
+  readonly dataSource: DataSource;
+}
 
 /**
  * Walks several shards for reports and maintenance tasks, with a deadline and bounded concurrency. A shard that fails

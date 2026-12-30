@@ -22,8 +22,6 @@ import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper
 import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.ts';
 import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.ts';
 import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-response.ts';
-import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.ts';
-import type { LambdaSqsHandler } from '../../lambda/lambda-sqs-handler.ts';
 import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.ts';
 import { LatticeIdentityForwarding } from '../../lambda/lattice-identity-forwarding.enum.ts';
 import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.ts';
@@ -32,7 +30,44 @@ import { LoopbackForwarder } from '../../lambda/loopback-forwarder.ts';
 import type { ServiceDefinition } from '../../service-definition.ts';
 import type { ServiceAddress } from '../bootstrap/running-service.ts';
 import { ServiceBootstrap } from '../bootstrap/service-bootstrap.ts';
-import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.ts';
+import type { SqsBatchResponse, SqsLambdaEvent } from '@platform/adapters-aws';
+import type { SecretSource } from '@platform/config';
+import type { AlarmMetricsPort } from '@platform/observability';
+import type { ServiceBootstrapOptions } from '../bootstrap/service-bootstrap-options.ts';
+
+/** Options of `LambdaBootstrap.http`. */
+export interface LambdaBootstrapOptions extends ServiceBootstrapOptions {
+  /**
+   * Reads the secrets that `SECRETS_MAP` names. Secrets Manager in the region of `AWS_REGION` by default, with a
+   * client the bootstrap closes once they are read.
+   */
+  readonly secrets?: SecretSource;
+  /**
+   * Alarm counters for the 5xx answers of the API. Built from `ALARM_METRICS_ENABLED` and `SERVICE_NAME` of the
+   * environment by default.
+   */
+  readonly alarmMetrics?: AlarmMetricsPort;
+  /**
+   * How long an invocation waits for the telemetry flush before it returns anyway, so an unreachable OTLP endpoint
+   * delays each answer by at most this. 2000 ms by default.
+   */
+  readonly telemetryFlushTimeoutMs?: number;
+}
+
+/** What `lambda.ts` exports as `consumer`: handles a batch of its queue and reports the messages that must come back. */
+export type LambdaSqsHandler = (
+  event: SqsLambdaEvent,
+) => Promise<SqsBatchResponse>;
+
+/**
+ * What `lambda.ts` exports as `handler`: handles an HTTP API event, a VPC Lattice event for an internal RPC, or an
+ * internal RPC invoked directly.
+ */
+export interface LambdaHttpHandler {
+  (event: ApiGatewayHttpEvent): Promise<ApiGatewayHttpResponse>;
+  (event: LatticeHttpEvent): Promise<LatticeHttpResponse>;
+  (event: InternalInvocation): Promise<InternalResponse>;
+}
 
 /**
  * Startup of a service as a Lambda function. The service is the same HTTP process

@@ -1,7 +1,17 @@
 import { createPublicKey } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { InvalidKeyError } from '../errors/invalid-key.error.ts';
-import type { PublicJwk } from './public-jwk.ts';
+
+/** Public JWK of an EC P-256 key that signs access tokens. */
+export interface PublicJwk {
+  readonly kty: 'EC';
+  readonly crv: 'P-256';
+  readonly x: string;
+  readonly y: string;
+  readonly kid: string;
+  readonly use: 'sig';
+  readonly alg: 'ES256';
+}
 
 /** Converts EC P-256 keys from `node:crypto` to JWK and back, and reads RSA JWKs. Pure stateless utility. */
 export class JwkCodec {

@@ -1,4 +1,8 @@
-import { StepKeyDirection } from './step-key-direction.enum.ts';
+/** Last part of the idempotency key of a saga step: the forward step or its compensation. */
+export enum StepKeyDirection {
+  Forward = 'forward',
+  Compensate = 'compensate',
+}
 
 /**
  * Convention for keys shared by a step and its compensation: `<base>:forward` and `<base>:compensate`, with the same

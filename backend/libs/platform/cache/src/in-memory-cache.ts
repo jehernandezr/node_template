@@ -1,6 +1,11 @@
 import { type Clock } from '@platform/kernel';
 import { CachePort } from './cache-port.ts';
-import type { InMemoryCacheOptions } from './in-memory-cache-options.ts';
+
+/** Options of `InMemoryCache`. */
+export interface InMemoryCacheOptions {
+  /** Time source for expirations. In tests, `FixedClock` from `@platform/kernel/test-utils`. */
+  readonly clock: Clock;
+}
 
 interface Entry {
   readonly value: string;

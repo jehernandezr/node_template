@@ -1,6 +1,5 @@
 import { type Clock } from '@platform/kernel';
 import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.ts';
-import type { InMemoryRateLimiterOptions } from './in-memory-rate-limiter-options.ts';
 import type { RateLimitResult } from './rate-limit-result.ts';
 import type { RateLimitRule } from './rate-limit-rule.ts';
 import { RateLimitCallValidator } from './rate-limit-call-validator.ts';
@@ -8,6 +7,18 @@ import { RateLimiter } from './rate-limiter.ts';
 import { SlidingWindow } from './sliding-window.ts';
 import type { WindowCounts } from './window-counts.ts';
 import type { WindowPosition } from './window-position.ts';
+
+/** Options of {@link InMemoryRateLimiter}. */
+export interface InMemoryRateLimiterOptions {
+  /** Time source. In tests, `FixedClock` from `@platform/kernel/test-utils`. */
+  readonly clock: Clock;
+  /**
+   * Maximum number of keys it stores. When exceeded it forgets the least recently used one,
+   * which starts again from zero: this way a burst of distinct keys does not exhaust
+   * the process memory. Defaults to {@link InMemoryRateLimiter.DEFAULT_MAX_ENTRIES}.
+   */
+  readonly maxEntries?: number;
+}
 
 /** Counters of a key: window index and counts. */
 interface Entry {

@@ -1,6 +1,11 @@
-import { PlatformMetric } from './platform-metric.enum.ts';
 import { ErrorMetricAttributes } from './error-metric-attributes.ts';
 import type { MetricsPort } from './metrics.port.ts';
+
+/** Metrics published by observability. Each library declares its own. */
+export enum PlatformMetric {
+  /** Error counter by `SERVICE.SUBMODULE.ERROR` code. */
+  Errors = 'platform.errors',
+}
 
 /** Counts an error by its code, to alert by code and not only by rate. */
 export class ErrorMetrics {

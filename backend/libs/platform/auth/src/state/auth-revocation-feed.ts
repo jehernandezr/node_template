@@ -1,4 +1,5 @@
-import type { RevocationHandler } from './revocation-handler.ts';
+/** Receives the `sid` of a newly revoked session. */
+export type RevocationHandler = (sessionId: string) => void;
 
 /** Immediate notices of each revoked session (`auth:revocations` channel). Delivery is at most once: the index covers what is lost. */
 export abstract class AuthRevocationFeed {

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { ConfigEnv } from '@platform/config';
 import { HttpTestClient } from '@platform/http/test-utils';
-import { MigrationTarget } from '../../migration-target.enum.ts';
+import { MigrationTarget } from '../../nest/bootstrap/service-migrator.ts';
 import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.ts';
 import type { RunningService } from '../../nest/bootstrap/running-service.ts';
 import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.ts';

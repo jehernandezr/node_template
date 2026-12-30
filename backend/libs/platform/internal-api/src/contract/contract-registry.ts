@@ -7,9 +7,33 @@ import type {
 } from './contract-registry-options.ts';
 import type { JsonSafetyChecker } from './json-safety-checker.ts';
 import type { RpcResolver } from './rpc-resolver.ts';
-import type { RegisteredContract } from './registered-contract.ts';
-import type { RegistryIssue } from './registry-issue.ts';
-import { RegistryIssueCode } from './registry-issue-code.enum.ts';
+import type { RpcDescriptor } from './rpc-descriptor.ts';
+import type { RpcMetadata } from './rpc-metadata.ts';
+import type { RpcSchemas } from './rpc-schemas.ts';
+
+/** Type of problem that `ContractRegistry.validate()` finds. */
+export enum RegistryIssueCode {
+  DuplicateId = 'duplicate-id',
+  MissingCompensation = 'missing-compensation',
+  UnknownCompensation = 'unknown-compensation',
+  CallBudgetExceeded = 'call-budget-exceeded',
+}
+
+/** Problem that `ContractRegistry.validate()` finds. */
+export interface RegistryIssue {
+  readonly code: RegistryIssueCode;
+  readonly callId: string;
+  readonly message: string;
+}
+
+/** Registered call with its metadata and schemas. */
+export interface RegisteredContract {
+  readonly id: string;
+  readonly metadata: RpcMetadata;
+  /** Input and output schemas. */
+  readonly contract: RpcSchemas;
+  readonly descriptor: RpcDescriptor;
+}
 
 /** Catalog of the RPCs a service publishes. */
 export class ContractRegistry {

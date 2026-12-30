@@ -1,5 +1,5 @@
 import { Deferred, FixedClock } from '@platform/kernel/test-utils';
-import { CircuitState } from '../circuit-state.enum.ts';
+import { CircuitState } from '../consecutive-circuit-breaker.ts';
 import { ConsecutiveCircuitBreaker } from '../consecutive-circuit-breaker.ts';
 
 interface Hooks {

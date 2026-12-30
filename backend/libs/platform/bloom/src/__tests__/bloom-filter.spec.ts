@@ -1,7 +1,7 @@
 import { BloomFilter } from '../bloom-filter.ts';
-import { BloomHashScheme } from '../bloom-hash-scheme.enum.ts';
+import { BloomHashScheme } from '../bloom-filter.ts';
 import { BloomErrorCode } from '../errors/bloom-error-code.enum.ts';
-import type { SerializedBloomFilter } from '../serialized-bloom-filter.ts';
+import type { SerializedBloomFilter } from '../bloom-filter.ts';
 import { BloomFixtures } from './utils/bloom-fixtures.ts';
 
 const INSERTED = 10_000;

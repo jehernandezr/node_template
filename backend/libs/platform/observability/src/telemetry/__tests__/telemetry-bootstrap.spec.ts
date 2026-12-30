@@ -19,7 +19,7 @@ import { LogLevel } from '../../logging/log-level.enum.ts';
 import { OtlpLogSink } from '../../logging/otlp-log-sink.ts';
 import { StructuredLogger } from '../../logging/structured-logger.ts';
 import { NoopMetrics } from '../../metrics/noop-metrics.ts';
-import { PlatformMetric } from '../../metrics/platform-metric.enum.ts';
+import { PlatformMetric } from '../../metrics/error-metrics.ts';
 import { RequestContextStore } from '../../context/request-context-store.ts';
 import { Redactor } from '../../redaction/redactor.ts';
 import { SpanAttribute } from '../../tracing/span-attribute.enum.ts';

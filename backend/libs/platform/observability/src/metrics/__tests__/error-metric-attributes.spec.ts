@@ -1,5 +1,5 @@
 import { ErrorMetricAttributes } from '../error-metric-attributes.ts';
-import { MetricAttribute } from '../metric-attribute.enum.ts';
+import { MetricAttribute } from '../error-metric-attributes.ts';
 import { DependencyTimeoutError } from './utils/dependency-timeout.error.ts';
 
 const LONG_CODE = `PLATFORM.CACHE.${'X'.repeat(200 - 'PLATFORM.CACHE.'.length)}`;

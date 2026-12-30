@@ -1,7 +1,5 @@
 import { context, SpanKind } from '@opentelemetry/api';
 import type { TraceContextRestorer, Tracing } from '@platform/observability';
-import { MessagingOperationType } from './messaging-operation-type.enum.ts';
-import { MessagingSpanAttribute } from './messaging-span-attribute.enum.ts';
 import type { MessageEnvelope } from '../envelope/message-envelope.ts';
 import type { ClaimGuard } from './claim-guard.ts';
 import {
@@ -14,6 +12,19 @@ import type { DispatchResult } from './dispatch-result.ts';
 import { DispatchOutcome } from './dispatch-outcome.enum.ts';
 import type { MessageDispatcherOptions } from './message-dispatcher-options.ts';
 import type { PreparedDelivery } from './handler-registry.ts';
+
+/** Attributes of the consumer span of each delivery (OpenTelemetry semantic conventions). */
+export enum MessagingSpanAttribute {
+  OperationType = 'messaging.operation.type',
+  DestinationName = 'messaging.destination.name',
+  MessageId = 'messaging.message.id',
+  EventType = 'cloudevents.event_type',
+}
+
+/** Value of `messaging.operation.type` for a delivery a consumer handles. */
+export enum MessagingOperationType {
+  Process = 'process',
+}
 
 /** How far the execution got, to decide what an error means. */
 enum Stage {

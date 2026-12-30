@@ -6,7 +6,7 @@ import {
   MAX_CURSOR_LENGTH,
   MAX_CURSOR_TEXT_LENGTH,
   MAX_CURSOR_VALUES,
-} from '../cursor.ts';
+} from '../cursor-codec.ts';
 import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.ts';
 import { CriteriaError } from '../errors/criteria-error.ts';
 
