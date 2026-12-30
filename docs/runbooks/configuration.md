@@ -768,6 +768,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `AI_MAX_RETRIES` | optional | schema default | - | - |
 | `AI_PROVIDER` | optional | schema default | - | - |
 | `AI_TIMEOUT` | optional | schema default | - | - |
+| `AI_USER_TOKENS_PER_DAY` | optional | schema default | - | - |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `ANTHROPIC_API_KEY` | optional | schema default | - | - |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
