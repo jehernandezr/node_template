@@ -1,6 +1,8 @@
 import { Compensation, defineRpc } from '@contracts/platform';
 import { BillingErrorCode, BillingRpc } from '../enums/identifiers.enum.ts';
 import {
+  ArchiveTenantInvoicesInputSchema,
+  ArchiveTenantInvoicesResultSchema,
   BillingAccountClosedSchema,
   BillingAccountResultSchema,
   CheckQuotaInputSchema,
@@ -112,4 +114,22 @@ export const ReconcilePaymentsRpc = defineRpc({
   timeoutMs: 5000,
   description:
     'Matches the settlement lines of a window with the invoices paid in it and keeps the rest as exceptions.',
+});
+
+/**
+ * Archives every invoice of a tenant that has no archive yet, the open months included, before its company closes and
+ * its rows are erased: the archive is the accounting support files keeps locked for its legal retention.
+ */
+export const ArchiveTenantInvoicesRpc = defineRpc({
+  id: BillingRpc.ArchiveTenantInvoices,
+  input: ArchiveTenantInvoicesInputSchema,
+  output: ArchiveTenantInvoicesResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'An archive is a locked accounting support: it is kept for its legal retention and there is nothing to undo.',
+  errors: [BillingErrorCode.InvoiceArchivePending],
+  timeoutMs: 6000,
+  description:
+    'Stores the invoices of a closing tenant that have no archive yet as locked accounting supports; the saga repeats it while some remain.',
 });

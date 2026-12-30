@@ -17,6 +17,8 @@ import {
   SubscriptionStatus,
 } from '../enums/billing.enum.ts';
 import type {
+  ArchiveTenantInvoicesInput,
+  ArchiveTenantInvoicesResult,
   TenantBillingSummary,
   BillingAccountClosed,
   BillingAccountResult,
@@ -214,6 +216,18 @@ export const ListInvoiceChangesInputSchema = z
   .describe(
     'Input to page the invoices of a tenant.',
   ) satisfies z.ZodType<ListInvoiceChangesInput>;
+
+export const ArchiveTenantInvoicesInputSchema = z
+  .strictObject({ tenantId: IdSchema })
+  .describe(
+    'Input to archive every invoice of a tenant before its company closes.',
+  ) satisfies z.ZodType<ArchiveTenantInvoicesInput>;
+
+export const ArchiveTenantInvoicesResultSchema = z
+  .strictObject({ archived: z.int().min(0) })
+  .describe(
+    'How many invoices the archive of a closing tenant stored.',
+  ) satisfies z.ZodType<ArchiveTenantInvoicesResult>;
 
 export const ChangePlanRequestSchema = z
   .strictObject({ planId: IdSchema })

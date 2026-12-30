@@ -80,6 +80,10 @@
           "name": "InvoiceAmountMismatch",
           "value": "BILLING.INVOICE.AMOUNT_MISMATCH"
         },
+        {
+          "name": "InvoiceArchivePending",
+          "value": "BILLING.INVOICE.ARCHIVE_PENDING"
+        },
         { "name": "QuotaExceeded", "value": "BILLING.QUOTA.EXCEEDED" }
       ]
     },
@@ -151,6 +155,10 @@
         {
           "name": "ReconcilePayments",
           "value": "billing.payments.reconcile.v1"
+        },
+        {
+          "name": "ArchiveTenantInvoices",
+          "value": "billing.invoices.archive-tenant.v1"
         },
         {
           "name": "ReconciliationExceptionsList",
@@ -1042,6 +1050,30 @@
       "required": ["tenantId"],
       "additionalProperties": false,
       "description": "Input to page the invoices of a tenant."
+    },
+    "ArchiveTenantInvoicesInput": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        }
+      },
+      "required": ["tenantId"],
+      "additionalProperties": false,
+      "description": "Input to archive every invoice of a tenant before its company closes."
+    },
+    "ArchiveTenantInvoicesResult": {
+      "type": "object",
+      "properties": {
+        "archived": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["archived"],
+      "additionalProperties": false,
+      "description": "How many invoices the archive of a closing tenant stored."
     }
   },
   "routes": [
@@ -1588,6 +1620,20 @@
       "description": "Matches the settlement lines of a window with the invoices paid in it and keeps the rest as exceptions."
     },
     {
+      "name": "archiveTenantInvoices",
+      "id": "billing.invoices.archive-tenant.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/ArchiveTenantInvoicesInput" },
+      "output": { "$ref": "#/schemas/ArchiveTenantInvoicesResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "An archive is a locked accounting support: it is kept for its legal retention and there is nothing to undo.",
+      "errors": ["BILLING.INVOICE.ARCHIVE_PENDING"],
+      "timeoutMs": 6000,
+      "description": "Stores the invoices of a closing tenant that have no archive yet as locked accounting supports; the saga repeats it while some remain."
+    },
+    {
       "name": "reconciliationExceptionsList",
       "id": "billing.reconciliation.exceptions-list.v1",
       "version": 1,
@@ -1821,6 +1867,15 @@
         "audience": "public",
         "messageKey": "error_billing_invoice_amount_mismatch",
         "description": "The amount paid does not match the invoice total in its currency. The details carry expected and received."
+      },
+      {
+        "name": "InvoiceArchivePending",
+        "code": "BILLING.INVOICE.ARCHIVE_PENDING",
+        "httpStatus": 503,
+        "retryable": true,
+        "audience": "internal",
+        "messageKey": "error_billing_invoice_archive_pending",
+        "description": "Invoices of the tenant are still waiting for their archive; the saga repeats the RPC."
       },
       {
         "name": "QuotaExceeded",

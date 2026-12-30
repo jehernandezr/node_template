@@ -7,6 +7,7 @@ export enum BillingErrorCode {
   InvoiceNotFound = 'BILLING.INVOICE.NOT_FOUND',
   InvoiceInvalidState = 'BILLING.INVOICE.INVALID_STATE',
   InvoiceAmountMismatch = 'BILLING.INVOICE.AMOUNT_MISMATCH',
+  InvoiceArchivePending = 'BILLING.INVOICE.ARCHIVE_PENDING',
   QuotaExceeded = 'BILLING.QUOTA.EXCEEDED',
 }
 
@@ -54,6 +55,7 @@ export enum BillingRpc {
   TenantDirectoryPlace = 'billing.tenant-directory.place.v1',
   TenantDirectoryRemove = 'billing.tenant-directory.remove.v1',
   ReconcilePayments = 'billing.payments.reconcile.v1',
+  ArchiveTenantInvoices = 'billing.invoices.archive-tenant.v1',
   ReconciliationExceptionsList = 'billing.reconciliation.exceptions-list.v1',
   ReconciliationExceptionAssign = 'billing.reconciliation.exceptions-assign.v1',
   ReconciliationExceptionResolve = 'billing.reconciliation.exceptions-resolve.v1',
