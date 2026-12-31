@@ -14,7 +14,7 @@ const HEALTH_ROUTES = join(
   'src',
   'nest',
   'health',
-  'health-route.enum.ts',
+  'health-endpoints.controller.ts',
 );
 
 /** The health check paths a service stack sends to its load balancers and the routes its services serve. */

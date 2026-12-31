@@ -18,13 +18,15 @@ overrides:
   'minimatch@>=10 <11.0.25': 11.0.25
   # engine.io 6.6.12 has GHSA-c8pq-854x-25q2; 6.6.13 fixes it.
   'engine.io@>=6 <6.6.13': 6.6.13
-  # ws 8.21 has GHSA-37g9-w4hg-h9qr and 8.23.0 has GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr; 8.23.2 fixes them.
-  'ws@>=8 <8.23.2': 8.23.2
+  # ws 8 before 8.23.4 has GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and
+  # GHSA-8862-65x6-997w; 8.23.4 fixes them.
+  'ws@>=8 <8.23.4': 8.23.4
   # nx 24.0.0 pins semver 7.8.5, which has GHSA-rfgr-cjwv-66j6; 7.8.6 fixes it.
   'semver@>=7 <7.8.6': 7.8.6
-  # glob 10 to 14 have GHSA-3g3m-2fjr-6pw4 and GHSA-ph72-6qx5-m2gq, fixed only in 15.0.5.
+  # glob 10 to 14 have GHSA-3g3m-2fjr-6pw4 and GHSA-ph72-6qx5-m2gq, fixed only in 15.0.5, and
+  # 15.0.5 has GHSA-w4g8-mp59-hhc3; 15.0.14 fixes them.
   # Jest and test-exclude bring it in as development tools.
-  'glob@>=10 <15.0.5': 15.0.5
+  'glob@>=10 <15.0.14': 15.0.14
   # js-yaml 3.15.2 and 4.3.2 have GHSA-2xrw-5p2q-h55j; 3.15.3 and 4.3.3 fix it.
   'js-yaml@>=3 <3.15.3': 3.15.3
   'js-yaml@>=4 <4.3.3': 4.3.3
