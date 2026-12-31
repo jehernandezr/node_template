@@ -64,8 +64,12 @@ jobs:
             web:
               - 'front/**'
               - '.github/workflows/ci.yml'
+            # The infrastructure and the service files its script tests read by path.
             terraform:
               - 'backend/infra/**'
+              - 'backend/apps/*/src/entrypoints/**'
+              - 'backend/libs/platform/observability/src/metrics/alarm-metric.enum.ts'
+              - 'backend/libs/platform/service/src/nest/health/health-endpoints.controller.ts'
               - 'docs/runbooks/configuration.md'
               - '.github/workflows/**'
               - '.nvmrc'
