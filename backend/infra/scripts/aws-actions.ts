@@ -222,6 +222,7 @@ export class AwsActionNames {
       PutBucketEncryption: ['PutEncryptionConfiguration'],
       PutBucketLifecycleConfiguration: ['PutLifecycleConfiguration'],
       PutBucketNotificationConfiguration: ['PutBucketNotification'],
+      PutObjectLockConfiguration: ['PutBucketObjectLockConfiguration'],
       PutPublicAccessBlock: ['PutBucketPublicAccessBlock'],
     },
     budgets: {
