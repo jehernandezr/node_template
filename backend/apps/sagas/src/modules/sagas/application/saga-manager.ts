@@ -1,4 +1,5 @@
-import type { TransactionManager } from '@platform/kernel';
+import { context as otelContext, SpanKind } from '@opentelemetry/api';
+import type { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import type { RpcResolver, ContractRegistry } from '@platform/internal-api';
 import {
   AlarmMetric,
@@ -6,12 +7,26 @@ import {
   type LoggerPort,
   type RequestContextStore,
   type TenantContext,
+  type TraceContextRestorer,
+  type Tracing,
 } from '@platform/observability';
-import type { Saga, SagaClass } from './saga.ts';
+import {
+  Deadline,
+  DeadlineExceededError,
+  RpcOutcome,
+  RpcOutcomeKind,
+  type RpcOutcomeFactory,
+} from '@platform/primitives';
+import type { RpcInvoker } from './rpc-invoker.ts';
+import type { Saga, SagaClass, SagaStep } from './saga.ts';
 import {
   SagaEventKind,
   SagaIssueCode,
+  SagaSpan,
+  SagaSpanAttribute,
   SagaStatus,
+  StepDirection,
+  StepStatus,
 } from '../domain/saga.enum.ts';
 import { SagaError, SagaErrorCode } from './saga-error.ts';
 import {
@@ -19,13 +34,14 @@ import {
   type SagaRpcContext,
   type SagaEvent,
   type SagaEventListener,
+  type StepLogEntry,
 } from './saga-instance.ts';
-import {
-  type SagaRun,
-  SagaStepRunner,
-  type SagaStepRunnerDeps,
-} from './saga-step-runner.ts';
-import type { TrackedSagaView } from './saga-store.ts';
+import type { SagaSettings } from './saga-settings.ts';
+import type {
+  SagaDirectoryEntry,
+  SagaStore,
+  TrackedSagaView,
+} from './saga-store.ts';
 import type { SagaIntervention } from '@contracts/sagas';
 
 /** What a saga starts with. */
@@ -50,8 +66,17 @@ export interface SagaStart<TState> {
   readonly traceparent?: string;
 }
 
-/** Collaborators of `SagaManager`: those of its `SagaStepRunner`, plus what starting and tracking a saga needs. */
-export interface SagaManagerDeps extends Omit<SagaStepRunnerDeps, 'publish'> {
+/** Collaborators of `SagaManager`. */
+export interface SagaManagerDeps {
+  readonly store: SagaStore;
+  readonly invoker: RpcInvoker;
+  readonly settings: SagaSettings;
+  readonly clock: Clock;
+  readonly ids: IdGenerator;
+  readonly tracing: Tracing;
+  readonly restorer: TraceContextRestorer;
+  /** Classifies what the invoker throws. */
+  readonly outcomes: RpcOutcomeFactory;
   readonly resolver: RpcResolver;
   /** Calls the steps call, to validate the sagas against them. */
   readonly contracts?: ContractRegistry;
@@ -66,16 +91,74 @@ export interface SagaManagerDeps extends Omit<SagaStepRunnerDeps, 'publish'> {
   readonly logger?: LoggerPort;
 }
 
+/** A step attempt about to be dispatched. `step` is the definition going forward; an attempt sent from the log alone, and a compensation, have none. */
+interface StepCall {
+  readonly direction: StepDirection;
+  readonly callId: string;
+  readonly step: SagaStep<unknown> | null;
+  readonly input: (state: unknown) => unknown;
+}
+
+/** A dispatched attempt and what its call returned; `instance` is the one written with the dispatch. */
+interface StepAttempt {
+  readonly instance: SagaInstance;
+  readonly dispatched: StepLogEntry;
+  readonly outcome: RpcOutcome<unknown>;
+}
+
+/** A write of the instance, with the journal entry that goes with it, if any. */
+interface StepWrite {
+  readonly instance: SagaInstance;
+  readonly entry?: StepLogEntry;
+}
+
+/** What a forward entry records so the step can be undone, or sent again, from the log alone. */
+type CompensationRecord = Pick<
+  StepLogEntry,
+  | 'forwardOnly'
+  | 'compensationCallId'
+  | 'compensationInput'
+  | 'compensationReady'
+>;
+
+/** A value built for an input, or the reason it could not be built. */
+type Built =
+  | { readonly ok: true; readonly value: unknown }
+  | { readonly ok: false; readonly error: unknown; readonly detail: string };
+
 /**
  * The one entry point to sagas: modules `register` their sagas, a use case `start`s one by its class and the saga
  * runs until it finishes or pauses; `SagaRecoveryJob` `resume`s the paused ones. A requester follows their saga with
  * `view`. Listeners hear when a saga completes, is undone, suspends or stops for a person.
+ *
+ * A run holds the saga's lease and moves one step attempt at a time. Each attempt writes its intent before calling
+ * (write-ahead) and its result together with the next state; every write is guarded by the lease token and the
+ * version. `SagaInstance` decides where each outcome leads. Each forward entry records its compensation call and
+ * input, so compensations read only the log, never the saga definition: the sagas service can finish them without
+ * the saga's code.
  *
  * ```ts
  * await this.sagas.start(TenantOnboardingSaga, { sagaId, tenantId, requestedBy: owner.userId, state });
  * ```
  */
 export class SagaManager {
+  /** Reason for the `protocolViolation` when the invoker returns something that is not an `RpcOutcome`. */
+  static readonly INVALID_INVOKER_RESULT = 'invalid-invoker-result';
+
+  private static readonly OUTCOME_KINDS: ReadonlySet<unknown> = new Set(
+    Object.values(RpcOutcomeKind),
+  );
+
+  /** The record of a compensation entry, or of a step that cannot be undone. */
+  private static readonly NO_COMPENSATION: CompensationRecord = {
+    forwardOnly: false,
+    compensationCallId: null,
+    compensationInput: undefined,
+    compensationReady: false,
+  };
+
+  private static readonly NO_REASONS: ReadonlySet<string> = new Set();
+
   /** Statuses in which the saga no longer changes anything. */
   private static readonly FINISHED: ReadonlySet<SagaStatus> = new Set([
     SagaStatus.Completed,
@@ -112,14 +195,7 @@ export class SagaManager {
   private readonly typeByClass = new Map<unknown, string>();
   private readonly listeners = new Set<SagaEventListener>();
 
-  private readonly runner: SagaStepRunner;
-
-  constructor(private readonly deps: SagaManagerDeps) {
-    this.runner = new SagaStepRunner({
-      ...deps,
-      publish: (kind, instance) => this.publish(kind, instance),
-    });
-  }
+  constructor(private readonly deps: SagaManagerDeps) {}
 
   /**
    * Adds sagas before the manager is sealed.
@@ -268,34 +344,33 @@ export class SagaManager {
    * @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
    */
   async resume(sagaId: string): Promise<SagaInstance> {
-    const run = this.runner.newRun(sagaId);
-    await this.runner.acquire(run);
-    return this.execute(run, this.driveWith(run));
+    return this.execute(sagaId, await this.acquire(sagaId), true);
   }
 
   /**
-   * Finishes a saga its owner left unfinished from what its log recorded, without its definition: it is undone, or
-   * its recorded forward-only step is sent again (`SagaStepRunner.settle`). The sagas service runs it for any type.
-   * A saga that is not abandoned for `graceMs`, or that someone else moved before the lease was taken, is left alone.
+   * Finishes a saga its owner left unfinished from what its log recorded, without its definition, as the sagas
+   * service does for any type. A saga going forward is undone from its last finished step, including a dispatched or
+   * uncertain one, with `Abandoned`; in its forward-only steps, the recorded step is sent again and, once it is done,
+   * the saga completes if it was the last step and otherwise asks for intervention with `StepNotRecorded`. A
+   * compensating saga keeps compensating. A saga that is not abandoned for `graceMs`, or that someone else moved
+   * before the lease was taken, is left alone.
    * @param sagaId Saga to finish.
    * @param graceMs How long the owner had to pick the saga up again.
    * @returns The instance after the run, or as it was when it is left alone.
    * @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
    */
   async recover(sagaId: string, graceMs: number): Promise<SagaInstance> {
-    const runner = this.runner;
-    const seen = await runner.load(sagaId);
+    const seen = await this.load(sagaId);
     if (!seen.abandoned(this.deps.clock.now(), graceMs)) {
       return seen;
     }
-    const run = runner.newRun(sagaId);
-    await runner.acquire(run);
-    const current = await runner.load(sagaId);
+    const token = await this.acquire(sagaId);
+    const current = await this.load(sagaId);
     if (current.version !== seen.version) {
-      await runner.releaseQuietly(run);
+      await this.release(sagaId, token);
       return current;
     }
-    return this.execute(run, () => runner.settle(run));
+    return this.execute(sagaId, token, false);
   }
 
   /**
@@ -312,27 +387,20 @@ export class SagaManager {
     intervention: SagaIntervention,
     reason: string,
   ): Promise<SagaInstance> {
-    const runner = this.runner;
-    const run = runner.newRun(sagaId);
-    await runner.acquire(run);
+    const token = await this.acquire(sagaId);
     try {
-      const current = await runner.load(sagaId);
-      const saved = await this.deps.store.commitStep({
+      const current = await this.load(sagaId);
+      const saved = await this.commit(token, {
         instance: current.intervene(
           intervention,
           reason,
           this.deps.clock.now(),
         ),
-        expectedVersion: current.version,
-        leaseToken: run.token,
       });
-      const kind = SagaManager.EVENTS.get(saved.status);
-      if (kind !== undefined && saved.status !== current.status) {
-        this.publish(kind, saved);
-      }
+      this.announceChange(current, saved);
       return saved;
     } finally {
-      await runner.releaseQuietly(run);
+      await this.release(sagaId, token);
     }
   }
 
@@ -343,8 +411,8 @@ export class SagaManager {
    * @returns `true` when in progress.
    */
   async isUnsettled(sagaId: string): Promise<boolean> {
-    const instance = await this.requested(sagaId);
-    return instance !== null && !SagaManager.SETTLED.has(instance[1].status);
+    const found = await this.requested(sagaId);
+    return found !== null && !SagaManager.SETTLED.has(found.instance.status);
   }
 
   /**
@@ -358,9 +426,9 @@ export class SagaManager {
     requestedBy: string,
   ): Promise<TrackedSagaView | null> {
     const found = await this.requested(sagaId);
-    return found === null || found[0] !== requestedBy
-      ? null
-      : SagaManager.viewOf(found[1], found[2]);
+    return found?.entry.requestedBy === requestedBy
+      ? SagaManager.viewOf(found)
+      : null;
   }
 
   /**
@@ -370,13 +438,19 @@ export class SagaManager {
    */
   async find(sagaId: string): Promise<TrackedSagaView | null> {
     const found = await this.requested(sagaId);
-    return found === null ? null : SagaManager.viewOf(found[1], found[2]);
+    return found === null ? null : SagaManager.viewOf(found);
   }
 
-  private static viewOf(instance: SagaInstance, type: string): TrackedSagaView {
+  private static viewOf({
+    entry,
+    instance,
+  }: {
+    readonly entry: SagaDirectoryEntry;
+    readonly instance: SagaInstance;
+  }): TrackedSagaView {
     return {
       sagaId: instance.id,
-      type,
+      type: entry.type,
       status: instance.status,
       startedAt: instance.createdAt,
       finishedAt: SagaManager.FINISHED.has(instance.status)
@@ -385,17 +459,16 @@ export class SagaManager {
     };
   }
 
-  private async requested(
-    sagaId: string,
-  ): Promise<[string | null, SagaInstance, string] | null> {
+  private async requested(sagaId: string): Promise<{
+    readonly entry: SagaDirectoryEntry;
+    readonly instance: SagaInstance;
+  } | null> {
     const entry = await this.deps.store.entry(sagaId);
-    if (entry === null) {
-      return null;
-    }
-    const instance = await this.deps.store
-      .forTenant(entry.tenantId)
-      .get(sagaId);
-    return instance === null ? null : [entry.requestedBy, instance, entry.type];
+    const instance =
+      entry === null
+        ? null
+        : await this.deps.store.forTenant(entry.tenantId).get(sagaId);
+    return entry === null || instance === null ? null : { entry, instance };
   }
 
   private async create(
@@ -406,7 +479,6 @@ export class SagaManager {
     context: SagaRpcContext,
   ): Promise<SagaInstance> {
     const { store, clock } = this.deps;
-    const runner = this.runner;
     const digest = SagaInstance.digest(start.state);
     if (key !== null) {
       const existing = await store.findByIdempotencyKey(key);
@@ -415,22 +487,22 @@ export class SagaManager {
       }
     }
     const now = clock.now();
-    const run = runner.newRun(sagaId);
+    const token = this.newToken();
     const saga = this.get(type);
     const lifetimeMs = Math.min(
       saga.maxLifetimeMs,
       start.deadlineMs ?? Number.POSITIVE_INFINITY,
     );
     const instance = SagaInstance.start({
-      id: run.sagaId,
+      id: sagaId,
       type,
       idempotencyKey: key,
       state: SagaInstance.clone(start.state),
       stepCount: saga.steps.length,
       inputDigest: digest,
       context,
-      leaseToken: run.token,
-      leaseUntil: runner.leaseUntil(now),
+      leaseToken: token,
+      leaseUntil: this.leaseUntil(now),
       deadlineAt: new Date(now.getTime() + lifetimeMs),
       now,
     });
@@ -451,43 +523,630 @@ export class SagaManager {
     const transactions = this.deps.transactions;
     if (transactions?.isInTransaction() === true) {
       transactions.afterCommit(async () => {
-        await this.inTenantOf(context, () =>
-          this.execute(run, this.driveWith(run)),
-        );
+        await this.inTenantOf(context, () => this.execute(sagaId, token, true));
       });
       return instance;
     }
-    return this.execute(run, this.driveWith(run));
-  }
-
-  /** Drives a run with the registered saga of its type. */
-  private driveWith(run: SagaRun): (type: string) => Promise<SagaInstance> {
-    return (type) => this.runner.drive(run, this.get(type));
+    return this.execute(sagaId, token, true);
   }
 
   /**
-   * Only a state change made by this run is announced; a resume with no effect is silent. The lease is released
-   * quietly: the run is already committed, and a lease that stays expires.
+   * Runs the saga under the lease `token` holds until it finishes or pauses, with its registered definition or, when
+   * `withDefinition` is `false`, from its log alone. Only a state change made by this run is announced. The lease is
+   * released quietly: the run is already committed, and a lease that stays expires.
    */
   private async execute(
-    run: SagaRun,
-    drive: (type: string) => Promise<SagaInstance>,
+    sagaId: string,
+    token: string,
+    withDefinition: boolean,
   ): Promise<SagaInstance> {
-    const runner = this.runner;
-    const before = await runner.load(run.sagaId);
+    const before = await this.load(sagaId);
     try {
-      await drive(before.type);
-    } catch (error) {
-      await runner.releaseQuietly(run);
-      throw error;
+      await this.runSteps(
+        before,
+        token,
+        withDefinition ? this.get(before.type) : null,
+      );
+    } finally {
+      await this.release(sagaId, token);
     }
-    await runner.releaseQuietly(run);
-    const final = await runner.load(run.sagaId);
-    const kind = SagaManager.EVENTS.get(final.status);
-    if (kind !== undefined && final.status !== before.status) {
-      this.publish(kind, final);
-    }
+    const final = await this.load(sagaId);
+    this.announceChange(before, final);
     return final;
+  }
+
+  /**
+   * Runs attempts until the saga finishes or pauses. A `Suspended` instance is retried only by the first attempt; the
+   * following ones stop at the next pause so the caller decides when to come back.
+   */
+  private async runSteps(
+    instance: SagaInstance,
+    token: string,
+    saga: Saga | null,
+  ): Promise<void> {
+    let current = instance;
+    let firstAttempt = true;
+    while (
+      !current.isFinished() &&
+      (current.status !== SagaStatus.Suspended || firstAttempt)
+    ) {
+      const logged = current.withSteps(await this.deps.store.steps(current.id));
+      if (logged.direction === StepDirection.Compensate) {
+        current = await this.compensate(token, logged);
+      } else {
+        current =
+          saga === null
+            ? await this.abandon(token, logged)
+            : await this.forward(token, logged, saga);
+      }
+      firstAttempt = false;
+    }
+  }
+
+  /**
+   * One forward attempt with the step's definition. Nothing is dispatched after the deadline in a step that can be
+   * undone, but an uncertain step is still undone.
+   */
+  private async forward(
+    token: string,
+    instance: SagaInstance,
+    saga: Saga,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const step = saga.steps[index];
+    if (step === undefined) {
+      throw new SagaError(
+        SagaErrorCode.InvalidDefinition,
+        `Saga "${saga.type}" has no step ${index}`,
+      );
+    }
+    const undoable = index < saga.forwardOnlyFrom;
+    const now = this.deps.clock.now();
+    if (undoable && instance.deadlinePassed(now)) {
+      return this.commit(token, {
+        instance: instance.undo(SagaErrorCode.DeadlineExceeded, now),
+      });
+    }
+    const attempt = await this.attempt(token, instance, {
+      direction: StepDirection.Forward,
+      callId: step.callId,
+      step,
+      input: (state) => step.input(state),
+    });
+    return attempt instanceof SagaInstance
+      ? attempt
+      : this.afterForward(token, attempt, step, undoable);
+  }
+
+  /** One forward move from the log alone: undo the saga, or send its recorded forward-only step again. */
+  private async abandon(
+    token: string,
+    instance: SagaInstance,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const entry = instance.entry(index, StepDirection.Forward);
+    if (entry?.forwardOnly === true) {
+      return this.resend(token, instance, entry);
+    }
+    const now = this.deps.clock.now();
+    const previous =
+      index === 0 ? null : instance.entry(index - 1, StepDirection.Forward);
+    if (entry === null && previous?.forwardOnly === true) {
+      return this.commit(token, {
+        instance: instance.finish(
+          SagaStatus.RequiresIntervention,
+          SagaErrorCode.StepNotRecorded,
+          `Step ${index} was never recorded`,
+          now,
+        ),
+      });
+    }
+    return this.commit(token, {
+      instance: instance.undo(SagaErrorCode.Abandoned, now),
+    });
+  }
+
+  /** Sends a recorded forward-only step again with its recorded input and key; a next step it never recorded stops the saga. */
+  private async resend(
+    token: string,
+    instance: SagaInstance,
+    entry: StepLogEntry,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const attempt = await this.attempt(token, instance, {
+      direction: StepDirection.Forward,
+      callId: entry.callId,
+      step: null,
+      input: () => entry.input,
+    });
+    if (attempt instanceof SagaInstance) {
+      return attempt;
+    }
+    const next = await this.afterForward(token, attempt, null, false);
+    if (next.status !== SagaStatus.Running || next.currentStep === index) {
+      return next;
+    }
+    return this.commit(token, {
+      instance: next.finish(
+        SagaStatus.RequiresIntervention,
+        SagaErrorCode.StepNotRecorded,
+        `Step ${next.currentStep} was never recorded`,
+        this.deps.clock.now(),
+      ),
+    });
+  }
+
+  /** Undoes the current step with the compensation its forward entry recorded; one never built requires intervention. */
+  private async compensate(
+    token: string,
+    instance: SagaInstance,
+  ): Promise<SagaInstance> {
+    const index = instance.currentStep;
+    const forward = instance.entry(index, StepDirection.Forward);
+    const callId = forward?.compensationCallId ?? null;
+    if (forward === null || callId === null) {
+      throw new SagaError(
+        SagaErrorCode.InvalidState,
+        `Step ${index} of saga ${instance.id} cannot be compensated`,
+      );
+    }
+    if (
+      instance.entry(index, StepDirection.Compensate) === null &&
+      !forward.compensationReady
+    ) {
+      return this.commit(token, {
+        instance: instance.finish(
+          SagaStatus.RequiresIntervention,
+          SagaErrorCode.InputBuildFailed,
+          `The compensation input of step ${index} was never built`,
+          this.deps.clock.now(),
+        ),
+      });
+    }
+    const attempt = await this.attempt(token, instance, {
+      direction: StepDirection.Compensate,
+      callId,
+      step: null,
+      input: () => forward.compensationInput,
+    });
+    if (attempt instanceof SagaInstance) {
+      return attempt;
+    }
+    const { outcome } = attempt;
+    return this.commit(
+      token,
+      attempt.instance.afterCompensation(
+        attempt.dispatched,
+        outcome,
+        this.deps.clock.now(),
+        this.deps.settings.suspendPolicy(),
+      ),
+      outcome.kind === RpcOutcomeKind.ProtocolViolation,
+    );
+  }
+
+  /**
+   * Writes where a forward attempt leads. The clock is read after the call: a step that used up its deadline must see
+   * the saga deadline already expired. An output that is not JSON is a protocol violation.
+   */
+  private async afterForward(
+    token: string,
+    attempt: StepAttempt,
+    step: SagaStep<unknown> | null,
+    undoable: boolean,
+  ): Promise<SagaInstance> {
+    const now = this.deps.clock.now();
+    const outcome = SagaManager.withJsonOutput(attempt.outcome);
+    if (outcome.kind === RpcOutcomeKind.Success) {
+      return this.commit(
+        token,
+        this.succeeded(attempt, outcome.value, step, now),
+      );
+    }
+    return this.commit(
+      token,
+      attempt.instance.afterFailedStep(attempt.dispatched, outcome, now, {
+        undoable,
+        progressReasons: step?.progressReasons ?? SagaManager.NO_REASONS,
+        policy: this.deps.settings.suspendPolicy(),
+      }),
+      outcome.kind === RpcOutcomeKind.ProtocolViolation,
+    );
+  }
+
+  /**
+   * Applies the output to the state with `onSuccess`, rebuilds the compensation input from the new state and
+   * advances. Without the step definition the state and the recorded compensation stay as they are.
+   */
+  private succeeded(
+    attempt: StepAttempt,
+    output: unknown,
+    step: SagaStep<unknown> | null,
+    now: Date,
+  ): StepWrite {
+    const { instance, dispatched } = attempt;
+    const index = dispatched.stepIndex;
+    const entry = SagaInstance.closed(
+      dispatched,
+      StepStatus.Succeeded,
+      null,
+      now,
+      output,
+    );
+    if (step === null) {
+      return {
+        instance: instance.completeStep(index, instance.state, now),
+        entry,
+      };
+    }
+    const state = this.buildJson(() => {
+      const draft = SagaInstance.clone(instance.state);
+      step.onSuccess(draft, output);
+      return draft;
+    });
+    if (!state.ok) {
+      this.logFailure('saga onSuccess rule failed', instance, state.error);
+      return {
+        instance: instance.finish(
+          SagaStatus.RequiresIntervention,
+          SagaErrorCode.StateUpdateFailed,
+          state.detail,
+          now,
+        ),
+        entry,
+      };
+    }
+    const next = instance.completeStep(index, state.value, now);
+    if (step.compensationCallId === null) {
+      return { instance: next, entry };
+    }
+    const built = this.buildJson(() =>
+      step.compensationInput(SagaInstance.clone(state.value), dispatched.input),
+    );
+    if (!built.ok) {
+      this.logFailure(
+        'saga compensation input could not be built',
+        instance,
+        built.error,
+      );
+      return {
+        instance: instance.finish(
+          SagaStatus.RequiresIntervention,
+          SagaErrorCode.InputBuildFailed,
+          built.detail,
+          now,
+        ),
+        entry,
+      };
+    }
+    return {
+      instance: next,
+      entry: {
+        ...entry,
+        compensationInput: built.value,
+        compensationReady: true,
+      },
+    };
+  }
+
+  /**
+   * Dispatches the current step and calls it, in a `SagaSpan.Step` span child of the trace in which the step was first
+   * dispatched (or of the instance trace), so a retry from another node lands in the same trace. A `Dispatched` entry
+   * (the process died after the dispatch) is called again as it is.
+   * @returns The attempt, or the instance written when its input could not be built.
+   */
+  private attempt(
+    token: string,
+    instance: SagaInstance,
+    call: StepCall,
+  ): Promise<StepAttempt | SagaInstance> {
+    const { restorer, tracing } = this.deps;
+    const index = instance.currentStep;
+    const entry = instance.entry(index, call.direction);
+    const parent =
+      entry?.traceparent ?? instance.context?.traceparent ?? undefined;
+    return otelContext.with(
+      restorer.contextFrom(parent, otelContext.active()),
+      () =>
+        tracing.withSpan(
+          SagaSpan.Step,
+          async () => {
+            const traceparent = restorer.current() ?? parent;
+            const pending =
+              entry?.status === StepStatus.Dispatched
+                ? { instance, dispatched: entry }
+                : await this.dispatch(
+                    token,
+                    instance,
+                    call,
+                    entry,
+                    traceparent,
+                  );
+            if (pending instanceof SagaInstance) {
+              return pending;
+            }
+            const outcome = await this.invoke(
+              token,
+              pending.instance,
+              pending.dispatched,
+              traceparent,
+            );
+            return { ...pending, outcome };
+          },
+          {
+            kind: SpanKind.INTERNAL,
+            attributes: {
+              [SagaSpanAttribute.SagaType]: instance.type,
+              [SagaSpanAttribute.SagaId]: instance.id,
+              [SagaSpanAttribute.StepIndex]: index,
+              [SagaSpanAttribute.Direction]: call.direction,
+              [SagaSpanAttribute.Call]: call.callId,
+            },
+          },
+        ),
+    );
+  }
+
+  /**
+   * Writes the dispatch. A first attempt builds its input on a copy of the state (if it cannot, the saga requires
+   * intervention with `InputBuildFailed`) and, going forward, the compensation input from the state before the step
+   * runs; any other attempt reuses what the entry saved, so the participant receives the same input and the same key.
+   */
+  private async dispatch(
+    token: string,
+    instance: SagaInstance,
+    call: StepCall,
+    entry: StepLogEntry | null,
+    traceparent: string | undefined,
+  ): Promise<
+    | { readonly instance: SagaInstance; readonly dispatched: StepLogEntry }
+    | SagaInstance
+  > {
+    const index = instance.currentStep;
+    let input: unknown;
+    let record: CompensationRecord;
+    if (entry === null) {
+      const built = this.buildJson(() =>
+        call.input(SagaInstance.clone(instance.state)),
+      );
+      if (!built.ok) {
+        this.logFailure(
+          'saga step input could not be built',
+          instance,
+          built.error,
+        );
+        return this.commit(token, {
+          instance: instance.finish(
+            SagaStatus.RequiresIntervention,
+            SagaErrorCode.InputBuildFailed,
+            built.detail,
+            this.deps.clock.now(),
+          ),
+        });
+      }
+      input = built.value;
+      record = this.compensationAtDispatch(instance, call.step, input);
+    } else {
+      input = entry.input;
+      record = entry;
+    }
+    const now = this.deps.clock.now();
+    const dispatched: StepLogEntry = {
+      sagaId: instance.id,
+      stepIndex: index,
+      callId: call.callId,
+      direction: call.direction,
+      status: StepStatus.Dispatched,
+      idempotencyKey: SagaInstance.stepKey(instance.id, index, call.direction),
+      input,
+      output: undefined,
+      errorCode: null,
+      traceparent: entry?.traceparent ?? traceparent ?? null,
+      startedAt: now,
+      finishedAt: null,
+      forwardOnly: record.forwardOnly,
+      compensationCallId: record.compensationCallId,
+      compensationInput: record.compensationInput,
+      compensationReady: record.compensationReady,
+    };
+    const stored = await this.deps.store.dispatchStep({
+      instance: instance.recordDispatch(call.direction, now),
+      expectedVersion: instance.version,
+      leaseToken: token,
+      step: dispatched,
+    });
+    return {
+      dispatched,
+      instance: stored.withSteps(instance.withEntry(dispatched).steps),
+    };
+  }
+
+  /**
+   * The compensation a forward step records at dispatch, from the state before it runs; not ready when the step has no
+   * compensation or its input cannot be built yet, as when it needs what the step returns.
+   */
+  private compensationAtDispatch(
+    instance: SagaInstance,
+    step: SagaStep<unknown> | null,
+    input: unknown,
+  ): CompensationRecord {
+    if (step === null) {
+      return SagaManager.NO_COMPENSATION;
+    }
+    const built =
+      step.compensationCallId === null
+        ? null
+        : this.buildJson(() =>
+            step.compensationInput(SagaInstance.clone(instance.state), input),
+          );
+    return {
+      forwardOnly: step.forwardOnly,
+      compensationCallId: step.compensationCallId,
+      compensationInput: built?.ok === true ? built.value : undefined,
+      compensationReady: built?.ok === true,
+    };
+  }
+
+  /**
+   * Renews the lease past the step `Deadline` and calls the RPC within it. An expired deadline is `uncertain`: the RPC
+   * may have applied even though its response is no longer awaited. A thrown error is classified with
+   * `outcomes.fromError`, and a result that is not an `RpcOutcome` is a protocol violation.
+   */
+  private async invoke(
+    token: string,
+    instance: SagaInstance,
+    dispatched: StepLogEntry,
+    traceparent: string | undefined,
+  ): Promise<RpcOutcome<unknown>> {
+    const { settings, clock, store, invoker, outcomes } = this.deps;
+    const deadline = Deadline.after(settings.maxStepDurationMs, clock);
+    const renewed = await store.renewLease(
+      instance.id,
+      token,
+      new Date(deadline.atMs + settings.leaseMs - settings.maxStepDurationMs),
+    );
+    if (!renewed) {
+      throw new SagaError(
+        SagaErrorCode.LeaseLost,
+        `Lease on saga ${instance.id} was lost`,
+      );
+    }
+    const context: SagaRpcContext = {
+      ...instance.context,
+      ...(traceparent !== undefined && { traceparent }),
+    };
+    try {
+      const result = await deadline.race((signal) =>
+        invoker.invoke(
+          dispatched.callId,
+          dispatched.input,
+          dispatched.idempotencyKey,
+          { signal, deadline, context },
+        ),
+      );
+      const kind =
+        typeof result === 'object' && result !== null
+          ? (result as { kind?: unknown }).kind
+          : undefined;
+      return SagaManager.OUTCOME_KINDS.has(kind)
+        ? (result as RpcOutcome<unknown>)
+        : RpcOutcome.protocolViolation(SagaManager.INVALID_INVOKER_RESULT);
+    } catch (error) {
+      if (error instanceof DeadlineExceededError) {
+        return RpcOutcome.uncertain(
+          `timed out after ${settings.maxStepDurationMs} ms`,
+        );
+      }
+      return outcomes.fromError(error);
+    }
+  }
+
+  /** A success with its output copied as JSON; an output that does not survive JSON is a protocol violation. */
+  private static withJsonOutput(
+    outcome: RpcOutcome<unknown>,
+  ): RpcOutcome<unknown> {
+    if (outcome.kind !== RpcOutcomeKind.Success) {
+      return outcome;
+    }
+    try {
+      return RpcOutcome.success(SagaInstance.clone(outcome.value));
+    } catch (error) {
+      return RpcOutcome.protocolViolation(SagaInstance.errorDetail(error));
+    }
+  }
+
+  /** Guarded write of a transition and its journal entry; a protocol violation is announced once written. */
+  private async commit(
+    token: string,
+    { instance, entry }: StepWrite,
+    violation = false,
+  ): Promise<SagaInstance> {
+    const saved = await this.deps.store.commitStep({
+      instance,
+      expectedVersion: instance.version,
+      leaseToken: token,
+      ...(entry !== undefined && { step: entry }),
+    });
+    if (violation) {
+      this.publish(SagaEventKind.ProtocolViolation, saved);
+    }
+    return saved;
+  }
+
+  private buildJson(build: () => unknown): Built {
+    try {
+      const value = build();
+      SagaInstance.assertJson(value);
+      return { ok: true, value: SagaInstance.clone(value) };
+    } catch (error) {
+      return { ok: false, error, detail: SagaInstance.errorDetail(error) };
+    }
+  }
+
+  private logFailure(
+    message: string,
+    instance: SagaInstance,
+    error: unknown,
+  ): void {
+    this.deps.logger?.error(message, {
+      sagaId: instance.id,
+      sagaType: instance.type,
+      stepIndex: instance.currentStep,
+      error,
+    });
+  }
+
+  private newToken(): string {
+    return `${this.deps.settings.owner}:${this.deps.ids.next().toString()}`;
+  }
+
+  private leaseUntil(now: Date): Date {
+    return new Date(now.getTime() + this.deps.settings.leaseMs);
+  }
+
+  /** Takes the lease with a new token; `NotFound` if the saga does not exist and `LeaseNotAcquired` if another run holds it. */
+  private async acquire(sagaId: string): Promise<string> {
+    const { store, clock } = this.deps;
+    const token = this.newToken();
+    const now = clock.now();
+    if (await store.tryAcquireLease(sagaId, token, this.leaseUntil(now), now)) {
+      return token;
+    }
+    if ((await store.get(sagaId)) === null) {
+      throw new SagaError(SagaErrorCode.NotFound, `Saga ${sagaId} not found`);
+    }
+    throw new SagaError(
+      SagaErrorCode.LeaseNotAcquired,
+      `Saga ${sagaId} is leased by another run`,
+    );
+  }
+
+  /**
+   * Releases the lease and logs a failure instead of throwing it: after a failed run the original error is what the
+   * caller needs, and after a committed run the result is; a lease left behind expires.
+   */
+  private async release(sagaId: string, token: string): Promise<void> {
+    try {
+      await this.deps.store.releaseLease(sagaId, token);
+    } catch (error) {
+      this.deps.logger?.warn('saga lease release failed', { sagaId, error });
+    }
+  }
+
+  private async load(sagaId: string): Promise<SagaInstance> {
+    const instance = await this.deps.store.get(sagaId);
+    if (instance === null) {
+      throw new SagaError(SagaErrorCode.NotFound, `Saga ${sagaId} not found`);
+    }
+    return instance.withSteps(await this.deps.store.steps(sagaId));
+  }
+
+  /** Announces the event of the status `after` reached, when it differs from the one of `before`. */
+  private announceChange(before: SagaInstance, after: SagaInstance): void {
+    const kind = SagaManager.EVENTS.get(after.status);
+    if (kind !== undefined && after.status !== before.status) {
+      this.publish(kind, after);
+    }
   }
 
   /** Announces an event to every listener; a saga that stops for a person also counts the alarm metric. */

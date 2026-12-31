@@ -6,18 +6,14 @@ import {
   StepStatus,
   type SagaEventKind,
 } from '../domain/saga.enum.ts';
-import { CanonicalJson, NonJsonValueError } from '@platform/primitives';
+import {
+  CanonicalJson,
+  NonJsonValueError,
+  type RpcOutcome,
+  RpcOutcomeKind,
+} from '@platform/primitives';
 import { CompensationKey, StepKeyDirection } from '@platform/internal-api';
 import { PlatformError } from '@platform/kernel';
-
-/** States that end the saga: no run resumes it. */
-const FINISHED: ReadonlySet<SagaStatus> = new Set([
-  SagaStatus.Completed,
-  SagaStatus.Compensated,
-  SagaStatus.CompensationFailed,
-  SagaStatus.RequiresIntervention,
-  SagaStatus.Resolved,
-]);
 
 /**
  * Saga aggregate. Immutable: each transition is a pure method that
@@ -28,6 +24,15 @@ export class SagaInstance {
   /** Anything longer than this is truncated in `lastErrorDetail`, so a huge message does not bloat the instance. */
   static readonly MAX_ERROR_DETAIL_LENGTH = 300;
 
+  /** States that end the saga: no run resumes it. */
+  private static readonly FINISHED: ReadonlySet<SagaStatus> = new Set([
+    SagaStatus.Completed,
+    SagaStatus.Compensated,
+    SagaStatus.CompensationFailed,
+    SagaStatus.RequiresIntervention,
+    SagaStatus.Resolved,
+  ]);
+
   private static readonly KEY_DIRECTIONS: Readonly<
     Record<StepDirection, StepKeyDirection>
   > = {
@@ -35,10 +40,39 @@ export class SagaInstance {
     [StepDirection.Compensate]: StepKeyDirection.Compensate,
   };
 
+  /** The fields of `SagaInstanceProps`, documented there. */
+  declare readonly id: string;
+  declare readonly type: string;
+  declare readonly idempotencyKey: string | null;
+  declare readonly status: SagaStatus;
+  declare readonly state: unknown;
+  declare readonly currentStep: number;
+  declare readonly stepCount: number;
+  declare readonly direction: StepDirection;
+  declare readonly version: number;
+  declare readonly leaseToken: string | null;
+  declare readonly leaseUntil: Date | null;
+  declare readonly nextAttemptAt: Date | null;
+  declare readonly attempts: number;
+  declare readonly suspendedSince: Date | null;
+  declare readonly deadlineAt: Date | null;
+  declare readonly lastErrorCode: string | null;
+  declare readonly lastErrorDetail: string | null;
+  declare readonly context: SagaRpcContext | null;
+  declare readonly inputDigest: string;
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
+
+  /**
+   * @param data Persistent fields.
+   * @param steps Its step journal: one entry per step and direction, forward before compensation.
+   */
   private constructor(
     private readonly data: SagaInstanceProps,
-    private readonly log: readonly StepLogEntry[] = [],
-  ) {}
+    readonly steps: readonly StepLogEntry[] = [],
+  ) {
+    Object.assign(this, data);
+  }
 
   /**
    * Rebuilds the instance from what the store saved.
@@ -84,17 +118,9 @@ export class SagaInstance {
   private static normalizeContext(
     context: SagaRpcContext | null,
   ): SagaRpcContext | null {
-    const kept: { tenantId?: string; actorId?: string; traceparent?: string } =
-      {};
-    if (context?.tenantId !== undefined) {
-      kept.tenantId = context.tenantId;
-    }
-    if (context?.actorId !== undefined) {
-      kept.actorId = context.actorId;
-    }
-    if (context?.traceparent !== undefined) {
-      kept.traceparent = context.traceparent;
-    }
+    const kept = Object.fromEntries(
+      Object.entries(context ?? {}).filter(([, value]) => value !== undefined),
+    ) as SagaRpcContext;
     return Object.keys(kept).length === 0 ? null : kept;
   }
 
@@ -106,99 +132,9 @@ export class SagaInstance {
     return this.data;
   }
 
-  /** UUIDv7 that identifies the run, the key of its row in the saga store. */
-  get id(): string {
-    return this.data.id;
-  }
-  /** Name of the definition the run follows, by which the registry finds its steps. */
-  get type(): string {
-    return this.data.type;
-  }
-  /** Idempotency key of the start, if any. */
-  get idempotencyKey(): string | null {
-    return this.data.idempotencyKey;
-  }
-  /** Where the run is: running, suspended, compensating, finished either way, or waiting for a person. */
-  get status(): SagaStatus {
-    return this.data.status;
-  }
-  /** Data the steps accumulate as the run advances, stored as JSON. */
-  get state(): unknown {
-    return this.data.state;
-  }
-  /** Index of the current step. */
-  get currentStep(): number {
-    return this.data.currentStep;
-  }
-  /** Number of steps of the saga's definition when it started. */
-  get stepCount(): number {
-    return this.data.stepCount;
-  }
-  /** Direction of the run: forward or compensating. */
-  get direction(): StepDirection {
-    return this.data.direction;
-  }
-  /** Version for the guarded writes. */
-  get version(): number {
-    return this.data.version;
-  }
-  /** Token of the run that holds the lease. */
-  get leaseToken(): string | null {
-    return this.data.leaseToken;
-  }
-  /** End of the lease. */
-  get leaseUntil(): Date | null {
-    return this.data.leaseUntil;
-  }
-  /** When the next attempt is due. */
-  get nextAttemptAt(): Date | null {
-    return this.data.nextAttemptAt;
-  }
-  /** Attempts of the current step. */
-  get attempts(): number {
-    return this.data.attempts;
-  }
-  /** Instant the current suspension started. */
-  get suspendedSince(): Date | null {
-    return this.data.suspendedSince;
-  }
-  /** Deadline of the whole saga. */
-  get deadlineAt(): Date | null {
-    return this.data.deadlineAt;
-  }
-  /** Code of the error that made the current step fail or suspend. */
-  get lastErrorCode(): string | null {
-    return this.data.lastErrorCode;
-  }
-  /** Redacted detail of the error that made the current step fail or suspend. */
-  get lastErrorDetail(): string | null {
-    return this.data.lastErrorDetail;
-  }
-  /** Context of the RPCs: tenant, actor and trace. */
-  get context(): SagaRpcContext | null {
-    return this.data.context;
-  }
-  /** Fingerprint of the initial state. */
-  get inputDigest(): string {
-    return this.data.inputDigest;
-  }
-  /** Instant the saga was created. */
-  get createdAt(): Date {
-    return this.data.createdAt;
-  }
-  /** Instant of the last change. */
-  get updatedAt(): Date {
-    return this.data.updatedAt;
-  }
-
   /** Tenant that owns the saga (the one in its context), or `null`. */
   get tenantId(): string | null {
-    return this.data.context?.tenantId ?? null;
-  }
-
-  /** Its step journal: one entry per step and direction, forward before compensation. */
-  get steps(): readonly StepLogEntry[] {
-    return this.log;
+    return this.context?.tenantId ?? null;
   }
 
   /**
@@ -218,7 +154,7 @@ export class SagaInstance {
    */
   entry(stepIndex: number, direction: StepDirection): StepLogEntry | null {
     return (
-      this.log.find(
+      this.steps.find(
         (item) => item.stepIndex === stepIndex && item.direction === direction,
       ) ?? null
     );
@@ -234,9 +170,9 @@ export class SagaInstance {
       item.stepIndex === entry.stepIndex && item.direction === entry.direction;
     return new SagaInstance(
       this.data,
-      this.log.some(matches)
-        ? this.log.map((item) => (matches(item) ? entry : item))
-        : [...this.log, entry],
+      this.steps.some(matches)
+        ? this.steps.map((item) => (matches(item) ? entry : item))
+        : [...this.steps, entry],
     );
   }
 
@@ -330,7 +266,7 @@ export class SagaInstance {
    * @returns `true` when finished.
    */
   isFinished(): boolean {
-    return FINISHED.has(this.data.status);
+    return SagaInstance.FINISHED.has(this.status);
   }
 
   /**
@@ -342,7 +278,7 @@ export class SagaInstance {
    */
   abandoned(now: Date, graceMs: number): boolean {
     const due = now.getTime() - graceMs;
-    const { status, leaseUntil, nextAttemptAt } = this.data;
+    const { status, leaseUntil, nextAttemptAt } = this;
     if (status === SagaStatus.Running || status === SagaStatus.Compensating) {
       return leaseUntil === null || leaseUntil.getTime() <= due;
     }
@@ -360,8 +296,7 @@ export class SagaInstance {
    */
   deadlinePassed(now: Date): boolean {
     return (
-      this.data.deadlineAt !== null &&
-      now.getTime() >= this.data.deadlineAt.getTime()
+      this.deadlineAt !== null && now.getTime() >= this.deadlineAt.getTime()
     );
   }
 
@@ -374,39 +309,20 @@ export class SagaInstance {
    * @throws SagaError `IdempotencyKeyConflict` if the key is already used by another saga or another input.
    */
   reusableFor(type: string, inputDigest: string): SagaInstance {
-    if (this.data.type !== type) {
+    if (this.type !== type) {
       throw new SagaError(
         SagaErrorCode.IdempotencyKeyConflict,
-        `Idempotency key is already used by a "${this.data.type}" saga, not "${type}"`,
+        `Idempotency key is already used by a "${this.type}" saga, not "${type}"`,
       );
     }
-    if (this.data.inputDigest !== inputDigest) {
+    if (this.inputDigest !== inputDigest) {
       throw new SagaError(
         SagaErrorCode.IdempotencyKeyConflict,
-        `Idempotency key is already used by saga ${this.data.id} with a different input`,
-        { details: { sagaId: this.data.id } },
+        `Idempotency key is already used by saga ${this.id} with a different input`,
+        { details: { sagaId: this.id } },
       );
     }
     return this;
-  }
-
-  /**
-   * The same instance with another version; the store uses it when saving.
-   * @param version New version.
-   * @returns The instance.
-   */
-  withVersion(version: number): SagaInstance {
-    return new SagaInstance({ ...this.data, version }, this.log);
-  }
-
-  /**
-   * The same instance with another lease; the store uses it when taking, renewing or releasing it.
-   * @param leaseToken New token.
-   * @param leaseUntil New lease end.
-   * @returns The instance.
-   */
-  withLease(leaseToken: string | null, leaseUntil: Date | null): SagaInstance {
-    return new SagaInstance({ ...this.data, leaseToken, leaseUntil }, this.log);
   }
 
   /**
@@ -437,7 +353,7 @@ export class SagaInstance {
    */
   completeStep(index: number, state: unknown, now: Date): SagaInstance {
     const next = index + 1;
-    const done = next >= this.data.stepCount;
+    const done = next >= this.stepCount;
     return this.next(
       {
         state,
@@ -474,7 +390,7 @@ export class SagaInstance {
         direction: StepDirection.Compensate,
         status:
           next === null ? SagaStatus.Compensated : SagaStatus.Compensating,
-        currentStep: next ?? this.data.currentStep,
+        currentStep: next ?? this.currentStep,
         attempts: 0,
         suspendedSince: null,
         nextAttemptAt: null,
@@ -497,7 +413,7 @@ export class SagaInstance {
       {
         status:
           next === null ? SagaStatus.Compensated : SagaStatus.Compensating,
-        currentStep: next ?? this.data.currentStep,
+        currentStep: next ?? this.currentStep,
         attempts: 0,
         suspendedSince: null,
         nextAttemptAt: null,
@@ -523,8 +439,8 @@ export class SagaInstance {
     policy: SuspendPolicy,
     notAfter: Date | null = null,
   ): SagaInstance {
-    const attempts = this.data.attempts + 1;
-    const since = this.data.suspendedSince ?? now;
+    const attempts = this.attempts + 1;
+    const since = this.suspendedSince ?? now;
     const exhausted = this.suspensionExhausted(now, policy);
     const retryAt = now.getTime() + policy.backoff(attempts);
     return this.next(
@@ -544,32 +460,17 @@ export class SagaInstance {
     );
   }
 
-  /**
-   * Whether one more suspension would pass the limits of `policy`: its number of attempts or the age of the
-   * suspension that is running.
-   * @param now Current instant.
-   * @param policy Suspend policy.
-   * @returns `true` when the next suspension gives up.
-   */
-  suspensionExhausted(now: Date, policy: SuspendPolicy): boolean {
-    const since = this.data.suspendedSince ?? now;
+  /** Whether one more suspension would pass the limits of `policy`: its attempts or the age of the running suspension. */
+  private suspensionExhausted(now: Date, policy: SuspendPolicy): boolean {
+    const since = this.suspendedSince ?? now;
     return (
-      this.data.attempts + 1 > policy.maxSuspendAttempts ||
+      this.attempts + 1 > policy.maxSuspendAttempts ||
       now.getTime() - since.getTime() >= policy.maxSuspendAgeMs
     );
   }
 
-  /**
-   * Short pause after an RPC in which the participant made progress: tries again with the first wait of
-   * `policy` and without spending suspensions, which are counted again from zero.
-   * @param code Progress reason.
-   * @param detail Detail.
-   * @param now Current instant.
-   * @param policy Suspend policy.
-   * @param notAfter Latest instant for the next attempt, such as the saga deadline; `null` for no limit.
-   * @returns The instance.
-   */
-  continueAfterProgress(
+  /** Short pause after a call in which the participant made progress: retries after the first wait and counts suspensions again from zero. */
+  private continueAfterProgress(
     code: string,
     detail: string | null,
     now: Date,
@@ -633,7 +534,7 @@ export class SagaInstance {
     reason: string,
     now: Date,
   ): SagaInstance {
-    const { status, direction, currentStep } = this.data;
+    const { status, direction, currentStep } = this;
     const stopped =
       status === SagaStatus.RequiresIntervention ||
       status === SagaStatus.CompensationFailed;
@@ -644,7 +545,7 @@ export class SagaInstance {
     ) {
       throw new SagaError(
         SagaErrorCode.InvalidState,
-        `Saga ${this.data.id} in ${status} going ${direction} cannot ${intervention}`,
+        `Saga ${this.id} in ${status} going ${direction} cannot ${intervention}`,
       );
     }
     switch (intervention) {
@@ -679,11 +580,241 @@ export class SagaInstance {
     }
   }
 
+  /**
+   * Starts undoing a saga that stops going forward: from the current step when it was dispatched and may have applied,
+   * otherwise from the step before it.
+   * @param code Why it is undone.
+   * @param now Current instant.
+   * @returns The instance.
+   */
+  undo(code: string, now: Date): SagaInstance {
+    const status = this.entry(this.currentStep, StepDirection.Forward)?.status;
+    const unfinished =
+      status === StepStatus.Dispatched || status === StepStatus.Uncertain;
+    return this.startCompensation(
+      unfinished ? this.currentStep : this.currentStep - 1,
+      code,
+      null,
+      now,
+    );
+  }
+
+  /**
+   * Where a forward attempt that did not succeed leaves the saga:
+   * - `business-error`: undoes it from the step before, or asks for a person in a step that cannot be undone.
+   * - `protocol-violation`: undoes it including the step, or asks for a person in a step that cannot be undone.
+   * - `transient-failure` and `uncertain`: suspends to retry, never later than the deadline of a step that can be
+   *   undone. A step that can be undone gives up once the deadline passes or the suspension runs out, and is undone
+   *   including the step. A progress reason of the step retries without spending suspensions.
+   * @param dispatched The dispatched entry of the attempt.
+   * @param outcome What the call returned.
+   * @param now Current instant.
+   * @param rules How the step reacts.
+   * @returns The instance and the finished entry.
+   */
+  afterFailedStep(
+    dispatched: StepLogEntry,
+    outcome: FailedRpcOutcome,
+    now: Date,
+    rules: StepRules,
+  ): StepTransition {
+    const index = dispatched.stepIndex;
+    const { undoable, policy } = rules;
+    if (outcome.kind === RpcOutcomeKind.BusinessError) {
+      const entry = SagaInstance.closed(
+        dispatched,
+        StepStatus.Failed,
+        outcome.code,
+        now,
+      );
+      return {
+        entry,
+        instance: undoable
+          ? this.withEntry(entry).startCompensation(
+              index - 1,
+              outcome.code,
+              null,
+              now,
+            )
+          : this.finish(
+              SagaStatus.RequiresIntervention,
+              outcome.code,
+              null,
+              now,
+            ),
+      };
+    }
+    if (outcome.kind === RpcOutcomeKind.ProtocolViolation) {
+      const code = SagaErrorCode.ProtocolViolation;
+      const entry = SagaInstance.closed(
+        dispatched,
+        StepStatus.Uncertain,
+        code,
+        now,
+      );
+      return {
+        entry,
+        instance: undoable
+          ? this.withEntry(entry).startCompensation(
+              index,
+              code,
+              outcome.reason,
+              now,
+            )
+          : this.finish(
+              SagaStatus.RequiresIntervention,
+              code,
+              outcome.reason,
+              now,
+            ),
+      };
+    }
+    const code = SagaInstance.retryCode(outcome);
+    const detail = outcome.reason;
+    const entry = SagaInstance.closed(
+      dispatched,
+      StepStatus.Uncertain,
+      code,
+      now,
+    );
+    const progressed =
+      outcome.kind === RpcOutcomeKind.TransientFailure &&
+      rules.progressReasons.has(detail);
+    const gaveUp = this.deadlinePassed(now)
+      ? SagaErrorCode.DeadlineExceeded
+      : !progressed && this.suspensionExhausted(now, policy)
+        ? SagaErrorCode.RetriesExhausted
+        : null;
+    if (undoable && gaveUp !== null) {
+      return {
+        entry,
+        instance: this.withEntry(entry).startCompensation(
+          index,
+          gaveUp,
+          detail,
+          now,
+        ),
+      };
+    }
+    const notAfter = undoable ? this.deadlineAt : null;
+    return {
+      entry,
+      instance: progressed
+        ? this.continueAfterProgress(code, detail, now, policy, notAfter)
+        : this.suspend(code, detail, now, policy, notAfter),
+    };
+  }
+
+  /**
+   * Where a compensation attempt leaves the saga: `success` moves to the next step to undo, `business-error` and
+   * `protocol-violation` end in `CompensationFailed`, and the rest suspend to retry.
+   * @param dispatched The dispatched entry of the attempt.
+   * @param outcome What the call returned.
+   * @param now Current instant.
+   * @param policy Suspend policy.
+   * @returns The instance and the finished entry.
+   */
+  afterCompensation(
+    dispatched: StepLogEntry,
+    outcome: RpcOutcome<unknown>,
+    now: Date,
+    policy: SuspendPolicy,
+  ): StepTransition {
+    switch (outcome.kind) {
+      case RpcOutcomeKind.Success: {
+        const entry = SagaInstance.closed(
+          dispatched,
+          StepStatus.Succeeded,
+          null,
+          now,
+        );
+        return {
+          entry,
+          instance: this.withEntry(entry).completeCompensation(
+            dispatched.stepIndex - 1,
+            now,
+          ),
+        };
+      }
+      case RpcOutcomeKind.BusinessError:
+        return {
+          entry: SagaInstance.closed(
+            dispatched,
+            StepStatus.Failed,
+            outcome.code,
+            now,
+          ),
+          instance: this.finish(
+            SagaStatus.CompensationFailed,
+            outcome.code,
+            null,
+            now,
+          ),
+        };
+      case RpcOutcomeKind.ProtocolViolation: {
+        const code = SagaErrorCode.ProtocolViolation;
+        return {
+          entry: SagaInstance.closed(
+            dispatched,
+            StepStatus.Uncertain,
+            code,
+            now,
+          ),
+          instance: this.finish(
+            SagaStatus.CompensationFailed,
+            code,
+            outcome.reason,
+            now,
+          ),
+        };
+      }
+      default: {
+        const code = SagaInstance.retryCode(outcome);
+        return {
+          entry: SagaInstance.closed(
+            dispatched,
+            StepStatus.Uncertain,
+            code,
+            now,
+          ),
+          instance: this.suspend(code, outcome.reason, now, policy),
+        };
+      }
+    }
+  }
+
+  /**
+   * A dispatched entry with its result.
+   * @param dispatched The dispatched entry.
+   * @param status Its result.
+   * @param errorCode Its error code, if any.
+   * @param now When it finished.
+   * @param output What the call returned, on success.
+   * @returns The finished entry.
+   */
+  static closed(
+    dispatched: StepLogEntry,
+    status: StepStatus,
+    errorCode: string | null,
+    now: Date,
+    output?: unknown,
+  ): StepLogEntry {
+    return { ...dispatched, status, output, errorCode, finishedAt: now };
+  }
+
+  private static retryCode(
+    outcome: RpcOutcome<unknown> & { readonly reason: string },
+  ): SagaErrorCode {
+    return outcome.kind === RpcOutcomeKind.Uncertain
+      ? SagaErrorCode.UncertainOutcome
+      : SagaErrorCode.TransientFailure;
+  }
+
   /** Copy with `patch` applied and the last write date set to `now`. */
   private next(patch: Partial<SagaInstanceProps>, now: Date): SagaInstance {
     return new SagaInstance(
       { ...this.data, ...patch, updatedAt: now },
-      this.log,
+      this.steps,
     );
   }
 
@@ -809,6 +940,27 @@ export interface StepLogEntry {
   readonly compensationInput: unknown;
   /** Whether `compensationInput` was built; a step whose input needs what it returns has none until it succeeds. */
   readonly compensationReady: boolean;
+}
+
+/** An outcome of a call that did not succeed. */
+export type FailedRpcOutcome = Exclude<
+  RpcOutcome<unknown>,
+  { readonly kind: RpcOutcomeKind.Success }
+>;
+
+/** How a forward step reacts to a failed attempt. */
+export interface StepRules {
+  /** Whether the step can be undone: only those before the first forward-only step. */
+  readonly undoable: boolean;
+  /** Transient reasons that mean the participant made progress. */
+  readonly progressReasons: ReadonlySet<string>;
+  readonly policy: SuspendPolicy;
+}
+
+/** The instance after an attempt and the journal entry written with it. */
+export interface StepTransition {
+  readonly instance: SagaInstance;
+  readonly entry: StepLogEntry;
 }
 
 /** Limits of the suspension cycle of a step. */

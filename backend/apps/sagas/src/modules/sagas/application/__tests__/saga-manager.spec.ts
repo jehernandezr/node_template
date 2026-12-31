@@ -13,12 +13,7 @@ import {
   StepDirection,
   StepStatus,
 } from '../../domain/saga.enum.ts';
-import {
-  RpcOutcome,
-  RpcOutcomeFactory,
-  FailureClassifier,
-} from '@platform/primitives';
-import { SagaStepRunner } from '../saga-step-runner.ts';
+import { RpcOutcome } from '@platform/primitives';
 import {
   CrashingSagaStore,
   ProcessDied,
@@ -28,7 +23,6 @@ import { SagaInstance } from '../saga-instance.ts';
 import { type DispatchWrite } from '../saga-store.ts';
 import {
   FixedClock,
-  FixedRandomSource,
   InMemoryTransactionManager,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
@@ -36,13 +30,11 @@ import {
   Redactor,
   RequestContextStore,
   Tracing,
-  TraceContextRestorer,
   AlarmMetric,
   LogLevel,
 } from '@platform/observability';
 import { ContextRecordingSagaStore } from '../../__tests__/utils/stores/context-recording-saga-store.ts';
 import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
-import { SagaSettings } from '../saga-settings.ts';
 import {
   RecordingAlarmMetrics,
   RecordingLogger,
@@ -821,27 +813,27 @@ describe('SagaManager leases', () => {
     }
   }
 
-  function keeperFor(store: InMemorySagaStore, logger?: RecordingLogger) {
-    const clock = new FixedClock();
-    const tracing = new Tracing(new Redactor());
-    return {
-      clock,
-      keeper: new SagaStepRunner({
-        store,
-        invoker: new FakeParticipant(),
-        settings: new SagaSettings(
-          { owner: 'node-a' },
-          new FixedRandomSource([0.5]),
-        ),
-        clock,
-        ids: new SequentialIdGenerator(),
-        tracing,
-        restorer: new TraceContextRestorer(tracing),
-        outcomes: new RpcOutcomeFactory(new FailureClassifier()),
-        publish: () => undefined,
-        ...(logger === undefined ? {} : { logger }),
-      }),
-    };
+  class TokenRecordingStore extends InMemorySagaStore {
+    readonly tokens: string[] = [];
+
+    override tryAcquireLease(
+      id: string,
+      token: string,
+      until: Date,
+      now: Date,
+    ): Promise<boolean> {
+      this.tokens.push(token);
+      return super.tryAcquireLease(id, token, until, now);
+    }
+  }
+
+  function kitOver(store: InMemorySagaStore, logger?: RecordingLogger) {
+    return new SagaEngineKit({
+      invoker: new FakeParticipant(),
+      definitions: [new ThreeStepSaga()],
+      store,
+      ...(logger === undefined ? {} : { logger }),
+    });
   }
 
   async function codeOf(action: Promise<unknown>): Promise<unknown> {
@@ -853,49 +845,51 @@ describe('SagaManager leases', () => {
     return undefined;
   }
 
-  describe('SagaStepRunner leases', () => {
-    it('creates a run with the owner and a token from the IdGenerator', () => {
-      const { keeper } = keeperFor(new InMemorySagaStore());
+  it('takes the lease with a token of the owner and the IdGenerator', async () => {
+    const store = new TokenRecordingStore();
+    const kit = kitOver(store);
 
-      const run = keeper.newRun('s1');
+    await codeOf(kit.sagas.resume('missing'));
 
-      expect(run.sagaId).toBe('s1');
-      expect(run.token).toMatch(/^node-a:[0-9a-f-]{36}$/);
-    });
+    expect(store.tokens).toEqual([
+      expect.stringMatching(
+        new RegExp(`^${kit.settings.owner}:[0-9a-f-]{36}$`),
+      ),
+    ]);
+  });
 
-    it('rejects taking the lease of a saga that does not exist with NotFound', async () => {
-      const { keeper } = keeperFor(new InMemorySagaStore());
+  it('rejects resuming a saga that does not exist with NotFound', async () => {
+    const kit = kitOver(new InMemorySagaStore());
 
-      expect(await codeOf(keeper.acquire(keeper.newRun('missing')))).toBe(
-        SagaErrorCode.NotFound,
-      );
-    });
+    expect(await codeOf(kit.sagas.resume('missing'))).toBe(
+      SagaErrorCode.NotFound,
+    );
+  });
 
-    it('rejects taking a lease held by another run with LeaseNotAcquired', async () => {
-      const store = new InMemorySagaStore();
-      const { keeper, clock } = keeperFor(store);
-      await store.create(sagas.aSaga().build());
-      await store.tryAcquireLease(
-        sagas.sagaId,
-        'other:1',
-        new Date(clock.now().getTime() + 60_000),
-        clock.now(),
-      );
+  it('rejects resuming a saga leased by another run with LeaseNotAcquired', async () => {
+    const store = new InMemorySagaStore();
+    const kit = kitOver(store);
+    await store.create(sagas.aSaga().build());
+    await store.tryAcquireLease(
+      sagas.sagaId,
+      'other:1',
+      new Date(kit.clock.now().getTime() + 60_000),
+      kit.clock.now(),
+    );
 
-      expect(await codeOf(keeper.acquire(keeper.newRun(sagas.sagaId)))).toBe(
-        SagaErrorCode.LeaseNotAcquired,
-      );
-    });
+    expect(await codeOf(kit.sagas.resume(sagas.sagaId))).toBe(
+      SagaErrorCode.LeaseNotAcquired,
+    );
+  });
 
-    it('does not throw when releasing the failed lease and logs it', async () => {
-      const logger = new RecordingLogger();
-      const { keeper } = keeperFor(new BrokenReleaseStore(), logger);
+  it('logs a failed lease release instead of throwing it', async () => {
+    const logger = new RecordingLogger();
+    const kit = kitOver(new BrokenReleaseStore(), logger);
 
-      await expect(
-        keeper.releaseQuietly(keeper.newRun('s1')),
-      ).resolves.toBeUndefined();
-      expect(logger.at(LogLevel.Warn)).toHaveLength(1);
-    });
+    const result = await kit.sagas.start(ThreeStepSaga, { state: {} });
+
+    expect(result.status).toBe(SagaStatus.Completed);
+    expect(logger.at(LogLevel.Warn)).toHaveLength(1);
   });
 });
 
