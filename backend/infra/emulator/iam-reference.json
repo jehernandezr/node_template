@@ -5265,6 +5265,16 @@
         }
       ]
     },
+    "s3:PutBucketObjectLockConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
     "s3:PutBucketOwnershipControls": {
       "requestTags": false,
       "resources": [
