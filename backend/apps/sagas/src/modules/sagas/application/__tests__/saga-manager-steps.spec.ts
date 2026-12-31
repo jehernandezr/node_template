@@ -85,7 +85,7 @@ function setup(
   return { kit, participant, events, store: kit.store };
 }
 
-describe('SagaStepRunner forward', () => {
+describe('SagaManager steps forward', () => {
   describe('transient failures and deadlines', () => {
     it('suspends on a transient failure, leaves the step uncertain and completes on retry', async () => {
       const { kit, participant, store } = setup();
@@ -572,7 +572,7 @@ function compensationSetup(definitions: Saga[] = [new ThreeStepSaga()]) {
   return { kit, participant, events };
 }
 
-describe('SagaStepRunner compensation', () => {
+describe('SagaManager steps compensation', () => {
   it('skips read-only steps when undoing', async () => {
     const { kit, participant } = compensationSetup([new LookupSaga()]);
     participant.script('c.create.v1', RpcOutcome.businessError('SOLD_OUT'));
@@ -884,7 +884,7 @@ class BrokenInvoker extends RpcInvoker {
   }
 }
 
-describe('SagaStepRunner calls', () => {
+describe('SagaManager steps calls', () => {
   it('loses the lease without writing when the renewal fails before the RPC', async () => {
     const store = new FlakyRenewalStore(2);
     const participant = new FakeParticipant();

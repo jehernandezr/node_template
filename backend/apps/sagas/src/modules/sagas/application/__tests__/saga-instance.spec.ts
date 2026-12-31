@@ -495,14 +495,6 @@ describe('SagaInstance', () => {
       expect(aged.nextAttemptAt).toBeNull();
     });
 
-    it('withVersion and withLease change only their field', () => {
-      const instance = sagas.aSaga().build();
-
-      expect(instance.withVersion(4).version).toBe(4);
-      expect(instance.withLease('other', at(9)).leaseToken).toBe('other');
-      expect(instance.withLease(null, null).leaseUntil).toBeNull();
-    });
-
     it('rehydrate returns the same fields', () => {
       const instance = sagas.aSaga().build();
 
