@@ -4,8 +4,6 @@ import { Clock } from '@platform/kernel';
 import { FieldCipher, KeyManagement } from '@platform/keys';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { WebhooksSettings } from '../../webhooks.settings.ts';
-import { EndpointsFacade } from './application/endpoints.facade.ts';
-import { LocalEndpointsFacade } from './application/local-endpoints.facade.ts';
 import { ManageEndpointsUseCase } from './application/manage-endpoints.use-case.ts';
 import { FieldCipherSecretBox } from './adapters/field-cipher-secret-box.ts';
 import { KeyManagementSelector } from './adapters/key-management-selector.ts';
@@ -62,9 +60,7 @@ import { SecretBox } from './ports/secret-box.ts';
     SendDueDeliveriesUseCase,
     WebhookEventsConsumer,
     SendDeliveriesJob,
-    { provide: EndpointsFacade, useClass: LocalEndpointsFacade },
   ],
-  exports: [EndpointsFacade],
 })
 export class EndpointsModule {
   /** Shard migrations of the module, in timestamp order. */
